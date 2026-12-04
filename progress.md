@@ -25,8 +25,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - After the dev merge, user_setting_dict.py measures 83 locally; hosted Codacy previously scored it 76. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: check their hosted scores once the merge lands on main and split the remaining Imervue module if it reaches 80.
 
-- [UNVERIFIED] C++ kernels, stable release path: the dev channel is verified. Run 3 of `bbeb8a58` built the 16 native wheels, each runner loaded its own wheel, and `publish-dev` uploaded all 18 files of `Imervue_dev` 1.0.55. Installed from PyPI on Windows (Python 3.11, no VC++ runtime), the kernels load. `release.yml` (`native-wheels` on the tag, `publish-pypi`, the Nuitka EXE compiling the kernels and finding `_core*.pyd`) has not run yet. The macOS x86_64 wheels are cross-built on an arm64 runner and were never loaded.
-  Next: on the next merge to `main`, check the Release run uploads 18 files and the EXE job's bundle check passes; load an x86_64 macOS wheel on an Intel Mac or under Rosetta when one is available.
+- [UNVERIFIED] C++ kernels, macOS x86_64 wheels: they are cross-built on an arm64 runner and were never loaded; the other 14 native wheels load on their runners, and `Imervue` 1.0.110 shipped all 16.
+  Next: on an Intel Mac or an x86_64 Python under Rosetta, put the x86_64 wheels in a folder and run `python scripts/native_wheels.py check <folder>`, which loads the one that Python can install.
 
 - C++ kernels, what is left (small): every measured develop stage, the layer-stack blend and all 12 brush blend modes run in C++. Not ported:
   - film grain's noise (NumPy's random generator, about 0.56 s of a 4K colour grain); a C++ generator would change the grain;
