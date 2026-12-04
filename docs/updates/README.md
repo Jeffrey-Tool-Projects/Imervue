@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261204-09 | 2026-12-04 | Wait for the folder scan's second batch instead of a fixed 80 ms | #done #fix #tests #flaky | [2026-12.md](2026-12.md) |
 | U-20261204-08 | 2026-12-04 | Port the brush blend modes and the layer-stack blend to C++ | #feature #performance #native #paint #develop | [2026-12.md](2026-12.md) |
 | U-20261204-07 | 2026-12-04 | Port the later develop stages and the Paint brush blend to C++ | #feature #performance #native #develop #paint | [2026-12.md](2026-12.md) |
 | U-20261204-06 | 2026-12-04 | Ship the C++ kernels in the PyPI wheels and the Windows EXE | #feature #release #native #packaging | [2026-12.md](2026-12.md) |

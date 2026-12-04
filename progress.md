@@ -34,6 +34,3 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
   - the image layer's Pillow decode and resize (about 0.4 s at 4K);
   - the brush-kernel generation.
   Next: none planned. Port one of these only if a profile shows it matters, with a parity test.
-
-- [UNVERIFIED] Flaky CI test: `tests/test_folder_scan_performance.py::test_slow_scan_publishes_accumulated_batches_and_cancel_stops_updates` failed on the `gui / Python 3.12` job for `4f19627a` (a commit that only changed `progress.md`) with `['first.png'] == ['first.png', 'second.png']`, and passed on `3f9c0e41` with the same code.
-  Next: read the test's waits; if it races the scanner's batch timer, switch it to `pump_until` on the second batch, and rerun the job to confirm.
