@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Optionale C++-Kernel beschleunigen die Pixelarbeit von Paint und mehreren Werkzeugen: Pinselstriche, Fülleimer, **Auto-fill closed regions** und Grundfarben, Lasso-Auswahl, Bildnachzeichnung, Auswahl vergrößern / verkleinern / verfeinern und Ebenenkonturen, Copy-Move-Erkennung, Diffusions-Inpainting (Objektentfernung, Outpaint) und Seam Carving sowie die Entwicklungsregler von Modify – Weißabgleich, Belichtung, Lichter / Tiefen, Weiß / Schwarz, Helligkeit / Kontrast, Dynamik / Sättigung, Gradationskurve, Teiltonung, 3D-LUTs, lokale Masken, Tonwertkorrektur, Kanalmixer, Verlaufsumsetzung, Schwellenwert / Tontrennung, Blendenfleck, Filmkorn und Ebenenstapel (3–300× bei großen Bildern; ein 4K-Entwicklungsrezept etwa 20×). Die PyPI-Wheels für Windows x64, Linux x86_64 und macOS (Apple Silicon und Intel) unter Python 3.11–3.14 und die Windows-Programmdatei enthalten sie; andere Plattformen installieren das reine Python-Wheel. In einem Quellcode-Checkout erstellen Sie sie direkt im Quellbaum mit einem C++17-Compiler (unter Windows Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Ohne sie verwendet Imervue denselben Python- / NumPy-Code mit identischen Ergebnissen; mit `IMERVUE_NATIVE=0` erzwingen Sie das.
+
 ### Installation als Paket
 
 ```bash
@@ -262,6 +264,7 @@ Der **Imervue**-Tab ist die Standard-Landing-Surface. Er kombiniert den Bildbetr
 - **JPEG unter jedem Namen** — `.jpe`, `.jfif` und `.jif` öffnen sich wie `.jpg` (Chrome und Edge unter Windows speichern heruntergeladene Fotos oft als `.jfif`): im Viewer, im JPG-Filter, in den Stapelwerkzeugen und in der CLI
 - **Weitere Formate** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (das zusammengeführte Bild) öffnen sich zum Ansehen, gelesen von Pillow selbst; Drehen an Ort und Stelle und anderes Zurückschreiben werden abgelehnt, Änderungen gehen über Speichern unter / Export
 - **Animations-Wiedergabe** — GIF / APNG mit Play / Pause / Einzelbild-Schritt / Geschwindigkeitssteuerung; eine Animation, die dekodiert mehr als 512 MB bräuchte, wird beim Abspielen Bild für Bild dekodiert statt vorab komplett; ein Bild mit 10 ms oder weniger wird wie in Browsern 100 ms lang gezeigt; ein mehrseitiges TIFF (ein gescanntes Dokument) zeigt eine Seite nach der anderen, geblättert mit `,` und `.` (die Anzeige nennt die Seitenzahl), und die in ein Kamera-JPEG eingebettete Vorschau (MPF) erscheint nie als zweites Bild, das Standardbild eines APNG (das Standbild für Programme ohne APNG-Unterstützung) nie als erstes
+- **Video-Wiedergabe** — ein im Viewer geöffnetes Video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) läuft mit Ton anstelle seines Vorschaubilds: unten Play / Pause, eine Suchleiste mit verstrichener / gesamter Zeit, Stumm, Lautstärke, Geschwindigkeit (0,25×–4×) und Wiederholen; ein Klick ins Bild startet / pausiert, ein Doppelklick schaltet den Vollbildmodus, das Mausrad ändert die Lautstärke; `Leertaste` spielt / pausiert, `,` / `.` springen 5 s, `[` / `]` ändern die Geschwindigkeit; Lautstärke, Stumm und Wiederholen bleiben gespeichert, und ein Wechsel in einen anderen Tab pausiert das Video
 
 ### Browse-Modi
 
@@ -844,6 +847,8 @@ Ein funktionierendes Beispiel liegt unter [`../Rigora/examples/desktop_pet/imeru
 | Leertaste | Play / Pause |
 | , (Komma) / . (Punkt) | Vorheriger / nächster Frame |
 | [ / ] | Wiedergabegeschwindigkeit senken / erhöhen |
+
+Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurück / vor und ändern die Geschwindigkeit.
 
 ### Tile-Grid
 

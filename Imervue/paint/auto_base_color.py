@@ -28,6 +28,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue import native
+
 # Caps to keep an adversarial reference (a noisy photo with no real
 # closed regions) from spamming the layer dock.
 MAX_REGIONS = 256
@@ -165,8 +167,12 @@ def label_open_regions(open_pixels: np.ndarray) -> tuple[np.ndarray, int]:
     Labels run 1..count in raster order of each group's first cell. Each row's
     runs come from numpy and are joined to the overlapping runs of the row
     above with a union-find, so the Python work follows the number of runs,
-    not of pixels (an A4 page at 300 dpi takes well under a second).
+    not of pixels (an A4 page at 300 dpi takes well under a second). The C++
+    ``native.label4`` gives the same numbering and is used when built.
     """
+    fast = native.label4(open_pixels)
+    if fast is not None:
+        return fast, int(fast.max()) if fast.size else 0
     h, w = open_pixels.shape
     parent: list[int] = [0]
     runs: list[tuple[int, int, int, int]] = []          # (row, first col, last col, label)

@@ -251,6 +251,9 @@ def _border_of(fill_mask: np.ndarray, width: int) -> np.ndarray:
     """
     if width <= 0:
         return np.zeros_like(fill_mask, dtype=np.bool_)
+    from Imervue.paint.selection_ops import _shrink
+    if fill_mask.ndim == 2 and fill_mask.size:
+        return fill_mask & ~_shrink(fill_mask.astype(np.bool_), width)
     eroded = fill_mask.copy()
     for _ in range(width):
         up = np.zeros_like(eroded)

@@ -40,6 +40,9 @@ _RATING_ACTIONS = {"rate_1", "rate_2", "rate_3", "rate_4", "rate_5"}
 _CULL_STATES = {"cull_pick": "pick", "cull_reject": "reject",
                 "cull_unflag": "unflagged"}
 _ANIM_SPEED_FACTORS = {"anim_slower": 1 / 1.5, "anim_faster": 1.5}
+# The animation keys on a video: seek back / forward, one speed step down / up.
+_VIDEO_SEEK_SIGNS = {"anim_prev": -1, "anim_next": 1}
+_VIDEO_SPEED_STEPS = {"anim_slower": -1, "anim_faster": 1}
 
 
 def next_color_mode(current: int) -> int:
@@ -62,6 +65,16 @@ def anim_speed_factor(action: str) -> float | None:
     return _ANIM_SPEED_FACTORS.get(action)
 
 
+def video_seek_sign(action: str) -> int | None:
+    """Return -1 / +1 for a video seek action (the frame-step keys), else None."""
+    return _VIDEO_SEEK_SIGNS.get(action)
+
+
+def video_speed_steps(action: str) -> int | None:
+    """Return -1 / +1 for a video speed action (the animation speed keys), else None."""
+    return _VIDEO_SPEED_STEPS.get(action)
+
+
 class KeyActionDispatcher:
     """Routes resolved shortcut action names to view operations."""
 
@@ -79,6 +92,10 @@ class KeyActionDispatcher:
         if self._dispatch_culling(action):
             return
         if self._dispatch_image(action):
+            return
+        video = getattr(self.view, "_video_player", None)
+        if video is not None and video.is_active:
+            self._dispatch_video(video, action)
             return
         anim = self.view._animation
         if anim and anim.is_animated:
@@ -357,3 +374,26 @@ class KeyActionDispatcher:
                 lang = language_wrapper.language_word_dict
                 mw.toast.info(lang.get("anim_speed_toast", "Speed: {speed}x").format(
                     speed=f"{anim.speed:.2f}"))
+
+    # ------------------------------------------------------------------
+    # Video
+    # ------------------------------------------------------------------
+    def _dispatch_video(self, video, action: str) -> None:
+        """Space plays / pauses, comma / period seek, brackets change the speed."""
+        from Imervue.gpu_image_view.video_playback import SEEK_STEP_MS
+        if action == "anim_toggle":
+            video.toggle_play()
+            return
+        sign = video_seek_sign(action)
+        if sign is not None:
+            video.seek_by(sign * SEEK_STEP_MS)
+            return
+        steps = video_speed_steps(action)
+        if steps is None:
+            return
+        rate = video.step_speed(steps)
+        mw = self.view.main_window
+        if hasattr(mw, "toast"):
+            lang = language_wrapper.language_word_dict
+            mw.toast.info(lang.get("anim_speed_toast", "Speed: {speed}x").format(
+                speed=f"{rate:g}"))

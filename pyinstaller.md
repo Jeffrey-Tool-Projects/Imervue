@@ -90,6 +90,17 @@ cp source.png                Imervue.iconset/icon_512x512@2x.png
 iconutil -c icns Imervue.iconset -o exe/Imervue.icns
 ```
 
+### 1.5 C++ 核心（`Imervue.native._core`）
+
+打包前先在原始碼樹裡建出 C++ 核心，PyInstaller 才會把它收進產物；沒建的話產物照樣能跑，但所有加速過的運算都退回 NumPy 版本（Paint 填色、選取、描圖、Modify 沖印滑桿等）。需要 C++17 編譯器（Windows 為 Visual Studio Build Tools，Linux 為 GCC，macOS 為 Xcode 的 clang）：
+
+```bash
+IMERVUE_BUILD_NATIVE=require python setup.py build_ext --inplace
+python -c "from Imervue.native import _core"
+```
+
+`require` 讓編譯失敗直接報錯，而不是默默略過。打包後確認產物裡有 `_core*.pyd`（Windows）或 `_core*.so`（Linux / macOS）。CI 的 `release.yml` 在 Nuitka 之前做同樣的步驟，並檢查產物。
+
 ## 2. 打包命令
 
 專案入口為 `Imervue/__main__.py`。**關鍵差異**：`--add-data` 的路徑分隔符在 Windows 是 `;`，Linux / macOS 是 `:`。

@@ -1,0 +1,7 @@
+# The build backend inside every cibuildwheel build environment (CIBW_BEFORE_BUILD installs it and
+# the build runs with --no-isolation) and in the Windows EXE job, which compiles the C++ kernels in
+# place. native-build.txt is generated from this file:
+#   uv pip compile .github/requirements/native-build.in --generate-hashes --universal --python-version 3.11 --only-binary :all: --exclude-newer 2026-11-27 -o .github/requirements/native-build.txt
+# Keep the version the one publish.txt locks (tests/test_native_wheels.py), so every wheel of a
+# release is built by the same setuptools.
+setuptools==84.2.1

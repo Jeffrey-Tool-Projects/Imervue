@@ -23,6 +23,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue import native
+
 
 THRESHOLD_MIN = 0
 THRESHOLD_MAX = 255
@@ -136,6 +138,9 @@ def _label_connected(mask: np.ndarray) -> np.ndarray:
     every unvisited pixel. Linear in the total mask area and bounded
     in memory by one HxW int32 grid plus the scanline stack.
     """
+    fast = native.label4(mask)
+    if fast is not None:
+        return fast
     h, w = mask.shape
     labels = np.zeros((h, w), dtype=np.int32)
     next_label = 0

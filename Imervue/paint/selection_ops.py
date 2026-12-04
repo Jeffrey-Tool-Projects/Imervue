@@ -27,6 +27,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from Imervue import native
+
 # Rejecting larger radii defends the iterative dilation / erosion
 # from accidental DoS via a runaway slider value. 256 covers every
 # realistic painting workflow without inviting a 10s pause for one
@@ -67,10 +69,7 @@ def expand(mask: np.ndarray, radius: int) -> np.ndarray:
     radius = _validate_radius(radius)
     if radius == 0:
         return mask.copy()
-    out = mask.copy()
-    for _ in range(radius):
-        out = _dilate_once(out)
-    return out
+    return _grow(mask, radius)
 
 
 def contract(mask: np.ndarray, radius: int) -> np.ndarray:
@@ -79,10 +78,7 @@ def contract(mask: np.ndarray, radius: int) -> np.ndarray:
     radius = _validate_radius(radius)
     if radius == 0:
         return mask.copy()
-    out = mask.copy()
-    for _ in range(radius):
-        out = _erode_once(out)
-    return out
+    return _shrink(mask, radius)
 
 
 def feather(mask: np.ndarray, radius: int) -> np.ndarray:
@@ -181,24 +177,16 @@ def refine_edge(
 
 def _apply_shift(mask: np.ndarray, shift_amount: int) -> np.ndarray:
     if shift_amount > 0:
-        for _ in range(shift_amount):
-            mask = _dilate_once(mask)
-    elif shift_amount < 0:
-        for _ in range(-shift_amount):
-            mask = _erode_once(mask)
+        return _grow(mask, shift_amount)
+    if shift_amount < 0:
+        return _shrink(mask, -shift_amount)
     return mask
 
 
 def _apply_smooth(mask: np.ndarray, smooth: int) -> np.ndarray:
     if smooth <= 0:
         return mask
-    for _ in range(smooth):
-        mask = _erode_once(mask)
-    for _ in range(2 * smooth):
-        mask = _dilate_once(mask)
-    for _ in range(smooth):
-        mask = _erode_once(mask)
-    return mask
+    return _shrink(_grow(_shrink(mask, smooth), 2 * smooth), smooth)
 
 
 def _apply_contrast(alpha: np.ndarray, contrast: float) -> np.ndarray:
@@ -244,6 +232,28 @@ def from_layer_alpha(layer_image: np.ndarray, threshold: int = 0) -> np.ndarray:
 # ---------------------------------------------------------------------------
 # Pure-numpy morphological ops
 # ---------------------------------------------------------------------------
+
+
+def _grow(mask: np.ndarray, radius: int) -> np.ndarray:
+    """``radius`` one-step dilations: one C++ distance transform when built, else the loop."""
+    fast = native.dilate4(mask, radius)
+    if fast is not None:
+        return fast
+    out = mask.copy()
+    for _ in range(radius):
+        out = _dilate_once(out)
+    return out
+
+
+def _shrink(mask: np.ndarray, radius: int) -> np.ndarray:
+    """``radius`` one-step erosions: one C++ distance transform when built, else the loop."""
+    fast = native.erode4(mask, radius)
+    if fast is not None:
+        return fast
+    out = mask.copy()
+    for _ in range(radius):
+        out = _erode_once(out)
+    return out
 
 
 def _dilate_once(mask: np.ndarray) -> np.ndarray:

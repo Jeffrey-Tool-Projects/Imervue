@@ -209,7 +209,7 @@ class _PagedAnim:
 def test_a_documents_pages_only_step(paged, expected):
     anim = _PagedAnim(paged=paged)
     view = SimpleNamespace(_animation=anim, main_window=SimpleNamespace())
-    dispatcher = KeyActionDispatcher(view)
+    dispatcher = _past_the_other_tables(KeyActionDispatcher(view))
     for action in ("anim_toggle", "anim_prev", "anim_next", "anim_faster"):
         dispatcher._dispatch_anim(action)   # noqa: SLF001
     assert anim.calls == expected
@@ -296,3 +296,75 @@ def test_rotate_keys_do_nothing_outside_deep_zoom(rotate_view):
     view.deep_zoom = None
     KeyActionDispatcher(view)._push_rotate(True)  # noqa: SLF001
     assert (view.undo_manager.count(), steps()) == (0, 0)
+
+
+# ---------------------------------------------------------------
+# Animation keys on a video
+# ---------------------------------------------------------------
+def test_video_key_tables():
+    from Imervue.gpu_image_view.key_action_dispatcher import (
+        video_seek_sign,
+        video_speed_steps,
+    )
+    assert video_seek_sign("anim_prev") == -1
+    assert video_seek_sign("anim_next") == 1
+    assert video_seek_sign("anim_toggle") is None
+    assert video_speed_steps("anim_slower") == -1
+    assert video_speed_steps("anim_faster") == 1
+    assert video_speed_steps("anim_next") is None
+
+
+class _Video:
+    """The video overlay: records what the animation keys asked of it."""
+
+    def __init__(self, *, active=True):
+        self.is_active = active
+        self.calls: list[tuple] = []
+
+    def toggle_play(self):
+        self.calls.append(("toggle",))
+
+    def seek_by(self, delta):
+        self.calls.append(("seek", delta))
+
+    def step_speed(self, steps):
+        self.calls.append(("speed", steps))
+        return 1.25
+
+
+def _video_view(video, toasts):
+    window = SimpleNamespace(toast=SimpleNamespace(info=toasts.append))
+    anim = _PagedAnim(paged=False)
+    return SimpleNamespace(_video_player=video, _animation=anim, main_window=window), anim
+
+
+def _past_the_other_tables(dispatcher):
+    """Make the earlier dispatch tables decline, as they do for the animation keys."""
+    for name in ("_dispatch_simple", "_dispatch_toggle", "_dispatch_culling",
+                 "_dispatch_image"):
+        setattr(dispatcher, name, lambda _action: False)
+    return dispatcher
+
+
+def test_animation_keys_drive_an_active_video():
+    from Imervue.gpu_image_view.video_playback import SEEK_STEP_MS
+    toasts: list[str] = []
+    video = _Video()
+    view, anim = _video_view(video, toasts)
+    dispatcher = _past_the_other_tables(KeyActionDispatcher(view))
+    for action in ("anim_toggle", "anim_prev", "anim_next", "anim_faster",
+                   "anim_slower", "unknown_action"):
+        dispatcher.dispatch(action)
+    assert video.calls == [("toggle",), ("seek", -SEEK_STEP_MS), ("seek", SEEK_STEP_MS),
+                           ("speed", 1), ("speed", -1)]
+    assert len(toasts) == 2 and "1.25" in toasts[0]
+    assert anim.calls == []   # the video takes the keys, not the animation
+
+
+def test_inactive_video_leaves_keys_to_the_animation():
+    toasts: list[str] = []
+    video = _Video(active=False)
+    view, anim = _video_view(video, toasts)
+    _past_the_other_tables(KeyActionDispatcher(view)).dispatch("anim_toggle")
+    assert video.calls == []
+    assert anim.calls == ["toggle"]

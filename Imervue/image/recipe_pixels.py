@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from Imervue import native
+
 if TYPE_CHECKING:
     from Imervue.image.recipe import Recipe
 
@@ -52,6 +54,9 @@ def _apply_exposure(arr: np.ndarray, recipe: Recipe) -> np.ndarray:
     if _is_zero(recipe.exposure):
         return arr
     factor = 2.0**recipe.exposure
+    fast = native.channel_gain(arr, (factor, factor, factor))
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32) * factor
     np.clip(rgb, 0.0, 255.0, out=rgb)
     arr = arr.copy()
@@ -62,6 +67,12 @@ def _apply_exposure(arr: np.ndarray, recipe: Recipe) -> np.ndarray:
 def _apply_brightness_contrast(arr: np.ndarray, recipe: Recipe) -> np.ndarray:
     """Brightness / contrast via PIL enhancements."""
     if _is_zero(recipe.brightness) and _is_zero(recipe.contrast):
+        return arr
+    if native.available() and arr.dtype == np.uint8 and arr.ndim == 3 and arr.shape[2] == 4:
+        if not _is_zero(recipe.brightness):
+            arr = native.enhance(arr, "brightness", 1.0 + recipe.brightness)
+        if not _is_zero(recipe.contrast):
+            arr = native.enhance(arr, "contrast", 1.0 + recipe.contrast)
         return arr
     img = Image.fromarray(arr, mode="RGBA")
     if not _is_zero(recipe.brightness):
@@ -75,6 +86,9 @@ def _apply_saturation(arr: np.ndarray, recipe: Recipe) -> np.ndarray:
     """Final saturation pass — runs after vibrance."""
     if _is_zero(recipe.saturation):
         return arr
+    fast = native.enhance(arr, "color", 1.0 + recipe.saturation)
+    if fast is not None:
+        return fast
     img = Image.fromarray(arr, mode="RGBA")
     img = ImageEnhance.Color(img).enhance(1.0 + recipe.saturation)
     return np.array(img)

@@ -20,6 +20,9 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue import native
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.posterize")
 
 THRESHOLD_MIN = 0
@@ -91,6 +94,9 @@ def apply_threshold(arr: np.ndarray, options: ThresholdOptions) -> np.ndarray:
     if not options.enabled:
         return arr
     _validate_rgba_uint8(arr)
+    fast = native_effects.threshold(arr, options.level)
+    if fast is not None:
+        return fast
     luma = (
         0.2126 * arr[..., 0]
         + 0.7152 * arr[..., 1]
@@ -115,11 +121,17 @@ def apply_posterize(arr: np.ndarray, options: PosterizeOptions) -> np.ndarray:
     # an extra top band, yielding ``levels + 1`` distinct tones, and even for
     # divisors the steps were unevenly spaced.
     divisor = levels - 1
-    rgb = arr[..., :3].astype(np.float32)
+    # Each output byte depends only on the same input byte, so the arithmetic
+    # runs once per byte value and the image is looked up through the table.
+    rgb = np.arange(256, dtype=np.float32)
     bucket = np.round(rgb / 255.0 * divisor)
     snapped = np.round(bucket / divisor * 255.0)
+    table = np.clip(snapped, 0, 255).astype(np.uint8)
+    fast = native.tone_luts(arr, np.arange(256, dtype=np.uint8), table, table, table)
+    if fast is not None:
+        return fast
     out = arr.copy()
-    out[..., :3] = np.clip(snapped, 0, 255).astype(np.uint8)
+    out[..., :3] = table[arr[..., :3]]
     return out
 
 

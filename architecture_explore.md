@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-11-27 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-04 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -33,6 +33,7 @@
    - [6.16 外部 `rigora.desktop_pet`](#616-外部-rigoradesktop_pet)
    - [6.17 `Imervue/plugin/`](#617-imervueplugin)
    - [6.18 `Imervue/mcp_server/`](#618-imervuemcp_server)
+   - [6.19 `Imervue/native/`](#619-imervuenative)
 7. [`plugins/` 外掛實作](#7-plugins-外掛實作)
 8. [`tests/` 測試體系](#8-tests-測試體系)
 9. [建置、封裝與 CI](#9-建置封裝與-ci)
@@ -66,28 +67,29 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 917 | 166,532 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,967 |
-| `Imervue/gui/` | 253 | 39,481 |
-| `Imervue/image/` | 154 | 16,107 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 92 | 14,215 |
-| `Imervue/multi_language/` | 8 | 16,278 |
+| `tests/` | 928 | 169,622 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,000 |
+| `Imervue/gui/` | 253 | 39,818 |
+| `Imervue/image/` | 154 | 16,311 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
+| `Imervue/multi_language/` | 8 | 16,333 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,274 |
-| `Imervue/menu/` | 25 | 4,051 |
-| `Imervue/` 根層 | 17 | 2,055 |
-| `Imervue/plugin/` | 23 | 3,337 |
-| `Imervue/system/` | 35 | 3,660 |
+| `Imervue/menu/` | 25 | 4,049 |
+| `Imervue/` 根層 | 17 | 2,062 |
+| `Imervue/plugin/` | 23 | 3,341 |
+| `Imervue/system/` | 35 | 3,718 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `plugins/`（19 個外掛） | 94 | 16,727 |
-| `scripts/`（開發與發佈工具） | 12 | 1,904 |
-| **總計** | **1,964** | **342,629** |
+| `plugins/`（19 個外掛） | 94 | 16,741 |
+| `scripts/`（開發與發佈工具） | 14 | 2,179 |
+| `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
+| **總計** | **1,981** | **347,991** |
 
-其中 `Imervue/` 套件本身 941 檔 / 157,466 行。
+其中 `Imervue/` 套件本身 945 檔 / 159,449 行。
 
-測試碼與產品碼比約 **0.96 : 1**（166,532 vs 174,193 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（169,622 vs 176,190 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -355,7 +357,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_identity.py` | 45 | Recipe 幾何、slider、曲線與 extra 的 identity 判斷及舊 EXIF 方位相容。 |
 | `recipe_values.py` | 79 | Slider/curve 欄位分類、neutral extra 規則與 canonical 值轉換；normalized 固定建構 Recipe。 |
 | `recipe_geometry.py` | 58 | RGBA 旋轉、翻轉、裁切及檔案 quarter-turn 後的 recipe 座標轉換。 |
-| `recipe_pixels.py` | 80 | 白平衡、曝光、亮暗部、vibrance、PIL 色彩與 tone-curve 階段。 |
+| `recipe_pixels.py` | 94 | 白平衡、曝光、亮暗部、vibrance、PIL 色彩與 tone-curve 階段；曝光、亮度／對比、飽和度先試 `native.channel_gain`／`native.enhance`（重現 Pillow `ImageEnhance` 的 blend）。 |
 | `recipe_optional_effects.py` | 76 | Levels、channel mixer、gradient map、lens flare、film grain 共用 lazy import/decode/apply 政策；decode 錯誤仍向外傳遞。 |
 | `recipe_color_effects.py` | 76 | Split toning、LUT 與 threshold/posterize 各自的轉換及例外政策；保留 threshold 部分結果。 |
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
@@ -365,18 +367,18 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_store_identity.py` | 83 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 查詢前先把存在舊版 identity 下的 recipe 搬到新 identity（每個檔案只搬一次） |
 | `recipe_store_persistence.py` | 133 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
-| `recipe_adjustments.py` | 125 | `Recipe.apply` 用到的逐通道色調調整 |
+| `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
 | `develop_backends.py` | 136 | CPU fallback reason 與 generation-specific provider leases，保留其他視窗 GPU registration |
 | `recipe_diff.py` | 63 | 兩個 recipe 的 diff 與選擇性合併 |
 | `develop_presets.py` | 102 | 具名顯影預設與批次 recipe 同步 |
 
 #### 色調 / 顏色
 
-`curves.py`(245) 曲線 · `tone_curve.py`(152) flag-based 曲線 · `levels.py`(95) 黑白場+gamma ·
-`channel_mixer.py`(129) 3×3 矩陣 · `hsl_mixer.py`(109) 分頻 HSL · `split_toning.py`(67) ·
-`gradient_map.py`(169) · `gradient_perceptual.py`(144) OkLab/OkLCH 感知混色 ·
-`colormap.py`(63) 科學色階 · `lut.py`(265) Adobe `.cube` 讀取與套用（含 Resolve 的 `LUT_*_INPUT_RANGE`、BOM）·
-`auto_color_balance.py`(190) 四種自動白平衡 · `posterize.py`(130) · `solarize.py`(51) ·
+`curves.py`(245) 曲線 · `tone_curve.py`(157) flag-based 曲線（套用四張 LUT 先試 `native.tone_luts`） · `levels.py`(100) 黑白場+gamma（表經 `native.tone_luts` 套用） ·
+`channel_mixer.py`(134) 3×3 矩陣 · `hsl_mixer.py`(109) 分頻 HSL · `split_toning.py`(76) ·
+`gradient_map.py`(175) · `gradient_perceptual.py`(144) OkLab/OkLCH 感知混色 ·
+`colormap.py`(63) 科學色階 · `lut.py`(271) Adobe `.cube` 讀取與套用（含 Resolve 的 `LUT_*_INPUT_RANGE`、BOM；3D LUT 先試 `native.effects.lut3d`）·
+`auto_color_balance.py`(190) 四種自動白平衡 · `posterize.py`(142)（色調分離改為 256 項表，臨界值走 `native.effects.threshold`）· `solarize.py`(51) ·
 `velvia.py`(65) 亮度加權飽和 · `film_negative.py`(67) 負片轉正 · `filmic_tonemap.py`(94) ·
 `tone_equalizer.py`(80) 分區曝光 · `soft_proof.py`(65) ICC 軟打樣 + 色域外標示
 
@@ -397,7 +399,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 藝術效果 / 疊加
 
-`film_grain.py`(146) · `lens_flare.py`(165) · `glow.py`(70) Orton bloom · `emboss.py`(85) ·
+`film_grain.py`(154)（雜訊仍由 NumPy 亂數產生，box blur 與疊加走 `native.effects`）· `lens_flare.py`(186)（`native.effects.lens_flare`，`exp` 捨入可差 1）· `glow.py`(70) Orton bloom · `emboss.py`(85) ·
 `frosted_glass.py`(49) · `dither.py`(56) Bayer · `pixel_sort.py`(58) · `graduated_density.py`(103) ND 漸層 ·
 `false_color.py`(56) 曝光分區上色 · `meme.py`(100) · `photo_frame.py`(67) 相框/拍立得/說明文字 ·
 `watermark.py`(137) · `scale_bar.py`(71) 比例尺 · `test_charts.py`(75) 校正圖表產生
@@ -411,14 +413,14 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 遮罩 / 修補 / 圖層
 
-`masks.py`(296) 筆刷/放射/線性遮罩 · `layers.py`(258) 疊加圖層合成 · `healing.py`(103) OpenCV inpaint ·
-`clone_stamp.py`(137) · `inpaint.py`(54) 無模型擴散修補 · `segmentation.py`(130) 天空/前景/背景遮罩 ·
+`masks.py`(333) 筆刷/放射/線性遮罩（alpha 圖、混合與亮度／對比／飽和度先試 `native.effects`／`native.enhance`；筆刷只算每點的外接框） · `layers.py`(263) 疊加圖層合成（混合先試 `native.effects.layer_blend`）· `healing.py`(103) OpenCV inpaint ·
+`clone_stamp.py`(137) · `inpaint.py`(59) 無模型擴散修補（只更新遮罩像素的 `native.diffuse` 優先） · `segmentation.py`(130) 天空/前景/背景遮罩 ·
 `saliency.py`(170) 啟發式顯著性 + 三分法裁切建議
 
 #### 二值化 / 文件
 
 `binarize.py`(49) Sauvola · `otsu.py`(59) · `steganography.py`(75) LSB 隱寫 ·
-`ela.py`(53) 錯誤層級分析 · `copy_move.py`(84) 複製貼上偽造偵測
+`ela.py`(53) 錯誤層級分析 · `copy_move.py`(94) 複製貼上偽造偵測（區塊特徵走 `native.block_features`，鄰近配對以 NumPy 向量化）
 
 #### I/O、格式與快取
 
@@ -456,20 +458,20 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 ### 6.10 `Imervue/gpu_image_view/`
 
-OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（351 行）只保留 GL 生命週期與 Qt 事件覆寫，
+OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命週期與 Qt 事件覆寫，
 其餘拆成約 40 個協作者。有兩種顯示狀態：**tile wall**（縮圖牆）與 **deep zoom**（單張深縮放）。
 
 #### 檢視器主體與渲染
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `gpu_image_view.py` | 351 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`、show／hide／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
+| `gpu_image_view.py` | 358 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
 | `view_recipe.py` | 83 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom） |
 | `view_browse_actions.py` | 100 | `ViewBrowseActionsMixin`：當前路徑、狀態列同步、書籤切換、剪貼簿貼上、快捷鍵動作、瀏覽歷史、色標／cull、隨機跳圖、縮放位置記憶與本地化 toast |
-| `view_resources.py` | 165 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、清空 tile wall |
+| `view_resources.py` | 216 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 123 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
-| `view_state_init.py` | 279 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
-| `deep_zoom_loading.py` | 307 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽解碼→完整解碼、套 recipe、過期結果丟棄、失敗重試一次、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`） |
+| `view_state_init.py` | 281 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
+| `deep_zoom_loading.py` | 309 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽解碼→完整解碼、套 recipe、過期結果丟棄、失敗重試一次、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`；影片在載入封面影格的同時就交給影片疊層播放） |
 | `shown_file_watch.py` | 87 | `ShownFileWatch`：deep zoom 顯示中那張圖的檔案監看；`load_deep_zoom_image` 每次載入時 `follow` 並記下大小與修改時間，之後每 `POLL_MS`（500 ms）用 `os.stat` 量一次，變了之後又連續一次沒變（寫完了）才經 `_reload_rewritten_image` 重新載入並重解縮圖；外部編輯器就地覆寫、寫副本再改名蓋過去、保留原修改時間的存檔都看得到。刻意不用 `QFileSystemWatcher` 監看檔案：在 Windows 上它讓其他程式改名蓋過去的存檔約一成被拒絕存取（實測 600 次 54 次），資料夾監看與 `os.stat` 都不會 |
 | `view_fitting.py` | 304 | `ViewFittingMixin`：fit window/width/height、新圖初始視圖、版面／換螢幕／載入後的 settle 重算（`settle_poll`） |
 | `prefetch_memory.py` | 127 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
@@ -485,6 +487,8 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（351 行）只保留 GL 生命
 | `overlay_inspect.py` | 173 | `OverlayInspectMixin`：像素格線與 hover RGB HUD、deep zoom 與圖磚牆放大鏡、橡皮筋縮放框 |
 | `overlay_filmstrip.py` | 143 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
 | `overlay_style.py` | 26 | 疊層共用的字型與顏色常數，以及 numpy RGBA → `QPixmap` 轉換 |
+| `video_player.py` | 438 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名） |
+| `video_playback.py` | 138 | 影片播放器的純運算：時間碼、跳轉與速度階梯（`PLAYBACK_RATES` 0.25×–4×）、滾輪音量、letterbox 矩形、`player_is_stale` 判斷、`VideoPlayerPrefs`（`to_dict`／`from_dict`，壞值退回預設） |
 | `tile_badges.py` | 93 | 圖磚徽章繪製：色彩標籤條、收藏、書籤、星等、堆疊數、日期、影片播放圓鈕（純 `QPainter`，不需 GL） |
 | `texture_upload.py` | 162 | 統一 RGBA 材質上傳（含 RGB→RGBA padding） |
 | `pbo_uploader.py` | 243 | Pixel-Buffer-Object 串流上傳，避免 GUI 執行緒卡在驅動 staging copy |
@@ -507,7 +511,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（351 行）只保留 GL 生命
 | `input_controller_zoom.py` | 219 | `InputZoomMixin`：滾輪／鍵盤縮放與縮放極限 toast、雙擊 fit↔100%、minimap 點擊導航、框選放大；擁有 `ZOOM_MIN`/`ZOOM_MAX` 與步進常數 |
 | `input_controller_tiles.py` | 161 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
 | `key_input_handler.py` | 303 | 鍵盤事件路由；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
-| `key_action_dispatcher.py` | 359 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作 |
+| `key_action_dispatcher.py` | 399 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
 | `browse_features.py` | 195 | Deep-zoom 瀏覽行為：filmstrip 導航、閱讀模式捲動、平移夾限 |
 | `history_controller.py` | 119 | Alt+←/→ 瀏覽歷史堆疊 |
 | `drop_handler.py` | 73 | 拖放檔案/資料夾開啟 |
@@ -892,7 +896,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 筆刷引擎
 
-`brush_engine.py`(341) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項，並轉出下兩檔的名稱 · `brush_kernels.py`(134) 圓形 / 方形筆尖核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(294) 單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集） · `gpu_brush.py`(686) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
+`brush_engine.py`(341) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項，並轉出下兩檔的名稱 · `brush_kernels.py`(134) 圓形 / 方形筆尖核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(300) 單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，其他 11 種模式先試 `native.effects.brush_blend`，都直接寫入畫布的切片） · `gpu_brush.py`(686) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
 `painterly.py`(310) 筆畫式油畫算繪（Hertzmann 的多尺寸彎曲筆畫；每筆用 `BrushStroke` 畫，沿筆向抹出刷毛紋、以高度打光做出厚塗；只用 NumPy：高斯模糊借 `image/local_contrast.gaussian_plane`；CLI 的 `painterly` 子指令與 WaywardCrown 的頭像產生器用它，見 `architecture.md` §6）· `brush_dynamics.py`(150) · `brush_random.py`(169) 每筆觸點的散佈 / 色彩抖動 / 依筆傾斜收窄並轉向筆尖（`BrushStroke` 依 Brush dock 設定套用）· `brush_cursor.py`(515) 筆跡游標預覽 ·
 `brush_presets.py`(349) · `default_brush_presets.py`(164) · `brush_preset_io.py`(240) 含外部格式匯入 ·
 `brush_preset_dialog.py`(264) · `brush_kind_preview.py`(89) · `brush_tip_capture.py`(137) 從選區擷取筆尖 ·
@@ -903,19 +907,19 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 選取 / 變形
 
-`selection.py`(295) · `selection_ops.py`(325) 選區精修 · `selection_transform.py`(202) 仿射變換 ·
+`selection.py`(300)（套索多邊形填色先試 `native.polygon_mask`）· `selection_ops.py`(335) 選區精修（擴大／縮小／平滑都經 `_grow`／`_shrink`，先試 `native.dilate4`／`erode4`） · `selection_transform.py`(202) 仿射變換 ·
 `marquee.py`(93) 選區邊界線段 · `quick_mask.py`(219) 快速遮罩 · `magnetic_lasso.py`(118) 磁性套索（Options bar 的 Magnetic，放開時把套索輪廓吸到 10 px 內最強邊緣）·
 `stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) · `liquify.py`(262) + `liquify_dialog.py`(288) 液化 ·
 `crop.py`(93) + `crop_tool.py`(90) · `canvas_transforms.py`(76) · `image_resize.py`(149)
 
 #### 填色 / 形狀 / 向量 / 文字
 
-`fill.py`(372) 洪水填色 · `auto_region_fill.py`(253) 一次填滿所有封閉區 · `auto_base_color.py`(344) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；以列段 union-find 標記區域，A4 300dpi 一頁不到一秒）·
+`fill.py`(377) 洪水填色（連通區先試 `native.flood_fill4`）· `auto_region_fill.py`(258) 一次填滿所有封閉區（連通塊標記先試 `native.label4`）· `auto_base_color.py`(350) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；先試 `native.label4`，否則以列段 union-find 標記區域，編號相同）·
 `divide_layer.py`(158) 依顏色拆圖層 · `gradient.py`(168) + `gradient_editor.py`(324) 多色標漸層（存在設定，增刪移改色標）+ `gradient_editor_dialog.py`(256) 漸層編輯器（Options bar 的 Edit…）+
-`gradient_map_presets.py`(88) · `shape_engine.py`(265) ·
+`gradient_map_presets.py`(88) · `shape_engine.py`(268)（描邊內緣經 `selection_ops._shrink`）·
 `bezier_path.py`(217) + `pen_commit.py`(130) 鋼筆工具 ·
 `vector_layer.py`(311) 非破壞性向量線條 · `binary_layer.py`(139) 1-bit 墨線圖層 ·
-`image_trace.py`(220) 遮罩 → 輪廓向量化 ·
+`image_trace.py`(223) 遮罩 → 輪廓向量化（`find_contours` 先試 `native.contours`；樣式表 13／14 曾對調，洞的輪廓不會閉合，2026-12-04 修正） ·
 `text_render.py`(225) · `text_tool.py`(209) · `text_on_path.py`(173) 沿折線排字 ·
 `text_on_selection.py`(92) 沿選區輪廓排字（Manga > Text Along Selection…，新「Text」圖層）
 
@@ -952,7 +956,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `rulers.py`(492) 繪圖輔助尺 · `snap_guides.py`(124) ·
 `visual_guides.py`(262) 像素格線 · `multi_view.py`(246) 同文件第二視窗 ·
 `size_hud.py`(138) + `size_hud_bridge.py`(63) 筆刷大小 HUD · `welcome_overlay.py`(221) ·
-`layer_thumbnail.py`(183) · `layer_effects.py`(341) 陰影/外光暈/描邊
+`layer_thumbnail.py`(183) · `layer_effects.py`(329) 陰影/外光暈/描邊（描邊帶經 `selection_ops._grow`／`_shrink`）
 
 #### 工作區骨架與選單
 
@@ -1097,6 +1101,22 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ---
 
+### 6.19 `Imervue/native/`
+
+選用的 C++ 核心：只收 Python 寫成逐像素迴圈、或整張圖反覆跑的運算（已向量化、只跑一次的 NumPy 程式本來就在 C 裡跑，搬過來幾乎沒收益）。編譯時關閉浮點收縮（MSVC `/fp:precise`、GCC／Clang `-ffp-contract=off`），讓核心的捨入與 Python 參考實作一致。擴充模組 `Imervue.native._core` 由根目錄 `setup.py`（38 行）在 `IMERVUE_BUILD_NATIVE=1` 時以 C++17 建置，`optional=True`：沒有編譯器也照常安裝。只用 CPython C API 與 buffer protocol，不需要 NumPy 標頭或 binding 函式庫，建置依賴只有已鎖定的 setuptools。
+
+| 模組 | 行數 | 功用 |
+| --- | ---: | --- |
+| `__init__.py` | 263 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`、`polygon_mask`、`contours`、`block_features`、`min_vertical_seam`、`diffuse`、`dilate4`、`erode4`，以及 develop 階段的 `channel_gain`、`highlights_shadows`、`whites_blacks`、`vibrance`、`enhance`、`tone_luts`）；負責配置輸出陣列、轉成連續的 1-byte 遮罩或 float64，grow／shrink 以 `np.packbits` 打包成每字 64 像素再交給核心；擴充模組不存在、`IMERVUE_NATIVE=0`、或輸入超出核心處理範圍（非有限座標、空遮罩、非 HxWx4 uint8）時回傳 `None`，呼叫端改跑自己的 Python／NumPy 實作 |
+| `_common.hpp` | 185 | 四個原始檔共用：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、`RowView`（列之間可有間隔的 HxWx4 切片，給筆刷寫入畫布的一塊）、`same_shape`、`require_columns`、`rgba_pair`、`for_each_pixel`，以及把列切成每執行緒一帶的 `parallel_bands`／`parallel_rows`（在釋放 GIL 後呼叫） |
+| `_core.cpp` | 692 | 模組本體：4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；`PyInit__core` 再加入 `_develop.cpp`、`_effects.cpp` 與 `_blend.cpp` 的函式；計算期間釋放 GIL |
+| `_develop.cpp` | 348 | Modify develop 前段，每階段一個多執行緒 pass、之間仍是 uint8（與 Python 管線一致）：`channel_gain`（白平衡、曝光）、`highlights_shadows`、`whites_blacks`、`vibrance`，逐步重現 NumPy float32 運算（Python float 先捨入成 float32）；`pil_enhance` 重現 Pillow `ImageEnhance` 的 Brightness／Contrast／Color（Pillow 整數 luma、`Image.blend` 截斷，外插才裁切，factor 0／1 直接複製）；`apply_luts`（色調曲線、色階、色調分離）。輸出只取決於同通道輸入位元組的階段先算 256 項表再查表，結果與逐像素相同 |
+| `_effects.cpp` | 701 | develop 後段與筆刷：`lut3d`（三線性內插；NumPy 的 `float32 - int32` 升為 float64，所以內插與混合以 double 計算）、`mask_alpha`（放射／線性／筆刷遮罩 alpha，筆刷只算外接框）、`alpha_blend`、`box_blur`（重現底片顆粒的邊緣填補與 float32 累加）、`add_noise`、`lens_flare`（`expf`，可差 1）、`split_toning`、`channel_mixer`、`threshold`、`gradient_map`、`brush_normal`（整數 alpha-over，透明像素先換成筆刷色） |
+| `_blend.cpp` | 198 | 混合模式：`brush_blend`（筆刷 normal 以外的 11 種模式，`blend_modes.blend_rgb` 逐式照抄，透明像素先換成筆刷色，寫入畫布切片）、`layer_blend`（develop 圖層堆疊的 normal／multiply／screen／overlay 與不透明度）；兩者都是 float32，唯一的函式庫呼叫是 IEEE 精確的 `sqrt`，所以逐位元相同 |
+| `effects.py` | 165 | `_effects.cpp` 與 `_blend.cpp` 的 wrapper；介面與 `__init__.py` 相同（無法執行時回傳 `None`，筆刷回傳 `False`）；`_BRUSH_MODES` 必須與 `blend_modes.BLEND_MODES` 同順序（`tests/test_native_effects.py` 把關） |
+
+呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms；4K develop 配方（11 個滑桿 + 色調曲線）4–5 s → 225 ms，位元組完全相同（約定容差為每 8-bit 通道 ±1，`tests/test_native_develop.py`）。develop 後段（4K）：3D LUT 7.0 s → 187 ms、三個局部遮罩 6.8 s → 645 ms、分割色調 928 → 71 ms、色版混合器 1016 → 40 ms、色階／漸層對應／臨界值／色調分離約 15–25 倍、鏡頭光暈 936 → 153 ms、底片顆粒約 2 倍（亂數占大半）；水彩筆刷 200 px 一筆 2.8 s → 296 ms；其他 11 種筆刷模式 120 px 一筆 0.43–0.70 s → 0.13–0.19 s；圖層堆疊一層（4K）文字 0.78–0.99 s → 0.10–0.14 s、LUT 圖層 9.3–10.2 s → 0.23–0.29 s、圖片圖層 1.0–1.4 s → 0.41–0.46 s（其餘為 Pillow 解碼與縮放）（`tests/test_native_effects.py`，除鏡頭光暈外逐位元相同）。
+
 ## 7. `plugins/` 外掛實作
 
 **外掛 vs 主程式的判準不是「AI 功能就進外掛」，而是相依表面：**
@@ -1112,14 +1132,14 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `spanish_translation` | 3 / 1,928 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
-| `ai_object_remove` | 4 / 832 | 點選物件 → 洪水填色遮罩 → 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |
+| `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |
 | `object_splitter` | 4 / 704 | 去背 + 連通元件（`_components.py`，scipy 為主、BFS 後備，外掛與 `_runner.py` 共用）→ 每個物件存成透明 PNG | rembg |
 | `gpu_develop` | 7 / 691 | 可選 API-3 wgpu batch provider；只選 discrete GPU，Vulkan/D3D12/Metal policy、bounded buffer slices、whole-image contrast two-pass、GPU table/mixed math 與 CPU remainder。threshold/posterize enabled 時整個 recipe CPU reference，避免 1-byte rounding 經 discontinuity 放大。新匯出 dialog 預設 CPU；GPU explicit opt-in，normal mixed recipes approximation 非 byte exact，裝置／runtime 失敗 CPU fallback。actual fixed 640k/24MP/60MP reports 見 docs/performance/gpu-develop-20261007.md；無模型權重、不是 HDR/wide-gamut editor | wgpu（首次使用時安裝） |
 | `video_source` | 3 / 616 | 瀏覽影片並抽出靜幀 | imageio-ffmpeg |
 | `cloud_share` | 3 / 486 | 上傳到 WebDAV / Imgur（HTTPS-only 守衛）；uploaders.py 將 WebDAV 檔名編為單一路徑片段，保留 base query／fragment；僅在使用者按下上傳時執行 | — |
 | `ai_motion_deblur` | 3 / 480 | Wiener 反捲積 + 選用 ONNX | onnxruntime |
 | `ai_portrait_relight` | 3 / 464 | 啟發式 Lambert 打光 + 選用 ONNX | onnxruntime |
-| `ai_smart_resize` | 3 / 459 | Seam carving 內容感知縮放 | — (重運算) |
+| `ai_smart_resize` | 3 / 463 | Seam carving 內容感知縮放；接縫搜尋在主程式有 `Imervue.native` 時走 `min_vertical_seam`，刪除／插入接縫以 NumPy 向量化 | — (重運算) |
 | `npr_filters` | 3 / 428 | 鉛筆 / 油畫 / 水彩 / 線稿 | opencv-python |
 | `ai_colorize` | 3 / 406 | 黑白上色：啟發式調色盤 + ONNX | onnxruntime |
 | `ai_denoise` | 3 / 366 | 雙邊濾波（純 NumPy）或 ONNX 神經降噪 | onnxruntime |
@@ -1200,10 +1220,11 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 | AppImage | `packaging/build_appimage.sh` | Linux |
 | 跨平台說明 | `packaging/CROSS_PLATFORM.md` | |
 | CI | `.github/workflows/test.yml`、`release.yml` | release.yml 釘死所有相依且 wheels-only；**Nuitka 只有 sdist，必須維持 `--no-binary` 豁免**。持有 PyPI token 的兩個 job（`release.yml` 的 `release`、`test.yml` 的 `publish-dev`）只安裝雜湊鎖定的 `.github/requirements/publish.txt`（`build`、`twine`、`setuptools`，由同目錄的 `publish.in` 產生，指令寫在 `publish.in` 開頭），並以 `python -m build --no-isolation` 建置，所以建置後端也是鎖定的那一版；這兩個 job 出現其他 `pip install`、隔離建置，或 `build-system.requires` 的下限高於鎖定版本時，`tests/test_workflow_actions.py` 會失敗 |
-| dev 頻道發佈 | `test.yml` 的 `publish-dev` job、`scripts/dev_release.py`、`dev.toml` | 推到 `dev` 且 `lint`／`docs`／`fast`／`extended`／`real-gl` 全過後，以 `dev.toml` 建出 `Imervue_dev` 上傳 PyPI；只在該 commit 仍是 `dev` 頂端、且 wheel 與 PyPI 上最新一版內容不同時才上傳。版號由 `dev_release.py` 取 PyPI 最新版加一個 patch（`dev.toml` 的版號只是下限），不回寫 repo。建置工具與 release.yml 相同：兩邊都只安裝 `.github/requirements/publish.txt`，並以 `python -m build --no-isolation` 建置（`tests/test_dev_release.py` 把關）；`dev.toml` 與 `pyproject.toml` 出貨內容一致由 `tests/test_packaging_metadata.py` 把關 |
+| dev 頻道發佈 | `test.yml` 的 `dev-version`／`native-wheels`／`publish-dev` job、`scripts/dev_release.py`、`dev.toml` | 推到 `dev` 時 `dev-version` 以 `dev_release.py prepare` 從 `dev.toml` 寫出帶新版號的 `pyproject.toml`（artifact `dev-pyproject`），`native-wheels` 以它建平台 wheel；`lint`／`docs`／`fast`／`extended`／`real-gl` 全過後 `publish-dev` 建 sdist 與純 Python wheel、加入平台 wheel、`native_wheels.py verify` 後上傳；只在該 commit 仍是 `dev` 頂端、且純 Python wheel 與 PyPI 上最新一版不同（或最新一版沒有平台 wheel）時才上傳。版號由 `dev_release.py` 取 PyPI 最新版加一個 patch（`dev.toml` 的版號只是下限），不回寫 repo。建置工具與 release.yml 相同：兩邊都只安裝 `.github/requirements/publish.txt`，並以 `python -m build --no-isolation` 建置（`tests/test_dev_release.py` 把關）；`dev.toml` 與 `pyproject.toml` 出貨內容一致由 `tests/test_packaging_metadata.py` 把關 |
 | 實際 GL regression | `scripts/verify_gl_report.py`、`tests/test_workspace_lifecycle_gl.py`、`tests/test_tile_textures_gl.py` | 獨立 Linux／Mesa／Xvfb job；先 ldd 檢查 XCB／GLX runtime，uncaptured Qt diagnostics，再 no-skip／case count／renderer evidence gate；像素、貼圖容量／zoom／handles 與跨工作區／多文件／異常／多視窗行為；正常 Windows headless jobs 仍 skip GL construction |
 | 正式程式碼複雜度盤點 | `scripts/complexity_inventory.py`（323 行）、`tests/test_complexity_inventory.py` | 依檔名分頁取得 Codacy 指定分支的完整分析，前後核對提交；逐一比對 Imervue 與 plugins 的來源雜湊。超標、缺漏、來源變更、讀取失敗均不可算通過；基準與執行規則記於 `docs/quality/`，不調高門檻或新增排除 |
 | 開發效能基準 | `scripts/performance_benchmark.py`（428 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（107 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
+| 原生 C++ 核心 | `setup.py`、`Imervue/native/*.cpp`／`_common.hpp`、`MANIFEST.in`、`.github/workflows/native-wheels.yml`、`scripts/native_wheels.py`（175 行） | `IMERVUE_BUILD_NATIVE=1` 時以 `optional` 擴充模組建置（沒有編譯器仍可安裝，退回 NumPy），`require` 時建置失敗即報錯；未設定則是純 Python wheel。`test.yml` 的 `fast`／`extended` 以 `require` 就地建置並 import 確認。`native-wheels.yml`（reusable，不碰 PyPI token）以 cibuildwheel 4 建 16 個平台 wheel：CPython 3.11–3.14 × Windows x64、Linux x86_64 manylinux、macOS arm64／x86_64（x86_64 在 arm64 runner 交叉編譯，無法載入測試）；工具來自雜湊鎖定的 `native-wheels.txt`，每個 build 環境以 `--no-isolation` 使用 `native-build.txt` 的 setuptools（與 `publish.txt` 同版，`tests/test_native_wheels.py` 把關）；Windows wheel 由 delvewheel 修復，把 `msvcp140.dll` 換名收進 `imervue.libs` 並在 `Imervue/__init__.py` 加 DLL 路徑（Python 不附 C++ runtime；2026-12-04 在沒有 VC++ redistributable 的機器上驗證過安裝後可用）。`native_wheels.py check` 確認每個 wheel 都含 `_core` 並直接從 wheel 載入本機那一個、以 memoryview 呼叫 `label4`／`flood_fill4`；`verify` 在上傳前要求一個 sdist、一個 `py3-none-any` 與 16 個平台 wheel、版本一致。pull request 也會建 wheel，讓 Linux／macOS 的編譯錯誤在合併到 `main`（會先推 tag）之前出現 |
 | PyPI 套件內容 | `pyproject.toml`、`dev.toml` 的 `[tool.setuptools.packages] find`，`MANIFEST.in` | 兩個 wheel 都只裝一個頂層套件 `Imervue`：`find` 的 `include = ["Imervue", "Imervue.*"]` 把套件探索限制在它底下，否則有 `__init__.py` 的 `tests/` 會被裝成頂層 `tests` 套件。sdist 也不帶測試（`MANIFEST.in` 最後一行的 `prune tests`；少了它 setuptools 會自動把 `tests/test_*.py` 收進 sdist），測試只從 repo 的 checkout 執行。`namespaces = false` 會丟掉沒有 `__init__.py` 的目錄。三件事都由 `tests/test_packaging_metadata.py` 把關 |
 | 文件 | `docs/`（Sphinx，10 語言）+ `README.md` 與 `README/`（9 語言） | `README.md` 與 `docs/en` 是正規來源；CI 以 `sphinx -W` 建置，警告即失敗。翻譯檔裡行內標記緊鄰中日韓文字時，要在標記與文字之間加 `\ `（跳脫空白），CJK 標題底線要以顯示寬度（全形算 2）計 |
 
@@ -1412,6 +1433,10 @@ GPU 顯影以固定 640k/24MP/60MP actual Vulkan device 量測 host upload/readb
 Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `replace_atomically`，失敗保留既有目的檔；漫畫的獨立圖片逐頁提交，CBZ／PDF 則完成整個檔案後才提交。搬移／複製的 exclusive publication 與覆寫匯出的 atomic replacement 是不同契約，sidecar 仍共用搬移規則。
 
 主視窗在確認可關閉後明確呼叫 Puppet／Desktop Pet `shutdown()`，不依賴 child closeEvent。`rigora/puppet/workspace_reset.py` 釋放錄影／批次輸出、VTS、live drivers、idle／motion playback 與 preview；`pet_workspace.py`／`pet_window.py` 關閉 overlay、timers、speech 與 feature controllers。shutdown 可重複呼叫；input shutdown 先停用 audio callback；webcam shutdown 停用 pump 並設 stop event，保留 thread reference，由 worker finally 釋放 camera，阻塞 device read 不等待於 Qt 執行緒。`gui/auto_tag_dialog.py` 使用 WorkerHost retirement，close／Esc 不等待目前 classifier；取消於下一張圖片前生效。pip 另以實際子行程與 Timer 管理阻塞 stdout 的期限與清理。
+
+### 10.20 原生核心與 NumPy 後備
+
+搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。外掛只能以 `try`／`getattr` 取用（舊版主程式沒有 `Imervue.native` 或缺某個 wrapper）。核心不一定比 NumPy 快：逐次擴張原本是整張 bool 陣列的 NumPy 運算，改成距離轉換反而在小半徑時較慢，最後以位元平行的同一步驟才全面勝出，所以每個移植都要量測兩條路徑。develop 階段的約定是每 8-bit 通道最多差 1（NumPy 的 SIMD `exp`／`pow` 與 C 函式庫捨入不同，日後的階段未必能逐位元相同）；目前移植的階段都沒用到這些函式，實際輸出逐位元相同。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
 
 ---
 

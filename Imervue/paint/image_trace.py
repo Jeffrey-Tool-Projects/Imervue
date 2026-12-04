@@ -11,12 +11,16 @@ The output is a list of polylines, each itself a list of
 midpoints (so coordinates are typically 0.5-stepped) — the caller
 can quantise back to ints if a pixel-grid path is needed.
 
-Pure numpy / Python; the marching-squares table is a 16-entry
-dictionary so the per-cell decision is constant time.
+The marching-squares table is a 16-entry dictionary so the per-cell
+decision is constant time. :func:`find_contours` runs the C++ kernel
+(``Imervue.native.contours``) when it is built; this Python code is its
+reference and fallback.
 """
 from __future__ import annotations
 
 import numpy as np
+
+from Imervue import native
 
 # Marching-squares segment table.
 # Bit packing: bit 0 = TL, bit 1 = TR, bit 2 = BR, bit 3 = BL.
@@ -28,7 +32,9 @@ _RIGHT = (1.0, 0.5)
 _BOTTOM = (0.5, 1.0)
 _LEFT = (0.0, 0.5)
 
-# Each pattern entry is a list of (start, end) segment pairs.
+# Each pattern entry is a list of (start, end) segment pairs. A one-corner
+# pattern cuts off that corner; a three-corner pattern cuts off the one
+# corner left out; both join the two edge midpoints beside that corner.
 _PATTERNS: dict[int, list[tuple[tuple[float, float], tuple[float, float]]]] = {
     0:  [],
     1:  [(_LEFT, _TOP)],            # TL only
@@ -37,24 +43,16 @@ _PATTERNS: dict[int, list[tuple[tuple[float, float], tuple[float, float]]]] = {
     4:  [(_RIGHT, _BOTTOM)],        # BR only
     5:  [(_LEFT, _TOP), (_RIGHT, _BOTTOM)],   # saddle
     6:  [(_TOP, _BOTTOM)],          # TR + BR (right column)
-    7:  [(_LEFT, _BOTTOM)],         # TL + TR + BR
+    7:  [(_LEFT, _BOTTOM)],         # TL + TR + BR: BL off
     8:  [(_LEFT, _BOTTOM)],         # BL only
     9:  [(_TOP, _BOTTOM)],          # TL + BL (left column)
     10: [(_LEFT, _BOTTOM), (_TOP, _RIGHT)],   # saddle
-    11: [(_TOP, _BOTTOM)],          # TL + TR + BL — wait, recompute
+    11: [(_RIGHT, _BOTTOM)],        # TL + TR + BL: BR off
     12: [(_LEFT, _RIGHT)],          # BR + BL (bottom row)
-    13: [(_TOP, _RIGHT)],           # TL + BR + BL
-    14: [(_LEFT, _TOP)],            # TR + BR + BL
+    13: [(_TOP, _RIGHT)],           # TL + BR + BL: TR off
+    14: [(_LEFT, _TOP)],            # TR + BR + BL: TL off
     15: [],
 }
-
-# Re-derive entries 7, 11, 13, 14: each is the 3-corner-set whose
-# bit pattern leaves one corner *off*. The single open corner's two
-# adjacent edge midpoints form the segment.
-_PATTERNS[7] = [(_LEFT, _BOTTOM)]    # TL+TR+BR set; BL off → left↔bottom
-_PATTERNS[11] = [(_RIGHT, _BOTTOM)]  # TL+TR+BL set; BR off → right↔bottom
-_PATTERNS[13] = [(_LEFT, _TOP)]      # TL+BR+BL set; TR off → left↔top
-_PATTERNS[14] = [(_TOP, _RIGHT)]     # TR+BR+BL set; TL off → top↔right
 
 
 def find_segments(
@@ -101,6 +99,11 @@ def find_contours(
     a closed path. Open contours (rare with a marching-squares
     source on a finite mask) end at their final segment endpoint.
     """
+    if mask.ndim != 2:
+        raise ValueError(f"mask must be 2-D, got shape {mask.shape}")
+    fast = native.contours(mask)
+    if fast is not None:
+        return fast
     segments = find_segments(mask)
     if not segments:
         return []

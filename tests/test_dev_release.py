@@ -72,8 +72,8 @@ def test_published_keeps_plain_releases_and_their_wheels(monkeypatch):
     monkeypatch.setattr(dev_release, "fetch", lambda url: asked.append(url) or payload)
 
     assert dev_release.published("Imervue_dev") == {
-        (1, 0, 6): None,
-        (1, 0, 7): FILES_HOST + "b.whl",
+        (1, 0, 6): [],
+        (1, 0, 7): [FILES_HOST + "b.whl"],
     }
     assert asked == ["https://pypi.org/pypi/Imervue_dev/json"]
 
@@ -142,7 +142,8 @@ def test_changed_compares_the_built_wheel_with_the_newest_published_one(
     # setuptools writes the normalised project name into the file name: ``imervue_dev``.
     (tmp_path / "imervue_dev-1.0.10-py3-none-any.whl").write_bytes(_wheel("1.0.10"))
     url = FILES_HOST + "imervue_dev-1.0.9-py3-none-any.whl"
-    released = {(1, 0, 8): FILES_HOST + "old.whl", (1, 0, 9): url} if latest else {}
+    native = FILES_HOST + "imervue_dev-1.0.9-cp312-cp312-win_amd64.whl"
+    released = {(1, 0, 8): [FILES_HOST + "old.whl"], (1, 0, 9): [native, url]} if latest else {}
     asked = []
     monkeypatch.setattr(dev_release, "published", lambda name: asked.append(name) or released)
     monkeypatch.setattr(dev_release, "fetch",
@@ -154,9 +155,36 @@ def test_changed_compares_the_built_wheel_with_the_newest_published_one(
 
 def test_changed_publishes_when_the_newest_release_has_no_wheel(tmp_path, monkeypatch):
     (tmp_path / "imervue_dev-1.0.10-py3-none-any.whl").write_bytes(_wheel("1.0.10"))
-    monkeypatch.setattr(dev_release, "published", lambda name: {(1, 0, 9): None})
+    monkeypatch.setattr(dev_release, "published", lambda name: {(1, 0, 9): []})
 
     assert dev_release.changed(tmp_path) is True
+
+
+@pytest.mark.parametrize(("built_native", "released_native", "expected"), [
+    (True, False, True),      # the first build with native wheels goes out though the code is the same
+    (True, True, False),
+    (False, False, False),
+    (False, True, False),
+])
+def test_changed_weighs_native_wheels_only_when_the_newest_release_lacks_them(
+        tmp_path, monkeypatch, built_native, released_native, expected):
+    (tmp_path / "imervue_dev-1.0.10-py3-none-any.whl").write_bytes(_wheel("1.0.10"))
+    if built_native:
+        (tmp_path / "imervue_dev-1.0.10-cp312-cp312-win_amd64.whl").write_bytes(b"native")
+    pure = FILES_HOST + "imervue_dev-1.0.9-py3-none-any.whl"
+    wheels = [pure] + ([FILES_HOST + "imervue_dev-1.0.9-cp312-cp312-win_amd64.whl"]
+                       if released_native else [])
+    monkeypatch.setattr(dev_release, "published", lambda name: {(1, 0, 9): wheels})
+    monkeypatch.setattr(dev_release, "fetch", lambda wanted: _wheel("1.0.9"))
+
+    assert dev_release.changed(tmp_path) is expected
+
+
+def test_pure_wheel_is_found_among_platform_wheels():
+    urls = [FILES_HOST + "x-1-cp311-cp311-win_amd64.whl", FILES_HOST + "x-1-py3-none-any.whl"]
+    assert dev_release.pure_wheel(urls) == urls[1]
+    assert dev_release.pure_wheel(urls[:1]) is None
+    assert dev_release.pure_wheel([]) is None
 
 
 def test_main_writes_the_result_where_the_workflow_reads_it(tmp_path, monkeypatch):
@@ -189,15 +217,21 @@ def test_the_workflow_publishes_only_a_tested_push_to_dev():
     # test.yml also runs for main and for pull requests; the condition keeps both out.
     job = _publish_job()
     assert re.findall(r"^  ([\w-]+):\s*$", _jobs(), flags=re.MULTILINE) == [
-        "lint", "docs", "fast", "extended", "real-gl", "publish-dev"]
-    assert "needs: [lint, docs, fast, extended, real-gl]" in job
+        "lint", "docs", "fast", "extended", "real-gl", "dev-version", "native-wheels",
+        "publish-dev"]
+    assert "needs: [lint, docs, fast, extended, real-gl, dev-version, native-wheels]" in job
     assert "if: github.event_name == 'push' && github.ref == 'refs/heads/dev'" in job
 
 
 def test_the_workflow_uploads_only_a_changed_build_and_keeps_no_credentials():
     job = _publish_job()
     upload = job.index("twine upload")
-    assert job.index("dev_release.py prepare") < job.index(BUILD_COMMAND) < upload
+    # The version comes from dev-version: the pyproject.toml the native wheels were built from.
+    version_job = re.split(r"^  dev-version:\s*$", _jobs(), maxsplit=1, flags=re.MULTILINE)[1]
+    assert "dev_release.py prepare" in version_job.split("\n  native-wheels:", 1)[0]
+    assert "dev_release.py prepare" not in job
+    assert job.index("name: dev-pyproject") < job.index(BUILD_COMMAND) < upload
+    assert job.index("pattern: native-wheels-*") < job.index("native_wheels.py verify dist") < upload
     assert job.index("twine check dist/*") < upload
     assert job.index("dev_release.py changed dist") < upload
     assert job.index("git ls-remote origin refs/heads/dev") < upload
@@ -211,7 +245,7 @@ def test_the_workflow_builds_with_the_tooling_of_the_stable_release():
     # and the build backend are the same versions; a dev package built by other versions
     # would not be the package the stable release builds.
     release = RELEASE_WORKFLOW.read_text(encoding="utf-8").split("\njobs:\n", 1)[1]
-    release_job = release.split("\n  build-exe-windows:", 1)[0]
+    release_job = release.split("\n  publish-pypi:", 1)[1].split("\n  build-exe-windows:", 1)[0]
     for job in (_publish_job(), release_job):
         assert job.count(LOCKED_INSTALL) == 1
         assert job.count("python -m build") == job.count(BUILD_COMMAND) == 1

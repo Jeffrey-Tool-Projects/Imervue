@@ -6,13 +6,16 @@ blocks are reduced to a compact feature, sorted lexicographically, and adjacent
 near-identical features lying far apart spatially are marked as a matched
 clone pair.
 
-Pure NumPy: an O(n log n) sort instead of an O(n²) all-pairs comparison, with
-flat (low-variance) blocks skipped so smooth backgrounds don't false-positive.
+An O(n log n) sort instead of an O(n²) all-pairs comparison, with flat
+(low-variance) blocks skipped so smooth backgrounds don't false-positive. The
+per-block features come from the C++ kernel ``Imervue.native.block_features``
+when it is built (the NumPy loop below is its reference and fallback).
 """
 from __future__ import annotations
 
 import numpy as np
 
+from Imervue import native
 from Imervue.image.sharpness import to_luma
 
 _RGB_CHANNELS = 3
@@ -34,6 +37,10 @@ def _validate(arr: np.ndarray) -> None:
 
 
 def _block_features(gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    fast = native.block_features(
+        gray, block=_BLOCK, pool=_POOL, step=_STEP, std_min=_VARIANCE_MIN)
+    if fast is not None:
+        return fast
     feats: list[np.ndarray] = []
     positions: list[tuple[int, int]] = []
     h, w = gray.shape
@@ -52,15 +59,18 @@ def _block_features(gray: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def _matched_blocks(feats: np.ndarray, positions: np.ndarray, min_distance: int) -> np.ndarray:
+    """Flag both blocks of every lexicographic neighbour pair that matches and lies far apart."""
     flagged = np.zeros(len(feats), dtype=bool)
+    if len(feats) < 2:
+        return flagged
     order = np.lexsort(feats.T[::-1])
-    for i in range(len(order) - 1):
-        a, b = order[i], order[i + 1]
-        if np.abs(feats[a] - feats[b]).sum() > _FEATURE_TOLERANCE:
-            continue
-        dy, dx = positions[a] - positions[b]
-        if np.hypot(dy, dx) >= min_distance:
-            flagged[a] = flagged[b] = True
+    a, b = order[:-1], order[1:]
+    similar = np.abs(feats[a] - feats[b]).sum(axis=1) <= _FEATURE_TOLERANCE
+    offset = positions[a] - positions[b]
+    far = np.hypot(offset[:, 0], offset[:, 1]) >= min_distance
+    pair = similar & far
+    flagged[a[pair]] = True
+    flagged[b[pair]] = True
     return flagged
 
 

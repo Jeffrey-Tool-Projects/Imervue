@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : traits de pinceau, pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving, ainsi que les curseurs de développement de Modify : balance des blancs, exposition, hautes lumières / ombres, blancs / noirs, luminosité / contraste, vibrance / saturation, courbe de tonalité, virage partiel, LUT 3D, masques locaux, niveaux, mélangeur de couches, courbe de dégradé, seuil / postérisation, reflet d'objectif, grain argentique et la pile de calques (3 à 300× sur de grandes images ; une recette de développement 4K environ 20×). Les wheels PyPI pour Windows x64, Linux x86_64 et macOS (Apple silicon et Intel) sous Python 3.11–3.14 et l'exécutable Windows les incluent ; les autres plateformes installent le wheel en Python pur. Dans une copie des sources, compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez `IMERVUE_NATIVE=0` pour l'imposer.
+
 ### Installation comme paquet
 
 ```bash
@@ -262,6 +264,7 @@ L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visuali
 - **JPEG sous tous ses noms** — `.jpe`, `.jfif` et `.jif` s'ouvrent comme `.jpg` (Chrome et Edge sous Windows enregistrent souvent une photo téléchargée en `.jfif`) : dans la visionneuse, le filtre JPG, les outils par lots et la CLI
 - **Autres formats** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (l'image fusionnée) s'ouvrent en lecture, lus par Pillow lui-même ; les faire pivoter sur place et les autres réécritures sont refusés, une modification passe par Enregistrer sous / Exporter
 - **Lecture d'animations** — GIF / APNG avec lecture / pause / défilement image par image / contrôle de vitesse ; une animation qui occuperait plus de 512 Mo décodée est décodée image par image pendant la lecture plutôt qu'entièrement au départ ; une image de 10 ms ou moins s'affiche 100 ms, comme dans les navigateurs; un TIFF multipage (un document numérisé) affiche une page à la fois, tournée avec `,` et `.` (l'indicateur donne le numéro de page), et l'aperçu qu'un appareil photo intègre à un JPEG (MPF) n'apparaît jamais comme seconde image, ni l'image par défaut d'un APNG (l'image fixe destinée aux programmes qui ne gèrent pas l'APNG) comme première
+- **Lecture vidéo** — une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) ouverte dans la visionneuse se lit avec le son à la place de son image d'aperçu : en bas, lecture / pause, une barre de progression avec le temps écoulé / total, muet, volume, vitesse (0,25×–4×) et boucle ; un clic sur l'image lance / met en pause, un double-clic bascule le plein écran et la molette règle le volume ; `Espace` lance / met en pause, `,` / `.` sautent de 5 s et `[` / `]` changent la vitesse ; le volume, le mode muet et la boucle sont mémorisés, et changer d'onglet met la vidéo en pause
 
 ### Modes de navigation
 
@@ -797,6 +800,8 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 | Espace | Lecture / Pause |
 | , (virgule) / . (point) | Image précédente / suivante |
 | [ / ] | Diminuer / augmenter la vitesse de lecture |
+
+Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avancent de 5 secondes et changent la vitesse.
 
 ### Grille de tuiles
 

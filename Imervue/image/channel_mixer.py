@@ -16,6 +16,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.channel_mixer")
 
 WEIGHT_MIN = -2.0
@@ -109,6 +111,9 @@ def apply_channel_mixer(arr: np.ndarray, options: ChannelMixerOptions) -> np.nda
 
     matrix = _build_matrix(options)
     offset = np.asarray(options.offsets, dtype=np.float32) * 255.0
+    fast = native_effects.channel_mixer(arr, matrix, offset)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32)
     # einsum: for every pixel multiply the 3-vector input by the 3×3 matrix.
     mixed = np.einsum("ijc,kc->ijk", rgb, matrix) + offset

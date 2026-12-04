@@ -3,6 +3,8 @@ Imervue-Benutzerhandbuch
 
 Puppet und Desktop Pet verwenden das externe Paket Rigora. Imervue behält ihre Tabs und die bisherigen CLI/MCP-Befehle, liefert aber keine zweite Animationslaufzeit mit. Rigora wird aus seinem öffentlichen Repository (https://github.com/Jeffrey-Tool-Projects/Rigora) veröffentlicht, ohne PyPI-Release. Fehlt es, zeigen die Tabs Puppet und Desktop Pet einen Hinweis mit der Schaltfläche **Rigora installieren**: Sie lädt Rigora 0.1.1, festgelegt auf den Release-Commit, installiert es mit ``--no-deps`` (Imervue hängt bereits von allen Paketen ab, die Rigora braucht) und öffnet die Tabs, sobald die Installation fertig ist. Die Schaltfläche funktioniert in einer Quellinstallation und in der gepackten ausführbaren Datei; dort landet Rigora in ``lib/site-packages`` neben dem Programm. Aus einem Checkout können Sie stattdessen ``python -m pip install "../Rigora[gui]"`` in derselben Python-Umgebung ausführen und Imervue neu starten. Ohne Rigora bleibt der Rest von Imervue verfügbar. Rigora verwaltet eigene Einstellungen und einen eigenen Modell-Cache; der erste eingebettete Start übernimmt relevante bestehende Einstellungen, ohne die Einstellungsdatei zu teilen.
 
+Optionale C++-Kernel beschleunigen die Pixelarbeit von Paint und mehreren Werkzeugen: Pinselstriche, Fülleimer, **Auto-fill closed regions** und Grundfarben, Lasso-Auswahl, Bildnachzeichnung, Auswahl vergrößern / verkleinern / verfeinern und Ebenenkonturen, Copy-Move-Erkennung, Diffusions-Inpainting (Objektentfernung, Outpaint) und Seam Carving sowie die Entwicklungsregler von Modify – Weißabgleich, Belichtung, Lichter / Tiefen, Weiß / Schwarz, Helligkeit / Kontrast, Dynamik / Sättigung, Gradationskurve, Teiltonung, 3D-LUTs, lokale Masken, Tonwertkorrektur, Kanalmixer, Verlaufsumsetzung, Schwellenwert / Tontrennung, Blendenfleck, Filmkorn und Ebenenstapel (3–300× bei großen Bildern; ein 4K-Entwicklungsrezept etwa 20×). Die PyPI-Wheels für Windows x64, Linux x86_64 und macOS (Apple Silicon und Intel) unter Python 3.11–3.14 und die Windows-Programmdatei enthalten sie; andere Plattformen installieren das reine Python-Wheel. In einem Quellcode-Checkout erstellen Sie sie direkt im Quellbaum mit einem C++17-Compiler (unter Windows Visual Studio Build Tools): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Ohne sie verwendet Imervue denselben Python- / NumPy-Code mit identischen Ergebnissen; mit ``IMERVUE_NATIVE=0`` erzwingen Sie das.
+
 Suchergebnisse im Dateibaum lassen sich mit Eingabe oder Doppelklick öffnen; das Anzeigen ihrer Position bleibt eine eigene Aktion. Dateinamen und relative Pfade sind getrennt dargestellt, und Ergebnisse lassen sich ohne Löschen der Suchanfrage einklappen. Oberhalb des Baums stehen der globale oder ordnerbezogene Geltungsbereich, verständliche Sortierrichtungen für Datum und Größe sowie eine sichtbare Rücksetzfunktion. Die Suche zeigt Ordner und Unterordnerumfang; die unabhängigen Bildfilter zeigen einzeln entfernbare Bedingungen, Trefferzahlen und einen Hinweis, wenn ein ausdrücklich geöffnetes Bild trotz fehlender Übereinstimmung erhalten bleibt.
 
 Modify unterscheidet Original überschreiben und Kopie speichern und zeigt das Ziel. Auch beim Zuschneiden wird angegeben, ob das Original geschrieben wird. Nur lesbare Quellformate verwenden eine Kopie; bei Schreibfehlern bleiben Änderungen erhalten, erfolgreiche Speichervorgänge nennen den tatsächlichen Pfad. Bei der Übergabe an Paint lassen sich Original oder aktuelles Entwicklungsergebnis in voller Qualität sowie ausdrücklich die Übernahme von Anmerkungen wählen. Es entsteht ein neues Dokument; bestehende Paint-Dokumente und Rückgängig-Verläufe bleiben erhalten.
@@ -2010,6 +2012,30 @@ Ein mehrseitiges TIFF – ein gescanntes Dokument – wird nicht abgespielt: Es 
      - Beschleunigen
    * - ``[``
      - Verlangsamen
+
+----
+
+Video-Wiedergabe
+------------------------------
+
+Ein Video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG), das Sie in der Kachelansicht oder im Dateibaum öffnen, läuft im Viewer mit Ton. Eine Leiste am unteren Rand enthält Play / Pause, eine Suchleiste mit verstrichener und gesamter Zeit, Stumm, Lautstärke, Wiedergabegeschwindigkeit und Wiederholen. Ein Klick ins Bild startet oder pausiert, ein Doppelklick schaltet den Vollbildmodus um, das Mausrad ändert die Lautstärke. Lautstärke, Stumm und Wiederholen bleiben zwischen Sitzungen erhalten. Die Pfeiltasten wechseln weiterhin zur vorherigen oder nächsten Datei, und der Wechsel in einen anderen Tab pausiert das Video. Eine Datei, die das Medien-Backend nicht abspielen kann, behält ihr Vorschaubild und zeigt den Grund an.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Taste
+     - Aktion
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - 5 Sekunden zurück
+   * - ``.``
+     - 5 Sekunden vor
+   * - ``]``
+     - Schneller (bis 4×)
+   * - ``[``
+     - Langsamer (bis 0,25×)
 
 ----
 

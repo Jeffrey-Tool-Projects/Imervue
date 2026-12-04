@@ -40,6 +40,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue import native
+
 
 @dataclass(frozen=True)
 class FillResult:
@@ -241,6 +243,9 @@ def _contiguous_region(candidates: np.ndarray, sx: int, sy: int) -> np.ndarray:
     h, w = candidates.shape
     if not candidates[sy, sx]:
         return np.zeros_like(candidates)
+    fast = native.flood_fill4(candidates, sx, sy)
+    if fast is not None:
+        return fast
 
     mask = np.zeros_like(candidates)
     stack: list[tuple[int, int]] = [(int(sx), int(sy))]

@@ -124,13 +124,15 @@ def test_scan_bursts_show_first_batch_then_only_the_final_sorted_list(qapp):
         updates.deleteLater()
 
 
-def test_slow_scan_publishes_accumulated_batches_and_cancel_stops_updates(qapp):
+def test_slow_scan_publishes_accumulated_batches_and_cancel_stops_updates(qapp, pump_until):
     applied = []
     updates = FolderScanUpdates(applied.append)
     try:
         updates.add(["first.png"])
+        assert applied == [["first.png"]]
         updates.add(["first.png", "second.png"])
-        QTest.qWait(80)
+        # The second batch waits on a 50 ms timer, which a loaded runner can fire late.
+        assert pump_until(lambda: len(applied) == 2)
         assert applied[-1] == ["first.png", "second.png"]
         updates.add(["third.png"])
         updates.cancel()

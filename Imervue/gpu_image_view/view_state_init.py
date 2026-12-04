@@ -256,6 +256,8 @@ def init_display_state(view: GPUImageView) -> None:
 
     # ===== 動畫播放 =====
     view._animation: object | None = None  # AnimationPlayer instance
+    # Video overlay (VideoPlayerOverlay), built the first time a video opens.
+    view._video_player = None
 
     # ===== Minimap =====
     view._minimap_tex = None  # GL texture id

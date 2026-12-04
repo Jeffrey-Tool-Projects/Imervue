@@ -15,6 +15,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 from Imervue.paint.blend_modes import BLEND_MODES, blend_rgb
 
 # ---------------------------------------------------------------------------
@@ -224,6 +226,8 @@ def _composite_normal_u8(
     new stroke — the user-visible bug was a colour halo where the
     new brush touched a previously-erased region.
     """
+    if native_effects.brush_normal(dst_view, alpha, color):
+        return
     a = np.clip((alpha * 256.0).astype(np.int32, copy=False), 0, 256)
     fg_arr = np.array(color, dtype=np.int32)
     bg = dst_view[..., :3].astype(np.int32)
@@ -260,6 +264,8 @@ def _composite_in_place(
     contribution, so we substitute ``fg`` to keep the soft-edge
     blend free of stale colour.
     """
+    if native_effects.brush_blend(dst, alpha, color, blend_mode):
+        return
     bg = dst[..., :3].astype(np.float32) / 255.0
     fg = np.array(color, dtype=np.float32) / 255.0   # shape (3,)
     transparent = dst[..., 3] == 0

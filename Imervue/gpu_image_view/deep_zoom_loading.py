@@ -55,6 +55,8 @@ class DeepZoomLoadingMixin:
 
         self._push_history(path)
         self._restore_view_state(path)
+        # A video plays in the overlay while its poster frame loads beneath it.
+        self._init_video(path)
 
         # 進入 deep zoom 模式 → 顯示「修改」選單。
         self._set_modify_menu_visible(True)

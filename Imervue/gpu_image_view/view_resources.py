@@ -2,7 +2,7 @@
 
 Mixed into :class:`GPUImageView`: freeing tile-wall and deep-zoom
 textures, cancelling tile / deep-zoom / prefetch workers, starting and
-stopping animation playback, and clearing the tile wall.
+stopping animation and video playback, and clearing the tile wall.
 """
 from __future__ import annotations
 
@@ -24,6 +24,7 @@ class ViewResourcesMixin:
     # the deep-zoom teardown's read-then-clear is visibly of a known attribute.
     _minimap_tex: int | None = None
     _minimap_dzi = None
+    _video_player = None
 
     # ===========================
     # 載入管理
@@ -50,6 +51,7 @@ class ViewResourcesMixin:
         self._deep_zoom_loading = None
         self._deep_zoom_path = None
         self._stop_animation()
+        self._stop_video()
         # Texture frees need a current GL context — this runs off paintGL.
         with self._current_gl_context():
             if self.tile_manager is not None:
@@ -139,6 +141,55 @@ class ViewResourcesMixin:
         if self._animation is not None:
             self._animation.stop()
             self._animation = None
+
+    def _init_video(self, path: str) -> None:
+        """Play *path* in the video overlay when it is a video; built on first use.
+
+        Plays at once while the viewer is on screen; a video opened behind
+        another tab (a restored session) waits paused instead of sounding.
+        """
+        from Imervue.image.video_frames import is_video_path
+        if not is_video_path(path):
+            return
+        player = self._video_player
+        if player is None:
+            from Imervue.gpu_image_view.actions.keyboard_actions import toggle_fullscreen
+            from Imervue.gpu_image_view.video_player import VideoPlayerOverlay
+            player = VideoPlayerOverlay(
+                self, on_double_click=lambda: toggle_fullscreen(self))
+            self._video_player = player
+        player.open(path, autoplay=self.isVisible())
+
+    def _stop_video(self) -> None:
+        """Stop the video overlay and release its file (no-op when none plays)."""
+        if self._video_player is not None and self._video_player.is_active:
+            self._video_player.stop()
+
+    def _pause_video(self) -> None:
+        """Pause the video overlay, e.g. while the viewer is hidden behind another tab."""
+        if self._video_player is not None:
+            self._video_player.pause()
+
+    def _video_is_stale(self) -> bool:
+        """Whether the playing video no longer matches what the viewer shows.
+
+        A few routes leave deep zoom without ``_clear_deep_zoom`` (deleting
+        the last image), so ``paintGL`` asks this on every repaint instead of
+        relying on every caller to stop the video.
+        """
+        player = self._video_player
+        if player is None or not player.is_active:
+            return False
+        from Imervue.gpu_image_view.video_playback import player_is_stale
+        return player_is_stale(player.path, self._deep_zoom_path,
+                               grid_mode=self.tile_grid_mode,
+                               has_image=self.deep_zoom is not None,
+                               loading=self._deep_zoom_loading is not None)
+
+    def _stop_stale_video(self) -> None:
+        """Stop the video overlay when :meth:`_video_is_stale` says it no longer belongs."""
+        if self._video_is_stale():
+            self._video_player.stop()
 
     # ---------------------------
     # 清除 Tile Grid

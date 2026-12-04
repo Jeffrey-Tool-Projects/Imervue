@@ -3,6 +3,8 @@ Guia do Usuário do Imervue
 
 Puppet e Desktop Pet usam o pacote externo Rigora. O Imervue mantém as abas e os comandos CLI/MCP existentes, mas não inclui um segundo runtime de animação. O Rigora é publicado a partir do seu repositório público (https://github.com/Jeffrey-Tool-Projects/Rigora), sem versão no PyPI. Quando ele falta, as abas Puppet e Desktop Pet mostram um aviso com o botão **Instalar Rigora**: ele baixa o Rigora 0.1.1, fixado no commit da versão, instala com ``--no-deps`` (o Imervue já depende de todos os pacotes de que o Rigora precisa) e abre as abas assim que termina. O botão funciona numa instalação a partir do código-fonte e no executável empacotado, em que o Rigora vai para ``lib/site-packages`` ao lado do programa. A partir de um checkout você também pode executar ``python -m pip install "../Rigora[gui]"`` no mesmo ambiente Python e reiniciar o Imervue. Sem o Rigora, o restante do Imervue continua disponível. O Rigora mantém suas próprias configurações e seu cache de modelos; a primeira execução embutida importa as preferências existentes relevantes sem compartilhar o arquivo de configurações.
 
+Os núcleos opcionais em C++ aceleram o trabalho por pixel do Paint e de várias ferramentas: pinceladas, balde de tinta, **Auto-fill closed regions** e cores base, seleção laço, rastreamento de imagem, expandir / contrair / refinar a seleção e contornos de camada, detecção de copiar-mover, inpainting por difusão (remoção de objetos, outpaint) e seam carving, além dos controles de revelação do Modify: balanço de branco, exposição, realces / sombras, brancos / pretos, brilho / contraste, vibração / saturação, curva de tons, tonalização dividida, LUT 3D, máscaras locais, níveis, misturador de canais, mapa de gradiente, limiar / posterização, reflexo de lente, granulação de filme e a pilha de camadas (de 3 a 300× em imagens grandes; uma receita de revelação 4K cerca de 20×). Os wheels do PyPI para Windows x64, Linux x86_64 e macOS (Apple silicon e Intel) com Python 3.11–3.14 e o executável do Windows já os incluem; as demais plataformas instalam o wheel em Python puro. Em uma cópia do código-fonte, compile-os no próprio diretório com um compilador C++17 (Visual Studio Build Tools no Windows): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Sem eles, o Imervue executa o mesmo código Python / NumPy com resultados idênticos; defina ``IMERVUE_NATIVE=0`` para forçar isso.
+
 Os resultados da busca na árvore de arquivos abrem com Enter ou clique duplo; localizar continua sendo uma ação separada. Nomes e caminhos relativos são apresentados separadamente, e os resultados podem ser recolhidos sem apagar a consulta. Os controles superiores indicam se a ordenação é global ou desta pasta, com direções claras para datas e tamanhos e uma opção visível de redefinição. A busca mostra a pasta e o alcance das subpastas; os filtros de imagem independentes mostram condições removíveis, contagens de correspondências e avisam quando uma imagem aberta explicitamente é mantida mesmo sem corresponder.
 
 Modify diferencia sobrescrever o original de salvar uma cópia e mostra o destino. O recorte também indica quando grava no original. Formatos de origem somente para leitura usam uma cópia; falhas de gravação preservam as edições e salvamentos bem-sucedidos mostram o caminho real. O envio para Paint permite escolher o original ou o resultado revelado atual em qualidade completa, com uma opção explícita para anotações, em um novo documento. Os documentos Paint existentes e seus históricos de desfazer são preservados.
@@ -1955,6 +1957,30 @@ Um TIFF de várias páginas — um documento digitalizado — não é reproduzid
      - Acelerar
    * - ``[``
      - Desacelerar
+
+----
+
+Reprodução de vídeo
+------------------------------
+
+Um vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) aberto na grade de miniaturas ou na árvore de arquivos toca no visualizador, com som. Uma barra na parte de baixo traz play / pause, uma barra de busca com o tempo decorrido e o total, mudo, volume, velocidade de reprodução e repetição. Um clique na imagem toca ou pausa, um clique duplo alterna a tela cheia e a roda do mouse muda o volume. Volume, mudo e repetição são lembrados entre sessões. As setas continuam passando para o arquivo anterior ou o próximo, e trocar para outra aba pausa o vídeo. Um arquivo que o mecanismo de mídia não consegue tocar mantém o quadro de capa e mostra o motivo.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Tecla
+     - Ação
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - Voltar 5 segundos
+   * - ``.``
+     - Avançar 5 segundos
+   * - ``]``
+     - Mais rápido (até 4×)
+   * - ``[``
+     - Mais lento (até 0,25×)
 
 ----
 

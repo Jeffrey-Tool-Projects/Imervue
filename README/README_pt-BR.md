@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Os núcleos opcionais em C++ aceleram o trabalho por pixel do Paint e de várias ferramentas: pinceladas, balde de tinta, **Auto-fill closed regions** e cores base, seleção laço, rastreamento de imagem, expandir / contrair / refinar a seleção e contornos de camada, detecção de copiar-mover, inpainting por difusão (remoção de objetos, outpaint) e seam carving, além dos controles de revelação do Modify: balanço de branco, exposição, realces / sombras, brancos / pretos, brilho / contraste, vibração / saturação, curva de tons, tonalização dividida, LUT 3D, máscaras locais, níveis, misturador de canais, mapa de gradiente, limiar / posterização, reflexo de lente, granulação de filme e a pilha de camadas (de 3 a 300× em imagens grandes; uma receita de revelação 4K cerca de 20×). Os wheels do PyPI para Windows x64, Linux x86_64 e macOS (Apple silicon e Intel) com Python 3.11–3.14 e o executável do Windows já os incluem; as demais plataformas instalam o wheel em Python puro. Em uma cópia do código-fonte, compile-os no próprio diretório com um compilador C++17 (Visual Studio Build Tools no Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sem eles, o Imervue executa o mesmo código Python / NumPy com resultados idênticos; defina `IMERVUE_NATIVE=0` para forçar isso.
+
 ### Instalar como pacote
 
 ```bash
@@ -269,6 +271,7 @@ A aba **Imervue** é a tela inicial padrão. Combina o visualizador de imagens c
 - **JPEG com qualquer nome** — `.jpe`, `.jfif` e `.jif` abrem como `.jpg` (Chrome e Edge no Windows costumam salvar fotos baixadas como `.jfif`): no visualizador, no filtro JPG, nas ferramentas em lote e na CLI
 - **Mais formatos** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (a imagem mesclada) abrem para visualização, lidos pelo próprio Pillow; girar um no lugar e outras regravações são recusados, então uma edição sai por Salvar como / Exportar
 - **Reprodução de animação** — GIF / APNG com controles de play / pause / passo por quadro / velocidade; uma animação que ocuparia mais de 512 MB decodificada é decodificada quadro a quadro durante a reprodução, não toda de antemão; um quadro de 10 ms ou menos é exibido por 100 ms, como nos navegadores; um TIFF de várias páginas (um documento digitalizado) mostra uma página por vez, virada com `,` e `.` (o indicador mostra o número da página), e a prévia que a câmera embute no JPEG (MPF) nunca aparece como segundo quadro, nem a imagem padrão de um APNG (a imagem estática para programas sem suporte a APNG) como primeiro
+- **Reprodução de vídeo** — um vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) aberto no visualizador toca com som no lugar do quadro de capa: embaixo, play / pause, uma barra de busca com o tempo decorrido / total, mudo, volume, velocidade (0,25×–4×) e repetição; um clique na imagem toca / pausa, um clique duplo alterna a tela cheia e a roda muda o volume; `Espaço` toca / pausa, `,` / `.` saltam 5 s e `[` / `]` mudam a velocidade; volume, mudo e repetição são lembrados, e trocar de aba pausa o vídeo
 
 ### Modos de navegação
 
@@ -825,6 +828,8 @@ Um exemplo funcional vive em [`../Rigora/examples/desktop_pet/imeru.petscript.js
 | Espaço | Play / Pause |
 | , (vírgula) / . (ponto) | Quadro anterior / próximo |
 | [ / ] | Diminuir / aumentar velocidade de reprodução |
+
+Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mudam a velocidade.
 
 ### Grade de Tiles
 

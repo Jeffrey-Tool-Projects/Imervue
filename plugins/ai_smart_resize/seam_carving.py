@@ -10,7 +10,9 @@ energy map sourced from :mod:`Imervue.image.saliency`. Two operations:
   width by carving / inserting seams until ``out_w`` is reached. Heights
   are handled by transposing, carving, and transposing back.
 
-Pure numpy. Heavy dependency on the plugin side is "long compute time"
+The seam search runs in Imervue's C++ kernel (``Imervue.native.min_vertical_seam``)
+when the host has it built, and in the Python loop below otherwise; the
+rest is NumPy. Heavy dependency on the plugin side is "long compute time"
 rather than an external library — running 200+ seam removals on a 4 MP
 image isn't something we want blocking the main viewer thread, so the
 plugin executes synchronously inside its dialog and the dialog is
@@ -23,6 +25,11 @@ from dataclasses import dataclass
 import numpy as np
 
 from Imervue.image.saliency import saliency_field
+
+try:
+    from Imervue import native as _native
+except ImportError:          # an Imervue release without the native kernels
+    _native = None
 
 ENERGY_BOOST_MIN = 0.0
 ENERGY_BOOST_MAX = 5.0
@@ -134,6 +141,10 @@ def _lowest_energy_seam(arr: np.ndarray, energy_boost: float,
                         protect_alpha: bool) -> np.ndarray:
     """Return a length-H integer array, the x-coord per row of the seam."""
     energy = _energy_map(arr, energy_boost, protect_alpha)
+    finder = getattr(_native, "min_vertical_seam", None)
+    seam = finder(energy) if finder is not None else None
+    if seam is not None:
+        return seam
     h, w = energy.shape
     dp = energy.copy()
     backtrack = np.zeros_like(dp, dtype=np.int32)
@@ -166,13 +177,11 @@ def _energy_map(arr: np.ndarray, energy_boost: float, protect_alpha: bool) -> np
 
 
 def _drop_seam(arr: np.ndarray, seam: np.ndarray) -> np.ndarray:
+    """Remove the pixel ``seam[y]`` from every row ``y``."""
     h, w, c = arr.shape
-    out = np.empty((h, w - 1, c), dtype=arr.dtype)
-    for y in range(h):
-        x = seam[y]
-        out[y, :x] = arr[y, :x]
-        out[y, x:] = arr[y, x + 1:]
-    return out
+    keep = np.ones((h, w), dtype=bool)
+    keep[np.arange(h), seam] = False
+    return arr[keep].reshape(h, w - 1, c)
 
 
 def _expand_seams_to_original(seams_in_scratch: list[np.ndarray]) -> list[np.ndarray]:
@@ -184,45 +193,40 @@ def _expand_seams_to_original(seams_in_scratch: list[np.ndarray]) -> list[np.nda
     """
     if not seams_in_scratch:
         return []
-    h = seams_in_scratch[0].shape[0]
     expanded: list[np.ndarray] = []
     history: list[np.ndarray] = []
     for seam in seams_in_scratch:
         adjusted = seam.copy()
         for prev in history:
-            for y in range(h):
-                if prev[y] <= adjusted[y]:
-                    adjusted[y] += 1
+            adjusted += prev <= adjusted
         expanded.append(adjusted)
         history.append(adjusted)
     return expanded
 
 
 def _insert_into_original(arr: np.ndarray, seams: list[np.ndarray]) -> np.ndarray:
-    """Build an output that has each seam duplicated in place."""
-    h, w, c = arr.shape
-    insertion_count_per_row = np.zeros((h, w), dtype=np.int32)
-    for seam in seams:
-        for y in range(h):
-            insertion_count_per_row[y, seam[y]] += 1
+    """Build an output that has each seam duplicated in place.
 
-    new_w = w + sum(seam.shape[0] // h for seam in seams)  # = w + len(seams)
-    new_w = w + len(seams)
-    out = np.empty((h, new_w, c), dtype=arr.dtype)
-    for y in range(h):
-        in_x = 0
-        out_x = 0
-        for in_x in range(w):
-            out[y, out_x] = arr[y, in_x]
-            out_x += 1
-            for _ in range(insertion_count_per_row[y, in_x]):
-                if in_x + 1 < w:
-                    avg = (arr[y, in_x].astype(np.int32) + arr[y, in_x + 1]) // 2
-                else:
-                    avg = arr[y, in_x].astype(np.int32)
-                out[y, out_x] = avg.astype(arr.dtype)
-                out_x += 1
-    return out
+    Every source pixel is followed by one copy per seam through it; a copy
+    is the integer mean of the pixel and its right neighbour (the pixel
+    itself in the last column).
+    """
+    h, w, c = arr.shape
+    counts = np.zeros((h, w), dtype=np.int32)
+    rows = np.arange(h)
+    for seam in seams:
+        np.add.at(counts, (rows, seam), 1)
+    reps = (1 + counts).ravel()
+    source = np.repeat(np.arange(h * w), reps)
+    group_start = np.repeat(np.cumsum(reps) - reps, reps)
+    is_original = np.arange(source.size) == group_start
+    wide = arr.astype(np.int32)
+    copies = wide.copy()
+    copies[:, :-1] = (wide[:, :-1] + arr[:, 1:]) // 2
+    flat = arr.reshape(h * w, c)
+    flat_copies = copies.astype(arr.dtype).reshape(h * w, c)
+    out = np.where(is_original[:, None], flat[source], flat_copies[source])
+    return out.reshape(h, w + len(seams), c)
 
 
 def _check_input(arr: np.ndarray) -> None:

@@ -5,13 +5,19 @@ with the model-free diffusion inpainter (:func:`Imervue.image.inpaint.inpaint_di
 A generative ONNX path (e.g. LaMa) can layer on later; shipping object removal
 as a plugin already isolates that heavier dependency from the main viewer.
 
-All functions here are pure NumPy — no Qt — so they are fully unit-testable.
+All functions here are NumPy — no Qt — so they are fully unit-testable. The
+flood fill runs in Imervue's C++ kernel when the host has it built.
 """
 from __future__ import annotations
 
 import numpy as np
 
 from Imervue.image.inpaint import DEFAULT_ITERATIONS, inpaint_diffusion
+
+try:
+    from Imervue import native as _native
+except ImportError:          # an Imervue release without the native kernels
+    _native = None
 
 TOLERANCE_MIN = 0
 TOLERANCE_MAX = 255
@@ -42,6 +48,10 @@ def flood_fill_mask(arr: np.ndarray, seed_x: int, seed_y: int,
     sy = max(0, min(int(seed_y), h - 1))
     tol = max(TOLERANCE_MIN, int(tolerance))
     candidate = np.abs(rgb - rgb[sy, sx]).max(axis=2) <= tol
+    flood = getattr(_native, "flood_fill4", None)
+    fast = flood(candidate, sx, sy) if flood is not None else None
+    if fast is not None:
+        return fast
     mask = np.zeros((h, w), dtype=bool)
     mask[sy, sx] = True
     stack = [(sy, sx)]

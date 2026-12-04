@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Los núcleos opcionales en C++ aceleran el trabajo por píxel de Paint y de varias herramientas: trazos de pincel, bote de pintura, **Auto-fill closed regions** y colores base, selección de lazo, trazado de imagen, ampliar / reducir / refinar la selección y trazos de capa, detección de copiar-mover, inpainting por difusión (eliminación de objetos, outpaint) y seam carving, y los controles de revelado de Modify: balance de blancos, exposición, luces / sombras, blancos / negros, brillo / contraste, intensidad / saturación, curva de tonos, virado dividido, LUT 3D, máscaras locales, niveles, mezclador de canales, mapa de degradado, umbral / posterizar, destello de lente, grano de película y la pila de capas (de 3 a 300× en imágenes grandes; una receta de revelado 4K unas 20×). Los wheels de PyPI para Windows x64, Linux x86_64 y macOS (Apple silicon e Intel) con Python 3.11–3.14 y el ejecutable de Windows los incluyen; las demás plataformas instalan el wheel de Python puro. En una copia del código fuente, compílelos en el propio árbol con un compilador de C++17 (Visual Studio Build Tools en Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sin ellos, Imervue ejecuta el mismo código Python / NumPy con resultados idénticos; defina `IMERVUE_NATIVE=0` para forzarlo.
+
 ### Instalación como paquete
 
 ```bash
@@ -265,6 +267,7 @@ La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina e
 - **JPEG con cualquier nombre** — `.jpe`, `.jfif` y `.jif` se abren como `.jpg` (Chrome y Edge en Windows suelen guardar las fotos descargadas como `.jfif`): en el visor, el filtro JPG, las herramientas por lotes y la CLI
 - **Más formatos** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (la imagen combinada) se abren para ver, leídos por el propio Pillow; girar uno en su sitio y otras reescrituras se rechazan, así que una edición sale por Guardar como / Exportar
 - **Reproducción de animaciones** — GIF / APNG con controles de reproducir / pausar / fotograma a fotograma / velocidad; una animación que decodificada ocuparía más de 512 MB se decodifica fotograma a fotograma mientras se reproduce, no toda de antemano; un fotograma de 10 ms o menos se muestra 100 ms, como en los navegadores; un TIFF de varias páginas (un documento escaneado) muestra una página cada vez, que se pasa con `,` y `.` (la indicación muestra el número de página), y la vista previa que la cámara incrusta en un JPEG (MPF) nunca aparece como segundo fotograma, ni la imagen predeterminada de un APNG (la imagen fija para programas sin soporte de APNG) como primero
+- **Reproducción de vídeo** — un vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) abierto en el visor se reproduce con sonido en lugar de su fotograma de portada: abajo, reproducir / pausar, una barra de búsqueda con el tiempo transcurrido / total, silencio, volumen, velocidad (0,25×–4×) y bucle; un clic en la imagen reproduce / pausa, un doble clic alterna la pantalla completa y la rueda cambia el volumen; `Espacio` reproduce / pausa, `,` / `.` saltan 5 s y `[` / `]` cambian la velocidad; el volumen, el silencio y el bucle se recuerdan, y cambiar de pestaña pausa el vídeo
 
 ### Modos de exploración
 
@@ -845,6 +848,8 @@ Un ejemplo funcional está en [`../Rigora/examples/desktop_pet/imeru.petscript.j
 | Espacio | Reproducir / Pausar |
 | , (coma) / . (punto) | Fotograma anterior / siguiente |
 | [ / ] | Disminuir / aumentar velocidad de reproducción |
+
+En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / adelante y cambian la velocidad.
 
 ### Cuadrícula de mosaicos
 

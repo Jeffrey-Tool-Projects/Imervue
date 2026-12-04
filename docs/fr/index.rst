@@ -3,6 +3,8 @@ Guide de l'utilisateur Imervue
 
 Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue conserve leurs onglets et les commandes CLI/MCP existantes, mais n'embarque pas de second moteur d'animation. Rigora est publié depuis son dépôt public (https://github.com/Jeffrey-Tool-Projects/Rigora), sans version sur PyPI. S'il manque, les onglets Puppet et Desktop Pet affichent un avis avec le bouton **Installer Rigora** : il télécharge Rigora 0.1.1, épinglé sur le commit de sa version, l'installe avec ``--no-deps`` (Imervue dépend déjà de tous les paquets dont Rigora a besoin) et ouvre les onglets dès la fin de l'installation. Le bouton fonctionne dans une installation depuis les sources et dans l'exécutable empaqueté, où Rigora est installé dans ``lib/site-packages`` à côté du programme. Depuis un checkout, vous pouvez aussi exécuter ``python -m pip install "../Rigora[gui]"`` dans le même environnement Python puis redémarrer Imervue. Sans Rigora, le reste d'Imervue reste disponible. Rigora gère ses propres réglages et son cache de modèles ; le premier lancement intégré importe les préférences existantes utiles sans partager le fichier de réglages.
 
+Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : traits de pinceau, pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving, ainsi que les curseurs de développement de Modify : balance des blancs, exposition, hautes lumières / ombres, blancs / noirs, luminosité / contraste, vibrance / saturation, courbe de tonalité, virage partiel, LUT 3D, masques locaux, niveaux, mélangeur de couches, courbe de dégradé, seuil / postérisation, reflet d'objectif, grain argentique et la pile de calques (3 à 300× sur de grandes images ; une recette de développement 4K environ 20×). Les wheels PyPI pour Windows x64, Linux x86_64 et macOS (Apple silicon et Intel) sous Python 3.11–3.14 et l'exécutable Windows les incluent ; les autres plateformes installent le wheel en Python pur. Dans une copie des sources, compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez ``IMERVUE_NATIVE=0`` pour l'imposer.
+
 Les résultats de recherche de l’arborescence s’ouvrent avec Entrée ou un double-clic ; leur localisation reste une action distincte. Les noms et chemins relatifs sont séparés, et les résultats se replient sans effacer la requête. Les commandes supérieures indiquent si le tri est global ou propre au dossier, avec des sens explicites pour les dates et tailles et une réinitialisation visible. La recherche affiche le dossier et la portée des sous-dossiers ; les filtres d’images indépendants affichent les conditions supprimables, le nombre de correspondances et signalent une image ouverte explicitement conservée malgré les filtres.
 
 Modify distingue l’écrasement de l’original de l’enregistrement d’une copie et affiche la destination. Le recadrage précise aussi quand il écrit dans l’original. Les formats source en lecture seule utilisent une copie ; un échec d’écriture conserve les modifications et un enregistrement réussi affiche le chemin réel. L’envoi vers Paint propose l’original ou le résultat développé actuel en pleine qualité, avec un choix explicite des annotations, dans un nouveau document. Les documents Paint existants et leurs historiques d’annulation sont conservés.
@@ -1994,6 +1996,30 @@ Un TIFF multipage — un document numérisé — n'est pas lu comme une animatio
      - Accélérer
    * - ``[``
      - Ralentir
+
+----
+
+Lecture vidéo
+------------------------------
+
+Une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) ouverte depuis la grille de vignettes ou l'arborescence de fichiers se lit dans la visionneuse, avec le son. Une barre en bas contient lecture / pause, une barre de progression avec le temps écoulé et total, muet, volume, vitesse de lecture et boucle. Un clic sur l'image lance ou met en pause, un double-clic bascule le plein écran et la molette règle le volume. Le volume, le mode muet et la boucle sont conservés d'une session à l'autre. Les flèches passent toujours au fichier précédent ou suivant, et passer à un autre onglet met la vidéo en pause. Un fichier que le moteur multimédia ne sait pas lire garde son image d'aperçu et en affiche la raison.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Touche
+     - Action
+   * - ``Space``
+     - Lecture / Pause
+   * - ``,``
+     - Reculer de 5 secondes
+   * - ``.``
+     - Avancer de 5 secondes
+   * - ``]``
+     - Plus vite (jusqu'à 4×)
+   * - ``[``
+     - Plus lent (jusqu'à 0,25×)
 
 ----
 

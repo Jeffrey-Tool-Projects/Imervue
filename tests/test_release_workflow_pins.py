@@ -165,8 +165,10 @@ def test_no_requirements_file_is_installed_unhashed():
     # tooling from a file (.github/requirements/publish.txt): hashes required,
     # wheels only.
     from_file = [args for args in _install_commands(_workflow_text()) if "-r" in args]
-    assert from_file == [["--require-hashes", _BINARY_ONLY, ":all:", "-r",
-                          ".github/requirements/publish.txt"]]
+    assert sorted(from_file) == [
+        ["--require-hashes", _BINARY_ONLY, ":all:", "-r", ".github/requirements/native-build.txt"],
+        ["--require-hashes", _BINARY_ONLY, ":all:", "-r", ".github/requirements/publish.txt"],
+    ]
 
 
 def _installed_names(args: list[str]) -> set[str]:

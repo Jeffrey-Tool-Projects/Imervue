@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Optional C++ kernels speed up the per-pixel work of Paint and several tools: brush strokes, bucket fill, **Auto-fill closed regions** and base colours, lasso selection, image trace, selection grow / shrink / refine and layer strokes, copy-move detection, diffusion inpainting (object removal, outpaint) and seam carving, and the Modify develop sliders — white balance, exposure, highlights / shadows, whites / blacks, brightness / contrast, vibrance / saturation, the tone curve, split toning, 3D LUTs, local masks, levels, channel mixer, gradient map, threshold / posterize, lens flare, film grain and the layer stack (3–300× on large images; a 4K develop recipe about 20×). The PyPI wheels for Windows x64, Linux x86_64 and macOS (Apple silicon and Intel) on Python 3.11–3.14 and the Windows executable include them; other platforms install the pure-Python wheel. In a source checkout, build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Without them Imervue runs the same Python / NumPy code with identical results; set `IMERVUE_NATIVE=0` to force that.
+
 ### Install as package
 
 ```bash
@@ -273,6 +275,7 @@ The **Imervue** tab is the default landing surface. It pairs the image viewer wi
 - **JPEG under every name** — `.jpe`, `.jfif` and `.jif` open like `.jpg` (Chrome and Edge on Windows often save a downloaded photo as `.jfif`): in the viewer, the JPG filter, the batch tools and the CLI
 - **More formats** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (the merged picture) open for viewing, read by Pillow itself; rotating one in place and other write-backs are refused, so an edit goes out through Save As / Export
 - **Animation playback** — GIF / APNG with play / pause / frame-step / speed controls; an animation too large to hold decoded (over 512 MB) decodes each frame as it plays instead of all up front; a frame of 10 ms or less plays for 100 ms, as in browsers; a multi-page TIFF (a scanned document) shows one page at a time, turned with `,` and `.` ("Page 2/5"), and a camera JPEG's embedded preview (MPF) is never shown as a second frame, nor an APNG's default image (the still for programs without APNG support) as the first
+- **Video playback** — a video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) opened in the viewer plays with sound in place of its poster frame: play / pause, a seek bar with elapsed / total time, mute, volume, speed (0.25×–4×) and loop along the bottom; click the picture to play / pause, double-click for full screen, turn the wheel for volume; `Space` plays / pauses, `,` / `.` seek 5 s, `[` / `]` change the speed; volume, mute and loop are remembered, and switching to another tab pauses it
 
 ### Browsing modes
 
@@ -853,6 +856,8 @@ A working sample lives at [`../Rigora/examples/desktop_pet/imeru.petscript.json`
 | Space | Play / Pause |
 | , (comma) / . (period) | Previous / next frame |
 | [ / ] | Decrease / increase playback speed |
+
+On a video the same keys play / pause, seek 5 seconds back / forward and change the speed.
 
 ### Tile Grid
 

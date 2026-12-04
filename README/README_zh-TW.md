@@ -129,6 +129,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：筆刷筆觸、油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切，以及 Modify 的沖印滑桿：白平衡、曝光、亮部 / 暗部、白色 / 黑色、亮度 / 對比、細節飽和度 / 飽和度、色調曲線、分割色調、3D LUT、局部遮罩、色階、色版混合器、漸層對應、臨界值 / 色調分離、鏡頭光暈、底片顆粒與圖層堆疊（大圖上快 3 到 300 倍；4K 沖印配方約快 20 倍）。PyPI 的 wheel（Windows x64、Linux x86_64、macOS（Apple 晶片與 Intel），Python 3.11–3.14）與 Windows 執行檔已內含這些核心，其他平台會安裝純 Python 的 wheel。從原始碼使用時，以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 `IMERVUE_NATIVE=0` 可強制如此。
+
 ### 安裝為套件
 
 ```bash
@@ -264,6 +266,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 - **各種副檔名的 JPEG** — `.jpe`、`.jfif`、`.jif` 和 `.jpg` 一樣能開啟（Windows 上的 Chrome、Edge 常把下載的照片存成 `.jfif`），檢視器、JPG 篩選、批次工具與 CLI 都適用
 - **更多格式** — ICO、TGA、DDS、QOI、JPEG 2000（.jp2／.j2k／.jpf／.jpx）、Netpbm（PPM／PGM／PBM／PNM）、PCX、PSD（合併後的影像） 由 Pillow 直接讀取，可以檢視；原地旋轉等寫回操作會被拒絕，編輯請用「另存新檔」／「匯出」儲存
 - **動畫播放** — GIF / APNG，含播放 / 暫停 / 逐格 / 速度控制；解碼後超過 512 MB 的動畫會邊播放邊逐格解碼，而不是一開始全部解碼；10 ms 以下的影格會和瀏覽器一樣顯示 100 ms；多頁 TIFF（掃描的文件）不會播放，而是一次顯示一頁，用 `,` 與 `.` 翻頁（顯示為「第 2/5 頁」）；相機嵌入 JPEG 的預覽（MPF）不會被當成第二個影格顯示，APNG 的預設影像（給不支援 APNG 的程式看的靜態圖）也不會被當成第一個影格
+- **影片播放** — 在檢視器中開啟的影片（MP4、MOV、AVI、MKV、WebM、M4V、WMV、FLV、MPG）會帶聲音播放，取代封面影格：底部有播放 / 暫停、顯示已播放 / 總長度的進度列、靜音、音量、速度（0.25×–4×）與循環；點一下畫面播放 / 暫停，按兩下切換全螢幕，滾輪調整音量；`空白鍵` 播放 / 暫停，`,` / `.` 跳轉 5 秒，`[` / `]` 調整速度；音量、靜音與循環會被記住，切換到其他分頁時影片會暫停
 
 ### 瀏覽模式
 
@@ -796,6 +799,8 @@ OBS **Sources > + > Window Capture** 可以直接抓 Imervue 視窗，零依賴�
 | 空白鍵 | 播放 / 暫停 |
 | ,（逗號）/ .（句號）| 前一影格 / 下一影格 |
 | [ / ] | 降低 / 提高播放速度 |
+
+在影片上，相同的按鍵用於播放 / 暫停、倒退 / 快轉 5 秒與調整速度。
 
 ### 磁磚網格
 

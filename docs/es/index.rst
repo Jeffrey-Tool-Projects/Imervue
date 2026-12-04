@@ -3,6 +3,8 @@ Guía del Usuario de Imervue
 
 Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue conserva sus pestañas y los comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con ``--no-deps`` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en ``lib/site-packages`` junto al programa. Desde un checkout también puede ejecutar ``python -m pip install "../Rigora[gui]"`` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
 
+Los núcleos opcionales en C++ aceleran el trabajo por píxel de Paint y de varias herramientas: trazos de pincel, bote de pintura, **Auto-fill closed regions** y colores base, selección de lazo, trazado de imagen, ampliar / reducir / refinar la selección y trazos de capa, detección de copiar-mover, inpainting por difusión (eliminación de objetos, outpaint) y seam carving, y los controles de revelado de Modify: balance de blancos, exposición, luces / sombras, blancos / negros, brillo / contraste, intensidad / saturación, curva de tonos, virado dividido, LUT 3D, máscaras locales, niveles, mezclador de canales, mapa de degradado, umbral / posterizar, destello de lente, grano de película y la pila de capas (de 3 a 300× en imágenes grandes; una receta de revelado 4K unas 20×). Los wheels de PyPI para Windows x64, Linux x86_64 y macOS (Apple silicon e Intel) con Python 3.11–3.14 y el ejecutable de Windows los incluyen; las demás plataformas instalan el wheel de Python puro. En una copia del código fuente, compílelos en el propio árbol con un compilador de C++17 (Visual Studio Build Tools en Windows): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Sin ellos, Imervue ejecuta el mismo código Python / NumPy con resultados idénticos; defina ``IMERVUE_NATIVE=0`` para forzarlo.
+
 Los resultados de búsqueda del árbol se abren con Intro o doble clic; localizar sigue siendo una acción independiente. Se distinguen nombres y rutas relativas, y los resultados se pueden contraer sin borrar la consulta. Los controles superiores indican si el orden es global o de esta carpeta, con direcciones claras para fechas y tamaños y un restablecimiento visible. La búsqueda muestra la carpeta y el alcance de subcarpetas; los filtros de imágenes independientes muestran condiciones eliminables, recuentos de coincidencias y cuándo se conserva una imagen abierta explícitamente aunque no coincida.
 
 Modify distingue sobrescribir el original de guardar una copia y muestra el destino. El recorte también indica cuándo escribe en el original. Los formatos de origen de solo lectura usan una copia; los fallos de escritura conservan las ediciones y los guardados correctos muestran la ruta real. Al enviar a Paint se puede elegir el original o el resultado revelado actual a calidad completa, con una opción explícita para las anotaciones, en un documento nuevo. Los documentos de Paint existentes y sus historiales de deshacer se conservan.
@@ -1982,6 +1984,30 @@ Un TIFF de varias páginas — un documento escaneado — no se reproduce: muest
      - Acelerar
    * - ``[``
      - Ralentizar
+
+----
+
+Reproducción de vídeo
+------------------------------
+
+Un vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) abierto desde la cuadrícula de miniaturas o el árbol de archivos se reproduce en el visor, con sonido. Una barra en la parte inferior contiene reproducir / pausar, una barra de búsqueda con el tiempo transcurrido y total, silencio, volumen, velocidad de reproducción y bucle. Un clic en la imagen la reproduce o la pausa, un doble clic alterna la pantalla completa y la rueda del ratón cambia el volumen. El volumen, el silencio y el bucle se recuerdan entre sesiones. Las flechas siguen pasando al archivo anterior o siguiente, y cambiar a otra pestaña pausa el vídeo. Un archivo que el motor multimedia no puede reproducir conserva su fotograma de portada y muestra el motivo.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Tecla
+     - Acción
+   * - ``Space``
+     - Reproducir / Pausar
+   * - ``,``
+     - Retroceder 5 segundos
+   * - ``.``
+     - Avanzar 5 segundos
+   * - ``]``
+     - Más rápido (hasta 4×)
+   * - ``[``
+     - Más lento (hasta 0,25×)
 
 ----
 

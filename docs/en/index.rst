@@ -3,6 +3,8 @@ Imervue User Guide
 
 Puppet and Desktop Pet use the external Rigora package. Imervue keeps their tabs and existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is published from its public repository (https://github.com/Jeffrey-Tool-Projects/Rigora) without a PyPI release. When it is missing, the Puppet and Desktop Pet tabs show a notice with an **Install Rigora** button: it downloads Rigora 0.1.1, pinned to its release commit, installs it with ``--no-deps`` (Imervue already depends on every package Rigora needs), and opens the tabs as soon as it finishes. The button works in a source installation and in the packaged executable, where Rigora goes into ``lib/site-packages`` beside the program. From a checkout you can instead run ``python -m pip install "../Rigora[gui]"`` in the same Python environment and restart Imervue. Without Rigora the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file.
 
+Optional C++ kernels speed up the per-pixel work of Paint and several tools: brush strokes, bucket fill, **Auto-fill closed regions** and base colours, lasso selection, image trace, selection grow / shrink / refine and layer strokes, copy-move detection, diffusion inpainting (object removal, outpaint) and seam carving, and the Modify develop sliders — white balance, exposure, highlights / shadows, whites / blacks, brightness / contrast, vibrance / saturation, the tone curve, split toning, 3D LUTs, local masks, levels, channel mixer, gradient map, threshold / posterize, lens flare, film grain and the layer stack (3–300× on large images; a 4K develop recipe about 20×). The PyPI wheels for Windows x64, Linux x86_64 and macOS (Apple silicon and Intel) on Python 3.11–3.14 and the Windows executable include them; other platforms install the pure-Python wheel. In a source checkout, build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Without them Imervue runs the same Python / NumPy code with identical results; set ``IMERVUE_NATIVE=0`` to force that.
+
 File-tree search results open with Enter or a double-click; Locate remains a separate action. Results distinguish filenames from relative paths and can be collapsed without clearing the query. The controls above the tree show whether sorting applies globally or to this folder, with meaningful date/size directions and a visible reset. Search shows its folder and descendant scope; the independent image filters show removable conditions, matching counts and when an explicitly opened image is kept despite not matching.
 
 Modify distinguishes overwriting the original from saving a copy and shows the destination. Crop also states when it writes the original. Read-only source formats use a copy; failed writes preserve edits, and successful saves report the actual path. Sending an image to Paint offers the original or the current full-quality developed result, with an explicit annotation choice, in a new document. Existing Paint documents and Undo histories remain intact.
@@ -1927,6 +1929,30 @@ A multi-page TIFF — a scanned document — is not played: it shows one page at
      - Speed up
    * - ``[``
      - Slow down
+
+----
+
+Video Playback
+------------------------------
+
+A video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) opened from the thumbnail wall or the file tree plays in the viewer, with sound. A bar along the bottom holds play / pause, a seek bar with the elapsed and total time, mute, volume, playback speed and loop. Clicking the picture plays or pauses it, double-clicking toggles full screen, and the mouse wheel changes the volume. Volume, mute and loop are remembered between sessions. The arrow keys still move to the previous or next file, and switching to another tab pauses the video. A file the media backend cannot play keeps its poster frame and shows why.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Key
+     - Action
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - Back 5 seconds
+   * - ``.``
+     - Forward 5 seconds
+   * - ``]``
+     - Faster (up to 4×)
+   * - ``[``
+     - Slower (down to 0.25×)
 
 ----
 

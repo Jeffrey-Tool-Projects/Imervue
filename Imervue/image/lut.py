@@ -21,6 +21,8 @@ from pathlib import Path
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.lut")
 
 # The .cube spec allows 1D tables of 2-65536 points and 3D grids of 2-256. One
@@ -251,6 +253,10 @@ def apply_cube_lut(
     if intensity <= 0.0 or math.isclose(intensity, 0.0):
         return arr
     lut = _load_with_mtime_cache(str(path))
+    if lut.is_3d:
+        fast = native_effects.lut3d(arr, lut.table, lut.domain_min, lut.domain_max, intensity)
+        if fast is not None:
+            return fast
     applied = _apply_3d(arr, lut) if lut.is_3d else _apply_1d(arr, lut)
     original = arr[..., :3].astype(np.float32) / 255.0
     blended = original * (1.0 - intensity) + applied * intensity

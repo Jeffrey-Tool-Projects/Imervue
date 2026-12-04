@@ -79,6 +79,16 @@ jobs:
       run: |
         python -m pip install --upgrade pip wheel
         pip install PySide6 Pillow PyOpenGL numpy rawpy imageio imageio-ffmpeg send2trash watchdog defusedxml pytest pytest-cov wgpu
+    - name: Build native kernels
+      # The C++ kernels are optional at run time (NumPy fallbacks), so a failed
+      # compile would only skip tests/test_native*.py; "require" makes it fail the
+      # job, and the import checks the module is where the tests look for it.
+      env:
+        IMERVUE_BUILD_NATIVE: require
+      run: |
+        python -m pip install --upgrade "setuptools>=82.0.1"
+        python setup.py build_ext --inplace
+        python -c "from Imervue.native import _core"
     - name: Run fast tests
       # ``PYTHONFAULTHANDLER=1`` + ``-X faulthandler`` makes the
       # interpreter print a native traceback on SIGSEGV / fatal
@@ -122,6 +132,16 @@ jobs:
       run: |
         python -m pip install --upgrade pip wheel
         pip install PySide6 Pillow PyOpenGL numpy rawpy imageio imageio-ffmpeg send2trash watchdog defusedxml pytest pytest-cov wgpu
+    - name: Build native kernels
+      # The C++ kernels are optional at run time (NumPy fallbacks), so a failed
+      # compile would only skip tests/test_native*.py; "require" makes it fail the
+      # job, and the import checks the module is where the tests look for it.
+      env:
+        IMERVUE_BUILD_NATIVE: require
+      run: |
+        python -m pip install --upgrade "setuptools>=82.0.1"
+        python setup.py build_ext --inplace
+        python -c "from Imervue.native import _core"
     - name: Run ${{ matrix.layer }} tests
       env:
         PYTHONFAULTHANDLER: "1"
@@ -195,13 +215,49 @@ jobs:
         path: real-gl.xml
         retention-days: 7
 
+  dev-version:
+    # The dev channel's version, chosen once from PyPI by scripts/dev_release.py, so the native
+    # wheels and the sdist / pure wheel of publish-dev carry the same number.
+    name: Prepare the Imervue_dev version
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
+    - name: Set up Python 3.12
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+      with:
+        python-version: "3.12"
+    - name: Write pyproject.toml from dev.toml with the next version
+      run: python scripts/dev_release.py prepare
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+      with:
+        name: dev-pyproject
+        path: pyproject.toml
+        if-no-files-found: error
+        retention-days: 7
+
+  native-wheels:
+    # Pull requests build the platform wheels too, so a C++ change that fails on Linux or
+    # macOS is caught before a merge to main starts a release. A push to dev builds them with
+    # the prepared dev version for publish-dev.
+    needs: dev-version
+    if: >-
+      always() && (github.event_name == 'pull_request' || needs.dev-version.result == 'success')
+    uses: ./.github/workflows/native-wheels.yml
+    with:
+      pyproject-artifact: ${{ github.event_name == 'push' && 'dev-pyproject' || '' }}
+
   publish-dev:
     # The dev channel. A push to dev that passes every job above is built from dev.toml and
     # uploaded when it is still the tip of dev and ships something the newest Imervue_dev does
-    # not. scripts/dev_release.py picks the version from PyPI, so nothing is committed back.
+    # not. scripts/dev_release.py picks the version from PyPI (dev-version), so nothing is
+    # committed back. The upload is the sdist, the pure-Python wheel and the 16 native wheels.
     # This workflow also runs for main and for pull requests: the condition keeps both out.
     name: Publish Imervue_dev to PyPI
-    needs: [lint, docs, fast, extended, real-gl]
+    needs: [lint, docs, fast, extended, real-gl, dev-version, native-wheels]
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -224,13 +280,25 @@ jobs:
       # regenerates it is at the top of .github/requirements/publish.in.
       run: |
         python -m pip install --require-hashes --only-binary :all: -r .github/requirements/publish.txt
-    - name: Write pyproject.toml from dev.toml with the next version
-      run: python scripts/dev_release.py prepare
+    - name: Use the pyproject.toml the native wheels were built from
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      with:
+        name: dev-pyproject
+        path: .
     - name: Build sdist and wheel
       # --no-isolation: the backend is the setuptools locked in publish.txt, not
       # a fresh download. Building does not import the package, so PySide6 is
-      # not installed here.
+      # not installed here. Without IMERVUE_BUILD_NATIVE this is the pure-Python
+      # wheel, the fallback for platforms without a native one.
       run: python -m build --no-isolation
+    - name: Add the native wheels
+      uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      with:
+        pattern: native-wheels-*
+        merge-multiple: true
+        path: dist
+    - name: Check the whole release
+      run: python scripts/native_wheels.py verify dist
     - name: Verify distribution metadata
       run: python -m twine check dist/*
     - name: Compare with the newest published wheel

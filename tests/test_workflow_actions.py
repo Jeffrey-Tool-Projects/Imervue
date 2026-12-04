@@ -23,6 +23,8 @@ _ROOT = Path(__file__).resolve().parent.parent
 _WORKFLOWS = sorted((_ROOT / ".github" / "workflows").glob("*.yml"))
 _USES = re.compile(r"^\s*(?:-\s*)?uses:\s*(\S+)(.*)$")
 _PINNED = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
+# A reusable workflow of this repository: its code is reviewed here, so there is no tag to move.
+_LOCAL_WORKFLOW = re.compile(r"^\./\.github/workflows/[\w.-]+\.yml$")
 _VERSION_COMMENT = re.compile(r"^\s+#\s*v\d+(\.\d+)*\s*$")
 
 
@@ -43,7 +45,8 @@ def test_workflows_exist():
 def test_every_action_is_pinned_to_a_commit_with_its_version(workflow):
     bad = [f"{workflow.name}:{number} {ref}{rest}"
            for number, ref, rest in _uses(workflow)
-           if not (_PINNED.match(ref) and _VERSION_COMMENT.match(rest))]
+           if not ((_PINNED.match(ref) and _VERSION_COMMENT.match(rest))
+                   or (_LOCAL_WORKFLOW.match(ref) and (_ROOT / ref).is_file()))]
     assert bad == []
 
 
@@ -107,7 +110,8 @@ def test_real_gl_job_is_separate_requires_actual_rendering_and_gates_publication
                  "test_foreground_tree_refresh_with_paint_and_tooltips_does_not_reenter"):
         assert case in gl
     assert 'continue-on-error:' not in gl
-    assert 'needs: [lint, docs, fast, extended, real-gl]' in jobs["publish-dev"]
+    assert 'needs: [lint, docs, fast, extended, real-gl, dev-version, native-wheels]' in jobs[
+        "publish-dev"]
 
 
 _REQUIREMENTS = _ROOT / ".github" / "requirements"
@@ -185,7 +189,7 @@ def test_job_splitter_drops_comments_and_folds_continuations(tmp_path):
 
 
 def test_the_jobs_that_hold_the_pypi_token_are_the_two_publish_jobs():
-    assert _TOKEN_JOB_IDS == ["release.yml:release", "test.yml:publish-dev"]
+    assert _TOKEN_JOB_IDS == ["release.yml:publish-pypi", "test.yml:publish-dev"]
 
 
 @pytest.mark.parametrize("body", [body for _name, body in _TOKEN_JOBS], ids=_TOKEN_JOB_IDS)
