@@ -262,6 +262,7 @@ L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visuali
 - **JPEG sous tous ses noms** — `.jpe`, `.jfif` et `.jif` s'ouvrent comme `.jpg` (Chrome et Edge sous Windows enregistrent souvent une photo téléchargée en `.jfif`) : dans la visionneuse, le filtre JPG, les outils par lots et la CLI
 - **Autres formats** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (l'image fusionnée) s'ouvrent en lecture, lus par Pillow lui-même ; les faire pivoter sur place et les autres réécritures sont refusés, une modification passe par Enregistrer sous / Exporter
 - **Lecture d'animations** — GIF / APNG avec lecture / pause / défilement image par image / contrôle de vitesse ; une animation qui occuperait plus de 512 Mo décodée est décodée image par image pendant la lecture plutôt qu'entièrement au départ ; une image de 10 ms ou moins s'affiche 100 ms, comme dans les navigateurs; un TIFF multipage (un document numérisé) affiche une page à la fois, tournée avec `,` et `.` (l'indicateur donne le numéro de page), et l'aperçu qu'un appareil photo intègre à un JPEG (MPF) n'apparaît jamais comme seconde image, ni l'image par défaut d'un APNG (l'image fixe destinée aux programmes qui ne gèrent pas l'APNG) comme première
+- **Lecture vidéo** — une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) ouverte dans la visionneuse se lit avec le son à la place de son image d'aperçu : en bas, lecture / pause, une barre de progression avec le temps écoulé / total, muet, volume, vitesse (0,25×–4×) et boucle ; un clic sur l'image lance / met en pause, un double-clic bascule le plein écran et la molette règle le volume ; `Espace` lance / met en pause, `,` / `.` sautent de 5 s et `[` / `]` changent la vitesse ; le volume, le mode muet et la boucle sont mémorisés, et changer d'onglet met la vidéo en pause
 
 ### Modes de navigation
 
@@ -797,6 +798,8 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 | Espace | Lecture / Pause |
 | , (virgule) / . (point) | Image précédente / suivante |
 | [ / ] | Diminuer / augmenter la vitesse de lecture |
+
+Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avancent de 5 secondes et changent la vitesse.
 
 ### Grille de tuiles
 

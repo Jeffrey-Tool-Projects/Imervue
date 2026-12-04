@@ -1930,6 +1930,30 @@ A multi-page TIFF — a scanned document — is not played: it shows one page at
 
 ----
 
+Video Playback
+------------------------------
+
+A video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) opened from the thumbnail wall or the file tree plays in the viewer, with sound. A bar along the bottom holds play / pause, a seek bar with the elapsed and total time, mute, volume, playback speed and loop. Clicking the picture plays or pauses it, double-clicking toggles full screen, and the mouse wheel changes the volume. Volume, mute and loop are remembered between sessions. The arrow keys still move to the previous or next file, and switching to another tab pauses the video. A file the media backend cannot play keeps its poster frame and shows why.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Key
+     - Action
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - Back 5 seconds
+   * - ``.``
+     - Forward 5 seconds
+   * - ``]``
+     - Faster (up to 4×)
+   * - ``[``
+     - Slower (down to 0.25×)
+
+----
+
 Image Comparison
 ----------------
 

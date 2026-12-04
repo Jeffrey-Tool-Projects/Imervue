@@ -273,6 +273,7 @@ The **Imervue** tab is the default landing surface. It pairs the image viewer wi
 - **JPEG under every name** — `.jpe`, `.jfif` and `.jif` open like `.jpg` (Chrome and Edge on Windows often save a downloaded photo as `.jfif`): in the viewer, the JPG filter, the batch tools and the CLI
 - **More formats** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (the merged picture) open for viewing, read by Pillow itself; rotating one in place and other write-backs are refused, so an edit goes out through Save As / Export
 - **Animation playback** — GIF / APNG with play / pause / frame-step / speed controls; an animation too large to hold decoded (over 512 MB) decodes each frame as it plays instead of all up front; a frame of 10 ms or less plays for 100 ms, as in browsers; a multi-page TIFF (a scanned document) shows one page at a time, turned with `,` and `.` ("Page 2/5"), and a camera JPEG's embedded preview (MPF) is never shown as a second frame, nor an APNG's default image (the still for programs without APNG support) as the first
+- **Video playback** — a video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) opened in the viewer plays with sound in place of its poster frame: play / pause, a seek bar with elapsed / total time, mute, volume, speed (0.25×–4×) and loop along the bottom; click the picture to play / pause, double-click for full screen, turn the wheel for volume; `Space` plays / pauses, `,` / `.` seek 5 s, `[` / `]` change the speed; volume, mute and loop are remembered, and switching to another tab pauses it
 
 ### Browsing modes
 
@@ -853,6 +854,8 @@ A working sample lives at [`../Rigora/examples/desktop_pet/imeru.petscript.json`
 | Space | Play / Pause |
 | , (comma) / . (period) | Previous / next frame |
 | [ / ] | Decrease / increase playback speed |
+
+On a video the same keys play / pause, seek 5 seconds back / forward and change the speed.
 
 ### Tile Grid
 

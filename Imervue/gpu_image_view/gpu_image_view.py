@@ -34,6 +34,8 @@ from PySide6.QtCore import QThreadPool, QMutex
 from PySide6.QtGui import QPainter
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
+from Imervue.system.qt_timers import call_later
+
 from Imervue.gpu_image_view.gl_renderer import GLRenderer
 from Imervue.gpu_image_view.deep_zoom_loading import DeepZoomLoadingMixin
 from Imervue.gpu_image_view.view_fitting import ViewFittingMixin
@@ -234,6 +236,8 @@ class GPUImageView(
         super().hideEvent(event)
         from Imervue.gpu_image_view.fit_view import invalidate_canvas_size
         invalidate_canvas_size(self)
+        # A video keeps no sound going behind another tab.
+        self._pause_video()
 
     # ===========================
     # 繪製
@@ -279,6 +283,9 @@ class GPUImageView(
         except Exception:   # overlay failure must not leak the painter
             logger.exception("Overlay paint failed this frame")
         painter.end()
+        if self._video_is_stale():
+            # Not from inside the paint: stopping hides a child widget.
+            call_later(0, self, self._stop_stale_video)
 
     # ---------------------------
     # Tile texture / VRAM management (drawing lives in TileGridRenderer)

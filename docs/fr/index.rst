@@ -1997,6 +1997,30 @@ Un TIFF multipage — un document numérisé — n'est pas lu comme une animatio
 
 ----
 
+Lecture vidéo
+------------------------------
+
+Une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) ouverte depuis la grille de vignettes ou l'arborescence de fichiers se lit dans la visionneuse, avec le son. Une barre en bas contient lecture / pause, une barre de progression avec le temps écoulé et total, muet, volume, vitesse de lecture et boucle. Un clic sur l'image lance ou met en pause, un double-clic bascule le plein écran et la molette règle le volume. Le volume, le mode muet et la boucle sont conservés d'une session à l'autre. Les flèches passent toujours au fichier précédent ou suivant, et passer à un autre onglet met la vidéo en pause. Un fichier que le moteur multimédia ne sait pas lire garde son image d'aperçu et en affiche la raison.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Touche
+     - Action
+   * - ``Space``
+     - Lecture / Pause
+   * - ``,``
+     - Reculer de 5 secondes
+   * - ``.``
+     - Avancer de 5 secondes
+   * - ``]``
+     - Plus vite (jusqu'à 4×)
+   * - ``[``
+     - Plus lent (jusqu'à 0,25×)
+
+----
+
 Comparaison d'images
 --------------------
 

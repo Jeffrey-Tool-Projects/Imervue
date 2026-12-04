@@ -1958,6 +1958,30 @@ Um TIFF de várias páginas — um documento digitalizado — não é reproduzid
 
 ----
 
+Reprodução de vídeo
+------------------------------
+
+Um vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) aberto na grade de miniaturas ou na árvore de arquivos toca no visualizador, com som. Uma barra na parte de baixo traz play / pause, uma barra de busca com o tempo decorrido e o total, mudo, volume, velocidade de reprodução e repetição. Um clique na imagem toca ou pausa, um clique duplo alterna a tela cheia e a roda do mouse muda o volume. Volume, mudo e repetição são lembrados entre sessões. As setas continuam passando para o arquivo anterior ou o próximo, e trocar para outra aba pausa o vídeo. Um arquivo que o mecanismo de mídia não consegue tocar mantém o quadro de capa e mostra o motivo.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Tecla
+     - Ação
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - Voltar 5 segundos
+   * - ``.``
+     - Avançar 5 segundos
+   * - ``]``
+     - Mais rápido (até 4×)
+   * - ``[``
+     - Mais lento (até 0,25×)
+
+----
+
 Comparação de Imagens
 ---------------------
 

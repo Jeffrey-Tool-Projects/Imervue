@@ -1985,6 +1985,30 @@ Un TIFF de varias páginas — un documento escaneado — no se reproduce: muest
 
 ----
 
+Reproducción de vídeo
+------------------------------
+
+Un vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) abierto desde la cuadrícula de miniaturas o el árbol de archivos se reproduce en el visor, con sonido. Una barra en la parte inferior contiene reproducir / pausar, una barra de búsqueda con el tiempo transcurrido y total, silencio, volumen, velocidad de reproducción y bucle. Un clic en la imagen la reproduce o la pausa, un doble clic alterna la pantalla completa y la rueda del ratón cambia el volumen. El volumen, el silencio y el bucle se recuerdan entre sesiones. Las flechas siguen pasando al archivo anterior o siguiente, y cambiar a otra pestaña pausa el vídeo. Un archivo que el motor multimedia no puede reproducir conserva su fotograma de portada y muestra el motivo.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Tecla
+     - Acción
+   * - ``Space``
+     - Reproducir / Pausar
+   * - ``,``
+     - Retroceder 5 segundos
+   * - ``.``
+     - Avanzar 5 segundos
+   * - ``]``
+     - Más rápido (hasta 4×)
+   * - ``[``
+     - Más lento (hasta 0,25×)
+
+----
+
 Comparación de imágenes
 -----------------------
 

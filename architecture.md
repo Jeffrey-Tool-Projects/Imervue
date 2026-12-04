@@ -21,6 +21,8 @@ first use and download their models at pinned revisions.
 
 The file tree keeps filesystem comparison and metadata in `FileTreeSortProxy`, sort preferences in `file_tree_preferences`, and UI controls in `FileTreeSortMixin`. All main-window root changes use `tree.set_root_path` so per-folder sorting, cancellable recursive search and saved expansion/selection/scroll restore together. `FileTreeState` waits for directory loading; `FileTreeSearch` scans without touching Qt models from its worker and rejects stale result batches.
 
+Deep Zoom plays a video through `gpu_image_view/video_player.py`: a QtMultimedia overlay above the GL view, started by `load_deep_zoom_image` and stopped (releasing the file) by `_clear_deep_zoom`. It paints `QVideoSink` frames itself instead of embedding a native `QVideoWidget`, never takes keyboard focus, and takes the animation keys from the key dispatcher; its arithmetic and saved preferences live in the Qt-free `video_playback.py`.
+
 Search result activation uses the main window's existing navigation path while tree location remains a separate operation. Sorting controls expose global/folder scope; image-filter feedback derives match counts and retained-current notices from the same filtered lists used by the viewer. Command-palette history stores bounded usage by command identity, and disabled actions explain their availability without closing the palette.
 
 Modify save controls derive overwrite capability from the source format and keep explicit copy destinations separate. `paint_handoff` selects original pixels or the canonical full-resolution develop result, optionally baking annotations into a new Paint document. The existing original-image handoff remains available to programmatic callers.

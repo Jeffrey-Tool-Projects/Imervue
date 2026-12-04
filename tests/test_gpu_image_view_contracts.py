@@ -36,7 +36,7 @@ _EXTERNAL_CONTRACT = (
     "history_back", "history_forward", "jump_to_random_image",
     "_apply_cull_state", "_apply_color_label", "clear_tile_grid",
     "_clamp_grid_scroll", "_toast", "_current_path", "_init_animation",
-    "_stop_animation", "_save_view_state", "_restore_view_state",
+    "_stop_animation", "_init_video", "_stop_video", "_save_view_state", "_restore_view_state",
     "_current_minimap_rect", "_current_gl_context", "_ensure_tile_texture",
 )
 
@@ -524,6 +524,7 @@ def _deep_zoom_host(main_window, calls):
     host = SimpleNamespace(
         _deep_zoom_loading=object(), _deep_zoom_path="a",
         _stop_animation=_recorder(calls, "stop"),
+        _stop_video=_recorder(calls, "stop_video"),
         _current_gl_context=contextlib.nullcontext,
         tile_manager=SimpleNamespace(clear=_recorder(calls, "tm_clear")),
         _minimap_tex=42, _minimap_dzi=object(), deep_zoom=object(),
@@ -541,8 +542,8 @@ def test_clear_deep_zoom_frees_everything_and_hides_the_modify_menu(monkeypatch)
                            clear_status_info=_recorder(calls, "status"))
     host = _deep_zoom_host(main, calls)
     GPUImageView._clear_deep_zoom(host)
-    assert [c[0] for c in calls] == ["stop", "tm_clear", "gl_delete", "status"]
-    assert calls[2][1] == ([42],)
+    assert [c[0] for c in calls] == ["stop", "stop_video", "tm_clear", "gl_delete", "status"]
+    assert calls[3][1] == ([42],)
     assert host.tile_manager is None
     assert host._minimap_tex is None
     assert host._minimap_dzi is None
@@ -566,7 +567,7 @@ def test_clear_deep_zoom_with_nothing_loaded_and_failing_status_clear(monkeypatc
     host._minimap_tex = None
     with caplog.at_level(logging.WARNING, logger="Imervue"):
         GPUImageView._clear_deep_zoom(host)
-    assert [c[0] for c in calls] == ["stop"]
+    assert [c[0] for c in calls] == ["stop", "stop_video"]
     assert host.deep_zoom is None
     assert "clear the status bar info" in caplog.text
 

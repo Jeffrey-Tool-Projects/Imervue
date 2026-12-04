@@ -2013,6 +2013,30 @@ Ein mehrseitiges TIFF – ein gescanntes Dokument – wird nicht abgespielt: Es 
 
 ----
 
+Video-Wiedergabe
+------------------------------
+
+Ein Video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG), das Sie in der Kachelansicht oder im Dateibaum öffnen, läuft im Viewer mit Ton. Eine Leiste am unteren Rand enthält Play / Pause, eine Suchleiste mit verstrichener und gesamter Zeit, Stumm, Lautstärke, Wiedergabegeschwindigkeit und Wiederholen. Ein Klick ins Bild startet oder pausiert, ein Doppelklick schaltet den Vollbildmodus um, das Mausrad ändert die Lautstärke. Lautstärke, Stumm und Wiederholen bleiben zwischen Sitzungen erhalten. Die Pfeiltasten wechseln weiterhin zur vorherigen oder nächsten Datei, und der Wechsel in einen anderen Tab pausiert das Video. Eine Datei, die das Medien-Backend nicht abspielen kann, behält ihr Vorschaubild und zeigt den Grund an.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Taste
+     - Aktion
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - 5 Sekunden zurück
+   * - ``.``
+     - 5 Sekunden vor
+   * - ``]``
+     - Schneller (bis 4×)
+   * - ``[``
+     - Langsamer (bis 0,25×)
+
+----
+
 Bildvergleich
 -------------
 
