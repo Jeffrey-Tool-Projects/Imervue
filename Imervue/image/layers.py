@@ -29,6 +29,7 @@ from PIL import Image
 
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.image.shown import as_shown_8bit
+from Imervue.native import effects as native_effects
 
 logger = logging.getLogger("Imervue.layers")
 
@@ -222,8 +223,12 @@ def _blend(
     """Composite ``overlay`` onto ``base`` using ``mode`` and ``opacity``.
 
     Both arrays are HxWx4 uint8. Opacity scales the overlay's alpha
-    channel before the blend formula chooses the final colour.
+    channel before the blend formula chooses the final colour. The C++
+    ``native.effects.layer_blend`` does the same when it is built.
     """
+    fast = native_effects.layer_blend(base, overlay, mode, opacity)
+    if fast is not None:
+        return fast
     base_rgb = base[..., :3].astype(np.float32) / 255.0
     overlay_rgb = overlay[..., :3].astype(np.float32) / 255.0
 

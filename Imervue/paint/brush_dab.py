@@ -264,6 +264,8 @@ def _composite_in_place(
     contribution, so we substitute ``fg`` to keep the soft-edge
     blend free of stale colour.
     """
+    if native_effects.brush_blend(dst, alpha, color, blend_mode):
+        return
     bg = dst[..., :3].astype(np.float32) / 255.0
     fg = np.array(color, dtype=np.float32) / 255.0   # shape (3,)
     transparent = dst[..., 3] == 0

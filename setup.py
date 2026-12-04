@@ -24,6 +24,7 @@ _SOURCES = [
     "Imervue/native/_core.cpp",
     "Imervue/native/_develop.cpp",
     "Imervue/native/_effects.cpp",
+    "Imervue/native/_blend.cpp",
 ]
 
 

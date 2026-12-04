@@ -174,10 +174,11 @@ private:
     bool held_ = false;
 };
 
-// The develop-pipeline functions defined in _develop.cpp and the effects of
-// _effects.cpp, added to the module at import.
+// The develop-pipeline functions of _develop.cpp, the effects of _effects.cpp
+// and the blend modes of _blend.cpp, added to the module at import.
 PyMethodDef* develop_methods();
 PyMethodDef* effects_methods();
+PyMethodDef* blend_methods();
 
 }  // namespace imervue_native
 

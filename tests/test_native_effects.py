@@ -314,3 +314,88 @@ def test_wrappers_return_none_when_switched_off(monkeypatch, photo):
 def test_non_uint8_input_falls_back(photo):
     assert effects.split_toning(photo.astype(np.float32), 0.5, (0, 0, 0), (1, 1, 1), 1, 1) is None
     assert effects.add_noise(photo[..., :3], np.zeros(photo.shape[:2], np.float32)) is None
+
+
+# ---------------------------------------------------------------------------
+# Brush blend modes and the layer stack (_blend.cpp)
+# ---------------------------------------------------------------------------
+def test_the_kernel_knows_every_paint_blend_mode_in_order():
+    from Imervue.paint.blend_modes import BLEND_MODES
+    assert effects._BRUSH_MODES == BLEND_MODES
+
+
+def _paint_slice(monkeypatch, alpha, color, mode):
+    from Imervue.paint.brush_dab import _composite_in_place
+    rng = np.random.default_rng(8)
+    canvas = rng.integers(0, 256, (60, 70, 4), dtype=np.uint8)
+    canvas[::4, :, 3] = 0                              # erased pixels take the brush colour
+    canvas[1, :, :3] = 0
+    canvas[2, :, :3] = 255
+    fast, slow = canvas.copy(), canvas.copy()
+    _composite_in_place(fast[5:5 + alpha.shape[0], 8:8 + alpha.shape[1]], alpha, color, mode)
+    monkeypatch.setenv("IMERVUE_NATIVE", "0")
+    native.reset()
+    try:
+        _composite_in_place(slow[5:5 + alpha.shape[0], 8:8 + alpha.shape[1]], alpha, color, mode)
+    finally:
+        monkeypatch.delenv("IMERVUE_NATIVE")
+        native.reset()
+    return canvas, fast, slow
+
+
+@pytest.mark.parametrize("mode", [
+    "multiply", "screen", "overlay", "darken", "lighten", "color_dodge", "color_burn",
+    "soft_light", "hard_light", "linear_burn", "linear_dodge", "normal"])
+@pytest.mark.parametrize("color", [(250, 3, 128), (0, 0, 0), (255, 255, 255), (128, 64, 127)])
+def test_brush_blend_matches_numpy(mode, color, monkeypatch):
+    alpha = np.random.default_rng(9).random((40, 50), dtype=np.float32) * 1.2 - 0.1
+    canvas, fast, slow = _paint_slice(monkeypatch, alpha, color, mode)
+    np.testing.assert_array_equal(fast, slow)
+    np.testing.assert_array_equal(fast[:5], canvas[:5])        # outside the slice untouched
+
+
+def test_brush_blend_survives_a_nan_weight(monkeypatch):
+    alpha = np.full((10, 10), 0.5, dtype=np.float32)
+    alpha[3, 4] = np.nan
+    with np.errstate(invalid="ignore"):
+        _canvas, fast, slow = _paint_slice(monkeypatch, alpha, (10, 200, 30), "screen")
+    mask = np.ones(fast.shape[:2], dtype=bool)
+    mask[5 + 3, 8 + 4] = False                                  # NumPy's NaN cast is not defined
+    np.testing.assert_array_equal(fast[mask], slow[mask])
+
+
+def test_brush_blend_declines_what_it_cannot_take():
+    canvas = np.zeros((6, 6, 4), np.uint8)
+    alpha = np.ones((6, 6), np.float32)
+    assert effects.brush_blend(canvas, alpha, (1, 2, 3), "dissolve") is False
+    assert effects.brush_blend(canvas[:, ::2], alpha[:, :3], (1, 2, 3), "screen") is False
+    from Imervue.native import _core
+    with pytest.raises(ValueError, match="unknown blend mode"):
+        _core.brush_blend(canvas, alpha, (1, 2, 3), 12)
+    with pytest.raises(ValueError, match="alpha must match"):
+        _core.brush_blend(canvas, alpha[:3], (1, 2, 3), 1)
+
+
+@pytest.mark.parametrize("mode", ["normal", "multiply", "screen", "overlay", "not-a-mode"])
+@pytest.mark.parametrize("opacity", [-0.5, 0.0, 0.35, 1.0, 2.0])
+def test_layer_blend_matches_numpy(mode, opacity, photo, monkeypatch):
+    from Imervue.image.layers import _blend
+    overlay = np.random.default_rng(12).integers(0, 256, photo.shape, dtype=np.uint8)
+    overlay[:3, :, 3] = 0
+    _same(monkeypatch, _blend, photo, overlay, mode, opacity)
+
+
+def test_text_layer_stack_matches_numpy(photo, monkeypatch):
+    from Imervue.image.layers import apply_layers, layers_from_dict_list
+    layers = layers_from_dict_list([
+        {"kind": "text", "opacity": 0.8, "blend_mode": "overlay",
+         "params": {"text": "Imervue", "font_fraction": 0.2}},
+        {"kind": "text", "opacity": 0.5, "blend_mode": "screen", "params": {"text": "x"}}])
+    _same(monkeypatch, apply_layers, photo, layers)
+
+
+def test_layer_blend_refuses_mismatched_arrays(photo):
+    assert effects.layer_blend(photo, photo[:, 1:], "screen", 1.0) is None
+    from Imervue.native import _core
+    with pytest.raises(ValueError, match="overlay must match"):
+        _core.layer_blend(photo, np.empty_like(photo), photo[..., :3].copy(), 1, 1.0)

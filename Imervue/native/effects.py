@@ -134,3 +134,32 @@ def brush_normal(dst_view: np.ndarray, alpha: np.ndarray, color: tuple[int, int,
     weights = np.ascontiguousarray(alpha, dtype=np.float32)
     core.brush_normal(dst_view, weights, tuple(int(c) for c in color))
     return True
+
+
+# The modes paint/blend_modes.BLEND_MODES lists, in its order (the kernel's mode numbers).
+_BRUSH_MODES = (
+    "normal", "multiply", "screen", "overlay", "darken", "lighten", "color_dodge",
+    "color_burn", "soft_light", "hard_light", "linear_burn", "linear_dodge",
+)
+_LAYER_MODES = {"multiply": 1, "screen": 2, "overlay": 3}
+
+
+def brush_blend(dst_view: np.ndarray, alpha: np.ndarray, color: tuple[int, int, int],
+                mode: str) -> bool:
+    """``brush_dab._composite_in_place`` in place for ``mode``; False when it did not run."""
+    core = _load()
+    if (core is None or mode not in _BRUSH_MODES or dst_view.dtype != np.uint8
+            or dst_view.ndim != 3 or dst_view.shape[2] != 4 or dst_view.strides[1:] != (4, 1)):
+        return False
+    weights = np.ascontiguousarray(alpha, dtype=np.float32)
+    core.brush_blend(dst_view, weights, tuple(int(c) for c in color), _BRUSH_MODES.index(mode))
+    return True
+
+
+def layer_blend(base: np.ndarray, overlay: np.ndarray, mode: str,
+                opacity: float) -> np.ndarray | None:
+    """``layers._blend``: ``overlay`` on ``base`` by its alpha times ``opacity``."""
+    if overlay.shape != base.shape or overlay.dtype != np.uint8:
+        return None
+    return _rgba_stage("layer_blend", base, np.ascontiguousarray(overlay),
+                       _LAYER_MODES.get(mode, 0), float(opacity))
