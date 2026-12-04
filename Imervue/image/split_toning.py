@@ -10,6 +10,8 @@ import logging
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.split_toning")
 
 _MAX_SATURATION = 1.0
@@ -44,6 +46,13 @@ def apply_split_toning(
     if shadow_saturation < 1e-4 and highlight_saturation < 1e-4:
         return arr
 
+    pivot = float(np.clip(0.5 + _BALANCE_SCALE * float(balance), 0.05, 0.95))
+    fast = native_effects.split_toning(
+        arr, pivot, _hsl_to_rgb(shadow_hue, shadow_saturation),
+        _hsl_to_rgb(highlight_hue, highlight_saturation),
+        2.0 * shadow_saturation, 2.0 * highlight_saturation)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32) / 255.0
     # Rec. 709 luminance for the shadow/highlight weight.
     luma = 0.2126 * rgb[..., 0] + 0.7152 * rgb[..., 1] + 0.0722 * rgb[..., 2]

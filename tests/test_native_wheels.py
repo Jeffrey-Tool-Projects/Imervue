@@ -195,14 +195,20 @@ def test_setup_builds_the_extension_only_when_asked(mode, optional, monkeypatch)
     (extension,) = extensions
     assert extension.name == "Imervue.native._core"
     assert extension.optional is optional
-    assert sorted(extension.sources) == ["Imervue/native/_core.cpp", "Imervue/native/_develop.cpp"]
+    assert sorted(extension.sources) == _cpp_sources()
+
+
+def _cpp_sources() -> list[str]:
+    """Every C++ source of the extension, as setup.py names them."""
+    return sorted(f"Imervue/native/{path.name}"
+                  for path in (ROOT / "Imervue" / "native").glob("*.cpp"))
 
 
 def test_the_sdist_carries_every_native_source():
     manifest = (ROOT / "MANIFEST.in").read_text(encoding="utf-8")
     sources = {path.name for path in (ROOT / "Imervue" / "native").iterdir()
                if path.suffix in {".cpp", ".hpp"}}
-    assert sources == {"_core.cpp", "_develop.cpp", "_common.hpp"}
+    assert {"_core.cpp", "_common.hpp"} <= sources
     for name in sources:
         assert f"Imervue/native/{name}" in manifest
 

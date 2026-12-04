@@ -39,7 +39,9 @@ SDIST_NAME = re.compile(r"^(?P<name>[^-]+)-(?P<version>[^-]+)\.tar\.gz$")
 EXTENSION = re.compile(r"^Imervue/native/_core\.[^/]+\.(?:pyd|so)$")
 KERNELS = ("flood_fill4", "label4", "polygon_fill", "contours", "block_features",
            "min_vertical_seam", "diffuse", "grow_bits", "channel_gain", "highlights_shadows",
-           "whites_blacks", "vibrance", "pil_enhance", "apply_luts")
+           "whites_blacks", "vibrance", "pil_enhance", "apply_luts", "lut3d", "mask_alpha",
+           "alpha_blend", "box_blur", "add_noise", "lens_flare", "split_toning", "channel_mixer",
+           "threshold", "gradient_map", "brush_normal")
 
 
 class WheelError(Exception):

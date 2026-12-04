@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.gradient_map")
 
 INTENSITY_MIN = 0.0
@@ -99,6 +101,10 @@ def apply_gradient_map(arr: np.ndarray, options: GradientMapOptions) -> np.ndarr
         )
 
     lut = _build_gradient_lut(options.stops, options.perceptual)  # (256, 3) uint8
+    intensity = max(INTENSITY_MIN, min(INTENSITY_MAX, options.intensity))
+    fast = native_effects.gradient_map(arr, lut, intensity, intensity >= 1.0 - 1e-6)
+    if fast is not None:
+        return fast
     luma = (
         0.2126 * arr[..., 0]
         + 0.7152 * arr[..., 1]

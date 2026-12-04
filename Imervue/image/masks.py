@@ -23,6 +23,9 @@ from typing import Any
 
 import numpy as np
 
+from Imervue import native
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.masks")
 
 _MASK_TYPES = {"brush", "radial", "linear"}
@@ -142,9 +145,12 @@ def _feather_curve(d: np.ndarray, inside: float, outside: float) -> np.ndarray:
 
 def _brush_alpha(shape: tuple[int, int], mask: Mask) -> np.ndarray:
     h, w = shape
-    alpha = np.zeros((h, w), dtype=np.float32)
     points = mask.params.get("points") or []
     feather = max(0.0, min(1.0, mask.feather))
+    fast = native_effects.brush_alpha(shape, _brush_points(points), feather)
+    if fast is not None:
+        return fast
+    alpha = np.zeros((h, w), dtype=np.float32)
     y_idx, x_idx = np.indices((h, w), dtype=np.float32)
     for pt in points[:_MAX_BRUSH_POINTS]:
         if not isinstance(pt, dict):
@@ -164,6 +170,13 @@ def _brush_alpha(shape: tuple[int, int], mask: Mask) -> np.ndarray:
     return alpha
 
 
+def _brush_points(points: list) -> list[tuple[float, float, float]]:
+    """The ``(x, y, radius)`` of each well-formed brush point, as ``_brush_alpha`` reads them."""
+    return [(float(pt.get("x", 0.0)), float(pt.get("y", 0.0)),
+             max(1.0, float(pt.get("r", 20.0))))
+            for pt in points[:_MAX_BRUSH_POINTS] if isinstance(pt, dict)]
+
+
 def _radial_alpha(shape: tuple[int, int], mask: Mask) -> np.ndarray:
     h, w = shape
     params = mask.params
@@ -171,10 +184,13 @@ def _radial_alpha(shape: tuple[int, int], mask: Mask) -> np.ndarray:
     cy = float(params.get("cy", h / 2.0))
     rx = max(1.0, float(params.get("rx", w / 4.0)))
     ry = max(1.0, float(params.get("ry", h / 4.0)))
-    y_idx, x_idx = np.indices((h, w), dtype=np.float32)
-    norm = np.sqrt(((x_idx - cx) / rx) ** 2 + ((y_idx - cy) / ry) ** 2)
     feather = max(0.0, min(1.0, mask.feather))
     inside = 1.0 - feather
+    fast = native_effects.radial_alpha(shape, cx, cy, rx, ry, inside)
+    if fast is not None:
+        return fast
+    y_idx, x_idx = np.indices((h, w), dtype=np.float32)
+    norm = np.sqrt(((x_idx - cx) / rx) ** 2 + ((y_idx - cy) / ry) ** 2)
     outside = 1.0
     alpha = _feather_curve(norm, inside, outside)
     return alpha
@@ -191,13 +207,17 @@ def _linear_alpha(shape: tuple[int, int], mask: Mask) -> np.ndarray:
     length_sq = dx * dx + dy * dy
     if length_sq < _FEATHER_MIN:
         return np.zeros((h, w), dtype=np.float32)
-    y_idx, x_idx = np.indices((h, w), dtype=np.float32)
-    # Project each pixel onto the line, normalised 0..1 along the gradient.
-    t = ((x_idx - x0) * dx + (y_idx - y0) * dy) / length_sq
     feather = max(0.0, min(1.0, mask.feather))
     # Fully opaque at t<=0, transparent at t>=1 with a feather band around t=0.5
     start = max(0.0, 0.5 - feather / 2.0)
     end = min(1.0, 0.5 + feather / 2.0)
+    fast = native_effects.linear_alpha(
+        shape, (x0, y0), (dx, dy), length_sq, (start, end, max(end - start, _FEATHER_MIN)))
+    if fast is not None:
+        return fast
+    y_idx, x_idx = np.indices((h, w), dtype=np.float32)
+    # Project each pixel onto the line, normalised 0..1 along the gradient.
+    t = ((x_idx - x0) * dx + (y_idx - y0) * dy) / length_sq
     alpha = np.where(
         t <= start,
         1.0,
@@ -233,6 +253,9 @@ def _blend(
     base: np.ndarray, adjusted: np.ndarray, alpha: np.ndarray,
 ) -> np.ndarray:
     """Per-pixel alpha blend of base and adjusted RGBA."""
+    fast = native_effects.alpha_blend(base, adjusted, alpha)
+    if fast is not None:
+        return fast
     a3 = alpha[..., None]
     base_f = base[..., :3].astype(np.float32)
     adj_f = adjusted[..., :3].astype(np.float32)
@@ -274,7 +297,10 @@ def _apply_local_adjustments(
 ) -> np.ndarray:
     """Apply the mask's deltas to the whole frame (the blend will localize)."""
     out = apply_wb(arr, adj.temperature, adj.tint)
-    if abs(adj.exposure) > 1e-6:
+    if abs(adj.exposure) > 1e-6 and native.available():
+        factor = 2.0 ** adj.exposure
+        out = native.channel_gain(out, (factor, factor, factor))
+    elif abs(adj.exposure) > 1e-6:
         factor = 2.0 ** adj.exposure
         rgb = out[..., :3].astype(np.float32) * factor
         np.clip(rgb, 0.0, 255.0, out=rgb)
@@ -283,6 +309,8 @@ def _apply_local_adjustments(
     if abs(adj.highlights) > 1e-6 or abs(adj.shadows) > 1e-6:
         from Imervue.image.recipe_adjustments import apply_highlights_shadows
         out = apply_highlights_shadows(out, adj.highlights, adj.shadows)
+    if native.available():
+        return _native_enhancements(out, adj)
     if abs(adj.brightness) > 1e-6 or abs(adj.contrast) > 1e-6:
         img = pil_image.fromarray(out, mode="RGBA")
         if abs(adj.brightness) > 1e-6:
@@ -294,3 +322,12 @@ def _apply_local_adjustments(
         img = pil_image.fromarray(out, mode="RGBA")
         out = np.array(pil_enhance.Color(img).enhance(1.0 + adj.saturation))
     return out
+
+
+def _native_enhancements(arr: np.ndarray, adj: MaskAdjustments) -> np.ndarray:
+    """Brightness, contrast and saturation of a mask, by the C++ copies of ImageEnhance."""
+    for kind, amount in (("brightness", adj.brightness), ("contrast", adj.contrast),
+                         ("color", adj.saturation)):
+        if abs(amount) > 1e-6:
+            arr = native.enhance(arr, kind, 1.0 + amount)
+    return arr

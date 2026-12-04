@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261204-07 | 2026-12-04 | Port the later develop stages and the Paint brush blend to C++ | #feature #performance #native #develop #paint | [2026-12.md](2026-12.md) |
 | U-20261204-06 | 2026-12-04 | Ship the C++ kernels in the PyPI wheels and the Windows EXE | #feature #release #native #packaging | [2026-12.md](2026-12.md) |
 | U-20261204-05 | 2026-12-04 | Run the Modify develop sliders in C++ | #feature #performance #native #develop | [2026-12.md](2026-12.md) |
 | U-20261204-04 | 2026-12-04 | Image trace closes the outline of a hole | #fix #paint | [2026-12.md](2026-12.md) |
@@ -91,6 +92,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 6 |
+| [2026-12.md](2026-12.md) | 2026-12 | 7 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

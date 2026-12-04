@@ -14,6 +14,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.film_grain")
 
 INTENSITY_MIN = 0.0
@@ -95,6 +97,9 @@ def apply_film_grain(arr: np.ndarray, options: FilmGrainOptions) -> np.ndarray:
                 noise[..., c] = _box_blur(noise[..., c], options.size)
         delta = noise
 
+    fast = native_effects.add_noise(arr, delta[..., 0] if options.monochrome else delta)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32) + delta
     out = arr.copy()
     out[..., :3] = np.clip(rgb, 0.0, 255.0).astype(np.uint8)
@@ -129,6 +134,9 @@ def _box_blur(field: np.ndarray, radius: int) -> np.ndarray:
     the grain affordable even on 6000×4000 RAW exports.
     """
     radius = max(1, int(radius))
+    fast = native_effects.box_blur(field, radius)
+    if fast is not None:
+        return fast
     kernel = 2 * radius + 1
     arr = np.pad(field, radius, mode="edge")
     # A leading zero row/column before each windowed difference keeps the

@@ -12,6 +12,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue import native
+
 logger = logging.getLogger("Imervue.levels")
 
 LEVELS_MIN = 0
@@ -77,6 +79,9 @@ def apply_levels(arr: np.ndarray, options: LevelsOptions) -> np.ndarray:
 
     # Build a 256-entry LUT once and apply via take() — ~constant cost per pixel.
     lut = _build_lut(black, white, gamma)
+    fast = native.tone_luts(arr, np.arange(256, dtype=np.uint8), lut, lut, lut)
+    if fast is not None:
+        return fast
     out = arr.copy()
     out[..., :3] = lut.take(arr[..., :3])
     return out

@@ -67,10 +67,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 927 | 169,215 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,994 |
+| `tests/` | 928 | 169,537 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,998 |
 | `Imervue/gui/` | 253 | 39,818 |
-| `Imervue/image/` | 154 | 16,197 |
+| `Imervue/image/` | 154 | 16,306 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
 | `Imervue/multi_language/` | 8 | 16,333 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -83,13 +83,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `plugins/`（19 個外掛） | 94 | 16,741 |
-| `scripts/`（開發與發佈工具） | 14 | 2,177 |
-| `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_common.hpp` 共 1,180 行 C++） | 1 | 263 |
-| **總計** | **1,979** | **347,297** |
+| `scripts/`（開發與發佈工具） | 14 | 2,179 |
+| `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_common.hpp` 共 1,924 行 C++） | 2 | 399 |
+| **總計** | **1,981** | **347,870** |
 
-其中 `Imervue/` 套件本身 944 檔 / 159,164 行。
+其中 `Imervue/` 套件本身 945 檔 / 159,413 行。
 
-測試碼與產品碼比約 **0.96 : 1**（169,215 vs 175,905 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（169,537 vs 176,154 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -374,11 +374,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 色調 / 顏色
 
-`curves.py`(245) 曲線 · `tone_curve.py`(157) flag-based 曲線（套用四張 LUT 先試 `native.tone_luts`） · `levels.py`(95) 黑白場+gamma ·
-`channel_mixer.py`(129) 3×3 矩陣 · `hsl_mixer.py`(109) 分頻 HSL · `split_toning.py`(67) ·
-`gradient_map.py`(169) · `gradient_perceptual.py`(144) OkLab/OkLCH 感知混色 ·
-`colormap.py`(63) 科學色階 · `lut.py`(265) Adobe `.cube` 讀取與套用（含 Resolve 的 `LUT_*_INPUT_RANGE`、BOM）·
-`auto_color_balance.py`(190) 四種自動白平衡 · `posterize.py`(130) · `solarize.py`(51) ·
+`curves.py`(245) 曲線 · `tone_curve.py`(157) flag-based 曲線（套用四張 LUT 先試 `native.tone_luts`） · `levels.py`(100) 黑白場+gamma（表經 `native.tone_luts` 套用） ·
+`channel_mixer.py`(134) 3×3 矩陣 · `hsl_mixer.py`(109) 分頻 HSL · `split_toning.py`(76) ·
+`gradient_map.py`(175) · `gradient_perceptual.py`(144) OkLab/OkLCH 感知混色 ·
+`colormap.py`(63) 科學色階 · `lut.py`(271) Adobe `.cube` 讀取與套用（含 Resolve 的 `LUT_*_INPUT_RANGE`、BOM；3D LUT 先試 `native.effects.lut3d`）·
+`auto_color_balance.py`(190) 四種自動白平衡 · `posterize.py`(142)（色調分離改為 256 項表，臨界值走 `native.effects.threshold`）· `solarize.py`(51) ·
 `velvia.py`(65) 亮度加權飽和 · `film_negative.py`(67) 負片轉正 · `filmic_tonemap.py`(94) ·
 `tone_equalizer.py`(80) 分區曝光 · `soft_proof.py`(65) ICC 軟打樣 + 色域外標示
 
@@ -399,7 +399,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 藝術效果 / 疊加
 
-`film_grain.py`(146) · `lens_flare.py`(165) · `glow.py`(70) Orton bloom · `emboss.py`(85) ·
+`film_grain.py`(154)（雜訊仍由 NumPy 亂數產生，box blur 與疊加走 `native.effects`）· `lens_flare.py`(186)（`native.effects.lens_flare`，`exp` 捨入可差 1）· `glow.py`(70) Orton bloom · `emboss.py`(85) ·
 `frosted_glass.py`(49) · `dither.py`(56) Bayer · `pixel_sort.py`(58) · `graduated_density.py`(103) ND 漸層 ·
 `false_color.py`(56) 曝光分區上色 · `meme.py`(100) · `photo_frame.py`(67) 相框/拍立得/說明文字 ·
 `watermark.py`(137) · `scale_bar.py`(71) 比例尺 · `test_charts.py`(75) 校正圖表產生
@@ -413,7 +413,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 遮罩 / 修補 / 圖層
 
-`masks.py`(296) 筆刷/放射/線性遮罩 · `layers.py`(258) 疊加圖層合成 · `healing.py`(103) OpenCV inpaint ·
+`masks.py`(333) 筆刷/放射/線性遮罩（alpha 圖、混合與亮度／對比／飽和度先試 `native.effects`／`native.enhance`；筆刷只算每點的外接框） · `layers.py`(258) 疊加圖層合成 · `healing.py`(103) OpenCV inpaint ·
 `clone_stamp.py`(137) · `inpaint.py`(59) 無模型擴散修補（只更新遮罩像素的 `native.diffuse` 優先） · `segmentation.py`(130) 天空/前景/背景遮罩 ·
 `saliency.py`(170) 啟發式顯著性 + 三分法裁切建議
 
@@ -896,7 +896,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 筆刷引擎
 
-`brush_engine.py`(341) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項，並轉出下兩檔的名稱 · `brush_kernels.py`(134) 圓形 / 方形筆尖核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(294) 單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集） · `gpu_brush.py`(686) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
+`brush_engine.py`(341) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項，並轉出下兩檔的名稱 · `brush_kernels.py`(134) 圓形 / 方形筆尖核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(298) 單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，可寫入畫布的切片） · `gpu_brush.py`(686) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
 `painterly.py`(310) 筆畫式油畫算繪（Hertzmann 的多尺寸彎曲筆畫；每筆用 `BrushStroke` 畫，沿筆向抹出刷毛紋、以高度打光做出厚塗；只用 NumPy：高斯模糊借 `image/local_contrast.gaussian_plane`；CLI 的 `painterly` 子指令與 WaywardCrown 的頭像產生器用它，見 `architecture.md` §6）· `brush_dynamics.py`(150) · `brush_random.py`(169) 每筆觸點的散佈 / 色彩抖動 / 依筆傾斜收窄並轉向筆尖（`BrushStroke` 依 Brush dock 設定套用）· `brush_cursor.py`(515) 筆跡游標預覽 ·
 `brush_presets.py`(349) · `default_brush_presets.py`(164) · `brush_preset_io.py`(240) 含外部格式匯入 ·
 `brush_preset_dialog.py`(264) · `brush_kind_preview.py`(89) · `brush_tip_capture.py`(137) 從選區擷取筆尖 ·
@@ -1108,11 +1108,13 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__init__.py` | 263 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`、`polygon_mask`、`contours`、`block_features`、`min_vertical_seam`、`diffuse`、`dilate4`、`erode4`，以及 develop 階段的 `channel_gain`、`highlights_shadows`、`whites_blacks`、`vibrance`、`enhance`、`tone_luts`）；負責配置輸出陣列、轉成連續的 1-byte 遮罩或 float64，grow／shrink 以 `np.packbits` 打包成每字 64 像素再交給核心；擴充模組不存在、`IMERVUE_NATIVE=0`、或輸入超出核心處理範圍（非有限座標、空遮罩、非 HxWx4 uint8）時回傳 `None`，呼叫端改跑自己的 Python／NumPy 實作 |
-| `_common.hpp` | 117 | 兩個原始檔共用：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、`same_shape`、`require_columns`，以及把列切成每執行緒一帶的 `parallel_bands`／`parallel_rows`（在釋放 GIL 後呼叫） |
-| `_core.cpp` | 689 | 模組本體：4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；`PyInit__core` 再加入 `_develop.cpp` 的函式；計算期間釋放 GIL |
-| `_develop.cpp` | 374 | Modify develop 階段，每階段一個多執行緒 pass、之間仍是 uint8（與 Python 管線一致）：`channel_gain`（白平衡、曝光）、`highlights_shadows`、`whites_blacks`、`vibrance`，逐步重現 NumPy float32 運算（Python float 先捨入成 float32）；`pil_enhance` 重現 Pillow `ImageEnhance` 的 Brightness／Contrast／Color（Pillow 整數 luma、`Image.blend` 截斷，外插才裁切，factor 0／1 直接複製）；`apply_luts`（色調曲線）。輸出只取決於同通道輸入位元組的階段先算 256 項表再查表，結果與逐像素相同 |
+| `_common.hpp` | 184 | 三個原始檔共用：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、`RowView`（列之間可有間隔的 HxWx4 切片，給筆刷寫入畫布的一塊）、`same_shape`、`require_columns`、`rgba_pair`、`for_each_pixel`，以及把列切成每執行緒一帶的 `parallel_bands`／`parallel_rows`（在釋放 GIL 後呼叫） |
+| `_core.cpp` | 691 | 模組本體：4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；`PyInit__core` 再加入 `_develop.cpp` 與 `_effects.cpp` 的函式；計算期間釋放 GIL |
+| `_develop.cpp` | 348 | Modify develop 前段，每階段一個多執行緒 pass、之間仍是 uint8（與 Python 管線一致）：`channel_gain`（白平衡、曝光）、`highlights_shadows`、`whites_blacks`、`vibrance`，逐步重現 NumPy float32 運算（Python float 先捨入成 float32）；`pil_enhance` 重現 Pillow `ImageEnhance` 的 Brightness／Contrast／Color（Pillow 整數 luma、`Image.blend` 截斷，外插才裁切，factor 0／1 直接複製）；`apply_luts`（色調曲線、色階、色調分離）。輸出只取決於同通道輸入位元組的階段先算 256 項表再查表，結果與逐像素相同 |
+| `_effects.cpp` | 701 | develop 後段與筆刷：`lut3d`（三線性內插；NumPy 的 `float32 - int32` 升為 float64，所以內插與混合以 double 計算）、`mask_alpha`（放射／線性／筆刷遮罩 alpha，筆刷只算外接框）、`alpha_blend`、`box_blur`（重現底片顆粒的邊緣填補與 float32 累加）、`add_noise`、`lens_flare`（`expf`，可差 1）、`split_toning`、`channel_mixer`、`threshold`、`gradient_map`、`brush_normal`（整數 alpha-over，透明像素先換成筆刷色） |
+| `effects.py` | 136 | `_effects.cpp` 的 wrapper；介面與 `__init__.py` 相同（無法執行時回傳 `None`，筆刷回傳 `False`） |
 
-呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms；4K develop 配方（11 個滑桿 + 色調曲線）4–5 s → 225 ms，位元組完全相同（約定容差為每 8-bit 通道 ±1，`tests/test_native_develop.py`）。
+呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms；4K develop 配方（11 個滑桿 + 色調曲線）4–5 s → 225 ms，位元組完全相同（約定容差為每 8-bit 通道 ±1，`tests/test_native_develop.py`）。develop 後段（4K）：3D LUT 7.0 s → 187 ms、三個局部遮罩 6.8 s → 645 ms、分割色調 928 → 71 ms、色版混合器 1016 → 40 ms、色階／漸層對應／臨界值／色調分離約 15–25 倍、鏡頭光暈 936 → 153 ms、底片顆粒約 2 倍（亂數占大半）；水彩筆刷 200 px 一筆 2.8 s → 296 ms（`tests/test_native_effects.py`，除鏡頭光暈外逐位元相同）。
 
 ## 7. `plugins/` 外掛實作
 

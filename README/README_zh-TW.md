@@ -129,7 +129,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切，以及 Modify 的沖印滑桿：白平衡、曝光、亮部 / 暗部、白色 / 黑色、亮度 / 對比、細節飽和度 / 飽和度與色調曲線（大圖上快 3 到 300 倍；4K 沖印配方約快 20 倍）。PyPI 的 wheel（Windows x64、Linux x86_64、macOS（Apple 晶片與 Intel），Python 3.11–3.14）與 Windows 執行檔已內含這些核心，其他平台會安裝純 Python 的 wheel。從原始碼使用時，以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 `IMERVUE_NATIVE=0` 可強制如此。
+選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：筆刷筆觸、油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切，以及 Modify 的沖印滑桿：白平衡、曝光、亮部 / 暗部、白色 / 黑色、亮度 / 對比、細節飽和度 / 飽和度、色調曲線、分割色調、3D LUT、局部遮罩、色階、色版混合器、漸層對應、臨界值 / 色調分離、鏡頭光暈與底片顆粒（大圖上快 3 到 300 倍；4K 沖印配方約快 20 倍）。PyPI 的 wheel（Windows x64、Linux x86_64、macOS（Apple 晶片與 Intel），Python 3.11–3.14）與 Windows 執行檔已內含這些核心，其他平台會安裝純 Python 的 wheel。從原始碼使用時，以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 `IMERVUE_NATIVE=0` 可強制如此。
 
 ### 安裝為套件
 

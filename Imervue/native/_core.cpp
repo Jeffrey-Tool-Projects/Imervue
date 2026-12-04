@@ -681,7 +681,9 @@ PyModuleDef kModule = {
 
 PyMODINIT_FUNC PyInit__core() {
     PyObject* module = PyModule_Create(&kModule);
-    if (module != nullptr && PyModule_AddFunctions(module, imervue_native::develop_methods()) != 0) {
+    if (module != nullptr
+        && (PyModule_AddFunctions(module, imervue_native::develop_methods()) != 0
+            || PyModule_AddFunctions(module, imervue_native::effects_methods()) != 0)) {
         Py_DECREF(module);
         return nullptr;
     }

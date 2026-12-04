@@ -28,8 +28,14 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] C++ kernels, stable release path: the dev channel is verified. Run 3 of `bbeb8a58` built the 16 native wheels, each runner loaded its own wheel, and `publish-dev` uploaded all 18 files of `Imervue_dev` 1.0.55. Installed from PyPI on Windows (Python 3.11, no VC++ runtime), the kernels load. `release.yml` (`native-wheels` on the tag, `publish-pypi`, the Nuitka EXE compiling the kernels and finding `_core*.pyd`) has not run yet. The macOS x86_64 wheels are cross-built on an arm64 runner and were never loaded.
   Next: on the next merge to `main`, check the Release run uploads 18 files and the EXE job's bundle check passes; load an x86_64 macOS wheel on an Intel Mac or under Rosetta when one is available.
 
-- C++ kernels, next candidates: the develop stages up to the tone curve are ported (a 4K recipe 4–5 s → 225 ms, byte-identical; the agreed rule is at most ±1 per 8-bit channel). Not yet measured: the later develop stages (split toning, 3D LUT, local masks, levels, channel mixer, gradient map, threshold / posterize, lens flare, film grain, layer stack) and the Paint brush compositing (`brush_dab._composite_normal_u8`, 0.4–1 ms per dab).
-  Next: profile each of those at 4K with its slider set, and port the ones where C++ measures faster, keeping the ±1 rule and a parity test for each.
+- C++ kernels, what is left: every develop stage that was measured is now in C++, and so is the Paint "normal" brush blend. Not ported:
+  - film grain's noise: NumPy's random generator, about 0.56 s of a 4K colour grain; a C++ generator would change the grain;
+  - the 1D `.cube` path;
+  - the layer-stack stage, which was not measured;
+  - the other brush blend modes (`brush_dab._composite_in_place`);
+  - the brush-kernel generation.
+  Local masks still take 0.65 s for three masks at 4K, mostly their full-frame adjustments.
+  Next: measure the layer stack and the non-normal brush modes; port them only if C++ wins, with a parity test.
 
 - [UNVERIFIED] Flaky CI test: `tests/test_folder_scan_performance.py::test_slow_scan_publishes_accumulated_batches_and_cancel_stops_updates` failed on the `gui / Python 3.12` job for `4f19627a` (a commit that only changed `progress.md`) with `['first.png'] == ['first.png', 'second.png']`, and passed on `3f9c0e41` with the same code.
   Next: read the test's waits; if it races the scanner's batch timer, switch it to `pump_until` on the second batch, and rerun the job to confirm.

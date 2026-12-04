@@ -21,6 +21,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue.native import effects as native_effects
+
 logger = logging.getLogger("Imervue.lens_flare")
 
 INTENSITY_MIN = 0.0
@@ -114,6 +116,11 @@ def apply_lens_flare(arr: np.ndarray, options: LensFlareOptions) -> np.ndarray:
     sun_radius = halo_radius * 0.15
     intensity = max(INTENSITY_MIN, min(INTENSITY_MAX, options.intensity))
     colour = np.array(options.colour, dtype=np.float32)
+    fast = native_effects.lens_flare(
+        arr, (centre_x, centre_y), _flare_denominators(sun_radius, halo_radius), intensity,
+        _ghosts(h, w, centre_x, centre_y), options.colour)
+    if fast is not None:
+        return fast
 
     weight = _build_flare_weight(
         h, w, centre_x, centre_y, sun_radius, halo_radius,
@@ -127,6 +134,20 @@ def apply_lens_flare(arr: np.ndarray, options: LensFlareOptions) -> np.ndarray:
     out = arr.copy()
     out[..., :3] = np.clip(blended, 0.0, 255.0).astype(np.uint8)
     return out
+
+
+def _flare_denominators(sun_radius: float, halo_radius: float) -> tuple[float, float, float]:
+    """``2 r ** 2`` of the sun, the halo and the ghosts, as the weight fields divide by."""
+    ghost_radius = max(2.0, halo_radius * 0.12)
+    return (2.0 * (sun_radius ** 2), 2.0 * (halo_radius ** 2), 2.0 * (ghost_radius ** 2))
+
+
+def _ghosts(h: int, w: int, cx: float, cy: float) -> list[tuple[float, float, float]]:
+    """``(x, y, weight)`` of the three ghosts ``_build_ghost_streaks`` draws."""
+    dx = (w - 1) * 0.5 - cx
+    dy = (h - 1) * 0.5 - cy
+    return [(cx + dx * offset_factor, cy + dy * offset_factor, weight)
+            for offset_factor, weight in ((0.6, 0.30), (1.4, 0.20), (1.9, 0.12))]
 
 
 def _build_flare_weight(

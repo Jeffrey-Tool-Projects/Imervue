@@ -20,7 +20,11 @@ import sys
 
 from setuptools import Extension, setup
 
-_SOURCES = ["Imervue/native/_core.cpp", "Imervue/native/_develop.cpp"]
+_SOURCES = [
+    "Imervue/native/_core.cpp",
+    "Imervue/native/_develop.cpp",
+    "Imervue/native/_effects.cpp",
+]
 
 
 def _native_extensions() -> list[Extension]:
