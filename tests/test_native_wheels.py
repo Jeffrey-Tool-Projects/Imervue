@@ -231,7 +231,7 @@ def test_native_wheels_build_every_supported_python_and_platform():
 
 def test_native_wheels_install_only_hash_locked_tooling():
     text = _text("native-wheels.yml")
-    installs = re.findall(r"pip install (.*)", text)
+    installs = [found.rstrip('"') for found in re.findall(r"pip install (.*)", text)]
     assert installs == [
         "--require-hashes --only-binary :all: -r .github/requirements/native-wheels.txt",
         "--require-hashes --only-binary :all: -r {project}/.github/requirements/native-build.txt",

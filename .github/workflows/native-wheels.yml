@@ -52,7 +52,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install cibuildwheel
-        run: python -m pip install --require-hashes --only-binary :all: -r .github/requirements/native-wheels.txt
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/requirements/native-wheels.txt
       - name: Build the wheels
         env:
           CIBW_BUILD: "cp311-* cp312-* cp313-* cp314-*"
@@ -61,7 +62,8 @@ jobs:
           CIBW_ARCHS_MACOS: "x86_64 arm64"
           CIBW_ARCHS_WINDOWS: AMD64
           CIBW_ENVIRONMENT: IMERVUE_BUILD_NATIVE=require
-          CIBW_BEFORE_BUILD: python -m pip install --require-hashes --only-binary :all: -r {project}/.github/requirements/native-build.txt
+          # Quoted: an unquoted ": " (as in :all:) would start a YAML mapping.
+          CIBW_BEFORE_BUILD: "python -m pip install --require-hashes --only-binary :all: -r {project}/.github/requirements/native-build.txt"
           CIBW_BUILD_FRONTEND: "build; args: --no-isolation"
           CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: delvewheel repair -w {dest_dir} {wheel}
         run: python -m cibuildwheel --output-dir wheelhouse
