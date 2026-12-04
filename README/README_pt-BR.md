@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Os núcleos opcionais em C++ aceleram o balde de tinta do Paint e a rotulação de regiões de **Auto-fill closed regions** (de 40 a 200× em telas de 1080p a 4K). Compile-os no próprio diretório com um compilador C++17 (Visual Studio Build Tools no Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sem eles, o Imervue executa o mesmo código NumPy de antes; defina `IMERVUE_NATIVE=0` para forçar isso.
+Os núcleos opcionais em C++ aceleram o trabalho por pixel do Paint e de várias ferramentas: balde de tinta, **Auto-fill closed regions** e cores base, seleção laço, rastreamento de imagem, expandir / contrair / refinar a seleção e contornos de camada, detecção de copiar-mover, inpainting por difusão (remoção de objetos, outpaint) e seam carving (de 3 a 300× em imagens grandes). Compile-os no próprio diretório com um compilador C++17 (Visual Studio Build Tools no Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sem eles, o Imervue executa o mesmo código Python / NumPy com resultados idênticos; defina `IMERVUE_NATIVE=0` para forçar isso.
 
 ### Instalar como pacote
 

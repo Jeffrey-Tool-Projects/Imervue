@@ -25,10 +25,12 @@ def _native_extensions() -> list[Extension]:
     """The C++ extension, when its build is switched on."""
     if os.environ.get("IMERVUE_BUILD_NATIVE") != "1":
         return []
+    # No fused multiply-add: the kernels must round exactly like their Python
+    # references (/fp:precise never contracts; clang contracts by default).
     if sys.platform == "win32":
-        flags = ["/O2", "/std:c++17", "/EHsc"]
+        flags = ["/O2", "/std:c++17", "/EHsc", "/fp:precise"]
     else:
-        flags = ["-O3", "-std=c++17"]
+        flags = ["-O3", "-std=c++17", "-ffp-contract=off"]
     return [Extension(
         "Imervue.native._core", sources=_SOURCES, language="c++",
         extra_compile_args=flags, optional=True,

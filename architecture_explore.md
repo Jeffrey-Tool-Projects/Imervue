@@ -67,10 +67,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 925 | 168,270 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,979 |
+| `tests/` | 925 | 168,725 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,994 |
 | `Imervue/gui/` | 253 | 39,818 |
-| `Imervue/image/` | 154 | 16,146 |
+| `Imervue/image/` | 154 | 16,161 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
 | `Imervue/multi_language/` | 8 | 16,333 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -82,14 +82,14 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `plugins/`（19 個外掛） | 94 | 16,727 |
+| `plugins/`（19 個外掛） | 94 | 16,741 |
 | `scripts/`（開發與發佈工具） | 13 | 1,988 |
-| `Imervue/native/`（另有 `_core.cpp` 210 行 C++） | 1 | 87 |
-| **總計** | **1,976** | **345,907** |
+| `Imervue/native/`（另有 `_core.cpp` 741 行 C++） | 1 | 210 |
+| **總計** | **1,976** | **346,529** |
 
-其中 `Imervue/` 套件本身 944 檔 / 158,922 行。
+其中 `Imervue/` 套件本身 944 檔 / 159,075 行。
 
-測試碼與產品碼比約 **0.96 : 1**（168,270 vs 175,649 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（168,725 vs 175,816 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -414,13 +414,13 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 #### 遮罩 / 修補 / 圖層
 
 `masks.py`(296) 筆刷/放射/線性遮罩 · `layers.py`(258) 疊加圖層合成 · `healing.py`(103) OpenCV inpaint ·
-`clone_stamp.py`(137) · `inpaint.py`(54) 無模型擴散修補 · `segmentation.py`(130) 天空/前景/背景遮罩 ·
+`clone_stamp.py`(137) · `inpaint.py`(59) 無模型擴散修補（只更新遮罩像素的 `native.diffuse` 優先） · `segmentation.py`(130) 天空/前景/背景遮罩 ·
 `saliency.py`(170) 啟發式顯著性 + 三分法裁切建議
 
 #### 二值化 / 文件
 
 `binarize.py`(49) Sauvola · `otsu.py`(59) · `steganography.py`(75) LSB 隱寫 ·
-`ela.py`(53) 錯誤層級分析 · `copy_move.py`(84) 複製貼上偽造偵測
+`ela.py`(53) 錯誤層級分析 · `copy_move.py`(94) 複製貼上偽造偵測（區塊特徵走 `native.block_features`，鄰近配對以 NumPy 向量化）
 
 #### I/O、格式與快取
 
@@ -907,19 +907,19 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 選取 / 變形
 
-`selection.py`(295) · `selection_ops.py`(325) 選區精修 · `selection_transform.py`(202) 仿射變換 ·
+`selection.py`(300)（套索多邊形填色先試 `native.polygon_mask`）· `selection_ops.py`(335) 選區精修（擴大／縮小／平滑都經 `_grow`／`_shrink`，先試 `native.dilate4`／`erode4`） · `selection_transform.py`(202) 仿射變換 ·
 `marquee.py`(93) 選區邊界線段 · `quick_mask.py`(219) 快速遮罩 · `magnetic_lasso.py`(118) 磁性套索（Options bar 的 Magnetic，放開時把套索輪廓吸到 10 px 內最強邊緣）·
 `stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) · `liquify.py`(262) + `liquify_dialog.py`(288) 液化 ·
 `crop.py`(93) + `crop_tool.py`(90) · `canvas_transforms.py`(76) · `image_resize.py`(149)
 
 #### 填色 / 形狀 / 向量 / 文字
 
-`fill.py`(377) 洪水填色（連通區先試 `native.flood_fill4`）· `auto_region_fill.py`(258) 一次填滿所有封閉區（連通塊標記先試 `native.label4`）· `auto_base_color.py`(344) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；以列段 union-find 標記區域，A4 300dpi 一頁不到一秒）·
+`fill.py`(377) 洪水填色（連通區先試 `native.flood_fill4`）· `auto_region_fill.py`(258) 一次填滿所有封閉區（連通塊標記先試 `native.label4`）· `auto_base_color.py`(350) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；先試 `native.label4`，否則以列段 union-find 標記區域，編號相同）·
 `divide_layer.py`(158) 依顏色拆圖層 · `gradient.py`(168) + `gradient_editor.py`(324) 多色標漸層（存在設定，增刪移改色標）+ `gradient_editor_dialog.py`(256) 漸層編輯器（Options bar 的 Edit…）+
-`gradient_map_presets.py`(88) · `shape_engine.py`(265) ·
+`gradient_map_presets.py`(88) · `shape_engine.py`(268)（描邊內緣經 `selection_ops._shrink`）·
 `bezier_path.py`(217) + `pen_commit.py`(130) 鋼筆工具 ·
 `vector_layer.py`(311) 非破壞性向量線條 · `binary_layer.py`(139) 1-bit 墨線圖層 ·
-`image_trace.py`(220) 遮罩 → 輪廓向量化 ·
+`image_trace.py`(223) 遮罩 → 輪廓向量化（`find_contours` 先試 `native.contours`；樣式表 13／14 曾對調，洞的輪廓不會閉合，2026-12-04 修正） ·
 `text_render.py`(225) · `text_tool.py`(209) · `text_on_path.py`(173) 沿折線排字 ·
 `text_on_selection.py`(92) 沿選區輪廓排字（Manga > Text Along Selection…，新「Text」圖層）
 
@@ -956,7 +956,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `rulers.py`(492) 繪圖輔助尺 · `snap_guides.py`(124) ·
 `visual_guides.py`(262) 像素格線 · `multi_view.py`(246) 同文件第二視窗 ·
 `size_hud.py`(138) + `size_hud_bridge.py`(63) 筆刷大小 HUD · `welcome_overlay.py`(221) ·
-`layer_thumbnail.py`(183) · `layer_effects.py`(341) 陰影/外光暈/描邊
+`layer_thumbnail.py`(183) · `layer_effects.py`(329) 陰影/外光暈/描邊（描邊帶經 `selection_ops._grow`／`_shrink`）
 
 #### 工作區骨架與選單
 
@@ -1103,14 +1103,14 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ### 6.19 `Imervue/native/`
 
-選用的 C++ 核心：只收 Python 寫成逐像素迴圈、真的會慢的運算（已向量化的 NumPy 程式本來就在 C 裡跑，搬過來幾乎沒收益）。擴充模組 `Imervue.native._core` 由根目錄 `setup.py`（38 行）在 `IMERVUE_BUILD_NATIVE=1` 時以 C++17 建置，`optional=True`：沒有編譯器也照常安裝。只用 CPython C API 與 buffer protocol，不需要 NumPy 標頭或 binding 函式庫，建置依賴只有已鎖定的 setuptools。
+選用的 C++ 核心：只收 Python 寫成逐像素迴圈、或整張圖反覆跑的運算（已向量化、只跑一次的 NumPy 程式本來就在 C 裡跑，搬過來幾乎沒收益）。編譯時關閉浮點收縮（MSVC `/fp:precise`、GCC／Clang `-ffp-contract=off`），讓核心的捨入與 Python 參考實作一致。擴充模組 `Imervue.native._core` 由根目錄 `setup.py`（38 行）在 `IMERVUE_BUILD_NATIVE=1` 時以 C++17 建置，`optional=True`：沒有編譯器也照常安裝。只用 CPython C API 與 buffer protocol，不需要 NumPy 標頭或 binding 函式庫，建置依賴只有已鎖定的 setuptools。
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `__init__.py` | 87 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`）；負責配置輸出陣列、把 bool／uint8／其他 dtype 轉成連續的 1-byte 遮罩；擴充模組不存在或環境變數 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端改跑自己的 NumPy 實作 |
-| `_core.cpp` | 210 | 核心本體：`View`（2-D、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、共用的 4 連通 scanline flood 樣板；`flood_fill4`（Paint 油漆桶，`paint/fill._contiguous_region`）、`label4`（依每個連通塊第一個像素的光柵順序編號 1..N，`paint/auto_region_fill._label_connected`）；計算期間釋放 GIL |
+| `__init__.py` | 210 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`、`polygon_mask`、`contours`、`block_features`、`min_vertical_seam`、`diffuse`、`dilate4`、`erode4`）；負責配置輸出陣列、轉成連續的 1-byte 遮罩或 float64，grow／shrink 以 `np.packbits` 打包成每字 64 像素再交給核心；擴充模組不存在、`IMERVUE_NATIVE=0`、或輸入超出核心處理範圍（非有限座標、空遮罩）時回傳 `None`，呼叫端改跑自己的 Python／NumPy 實作 |
+| `_core.cpp` | 741 | 核心本體：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）；4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；計算期間釋放 GIL |
 
-呼叫端（目前 `paint/fill.py`、`paint/auto_region_fill.py`）先試 native，拿到 `None` 才走原本的 Python 程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩者。實測（Windows、MSVC 2022、Python 3.14）：4K 全開畫布油漆桶 4.7 s → 46 ms，1080p 雜訊遮罩標記 5.4 s → 62 ms，4K 線稿標記 10.5 s → 52 ms。
+呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms。
 
 ## 7. `plugins/` 外掛實作
 
@@ -1127,14 +1127,14 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `spanish_translation` | 3 / 1,928 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
-| `ai_object_remove` | 4 / 832 | 點選物件 → 洪水填色遮罩 → 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |
+| `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |
 | `object_splitter` | 4 / 704 | 去背 + 連通元件（`_components.py`，scipy 為主、BFS 後備，外掛與 `_runner.py` 共用）→ 每個物件存成透明 PNG | rembg |
 | `gpu_develop` | 7 / 691 | 可選 API-3 wgpu batch provider；只選 discrete GPU，Vulkan/D3D12/Metal policy、bounded buffer slices、whole-image contrast two-pass、GPU table/mixed math 與 CPU remainder。threshold/posterize enabled 時整個 recipe CPU reference，避免 1-byte rounding 經 discontinuity 放大。新匯出 dialog 預設 CPU；GPU explicit opt-in，normal mixed recipes approximation 非 byte exact，裝置／runtime 失敗 CPU fallback。actual fixed 640k/24MP/60MP reports 見 docs/performance/gpu-develop-20261007.md；無模型權重、不是 HDR/wide-gamut editor | wgpu（首次使用時安裝） |
 | `video_source` | 3 / 616 | 瀏覽影片並抽出靜幀 | imageio-ffmpeg |
 | `cloud_share` | 3 / 486 | 上傳到 WebDAV / Imgur（HTTPS-only 守衛）；uploaders.py 將 WebDAV 檔名編為單一路徑片段，保留 base query／fragment；僅在使用者按下上傳時執行 | — |
 | `ai_motion_deblur` | 3 / 480 | Wiener 反捲積 + 選用 ONNX | onnxruntime |
 | `ai_portrait_relight` | 3 / 464 | 啟發式 Lambert 打光 + 選用 ONNX | onnxruntime |
-| `ai_smart_resize` | 3 / 459 | Seam carving 內容感知縮放 | — (重運算) |
+| `ai_smart_resize` | 3 / 463 | Seam carving 內容感知縮放；接縫搜尋在主程式有 `Imervue.native` 時走 `min_vertical_seam`，刪除／插入接縫以 NumPy 向量化 | — (重運算) |
 | `npr_filters` | 3 / 428 | 鉛筆 / 油畫 / 水彩 / 線稿 | opencv-python |
 | `ai_colorize` | 3 / 406 | 黑白上色：啟發式調色盤 + ONNX | onnxruntime |
 | `ai_denoise` | 3 / 366 | 雙邊濾波（純 NumPy）或 ONNX 神經降噪 | onnxruntime |
@@ -1431,7 +1431,7 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 
 ### 10.20 原生核心與 NumPy 後備
 
-搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
+搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。外掛只能以 `try`／`getattr` 取用（舊版主程式沒有 `Imervue.native` 或缺某個 wrapper）。核心不一定比 NumPy 快：逐次擴張原本是整張 bool 陣列的 NumPy 運算，改成距離轉換反而在小半徑時較慢，最後以位元平行的同一步驟才全面勝出，所以每個移植都要量測兩條路徑。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
 
 ---
 

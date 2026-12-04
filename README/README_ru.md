@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Необязательные ядра на C++ ускоряют заливку в Paint и разметку областей в **Auto-fill closed regions** (в 40–200 раз на холстах от 1080p до 4K). Соберите их прямо в дереве исходников компилятором C++17 (в Windows — Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Без них Imervue выполняет тот же код на NumPy, что и раньше; `IMERVUE_NATIVE=0` принудительно включает этот режим.
+Необязательные ядра на C++ ускоряют попиксельную работу Paint и ряда инструментов: заливку, **Auto-fill closed regions** и базовые цвета, выделение лассо, трассировку изображения, расширение / сжатие / уточнение выделения и обводку слоя, поиск копирования-перемещения, диффузионное восстановление (удаление объектов, outpaint) и seam carving (в 3–300 раз на больших изображениях). Соберите их прямо в дереве исходников компилятором C++17 (в Windows — Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Без них Imervue выполняет тот же код на Python / NumPy с идентичными результатами; `IMERVUE_NATIVE=0` принудительно включает этот режим.
 
 ### Установка как пакета
 

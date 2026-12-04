@@ -129,7 +129,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-可选的 C++ 内核可加快 Paint 的油漆桶填充与 「自动填充封闭区域」的区域标记（在 1080p 到 4K 画布上快 40 到 200 倍）。使用 C++17 编译器（Windows 上为 Visual Studio Build Tools）就地构建：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。未构建时 Imervue 照旧使用 NumPy 代码；设置 `IMERVUE_NATIVE=0` 可强制如此。
+可选的 C++ 内核可加快 Paint 与多个工具的逐像素运算：油漆桶、「自动填充封闭区域」与底色、套索选区、图像描摹、选区扩展 / 收缩 / 调整与图层描边、复制-移动检测、扩散修补（移除对象、外扩绘制）与接缝裁剪（大图上快 3 到 300 倍）。使用 C++17 编译器（Windows 上为 Visual Studio Build Tools）就地构建：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。未构建时 Imervue 使用同样的 Python / NumPy 代码，结果完全相同；设置 `IMERVUE_NATIVE=0` 可强制如此。
 
 ### 安装为包
 

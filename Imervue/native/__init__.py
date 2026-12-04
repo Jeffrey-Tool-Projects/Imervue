@@ -85,3 +85,126 @@ def label4(mask: np.ndarray) -> np.ndarray | None:
     labels = np.zeros(mask.shape, dtype=np.int32)
     core.label4(_as_u8(mask), labels)
     return labels
+
+
+def polygon_mask(h: int, w: int, points) -> np.ndarray | None:
+    """Even-odd fill of the closed polygon ``points`` into a new ``(h, w)`` bool mask.
+
+    None when the native kernels are unavailable or a coordinate is not
+    finite (the Python reference then decides how to fail).
+    """
+    core = _load()
+    if core is None:
+        return None
+    pts = np.ascontiguousarray(np.asarray(points, dtype=np.float64).reshape(-1, 2))
+    if not np.isfinite(pts).all():
+        return None
+    out = np.zeros((h, w), dtype=np.bool_)
+    core.polygon_fill(pts, out.view(np.uint8))
+    return out
+
+
+def contours(mask: np.ndarray) -> list[list[tuple[float, float]]] | None:
+    """Marching-squares polylines of ``mask``, as ``image_trace.find_contours`` returns them.
+
+    None when the native kernels are unavailable.
+    """
+    core = _load()
+    if core is None:
+        return None
+    raw_points, raw_offsets = core.contours(_as_u8(mask))
+    flat = np.frombuffer(raw_points, dtype=np.float64).reshape(-1, 2).tolist()
+    offsets = np.frombuffer(raw_offsets, dtype=np.int64).tolist()
+    return [
+        [(x, y) for x, y in flat[start:end]]
+        for start, end in zip(offsets[:-1], offsets[1:], strict=True)
+    ]
+
+
+def block_features(
+    gray: np.ndarray, *, block: int, pool: int, step: int, std_min: float,
+) -> tuple[np.ndarray, np.ndarray] | None:
+    """Pooled block features for copy-move detection, as ``copy_move._block_features``.
+
+    Returns ``(feats int16[n, pool*pool], positions int64[n, 2])`` for every
+    ``block``-sized patch on a ``step`` grid whose standard deviation is at
+    least ``std_min``; None when the native kernels are unavailable.
+    """
+    core = _load()
+    if core is None:
+        return None
+    g = np.ascontiguousarray(gray, dtype=np.float64)
+    h, w = g.shape
+    rows = ((h - block) // step + 1 if h >= block else 0) * (
+        (w - block) // step + 1 if w >= block else 0)
+    feats = np.empty((rows, pool * pool), dtype=np.int16)
+    positions = np.empty((rows, 2), dtype=np.int64)
+    n = core.block_features(g, block, pool, step, float(std_min), feats, positions)
+    return feats[:n].copy(), positions[:n].copy()
+
+
+def min_vertical_seam(energy: np.ndarray) -> np.ndarray | None:
+    """int32 x-coordinate per row of the lowest-energy top-to-bottom seam.
+
+    The seam moves at most one column per row; costs add up in float32 and
+    ties go to the leftmost column, as ``numpy.argmin`` picks them. None
+    when the native kernels are unavailable.
+    """
+    core = _load()
+    if core is None:
+        return None
+    grid = np.ascontiguousarray(energy, dtype=np.float32)
+    seam = np.zeros(grid.shape[0], dtype=np.int32)
+    core.min_vertical_seam(grid, seam)
+    return seam
+
+
+def diffuse(image: np.ndarray, mask: np.ndarray, iterations: int) -> np.ndarray | None:
+    """Float64 copy of ``image`` (HxWxC) after ``iterations`` rounds of neighbour diffusion.
+
+    Each round replaces every ``mask`` pixel by the mean of its four
+    edge-clamped neighbours from the round before; other pixels stay fixed.
+    None when the native kernels are unavailable.
+    """
+    core = _load()
+    if core is None:
+        return None
+    out = np.array(image, dtype=np.float64, order="C")
+    core.diffuse(out, _as_u8(mask), int(iterations))
+    return out
+
+
+def _grow4(mask: np.ndarray, radius: int, *, shrink: bool) -> np.ndarray:
+    """Pack the mask 64 pixels per word, step it in C++, unpack it."""
+    h, w = mask.shape
+    packed = np.packbits(_as_u8(mask), axis=1, bitorder="little")
+    words = -(-w // 64)
+    if packed.shape[1] != words * 8:
+        packed = np.pad(packed, ((0, 0), (0, words * 8 - packed.shape[1])))
+    grid = np.ascontiguousarray(packed).view("<u8").astype(np.uint64)
+    _load().grow_bits(grid, w, int(radius), shrink)
+    as_bytes = grid.astype("<u8", copy=False).view(np.uint8)
+    unpacked = np.unpackbits(as_bytes, axis=1, count=w, bitorder="little")
+    return np.ascontiguousarray(unpacked).view(np.bool_)
+
+
+def dilate4(mask: np.ndarray, radius: int) -> np.ndarray | None:
+    """``mask`` grown ``radius`` times by its 4 neighbours (off-canvas stays False).
+
+    The same pixels as ``radius`` one-step dilations, from one capped
+    city-block distance transform. None when the native kernels are
+    unavailable or the mask is empty.
+    """
+    if _load() is None or mask.size == 0:
+        return None
+    return _grow4(mask, radius, shrink=False)
+
+
+def erode4(mask: np.ndarray, radius: int) -> np.ndarray | None:
+    """``mask`` shrunk ``radius`` times by its 4 neighbours, off-canvas counting as False.
+
+    None when the native kernels are unavailable or the mask is empty.
+    """
+    if _load() is None or mask.size == 0:
+        return None
+    return _grow4(mask, radius, shrink=True)

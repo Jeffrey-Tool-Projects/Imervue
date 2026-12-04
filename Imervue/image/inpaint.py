@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from Imervue import native
+
 DEFAULT_ITERATIONS = 80
 _MAX_BYTE = 255.0
 
@@ -42,8 +44,11 @@ def inpaint_diffusion(
     out = image.astype(np.float64)
     if not fill.any():
         return image.copy()
-    fill3 = fill[:, :, None]
     iterations = max(1, int(iterations))
+    fast = native.diffuse(image, fill, iterations)
+    if fast is not None:
+        return np.clip(fast, 0.0, _MAX_BYTE).astype(np.uint8)
+    fill3 = fill[:, :, None]
     for _ in range(iterations):
         up = np.pad(out, ((1, 0), (0, 0), (0, 0)), mode="edge")[:-1]
         down = np.pad(out, ((0, 1), (0, 0), (0, 0)), mode="edge")[1:]

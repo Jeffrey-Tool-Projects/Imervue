@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Optionale C++-Kernel beschleunigen den Fülleimer von Paint und die Regionenbeschriftung von **Auto-fill closed regions** (40–200× auf 1080p- bis 4K-Leinwänden). Erstellen Sie sie direkt im Quellbaum mit einem C++17-Compiler (unter Windows Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Ohne sie verwendet Imervue denselben NumPy-Code wie bisher; mit `IMERVUE_NATIVE=0` erzwingen Sie das.
+Optionale C++-Kernel beschleunigen die Pixelarbeit von Paint und mehreren Werkzeugen: Fülleimer, **Auto-fill closed regions** und Grundfarben, Lasso-Auswahl, Bildnachzeichnung, Auswahl vergrößern / verkleinern / verfeinern und Ebenenkonturen, Copy-Move-Erkennung, Diffusions-Inpainting (Objektentfernung, Outpaint) und Seam Carving (3–300× bei großen Bildern). Erstellen Sie sie direkt im Quellbaum mit einem C++17-Compiler (unter Windows Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Ohne sie verwendet Imervue denselben Python- / NumPy-Code mit identischen Ergebnissen; mit `IMERVUE_NATIVE=0` erzwingen Sie das.
 
 ### Installation als Paket
 

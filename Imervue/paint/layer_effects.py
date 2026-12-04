@@ -32,7 +32,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from Imervue.paint.compositing import composite_layer_pair
-from Imervue.paint.selection_ops import _box_blur, _dilate_once, _erode_once
+from Imervue.paint.selection_ops import _box_blur, _grow, _shrink
 
 EFFECT_KINDS = ("drop_shadow", "outer_glow", "stroke")
 STROKE_PLACEMENTS = ("outside", "inside", "center")
@@ -270,25 +270,13 @@ def _stroke_band_mask(
 ) -> np.ndarray:
     """Compute the per-placement boolean band the stroke fills."""
     if placement == "outside":
-        outer = alpha_mask.copy()
-        for _ in range(width):
-            outer = _dilate_once(outer)
-        return outer & ~alpha_mask
+        return _grow(alpha_mask, width) & ~alpha_mask
     if placement == "inside":
-        inner = alpha_mask.copy()
-        for _ in range(width):
-            inner = _erode_once(inner)
-        return alpha_mask & ~inner
+        return alpha_mask & ~_shrink(alpha_mask, width)
     # center — half outside, half inside (favours outside on odd widths).
     half_outside = width - width // 2
     half_inside = width // 2
-    outer = alpha_mask.copy()
-    for _ in range(half_outside):
-        outer = _dilate_once(outer)
-    inner = alpha_mask.copy()
-    for _ in range(half_inside):
-        inner = _erode_once(inner)
-    return outer & ~inner
+    return _grow(alpha_mask, half_outside) & ~_shrink(alpha_mask, half_inside)
 
 
 # ---------------------------------------------------------------------------

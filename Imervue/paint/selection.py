@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from Imervue import native
+
 SELECTION_MODES = ("replace", "add", "subtract", "intersect")
 DEFAULT_SELECTION_MODE = "replace"
 
@@ -81,6 +83,9 @@ def polygon_mask(h: int, w: int, points: list[tuple[float, float]]) -> np.ndarra
     mask = np.zeros((h, w), dtype=np.bool_)
     if len(points) < 3:
         return mask
+    fast = native.polygon_mask(h, w, points)
+    if fast is not None:
+        return fast
 
     for y in range(h):
         crossings = _scanline_crossings(points, y)
