@@ -67,10 +67,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 925 | 168,725 |
+| `tests/` | 926 | 168,872 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,994 |
 | `Imervue/gui/` | 253 | 39,818 |
-| `Imervue/image/` | 154 | 16,161 |
+| `Imervue/image/` | 154 | 16,197 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
 | `Imervue/multi_language/` | 8 | 16,333 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `plugins/`（19 個外掛） | 94 | 16,741 |
 | `scripts/`（開發與發佈工具） | 13 | 1,988 |
-| `Imervue/native/`（另有 `_core.cpp` 741 行 C++） | 1 | 210 |
-| **總計** | **1,976** | **346,529** |
+| `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_common.hpp` 共 1,180 行 C++） | 1 | 263 |
+| **總計** | **1,977** | **346,765** |
 
-其中 `Imervue/` 套件本身 944 檔 / 159,075 行。
+其中 `Imervue/` 套件本身 944 檔 / 159,164 行。
 
-測試碼與產品碼比約 **0.96 : 1**（168,725 vs 175,816 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（168,872 vs 175,905 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -357,7 +357,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_identity.py` | 45 | Recipe 幾何、slider、曲線與 extra 的 identity 判斷及舊 EXIF 方位相容。 |
 | `recipe_values.py` | 79 | Slider/curve 欄位分類、neutral extra 規則與 canonical 值轉換；normalized 固定建構 Recipe。 |
 | `recipe_geometry.py` | 58 | RGBA 旋轉、翻轉、裁切及檔案 quarter-turn 後的 recipe 座標轉換。 |
-| `recipe_pixels.py` | 80 | 白平衡、曝光、亮暗部、vibrance、PIL 色彩與 tone-curve 階段。 |
+| `recipe_pixels.py` | 94 | 白平衡、曝光、亮暗部、vibrance、PIL 色彩與 tone-curve 階段；曝光、亮度／對比、飽和度先試 `native.channel_gain`／`native.enhance`（重現 Pillow `ImageEnhance` 的 blend）。 |
 | `recipe_optional_effects.py` | 76 | Levels、channel mixer、gradient map、lens flare、film grain 共用 lazy import/decode/apply 政策；decode 錯誤仍向外傳遞。 |
 | `recipe_color_effects.py` | 76 | Split toning、LUT 與 threshold/posterize 各自的轉換及例外政策；保留 threshold 部分結果。 |
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
@@ -367,14 +367,14 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_store_identity.py` | 83 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 查詢前先把存在舊版 identity 下的 recipe 搬到新 identity（每個檔案只搬一次） |
 | `recipe_store_persistence.py` | 133 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
-| `recipe_adjustments.py` | 125 | `Recipe.apply` 用到的逐通道色調調整 |
+| `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
 | `develop_backends.py` | 136 | CPU fallback reason 與 generation-specific provider leases，保留其他視窗 GPU registration |
 | `recipe_diff.py` | 63 | 兩個 recipe 的 diff 與選擇性合併 |
 | `develop_presets.py` | 102 | 具名顯影預設與批次 recipe 同步 |
 
 #### 色調 / 顏色
 
-`curves.py`(245) 曲線 · `tone_curve.py`(152) flag-based 曲線 · `levels.py`(95) 黑白場+gamma ·
+`curves.py`(245) 曲線 · `tone_curve.py`(157) flag-based 曲線（套用四張 LUT 先試 `native.tone_luts`） · `levels.py`(95) 黑白場+gamma ·
 `channel_mixer.py`(129) 3×3 矩陣 · `hsl_mixer.py`(109) 分頻 HSL · `split_toning.py`(67) ·
 `gradient_map.py`(169) · `gradient_perceptual.py`(144) OkLab/OkLCH 感知混色 ·
 `colormap.py`(63) 科學色階 · `lut.py`(265) Adobe `.cube` 讀取與套用（含 Resolve 的 `LUT_*_INPUT_RANGE`、BOM）·
@@ -1107,10 +1107,12 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `__init__.py` | 210 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`、`polygon_mask`、`contours`、`block_features`、`min_vertical_seam`、`diffuse`、`dilate4`、`erode4`）；負責配置輸出陣列、轉成連續的 1-byte 遮罩或 float64，grow／shrink 以 `np.packbits` 打包成每字 64 像素再交給核心；擴充模組不存在、`IMERVUE_NATIVE=0`、或輸入超出核心處理範圍（非有限座標、空遮罩）時回傳 `None`，呼叫端改跑自己的 Python／NumPy 實作 |
-| `_core.cpp` | 741 | 核心本體：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）；4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；計算期間釋放 GIL |
+| `__init__.py` | 263 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`、`polygon_mask`、`contours`、`block_features`、`min_vertical_seam`、`diffuse`、`dilate4`、`erode4`，以及 develop 階段的 `channel_gain`、`highlights_shadows`、`whites_blacks`、`vibrance`、`enhance`、`tone_luts`）；負責配置輸出陣列、轉成連續的 1-byte 遮罩或 float64，grow／shrink 以 `np.packbits` 打包成每字 64 像素再交給核心；擴充模組不存在、`IMERVUE_NATIVE=0`、或輸入超出核心處理範圍（非有限座標、空遮罩、非 HxWx4 uint8）時回傳 `None`，呼叫端改跑自己的 Python／NumPy 實作 |
+| `_common.hpp` | 117 | 兩個原始檔共用：`View`（維度、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、`same_shape`、`require_columns`，以及把列切成每執行緒一帶的 `parallel_bands`／`parallel_rows`（在釋放 GIL 後呼叫） |
+| `_core.cpp` | 689 | 模組本體：4 連通 scanline flood（`flood_fill4`、`label4`）、偶奇規則多邊形掃描填色（`polygon_fill`）、marching squares + 線段串接（`contours`，點以兩倍整數座標比對，結果以 bytes 回傳）、copy-move 區塊均值／標準差（`block_features`）、float32 接縫 DP（`min_vertical_seam`，平手與 NaN 同 `numpy.argmin`）、只更新遮罩像素的擴散修補（`diffuse`）、位元平行的 4 鄰域擴張／侵蝕（`grow_bits`，一次處理 64 像素）；`PyInit__core` 再加入 `_develop.cpp` 的函式；計算期間釋放 GIL |
+| `_develop.cpp` | 374 | Modify develop 階段，每階段一個多執行緒 pass、之間仍是 uint8（與 Python 管線一致）：`channel_gain`（白平衡、曝光）、`highlights_shadows`、`whites_blacks`、`vibrance`，逐步重現 NumPy float32 運算（Python float 先捨入成 float32）；`pil_enhance` 重現 Pillow `ImageEnhance` 的 Brightness／Contrast／Color（Pillow 整數 luma、`Image.blend` 截斷，外插才裁切，factor 0／1 直接複製）；`apply_luts`（色調曲線）。輸出只取決於同通道輸入位元組的階段先算 256 項表再查表，結果與逐像素相同 |
 
-呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms。
+呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms；4K develop 配方（11 個滑桿 + 色調曲線）4–5 s → 225 ms，位元組完全相同（約定容差為每 8-bit 通道 ±1，`tests/test_native_develop.py`）。
 
 ## 7. `plugins/` 外掛實作
 
@@ -1431,7 +1433,7 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 
 ### 10.20 原生核心與 NumPy 後備
 
-搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。外掛只能以 `try`／`getattr` 取用（舊版主程式沒有 `Imervue.native` 或缺某個 wrapper）。核心不一定比 NumPy 快：逐次擴張原本是整張 bool 陣列的 NumPy 運算，改成距離轉換反而在小半徑時較慢，最後以位元平行的同一步驟才全面勝出，所以每個移植都要量測兩條路徑。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
+搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。外掛只能以 `try`／`getattr` 取用（舊版主程式沒有 `Imervue.native` 或缺某個 wrapper）。核心不一定比 NumPy 快：逐次擴張原本是整張 bool 陣列的 NumPy 運算，改成距離轉換反而在小半徑時較慢，最後以位元平行的同一步驟才全面勝出，所以每個移植都要量測兩條路徑。develop 階段的約定是每 8-bit 通道最多差 1（NumPy 的 SIMD `exp`／`pow` 與 C 函式庫捨入不同，日後的階段未必能逐位元相同）；目前移植的階段都沒用到這些函式，實際輸出逐位元相同。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
 
 ---
 

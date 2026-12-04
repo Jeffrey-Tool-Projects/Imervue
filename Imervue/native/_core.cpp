@@ -12,8 +12,7 @@
 // floating-point operations; setup.py turns off floating-point contraction
 // (fused multiply-add) so the compiler cannot change a rounding.
 
-#define PY_SSIZE_T_CLEAN
-#include <Python.h>
+#include "_common.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -25,65 +24,9 @@
 
 namespace {
 
-// A held buffer view, released on scope exit.
-class View {
-public:
-    View() = default;
-    View(const View&) = delete;
-    View& operator=(const View&) = delete;
-    ~View() {
-        if (held_) {
-            PyBuffer_Release(&buf_);
-        }
-    }
-
-    // Acquire a C-contiguous view of ``ndim`` dimensions with the given item size.
-    bool acquire(PyObject* obj, int ndim, Py_ssize_t itemsize, bool writable, const char* name) {
-        int flags = PyBUF_C_CONTIGUOUS | PyBUF_FORMAT;
-        if (writable) {
-            flags |= PyBUF_WRITABLE;
-        }
-        if (PyObject_GetBuffer(obj, &buf_, flags) != 0) {
-            return false;
-        }
-        held_ = true;
-        if (buf_.ndim != ndim) {
-            PyErr_Format(PyExc_ValueError, "%s must be %d-D", name, ndim);
-            return false;
-        }
-        if (buf_.itemsize != itemsize) {
-            PyErr_Format(PyExc_TypeError, "%s must have %zd-byte items", name, itemsize);
-            return false;
-        }
-        return true;
-    }
-
-    Py_ssize_t dim(int i) const { return buf_.shape[i]; }
-    Py_ssize_t rows() const { return buf_.shape[0]; }
-    Py_ssize_t cols() const { return buf_.shape[1]; }
-    template <typename T>
-    T* data() const { return static_cast<T*>(buf_.buf); }
-
-private:
-    Py_buffer buf_{};
-    bool held_ = false;
-};
-
-bool same_shape(const View& a, const View& b) {
-    if (a.rows() != b.rows() || a.cols() != b.cols()) {
-        PyErr_SetString(PyExc_ValueError, "arrays must have the same shape");
-        return false;
-    }
-    return true;
-}
-
-bool require_columns(const View& v, Py_ssize_t cols, const char* name) {
-    if (v.cols() != cols) {
-        PyErr_Format(PyExc_ValueError, "%s must have %zd columns", name, cols);
-        return false;
-    }
-    return true;
-}
+using imervue_native::View;
+using imervue_native::require_columns;
+using imervue_native::same_shape;
 
 // ---------------------------------------------------------------------------
 // Flood fill and connected-component labelling (paint/fill.py,
@@ -737,5 +680,10 @@ PyModuleDef kModule = {
 }  // namespace
 
 PyMODINIT_FUNC PyInit__core() {
-    return PyModule_Create(&kModule);
+    PyObject* module = PyModule_Create(&kModule);
+    if (module != nullptr && PyModule_AddFunctions(module, imervue_native::develop_methods()) != 0) {
+        Py_DECREF(module);
+        return nullptr;
+    }
+    return module;
 }

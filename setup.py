@@ -18,7 +18,7 @@ import sys
 
 from setuptools import Extension, setup
 
-_SOURCES = ["Imervue/native/_core.cpp"]
+_SOURCES = ["Imervue/native/_core.cpp", "Imervue/native/_develop.cpp"]
 
 
 def _native_extensions() -> list[Extension]:
@@ -27,13 +27,16 @@ def _native_extensions() -> list[Extension]:
         return []
     # No fused multiply-add: the kernels must round exactly like their Python
     # references (/fp:precise never contracts; clang contracts by default).
+    # The kernels split rows across std::thread, which needs -pthread with GCC / older glibc.
     if sys.platform == "win32":
         flags = ["/O2", "/std:c++17", "/EHsc", "/fp:precise"]
+        link: list[str] = []
     else:
-        flags = ["-O3", "-std=c++17", "-ffp-contract=off"]
+        flags = ["-O3", "-std=c++17", "-ffp-contract=off", "-pthread"]
+        link = ["-pthread"]
     return [Extension(
         "Imervue.native._core", sources=_SOURCES, language="c++",
-        extra_compile_args=flags, optional=True,
+        extra_compile_args=flags, extra_link_args=link, optional=True,
     )]
 
 

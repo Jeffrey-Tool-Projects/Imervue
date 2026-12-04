@@ -208,3 +208,56 @@ def erode4(mask: np.ndarray, radius: int) -> np.ndarray | None:
     if _load() is None or mask.size == 0:
         return None
     return _grow4(mask, radius, shrink=True)
+
+
+# ---------------------------------------------------------------------------
+# Develop pipeline stages: each takes an HxWx4 uint8 RGBA array and returns a
+# new one (alpha unchanged), or None when the kernels are unavailable or the
+# array is not RGBA uint8. Results agree with the NumPy / Pillow stage to
+# within 1 per 8-bit channel (in practice they are identical).
+# ---------------------------------------------------------------------------
+_ENHANCE_KINDS = {"brightness": 0, "contrast": 1, "color": 2}
+
+
+def _rgba_stage(kernel: str, arr: np.ndarray, *params) -> np.ndarray | None:
+    core = _load()
+    if core is None or arr.ndim != 3 or arr.shape[2] != 4 or arr.dtype != np.uint8:
+        return None
+    src = np.ascontiguousarray(arr)
+    dst = np.empty_like(src)
+    getattr(core, kernel)(src, dst, *params)
+    return dst
+
+
+def channel_gain(arr: np.ndarray, gains: tuple[float, float, float]) -> np.ndarray | None:
+    """RGB multiplied per channel in float32, clipped and truncated (white balance, exposure)."""
+    return _rgba_stage("channel_gain", arr, *(float(g) for g in gains))
+
+
+def highlights_shadows(arr: np.ndarray, highlights: float, shadows: float) -> np.ndarray | None:
+    """``recipe_adjustments.apply_highlights_shadows`` in C++."""
+    return _rgba_stage("highlights_shadows", arr, float(highlights), float(shadows))
+
+
+def whites_blacks(
+    arr: np.ndarray, black_out: float, black_in: float, scale: float,
+) -> np.ndarray | None:
+    """``black_out + (rgb / 255 - black_in) * scale`` clipped to [0, 1], back to bytes."""
+    return _rgba_stage("whites_blacks", arr, float(black_out), float(black_in), float(scale))
+
+
+def vibrance(arr: np.ndarray, amount: float) -> np.ndarray | None:
+    """``recipe_adjustments.apply_vibrance`` in C++."""
+    return _rgba_stage("vibrance", arr, float(amount))
+
+
+def enhance(arr: np.ndarray, kind: str, factor: float) -> np.ndarray | None:
+    """Pillow ``ImageEnhance.Brightness`` / ``Contrast`` / ``Color`` of an RGBA array."""
+    return _rgba_stage("pil_enhance", arr, _ENHANCE_KINDS[kind], float(factor))
+
+
+def tone_luts(arr: np.ndarray, rgb: np.ndarray, r: np.ndarray, g: np.ndarray,
+              b: np.ndarray) -> np.ndarray | None:
+    """The shared 256-entry curve, then each channel's own, applied to RGB."""
+    luts = [np.ascontiguousarray(lut, dtype=np.uint8) for lut in (rgb, r, g, b)]
+    return _rgba_stage("apply_luts", arr, *luts)

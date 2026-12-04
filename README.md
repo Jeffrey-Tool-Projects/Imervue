@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Optional C++ kernels speed up the per-pixel work of Paint and several tools: bucket fill, **Auto-fill closed regions** and base colours, lasso selection, image trace, selection grow / shrink / refine and layer strokes, copy-move detection, diffusion inpainting (object removal, outpaint) and seam carving (3–300× on large images). Build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Without them Imervue runs the same Python / NumPy code with identical results; set `IMERVUE_NATIVE=0` to force that.
+Optional C++ kernels speed up the per-pixel work of Paint and several tools: bucket fill, **Auto-fill closed regions** and base colours, lasso selection, image trace, selection grow / shrink / refine and layer strokes, copy-move detection, diffusion inpainting (object removal, outpaint) and seam carving, and the Modify develop sliders — white balance, exposure, highlights / shadows, whites / blacks, brightness / contrast, vibrance / saturation and the tone curve (3–300× on large images; a 4K develop recipe about 20×). Build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Without them Imervue runs the same Python / NumPy code with identical results; set `IMERVUE_NATIVE=0` to force that.
 
 ### Install as package
 

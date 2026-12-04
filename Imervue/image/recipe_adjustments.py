@@ -5,13 +5,16 @@ Separated from ``recipe.py`` so that the slider math (white balance, tonal
 regions, vibrance) can grow without the core recipe module creeping past
 the 1000-line cap. These are all pure numpy functions \u2014 they take an
 ``HxWx4 uint8`` array and a float adjustment in the conventional
-``[-1, +1]`` range and return a new array.
+``[-1, +1]`` range and return a new array. Each runs its C++ kernel from
+:mod:`Imervue.native` when that is built, and the numpy code otherwise.
 """
 from __future__ import annotations
 
 import math
 
 import numpy as np
+
+from Imervue import native
 
 _ADJUST_EPS = 1e-6
 _MAX_BYTE = 255.0
@@ -35,13 +38,17 @@ def apply_white_balance(
     """
     if is_zero(temperature) and is_zero(tint):
         return arr
-    rgb = arr[..., :3].astype(np.float32)
     temp_gain = 1.0 + temperature * 0.4
     temp_loss = 1.0 - temperature * 0.4
+    tint_shift = 1.0 + tint * 0.3
+    green = 1.0 / tint_shift if tint_shift > 0 else 1.0
+    fast = native.channel_gain(arr, (temp_gain, green, temp_loss))
+    if fast is not None:
+        return fast
+    rgb = arr[..., :3].astype(np.float32)
     rgb[..., 0] *= temp_gain
     rgb[..., 2] *= temp_loss
-    tint_shift = 1.0 + tint * 0.3
-    rgb[..., 1] *= 1.0 / tint_shift if tint_shift > 0 else 1.0
+    rgb[..., 1] *= green
     np.clip(rgb, 0.0, _MAX_BYTE, out=rgb)
     out = arr.copy()
     out[..., :3] = rgb.astype(np.uint8)
@@ -58,6 +65,9 @@ def apply_highlights_shadows(
     """
     if is_zero(highlights) and is_zero(shadows):
         return arr
+    fast = native.highlights_shadows(arr, highlights, shadows)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32)
     luma = (
         _LUMA_R * rgb[..., 0] + _LUMA_G * rgb[..., 1] + _LUMA_B * rgb[..., 2]
@@ -93,8 +103,12 @@ def apply_whites_blacks(
     white_out = min(1.0, 1.0 + whites * 0.2)
     if white_in - black_in <= 0.01:
         return arr
+    scale = (white_out - black_out) / (white_in - black_in)
+    fast = native.whites_blacks(arr, black_out, black_in, scale)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32) / _MAX_BYTE
-    rgb = black_out + (rgb - black_in) * ((white_out - black_out) / (white_in - black_in))
+    rgb = black_out + (rgb - black_in) * scale
     np.clip(rgb, 0.0, 1.0, out=rgb)
     out = arr.copy()
     out[..., :3] = (rgb * _MAX_BYTE).astype(np.uint8)
@@ -111,6 +125,9 @@ def apply_vibrance(arr: np.ndarray, vibrance: float) -> np.ndarray:
     """
     if is_zero(vibrance):
         return arr
+    fast = native.vibrance(arr, vibrance)
+    if fast is not None:
+        return fast
     rgb = arr[..., :3].astype(np.float32) / _MAX_BYTE
     max_c = np.max(rgb, axis=2)
     min_c = np.min(rgb, axis=2)

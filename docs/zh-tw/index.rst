@@ -3,7 +3,7 @@ Imervue 使用手冊
 
 Puppet 與 Desktop Pet 使用外部 Rigora 套件。Imervue 保留它們的分頁及既有 CLI/MCP 指令，但不內建第二份動畫執行環境。Rigora 由其公開儲存庫（https://github.com/Jeffrey-Tool-Projects/Rigora）發布，沒有 PyPI 版本。未安裝時，Puppet 與 Desktop Pet 分頁會顯示附有 **安裝 Rigora** 按鈕的提示：按鈕會下載固定在發行 commit 的 Rigora 0.1.1，以 ``--no-deps`` 安裝（Rigora 需要的套件都已是 Imervue 的相依套件），完成後立即開啟分頁。原始碼安裝與封裝執行檔都能使用，執行檔會把 Rigora 安裝到程式旁的 ``lib/site-packages``。有 checkout 時，也可以在同一個 Python 環境執行 ``python -m pip install "../Rigora[gui]"`` 後重新啟動 Imervue。沒有 Rigora 時，Imervue 其餘功能仍可使用。Rigora 自行管理設定與模型快取；第一次嵌入啟動時會匯入相關的既有偏好設定，但不共用設定檔。
 
-選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切（大圖上快 3 到 300 倍）。以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 ``IMERVUE_NATIVE=0`` 可強制如此。
+選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切，以及 Modify 的沖印滑桿：白平衡、曝光、亮部 / 暗部、白色 / 黑色、亮度 / 對比、細節飽和度 / 飽和度與色調曲線（大圖上快 3 到 300 倍；4K 沖印配方約快 20 倍）。以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 ``IMERVUE_NATIVE=0`` 可強制如此。
 
 檔案樹搜尋結果可按 Enter 或雙擊直接開圖，另保留定位操作。結果分別顯示檔名與相對路徑，收合結果不會清除查詢。樹狀檢視上方直接顯示排序套用於全域或此資料夾，日期與大小採用明確的方向文字，並提供可見的重設入口。搜尋會顯示資料夾與子資料夾範圍；獨立的圖片篩選則顯示可逐項移除的條件、符合數量，以及明確開啟但不符合條件而保留的圖片提示。
 

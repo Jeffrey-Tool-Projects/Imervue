@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving (3 à 300× sur de grandes images). Compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez `IMERVUE_NATIVE=0` pour l'imposer.
+Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving, ainsi que les curseurs de développement de Modify : balance des blancs, exposition, hautes lumières / ombres, blancs / noirs, luminosité / contraste, vibrance / saturation et courbe de tonalité (3 à 300× sur de grandes images ; une recette de développement 4K environ 20×). Compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez `IMERVUE_NATIVE=0` pour l'imposer.
 
 ### Installation comme paquet
 

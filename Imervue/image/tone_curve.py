@@ -19,6 +19,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from Imervue import native
+
 _LUT_SIZE = 256
 _IDENTITY_LUT: np.ndarray = np.arange(_LUT_SIZE, dtype=np.uint8)
 
@@ -141,6 +143,9 @@ def apply_tone_curve(
     r_lut = build_lut(r_points or [])
     g_lut = build_lut(g_points or [])
     b_lut = build_lut(b_points or [])
+    fast = native.tone_luts(arr, rgb_lut, r_lut, g_lut, b_lut)
+    if fast is not None:
+        return fast
     out = arr.copy()
     # Stack RGB curve first so per-channel curves layer on top.
     channels = out[..., :3]

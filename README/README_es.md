@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-Los núcleos opcionales en C++ aceleran el trabajo por píxel de Paint y de varias herramientas: bote de pintura, **Auto-fill closed regions** y colores base, selección de lazo, trazado de imagen, ampliar / reducir / refinar la selección y trazos de capa, detección de copiar-mover, inpainting por difusión (eliminación de objetos, outpaint) y seam carving (de 3 a 300× en imágenes grandes). Compílelos en el propio árbol con un compilador de C++17 (Visual Studio Build Tools en Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sin ellos, Imervue ejecuta el mismo código Python / NumPy con resultados idénticos; defina `IMERVUE_NATIVE=0` para forzarlo.
+Los núcleos opcionales en C++ aceleran el trabajo por píxel de Paint y de varias herramientas: bote de pintura, **Auto-fill closed regions** y colores base, selección de lazo, trazado de imagen, ampliar / reducir / refinar la selección y trazos de capa, detección de copiar-mover, inpainting por difusión (eliminación de objetos, outpaint) y seam carving, y los controles de revelado de Modify: balance de blancos, exposición, luces / sombras, blancos / negros, brillo / contraste, intensidad / saturación y curva de tonos (de 3 a 300× en imágenes grandes; una receta de revelado 4K unas 20×). Compílelos en el propio árbol con un compilador de C++17 (Visual Studio Build Tools en Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sin ellos, Imervue ejecuta el mismo código Python / NumPy con resultados idénticos; defina `IMERVUE_NATIVE=0` para forzarlo.
 
 ### Instalación como paquete
 
