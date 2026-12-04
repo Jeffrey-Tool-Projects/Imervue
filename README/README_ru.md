@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Необязательные ядра на C++ ускоряют заливку в Paint и разметку областей в **Auto-fill closed regions** (в 40–200 раз на холстах от 1080p до 4K). Соберите их прямо в дереве исходников компилятором C++17 (в Windows — Visual Studio Build Tools): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Без них Imervue выполняет тот же код на NumPy, что и раньше; `IMERVUE_NATIVE=0` принудительно включает этот режим.
+
 ### Установка как пакета
 
 ```bash

@@ -24,3 +24,9 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 - After the dev merge, user_setting_dict.py measures 83 locally; hosted Codacy previously scored it 76. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: check their hosted scores once the merge lands on main and split the remaining Imervue module if it reaches 80.
+
+- C++ kernels, release stage: `Imervue.native._core` is built only in CI tests and local checkouts; PyPI wheels stay `py3-none-any` and the PyInstaller / Nuitka builds do not carry it, so users still run the NumPy fallbacks.
+  Next: build per-platform wheels (cibuildwheel, Windows / macOS / Linux × Python 3.11–3.14) in `release.yml` and `publish-dev`, add the tool to `.github/requirements/publish.in` and regenerate `publish.txt`, keep an sdist that installs without a compiler, and build the extension before the frozen builds.
+
+- C++ kernels, remaining ports: done so far are Paint bucket fill (`native.flood_fill4`) and closed-region labelling (`native.label4`).
+  Next: port the other Python pixel loops in the same pattern, each with a parity test and a measured speedup: `paint/image_trace.py`, `paint/selection.py`, `paint/auto_base_color.py`, `image/copy_move.py`, then plugin loops (`ai_smart_resize/seam_carving.py`, `object_splitter/_components.py`, `ai_object_remove/object_removal.py`). Profile the brush engine and the develop pipeline before porting already-vectorised NumPy code.

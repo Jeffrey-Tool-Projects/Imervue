@@ -33,6 +33,7 @@
    - [6.16 外部 `rigora.desktop_pet`](#616-外部-rigoradesktop_pet)
    - [6.17 `Imervue/plugin/`](#617-imervueplugin)
    - [6.18 `Imervue/mcp_server/`](#618-imervuemcp_server)
+   - [6.19 `Imervue/native/`](#619-imervuenative)
 7. [`plugins/` 外掛實作](#7-plugins-外掛實作)
 8. [`tests/` 測試體系](#8-tests-測試體系)
 9. [建置、封裝與 CI](#9-建置封裝與-ci)
@@ -66,8 +67,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 924 | 168,091 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,969 |
+| `tests/` | 925 | 168,270 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 44,979 |
 | `Imervue/gui/` | 253 | 39,818 |
 | `Imervue/image/` | 154 | 16,146 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
@@ -83,11 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `plugins/`（19 個外掛） | 94 | 16,727 |
 | `scripts/`（開發與發佈工具） | 13 | 1,988 |
-| **總計** | **1,974** | **345,631** |
+| `Imervue/native/`（另有 `_core.cpp` 210 行 C++） | 1 | 87 |
+| **總計** | **1,976** | **345,907** |
 
-其中 `Imervue/` 套件本身 943 檔 / 158,825 行。
+其中 `Imervue/` 套件本身 944 檔 / 158,922 行。
 
-測試碼與產品碼比約 **0.96 : 1**（168,091 vs 175,552 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（168,270 vs 175,649 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -912,7 +914,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 填色 / 形狀 / 向量 / 文字
 
-`fill.py`(372) 洪水填色 · `auto_region_fill.py`(253) 一次填滿所有封閉區 · `auto_base_color.py`(344) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；以列段 union-find 標記區域，A4 300dpi 一頁不到一秒）·
+`fill.py`(377) 洪水填色（連通區先試 `native.flood_fill4`）· `auto_region_fill.py`(258) 一次填滿所有封閉區（連通塊標記先試 `native.label4`）· `auto_base_color.py`(344) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；以列段 union-find 標記區域，A4 300dpi 一頁不到一秒）·
 `divide_layer.py`(158) 依顏色拆圖層 · `gradient.py`(168) + `gradient_editor.py`(324) 多色標漸層（存在設定，增刪移改色標）+ `gradient_editor_dialog.py`(256) 漸層編輯器（Options bar 的 Edit…）+
 `gradient_map_presets.py`(88) · `shape_engine.py`(265) ·
 `bezier_path.py`(217) + `pen_commit.py`(130) 鋼筆工具 ·
@@ -1099,6 +1101,17 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ---
 
+### 6.19 `Imervue/native/`
+
+選用的 C++ 核心：只收 Python 寫成逐像素迴圈、真的會慢的運算（已向量化的 NumPy 程式本來就在 C 裡跑，搬過來幾乎沒收益）。擴充模組 `Imervue.native._core` 由根目錄 `setup.py`（38 行）在 `IMERVUE_BUILD_NATIVE=1` 時以 C++17 建置，`optional=True`：沒有編譯器也照常安裝。只用 CPython C API 與 buffer protocol，不需要 NumPy 標頭或 binding 函式庫，建置依賴只有已鎖定的 setuptools。
+
+| 模組 | 行數 | 功用 |
+| --- | ---: | --- |
+| `__init__.py` | 87 | 包裝層：`available()`、`reset()`（測試用）與每個核心的 wrapper（`flood_fill4`、`label4`）；負責配置輸出陣列、把 bool／uint8／其他 dtype 轉成連續的 1-byte 遮罩；擴充模組不存在或環境變數 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端改跑自己的 NumPy 實作 |
+| `_core.cpp` | 210 | 核心本體：`View`（2-D、C 連續、item 大小、可寫入檢查，離開範圍自動 release）、共用的 4 連通 scanline flood 樣板；`flood_fill4`（Paint 油漆桶，`paint/fill._contiguous_region`）、`label4`（依每個連通塊第一個像素的光柵順序編號 1..N，`paint/auto_region_fill._label_connected`）；計算期間釋放 GIL |
+
+呼叫端（目前 `paint/fill.py`、`paint/auto_region_fill.py`）先試 native，拿到 `None` 才走原本的 Python 程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩者。實測（Windows、MSVC 2022、Python 3.14）：4K 全開畫布油漆桶 4.7 s → 46 ms，1080p 雜訊遮罩標記 5.4 s → 62 ms，4K 線稿標記 10.5 s → 52 ms。
+
 ## 7. `plugins/` 外掛實作
 
 **外掛 vs 主程式的判準不是「AI 功能就進外掛」，而是相依表面：**
@@ -1206,6 +1219,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 | 實際 GL regression | `scripts/verify_gl_report.py`、`tests/test_workspace_lifecycle_gl.py`、`tests/test_tile_textures_gl.py` | 獨立 Linux／Mesa／Xvfb job；先 ldd 檢查 XCB／GLX runtime，uncaptured Qt diagnostics，再 no-skip／case count／renderer evidence gate；像素、貼圖容量／zoom／handles 與跨工作區／多文件／異常／多視窗行為；正常 Windows headless jobs 仍 skip GL construction |
 | 正式程式碼複雜度盤點 | `scripts/complexity_inventory.py`（323 行）、`tests/test_complexity_inventory.py` | 依檔名分頁取得 Codacy 指定分支的完整分析，前後核對提交；逐一比對 Imervue 與 plugins 的來源雜湊。超標、缺漏、來源變更、讀取失敗均不可算通過；基準與執行規則記於 `docs/quality/`，不調高門檻或新增排除 |
 | 開發效能基準 | `scripts/performance_benchmark.py`（428 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（107 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
+| 原生 C++ 核心 | `setup.py`、`Imervue/native/_core.cpp`、`MANIFEST.in` | `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace` 就地建置（Windows 需 Visual Studio Build Tools）。`test.yml` 的 `fast`／`extended` job 先建置並以 `from Imervue.native import _core` 確認成功（`optional=True` 的建置失敗只是警告，否則 `tests/test_native.py` 會靜默 skip）。發佈的 wheel 仍未設此變數，維持 `py3-none-any`；sdist 帶 `_core.cpp`（`MANIFEST.in`）。各平台 wheel 與 frozen build 尚未帶入擴充模組，見 `progress.md` |
 | PyPI 套件內容 | `pyproject.toml`、`dev.toml` 的 `[tool.setuptools.packages] find`，`MANIFEST.in` | 兩個 wheel 都只裝一個頂層套件 `Imervue`：`find` 的 `include = ["Imervue", "Imervue.*"]` 把套件探索限制在它底下，否則有 `__init__.py` 的 `tests/` 會被裝成頂層 `tests` 套件。sdist 也不帶測試（`MANIFEST.in` 最後一行的 `prune tests`；少了它 setuptools 會自動把 `tests/test_*.py` 收進 sdist），測試只從 repo 的 checkout 執行。`namespaces = false` 會丟掉沒有 `__init__.py` 的目錄。三件事都由 `tests/test_packaging_metadata.py` 把關 |
 | 文件 | `docs/`（Sphinx，10 語言）+ `README.md` 與 `README/`（9 語言） | `README.md` 與 `docs/en` 是正規來源；CI 以 `sphinx -W` 建置，警告即失敗。翻譯檔裡行內標記緊鄰中日韓文字時，要在標記與文字之間加 `\ `（跳脫空白），CJK 標題底線要以顯示寬度（全形算 2）計 |
 
@@ -1414,6 +1428,10 @@ GPU 顯影以固定 640k/24MP/60MP actual Vulkan device 量測 host upload/readb
 Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `replace_atomically`，失敗保留既有目的檔；漫畫的獨立圖片逐頁提交，CBZ／PDF 則完成整個檔案後才提交。搬移／複製的 exclusive publication 與覆寫匯出的 atomic replacement 是不同契約，sidecar 仍共用搬移規則。
 
 主視窗在確認可關閉後明確呼叫 Puppet／Desktop Pet `shutdown()`，不依賴 child closeEvent。`rigora/puppet/workspace_reset.py` 釋放錄影／批次輸出、VTS、live drivers、idle／motion playback 與 preview；`pet_workspace.py`／`pet_window.py` 關閉 overlay、timers、speech 與 feature controllers。shutdown 可重複呼叫；input shutdown 先停用 audio callback；webcam shutdown 停用 pump 並設 stop event，保留 thread reference，由 worker finally 釋放 camera，阻塞 device read 不等待於 Qt 執行緒。`gui/auto_tag_dialog.py` 使用 WorkerHost retirement，close／Esc 不等待目前 classifier；取消於下一張圖片前生效。pip 另以實際子行程與 Timer 管理阻塞 stdout 的期限與清理。
+
+### 10.20 原生核心與 NumPy 後備
+
+搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
 
 ---
 

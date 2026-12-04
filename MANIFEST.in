@@ -2,4 +2,6 @@
 # repository. The wheel has none of it because package discovery is limited to
 # Imervue (pyproject.toml, dev.toml). On its own setuptools adds tests/test_*.py
 # to an sdist, and this takes them out. Commands apply in order: keep it last.
+# The optional C++ kernels (setup.py builds them when IMERVUE_BUILD_NATIVE=1).
+include Imervue/native/_core.cpp
 prune tests

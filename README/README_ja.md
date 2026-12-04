@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+オプションの C++ カーネルは、Paint の塗りつぶしと 「閉じた領域を自動塗りつぶし」の領域ラベリングを高速化します（1080p〜4K のキャンバスで 40〜200 倍）。C++17 コンパイラ（Windows では Visual Studio Build Tools）でその場でビルドします：`IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`。ビルドしない場合は従来どおり NumPy のコードで動作し、`IMERVUE_NATIVE=0` を設定するとそれを強制できます。
+
 ### パッケージとしてインストール
 
 ```bash

@@ -41,6 +41,7 @@ gui/  gpu_image_view/      Qt shells, OpenGL viewer
 paint/                     built-in painting workspace
 rigora.puppet / rigora.desktop_pet  external optional workspaces
 image/  library/  export/  pure logic (no Qt)
+native/                    optional C++ kernels behind NumPy fallbacks
 system/ user_settings/ multi_language/ plugin/   infrastructure
 ```
 
@@ -52,6 +53,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `Imervue/gui/` | Qt dialogs and main-window widgets (develop panel, file tree, list/dual views, EXIF sidebar); most dialogs are shells over `Imervue/image/` |
 | `Imervue/gpu_image_view/` | `GPUImageView` (tile wall + deep zoom) and its collaborators; `images/` is the load path, `actions/` the viewer actions |
 | `Imervue/image/` | Pure image algorithms: develop `Recipe`, tone/colour, geometry, effects, I/O, metadata, caches |
+| `Imervue/native/`, `setup.py` | Optional C++17 kernels (`_core.cpp`, CPython C API + buffer protocol) for pixel loops that are slow as Python, currently Paint's bucket fill and closed-region labelling. `setup.py` builds them when `IMERVUE_BUILD_NATIVE=1`; every wrapper returns `None` when the extension is absent or `IMERVUE_NATIVE=0`, and the caller runs its NumPy reference implementation |
 | `Imervue/library/` | SQLite library index and organising algorithms (smart albums, dedupe, culling, events) |
 | `Imervue/export/` | Contact-sheet PDF, static web gallery, slideshow MP4 |
 | `Imervue/paint/` | Paint tab: document model, canvas, brush engine, `tools/`, `docks/`, comic and animation features |

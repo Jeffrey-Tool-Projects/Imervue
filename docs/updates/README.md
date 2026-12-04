@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261204-02 | 2026-12-04 | Optional C++ kernels for Paint's bucket fill and region labelling | #feature #performance #native | [2026-12.md](2026-12.md) |
 | U-20261204-01 | 2026-12-04 | Play videos in the viewer | #feature #video #viewer | [2026-12.md](2026-12.md) |
 | U-20261127-02 | 2026-11-27 | Fix blank Tiles and a freeze restoring a folder in the Windows executable | #fix #thumbnails | [2026-11.md](2026-11.md) |
 | U-20261127-01 | 2026-11-27 | Draw visible thumbnails before prefetch and PNG cache writes | #fix #performance #thumbnails | [2026-11.md](2026-11.md) |
@@ -86,6 +87,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 1 |
+| [2026-12.md](2026-12.md) | 2026-12 | 2 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

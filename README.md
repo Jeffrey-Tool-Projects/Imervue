@@ -130,6 +130,8 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
+Optional C++ kernels speed up Paint's bucket fill and the region labelling of **Auto-fill closed regions** (40–200× on 1080p–4K canvases). Build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Without them Imervue runs the same NumPy code as before; set `IMERVUE_NATIVE=0` to force that.
+
 ### Install as package
 
 ```bash
