@@ -130,7 +130,7 @@ cd Imervue
 pip install -r requirements.txt
 ```
 
-선택 사항인 C++ 커널은 Paint와 여러 도구의 픽셀 단위 작업을 빠르게 합니다: 채우기 도구, '닫힌 영역 자동 채우기'와 기본 색상, 올가미 선택, 이미지 트레이스, 선택 영역 확장 / 축소 / 다듬기와 레이어 획, 복사-이동 탐지, 확산 인페인팅(개체 제거, 아웃페인트), 심 카빙, 그리고 Modify 현상 슬라이더(화이트 밸런스, 노출, 밝은 영역 / 어두운 영역, 흰색 / 검은색, 밝기 / 대비, 활기 / 채도, 톤 커브)(큰 이미지에서 3~300배, 4K 현상 레시피는 약 20배). C++17 컴파일러(Windows에서는 Visual Studio Build Tools)로 소스 트리 안에서 빌드합니다: `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. 빌드하지 않으면 Imervue는 같은 Python / NumPy 코드로 동일한 결과를 내며, `IMERVUE_NATIVE=0` 를 설정하면 이를 강제합니다.
+선택 사항인 C++ 커널은 Paint와 여러 도구의 픽셀 단위 작업을 빠르게 합니다: 채우기 도구, '닫힌 영역 자동 채우기'와 기본 색상, 올가미 선택, 이미지 트레이스, 선택 영역 확장 / 축소 / 다듬기와 레이어 획, 복사-이동 탐지, 확산 인페인팅(개체 제거, 아웃페인트), 심 카빙, 그리고 Modify 현상 슬라이더(화이트 밸런스, 노출, 밝은 영역 / 어두운 영역, 흰색 / 검은색, 밝기 / 대비, 활기 / 채도, 톤 커브)(큰 이미지에서 3~300배, 4K 현상 레시피는 약 20배). PyPI wheel(Windows x64, Linux x86_64, macOS(Apple 실리콘과 Intel), Python 3.11~3.14)과 Windows 실행 파일에는 포함되어 있으며, 그 밖의 플랫폼에는 순수 Python wheel이 설치됩니다. 소스 체크아웃에서는 C++17 컴파일러(Windows에서는 Visual Studio Build Tools)로 소스 트리 안에서 빌드합니다: `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. 빌드하지 않으면 Imervue는 같은 Python / NumPy 코드로 동일한 결과를 내며, `IMERVUE_NATIVE=0` 를 설정하면 이를 강제합니다.
 
 ### 패키지로 설치
 

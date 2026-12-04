@@ -1,0 +1,74 @@
+# Builds the platform wheels that carry the C++ kernels (Imervue.native._core): Windows x64, Linux
+# x86_64 (manylinux) and macOS arm64 + x86_64, for CPython 3.11-3.14, 16 wheels in all. Called by
+# test.yml (pull requests, and the dev channel before publish-dev) and by release.yml (the stable
+# release before publish-pypi). This workflow never sees the PyPI token: the wheels leave it as the
+# artifacts native-wheels-<os>, and the publish jobs check and upload them next to the sdist and the
+# pure-Python wheel, which every other platform falls back to.
+#
+# Tooling: cibuildwheel and delvewheel come from the hash-locked native-wheels.txt; inside every
+# build environment the backend is the setuptools of native-build.txt, installed before the build
+# and used without isolation (the version publish.txt locks for the sdist and the pure wheel).
+# IMERVUE_BUILD_NATIVE=require makes setup.py fail instead of quietly building a wheel without the
+# extension, and scripts/native_wheels.py checks each wheel and loads the one for this runner.
+
+name: Native wheels
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to build; empty builds the commit that triggered the caller.
+        type: string
+        default: ""
+      pyproject-artifact:
+        description: Artifact holding a prepared pyproject.toml (the dev channel's version); empty uses the checked-out one.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: Native wheels (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Use the prepared pyproject.toml
+        if: inputs.pyproject-artifact != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: ${{ inputs.pyproject-artifact }}
+          path: .
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install cibuildwheel
+        run: python -m pip install --require-hashes --only-binary :all: -r .github/requirements/native-wheels.txt
+      - name: Build the wheels
+        env:
+          CIBW_BUILD: "cp311-* cp312-* cp313-* cp314-*"
+          CIBW_SKIP: "*-musllinux_* *-win32 *-manylinux_i686"
+          CIBW_ARCHS_LINUX: x86_64
+          CIBW_ARCHS_MACOS: "x86_64 arm64"
+          CIBW_ARCHS_WINDOWS: AMD64
+          CIBW_ENVIRONMENT: IMERVUE_BUILD_NATIVE=require
+          CIBW_BEFORE_BUILD: python -m pip install --require-hashes --only-binary :all: -r {project}/.github/requirements/native-build.txt
+          CIBW_BUILD_FRONTEND: "build; args: --no-isolation"
+          CIBW_REPAIR_WHEEL_COMMAND_WINDOWS: delvewheel repair -w {dest_dir} {wheel}
+        run: python -m cibuildwheel --output-dir wheelhouse
+      - name: Check the wheels and load the one for this runner
+        run: python scripts/native_wheels.py check wheelhouse
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: native-wheels-${{ runner.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

@@ -6,9 +6,11 @@ The ``publish-dev`` job of ``.github/workflows/test.yml`` runs it once the tests
   next version: one patch above the newest ``X.Y.Z`` release on PyPI, or above the version in
   ``dev.toml`` when that is higher. Nothing is committed back, so the version in ``dev.toml`` is
   a floor, raised by hand only when PyPI refuses a number (a deleted release keeps its number).
-* ``python scripts/dev_release.py changed dist`` compares the wheel in ``dist`` with the newest
-  published one and writes ``changed=true`` or ``changed=false`` to ``$GITHUB_OUTPUT``, so a
-  push that ships nothing new publishes nothing.
+* ``python scripts/dev_release.py changed dist`` compares the pure-Python wheel in ``dist`` with
+  the newest published one and writes ``changed=true`` or ``changed=false`` to
+  ``$GITHUB_OUTPUT``, so a push that ships nothing new publishes nothing. The C++ sources travel
+  in that wheel too, so a kernel change counts; and a build with native wheels counts as new
+  when the newest release has none, so the first native build is not held back.
 """
 from __future__ import annotations
 
@@ -50,24 +52,32 @@ def as_version(parts: tuple[str, ...]) -> Version:
     return major, minor, patch
 
 
-def published(name: str) -> dict[Version, str | None]:
-    """Map each ``X.Y.Z`` release of ``name`` on PyPI to its wheel URL, ``None`` without one."""
+PURE_WHEEL = "-py3-none-any.whl"
+
+
+def published(name: str) -> dict[Version, list[str]]:
+    """Map each ``X.Y.Z`` release of ``name`` on PyPI to the URLs of its wheels."""
     try:
         releases = json.loads(fetch(PYPI_JSON.format(name=name)))["releases"]
     except HTTPError as error:
         if error.code == 404:  # not on PyPI yet: the first release
             return {}
         raise
-    found: dict[Version, str | None] = {}
+    found: dict[Version, list[str]] = {}
     for version, files in releases.items():
         match = RELEASE.match(version)
         if match and files:
-            wheels = [item["url"] for item in files if item["packagetype"] == "bdist_wheel"]
-            found[as_version(match.groups())] = wheels[0] if wheels else None
+            found[as_version(match.groups())] = [
+                item["url"] for item in files if item["packagetype"] == "bdist_wheel"]
     return found
 
 
-def next_version(floor: Version, released: dict[Version, str | None]) -> str:
+def pure_wheel(urls: list[str]) -> str | None:
+    """The pure-Python wheel among a release's wheels, or None."""
+    return next((url for url in urls if url.endswith(PURE_WHEEL)), None)
+
+
+def next_version(floor: Version, released: dict[Version, list[str]]) -> str:
     """Return one patch above the highest of ``floor`` and the released versions."""
     major, minor, patch = max([floor, *released])
     return f"{major}.{minor}.{patch + 1}"
@@ -101,12 +111,16 @@ def fingerprint(wheel: bytes) -> dict[str, str]:
 
 
 def changed(dist: Path) -> bool:
-    """Tell whether the wheel in ``dist`` ships anything the newest published wheel does not."""
-    built = next(dist.glob("*.whl"))
+    """Tell whether ``dist`` ships anything the newest published release does not."""
+    built = next(dist.glob(f"*{PURE_WHEEL}"))
+    native = any(not path.name.endswith(PURE_WHEEL) for path in dist.glob("*.whl"))
     released = published(built.name.split("-")[0])
-    latest = released[max(released)] if released else None
+    wheels = released[max(released)] if released else []
+    latest = pure_wheel(wheels)
     if latest is None:
         return True
+    if native and len(wheels) == 1:
+        return True                    # the newest release predates the native wheels
     return fingerprint(built.read_bytes()) != fingerprint(fetch(latest))
 
 

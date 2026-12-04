@@ -2,10 +2,12 @@
 
 All project metadata lives in ``pyproject.toml`` (``dev.toml`` for the dev
 channel); this file only declares the extension module. The extension is
-built when ``IMERVUE_BUILD_NATIVE=1`` is set, so the published wheels stay
-pure Python until the release workflows build one wheel per platform. It is
-``optional``: a machine without a C++ compiler still installs Imervue, which
-then runs the NumPy implementations.
+built when ``IMERVUE_BUILD_NATIVE`` is set, and then the wheel is a platform
+wheel. ``1`` makes it ``optional``: a machine without a C++ compiler still
+installs Imervue, which then runs the NumPy implementations. ``require`` (the
+release workflows, through ``.github/workflows/native-wheels.yml``) fails the
+build instead. Without the variable the build is the pure-Python wheel that
+the releases also publish, as the fallback for every other platform.
 
 Build in place for development and tests::
 
@@ -23,7 +25,8 @@ _SOURCES = ["Imervue/native/_core.cpp", "Imervue/native/_develop.cpp"]
 
 def _native_extensions() -> list[Extension]:
     """The C++ extension, when its build is switched on."""
-    if os.environ.get("IMERVUE_BUILD_NATIVE") != "1":
+    mode = os.environ.get("IMERVUE_BUILD_NATIVE", "")
+    if mode not in ("1", "require"):
         return []
     # No fused multiply-add: the kernels must round exactly like their Python
     # references (/fp:precise never contracts; clang contracts by default).
@@ -36,7 +39,7 @@ def _native_extensions() -> list[Extension]:
         link = ["-pthread"]
     return [Extension(
         "Imervue.native._core", sources=_SOURCES, language="c++",
-        extra_compile_args=flags, extra_link_args=link, optional=True,
+        extra_compile_args=flags, extra_link_args=link, optional=mode != "require",
     )]
 
 

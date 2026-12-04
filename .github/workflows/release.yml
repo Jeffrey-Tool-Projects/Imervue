@@ -10,16 +10,26 @@
 #   release:patch   — 1.0.29 -> 1.0.30   (also the default when no label present)
 #
 # Job graph:
-#   1. ``release``           — bump version, commit, tag, build wheel,
-#                              upload to PyPI. Emits ``new`` (the new
-#                              version string) as a job output so the
-#                              downstream jobs can pin to the same tag.
-#   2. ``build-exe-windows`` — checks out the freshly-pushed tag and
-#                              builds a standalone Nuitka EXE on a
-#                              Windows runner.
-#   3. ``publish-release``   — gathers the EXE artifact and creates the
-#                              GitHub Release with the wheel + EXE zip
+#   1. ``release``           — bump version, commit, tag. Emits ``new``
+#                              (the new version string) as a job output so
+#                              the downstream jobs can pin to the same tag.
+#   2. ``native-wheels``     — .github/workflows/native-wheels.yml on the
+#                              tag: the 16 platform wheels that carry the
+#                              C++ kernels (no PyPI token there).
+#   3. ``publish-pypi``      — the only job with the PyPI token: builds the
+#                              sdist and the pure-Python fallback wheel,
+#                              adds the native wheels, checks the whole set
+#                              (scripts/native_wheels.py verify) and uploads.
+#   4. ``build-exe-windows`` — checks out the tag, compiles the C++ kernels
+#                              in place and builds a standalone Nuitka EXE
+#                              on a Windows runner.
+#   5. ``publish-release``   — gathers the EXE artifact and creates the
+#                              GitHub Release with the PyPI files + EXE zip
 #                              attached.
+#
+# The tag is pushed before the wheels are built, so a wheel that fails here
+# leaves a tag without a PyPI release. test.yml builds the same wheels on
+# every pull request, which is where such a failure is meant to surface.
 #
 # Bundling notes:
 #   - The four built-in tabs (Imervue / Modify / Paint / Puppet) all
@@ -88,16 +98,6 @@ jobs:
         with:
           python-version: "3.12"
 
-      # This job holds the PyPI token, so it installs one file and nothing else:
-      # build, twine and the build backend, wheels only, at locked hashes. The
-      # publish-dev job of test.yml installs the same file. The command that
-      # regenerates it is at the top of .github/requirements/publish.in.
-      # Installed before the version bump: a lock that fails to install stops
-      # the job before a tag is pushed.
-      - name: Install build tooling
-        run: |
-          python -m pip install --require-hashes --only-binary :all: -r .github/requirements/publish.txt
-
       - name: Determine bump type from PR labels
         id: bump
         env:
@@ -156,10 +156,57 @@ jobs:
           git push origin main
           git push origin "v${{ steps.version.outputs.new }}"
 
+  # ---------------------------------------------------------------
+  # The platform wheels that carry the C++ kernels, built from the tag.
+  # ---------------------------------------------------------------
+  native-wheels:
+    needs: release
+    uses: ./.github/workflows/native-wheels.yml
+    with:
+      ref: v${{ needs.release.outputs.new }}
+
+  # ---------------------------------------------------------------
+  # Build the sdist and the pure-Python wheel, add the native wheels,
+  # check the set and upload it. The only job that holds the PyPI token.
+  # ---------------------------------------------------------------
+  publish-pypi:
+    needs: [release, native-wheels]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout the freshly-pushed tag
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: v${{ needs.release.outputs.new }}
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # This job holds the PyPI token, so it installs one file and nothing else:
+      # build, twine and the build backend, wheels only, at locked hashes. The
+      # publish-dev job of test.yml installs the same file. The command that
+      # regenerates it is at the top of .github/requirements/publish.in.
+      - name: Install build tooling
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/requirements/publish.txt
+
       # --no-isolation: the backend is the setuptools locked in publish.txt, not
-      # a fresh download.
+      # a fresh download. Without IMERVUE_BUILD_NATIVE this is the pure-Python
+      # wheel, the fallback for platforms without a native one.
       - name: Build sdist and wheel
         run: python -m build --no-isolation
+
+      - name: Add the native wheels
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: native-wheels-*
+          merge-multiple: true
+          path: dist
+
+      - name: Check the whole release
+        run: python scripts/native_wheels.py verify dist
 
       - name: Upload to PyPI with twine
         env:
@@ -226,6 +273,18 @@ jobs:
           $available = python -c "from importlib.util import find_spec; print(int(find_spec('rigora') is not None))"
           $options = if ($available -eq '1') { '--include-package=rigora --include-package-data=rigora' } else { '' }
           "RIGORA_NUITKA_ARGS=$options" >> $env:GITHUB_ENV
+      # Nuitka compiles the Imervue package from this tree, so the C++ kernels
+      # have to be built here first; "require" fails the job rather than ship an
+      # EXE that silently runs the NumPy fallbacks. The backend is the one the
+      # native wheels use, from a hash-locked file.
+      - name: Build the C++ kernels in place
+        shell: bash
+        env:
+          IMERVUE_BUILD_NATIVE: require
+        run: |
+          python -m pip install --require-hashes --only-binary :all: -r .github/requirements/native-build.txt
+          python setup.py build_ext --inplace
+          python -c "from Imervue.native import _core"
       - name: Run Nuitka
         shell: cmd
         run: |
@@ -266,6 +325,12 @@ jobs:
             --remove-output ^
             --assume-yes-for-downloads ^
             Imervue
+      - name: Check the EXE carries the C++ kernels
+        shell: pwsh
+        run: |
+          $found = Get-ChildItem -Recurse build_nuitka\Imervue.dist -Filter "_core*.pyd"
+          if (-not $found) { throw "Imervue.native._core is missing from the Nuitka bundle" }
+          $found | ForEach-Object { $_.FullName }
       - name: Zip standalone bundle
         shell: pwsh
         run: |
@@ -281,12 +346,12 @@ jobs:
 
   # ---------------------------------------------------------------
   # Create the GitHub Release with the PyPI artefacts AND the
-  # Windows EXE zip attached. Runs only after both upstream jobs
-  # succeed so a half-released version (PyPI-only or EXE-only)
-  # never gets an associated GitHub Release.
+  # Windows EXE zip attached. Runs only after the PyPI upload and the
+  # EXE build both succeed so a half-released version (PyPI-only or
+  # EXE-only) never gets an associated GitHub Release.
   # ---------------------------------------------------------------
   publish-release:
-    needs: [release, build-exe-windows]
+    needs: [release, publish-pypi, build-exe-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
