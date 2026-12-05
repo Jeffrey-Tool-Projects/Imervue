@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261205-01 | 2026-12-05 | Move every PySide6 pin to 6.12.1 together | #fix #deps #ci | [2026-12.md](2026-12.md) |
 | U-20261204-10 | 2026-12-04 | First stable release with the C++ kernels (Imervue 1.0.110) | #done #release #native | [2026-12.md](2026-12.md) |
 | U-20261204-09 | 2026-12-04 | Wait for the folder scan's second batch instead of a fixed 80 ms | #done #fix #tests #flaky | [2026-12.md](2026-12.md) |
 | U-20261204-08 | 2026-12-04 | Port the brush blend modes and the layer-stack blend to C++ | #feature #performance #native #paint #develop | [2026-12.md](2026-12.md) |
@@ -95,6 +96,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 8 |
+| [2026-12.md](2026-12.md) | 2026-12 | 11 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
