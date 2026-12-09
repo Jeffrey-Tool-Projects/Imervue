@@ -9,8 +9,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [BLOCKED] Codacy file-complexity threshold: every runtime file that scored 80 or more is split (PR #111, fix/main-quality). Hosted Codacy still flags files above the current threshold of 20; at 60 about 50 files would remain, at 50 about 88.
   Next: the owner raises the threshold in the Codacy repository quality settings (the environment Codacy token returns HTTP 401 here), then decide whether the 60-80 band needs another pass. canvas_render.py remains at 68.
 
-- Interpreter verification can block inside Windows process creation for an invalid executable, before its subprocess timeout applies.
-  Next: investigate a bounded, background-safe production probe with preserved interpreter-discovery behavior. The test-only ENOEXEC injection verifies error handling but does not fix or prove this runtime case; no OS dialog cause has been established.
+- [UNVERIFIED] Interpreter verification can block inside Windows process creation for an invalid executable, before its subprocess timeout applies.
+  Next: find a reproducer first. On 2026-12-09 `_verify_python` returned False within 40 ms, on the main thread and on a worker thread, for a text file, 64 zero bytes, a truncated `MZ` header, `MZ` plus garbage and an empty file, all named `.exe`. Without a case that blocks, a thread-bounded probe would only add a leaked thread; no OS dialog cause has been established.
 
 - After the dev merge, user_setting_dict.py measures 83 locally; hosted Codacy previously scored it 76. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: check their hosted scores once the merge lands on main and split the remaining Imervue module if it reaches 80.
