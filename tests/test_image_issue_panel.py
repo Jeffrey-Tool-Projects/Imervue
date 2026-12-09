@@ -5,7 +5,9 @@ from types import SimpleNamespace
 
 from PySide6.QtWidgets import QWidget
 
+from Imervue.gui import image_issue_panel
 from Imervue.gui.image_issue_panel import ImageIssuePanel
+from Imervue.system import file_manager
 
 
 class _FakeModel:
@@ -123,6 +125,71 @@ def test_remove_selected_without_selection_is_noop(qapp):
         panel.remove_selected()
         assert ui.viewer.model.images == ["/p/a.png"]
         assert panel.issue_count() == 1
+    finally:
+        panel.deleteLater()
+        ui.deleteLater()
+
+
+def test_reveal_selected_opens_the_first_selected_path(qapp, monkeypatch):
+    revealed = []
+    monkeypatch.setattr(image_issue_panel, "reveal_or_warn", revealed.append)
+    ui = _make_ui(["/p/a.png", "/p/b.png"])
+    panel = ImageIssuePanel(ui)
+    try:
+        panel.add_issue("/p/a.png", "err")
+        panel.add_issue("/p/b.png", "err")
+        panel._list.item(0).setSelected(True)
+        panel.reveal_selected()
+        assert revealed == ["/p/a.png"]
+    finally:
+        panel.deleteLater()
+        ui.deleteLater()
+
+
+def test_reveal_selected_without_selection_is_noop(qapp, monkeypatch):
+    revealed = []
+    monkeypatch.setattr(image_issue_panel, "reveal_or_warn", revealed.append)
+    ui = _make_ui(["/p/a.png"])
+    panel = ImageIssuePanel(ui)
+    try:
+        panel.add_issue("/p/a.png", "err")
+        panel.reveal_selected()
+        assert revealed == []
+    finally:
+        panel.deleteLater()
+        ui.deleteLater()
+
+
+def test_reveal_selected_reaches_the_file_manager(qapp, monkeypatch, tmp_path):
+    """Regression: the panel called a file-tree helper that no longer exists."""
+    launched = []
+    monkeypatch.setattr(file_manager.subprocess, "Popen", lambda command: launched.append(command))
+    image = tmp_path / "a.png"
+    image.write_bytes(b"x")
+    ui = _make_ui([str(image)])
+    panel = ImageIssuePanel(ui)
+    try:
+        panel.add_issue(str(image), "err")
+        panel._list.item(0).setSelected(True)
+        panel.reveal_selected()
+        assert len(launched) == 1
+        assert str(image.name) in str(launched[0])
+    finally:
+        panel.deleteLater()
+        ui.deleteLater()
+
+
+def test_reveal_failure_is_logged_not_raised(qapp, monkeypatch, caplog):
+    def refuse(_command):
+        raise OSError("no file manager")
+    monkeypatch.setattr(file_manager.subprocess, "Popen", refuse)
+    ui = _make_ui(["/p/a.png"])
+    panel = ImageIssuePanel(ui)
+    try:
+        panel.add_issue("/p/a.png", "err")
+        panel._list.item(0).setSelected(True)
+        panel.reveal_selected()
+        assert "Could not reveal" in caplog.text
     finally:
         panel.deleteLater()
         ui.deleteLater()

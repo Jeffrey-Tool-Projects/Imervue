@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui.file_filters import viewer_filter
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.file_manager import reveal_or_warn
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -91,8 +92,7 @@ class ImageIssuePanel(QWidget):
         paths = self.selected_paths()
         if not paths:
             return
-        from Imervue.gui.file_tree_view import _FileTreeView
-        _FileTreeView._open_in_explorer(paths[0])
+        reveal_or_warn(paths[0])
 
     def remove_selected(self) -> None:
         paths = set(self.selected_paths())
