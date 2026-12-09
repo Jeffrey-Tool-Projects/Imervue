@@ -2326,7 +2326,8 @@ Switch the interface language from the ``Language`` menu:
 - Korean (한국어)
 - Japanese (日本語)
 
-A restart is required after switching.
+The new language applies at once to every open window, menu and dialog; no
+restart is needed.
 
 Plugins can add languages of their own. **Español** ships this way — install the
 ``spanish_translation`` plugin from the plugin downloader and it appears in the

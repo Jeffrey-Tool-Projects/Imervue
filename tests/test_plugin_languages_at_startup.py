@@ -117,7 +117,8 @@ def test_loading_registers_before_instantiating_and_keeps_the_active_dict(tmp_pa
     manager.discover_and_load([plugins])
     assert sys.modules[name].EVENTS == [
         "register_languages", "register_languages", "instantiated"]
-    assert language_wrapper.choose_language_dict["Klingon"] is active
+    assert language_wrapper.language_word_dict is active
+    assert language_wrapper.choose_language_dict["Klingon"] == active
     language_wrapper.merge_translations({"Klingon": {"later_key": "later"}})
     assert active["later_key"] == "later"
 

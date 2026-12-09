@@ -3,10 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMessageBox
 
+from Imervue.gui.live_language import switch_language
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -48,11 +47,10 @@ def build_language_menu(ui_we_want_to_set: ImervueMainWindow):
 
 def set_language(language: str, ui_we_want_to_set: ImervueMainWindow) -> None:
     """
-    設定語言並提示使用者重新啟動
-    Set application language and prompt user to restart
-    """
-    user_setting_dict.update({"language": language})
+    設定語言並立即套用到所有開著的視窗，不必重新啟動
+    Switch the application language at once in every open window; no restart.
 
-    message_box = QMessageBox(ui_we_want_to_set)
-    message_box.setText(language_wrapper.language_word_dict.get("language_menu_bar_please_restart_messagebox"))
-    message_box.exec()  # 使用 exec() 讓使用者必須確認
+    ``ui_we_want_to_set`` is the window whose menu was used; the switch itself
+    covers every window, so it is kept only for the menu builders' signature.
+    """
+    switch_language(language)

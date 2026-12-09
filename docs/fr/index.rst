@@ -2411,7 +2411,8 @@ Changez la langue de l'interface depuis le menu ``Langue`` :
 - Coréen (한국어)
 - Japonais (日本語)
 
-Un redémarrage est nécessaire après le changement.
+La nouvelle langue s'applique aussitôt à toutes les fenêtres, menus et boîtes de
+dialogue ouverts ; aucun redémarrage n'est nécessaire.
 
 Les plugins peuvent ajouter leurs propres langues. **Español** est proposé exactement
 ainsi : installez le plugin ``spanish_translation`` depuis le téléchargeur de plugins et il

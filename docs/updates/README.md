@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261209-01 | 2026-12-09 | Switch the interface language without restarting | #feature #i18n #ui | [2026-12.md](2026-12.md) |
 | U-20261205-02 | 2026-12-05 | Bound the worker-retirement request time by the blocked boundary, not a fixed 50 ms | #done #fix #tests #flaky | [2026-12.md](2026-12.md) |
 | U-20261205-01 | 2026-12-05 | Move every PySide6 pin to 6.12.1 together | #fix #deps #ci | [2026-12.md](2026-12.md) |
 | U-20261204-10 | 2026-12-04 | First stable release with the C++ kernels (Imervue 1.0.110) | #done #release #native | [2026-12.md](2026-12.md) |
@@ -97,6 +98,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 11 |
+| [2026-12.md](2026-12.md) | 2026-12 | 12 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
