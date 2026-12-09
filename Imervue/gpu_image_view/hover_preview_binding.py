@@ -25,7 +25,7 @@ def update_hover_preview(view: GPUImageView, event) -> None:
     """Detect which tile (if any) sits under the cursor and arm the popup."""
     # Skip while the user is actively dragging or selecting — the popup would
     # get in the way of the drag-select rectangle.
-    if view._drag_selecting or view._middle_dragging or view._drag_start_pos:
+    if view._drag_selecting or view._middle_dragging or view._drag_start_pos is not None:
         cancel_hover_preview(view)
         return
 

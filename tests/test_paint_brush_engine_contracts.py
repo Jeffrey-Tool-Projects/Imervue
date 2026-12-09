@@ -194,6 +194,24 @@ def test_apply_dab_pixels_pinned(mode):
     assert _digest(canvas) == _DAB_DIGESTS[mode]
 
 
+@pytest.mark.parametrize("mode", ["normal", "multiply", "screen"])
+def test_apply_dab_leaves_unreached_transparent_pixels_alone(mode):
+    """A transparent pixel the dab misses (outside the selection) keeps its RGB."""
+    canvas = _canvas((30, 120, 220, 0))
+    selection = np.zeros((32, 32), dtype=bool)
+    selection[:, 5:] = True
+    apply_dab(canvas, 5, 5, round_brush_kernel(7, 1.0), (250, 60, 10),
+              blend_mode=mode, selection=selection)
+    outside = canvas[:, :5]
+    assert (outside == (30, 120, 220, 0)).all()
+    # Inside, the transparent pixels the dab reached are painted from the colour.
+    assert canvas[5, 5, 3] > 0
+    if mode == "normal":
+        assert canvas[5, 5].tolist()[:3] == [250, 60, 10]
+    else:
+        assert canvas[5, 5].tolist()[:3] != [30, 120, 220]
+
+
 def test_apply_erase_dab_pixels_pinned():
     canvas = _canvas((90, 100, 110, 255))
     kernel = round_brush_kernel(5, 1.0)
@@ -318,24 +336,24 @@ def test_taper_end_short_stroke_flushes_all_dabs():
 
 
 _DAB_DIGESTS = {
-    "normal": "b754d9df3f416f74",
-    "multiply": "e7a9883c620ab713",
-    "screen": "755903f51c04e1a2",
+    "normal": "63349a815c22b935",
+    "multiply": "f35a28b6d0854d5c",
+    "screen": "8a86d3ac7001be0a",
 }
 _ERASE_DIGEST = "9dfaa80099057be0"
-_TILT_DIGEST = "03b82d157b3e90a2"
+_TILT_DIGEST = "763a6d1a3f83fd49"
 _STROKE_DIGESTS = {
-    "airbrush": "3c78b999677b175e",
-    "blend": "34a1301694d86f77",
-    "marker": "f2eb25f85fbc8165",
-    "pen": "f2eb25f85fbc8165",
-    "pencil": "07b8d4401c97a570",
+    "airbrush": "b1f6d1a31a54b7d4",
+    "blend": "b8a51a4a6b2e916b",
+    "marker": "2f4067a7c247f8df",
+    "pen": "2f4067a7c247f8df",
+    "pencil": "c1452923433d495f",
     "pixel_art": "73317213ac58591c",
-    "random": "ee4712112b088840",
+    "random": "96233c90b1703086",
     "random_pixel": "746cdda2065ee53e",
-    "spacing": "552119a40220b39b",
-    "taper": "21c563dc90697f18",
-    "watercolor": "16ee9e0bdb89b9e5",
+    "spacing": "640b4070386d7c6f",
+    "taper": "53e072b72ee29f57",
+    "watercolor": "262abe14785df85e",
 }
 _DEFAULT_DAMAGES = [(1, 2, 7, 7), (2, 3, 14, 10), (10, 7, 14, 19), (18, 20, 13, 10)]
 _STROKE_DAMAGES = {

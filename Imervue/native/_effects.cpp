@@ -663,7 +663,8 @@ PyObject* brush_normal(PyObject*, PyObject* args) {
                 float scaled = a[y * w + x] * 256.0f;
                 scaled = scaled > 0.0f ? (scaled < 256.0f ? scaled : 256.0f) : 0.0f;
                 const int weight = static_cast<int>(scaled);
-                const bool transparent = px[3] == 0;
+                // Only a pixel the dab reaches takes the colour in place of its old RGB.
+                const bool transparent = px[3] == 0 && weight > 0;
                 for (int c = 0; c < 3; ++c) {
                     const int bg = transparent ? fg[c] : px[c];
                     const int v = bg + floor_div256((fg[c] - bg) * weight);

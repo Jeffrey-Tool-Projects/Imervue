@@ -12,9 +12,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - Interpreter verification can block inside Windows process creation for an invalid executable, before its subprocess timeout applies.
   Next: investigate a bounded, background-safe production probe with preserved interpreter-discovery behavior. The test-only ENOEXEC injection verifies error handling but does not fix or prove this runtime case; no OS dialog cause has been established.
 
-- More pre-existing quirks pinned (not fixed) by the split contracts: a press exactly at (0, 0) never starts a GPU-view drag-select (input_controller_tiles); with a selection, normal brush blend writes the brush RGB into fully transparent pixels outside it (alpha stays 0; brush_dab). The .codacy.yaml bandit entry for clip_search.py and the .bandit B403 comment about its torch pickle loading look stale (no subprocess or pickle code remains there).
-  Next: confirm each with a focused test, fix or drop it, and update the contract that pins it.
-
 - After the dev merge, user_setting_dict.py measures 83 locally; hosted Codacy previously scored it 76. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: check their hosted scores once the merge lands on main and split the remaining Imervue module if it reaches 80.
 

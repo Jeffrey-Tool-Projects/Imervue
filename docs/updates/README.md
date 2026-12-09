@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261209-04 | 2026-12-09 | Drag-select from the origin, brush colour outside the dab, stale clip_search suppressions | #done #fix #paint #viewer #native #quality | [2026-12.md](2026-12.md) |
 | U-20261209-03 | 2026-12-09 | Fix three quirks the complexity-split contracts had pinned | #done #fix #ui #plugins | [2026-12.md](2026-12.md) |
 | U-20261209-02 | 2026-12-09 | Reveal in the image load issues panel opens the file manager again | #done #fix #ui | [2026-12.md](2026-12.md) |
 | U-20261209-01 | 2026-12-09 | Switch the interface language without restarting | #feature #i18n #ui | [2026-12.md](2026-12.md) |
@@ -100,6 +101,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 14 |
+| [2026-12.md](2026-12.md) | 2026-12 | 15 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -1533,6 +1533,13 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
     才呼叫 `_bind_paint_workspace_to_current_image`。先解碼成功，再開新文件；沒有目前圖片
     或解碼失敗時保留全部文件、髒狀態與復原紀錄。`E` 仍開啟獨立的註解編輯器。
 
+16. **`QPointF(0, 0)` 是 falsy。** 滑鼠位置（`_drag_start_pos` 等）要用 `is not None` 判斷有沒有按下，
+    不可用真值：在左上角按下的點會被當成「沒有按下」，GPU 檢視的框選與懸停預覽都曾因此失效。
+
+17. **筆刷只替「蓋到」的透明像素換色。** `brush_dab` 的 NumPy 與 C++ 路徑把全透明像素的舊 RGB 換成筆刷色，
+    以免軟邊混進被擦掉的顏色；條件必須同時是 alpha 權重大於 0，否則 dab 範圍內、選取區外或筆刷形狀外的
+    透明像素也會被寫入筆刷色（看不見，但留在圖層資料裡）。兩條路徑要一起改，`tests/test_native.py` 比對兩者。
+
 ## FrontEngine puppet consumer
 
 FrontEngine 另行安裝已授權的 Rigora checkout 或 wheel，透過 `rigora.puppet` 的文件讀取器、畫布及控制器，以及 `rigora.desktop_pet` 腳本引擎，在自有視窗呈現角色。它不建立 PetWindow，也不修改 Imervue 設定。Imeru 插畫、建置模組與預覽隨 Rigora 維護；Imervue 不再封裝這些素材。`.puppet` v1 MIME 與原有 schema URL 不變。完整契約見 `architecture.md` 第 6 節。
