@@ -41,6 +41,11 @@ def plain_label(text: str, *, rich=True) -> str:
     return re.sub(r"&(?!&)", "", text).replace("&&", "&").strip().rstrip(".。…:： ")
 
 
+def plain_help(text: str) -> str:
+    """Help text without rich markup and trailing punctuation; ``&`` stays literal."""
+    return readable_text(text).strip().rstrip(".。…:： ")
+
+
 def word(key: str, **values) -> str:
     """Resolve a help string through the active language and built-in fallback."""
     template = language_wrapper.language_word_dict.get(key, english_word_dict[key])

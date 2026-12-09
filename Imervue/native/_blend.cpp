@@ -111,7 +111,8 @@ PyObject* brush_blend(PyObject*, PyObject* args) {
                 std::uint8_t* px = row + 4 * x;
                 const float weight = a[y * w + x];
                 const float keep = 1.0f - weight;
-                const bool transparent = px[3] == 0;
+                // Only a pixel the dab reaches takes the colour in place of its old RGB.
+                const bool transparent = px[3] == 0 && weight > 0.0f;
                 for (int c = 0; c < 3; ++c) {
                     const float bg = transparent ? fg[c] : static_cast<float>(px[c]) / kMaxByte;
                     const float mixed = bg * keep + blend_channel(bg, fg[c], mode) * weight;

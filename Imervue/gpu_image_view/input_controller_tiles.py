@@ -69,7 +69,8 @@ class InputTileMixin:
         if not (
             view.tile_grid_mode
             and event.buttons() & Qt.MouseButton.LeftButton
-            and view._drag_start_pos
+            # A press at (0, 0) is a real press: QPointF(0, 0) is falsy.
+            and view._drag_start_pos is not None
         ):
             return
         if not view._drag_selecting and not self._try_begin_drag_select(event):

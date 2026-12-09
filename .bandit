@@ -16,9 +16,6 @@
 #   Used exclusively for UI jitter (brush stroke noise, random-image pick).
 #   Never for cryptographic purposes — the `secrets` module is used where
 #   security matters (e.g. session tokens — none currently in this repo).
-# B403 import_pickle
-#   Imported by clip_search.py only for torch model state-dict loading from
-#   disk files we wrote ourselves; no untrusted input reaches pickle.load.
 # B404 subprocess_import
 #   Used solely with static argument lists for trusted OS tools (explorer,
 #   xdg-open, osascript, gsettings, pip inside the embedded venv).
@@ -34,7 +31,6 @@ skips:
   - B105
   - B110
   - B311
-  - B403
   - B404
   - B603
   - B606

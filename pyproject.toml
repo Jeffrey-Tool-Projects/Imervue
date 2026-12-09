@@ -144,7 +144,7 @@ mccabe.max-complexity = 15
 [tool.bandit]
 # Mirror of .bandit — kept here so tooling that only reads pyproject.toml picks
 # it up. See .bandit for per-rule justification.
-skips = ["B105", "B110", "B311", "B403", "B404", "B603", "B606", "B607"]
+skips = ["B105", "B110", "B311", "B404", "B603", "B606", "B607"]
 exclude_dirs = ["tests"]
 
 [dependency-groups]

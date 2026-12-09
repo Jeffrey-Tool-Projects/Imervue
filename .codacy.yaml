@@ -42,7 +42,6 @@ engines:
       - 'Imervue/gui/timeline_view.py'
       - 'Imervue/gui/annotation_brushes.py'
       - 'Imervue/library/metadata_export.py'
-      - 'Imervue/library/clip_search.py'
       # "Reveal in file manager": static argv (explorer /select, / open /
       # xdg-open) + a normpath'd local path, never shell=True.
       - 'Imervue/system/file_manager.py'

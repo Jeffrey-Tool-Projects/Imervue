@@ -189,3 +189,14 @@ def test_hover_works_again_after_a_click():
     update_hover_preview(view, _Event(50, 50))
     assert armed == ["/p/a.png"]
     assert view._hover_last_path == "/p/a.png"
+
+
+def test_a_press_at_the_origin_still_holds_back_the_hover_preview(qapp):
+    """QPointF(0, 0) is falsy; a press there must still count as a press in progress."""
+    from PySide6.QtCore import QPointF
+    from Imervue.gpu_image_view.hover_preview_binding import update_hover_preview
+    view, armed = _wall()
+    view._drag_start_pos = QPointF(0, 0)
+    assert not view._drag_start_pos      # the trap this guards against
+    update_hover_preview(view, _Event(50, 50))
+    assert armed == []

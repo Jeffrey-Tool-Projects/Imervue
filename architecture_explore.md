@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-04 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-09 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -67,15 +67,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 928 | 169,622 |
+| `tests/` | 931 | 170,070 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,000 |
-| `Imervue/gui/` | 253 | 39,818 |
+| `Imervue/gui/` | 254 | 40,088 |
 | `Imervue/image/` | 154 | 16,311 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
-| `Imervue/multi_language/` | 8 | 16,333 |
+| `Imervue/multi_language/` | 9 | 16,442 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,274 |
-| `Imervue/menu/` | 25 | 4,049 |
+| `Imervue/menu/` | 25 | 4,047 |
 | `Imervue/` 根層 | 17 | 2,062 |
 | `Imervue/plugin/` | 23 | 3,341 |
 | `Imervue/system/` | 35 | 3,718 |
@@ -85,11 +85,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,741 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **1,981** | **347,991** |
+| **總計** | **1,986** | **348,816** |
 
-其中 `Imervue/` 套件本身 945 檔 / 159,449 行。
+其中 `Imervue/` 套件本身 947 檔 / 159,826 行。
 
-測試碼與產品碼比約 **0.96 : 1**（169,622 vs 176,190 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（170,070 vs 176,567 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -293,12 +293,13 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `language_wrapper.py` | 140 | 單例 `language_wrapper`（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新同一個字典），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
+| `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
 | `english.py` | 3223 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
 | `traditional_chinese.py` | 3182 | 繁體中文 |
 | `chinese.py` | 3182 | 簡體中文 |
 | `japanese.py` | 3198 | 日文 |
 | `korean.py` | 3197 | 韓文 |
+| `retranslation.py` | 93 | 即時換語言的純邏輯：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
 > 第 6 個語言（西班牙文）以 `plugins/spanish_translation/` 形式提供，示範外掛語言註冊流程。
@@ -680,7 +681,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `control_tooltips_actions.py` | 82 | 已刪除 Qt 物件略過的 `live_call` 防護、QAction 提示（選擇／子選單／切換／動作及即時快捷鍵）與按鈕提示（清除欄位、分頁捲動、預設動作、圖示按鈕） |
 | `control_tooltips_fields.py` | 84 | 畫布類別名稱對照提示、數值範圍／下拉／按鍵序列／文字欄位、標籤與停駐面板提示；不讀輸入值 |
 | `control_tooltips_views.py` | 47 | 分頁提示生成與改名追蹤（保留自訂分頁提示）、項目檢視列與表頭的顯示文字提示，保留模型 ToolTipRole |
-| `tooltip_text.py` | 160 | 多語言提示範本、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
+| `tooltip_text.py` | 165 | 多語言提示範本、`plain_label`（標籤：去 mnemonic）與 `plain_help`（說明文字：`&` 保留）、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
+| `live_language.py` | 270 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder |
 | `main_window_filter.py` | 254 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分）、套用並盡量保住目前圖片、狀態存回 |
 | `main_window_missing.py` | 160 | `MainWindowMissingMixin`：遺失檔批次處理（依檔名自動配對、移除、整個根目錄搬移）與每路徑中繼資料的遷移 |
 | `main_window_folders.py` | 405 | `MainWindowFoldersMixin`：輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整清單時保住 deep-zoom 圖、資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，回 GUI 執行緒 `absorb_stats`；資料夾工作階段改 `schedule_save()` 延後寫入 |
@@ -841,7 +843,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `plugin_menu.py` | 380 | 外掛管理：檢視已載入、下載、啟用/停用、開啟資料夾；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 194 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
 | `sort_menu.py` | 185 | 依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
-| `language_menu.py` | 58 | 語言切換（提示重新啟動）；選單 object name `language_menu` |
+| `language_menu.py` | 56 | 語言選單；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
 | `modify_menu.py` | 29 | Deep-Zoom 專用的「修改」選單動作 |
 
 ### 6.14 `Imervue/paint/`
@@ -1438,6 +1440,10 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 
 搬到 C++ 的運算一律經 `Imervue/native/__init__.py` 的 wrapper：wrapper 在擴充模組缺席或 `IMERVUE_NATIVE=0` 時回傳 `None`，呼叫端接著跑原本的 Python／NumPy 實作，所以未建置的安裝、frozen build 與外掛環境行為不變。新增核心時：原 Python 實作留作參考與後備；`tests/test_native.py` 以隨機與邊界輸入逐位元比對兩條路徑，並測擴充模組的參數檢查；輸出陣列由 Python 端配置、經 buffer protocol 傳入；計算期間釋放 GIL。外掛只能以 `try`／`getattr` 取用（舊版主程式沒有 `Imervue.native` 或缺某個 wrapper）。核心不一定比 NumPy 快：逐次擴張原本是整張 bool 陣列的 NumPy 運算，改成距離轉換反而在小半徑時較慢，最後以位元平行的同一步驟才全面勝出，所以每個移植都要量測兩條路徑。develop 階段的約定是每 8-bit 通道最多差 1（NumPy 的 SIMD `exp`／`pow` 與 C 函式庫捨入不同，日後的階段未必能逐位元相同）；目前移植的階段都沒用到這些函式，實際輸出逐位元相同。快取模組的全域變數不可命名為 `_core`：`from Imervue.native import _core` 會先讀套件屬性，同名的哨兵物件會被當成模組回傳。
 
+### 10.21 即時換語言（不重開程式）
+
+介面字串在建構時以 `language_word_dict.get(key)` 取值後只留下字串，不留鍵，所以 `gui/live_language.switch_language()` 反向操作：以舊、新語言同鍵的字串建對照表（`multi_language/retranslation.py`），走訪所有頂層視窗替換看得到的文字。要讓新 UI 自動跟著換：文字直接用字典值（可加結尾冒號／省略號，或 `"名稱: 值"`）；動態文字在需要時才讀 `language_word_dict`。`language_word_dict` 是同一個物件、內容就地重填，所以快取 `self._lang = language_wrapper.language_word_dict` 沒問題，但**不可**快取某語言自己的字典（`english_word_dict` 等）當作作用中字典，也不可以舊字串當查找鍵（例如 `{lang[k]: ...}` 再拿 `currentText()` 查）。組合字串（多個翻譯片段拼接）在下次刷新前維持舊語言；開著的對話框裡 `QTextBrowser` 的長文也一樣。
+
 ---
 
 ## 11. 持久化檔案一覽
@@ -1526,6 +1532,13 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
     主視窗 File 選單的 `Open Current Image in Paint` 與 Paint 主分頁列的左右翻圖，
     才呼叫 `_bind_paint_workspace_to_current_image`。先解碼成功，再開新文件；沒有目前圖片
     或解碼失敗時保留全部文件、髒狀態與復原紀錄。`E` 仍開啟獨立的註解編輯器。
+
+16. **`QPointF(0, 0)` 是 falsy。** 滑鼠位置（`_drag_start_pos` 等）要用 `is not None` 判斷有沒有按下，
+    不可用真值：在左上角按下的點會被當成「沒有按下」，GPU 檢視的框選與懸停預覽都曾因此失效。
+
+17. **筆刷只替「蓋到」的透明像素換色。** `brush_dab` 的 NumPy 與 C++ 路徑把全透明像素的舊 RGB 換成筆刷色，
+    以免軟邊混進被擦掉的顏色；條件必須同時是 alpha 權重大於 0，否則 dab 範圍內、選取區外或筆刷形狀外的
+    透明像素也會被寫入筆刷色（看不見，但留在圖層資料裡）。兩條路徑要一起改，`tests/test_native.py` 比對兩者。
 
 ## FrontEngine puppet consumer
 

@@ -2432,7 +2432,8 @@ Die Oberflächensprache lässt sich über das ``Sprache``-Menü umschalten:
 - Korean (한국어)
 - Japanese (日本語)
 
-Nach dem Umschalten ist ein Neustart erforderlich.
+Die neue Sprache gilt sofort für alle offenen Fenster, Menüs und Dialoge; ein
+Neustart ist nicht nötig.
 
 Plugins können eigene Sprachen hinzufügen. **Español** wird genau so bereitgestellt:
 Installiere das Plugin ``spanish_translation`` über den Plugin-Downloader, und es erscheint im

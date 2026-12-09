@@ -220,8 +220,10 @@ def _composite_normal_u8(
     input combination tested in :mod:`tests.test_paint_brush_engine`.
 
     Pixels whose ``dst.alpha`` is already zero contribute nothing
-    visible, so we substitute ``fg`` for ``bg`` on those pixels
-    before mixing. Without this the alpha-over blend would pull the
+    visible, so we substitute ``fg`` for ``bg`` on those the dab
+    actually reaches (``alpha > 0``) before mixing; a transparent pixel
+    the dab misses (outside the kernel or the selection) keeps its RGB.
+    Without the substitution the alpha-over blend would pull the
     lingering RGB of an "erased" pixel into the soft edges of the
     new stroke — the user-visible bug was a colour halo where the
     new brush touched a previously-erased region.
@@ -231,7 +233,7 @@ def _composite_normal_u8(
     a = np.clip((alpha * 256.0).astype(np.int32, copy=False), 0, 256)
     fg_arr = np.array(color, dtype=np.int32)
     bg = dst_view[..., :3].astype(np.int32)
-    transparent = dst_view[..., 3] == 0
+    transparent = (dst_view[..., 3] == 0) & (a > 0)
     if transparent.any():
         bg[transparent] = fg_arr
     delta = fg_arr[None, None, :] - bg
@@ -261,14 +263,14 @@ def _composite_in_place(
     ``np.broadcast_to(...).copy()``. Mirrors the
     :func:`_composite_normal_u8` rule for fully-transparent
     destination pixels: their lingering RGB has no meaningful
-    contribution, so we substitute ``fg`` to keep the soft-edge
-    blend free of stale colour.
+    contribution, so we substitute ``fg`` where the dab reaches them
+    to keep the soft-edge blend free of stale colour.
     """
     if native_effects.brush_blend(dst, alpha, color, blend_mode):
         return
     bg = dst[..., :3].astype(np.float32) / 255.0
     fg = np.array(color, dtype=np.float32) / 255.0   # shape (3,)
-    transparent = dst[..., 3] == 0
+    transparent = (dst[..., 3] == 0) & (alpha > 0)
     if transparent.any():
         bg[transparent] = fg
     blended = blend_rgb(bg, fg, blend_mode)

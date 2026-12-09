@@ -1011,7 +1011,7 @@ Surface complète du protocole dans la section MCP de [docs/en/index.rst](../doc
 | 한국어 (coréen) | `Korean` |
 | 日本語 (japonais) | `Japanese` |
 
-Changement via le menu **Language**. Redémarrage requis.
+Changement via le menu **Language**. La nouvelle langue s'applique aussitôt à toutes les fenêtres, menus et boîtes de dialogue ouverts ; aucun redémarrage n'est nécessaire.
 
 Les plugins peuvent enregistrer des langues entièrement nouvelles via `language_wrapper.register_language()`, ou compléter les traductions des langues intégrées via `get_translations()` (les clés existantes ne sont jamais écrasées, un plugin ne peut donc pas casser une chaîne livrée). Une chaîne de plugin vide, ou dont les `{placeholders}` diffèrent de ceux de la chaîne anglaise, est écartée et journalisée : le texte intégré s'affiche alors à la place d'un vide ou d'une erreur. **Español** est proposé exactement ainsi : installez le plugin `spanish_translation` depuis le téléchargeur et il apparaît dans le menu Language aux côtés des cinq langues intégrées. Voir [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n).
 

@@ -211,7 +211,8 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
 
     def _draw_drag_rect(self) -> None:
         view = self._view
-        if not (view._drag_selecting and view._drag_start_pos and view._drag_end_pos):
+        if not (view._drag_selecting and view._drag_start_pos is not None
+                and view._drag_end_pos is not None):
             return
         x0, y0 = view._drag_start_pos.x(), view._drag_start_pos.y()
         x1, y1 = view._drag_end_pos.x(), view._drag_end_pos.y()

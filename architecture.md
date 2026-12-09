@@ -110,7 +110,10 @@ Public interfaces other code or users depend on:
   the plugins loaded); the pet's plugin surface is listed in its docstring.
 - **Language API** — `language_wrapper.register_language()` (from a plugin's
   `register_languages()`) and `merge_translations()`
-  (`Imervue/multi_language/language_wrapper.py`).
+  (`Imervue/multi_language/language_wrapper.py`). The Language menu switches at runtime through
+  `Imervue/gui/live_language.py`, which retranslates every open window, plugin widgets included,
+  by mapping each old-language string to the new one; text a plugin builds from dictionary values
+  follows without a hook.
 - **MCP tools** — `Imervue/mcp_server/tools.py` re-exports every handler and registers the tool set;
   handlers live in `tools_read.py` / `tools_edit.py` (write-side effects in
   `tools_edit_effects.py` / `tools_edit_grading.py`, re-exported by `tools_edit.py`), definitions in `tool_defs_read.py` /

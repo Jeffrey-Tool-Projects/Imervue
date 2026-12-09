@@ -71,15 +71,28 @@ class LanguageWrapper:
             "Korean": korean_word_dict,
             "Japanese": japanese_word_dict,
         }
-        self.language_word_dict: dict = self.choose_language_dict.get(self.language)
+        # One object for the whole session: widgets that keep a reference to it
+        # (``self._lang = language_wrapper.language_word_dict``) read the new
+        # language after a live switch, because only its contents change.
+        self.language_word_dict: dict = dict(self.choose_language_dict[self.language])
 
         # Plugin-registered languages: {language_code: display_name}
         self.plugin_languages: dict[str, str] = {}
 
     def reset_language(self, language: str) -> None:
+        """Make *language* active by refilling ``language_word_dict`` in place."""
         if language in self.choose_language_dict:
             self.language = language
-            self.language_word_dict = self.choose_language_dict.get(self.language)
+            self._refill_active()
+
+    def _refill_active(self) -> None:
+        words = self.language_word_dict
+        if any(words is source for source in self.choose_language_dict.values()):
+            # Someone pointed the attribute at a language's own dictionary;
+            # never empty that one.
+            words = self.language_word_dict = {}
+        words.clear()
+        words.update(self.choose_language_dict[self.language])
 
     def register_language(self, language_code: str, display_name: str, word_dict: dict) -> None:
         """Register a new language from a plugin; registering it again updates it in place.
@@ -101,9 +114,10 @@ class LanguageWrapper:
         if registered is None:
             self.choose_language_dict[language_code] = dict(word_dict)
         else:
-            # Registered again (at start-up, then when the plugin loads): update
-            # in place, since the active language's dict is this very object.
+            # Registered again (at start-up, then when the plugin loads).
             registered.update(word_dict)
+        if language_code == self.language:
+            self._refill_active()
         self.plugin_languages[language_code] = display_name
         logger.info(f"Registered plugin language: {display_name} ({language_code})")
 
@@ -135,6 +149,8 @@ class LanguageWrapper:
             for key, value in usable_strings(reference, extra_dict).items():
                 if key not in target:
                     target[key] = value
+            if lang_code == self.language:
+                self._refill_active()
 
 
 language_wrapper = LanguageWrapper()

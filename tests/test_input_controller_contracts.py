@@ -366,8 +366,9 @@ def _drag_cases():
         ("not_grid", {"tile_grid_mode": False}, (far, 0), _LEFT, False, False, False, []),
         ("no_left_button", {}, (far, 0), _NONE, False, False, False, []),
         ("no_press", {"_drag_start_pos": None}, (far, 0), _LEFT, False, False, False, []),
+        # QPointF(0, 0) is falsy, but a press at the origin is still a press.
         ("press_at_origin", {"_drag_start_pos": QPointF(0, 0)}, (far, 0), _LEFT,
-         False, False, False, []),
+         False, True, True, ["update"]),
         ("below_threshold", {}, (1, 0), _LEFT, False, False, False, []),
         ("starts_select", {}, (far, 0), _LEFT, False, True, True, ["update"]),
         ("already_selecting", {"_drag_selecting": True}, (1, 0), _LEFT, False, True,

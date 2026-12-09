@@ -124,8 +124,8 @@ def test_import_worker_reports_an_exception_without_a_message(qapp, monkeypatch)
     errors = []
     worker.error.connect(errors.append)
     worker.run()
-    # An exception object is always truthy, so the empty message is kept as is.
-    assert errors == ["x: "]
+    # An exception without a message is named by its type.
+    assert errors == ["x: RuntimeError"]
     worker.deleteLater()
 
 

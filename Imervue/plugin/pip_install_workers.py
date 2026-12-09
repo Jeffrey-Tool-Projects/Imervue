@@ -153,7 +153,7 @@ class _ImportWorker(QThread):
                 importlib.import_module(name)
             except Exception as exc:
                 logger.exception("Installed dependency %s cannot import", name)
-                errors.append(f"{name}: {exc or type(exc).__name__}")
+                errors.append(f"{name}: {str(exc) or type(exc).__name__}")
         if errors:
             self.error.emit("; ".join(errors))
         else:

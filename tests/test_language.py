@@ -72,13 +72,26 @@ class TestLanguageWrapper:
     def test_default_language(self):
         lw = LanguageWrapper()
         assert lw.language == "English"
-        assert lw.language_word_dict is english_word_dict
+        assert lw.language_word_dict == english_word_dict
+        assert lw.language_word_dict is not english_word_dict
 
     def test_reset_language(self):
         lw = LanguageWrapper()
+        words = lw.language_word_dict
         lw.reset_language("Japanese")
         assert lw.language == "Japanese"
-        assert lw.language_word_dict is japanese_word_dict
+        assert lw.language_word_dict == japanese_word_dict
+        # The same object is refilled, so a cached reference follows the switch.
+        assert lw.language_word_dict is words
+
+    def test_reset_never_empties_a_source_dictionary(self):
+        lw = LanguageWrapper()
+        lw.language_word_dict = english_word_dict
+        size = len(english_word_dict)
+        lw.reset_language("Japanese")
+        assert len(english_word_dict) == size
+        assert lw.language_word_dict == japanese_word_dict
+        assert lw.language_word_dict is not japanese_word_dict
 
     def test_reset_invalid_language(self):
         lw = LanguageWrapper()
@@ -101,15 +114,16 @@ class TestLanguageWrapper:
         lw.reset_language("Spanish")
         assert lw.language_word_dict["key1"] == "valor1"
 
-    def test_registering_again_updates_the_same_dict(self):
-        """The active language's dict is shared, so a second registration updates it in place."""
+    def test_registering_again_updates_the_active_dict(self):
+        """A second registration of the active language reaches the shared active dict."""
         lw = LanguageWrapper()
         lw.register_language("Spanish", "Espanol", {"key1": "valor1"})
         lw.reset_language("Spanish")
         active = lw.language_word_dict
         lw.register_language("Spanish", "Español", {"key2": "valor2"})
-        assert lw.choose_language_dict["Spanish"] is active
+        assert lw.language_word_dict is active
         assert active == {"key1": "valor1", "key2": "valor2"}
+        assert lw.choose_language_dict["Spanish"] == active
         assert lw.plugin_languages["Spanish"] == "Español"
 
     def test_cannot_override_builtin(self):
@@ -126,6 +140,11 @@ class TestLanguageWrapper:
             "Japanese": {"plugin_key": "Plugin JP"},
         })
         assert lw.choose_language_dict["English"].get("plugin_key") == "Plugin Value"
+        # English is active, so the merged key is visible at once; Japanese
+        # gets it when it becomes active.
+        assert lw.language_word_dict["plugin_key"] == "Plugin Value"
+        lw.reset_language("Japanese")
+        assert lw.language_word_dict["plugin_key"] == "Plugin JP"
         # Cleanup
         english_word_dict.pop("plugin_key", None)
         japanese_word_dict.pop("plugin_key", None)
