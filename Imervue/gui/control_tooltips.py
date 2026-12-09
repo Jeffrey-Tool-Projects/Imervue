@@ -32,6 +32,8 @@ def ensure_tooltip(target) -> None:
 
 
 def _ensure_tooltip(target) -> None:
+    if not isinstance(target, (QAction, QWidget)):
+        return      # a plain QObject has no tooltip to fill
     previous = target.property(_GENERATED)
     current = target.toolTip()
     if (current and current != previous

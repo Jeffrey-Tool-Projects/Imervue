@@ -213,8 +213,10 @@ def test_internal_line_edit_uses_the_owner_help(qapp, owned):
     assert control_tooltips._widget_tip(editor) == (
         "Zorbix: enter or adjust a value from -5 px to 9 px.")
     spin.setToolTip("<qt>Owner &amp; help.</qt>")
-    # The owner's help is reduced to a plain label, so a lone "&" reads as a mnemonic.
-    assert control_tooltips._widget_tip(editor) == "Owner  help"
+    # The owner's help is help text, not a label: a lone "&" stays literal.
+    assert control_tooltips._widget_tip(editor) == "Owner & help"
+    spin.setToolTip("Save && close")
+    assert control_tooltips._widget_tip(editor) == "Save && close"
     combo = _combo(True)
     owned.append(combo)
     assert control_tooltips._widget_tip(combo.lineEdit()) == (
@@ -308,11 +310,10 @@ def test_empty_help_leaves_nothing_behind(qapp, owned):
     assert action.property("imervueGeneratedToolTip") is None
 
 
-def test_objects_without_tooltips_are_rejected(qapp, owned):
+def test_objects_without_tooltips_are_left_alone(qapp, owned):
     obj = QObject()
     owned.append(obj)
-    with pytest.raises(AttributeError):
-        ensure_tooltip(obj)
+    ensure_tooltip(obj)
     assert obj.property("imervueGeneratedToolTip") is None
 
 

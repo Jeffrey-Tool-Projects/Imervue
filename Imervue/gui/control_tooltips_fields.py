@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui.control_tooltips_actions import button_tip
 from Imervue.gui.tooltip_text import (
-    control_label, existing_description, plain_label, readable_text, word,
+    control_label, existing_description, plain_help, plain_label, readable_text, word,
 )
 
 _CANVAS_HELP = {
@@ -46,7 +46,7 @@ def _field_tip(widget: QWidget) -> str:
     parent = widget.parentWidget()
     if isinstance(widget, QLineEdit) and isinstance(parent, (QAbstractSpinBox, QComboBox,
                                                            QKeySequenceEdit)):
-        return plain_label(parent.toolTip()) if parent.toolTip() else _field_tip(parent)
+        return plain_help(parent.toolTip()) if parent.toolTip() else _field_tip(parent)
     description = existing_description(name, widget)
     if isinstance(widget, (QAbstractSpinBox, QAbstractSlider)):
         return _numeric_tip(widget, name, description)
