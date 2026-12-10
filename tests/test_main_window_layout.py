@@ -45,14 +45,14 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_modify_tools_dock': ('QDockWidget',),
  '_modify_window': ('QMainWindow',),
  '_paint_page': ('QWidget',),
- '_pet_page': ('QWidget',),
+ '_pet_page': ('NoneType', None),
  '_pet_tray': ('NoneType', None),
  '_plugin_menu': ('QMenu',),
  '_plugin_menu_entries': ('list',),
  '_pre_dual_mode': ('str', 'grid'),
  '_progress_bar': ('QProgressBar',),
  '_progress_hide_timer': ('QTimer', 800, True),
- '_puppet_page': ('QWidget',),
+ '_puppet_page': ('NoneType', None),
  '_recent_folder_menu': ('QMenu',),
  '_recent_image_menu': ('QMenu',),
  '_recent_menu': ('QMenu',),
@@ -72,6 +72,8 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_tab_switching': ('bool', False),
  '_tree_dock': ('QDockWidget',),
  '_tree_panel': ('QWidget',),
+ '_video_edit': ('NoneType', None),
+ '_video_page': ('QWidget',),
  '_view_stack': ('QStackedWidget',),
  '_workspace_tab_bar': ('QTabBar',),
  'breadcrumb': ('BreadcrumbBar',),
@@ -146,13 +148,16 @@ def test_layout_builders_come_from_the_mixin():
         assert getattr(ImervueMainWindow, name) is getattr(MainWindowLayoutMixin, name), name
 
 
-def test_all_five_tabs_include_help_for_controls_and_menus(window, qapp):
+def test_every_tab_includes_help_for_controls_and_menus(window, qapp):
     from PySide6.QtWidgets import (
         QAbstractButton, QAbstractSlider, QAbstractSpinBox, QComboBox,
         QKeySequenceEdit, QLineEdit, QMenu, QPlainTextEdit, QTextEdit, QWidget,
     )
     kinds = (QAbstractButton, QAbstractSlider, QAbstractSpinBox, QComboBox,
              QKeySequenceEdit, QLineEdit, QPlainTextEdit, QTextEdit)
+    window.open_puppet_tab()
+    window.open_desktop_pet_tab()
+    assert window._main_tabs.count() == 6
     for index in range(window._main_tabs.count()):
         window._main_tabs.setCurrentIndex(index)
         qapp.processEvents()
@@ -326,14 +331,16 @@ def test_modern_workspaces_fit_a_small_window_at_supported_scales(
     monkeypatch.setattr(ImervueMainWindow, "_maybe_show_whats_new", lambda self: None)
     apply_theme(qapp, theme)
     apply_ui_scale(qapp, percent)
-    win = _build_window(language=locale, ui_scale_percent=percent, puppet_tab_enabled=True,
-                        desktop_pet_tab_enabled=True, desktop_pet={},
+    win = _build_window(language=locale, ui_scale_percent=percent, desktop_pet={},
                         paint_workspace_dock_state="",
                         window_maximized=False, window_geometry="", window_state="")
     try:
         win.resize(1280, 800)
         win.showNormal()
-        for index in range(5):
+        win.open_puppet_tab()
+        win.open_desktop_pet_tab()
+        assert win._main_tabs.count() == 6
+        for index in range(6):
             win._main_tabs.setCurrentIndex(index)
             qapp.processEvents()
             assert win.width() <= 1280 and win.height() <= 800
@@ -488,25 +495,62 @@ def _tab_titles(win):
     return [tabs.tabText(i) for i in range(tabs.count())]
 
 
-def test_the_puppet_and_pet_tabs_are_built_on_first_use(window):
+def test_the_default_tabs_end_with_video_edit(window):
+    assert _tab_titles(window) == ["Imervue", "Modify", "Paint", "Video Edit"]
+    assert window._puppet_page is None and window._pet_page is None  # noqa: SLF001
+    assert window.puppet_workspace is None and window.pet_workspace is None
+
+
+def test_the_video_edit_tab_is_built_on_first_use(window):
     tabs = window._main_tabs  # noqa: SLF001
-    for page_name, attribute, kind in (("_puppet_page", "puppet_workspace", "PuppetWorkspace"),
-                                       ("_pet_page", "pet_workspace", "PetWorkspace")):
-        page = getattr(window, page_name)
-        assert getattr(window, attribute) is None
-        tabs.setCurrentIndex(tabs.indexOf(page))
-        workspace = getattr(window, attribute)
-        assert type(workspace).__name__ == kind
-        assert workspace.parent() is page
-        tabs.setCurrentIndex(0)
-        tabs.setCurrentIndex(tabs.indexOf(page))
-        assert getattr(window, attribute) is workspace      # built once
+    assert window._video_edit is None  # noqa: SLF001
+    tabs.setCurrentIndex(3)
+    workspace = window.video_edit_workspace
+    assert type(workspace).__name__ == "VideoEditWorkspace"
+    assert workspace.parent() is window._video_page  # noqa: SLF001
+    assert workspace.source is None           # the viewer shows no video
+    tabs.setCurrentIndex(0)
+    tabs.setCurrentIndex(3)
+    assert window.video_edit_workspace is workspace      # built once
+
+
+def test_the_video_edit_tab_picks_up_the_viewer_video(window, monkeypatch, tmp_path):
+    clip = str(tmp_path / "clip.mp4")
+    loaded = []
+    monkeypatch.setattr(window, "_viewer_current_path", lambda: clip)
+    workspace = window.video_edit_workspace
+    monkeypatch.setattr(workspace, "load", loaded.append)
+    window._main_tabs.setCurrentIndex(3)  # noqa: SLF001
+    assert loaded == [clip]
+
+
+@pytest.mark.parametrize(("opener", "page_name", "attribute", "kind", "title"), [
+    ("open_puppet_tab", "_puppet_page", "puppet_workspace", "PuppetWorkspace", "Puppet"),
+    ("open_desktop_pet_tab", "_pet_page", "pet_workspace", "PetWorkspace", "Desktop Pet"),
+])
+def test_a_workspace_opens_from_the_menu_closes_and_comes_back(
+        window, opener, page_name, attribute, kind, title):
+    from PySide6.QtWidgets import QTabBar, QToolButton
+    tabs = window._main_tabs  # noqa: SLF001
+    getattr(window, opener)()
+    page = getattr(window, page_name)
+    workspace = getattr(window, attribute)
+    assert type(workspace).__name__ == kind and workspace.parent() is page
+    assert tabs.currentWidget() is page and _tab_titles(window)[-1] == title
+    close = tabs.tabBar().tabButton(tabs.indexOf(page), QTabBar.ButtonPosition.RightSide)
+    assert isinstance(close, QToolButton)
+    close.click()
+    assert tabs.indexOf(page) == -1 and len(_tab_titles(window)) == 4
+    assert getattr(window, attribute) is workspace        # kept, not destroyed
+    getattr(window, opener)()
+    getattr(window, opener)()                             # a second call adds nothing
+    assert tabs.currentWidget() is page and tabs.count() == 5
+    assert getattr(window, attribute) is workspace
 
 
 def test_the_plugins_hear_of_a_pet_built_later(window):
     assert window.plugin_manager._pet_hook_connected is False  # noqa: SLF001
-    tabs = window._main_tabs  # noqa: SLF001
-    tabs.setCurrentIndex(tabs.indexOf(window._pet_page))  # noqa: SLF001
+    window.open_desktop_pet_tab()
     assert window.plugin_manager._pet_hook_connected is True  # noqa: SLF001
 
 
@@ -524,32 +568,6 @@ def _close(win):
     win.deleteLater()
 
 
-@pytest.mark.parametrize(("settings", "missing"), [
-    ({"puppet_tab_enabled": False}, "Puppet"),
-    ({"desktop_pet_tab_enabled": False}, "Desktop Pet"),
-])
-def test_a_tab_turned_off_is_not_added(qapp, settings, missing):
-    win = _build_window(**settings)
-    try:
-        titles = _tab_titles(win)
-        assert missing not in titles
-        assert len(titles) == 4
-        assert win._main_tabs.widget(2) is win._paint_page  # noqa: SLF001
-    finally:
-        _close(win)
-
-
-def test_both_tabs_off_leave_the_three_core_tabs(qapp):
-    win = _build_window(puppet_tab_enabled=False, desktop_pet_tab_enabled=False)
-    try:
-        assert win._main_tabs.count() == 3  # noqa: SLF001
-        assert win._puppet_page is None and win._pet_page is None  # noqa: SLF001
-        win._main_tabs.setCurrentIndex(2)  # noqa: SLF001
-        assert win.puppet_workspace is None and win.pet_workspace is None
-    finally:
-        _close(win)
-
-
 def test_a_pet_that_shows_on_launch_is_built_at_startup(qapp, monkeypatch):
     from Imervue.gui import optional_tabs
     monkeypatch.setattr(optional_tabs, "pet_shows_on_launch", lambda: True)
@@ -557,6 +575,9 @@ def test_a_pet_that_shows_on_launch_is_built_at_startup(qapp, monkeypatch):
     try:
         assert type(win.pet_workspace).__name__ == "PetWorkspace"
         assert win.puppet_workspace is None
+        assert win._main_tabs.indexOf(win._pet_page) == -1   # noqa: SLF001  # no tab until asked
+        win.open_desktop_pet_tab()
+        assert win._main_tabs.currentWidget() is win._pet_page  # noqa: SLF001
     finally:
         _close(win)
 

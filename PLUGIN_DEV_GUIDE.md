@@ -148,7 +148,7 @@ def on_build_context_menu(self, menu, viewer):
 
 #### `on_build_main_tabs(tabs: QTabWidget)`
 
-Called once after the five built-in tabs (Imervue / Modify / Paint / Puppet / Desktop Pet) are added to the main window's top-level `QTabWidget`, before `on_build_menu_bar`. Append your own tab with `tabs.addTab(widget, label)`; plugin tabs follow the built-in ones in plugin discovery order. An exception raised here is logged and skipped, so one plugin cannot abort startup.
+Called once after the four built-in tabs (Imervue / Modify / Paint / Video Edit) are added to the main window's top-level `QTabWidget`, before `on_build_menu_bar`. Append your own tab with `tabs.addTab(widget, label)`; plugin tabs follow the built-in ones in plugin discovery order. Puppet and Desktop Pet are not tabs at this point: **Extra Tools > Workspaces** appends their tabs after yours when the user opens them, so look a tab up by its widget, not by its index. An exception raised here is logged and skipped, so one plugin cannot abort startup.
 
 ```python
 from PySide6.QtWidgets import QLabel

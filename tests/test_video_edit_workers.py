@@ -1,0 +1,179 @@
+"""Tests for the Video Edit ffmpeg workers (``video_edit.workers``).
+
+The real-ffmpeg tests start the actual QThread and join it in ``finally``;
+the error-path tests run ``run()`` inline with ffmpeg replaced.
+"""
+from __future__ import annotations
+
+import subprocess  # nosec B404
+from pathlib import Path
+
+import pytest
+from PySide6.QtCore import Qt
+
+from Imervue.video_edit import workers as vw
+from Imervue.video_edit.ffmpeg_command import ProbeResult
+from Imervue.video_edit.project import Segment, VideoExportSettings
+
+_AV = ProbeResult(2000, 160, 120, 25.0, has_video=True, has_audio=True)
+
+
+def _out_dir(tmp_path: Path) -> Path:
+    """An empty folder for the export, apart from the generated source clip."""
+    folder = tmp_path / "out"
+    folder.mkdir()
+    return folder
+
+
+def _collect(signal) -> list:
+    results = []
+    signal.connect(lambda *args: results.append(args), Qt.ConnectionType.DirectConnection)
+    return results
+
+
+def test_partial_path_is_hidden_beside_the_target_with_its_extension(tmp_path):
+    target = tmp_path / "movie.webm"
+    partial = Path(vw.partial_path(str(target)))
+    assert partial.parent == tmp_path
+    assert partial.suffix == ".webm" and partial.name.startswith(".movie.")
+    assert partial != Path(vw.partial_path(str(target)))   # a fresh name each time
+
+
+def test_probe_reports_a_real_clip(qapp, sample_video_clip, pump_until):
+    worker = vw.ProbeWorker(sample_video_clip)
+    results = _collect(worker.done)
+    worker.start()
+    try:
+        assert pump_until(lambda: bool(results), timeout=30)
+    finally:
+        worker.wait()
+    path, probe, error = results[0]
+    assert path == sample_video_clip and error == ""
+    assert probe.has_video and probe.has_audio and probe.width == 160
+
+
+def test_probe_of_a_non_video_reports_an_error(qapp, tmp_path):
+    bogus = tmp_path / "not.mp4"
+    bogus.write_text("hello", encoding="utf-8")
+    worker = vw.ProbeWorker(str(bogus))
+    results = _collect(worker.done)
+    worker.run()
+    _path, probe, error = results[0]
+    assert probe is None and error
+
+
+def test_probe_without_ffmpeg(qapp, monkeypatch):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: None)
+    worker = vw.ProbeWorker("clip.mp4")
+    results = _collect(worker.done)
+    worker.run()
+    assert results == [("clip.mp4", None, vw.NO_FFMPEG)]
+
+
+def test_probe_timeout_is_reported(qapp, monkeypatch):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ff")
+
+    def slow(*_args, **_kwargs):
+        raise subprocess.TimeoutExpired("ff", 30)
+
+    monkeypatch.setattr(vw.subprocess, "run", slow)
+    worker = vw.ProbeWorker("clip.mp4")
+    results = _collect(worker.done)
+    worker.run()
+    assert results[0][1] is None and "timed out" in results[0][2]
+
+
+def test_export_writes_the_target_and_reports_progress(qapp, sample_video_clip, tmp_path,
+                                                      pump_until):
+    folder = _out_dir(tmp_path)
+    output = folder / "out.mp4"
+    worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    progress = _collect(worker.progress)
+    done = _collect(worker.done)
+    worker.start()
+    try:
+        assert pump_until(lambda: bool(done), timeout=60)
+    finally:
+        worker.wait()
+    assert done == [(True, str(output))]
+    assert worker.output == str(output)
+    assert output.stat().st_size > 0
+    assert progress and progress[-1] == (100,)
+    assert [p.name for p in folder.iterdir() if ".part" in p.name] == []
+
+
+def test_failed_export_keeps_an_existing_file_and_leaves_no_partial(qapp, sample_video_clip,
+                                                                   tmp_path):
+    folder = _out_dir(tmp_path)
+    output = folder / "out.mp4"
+    output.write_bytes(b"earlier result")
+    # The source has no picture according to this probe: the command is refused.
+    silent = ProbeResult(2000, 0, 0, 0.0, has_video=False, has_audio=True)
+    worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), silent)
+    done = _collect(worker.done)
+    worker.run()
+    assert done[0][0] is False and "no picture" in done[0][1]
+    assert output.read_bytes() == b"earlier result"
+    assert [p.name for p in folder.iterdir()] == ["out.mp4"]
+
+
+def test_ffmpeg_error_is_reported_with_its_message(qapp, tmp_path):
+    bogus = tmp_path / "not.mp4"
+    bogus.write_text("hello", encoding="utf-8")
+    output = tmp_path / "out.mp4"
+    worker = vw.ExportWorker(str(bogus), str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    ok, message = done[0]
+    assert ok is False and message
+    assert not output.exists()
+
+
+def test_export_without_ffmpeg(qapp, monkeypatch, tmp_path):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: None)
+    worker = vw.ExportWorker("in.mp4", str(tmp_path / "o.mp4"), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    assert done == [(False, vw.NO_FFMPEG)]
+
+
+def test_cancelled_export_writes_nothing(qapp, sample_video_clip, tmp_path, pump_until):
+    folder = _out_dir(tmp_path)
+    output = folder / "out.mp4"
+    worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 2000),),
+                             VideoExportSettings(speed=0.25, quality="high"), _AV)
+    done = _collect(worker.done)
+    worker.abort()   # before it starts: the run must still end as cancelled
+    worker.start()
+    try:
+        assert pump_until(lambda: bool(done), timeout=60)
+    finally:
+        worker.wait()
+    assert done == [(False, "cancelled")]
+    assert list(folder.iterdir()) == []
+
+
+def test_move_failure_is_reported(qapp, sample_video_clip, tmp_path, monkeypatch):
+    def refuse(*_args):
+        raise PermissionError("locked")
+
+    monkeypatch.setattr(vw.os, "replace", refuse)
+    folder = _out_dir(tmp_path)
+    output = folder / "out.mp4"
+    worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 500),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    assert done == [(False, "locked")]
+    assert list(folder.iterdir()) == []
+
+
+@pytest.mark.parametrize("platform", ["win32", "linux"])
+def test_process_options(monkeypatch, platform):
+    monkeypatch.setattr(vw.sys, "platform", platform)
+    options = vw._process_options()  # noqa: SLF001
+    assert ("creationflags" in options) is (platform == "win32")

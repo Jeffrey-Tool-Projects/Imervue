@@ -37,7 +37,7 @@ Modify distinguishes overwriting the original from saving a copy and shows the d
 
 The status bar opens Background Jobs and shows running and failed counts. Puppet captures and recordings retain output paths or failure details there; open the output or its folder later. Recordings do not offer a misleading retry action. Webcam controls show actual startup, running, stopping and error states, with device selection, retry and diagnostics; installation is offered for missing dependencies. The command palette explains unavailable commands and prioritizes recently or frequently used commands.
 
-Puppet and Desktop Pet use the external Rigora package. Imervue keeps their tabs and existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is published from its public repository (https://github.com/Jeffrey-Tool-Projects/Rigora) without a PyPI release. When it is missing, the Puppet and Desktop Pet tabs show a notice with an **Install Rigora** button: it downloads Rigora 0.1.1, pinned to its release commit, installs it with `--no-deps` (Imervue already depends on every package Rigora needs), and opens the tabs as soon as it finishes. The button works in a source installation and in the packaged executable, where Rigora goes into `lib/site-packages` beside the program. From a checkout you can instead run `python -m pip install "../Rigora[gui]"` in the same Python environment and restart Imervue. Without Rigora the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file.
+Puppet and Desktop Pet use the external Rigora package. Imervue opens them as tabs from **Extra Tools > Workspaces** and keeps its existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is published from its public repository (https://github.com/Jeffrey-Tool-Projects/Rigora) without a PyPI release. When it is missing, the Puppet and Desktop Pet tabs show a notice with an **Install Rigora** button: it downloads Rigora 0.1.1, pinned to its release commit, installs it with `--no-deps` (Imervue already depends on every package Rigora needs), and opens the tabs as soon as it finishes. The button works in a source installation and in the packaged executable, where Rigora goes into `lib/site-packages` beside the program. From a checkout you can instead run `python -m pip install "../Rigora[gui]"` in the same Python environment and restart Imervue. Without Rigora the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file.
 
 ## Table of Contents
 
@@ -47,6 +47,7 @@ Puppet and Desktop Pet use the external Rigora package. Imervue keeps their tabs
 - [Imervue — Image viewer & library](#imervue--image-viewer--library)
 - [Modify — Non-destructive develop](#modify--non-destructive-develop)
 - [Paint — full-featured raster editor](#paint--full-featured-raster-editor)
+- [Video Edit — cut and export videos](#video-edit--cut-and-export-videos)
 - [Puppet — 2D rigged animation](#puppet--2d-rigged-animation)
 - [Desktop Pet — frameless overlay](#desktop-pet--frameless-overlay)
 - [Keyboard & Mouse Shortcuts](#keyboard--mouse-shortcuts)
@@ -63,17 +64,18 @@ Puppet and Desktop Pet use the external Rigora package. Imervue keeps their tabs
 
 ## Overview
 
-Imervue is a GPU-accelerated image workstation that ships **five top-level tabs**:
+Imervue is a GPU-accelerated image workstation that ships **four top-level tabs**, plus two workspaces opened from **Extra Tools > Workspaces**:
 
 | Tab | What it does |
 |---|---|
 | **Imervue** | Browse, view, organize, search, and batch-process your image library |
 | **Modify** | Non-destructive develop pipeline — sliders, curves, LUTs, masks, retouch, multi-image |
 | **Paint** | full-featured raster paint studio with brushes, layers, animation, manga tools, PSD I/O |
-| **Puppet** | From-scratch 2D rigged-puppet animator — meshes, deformers, parameters, motions, physics |
-| **Desktop Pet** | Frameless / transparent / always-on-top overlay that runs the same puppet rigs on your desktop with live drivers (idle / blink / mic / webcam / drag-track) |
+| **Video Edit** | Cut a video into segments and export it as MP4, WebM, GIF or audio — speed, rotation, size, fades and volume |
+| **Puppet** (Extra Tools > Workspaces) | From-scratch 2D rigged-puppet animator — meshes, deformers, parameters, motions, physics |
+| **Desktop Pet** (Extra Tools > Workspaces) | Frameless / transparent / always-on-top overlay that runs the same puppet rigs on your desktop with live drivers (idle / blink / mic / webcam / drag-track) |
 
-**Puppet** and **Desktop Pet** are optional: turn either off under **File > Preferences > Optional tabs** and, from the next start, its tab is not added and its code is not loaded, so Imervue starts faster and uses less memory. Both are on by default; each one is built the first time you open its tab, and the Desktop Pet tab at startup when its pet is set to show on launch.
+**Puppet** and **Desktop Pet** are not tabs at startup: **Extra Tools > Workspaces** opens either one as a tab, built the first time. The close button on its tab only takes the tab away — the workspace, an unsaved puppet and a running desktop pet stay, and the menu brings the same tab back. Neither is loaded until you open it, so Imervue starts faster and uses less memory; a desktop pet set to show on launch still appears at startup. The former **File > Preferences > Optional tabs** setting is gone.
 
 Design principles:
 
@@ -107,9 +109,9 @@ Browse filters use labelled fields in two rows and a Clear filters button. Dates
 
 Modern Dark and Modern Light now share clearer navigation, panel surfaces and keyboard focus. Paint uses a scrollable two-column icon palette; hover for translated tool names and shortcuts, or dock horizontally for two rows. The full-height inspector puts Color, Brush, Layers and Materials first; expand Color channels for RGB/HSV sliders. Empty browser states offer Open Folder or Clear filters. Saved layouts are preserved; Window > Reset Workspace Layout adopts the new inspector.
 
-All five tabs use the modern workspace design. Modify has a compact icon palette, separate Develop/Annotate sections and expandable advanced adjustments. Puppet offers an actionable start card, grouped live controls and a readable parameter inspector; motion playback appears after a rig is loaded. Desktop Pet keeps rig selection above four scrollable settings categories: Window, Live drivers, Pet script and Global hotkeys. Opening its settings alone does not create the desktop overlay.
+All four tabs and both workspaces use the modern workspace design. Modify has a compact icon palette, separate Develop/Annotate sections and expandable advanced adjustments. Puppet offers an actionable start card, grouped live controls and a readable parameter inspector; motion playback appears after a rig is loaded. Desktop Pet keeps rig selection above four scrollable settings categories: Window, Live drivers, Pet script and Global hotkeys. Opening its settings alone does not create the desktop overlay.
 
-Hover over controls, workspace tabs, menus and list or table items for tips. Missing tips are filled in all five workspaces and dialogs opened later; existing authored help and file-path tips are preserved. Numeric controls explain their allowed range, menu actions include available shortcuts, and generated tips refresh when the label, range or language changes. Input values, including passwords, are not copied into tips. Returning to the app with Paint open keeps folder-tree refresh, tab navigation and tooltips responsive.
+Hover over controls, workspace tabs, menus and list or table items for tips. Missing tips are filled in all six workspaces and dialogs opened later; existing authored help and file-path tips are preserved. Numeric controls explain their allowed range, menu actions include available shortcuts, and generated tips refresh when the label, range or language changes. Input values, including passwords, are not copied into tips. Returning to the app with Paint open keeps folder-tree refresh, tab navigation and tooltips responsive.
 
 Folder browsing merges scan bursts instead of rebuilding for every batch. File-list comparisons use indexed membership, metadata priming reads attributes without image headers, and the hidden list is populated when selected. First results still appear progressively, final ordering is retained, and a completed empty folder stops the busy progress indicator. File-tree folder previews select the first image without sorting the full list, run at most two workers and skip custom system folder-icon queries to reduce competing disk work.
 
@@ -275,7 +277,7 @@ The **Imervue** tab is the default landing surface. It pairs the image viewer wi
 - **JPEG under every name** — `.jpe`, `.jfif` and `.jif` open like `.jpg` (Chrome and Edge on Windows often save a downloaded photo as `.jfif`): in the viewer, the JPG filter, the batch tools and the CLI
 - **More formats** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (the merged picture) open for viewing, read by Pillow itself; rotating one in place and other write-backs are refused, so an edit goes out through Save As / Export
 - **Animation playback** — GIF / APNG with play / pause / frame-step / speed controls; an animation too large to hold decoded (over 512 MB) decodes each frame as it plays instead of all up front; a frame of 10 ms or less plays for 100 ms, as in browsers; a multi-page TIFF (a scanned document) shows one page at a time, turned with `,` and `.` ("Page 2/5"), and a camera JPEG's embedded preview (MPF) is never shown as a second frame, nor an APNG's default image (the still for programs without APNG support) as the first
-- **Video playback** — a video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) opened in the viewer plays with sound in place of its poster frame: play / pause, a seek bar with elapsed / total time, mute, volume, speed (0.25×–4×) and loop along the bottom; click the picture to play / pause, double-click for full screen, turn the wheel for volume; `Space` plays / pauses, `,` / `.` seek 5 s, `[` / `]` change the speed; volume, mute and loop are remembered, and switching to another tab pauses it
+- **Video playback** — a video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) opened in the viewer plays with sound in place of its poster frame: play / pause, a seek bar with elapsed / total time, mute, volume, speed (0.25×–4×) and loop along the bottom; click the picture to play / pause, double-click for full screen, turn the wheel for volume; `Space` plays / pauses, `,` / `.` seek 5 s, `[` / `]` change the speed; volume, mute and loop are remembered, and switching to another tab pauses it; the **Video Edit** tab cuts and exports it
 
 ### Browsing modes
 
@@ -533,9 +535,19 @@ Switching to Paint preserves its documents, layers, unsaved changes and undo his
 
 ---
 
+## Video Edit — cut and export videos
+
+The **Video Edit** tab (after Paint) cuts a video into segments and exports the result with ffmpeg — the `imageio-ffmpeg` binary Imervue already depends on, or an `ffmpeg` on `PATH`. Switching to the tab while the viewer shows a video loads it; **Open Video…** picks another file and **Use Viewer's Video** takes the viewer's current one. The original file is never changed.
+
+- **Preview** — the viewer's own player: play / pause, seek bar, volume, speed and loop. The timeline under it shows the kept segments, the In / Out marks and the playhead; click or drag on it to seek
+- **Cut** — **Mark In** / **Mark Out** set a range at the playhead and **Add In–Out** keeps it as a segment: the first one replaces the whole-video default, later ones add up. **Split at Playhead** cuts the segment under the playhead in two. The **Segments** list moves (**Up** / **Down**), removes or restores (**Whole Video**) them, and the export joins them in list order
+- **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip, resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in / out. The settings are remembered, and the output length is shown
+- **Export…** — runs in the background with a progress bar and **Cancel**. It writes a temporary file beside the target and replaces the target only when ffmpeg succeeds, so a failed or cancelled export leaves nothing behind; **Show in Folder** reveals the result
+- **Save Frame…** — saves the frame on screen as a PNG beside the video (`clip_frame_01-02-345.png`), never over an earlier one
+
 ## Puppet — 2D rigged animation
 
-The **Puppet** tab is a from-scratch 2D rigged-puppet animation system: mesh-deformation rigs, parameters, motions, physics, expressions, pose, lip-sync and webcam face tracking, with **no proprietary SDK**, **no `live2d-py`**, and a fully open `.puppet` file format documented at [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
+The **Puppet** tab, opened from **Extra Tools > Workspaces > Puppet**, is a from-scratch 2D rigged-puppet animation system: mesh-deformation rigs, parameters, motions, physics, expressions, pose, lip-sync and webcam face tracking, with **no proprietary SDK**, **no `live2d-py`**, and a fully open `.puppet` file format documented at [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
 
 > **Full walkthrough**: [`puppet_guide.md`](puppet_guide.md) covers the
 > end-to-end flow for both live streaming (OBS / NDI / virtual camera)
@@ -713,7 +725,7 @@ machines where you can't install drivers.
 
 ## Desktop Pet — frameless overlay
 
-Tab 5 — the **Desktop Pet** puts any `.puppet` character on your desktop as a frameless, transparent overlay. The tab itself is the control panel; the actual character floats on top of (or behind) your other windows. Everything you can do with a rig in the Puppet tab — motions, expressions, physics, idle drivers, webcam / mic input — works here too.
+Opened from **Extra Tools > Workspaces > Desktop Pet**, the **Desktop Pet** puts any `.puppet` character on your desktop as a frameless, transparent overlay. The tab itself is the control panel; the actual character floats on top of (or behind) your other windows. Everything you can do with a rig in the Puppet tab — motions, expressions, physics, idle drivers, webcam / mic input — works here too.
 
 ### What you can do
 
@@ -752,7 +764,7 @@ Pick any combination from the tab or the right-click menu. Auto idle, Idle motio
 
 ### How to start
 
-1. Switch to the **Desktop Pet** tab.
+1. Choose **Extra Tools > Workspaces > Desktop Pet**.
 2. Click **Load bundled Imeru** to use the included character, or **Open Puppet…** to pick your own `.puppet` file.
 3. Tick **Show pet on desktop**.
 4. Drag the character to where you want it; pick the drivers you want; adjust opacity / size.
@@ -904,6 +916,18 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | X | Swap foreground / background colors |
 | D | Reset colors to black / white |
 
+### Video Edit tab
+
+| Shortcut | Action |
+|----------|--------|
+| Space | Play / pause |
+| I / O | Mark In / Mark Out at the playhead |
+| A | Add the In–Out range as a segment |
+| S | Split the segment under the playhead |
+| Delete | Remove the selected segment |
+| Left / Right | Previous / next frame |
+| Shift+Left / Shift+Right | Back / forward 5 seconds |
+
 ---
 
 ## Menu Structure
@@ -923,8 +947,9 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 - Keyboard Shortcuts (customisable bindings)
 - Exit
 
-### Tools (extra tools — organised into 8 grouped submenus)
+### Tools (extra tools — organised into 9 grouped submenus)
 
+- **Workspaces** — Puppet · Desktop Pet (each opens as a tab)
 - **Batch** — Format Conversion · EXIF Strip · Image Sanitizer · Image Organizer · Token Batch Rename · Deflicker (Time-lapse) · Document Binarize · Otsu Threshold · Edit Animation · Optimize to Target Size · Meme Caption · Steganography
 - **Library & Metadata** — Library Search · Smart Albums · Find Similar Images · Semantic Search · Find Duplicate Images · Auto-Tag Images · Hierarchical Tags · Export Metadata (CSV / JSON) · XMP Sidecars · GPS Geotag · Geotag from GPX Track · Edit Capture Time · Metadata Template · Thumbnail Cache
 - **Views** — Timeline View (by day / month / year) · Calendar View · Map View · Scopes & Inspector · Tiny Planet (360°) · Image Statistics · Quality Report · Test Chart · Color blindness preview (protanopia / deuteranopia / tritanopia / achromatopsia)
@@ -962,7 +987,7 @@ Imervue supports third-party plugins. See [PLUGIN_DEV_GUIDE.md](PLUGIN_DEV_GUIDE
 | `on_plugin_loaded()` | After plugin is instantiated |
 | `on_plugin_unloaded()` | When its window closes, and before Reload Plugins |
 | `on_build_menu_bar(plugin_menu)` | After the shared Plugins menu is built |
-| `on_build_main_tabs(tabs)` | After the five built-in tabs are added |
+| `on_build_main_tabs(tabs)` | After the four built-in tabs are added |
 | `on_build_context_menu(menu, viewer)` | When right-click menu opens |
 | `on_image_loaded(path, viewer)` | After image loads in deep zoom |
 | `on_folder_opened(path, images, viewer)` | After folder opens in grid |
@@ -1111,7 +1136,7 @@ Key entries in the active profile:
 | `stack_raw_jpeg_pairs` | bool | RAW+JPEG stack toggle |
 | `external_editors` | list | Configured editors |
 | `macros` / `macro_last_name` | list / string | Saved macros + Alt+M target |
-| `puppet_tab_enabled` / `desktop_pet_tab_enabled` | bool | Optional tabs (on by default; applied at the next start) |
+| `video_edit` | dict | Video Edit output settings (format, speed, rotation, flips, size, frame rate, quality, sound, fades) |
 
 ---
 

@@ -815,6 +815,24 @@ def sample_gif(tmp_path):
     return str(path)
 
 
+@pytest.fixture
+def sample_video_clip(tmp_path):
+    """A 2 s, 160x120, 25 fps H.264 clip with a 440 Hz AAC tone; skips without ffmpeg."""
+    import subprocess  # nosec B404  # the bundled ffmpeg, fixed argv
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("no ffmpeg on this machine")
+    path = tmp_path / "clip.mp4"
+    subprocess.run(  # nosec B603  # fixed argv, no shell
+        [ffmpeg, "-hide_banner", "-nostdin", "-y",
+         "-f", "lavfi", "-i", "testsrc=size=160x120:rate=25",
+         "-f", "lavfi", "-i", "sine=frequency=440",
+         "-t", "2", "-pix_fmt", "yuv420p", "-c:v", "libx264", "-c:a", "aac", str(path)],
+        capture_output=True, check=True, timeout=60)
+    return str(path)
+
+
 def _format_for_name(name: str) -> str:
     if name.endswith(".png"):
         return "PNG"

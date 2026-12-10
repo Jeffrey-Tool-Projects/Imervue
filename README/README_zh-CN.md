@@ -36,7 +36,7 @@ Modify 明确区分覆盖原文件与另存副本，并显示目标位置。裁�
 
 状态栏可打开 Background Jobs，并显示运行中与失败数量。Puppet 截图及录制会在其中保留输出路径或失败详情，之后仍可打开成品或文件夹。录制不提供不适用的重试操作。摄像头控制显示实际启动、运行、停止中与错误状态，提供设备选择、重试及诊断；缺少依赖包时才提供安装。命令面板会说明命令不可用的原因，并优先排列最近或经常使用的命令。
 
-Puppet 与 Desktop Pet 使用外部 Rigora 软件包。Imervue 保留它们的标签页及现有 CLI/MCP 命令，但不内置第二套动画运行时。Rigora 从其公开仓库（https://github.com/Jeffrey-Tool-Projects/Rigora）发布，没有 PyPI 版本。未安装时，Puppet 与 Desktop Pet 标签页会显示带有 **安装 Rigora** 按钮的提示：按钮会下载固定在发布 commit 的 Rigora 0.1.1，以 `--no-deps` 安装（Rigora 需要的软件包都已是 Imervue 的依赖），完成后立即打开标签页。源码安装与打包可执行文件都可使用，可执行文件会把 Rigora 安装到程序旁的 `lib/site-packages`。有 checkout 时，也可以在同一个 Python 环境执行 `python -m pip install "../Rigora[gui]"` 后重新启动 Imervue。没有 Rigora 时，Imervue 其余功能仍可使用。Rigora 自行管理设置与模型缓存；首次嵌入启动时会导入相关的现有偏好设置，但不共用设置文件。
+Puppet 与 Desktop Pet 使用外部 Rigora 软件包。Imervue 通过 **Extra Tools > Workspaces** 将它们作为标签页打开，并保留现有 CLI/MCP 命令，但不内置第二套动画运行时。Rigora 从其公开仓库（https://github.com/Jeffrey-Tool-Projects/Rigora）发布，没有 PyPI 版本。未安装时，Puppet 与 Desktop Pet 标签页会显示带有 **安装 Rigora** 按钮的提示：按钮会下载固定在发布 commit 的 Rigora 0.1.1，以 `--no-deps` 安装（Rigora 需要的软件包都已是 Imervue 的依赖），完成后立即打开标签页。源码安装与打包可执行文件都可使用，可执行文件会把 Rigora 安装到程序旁的 `lib/site-packages`。有 checkout 时，也可以在同一个 Python 环境执行 `python -m pip install "../Rigora[gui]"` 后重新启动 Imervue。没有 Rigora 时，Imervue 其余功能仍可使用。Rigora 自行管理设置与模型缓存；首次嵌入启动时会导入相关的现有偏好设置，但不共用设置文件。
 
 ## 目录
 
@@ -46,6 +46,7 @@ Puppet 与 Desktop Pet 使用外部 Rigora 软件包。Imervue 保留它们的�
 - [Imervue — 图片浏览与图库](#imervue--图片浏览与图库)
 - [Modify — 非破坏显影](#modify--非破坏显影)
 - [Paint — 全功能栅格编辑器](#paint--全功能栅格编辑器)
+- [Video Edit — 剪辑与导出视频](#video-edit--剪辑与导出视频)
 - [Puppet — 2D 绑骨偶动画](#puppet--2d-绑骨偶动画)
 - [Desktop Pet — 无边框桌面宠物](#desktop-pet--无边框桌面宠物)
 - [键盘与鼠标快捷键](#键盘与鼠标快捷键)
@@ -62,17 +63,18 @@ Puppet 与 Desktop Pet 使用外部 Rigora 软件包。Imervue 保留它们的�
 
 ## 概述
 
-Imervue 是一款 GPU 加速的图像工作站，提供 **五个顶层标签**：
+Imervue 是一款 GPU 加速的图像工作站，提供 **四个顶层标签**，另有两个可从 **Extra Tools > Workspaces** 打开的工作区：
 
 | 标签 | 功能 |
 |---|---|
 | **Imervue** | 浏览、查看、整理、搜索、批量处理你的图库 |
 | **Modify** | 非破坏显影管线 — 滑块、曲线、LUT、蒙版、修图、多图合成 |
 | **Paint** | 全功能栅格绘图工作室，含笔刷、图层、动画、漫画工具、PSD I/O |
-| **Puppet** | 从零打造的 2D 绑骨偶动画器 — 网格、变形器、参数、动作、物理 |
-| **Desktop Pet** | 无边框 / 透明背景 / 永远置顶的桌面宠物 overlay；用同一条 puppet runtime 带实时驱动（idle / blink / mic / webcam / drag-track） |
+| **Video Edit** | 把视频剪成片段并导出为 MP4、WebM、GIF 或音频 — 速度、旋转、尺寸、淡入淡出与音量 |
+| **Puppet**（Extra Tools > Workspaces） | 从零打造的 2D 绑骨偶动画器 — 网格、变形器、参数、动作、物理 |
+| **Desktop Pet**（Extra Tools > Workspaces） | 无边框 / 透明背景 / 永远置顶的桌面宠物 overlay；用同一条 puppet runtime 带实时驱动（idle / blink / mic / webcam / drag-track） |
 
-**Puppet** 与 **Desktop Pet** 是可选标签页：在 **File > Preferences > Optional tabs** 关闭其中一个，下次启动起就不会加入那个标签页、也不会加载它的代码，Imervue 启动更快、占用的内存更少。两者默认开启；各自在第一次打开标签页时才创建，若桌面宠物设置为启动时显示，Desktop Pet 标签页会在启动时就创建。
+**Puppet** 与 **Desktop Pet** 在启动时不是标签页：**Extra Tools > Workspaces** 可将其中任一个作为标签页打开，第一次打开时才创建。标签页上的关闭按钮只会移除标签页 — 工作区、未保存的 puppet 与正在运行的桌面宠物都会保留，再从菜单打开即可取回同一个标签页。两者在打开前都不会加载，Imervue 启动更快、占用的内存更少；设置为启动时显示的桌面宠物仍会在启动时出现。原先的 **File > Preferences > Optional tabs** 设置已移除。
 
 设计原则：
 
@@ -106,9 +108,9 @@ GPU 显影保留为可选批量加速。新批量导出对话框默认 CPU，需
 
 Modern Dark 与 Modern Light 采用更清晰的导航、面板层次与键盘焦点。绘图工具改为可滚动的双栏图标工具面板；悬停可查看工具名称与快捷键，水平停靠时改排为两行。右侧全高度检查器优先排列颜色、画笔、图层与素材；展开“色彩通道”可调整 RGB／HSV。浏览页的空白状态提供打开文件夹或清除筛选按钮。已保存的布局会保留；Window > Reset Workspace Layout 可应用新的检查器布局。
 
-五个标签页均采用现代化工作区设计。修改页提供精简图标工具盘、独立的显影／注释区和可展开的高级调整。偶动画页提供可直接操作的起始卡片、集中的实时控制和清晰的参数检查器，载入角色后才显示动作播放面板。桌面宠物页将角色选择固定在上方，下方分为可滚动的窗口、实时驱动、宠物脚本和全局热键四类设置；仅打开设置页不会创建桌面悬浮窗口。
+四个标签页与两个工作区均采用现代化工作区设计。修改页提供精简图标工具盘、独立的显影／注释区和可展开的高级调整。偶动画页提供可直接操作的起始卡片、集中的实时控制和清晰的参数检查器，载入角色后才显示动作播放面板。桌面宠物页将角色选择固定在上方，下方分为可滚动的窗口、实时驱动、宠物脚本和全局热键四类设置；仅打开设置页不会创建桌面悬浮窗口。
 
-将鼠标悬停在控件、工作区标签页、菜单或列表／表格项目上即可查看 Tip。五个工作区及之后打开的对话框会补齐缺少的提示，并保留原有说明和文件路径提示。数值控件会显示可用范围，菜单命令会附上可用快捷键；自动提示随标签、范围或语言更新，且不会复制密码等字段输入值。 在 Paint 开启时切回应用，文件树刷新、标签页导航与提示仍可正常响应。
+将鼠标悬停在控件、工作区标签页、菜单或列表／表格项目上即可查看 Tip。六个工作区及之后打开的对话框会补齐缺少的提示，并保留原有说明和文件路径提示。数值控件会显示可用范围，菜单命令会附上可用快捷键；自动提示随标签、范围或语言更新，且不会复制密码等字段输入值。 在 Paint 开启时切回应用，文件树刷新、标签页导航与提示仍可正常响应。
 
 打开文件夹时会合并密集的扫描结果，不再每批重建界面。文件列表比较使用索引查找，预加载元数据仅读取文件属性而不逐张打开图像头，隐藏的图片列表也只在切换时创建。首批结果仍会立即显示，完成后保留最终排序；空文件夹扫描结束后停止忙碌进度提示。 文件树的文件夹预览不再排序整份列表来寻找首张图片，同时最多执行两个预览任务，并跳过系统自定义文件夹图标查询，减少磁盘争用。
 
@@ -263,7 +265,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 - **各种扩展名的 JPEG** — `.jpe`、`.jfif`、`.jif` 和 `.jpg` 一样能打开（Windows 上的 Chrome、Edge 常把下载的照片存成 `.jfif`），检视器、JPG 筛选、批量工具与 CLI 都适用
 - **更多格式** — ICO、TGA、DDS、QOI、JPEG 2000（.jp2／.j2k／.jpf／.jpx）、Netpbm（PPM／PGM／PBM／PNM）、PCX、PSD（合并后的图像） 由 Pillow 直接读取，可以检视；原地旋转等写回操作会被拒绝，编辑请用“另存为”／“导出”保存
 - **动画播放** — GIF / APNG，含播放 / 暂停 / 逐帧 / 速度控制；解码后超过 512 MB 的动画会边播放边逐帧解码，而不是一开始全部解码；10 ms 以下的帧会和浏览器一样显示 100 ms；多页 TIFF（扫描的文件）不会播放，而是一次显示一页，用 `,` 与 `.` 翻页（显示为“第 2/5 页”）；相机嵌入 JPEG 的预览（MPF）不会被当成第二帧显示，APNG 的默认图像（给不支持 APNG 的程序看的静态图）也不会被当成第一帧
-- **视频播放** — 在查看器中打开的视频（MP4、MOV、AVI、MKV、WebM、M4V、WMV、FLV、MPG）会带声音播放，取代封面帧：底部有播放 / 暂停、显示已播放 / 总时长的进度条、静音、音量、速度（0.25×–4×）和循环；单击画面播放 / 暂停，双击切换全屏，滚轮调整音量；`空格` 播放 / 暂停，`,` / `.` 跳转 5 秒，`[` / `]` 调整速度；音量、静音和循环会被记住，切换到其他标签页时视频会暂停
+- **视频播放** — 在查看器中打开的视频（MP4、MOV、AVI、MKV、WebM、M4V、WMV、FLV、MPG）会带声音播放，取代封面帧：底部有播放 / 暂停、显示已播放 / 总时长的进度条、静音、音量、速度（0.25×–4×）和循环；单击画面播放 / 暂停，双击切换全屏，滚轮调整音量；`空格` 播放 / 暂停，`,` / `.` 跳转 5 秒，`[` / `]` 调整速度；音量、静音和循环会被记住，切换到其他标签页时视频会暂停；**Video Edit** 标签可剪辑并导出视频
 
 ### 浏览模式
 
@@ -521,11 +523,21 @@ Undo／Redo 可恢复图层的新增、删除、排序与合并，以及图层�
 
 ---
 
+## Video Edit — 剪辑与导出视频
+
+**Video Edit**（视频编辑）标签（位于 Paint 之后）把视频剪成片段，并用 ffmpeg 导出结果 — 使用 Imervue 已依赖的 `imageio-ffmpeg` 二进制文件，或 `PATH` 上的 `ffmpeg`。查看器显示视频时切换到该标签页就会加载它；**打开视频…** 选择其他文件，**使用查看器的视频** 则取用查看器当前的视频。原始文件永远不会被修改。
+
+- **预览** — 使用查看器自身的播放器：播放 / 暂停、进度条、音量、速度与循环。下方的时间轴显示保留的片段、入点 / 出点标记与播放头；在时间轴上单击或拖动即可跳转
+- **剪辑** — **标记入点** / **标记出点** 在播放头处设定范围，**添加入点–出点** 将其保留为片段：第一个片段会取代默认的整段视频，之后的片段依次累加。**在播放头处分割** 把播放头所在的片段一分为二。**片段** 列表可移动（**上移** / **下移**）、移除或还原（**整段视频**）片段，导出时按列表顺序拼接
+- **输出** — MP4（H.264 + AAC）、WebM（VP9 + Opus）、GIF（使用生成的调色板）或仅音频（M4A）；速度 0.25×–4×（声音保持原音调）、旋转 90° / 180° / 270°、翻转、分辨率（绝不放大）、帧率、质量、移除声音、音量 0–200 % 以及淡入 / 淡出。设置会被记住，并显示输出时长
+- **导出…** — 在后台运行，带进度条与 **取消** 按钮。先在目标旁写入临时文件，只有 ffmpeg 成功时才替换目标，因此失败或取消的导出不会留下任何文件；**在文件夹中显示** 可定位结果
+- **保存画面…** — 把屏幕上的画面保存为视频旁的 PNG（`clip_frame_01-02-345.png`），绝不覆盖之前保存的文件
+
 ## Puppet — 2D 绑骨偶动画
 
 > **完整教程**：[`puppet_guide.zh-CN.md`](../puppet_guide.zh-CN.md) 涵盖直播（OBS / NDI / 虚拟摄像头）与动画制作（录制 / 时间轴编辑 / MP4 导出）的端到端流程。英文版于 [`puppet_guide.md`](../puppet_guide.md)、繁体中文于 [`puppet_guide.zh-TW.md`](../puppet_guide.zh-TW.md)。
 
-**Puppet** 标签是从零打造的 2D 绑骨偶动画系统：网格变形绑骨、参数、动作、物理、表情、姿势、对嘴与摄像头脸部追踪，**不依赖任何专有 SDK**、**不使用 `live2d-py`**，采用完全开放的 `.puppet` 文件格式，规格完整记录于 [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md)。
+**Puppet** 标签（从 **Extra Tools > Workspaces > Puppet** 打开）是从零打造的 2D 绑骨偶动画系统：网格变形绑骨、参数、动作、物理、表情、姿势、对嘴与摄像头脸部追踪，**不依赖任何专有 SDK**、**不使用 `live2d-py`**，采用完全开放的 `.puppet` 文件格式，规格完整记录于 [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md)。
 
 ### 文件格式
 
@@ -653,7 +665,7 @@ OBS **Sources > + > Window Capture** 可以直接抓 Imervue 窗口，零依赖�
 
 ## Desktop Pet — 无边框桌面宠物
 
-第五个标签 — **Desktop Pet** 把任意 `.puppet` 角色以无边框、透明背景的 overlay 形式放上你的桌面。标签本身是控制面板；真正的角色会浮在（或藏在）其他窗口之上。在 Puppet 标签里能对 rig 做的事 — 动作、表情、物理、idle 驱动、摄像头 / 麦克风输入 — 在这里同样适用。
+从 **Extra Tools > Workspaces > Desktop Pet** 打开的 **Desktop Pet** 把任意 `.puppet` 角色以无边框、透明背景的 overlay 形式放上你的桌面。标签本身是控制面板；真正的角色会浮在（或藏在）其他窗口之上。在 Puppet 标签里能对 rig 做的事 — 动作、表情、物理、idle 驱动、摄像头 / 麦克风输入 — 在这里同样适用。
 
 ### 你可以做的事
 
@@ -692,7 +704,7 @@ OBS **Sources > + > Window Capture** 可以直接抓 Imervue 窗口，零依赖�
 
 ### 如何开始
 
-1. 切换到 **Desktop Pet** 标签。
+1. 选择 **Extra Tools > Workspaces > Desktop Pet**。
 2. 点 **Load bundled Imeru** 用内建的角色，或点 **Open Puppet…** 选自己的 `.puppet` 文件。
 3. 勾选 **Show pet on desktop**。
 4. 把角色拖到你想要的位置；挑选要启用的驱动；调整不透明度 / 尺寸。
@@ -844,6 +856,18 @@ OBS **Sources > + > Window Capture** 可以直接抓 Imervue 窗口，零依赖�
 | X | 交换前景色 / 背景色 |
 | D | 将颜色重置为黑 / 白 |
 
+### Video Edit 标签
+
+| 快捷键 | 动作 |
+|----------|--------|
+| Space | 播放 / 暂停 |
+| I / O | 在播放头处标记入点 / 出点 |
+| A | 将入点–出点范围添加为片段 |
+| S | 分割播放头所在的片段 |
+| Delete | 移除选中的片段 |
+| Left / Right | 上一帧 / 下一帧 |
+| Shift+Left / Shift+Right | 后退 / 前进 5 秒 |
+
 ---
 
 ## 菜单结构
@@ -863,8 +887,9 @@ OBS **Sources > + > Window Capture** 可以直接抓 Imervue 窗口，零依赖�
 - Keyboard Shortcuts（可自定义绑定）
 - Exit
 
-### Tools（额外工具 — 分为 8 个组子菜单）
+### Tools（额外工具 — 分为 9 个组子菜单）
 
+- **工作区** — Puppet · Desktop Pet（各自以标签页打开）
 - **批次** — 格式转换 · EXIF 清除 · 图像清洗器 · 图像整理器 · 令牌批量重命名 · 去闪烁（延时摄影）· 文档二值化 · Otsu 阈值 · 编辑动画 · 优化到目标大小 · 梗图字幕 · 隐写术
 - **图库与元数据** — 图库搜索 · 智能相册 · 找相似图片 · 语义搜索 · 找重复图片 · 自动标签图片 · 层级标签 · 导出元数据（CSV / JSON）· XMP 边车 · GPS 标记 · 从 GPX 轨迹添加地理标记 · 修改拍摄时间 · 元数据模板 · 缩略图缓存
 - **视图** — 时间轴视图（按日 / 月 / 年）· 日历视图 · 地图视图 · 示波器与检测 · 小行星全景（360°）· 图像统计 · 质量报告 · 测试图卡 · 色盲模拟预览（红色盲 / 绿色盲 / 蓝色盲 / 全色盲）
@@ -902,7 +927,7 @@ Imervue 支持第三方插件。完整参考见 [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 | `on_plugin_loaded()` | 插件实例化后 |
 | `on_plugin_unloaded()` | 所属窗口关闭时，以及 Reload Plugins 之前 |
 | `on_build_menu_bar(plugin_menu)` | 共用的 Plugins 菜单建好后 |
-| `on_build_main_tabs(tabs)` | 内置 5 个标签加完之后 |
+| `on_build_main_tabs(tabs)` | 内置 4 个标签加完之后 |
 | `on_build_context_menu(menu, viewer)` | 右键菜单打开时 |
 | `on_image_loaded(path, viewer)` | 图片在深度缩放加载后 |
 | `on_folder_opened(path, images, viewer)` | 文件夹在网格打开后 |
@@ -1037,7 +1062,7 @@ python -m Imervue.mcp_server
 | `stack_raw_jpeg_pairs` | bool | RAW+JPEG 堆叠切换 |
 | `external_editors` | list | 已配置编辑器 |
 | `macros` / `macro_last_name` | list / string | 已保存宏 + Alt+M 目标 |
-| `puppet_tab_enabled` / `desktop_pet_tab_enabled` | bool | 可选标签页（默认开启；下次启动生效） |
+| `video_edit` | dict | Video Edit 输出设置（格式、速度、旋转、翻转、尺寸、帧率、质量、声音、淡入淡出） |
 
 ---
 

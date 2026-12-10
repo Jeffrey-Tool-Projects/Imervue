@@ -5,15 +5,16 @@
 > persisted files in §11, known traps in §12) is [`architecture_explore.md`](architecture_explore.md),
 > written in Traditional Chinese. This file does not repeat its tables.
 >
-> Last verified: 2026-11-11; corresponding commit: `git log -1 -- architecture.md`.
+> Last verified: 2026-12-10; corresponding commit: `git log -1 -- architecture.md`.
 
 ## 1. Purpose
 
 Imervue is a PySide6 + OpenGL desktop application (Python >= 3.11; Windows, macOS, Linux) that
-puts five workspaces behind one main window: a GPU-accelerated image browser and photo library,
-a non-destructive "develop" editor (Modify tab), a raster paint / comic workspace, a 2D rigged
-puppet animator compatible with Live2D Cubism, and a desktop-pet overlay driven by the puppet
-runtime. Two non-GUI surfaces reuse the same image algorithms: a headless batch CLI and a Model
+puts six workspaces behind one main window: a GPU-accelerated image browser and photo library,
+a non-destructive "develop" editor (Modify tab), a raster paint / comic workspace, a video cutter
+that exports through ffmpeg (Video Edit tab), and — opened on demand from Extra Tools >
+Workspaces — a 2D rigged puppet animator compatible with Live2D Cubism and a desktop-pet overlay
+driven by the puppet runtime. Two non-GUI surfaces reuse the same image algorithms: a headless batch CLI and a Model
 Context Protocol (MCP) stdio server. Heavy or crash-prone optional dependencies (ONNX runtime,
 rembg, OpenCV, downloaded model weights) are kept out of the main program and shipped as plugins;
 the exceptions, AI upscale and CLIP semantic search / auto-tag, offer to install onnxruntime on
@@ -21,7 +22,9 @@ first use and download their models at pinned revisions.
 
 The file tree keeps filesystem comparison and metadata in `FileTreeSortProxy`, sort preferences in `file_tree_preferences`, and UI controls in `FileTreeSortMixin`. All main-window root changes use `tree.set_root_path` so per-folder sorting, cancellable recursive search and saved expansion/selection/scroll restore together. `FileTreeState` waits for directory loading; `FileTreeSearch` scans without touching Qt models from its worker and rejects stale result batches.
 
-Deep Zoom plays a video through `gpu_image_view/video_player.py`: a QtMultimedia overlay above the GL view, started by `load_deep_zoom_image` and stopped (releasing the file) by `_clear_deep_zoom`. It paints `QVideoSink` frames itself instead of embedding a native `QVideoWidget`, never takes keyboard focus, and takes the animation keys from the key dispatcher; its arithmetic and saved preferences live in the Qt-free `video_playback.py`.
+Deep Zoom plays a video through `gpu_image_view/video_player.py`: a QtMultimedia overlay above the GL view, started by `load_deep_zoom_image` and stopped (releasing the file) by `_clear_deep_zoom`. It paints `QVideoSink` frames itself instead of embedding a native `QVideoWidget`, never takes keyboard focus, and takes the animation keys from the key dispatcher; its arithmetic and saved preferences live in the Qt-free `video_playback.py`. When Qt finds no multimedia backend plugin the overlay says so instead of waiting silently, and the Windows EXE build fails if `ffmpegmediaplugin.dll` or the FFmpeg DLLs are missing from the bundle.
+
+The Video Edit tab (`Imervue/video_edit/`) embeds the same overlay as its preview. The pure `project.py` holds the ordered segment list and `VideoExportSettings`; `ffmpeg_command.py` turns them into one ffmpeg run (trim each segment, concat, then speed / rotation / flips / size / rate / fades / volume, then the encoder) and parses `ffmpeg -i` and `-progress` output. `workers.py` runs ffmpeg on QThreads: the export writes a temporary file beside the target and moves it into place only when ffmpeg succeeds. ffmpeg comes from `image/video_frames.find_ffmpeg()` (PATH, else `imageio-ffmpeg`), shared with the GIF / video dialog.
 
 Search result activation uses the main window's existing navigation path while tree location remains a separate operation. Sorting controls expose global/folder scope; image-filter feedback derives match counts and retained-current notices from the same filtered lists used by the viewer. Command-palette history stores bounded usage by command identity, and disabled actions explain their availability without closing the palette.
 
@@ -38,7 +41,7 @@ and can run on worker threads, from the CLI, the MCP server, or plugins.
 ```
 menu/                      builds QActions, opens dialogs
 gui/  gpu_image_view/      Qt shells, OpenGL viewer
-paint/                     built-in painting workspace
+paint/  video_edit/        built-in painting and video-cutting workspaces
 rigora.puppet / rigora.desktop_pet  external optional workspaces
 image/  library/  export/  pure logic (no Qt)
 native/                    optional C++ kernels behind NumPy fallbacks
@@ -48,7 +51,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | Path | Responsibility |
 | --- | --- |
 | `Imervue/__main__.py` | Process entry: frozen-build fixes (default OpenGL nt backend only on Windows), UTF-8 I/O, settings/theme/UI-scale before any widget, main window |
-| `Imervue/Imervue_main_window.py` | `ImervueMainWindow`: owns the tab widget and coordinates the five workspaces; its filter row, missing-file handling, folder watching, folder tabs, screen handling, view modes, status bar, browse modes, dock panels, workspace-tab switching and folder/file navigation with drag-and-drop come from the `Imervue/gui/main_window_*.py` mixins. The Imervue and Modify tabs are each a nested `QMainWindow` whose side panels are docks (`main_window_docks.py`) |
+| `Imervue/Imervue_main_window.py` | `ImervueMainWindow`: owns the tab widget and coordinates the six workspaces (Puppet and Desktop Pet tabs are added on demand by `main_window_feature_tabs.py`); its filter row, missing-file handling, folder watching, folder tabs, screen handling, view modes, status bar, browse modes, dock panels, workspace-tab switching and folder/file navigation with drag-and-drop come from the `Imervue/gui/main_window_*.py` mixins. The Imervue and Modify tabs are each a nested `QMainWindow` whose side panels are docks (`main_window_docks.py`) |
 | `Imervue/menu/` | Menu construction only; `extra_tools_menu.py` builds the Extra Tools tree, `extra_tools_open_*.py` hold the `_open_<feature>()` entry points |
 | `Imervue/gui/` | Qt dialogs and main-window widgets (develop panel, file tree, list/dual views, EXIF sidebar); most dialogs are shells over `Imervue/image/` |
 | `Imervue/gpu_image_view/` | `GPUImageView` (tile wall + deep zoom) and its collaborators; `images/` is the load path, `actions/` the viewer actions |
@@ -57,8 +60,9 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `Imervue/library/` | SQLite library index and organising algorithms (smart albums, dedupe, culling, events) |
 | `Imervue/export/` | Contact-sheet PDF, static web gallery, slideshow MP4 |
 | `Imervue/paint/` | Paint tab: document model, canvas, brush engine, `tools/`, `docks/`, comic and animation features |
-| `rigora.puppet` (external) | Puppet tab: `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
-| `rigora.desktop_pet` (external) | Desktop Pet tab (control panel) plus the separate top-level `PetWindow`; reuses the puppet runtime |
+| `Imervue/video_edit/` | Video Edit tab: segment list and export settings, the ffmpeg command line, ffmpeg workers, timeline, settings form and the workspace |
+| `rigora.puppet` (external) | Puppet tab (opened from Extra Tools > Workspaces): `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
+| `rigora.desktop_pet` (external) | Desktop Pet tab (control panel, opened from Extra Tools > Workspaces) plus the separate top-level `PetWindow`; reuses the puppet runtime |
 | `Imervue/system/` | App/OS infrastructure: frozen-safe paths (`app_paths.py`), logging, themes, UI scale, file association, batched trash |
 | `Imervue/user_settings/` | Global settings dict (profiles, migration, debounced atomic save), tags, bookmarks, colour labels |
 | `Imervue/multi_language/` | `language_wrapper` singleton and built-in dictionaries (`english.py` is the canonical key set) |
@@ -106,8 +110,8 @@ Public interfaces other code or users depend on:
   the class method `register_languages` (called before the main window is built). Author guide:
   `PLUGIN_DEV_GUIDE.md`. `on_pet_created(pet)` reaches plugins through
   `PluginManager.connect_pet_hooks` (the Desktop Pet tab's `pet_created` signal, and the pet that
-  already exists at load / reload; the window calls it again when it builds the Desktop Pet tab after
-  the plugins loaded); the pet's plugin surface is listed in its docstring.
+  already exists at load / reload; the window calls it again when it builds the Desktop Pet workspace
+  after the plugins loaded); the pet's plugin surface is listed in its docstring.
 - **Language API** — `language_wrapper.register_language()` (from a plugin's
   `register_languages()`) and `merge_translations()`
   (`Imervue/multi_language/language_wrapper.py`). The Language menu switches at runtime through
@@ -179,9 +183,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` /
    `load_and_apply_from_settings()` (a profile still on the system look is moved to the Modern Dark
    default once) → `ImervueMainWindow` (`apply_saved_language()` registers
-   plugin languages first when the saved language is not built in; builds the tabs, Puppet and Desktop Pet
-   only when they are on in Preferences (`gui/optional_tabs.py`) and then as empty pages whose workspace is
-   built when the tab is first opened; `create_menu()`) →
+   plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
+   Video Edit tabs, the last two as empty pages whose workspace is built when the tab is first opened;
+   Puppet and Desktop Pet get no tab until Extra Tools > Workspaces opens one
+   (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
+   at once without a tab; `create_menu()`) →
    `_init_plugin_system_example()` (`Imervue/integration_guide.py`) →
    `PluginManager.discover_and_load()` → optional `open_path()` for a file given on the command line.
 2. **Browse and view** — `open_path()` (`gpu_image_view/images/image_loader.py`) →

@@ -1,0 +1,279 @@
+"""The ffmpeg command lines of the Video Edit tab, and reading ffmpeg's output: pure, no Qt.
+
+:func:`export_command` turns a segment list and :class:`VideoExportSettings`
+into one ffmpeg run: every segment is trimmed out of the source, the pieces
+are joined in order, then speed, rotation, flips, size, frame rate, fades and
+volume are applied and the result is encoded. :func:`parse_probe` reads the
+stream summary ``ffmpeg -i`` prints, and :func:`progress_fraction` reads the
+``-progress`` lines of a running export.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from Imervue.video_edit.project import (
+    FORMAT_GIF,
+    FORMAT_M4A,
+    FORMAT_MP4,
+    FORMAT_WEBM,
+    Segment,
+    VideoExportSettings,
+    total_duration_ms,
+)
+
+# atempo accepts 0.5 to 2.0 per filter; other speeds chain several.
+_ATEMPO_MIN = 0.5
+_ATEMPO_MAX = 2.0
+_GIF_DEFAULT_FPS = 15
+_MS_PER_S = 1000.0
+_US_PER_S = 1_000_000.0
+# libx264 and VP9 with 4:2:0 chroma need an even width and height.
+_EVEN_SIZE = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
+_CRF = {
+    FORMAT_MP4: {"high": 18, "medium": 23, "low": 28},
+    FORMAT_WEBM: {"high": 24, "medium": 32, "low": 40},
+}
+_AUDIO_BITRATE = {"high": "256k", "medium": "192k", "low": "128k"}
+_TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]}
+
+_DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)")
+_VIDEO_RE = re.compile(r"Stream #\d+:\d+.*?: Video: .*?(\d{2,5})x(\d{2,5})")
+_FPS_RE = re.compile(r"(\d+(?:\.\d+)?) fps")
+_AUDIO_RE = re.compile(r"Stream #\d+:\d+.*?: Audio: ")
+
+
+class VideoEditError(ValueError):
+    """The edit cannot be exported as asked (no segments, audio-only without sound …)."""
+
+
+@dataclass(frozen=True)
+class ProbeResult:
+    """What ``ffmpeg -i`` says about a source: length, picture size, rate and streams."""
+
+    duration_ms: int
+    width: int
+    height: int
+    fps: float
+    has_video: bool
+    has_audio: bool
+
+
+def probe_command(ffmpeg: str, source: str) -> list[str]:
+    """``ffmpeg -i source`` with no output: it prints the stream summary and exits."""
+    return [ffmpeg, "-hide_banner", "-nostdin", "-i", source]
+
+
+def parse_probe(text: str) -> ProbeResult:
+    """Read the stream summary ``ffmpeg -i`` prints on stderr.
+
+    A field ffmpeg did not print stays 0 / False, so a file it cannot read
+    gives a result with neither video nor audio.
+    """
+    duration_ms = 0
+    match = _DURATION_RE.search(text)
+    if match:
+        hours, minutes, seconds = int(match[1]), int(match[2]), float(match[3])
+        duration_ms = round((hours * 3600 + minutes * 60 + seconds) * _MS_PER_S)
+    width = height = 0
+    fps = 0.0
+    video_line = next((line for line in text.splitlines() if _VIDEO_RE.search(line)), "")
+    if video_line:
+        size = _VIDEO_RE.search(video_line)
+        width, height = int(size[1]), int(size[2])
+        rate = _FPS_RE.search(video_line)
+        fps = float(rate[1]) if rate else 0.0
+    return ProbeResult(duration_ms, width, height, fps,
+                       has_video=bool(video_line), has_audio=bool(_AUDIO_RE.search(text)))
+
+
+def atempo_chain(speed: float) -> list[str]:
+    """``atempo`` filters whose product is ``speed`` (each one within 0.5 to 2.0)."""
+    if speed <= 0:
+        raise VideoEditError(f"speed must be positive, not {speed}")
+    filters = []
+    remaining = float(speed)
+    while remaining > _ATEMPO_MAX:
+        filters.append(f"atempo={_ATEMPO_MAX:g}")
+        remaining /= _ATEMPO_MAX
+    while remaining < _ATEMPO_MIN:
+        filters.append(f"atempo={_ATEMPO_MIN:g}")
+        remaining /= _ATEMPO_MIN
+    if abs(remaining - 1.0) > 1e-9 or not filters:
+        filters.append(f"atempo={remaining:.6g}")
+    return filters
+
+
+def output_duration_s(segments: tuple[Segment, ...], speed: float) -> float:
+    """Length of the export in seconds: the segments joined, played at ``speed``."""
+    return total_duration_ms(segments) / _MS_PER_S / speed
+
+
+def _fades(kind: str, settings: VideoExportSettings, duration_s: float) -> list[str]:
+    """``fade`` / ``afade`` filters for the fade-in and fade-out, each at most half the length."""
+    limit = duration_s / 2
+    fade_in = min(settings.fade_in_s, limit)
+    fade_out = min(settings.fade_out_s, limit)
+    filters = []
+    if fade_in > 0:
+        filters.append(f"{kind}=t=in:st=0:d={fade_in:.3f}")
+    if fade_out > 0:
+        filters.append(f"{kind}=t=out:st={duration_s - fade_out:.3f}:d={fade_out:.3f}")
+    return filters
+
+
+def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]:
+    """The picture changes, in order: speed, rotation, flips, size, rate, fades, pixel format."""
+    filters = []
+    if settings.speed != 1.0:
+        filters.append(f"setpts=PTS/{settings.speed:g}")
+    filters += _TRANSPOSE.get(settings.rotation, [])
+    if settings.flip_h:
+        filters.append("hflip")
+    if settings.flip_v:
+        filters.append("vflip")
+    if settings.height:
+        # Never enlarge, and keep the height even for the 4:2:0 encoders.
+        filters.append(f"scale=-2:'trunc(min({settings.height},ih)/2)*2':flags=lanczos")
+    fps = settings.fps or (_GIF_DEFAULT_FPS if settings.fmt == FORMAT_GIF else 0)
+    if fps:
+        filters.append(f"fps={fps}")
+    filters += _fades("fade", settings, duration_s)
+    if settings.fmt in (FORMAT_MP4, FORMAT_WEBM):
+        filters += [_EVEN_SIZE, "format=yuv420p"]
+    return filters
+
+
+def audio_filters(settings: VideoExportSettings, duration_s: float) -> list[str]:
+    """The sound changes, in order: speed, volume, fades."""
+    filters = atempo_chain(settings.speed) if settings.speed != 1.0 else []
+    if settings.volume != 100:
+        filters.append(f"volume={settings.volume / 100:g}")
+    return filters + _fades("afade", settings, duration_s)
+
+
+def _seconds(ms: int) -> str:
+    return f"{ms / _MS_PER_S:.3f}"
+
+
+def _trimmed(stream: str, segments: tuple[Segment, ...]) -> tuple[list[str], str]:
+    """Trim every segment out of stream ``v`` or ``a`` and join them; return graph and label."""
+    audio = stream == "a"
+    prefix = "a" if audio else ""
+    count = len(segments)
+    parts = []
+    if count > 1:
+        parts.append(f"[0:{stream}]{prefix}split={count}"
+                     + "".join(f"[{stream}in{i}]" for i in range(count)))
+        inputs = [f"[{stream}in{i}]" for i in range(count)]
+    else:
+        inputs = [f"[0:{stream}]"]
+    for i, (segment, source) in enumerate(zip(segments, inputs, strict=True)):
+        parts.append(f"{source}{prefix}trim=start={_seconds(segment.start_ms)}"
+                     f":end={_seconds(segment.end_ms)},{prefix}setpts=PTS-STARTPTS"
+                     f"[{stream}{i}]")
+    joined = "".join(f"[{stream}{i}]" for i in range(count))
+    flags = "v=0:a=1" if audio else "v=1:a=0"
+    parts.append(f"{joined}concat=n={count}:{flags}[{stream}cat]")
+    return parts, f"[{stream}cat]"
+
+
+def _chain(parts: list[str], label: str, filters: list[str], out: str) -> None:
+    """Append ``label`` → ``filters`` → ``out`` to ``parts`` (``null`` when there are none)."""
+    null = "anull" if out.startswith("[a") else "null"
+    parts.append(f"{label}{','.join(filters) or null}{out}")
+
+
+def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSettings,
+                       has_audio: bool) -> tuple[str, list[str]]:
+    """The ``-filter_complex`` graph and the ``-map`` labels of its outputs."""
+    duration_s = output_duration_s(segments, settings.speed)
+    parts: list[str] = []
+    maps: list[str] = []
+    if settings.has_video:
+        video_parts, label = _trimmed("v", segments)
+        parts += video_parts
+        if settings.fmt == FORMAT_GIF:
+            _chain(parts, label, video_filters(settings, duration_s), "[vpre]")
+            parts.append("[vpre]split[g0][g1]")
+            parts.append("[g0]palettegen=stats_mode=diff[pal]")
+            parts.append("[g1][pal]paletteuse=dither=sierra2_4a[vout]")
+        else:
+            _chain(parts, label, video_filters(settings, duration_s), "[vout]")
+        maps.append("[vout]")
+    if settings.keeps_audio(has_audio):
+        audio_parts, label = _trimmed("a", segments)
+        parts += audio_parts
+        _chain(parts, label, audio_filters(settings, duration_s), "[aout]")
+        maps.append("[aout]")
+    return ";".join(parts), maps
+
+
+def encoder_args(settings: VideoExportSettings, has_audio: bool) -> list[str]:
+    """Codec and container options for the output format."""
+    audio = settings.keeps_audio(has_audio)
+    bitrate = _AUDIO_BITRATE[settings.quality]
+    if settings.fmt == FORMAT_MP4:
+        args = ["-c:v", "libx264", "-preset", "medium",
+                "-crf", str(_CRF[FORMAT_MP4][settings.quality])]
+        if audio:
+            args += ["-c:a", "aac", "-b:a", bitrate]
+        return args + ["-movflags", "+faststart"]
+    if settings.fmt == FORMAT_WEBM:
+        args = ["-c:v", "libvpx-vp9", "-b:v", "0", "-row-mt", "1",
+                "-crf", str(_CRF[FORMAT_WEBM][settings.quality])]
+        return args + (["-c:a", "libopus", "-b:a", bitrate] if audio else [])
+    if settings.fmt == FORMAT_GIF:
+        return ["-loop", "0"]
+    return ["-c:a", "aac", "-b:a", bitrate]
+
+
+def check_exportable(segments: tuple[Segment, ...], settings: VideoExportSettings,
+                     probe: ProbeResult) -> None:
+    """Raise :class:`VideoEditError` when the export cannot produce what is asked."""
+    if not segments:
+        raise VideoEditError("no segments to export")
+    if settings.has_video and not probe.has_video:
+        raise VideoEditError("the source has no picture")
+    if settings.fmt == FORMAT_M4A and not settings.keeps_audio(probe.has_audio):
+        raise VideoEditError("audio-only output needs sound that is not muted")
+
+
+def export_command(ffmpeg: str, source: str, output: str, segments: tuple[Segment, ...],
+                   settings: VideoExportSettings, probe: ProbeResult) -> list[str]:
+    """The whole ffmpeg command line of one export; see :func:`check_exportable`."""
+    check_exportable(segments, settings, probe)
+    graph, maps = build_filter_graph(segments, settings, probe.has_audio)
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats",
+               "-i", source, "-filter_complex", graph]
+    for label in maps:
+        command += ["-map", label]
+    if settings.fmt == FORMAT_M4A:
+        command.append("-vn")
+    return command + encoder_args(settings, probe.has_audio) + [output]
+
+
+def snapshot_name(source_stem: str, position_ms: int) -> str:
+    """File name for a still taken at ``position_ms``: ``clip_frame_01-02-345.png``."""
+    position_ms = max(0, int(position_ms))
+    minutes, rest = divmod(position_ms, 60_000)
+    seconds, millis = divmod(rest, 1000)
+    return f"{source_stem}_frame_{minutes:02d}-{seconds:02d}-{millis:03d}.png"
+
+
+def progress_fraction(line: str, duration_s: float) -> float | None:
+    """Share of the export done, from one ``-progress`` line; ``None`` for other lines.
+
+    ffmpeg writes ``out_time_us`` (and, despite its name, ``out_time_ms``) in
+    microseconds; ``progress=end`` is the last line of a finished run.
+    """
+    key, _, value = line.strip().partition("=")
+    if key == "progress" and value == "end":
+        return 1.0
+    if key not in ("out_time_us", "out_time_ms") or duration_s <= 0:
+        return None
+    try:
+        done = int(value) / _US_PER_S
+    except ValueError:
+        return None
+    return max(0.0, min(1.0, done / duration_s))

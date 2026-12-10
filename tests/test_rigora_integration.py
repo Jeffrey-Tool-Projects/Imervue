@@ -10,7 +10,7 @@ import pytest
 from PySide6.QtWidgets import QLabel, QPushButton, QVBoxLayout, QWidget
 
 from Imervue.gui import optional_tabs
-from Imervue.gui.main_window_layout import MainWindowLayoutMixin
+from Imervue.gui.main_window_feature_tabs import MainWindowFeatureTabsMixin
 from Imervue.mcp_server import tools_read
 from Imervue.system import rigora_integration as integration
 from Imervue.user_settings.user_setting_dict import user_setting_dict
@@ -39,8 +39,8 @@ def test_absent_package_keeps_tab_open_with_one_notice(
     owner = SimpleNamespace(**{page_name: page, workspace_name: None},
                             _on_rigora_installed=lambda: None)
     try:
-        getattr(MainWindowLayoutMixin, builder)(owner)
-        getattr(MainWindowLayoutMixin, builder)(owner)
+        getattr(MainWindowFeatureTabsMixin, builder)(owner)
+        getattr(MainWindowFeatureTabsMixin, builder)(owner)
         notices = page.findChildren(QLabel, "rigoraMissingNotice")
         assert len(notices) == 1
         assert len(page.findChildren(QPushButton, "rigoraInstallButton")) == 1
@@ -221,7 +221,7 @@ def test_after_install_each_tab_drops_its_notice_and_builds(qapp, monkeypatch):
         _build_pet_workspace=lambda: built.append("pet"),
     )
     try:
-        MainWindowLayoutMixin._on_rigora_installed(owner)
+        MainWindowFeatureTabsMixin._on_rigora_installed(owner)
         assert built == ["puppet"]
         for page in pages.values():
             assert page.findChildren(QWidget, "rigoraMissingPanel") == []
@@ -230,10 +230,10 @@ def test_after_install_each_tab_drops_its_notice_and_builds(qapp, monkeypatch):
             page.deleteLater()
 
 
-def test_after_install_a_turned_off_tab_is_skipped():
+def test_after_install_a_tab_never_opened_is_skipped():
     owner = SimpleNamespace(
         _puppet_page=None, _pet_page=None, puppet_workspace=None, pet_workspace=None,
-        _build_puppet_workspace=lambda: pytest.fail("tab is off"),
-        _build_pet_workspace=lambda: pytest.fail("tab is off"),
+        _build_puppet_workspace=lambda: pytest.fail("tab was never opened"),
+        _build_pet_workspace=lambda: pytest.fail("tab was never opened"),
     )
-    MainWindowLayoutMixin._on_rigora_installed(owner)
+    MainWindowFeatureTabsMixin._on_rigora_installed(owner)

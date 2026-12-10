@@ -1,0 +1,173 @@
+"""Background ffmpeg runs of the Video Edit tab: reading a source, and exporting.
+
+Both run ffmpeg as a child process on a ``QThread`` and report back with one
+terminal signal. An export writes to a temporary file beside the target and
+moves it into place only when ffmpeg succeeds, so a failed or cancelled run
+never leaves half a video or replaces an earlier one. ``abort`` stops the
+child process; it only touches thread-safe state, so it may be called from
+any thread.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import subprocess  # nosec B404  # runs the ffmpeg binary found by find_ffmpeg
+import sys
+import tempfile
+import uuid
+from pathlib import Path
+
+from PySide6.QtCore import QThread, Signal
+
+from Imervue.image.video_frames import find_ffmpeg
+from Imervue.plugin.subprocess_util import terminate_process
+from Imervue.video_edit.ffmpeg_command import (
+    ProbeResult,
+    VideoEditError,
+    export_command,
+    output_duration_s,
+    parse_probe,
+    probe_command,
+    progress_fraction,
+)
+from Imervue.video_edit.project import Segment, VideoExportSettings
+
+logger = logging.getLogger("Imervue.video_edit")
+
+_PROBE_TIMEOUT_S = 30
+_STDERR_TAIL = 600
+_PERCENT = 100
+NO_FFMPEG = "ffmpeg was not found: install imageio-ffmpeg or put ffmpeg on PATH"
+
+
+def _process_options() -> dict:
+    """Popen options that keep a console window from flashing up on Windows."""
+    if sys.platform == "win32":
+        return {"creationflags": subprocess.CREATE_NO_WINDOW}
+    return {}
+
+
+def partial_path(output: str) -> str:
+    """A temporary name beside ``output`` with its extension, so ffmpeg picks the same format."""
+    target = Path(output)
+    return str(target.with_name(f".{target.stem}.{uuid.uuid4().hex[:8]}.part{target.suffix}"))
+
+
+class ProbeWorker(QThread):
+    """Run ``ffmpeg -i`` on a source and report its :class:`ProbeResult`."""
+
+    # (path, ProbeResult or None, error text)
+    done = Signal(str, object, str)
+
+    def __init__(self, source: str) -> None:
+        super().__init__()
+        self._source = source
+
+    def run(self) -> None:
+        """Probe the source; a missing ffmpeg or a timeout is reported, never raised."""
+        ffmpeg = find_ffmpeg()
+        if not ffmpeg:
+            self.done.emit(self._source, None, NO_FFMPEG)
+            return
+        try:
+            result = subprocess.run(  # nosec B603  # fixed argv, no shell
+                probe_command(ffmpeg, self._source), capture_output=True, text=True,
+                encoding="utf-8", errors="replace", timeout=_PROBE_TIMEOUT_S,
+                check=False, stdin=subprocess.DEVNULL, **_process_options())
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            logger.warning("Could not read %s: %s", self._source, exc)
+            self.done.emit(self._source, None, str(exc))
+            return
+        probe = parse_probe(result.stderr)
+        if not (probe.has_video or probe.has_audio):
+            self.done.emit(self._source, None, result.stderr.strip()[-_STDERR_TAIL:])
+            return
+        self.done.emit(self._source, probe, "")
+
+
+class ExportWorker(QThread):
+    """Run one export; ``progress`` carries 0-100, ``done`` (ok, path or error) ends it."""
+
+    progress = Signal(int)
+    done = Signal(bool, str)
+
+    def __init__(self, source: str, output: str, segments: tuple[Segment, ...],
+                 settings: VideoExportSettings, probe: ProbeResult) -> None:
+        super().__init__()
+        self._source = source
+        self._output = output
+        self._segments = segments
+        self._settings = settings
+        self._probe = probe
+        self._aborted = False
+        self._proc: subprocess.Popen | None = None
+
+    @property
+    def output(self) -> str:
+        """Where the finished video goes."""
+        return self._output
+
+    def abort(self) -> None:
+        """Stop the export; the run then reports ``done(False, "cancelled")``."""
+        self._aborted = True
+        terminate_process(self._proc)
+
+    def run(self) -> None:
+        """Encode to a temporary file, then move it over the target on success."""
+        partial = partial_path(self._output)
+        try:
+            error = self._encode(partial)
+        except (OSError, VideoEditError) as exc:
+            logger.warning("Video export to %s failed: %s", self._output, exc)
+            error = str(exc)
+        if self._aborted:
+            error = "cancelled"
+        if error is None:
+            try:
+                os.replace(partial, self._output)
+            except OSError as exc:
+                logger.warning("Could not move the export into place: %s", exc)
+                error = str(exc)
+        if error is not None:
+            Path(partial).unlink(missing_ok=True)
+            self.done.emit(False, error)
+            return
+        self.done.emit(True, self._output)
+
+    def _encode(self, partial: str) -> str | None:
+        """Run ffmpeg into ``partial``; return None on success, else the error text."""
+        ffmpeg = find_ffmpeg()
+        if not ffmpeg:
+            return NO_FFMPEG
+        command = export_command(ffmpeg, self._source, partial, self._segments,
+                                 self._settings, self._probe)
+        duration_s = output_duration_s(self._segments, self._settings.speed)
+        # stderr goes to a file: a pipe nobody reads fills up and stalls ffmpeg.
+        with tempfile.TemporaryFile() as stderr:
+            self._proc = subprocess.Popen(  # nosec B603  # fixed argv, no shell
+                command, stdout=subprocess.PIPE, stderr=stderr, stdin=subprocess.DEVNULL,
+                text=True, encoding="utf-8", errors="replace", **_process_options())
+            try:
+                self._follow_progress(self._proc, duration_s)
+                code = self._proc.wait()
+            finally:
+                terminate_process(self._proc)
+            if code == 0 or self._aborted:
+                return None
+            stderr.seek(0)
+            tail = stderr.read().decode("utf-8", "replace").strip()[-_STDERR_TAIL:]
+        logger.warning("ffmpeg exited with %s: %s", code, tail)
+        return tail or f"ffmpeg exited with {code}"
+
+    def _follow_progress(self, proc: subprocess.Popen, duration_s: float) -> None:
+        last = -1
+        for line in proc.stdout:
+            if self._aborted:
+                return
+            fraction = progress_fraction(line, duration_s)
+            if fraction is None:
+                continue
+            percent = int(fraction * _PERCENT)
+            if percent != last:
+                last = percent
+                self.progress.emit(percent)

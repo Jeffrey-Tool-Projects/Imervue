@@ -17,7 +17,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable
 
-from PySide6.QtCore import QEvent, QObject, QRect, Qt, QUrl
+from PySide6.QtCore import QEvent, QObject, QRect, Qt, QUrl, Signal
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer, QVideoFrame, QVideoSink
 from PySide6.QtWidgets import (
@@ -33,6 +33,7 @@ from Imervue.gpu_image_view.video_playback import (
     NORMAL_RATE,
     SETTINGS_KEY,
     VideoPlayerPrefs,
+    clamp_position,
     clamp_volume,
     letterbox_rect,
     position_text,
@@ -87,6 +88,11 @@ def _no_focus(widget: QWidget) -> QWidget:
 
 class VideoPlayerOverlay(QWidget):
     """Video player covering its parent view; see the module docstring."""
+
+    # The playhead and the length in ms, as the media player reports them;
+    # the Video Edit tab follows them.
+    position_changed = Signal(int)
+    duration_changed = Signal(int)
 
     def __init__(self, parent: QWidget | None = None, *,
                  on_double_click: Callable[[], None] | None = None) -> None:
@@ -164,6 +170,10 @@ class VideoPlayerOverlay(QWidget):
         player.playbackStateChanged.connect(self._on_state)
         player.playbackRateChanged.connect(self._show_rate)
         player.errorOccurred.connect(self._on_error)
+        # The player's signals carry a 64-bit qint64, which a Signal(int) refuses
+        # to be connected to directly; pass them on through a slot.
+        player.positionChanged.connect(self._emit_position)
+        player.durationChanged.connect(self._emit_duration)
         self._sink.videoFrameChanged.connect(self._on_frame)
 
     def _apply_prefs(self) -> None:
@@ -206,7 +216,7 @@ class VideoPlayerOverlay(QWidget):
         return self._player.playbackRate()
 
     def open(self, path: str, *, autoplay: bool = True) -> None:
-        """Load ``path``, show the overlay and (unless ``autoplay`` is False) start playing."""
+        """Load ``path`` and show the overlay; play it, or wait paused on its first frame."""
         self._path = path
         self._frame = None
         self._error = None
@@ -223,7 +233,33 @@ class VideoPlayerOverlay(QWidget):
             return
         if autoplay:
             self._player.play()
+        else:
+            # Paused rather than stopped: the player then decodes the first
+            # frame, and a seek shows the frame it lands on.
+            self._player.pause()
         self.update()
+
+    @property
+    def is_playing(self) -> bool:
+        """True while the video is playing (not paused or stopped)."""
+        return self._player.playbackState() == QMediaPlayer.PlaybackState.PlayingState
+
+    def position_ms(self) -> int:
+        """The playhead in ms (0 when nothing is loaded)."""
+        return int(self._player.position()) if self.is_active else 0
+
+    def duration_ms(self) -> int:
+        """The video's length in ms, or 0 while unknown."""
+        return int(self._player.duration()) if self.is_active else 0
+
+    def seek(self, ms: int) -> None:
+        """Move the playhead to ``ms``, clamped to the video (no-op when nothing is loaded)."""
+        if self.is_active:
+            self._player_set_position(clamp_position(ms, self._player.duration()))
+
+    def current_frame(self) -> QImage | None:
+        """The frame on screen, or None before the first one arrives."""
+        return self._frame
 
     def stop(self) -> None:
         """Stop playback, release the file and hide the overlay."""
@@ -304,6 +340,12 @@ class VideoPlayerOverlay(QWidget):
         self._prefs = prefs
         user_setting_dict[SETTINGS_KEY] = prefs.to_dict()
         schedule_save()
+
+    def _emit_position(self, position_ms: int) -> None:
+        self.position_changed.emit(int(position_ms))
+
+    def _emit_duration(self, duration_ms: int) -> None:
+        self.duration_changed.emit(int(duration_ms))
 
     def _player_set_position(self, ms: int) -> None:
         self._player.setPosition(int(ms))

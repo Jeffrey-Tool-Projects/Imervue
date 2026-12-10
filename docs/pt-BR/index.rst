@@ -1,7 +1,7 @@
 Guia do Usuário do Imervue
 ==========================
 
-Puppet e Desktop Pet usam o pacote externo Rigora. O Imervue mantém as abas e os comandos CLI/MCP existentes, mas não inclui um segundo runtime de animação. O Rigora é publicado a partir do seu repositório público (https://github.com/Jeffrey-Tool-Projects/Rigora), sem versão no PyPI. Quando ele falta, as abas Puppet e Desktop Pet mostram um aviso com o botão **Instalar Rigora**: ele baixa o Rigora 0.1.1, fixado no commit da versão, instala com ``--no-deps`` (o Imervue já depende de todos os pacotes de que o Rigora precisa) e abre as abas assim que termina. O botão funciona numa instalação a partir do código-fonte e no executável empacotado, em que o Rigora vai para ``lib/site-packages`` ao lado do programa. A partir de um checkout você também pode executar ``python -m pip install "../Rigora[gui]"`` no mesmo ambiente Python e reiniciar o Imervue. Sem o Rigora, o restante do Imervue continua disponível. O Rigora mantém suas próprias configurações e seu cache de modelos; a primeira execução embutida importa as preferências existentes relevantes sem compartilhar o arquivo de configurações.
+Puppet e Desktop Pet usam o pacote externo Rigora. O Imervue as abre como abas em ``Extra Tools`` > ``Workspaces`` e mantém seus comandos CLI/MCP existentes, mas não inclui um segundo runtime de animação. O Rigora é publicado a partir do seu repositório público (https://github.com/Jeffrey-Tool-Projects/Rigora), sem versão no PyPI. Quando ele falta, as abas Puppet e Desktop Pet mostram um aviso com o botão **Instalar Rigora**: ele baixa o Rigora 0.1.1, fixado no commit da versão, instala com ``--no-deps`` (o Imervue já depende de todos os pacotes de que o Rigora precisa) e abre as abas assim que termina. O botão funciona numa instalação a partir do código-fonte e no executável empacotado, em que o Rigora vai para ``lib/site-packages`` ao lado do programa. A partir de um checkout você também pode executar ``python -m pip install "../Rigora[gui]"`` no mesmo ambiente Python e reiniciar o Imervue. Sem o Rigora, o restante do Imervue continua disponível. O Rigora mantém suas próprias configurações e seu cache de modelos; a primeira execução embutida importa as preferências existentes relevantes sem compartilhar o arquivo de configurações.
 
 Os núcleos opcionais em C++ aceleram o trabalho por pixel do Paint e de várias ferramentas: pinceladas, balde de tinta, **Auto-fill closed regions** e cores base, seleção laço, rastreamento de imagem, expandir / contrair / refinar a seleção e contornos de camada, detecção de copiar-mover, inpainting por difusão (remoção de objetos, outpaint) e seam carving, além dos controles de revelação do Modify: balanço de branco, exposição, realces / sombras, brancos / pretos, brilho / contraste, vibração / saturação, curva de tons, tonalização dividida, LUT 3D, máscaras locais, níveis, misturador de canais, mapa de gradiente, limiar / posterização, reflexo de lente, granulação de filme e a pilha de camadas (de 3 a 300× em imagens grandes; uma receita de revelação 4K cerca de 20×). Os wheels do PyPI para Windows x64, Linux x86_64 e macOS (Apple silicon e Intel) com Python 3.11–3.14 e o executável do Windows já os incluem; as demais plataformas instalam o wheel em Python puro. Em uma cópia do código-fonte, compile-os no próprio diretório com um compilador C++17 (Visual Studio Build Tools no Windows): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Sem eles, o Imervue executa o mesmo código Python / NumPy com resultados idênticos; defina ``IMERVUE_NATIVE=0`` para forçar isso.
 
@@ -13,8 +13,9 @@ A barra de status abre Background Jobs e mostra tarefas em execução e com falh
 
 Falhas na exportação de imagens pelo Paint ou MCP preservam o arquivo de destino anterior. As exportações em lote do Puppet distinguem nomes de movimento conflitantes e informam falhas de gravação. A manutenção remove apenas entradas comprovadamente ausentes em raízes de biblioteca legíveis. Salvamentos em segundo plano não sobrescrevem alterações simultâneas de perfis. Cancelar uma instalação ou o Auto-Tag encerra o trabalho em segundo plano; fechar uma janela também interrompe seus serviços Puppet e Pet. Galerias web e WebDAV codificam corretamente os nomes de arquivos. Documentos, sessões e solicitações VTS inválidos retornam erros. Molduras MCP seguem o mesmo limite de saída de 100 milhões de pixels das demais ferramentas de imagem limitadas. Versões empacotadas mantêm a plataforma OpenGL nativa do sistema.
 
-Uma estação de trabalho de imagens acelerada por GPU que oferece **cinco abas principais**.
-A maior parte deste guia está organizada em torno dessas cinco seções.
+Uma estação de trabalho de imagens acelerada por GPU que oferece **quatro abas principais**, além de dois
+espaços de trabalho abertos em ``Extra Tools`` > ``Workspaces``. A maior parte deste guia está organizada
+em torno dessas seis seções.
 
 .. list-table::
    :header-rows: 1
@@ -31,19 +32,24 @@ A maior parte deste guia está organizada em torno dessas cinco seções.
    * - **Paint**
      - Estúdio raster de pintura completo com pincéis, camadas, animação,
        ferramentas para mangá e I/O de PSD. Consulte *Espaço de Trabalho Paint (Aba Paint)*.
+   * - **Video Edit**
+     - Corta um vídeo em segmentos e o exporta como MP4, WebM, GIF ou áudio — velocidade,
+       rotação, tamanho, fades e volume. Consulte *Espaço de Trabalho Video Edit (Aba Video Edit)*.
    * - **Puppet**
      - Animador de fantoches 2D com rig construído do zero — meshes, deformadores, parâmetros,
-       movimentos, física. Consulte *Espaço de Trabalho Puppet (Aba Puppet)*.
+       movimentos, física; aberto em ``Extra Tools`` > ``Workspaces``. Consulte
+       *Espaço de Trabalho Puppet (Aba Puppet)*.
    * - **Desktop Pet**
      - Sobreposição sem moldura, transparente e sempre no topo que roda os
        mesmos rigs ``.puppet`` na sua área de trabalho com drivers ao vivo (idle /
-       blink / mic / webcam / drag-track). Consulte *Espaço de Trabalho Desktop Pet (Aba Desktop Pet)*.
+       blink / mic / webcam / drag-track); aberto em ``Extra Tools`` > ``Workspaces``. Consulte
+       *Espaço de Trabalho Desktop Pet (Aba Desktop Pet)*.
 
 As seções *Primeiros Passos*, *Referência de Atalhos de Teclado*, *Referência do Menu Extra
 Tools*, *Sistema de Plugins*, *Uso na Linha de Comando* e *Servidor MCP* são transversais —
-aplicam-se a todas as cinco abas.
+aplicam-se a todas elas.
 
-**Puppet** e **Desktop Pet** são opcionais: desligue qualquer um deles em ``File`` > ``Preferences`` > **Optional tabs** e, a partir da próxima inicialização, a aba não é adicionada e o código dela não é carregado, então o Imervue inicia mais rápido e usa menos memória. Os dois vêm ligados; cada um é montado na primeira vez que você abre a aba, e a aba Desktop Pet já na inicialização quando o pet está configurado para aparecer ao iniciar.
+**Puppet** e **Desktop Pet** não são abas na inicialização: ``Extra Tools`` > ``Workspaces`` abre qualquer um deles como aba, montada na primeira vez. O botão de fechar da aba apenas remove a aba — o espaço de trabalho, um puppet não salvo e um desktop pet em execução continuam, e o menu traz a mesma aba de volta. Nenhum dos dois é carregado até você abri-lo, então o Imervue inicia mais rápido e usa menos memória; um desktop pet configurado para aparecer ao iniciar ainda aparece na inicialização. A antiga configuração ``File`` > ``Preferences`` > **Optional tabs** foi removida.
 
 A grade de miniaturas libera espaço para novas texturas GPU removendo primeiro as que estão fora da área visível, preservando as visíveis e respeitando o orçamento de memória. As que apenas tocam a borda não reservam capacidade.
 
@@ -75,9 +81,9 @@ Os filtros de navegação têm campos identificados em duas linhas e um botão p
 
 Modern Dark e Modern Light oferecem navegação, superfícies de painel e foco de teclado mais claros. Paint usa uma paleta de ícones rolável em duas colunas; ao passar o mouse, mostra nomes traduzidos e atalhos, e ao encaixar na horizontal, reorganiza-se em duas linhas. O inspetor de altura completa mostra Cor, Pincel, Camadas e Materiais primeiro; Color channels expande os controles RGB/HSV. As telas vazias oferecem abrir pasta ou limpar filtros. Os layouts salvos são preservados; Window > Reset Workspace Layout aplica o novo inspetor.
 
-As cinco abas usam o design moderno dos espaços de trabalho. Modify oferece uma paleta compacta de ícones, seções separadas de revelação e anotação e ajustes avançados expansíveis. Puppet inclui um cartão inicial com ações, controles ao vivo agrupados e parâmetros legíveis; a reprodução de movimentos aparece após carregar um rig. Desktop Pet mantém a seleção do rig no topo e divide as configurações em quatro categorias com rolagem: janela, controladores ao vivo, roteiro e atalhos globais. Abrir apenas as configurações não cria a sobreposição na área de trabalho.
+As quatro abas e os dois espaços de trabalho usam o design moderno dos espaços de trabalho. Modify oferece uma paleta compacta de ícones, seções separadas de revelação e anotação e ajustes avançados expansíveis. Puppet inclui um cartão inicial com ações, controles ao vivo agrupados e parâmetros legíveis; a reprodução de movimentos aparece após carregar um rig. Desktop Pet mantém a seleção do rig no topo e divide as configurações em quatro categorias com rolagem: janela, controladores ao vivo, roteiro e atalhos globais. Abrir apenas as configurações não cria a sobreposição na área de trabalho.
 
-Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver dicas. As dicas ausentes são preenchidas nos cinco espaços de trabalho e nos diálogos abertos depois, preservando a ajuda e os caminhos de arquivos existentes. Controles numéricos mostram o intervalo permitido e comandos de menu incluem os atalhos disponíveis. As dicas geradas acompanham mudanças de rótulo, intervalo e idioma, sem copiar valores digitados, incluindo senhas. Ao retornar ao aplicativo com o Paint aberto, a atualização da árvore de pastas, a navegação entre abas e as dicas continuam respondendo.
+Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver dicas. As dicas ausentes são preenchidas nos seis espaços de trabalho e nos diálogos abertos depois, preservando a ajuda e os caminhos de arquivos existentes. Controles numéricos mostram o intervalo permitido e comandos de menu incluem os atalhos disponíveis. As dicas geradas acompanham mudanças de rótulo, intervalo e idioma, sem copiar valores digitados, incluindo senhas. Ao retornar ao aplicativo com o Paint aberto, a atualização da árvore de pastas, a navegação entre abas e as dicas continuam respondendo.
 
 Ao abrir pastas, os resultados consecutivos da varredura são agrupados, evitando reconstruir a visualização a cada lote. As comparações usam consultas indexadas, os metadados iniciais leem apenas atributos sem abrir cabeçalhos de imagens e a lista oculta só é preenchida quando selecionada. Os primeiros resultados continuam aparecendo progressivamente, a ordem final é mantida e o indicador de atividade para ao concluir uma pasta vazia. As prévias da árvore escolhem a primeira imagem sem ordenar toda a lista, usam no máximo dois trabalhadores e dispensam consultas a ícones personalizados de pastas do sistema para reduzir a disputa pelo disco.
 
@@ -899,10 +905,42 @@ e tamanhos dos docks não são guardados.
 
 ----
 
+Espaço de Trabalho Video Edit (Aba Video Edit)
+----------------------------------------------
+
+A aba **Video Edit** (depois de Paint) corta um vídeo em segmentos e exporta o resultado com
+ffmpeg — o binário do ``imageio-ffmpeg``, do qual o Imervue já depende, ou um ``ffmpeg`` no
+``PATH``. Mudar para a aba enquanto o visualizador mostra um vídeo o carrega; ``Open Video…``
+escolhe outro arquivo e ``Use Viewer's Video`` pega o vídeo atual do visualizador. O arquivo
+original nunca é alterado.
+
+* **Prévia** — o próprio player do visualizador: play / pause, barra de busca, volume, velocidade
+  e repetição. A linha do tempo abaixo dele mostra os segmentos mantidos, as marcas In / Out e o
+  cursor de reprodução; clique ou arraste nela para buscar.
+* **Corte** — ``Mark In`` / ``Mark Out`` definem um intervalo no cursor de reprodução e
+  ``Add In–Out`` o mantém como segmento: o primeiro substitui o padrão de vídeo inteiro, os
+  seguintes se somam. ``Split at Playhead`` divide em dois o segmento sob o cursor de reprodução.
+  A lista **Segments** move (``Up`` / ``Down``), remove ou restaura (``Whole Video``) os
+  segmentos, e a exportação os junta na ordem da lista.
+* **Saída** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (com paleta gerada) ou só áudio (M4A);
+  velocidade 0,25×–4× (o som mantém o tom), rotação de 90° / 180° / 270°, espelhamento,
+  resolução (nunca ampliada), taxa de quadros, qualidade, remoção do som, volume 0–200 % e fade
+  in / out. As configurações são lembradas, e a duração da saída é exibida.
+* ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
+  temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
+  exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o
+  resultado.
+* ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo
+  (``clip_frame_01-02-345.png``), nunca por cima de um anterior.
+
+As teclas estão listadas em *Referência de Atalhos de Teclado*.
+
+----
+
 Espaço de Trabalho Puppet (Aba Puppet)
 --------------------------------------
 
-A quarta aba principal — **Puppet** — é um sistema de animação de fantoches 2D
+A aba **Puppet**, aberta em ``Extra Tools`` > ``Workspaces`` > ``Puppet``, é um sistema de animação de fantoches 2D
 com rig construído do zero: rigs de deformação de mesh, parâmetros, motions,
 física, expressões, grupos de pose, sincronização labial e rastreamento por webcam,
 **sem SDK proprietário**, **sem** ``live2d-py``, e com
@@ -976,7 +1014,7 @@ Motions — clique único vincula o motion e inicia a reprodução imediatamente
    O diretório ``examples/`` é empacotado nos builds Nuitka e PyInstaller;
    uma instalação via pip / wheel não o inclui (em um checkout do código-fonte
    os rigs ficam em ``../Rigora/examples/puppet/``).
-2. Clique na aba **Puppet** no topo da janela.
+2. Escolha ``Extra Tools`` > ``Workspaces`` > ``Puppet``.
 3. **File > Examples > Imeru** (ou o dropdown
    **Examples ▾** da barra de ferramentas). O rig carrega centralizado e o
    dock de parâmetros é preenchido com seus sliders.
@@ -1234,7 +1272,7 @@ lote cada pacote Python opcional de uma vez.
 Espaço de Trabalho Desktop Pet (Aba Desktop Pet)
 ------------------------------------------------
 
-Aba 5 — o **Desktop Pet** coloca qualquer personagem ``.puppet`` na
+Aberto em ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``, o **Desktop Pet** coloca qualquer personagem ``.puppet`` na
 sua área de trabalho como uma sobreposição sem moldura e transparente.
 A aba em si é um painel de controle; o personagem propriamente dito é
 uma janela de nível superior separada que compartilha todo o runtime
@@ -1272,7 +1310,7 @@ como:
 Início rápido
 ^^^^^^^^^^^^^
 
-1. Mude para a aba **Desktop Pet**.
+1. Escolha ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``.
 2. Clique em **Load bundled Imeru** para usar o personagem
    incluído, ou em **Open Puppet…** para escolher seu próprio
    arquivo ``.puppet``.
@@ -1963,7 +2001,7 @@ Um TIFF de várias páginas — um documento digitalizado — não é reproduzid
 Reprodução de vídeo
 ------------------------------
 
-Um vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) aberto na grade de miniaturas ou na árvore de arquivos toca no visualizador, com som. Uma barra na parte de baixo traz play / pause, uma barra de busca com o tempo decorrido e o total, mudo, volume, velocidade de reprodução e repetição. Um clique na imagem toca ou pausa, um clique duplo alterna a tela cheia e a roda do mouse muda o volume. Volume, mudo e repetição são lembrados entre sessões. As setas continuam passando para o arquivo anterior ou o próximo, e trocar para outra aba pausa o vídeo. Um arquivo que o mecanismo de mídia não consegue tocar mantém o quadro de capa e mostra o motivo.
+Um vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) aberto na grade de miniaturas ou na árvore de arquivos toca no visualizador, com som. Uma barra na parte de baixo traz play / pause, uma barra de busca com o tempo decorrido e o total, mudo, volume, velocidade de reprodução e repetição. Um clique na imagem toca ou pausa, um clique duplo alterna a tela cheia e a roda do mouse muda o volume. Volume, mudo e repetição são lembrados entre sessões. As setas continuam passando para o arquivo anterior ou o próximo, e trocar para outra aba pausa o vídeo. Um arquivo que o mecanismo de mídia não consegue tocar mantém o quadro de capa e mostra o motivo. A seção *Espaço de Trabalho Video Edit (Aba Video Edit)* mostra como cortar e exportar um vídeo.
 
 .. list-table::
    :header-rows: 1
@@ -2288,7 +2326,7 @@ ignora sem importá-lo e registra o motivo no log.
        desconhecidos são ignorados. Uma string vazia, ou cujos ``{placeholders}`` diferem dos da
        string em inglês do payload para essa chave, é descartada; os problemas são registrados no log
    * - ``on_build_main_tabs(tabs)``
-     - Uma vez enquanto a janela principal é construída, depois das cinco abas embutidas e antes de
+     - Uma vez enquanto a janela principal é construída, depois das quatro abas embutidas e antes de
        ``on_build_menu_bar``; ``Reload Plugins`` não o executa de novo
      - ``tabs``: o ``QTabWidget`` de nível superior da janela principal; adicione uma aba com
        ``tabs.addTab(widget, label)``. Valor de retorno ignorado
@@ -2557,6 +2595,30 @@ Paint
 As teclas das ferramentas estão listadas em *Paleta de Ferramentas (Tira Esquerda)*. ``Settings`` >
 ``Shortcuts…`` na aba Paint remapeia as teclas de ferramenta, tamanho do pincel, camada, desfazer /
 refazer, desmarcar, visualização e cor (``Ctrl + Y`` continua como segunda tecla de Refazer).
+
+Video Edit
+^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Tecla
+     - Ação
+   * - ``Space``
+     - Play / pause
+   * - ``I`` / ``O``
+     - Mark In / Mark Out no cursor de reprodução
+   * - ``A``
+     - Adicionar o intervalo In–Out como segmento
+   * - ``S``
+     - Dividir o segmento sob o cursor de reprodução
+   * - ``Delete``
+     - Remover o segmento selecionado
+   * - ``Left`` / ``Right``
+     - Quadro anterior / seguinte
+   * - ``Shift + Left`` / ``Shift + Right``
+     - Voltar / avançar 5 segundos
 
 ----
 
@@ -3005,6 +3067,22 @@ seção mais completa acima; esta lista é o inventário completo. As entradas q
 o gravam ao lado da origem e acrescentam ``_1``, ``_2`` … quando o nome já existe; as entradas marcadas
 "guardado na receita" são edições não destrutivas das configurações de revelação da imagem. Plugins podem
 adicionar suas próprias entradas a estes submenus.
+
+Espaços de Trabalho (Workspaces)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entrada
+     - O que faz
+   * - ``Puppet``
+     - Abre o espaço de trabalho Puppet como aba (consulte *Espaço de Trabalho Puppet (Aba Puppet)*).
+       O botão de fechar remove a aba e mantém o espaço de trabalho; esta entrada a traz de volta.
+   * - ``Desktop Pet``
+     - Abre o espaço de trabalho Desktop Pet como aba (consulte *Espaço de Trabalho Desktop Pet (Aba
+       Desktop Pet)*). Fechar a aba deixa um pet visível na área de trabalho.
 
 Lote (Batch)
 ^^^^^^^^^^^^

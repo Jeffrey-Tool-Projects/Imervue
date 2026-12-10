@@ -272,3 +272,38 @@ def test_real_clip_plays_frames_and_releases_file(overlay, tmp_path, pump_until)
     overlay.stop()
     clip.unlink()   # the stopped player no longer holds the file open
     assert not clip.exists()
+
+
+def test_idle_player_reports_nothing_and_ignores_seeks(overlay):
+    assert overlay.position_ms() == 0 and overlay.duration_ms() == 0
+    assert overlay.is_playing is False
+    assert overlay.current_frame() is None
+    overlay.seek(500)
+    assert overlay._player.position() == 0                       # noqa: SLF001
+
+
+def test_position_and_duration_signals_carry_ints(overlay):
+    positions, durations = [], []
+    overlay.position_changed.connect(positions.append)
+    overlay.duration_changed.connect(durations.append)
+    overlay._emit_position(1234)                                 # noqa: SLF001
+    overlay._emit_duration(5000)                                 # noqa: SLF001
+    assert positions == [1234] and durations == [5000]
+    assert all(type(v) is int for v in positions + durations)
+
+
+def test_open_without_autoplay_waits_paused_on_a_frame(overlay, tmp_path, pump_until):
+    clip = tmp_path / "clip.mp4"
+    _write_clip(clip)
+    overlay._audio.setMuted(True)                                # noqa: SLF001
+    durations = []
+    overlay.duration_changed.connect(durations.append)
+    overlay.open(str(clip), autoplay=False)
+    assert pump_until(lambda: overlay.current_frame() is not None, timeout=10.0)
+    assert overlay.is_playing is False
+    assert pump_until(lambda: overlay.duration_ms() > 0)
+    assert durations and durations[-1] == overlay.duration_ms()
+    overlay.seek(10 ** 9)                                         # clamped to the end
+    assert overlay._player.position() <= overlay.duration_ms()   # noqa: SLF001
+    overlay.seek(500)
+    assert pump_until(lambda: overlay.position_ms() == 500)
