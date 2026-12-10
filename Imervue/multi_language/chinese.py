@@ -3244,4 +3244,6 @@ chinese_word_dict = {
     "video_edit_use_viewer": "使用查看器的视频",
     "video_edit_videos": "视频",
     "video_edit_volume": "音量：",
+    "video_edit_same_as_source": "请选择其他文件：导出不能覆盖正在编辑的视频。",
+    "video_edit_target_locked": "无法覆盖目标文件：它正被其他程序打开。请先在该程序中关闭，或换个文件名导出。",
 }

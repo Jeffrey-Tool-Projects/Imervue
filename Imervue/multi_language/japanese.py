@@ -3260,4 +3260,6 @@ japanese_word_dict = {
     "video_edit_use_viewer": "ビューアーの動画を使う",
     "video_edit_videos": "動画",
     "video_edit_volume": "音量：",
+    "video_edit_same_as_source": "別のファイルを選んでください：編集中の動画には上書きできません。",
+    "video_edit_target_locked": "書き出し先を置き換えられません：他のプログラムで開かれています。そちらで閉じるか、別の名前で書き出してください。",
 }

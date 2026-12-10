@@ -3263,4 +3263,6 @@ korean_word_dict = {
     "video_edit_use_viewer": "뷰어의 동영상 사용",
     "video_edit_videos": "동영상",
     "video_edit_volume": "음량:",
+    "video_edit_same_as_source": "다른 파일을 선택하세요. 편집 중인 동영상에는 덮어쓸 수 없습니다.",
+    "video_edit_target_locked": "대상 파일을 바꿀 수 없습니다. 다른 프로그램에서 열려 있습니다. 그 프로그램에서 닫거나 다른 이름으로 내보내세요.",
 }

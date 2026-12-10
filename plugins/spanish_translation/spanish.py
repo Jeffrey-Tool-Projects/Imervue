@@ -1927,4 +1927,6 @@ spanish_word_dict.update({
     "video_edit_use_viewer": "Usar el vídeo del visor",
     "video_edit_videos": "Vídeos",
     "video_edit_volume": "Volumen:",
+    "video_edit_same_as_source": "Elige otro archivo: la exportación no puede reemplazar el vídeo que se está editando.",
+    "video_edit_target_locked": "No se puede reemplazar el destino: está abierto en otro programa. Ciérralo allí o exporta con otro nombre.",
 })

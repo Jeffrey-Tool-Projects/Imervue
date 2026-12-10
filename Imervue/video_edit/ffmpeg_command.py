@@ -9,6 +9,7 @@ stream summary ``ffmpeg -i`` prints, and :func:`progress_fraction` reads the
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 
@@ -35,6 +36,9 @@ _CRF = {
     FORMAT_WEBM: {"high": 24, "medium": 32, "low": 40},
 }
 _AUDIO_BITRATE = {"high": "256k", "medium": "192k", "low": "128k"}
+# ffmpeg muxer of each format: the export writes to a temporary name without the
+# video extension (so the browser does not pick it up), so the format is named.
+MUXERS = {FORMAT_MP4: "mp4", FORMAT_WEBM: "webm", FORMAT_GIF: "gif", FORMAT_M4A: "ipod"}
 _TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]}
 
 _DURATION_RE = re.compile(r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
@@ -264,7 +268,17 @@ def export_command(ffmpeg: str, source: str, output: str, segments: tuple[Segmen
         command += ["-map", label]
     if settings.fmt == FORMAT_M4A:
         command.append("-vn")
-    return command + encoder_args(settings, probe.has_audio) + [output]
+    return command + encoder_args(settings, probe.has_audio) + ["-f", MUXERS[settings.fmt], output]
+
+
+def same_file(a: str, b: str) -> bool:
+    """Whether paths ``a`` and ``b`` name one file (case and separators ignored on Windows)."""
+    if os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b)):
+        return True
+    try:
+        return os.path.samefile(a, b)
+    except OSError:   # either one missing: they cannot be the same existing file
+        return False
 
 
 def snapshot_name(source_stem: str, position_ms: int) -> str:

@@ -31,12 +31,52 @@ def _collect(signal) -> list:
     return results
 
 
-def test_partial_path_is_hidden_beside_the_target_with_its_extension(tmp_path):
+def test_partial_path_is_hidden_beside_the_target_without_a_video_extension(tmp_path):
+    from Imervue.image.formats import VIEWER_EXTENSIONS
     target = tmp_path / "movie.webm"
     partial = Path(vw.partial_path(str(target)))
     assert partial.parent == tmp_path
-    assert partial.suffix == ".webm" and partial.name.startswith(".movie.")
+    assert partial.name.startswith(".movie.webm.") and partial.suffix == ".part"
+    assert partial.suffix not in VIEWER_EXTENSIONS      # the browser never lists it
     assert partial != Path(vw.partial_path(str(target)))   # a fresh name each time
+
+
+def test_move_into_place_retries_a_briefly_locked_target(tmp_path, monkeypatch):
+    real_replace = vw.os.replace
+    calls = []
+
+    def flaky(src, dst):
+        calls.append(1)
+        if len(calls) < 3:
+            raise PermissionError(5, "Access is denied")
+        real_replace(src, dst)
+
+    monkeypatch.setattr(vw.os, "replace", flaky)
+    monkeypatch.setattr(vw.time, "sleep", lambda _s: None)
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"new")
+    assert vw.move_into_place(str(partial), str(target)) is None
+    assert len(calls) == 3 and target.read_bytes() == b"new"
+
+
+def test_move_into_place_reports_a_target_that_stays_locked(tmp_path, monkeypatch):
+    def refuse(*_args):
+        raise PermissionError(5, "Access is denied")
+
+    sleeps = []
+    monkeypatch.setattr(vw.os, "replace", refuse)
+    monkeypatch.setattr(vw.time, "sleep", sleeps.append)
+    assert vw.move_into_place(str(tmp_path / "p"), str(tmp_path / "t")) == vw.TARGET_LOCKED
+    assert len(sleeps) == vw._MOVE_ATTEMPTS - 1                       # noqa: SLF001
+
+
+def test_move_into_place_reports_other_errors_at_once(tmp_path, monkeypatch):
+    def gone(*_args):
+        raise FileNotFoundError(2, "No such file")
+
+    monkeypatch.setattr(vw.os, "replace", gone)
+    monkeypatch.setattr(vw.time, "sleep", lambda _s: pytest.fail("no retry"))
+    assert "No such file" in vw.move_into_place(str(tmp_path / "p"), str(tmp_path / "t"))
 
 
 def test_probe_reports_a_real_clip(qapp, sample_video_clip, pump_until):
@@ -153,7 +193,7 @@ def test_cancelled_export_writes_nothing(qapp, sample_video_clip, tmp_path, pump
         assert pump_until(lambda: bool(done), timeout=60)
     finally:
         worker.wait()
-    assert done == [(False, "cancelled")]
+    assert done == [(False, vw.CANCELLED)]
     assert list(folder.iterdir()) == []
 
 
@@ -162,13 +202,14 @@ def test_move_failure_is_reported(qapp, sample_video_clip, tmp_path, monkeypatch
         raise PermissionError("locked")
 
     monkeypatch.setattr(vw.os, "replace", refuse)
+    monkeypatch.setattr(vw.time, "sleep", lambda _s: None)
     folder = _out_dir(tmp_path)
     output = folder / "out.mp4"
     worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 500),),
                              VideoExportSettings(), _AV)
     done = _collect(worker.done)
     worker.run()
-    assert done == [(False, "locked")]
+    assert done == [(False, vw.TARGET_LOCKED)]
     assert list(folder.iterdir()) == []
 
 

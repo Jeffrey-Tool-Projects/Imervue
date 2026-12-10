@@ -3288,4 +3288,6 @@ english_word_dict = {
     "video_edit_use_viewer": "Use Viewer's Video",
     "video_edit_videos": "Videos",
     "video_edit_volume": "Volume:",
+    "video_edit_same_as_source": "Choose another file: the export can't replace the video being edited.",
+    "video_edit_target_locked": "Can't replace the target: it is open in another program. Close it there, or export under another name.",
 }

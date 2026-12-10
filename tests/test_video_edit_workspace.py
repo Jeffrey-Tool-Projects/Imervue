@@ -278,3 +278,24 @@ def test_loading_while_exporting_is_refused(workspace, tmp_path, monkeypatch):
     workspace.load(str(tmp_path / "b.mp4"))
     assert workspace.source == str(tmp_path / "a.mp4")
     assert workspace._status.text() == "Wait for the export to finish."   # noqa: SLF001
+
+
+def test_exporting_over_the_video_being_edited_is_refused(workspace, tmp_path, monkeypatch):
+    source = tmp_path / "Clip.mp4"
+    workspace.load(str(source))
+    started = []
+    monkeypatch.setattr(vw.ExportWorker, "start", lambda self: started.append(self))
+    assert workspace.export_to(str(tmp_path / "clip.mp4").replace("\\", "/")) is False
+    assert started == [] and not workspace.export_running
+    assert "can't replace the video being edited" in workspace._status.text()   # noqa: SLF001
+    assert workspace.export_to(str(tmp_path / "clip_edit.mp4")) is True
+    assert len(started) == 1
+    workspace._export_worker = None                            # noqa: SLF001 - never started
+
+
+def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._on_exported(False, vw.TARGET_LOCKED)            # noqa: SLF001
+    assert "open in another program" in workspace._status.text()   # noqa: SLF001
+    workspace._on_exported(False, "disk full")                 # noqa: SLF001
+    assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001

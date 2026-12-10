@@ -3244,4 +3244,6 @@ traditional_chinese_word_dict = {
     "video_edit_use_viewer": "使用檢視器的影片",
     "video_edit_videos": "影片",
     "video_edit_volume": "音量：",
+    "video_edit_same_as_source": "請選擇其他檔案：匯出不能覆蓋正在編輯的影片。",
+    "video_edit_target_locked": "無法覆蓋目標檔：它正被其他程式開啟。請先在該程式中關閉，或改用其他檔名匯出。",
 }

@@ -14,6 +14,7 @@ import os
 import subprocess  # nosec B404  # runs the ffmpeg binary found by find_ffmpeg
 import sys
 import tempfile
+import time
 import uuid
 from pathlib import Path
 
@@ -37,6 +38,13 @@ logger = logging.getLogger("Imervue.video_edit")
 _PROBE_TIMEOUT_S = 30
 _STDERR_TAIL = 600
 _PERCENT = 100
+# A file just written is often held for a moment by a virus scanner or the
+# search indexer; moving the export over the target retries that long.
+_MOVE_ATTEMPTS = 5
+_MOVE_RETRY_S = 0.2
+CANCELLED = "cancelled"
+# done(False, TARGET_LOCKED): the target is open in another program.
+TARGET_LOCKED = "target-locked"
 NO_FFMPEG = "ffmpeg was not found: install imageio-ffmpeg or put ffmpeg on PATH"
 
 
@@ -48,9 +56,31 @@ def _process_options() -> dict:
 
 
 def partial_path(output: str) -> str:
-    """A temporary name beside ``output`` with its extension, so ffmpeg picks the same format."""
+    """A temporary name beside ``output`` without a video extension.
+
+    The browser lists video files, so a ``.mp4`` partial would be thumbnailed
+    (and held open) while ffmpeg writes it; the muxer is named on the command
+    line instead.
+    """
     target = Path(output)
-    return str(target.with_name(f".{target.stem}.{uuid.uuid4().hex[:8]}.part{target.suffix}"))
+    return str(target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.part"))
+
+
+def move_into_place(partial: str, output: str) -> str | None:
+    """Move ``partial`` over ``output``; return None, :data:`TARGET_LOCKED` or the error text."""
+    for attempt in range(_MOVE_ATTEMPTS):
+        try:
+            os.replace(partial, output)
+            return None
+        except PermissionError as exc:
+            if attempt == _MOVE_ATTEMPTS - 1:
+                logger.warning("The export target %s stays locked: %s", output, exc)
+                return TARGET_LOCKED
+            time.sleep(_MOVE_RETRY_S)
+        except OSError as exc:
+            logger.warning("Could not move the export into place: %s", exc)
+            return str(exc)
+    return TARGET_LOCKED
 
 
 class ProbeWorker(QThread):
@@ -112,7 +142,7 @@ class ExportWorker(QThread):
         return self._output
 
     def abort(self) -> None:
-        """Stop the export; the run then reports ``done(False, "cancelled")``."""
+        """Stop the export; the run then reports ``done(False, CANCELLED)``."""
         self._aborted = True
         terminate_process(self._proc)
 
@@ -128,13 +158,9 @@ class ExportWorker(QThread):
             logger.exception("Video export to %s failed", self._output)
             error = str(exc) or type(exc).__name__
         if self._aborted:
-            error = "cancelled"
+            error = CANCELLED
         if error is None:
-            try:
-                os.replace(partial, self._output)
-            except OSError as exc:
-                logger.warning("Could not move the export into place: %s", exc)
-                error = str(exc)
+            error = move_into_place(partial, self._output)
         if error is not None:
             Path(partial).unlink(missing_ok=True)
             self.done.emit(False, error)

@@ -180,7 +180,7 @@ def test_export_command_shape():
                                 VideoExportSettings(fmt="m4a"), _AV)
     assert command[:8] == ["ff", "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1",
                            "-nostats", "-i"]
-    assert command[8] == "in.mp4" and command[-1] == "out.m4a"
+    assert command[8] == "in.mp4" and command[-3:] == ["-f", "ipod", "out.m4a"]
     assert command[command.index("-map") + 1] == "[aout]"
     assert "-vn" in command
 
@@ -273,3 +273,28 @@ def test_parse_probe_takes_the_picture_size_not_a_codec_tag():
 def test_parse_probe_ignores_audio_mentions_outside_stream_lines():
     text = "  Duration: 00:00:02.00\n  Metadata: comment: Audio: none\n"
     assert fc.parse_probe(text).has_audio is False
+
+
+@pytest.mark.parametrize(("fmt", "muxer"), [("mp4", "mp4"), ("webm", "webm"), ("gif", "gif")])
+def test_export_command_names_the_muxer(fmt, muxer):
+    command = fc.export_command("ff", "in.mp4", "out.part", (Segment(0, 1000),),
+                                VideoExportSettings(fmt=fmt), _AV)
+    assert command[-3:] == ["-f", muxer, "out.part"]
+
+
+def test_same_file(tmp_path):
+    a = tmp_path / "Clip.mp4"
+    a.write_bytes(b"x")
+    assert fc.same_file(str(a), str(a))
+    assert fc.same_file(str(a), str(tmp_path / "sub" / ".." / "Clip.mp4"))
+    assert not fc.same_file(str(a), str(tmp_path / "other.mp4"))     # missing: not the same
+    b = tmp_path / "copy.mp4"
+    b.write_bytes(b"x")
+    assert not fc.same_file(str(a), str(b))
+
+
+@pytest.mark.skipif(__import__("sys").platform != "win32", reason="Windows paths ignore case")
+def test_same_file_ignores_case_on_windows(tmp_path):
+    a = tmp_path / "Clip.mp4"
+    a.write_bytes(b"x")
+    assert fc.same_file(str(a), str(tmp_path / "clip.MP4").replace("\\", "/"))

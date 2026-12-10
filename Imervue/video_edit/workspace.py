@@ -45,6 +45,7 @@ from Imervue.video_edit.ffmpeg_command import (
     ProbeResult,
     VideoEditError,
     check_exportable,
+    same_file,
     snapshot_name,
 )
 from Imervue.video_edit.project import (
@@ -61,7 +62,7 @@ from Imervue.video_edit.project import (
 )
 from Imervue.video_edit.settings_panel import VideoSettingsPanel
 from Imervue.video_edit.timeline_widget import TimelineWidget
-from Imervue.video_edit.workers import ExportWorker, ProbeWorker
+from Imervue.video_edit.workers import CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker
 
 logger = logging.getLogger("Imervue.video_edit")
 
@@ -512,6 +513,12 @@ class VideoEditWorkspace(QWidget):
         probe = self._check_exportable()
         if probe is None or self.export_running:
             return False
+        if same_file(output, self._source):
+            # The original is never replaced: it is also open in the preview.
+            self._set_status(_tr(
+                "video_edit_same_as_source",
+                "Choose another file: the export can't replace the video being edited."))
+            return False
         self._player.pause()
         worker = ExportWorker(self._source, output, self._segments, self._settings, probe)
         worker.progress.connect(self._progress.setValue)
@@ -538,9 +545,14 @@ class VideoEditWorkspace(QWidget):
             self._last_output = message
             self._progress.setValue(100)
             self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
-        elif message == "cancelled":
+        elif message == CANCELLED:
             self._progress.setValue(0)
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
+        elif message == TARGET_LOCKED:
+            self._set_status(_tr(
+                "video_edit_target_locked",
+                "Can't replace the target: it is open in another program. "
+                "Close it there, or export under another name."))
         else:
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))
