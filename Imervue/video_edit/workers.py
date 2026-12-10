@@ -78,6 +78,10 @@ class ProbeWorker(QThread):
             logger.warning("Could not read %s: %s", self._source, exc)
             self.done.emit(self._source, None, str(exc))
             return
+        except Exception as exc:  # noqa: BLE001 - the tab waits for this signal
+            logger.exception("Reading %s failed", self._source)
+            self.done.emit(self._source, None, str(exc))
+            return
         probe = parse_probe(result.stderr)
         if not (probe.has_video or probe.has_audio):
             self.done.emit(self._source, None, result.stderr.strip()[-_STDERR_TAIL:])
@@ -120,6 +124,9 @@ class ExportWorker(QThread):
         except (OSError, VideoEditError) as exc:
             logger.warning("Video export to %s failed: %s", self._output, exc)
             error = str(exc)
+        except Exception as exc:  # noqa: BLE001 - the tab waits for this signal
+            logger.exception("Video export to %s failed", self._output)
+            error = str(exc) or type(exc).__name__
         if self._aborted:
             error = "cancelled"
         if error is None:

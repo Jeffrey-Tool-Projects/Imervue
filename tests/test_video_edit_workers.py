@@ -177,3 +177,31 @@ def test_process_options(monkeypatch, platform):
     monkeypatch.setattr(vw.sys, "platform", platform)
     options = vw._process_options()  # noqa: SLF001
     assert ("creationflags" in options) is (platform == "win32")
+
+
+def test_an_unexpected_probe_error_is_still_reported(qapp, monkeypatch):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ff")
+
+    def broken(*_args, **_kwargs):
+        raise UnicodeError("odd bytes")
+
+    monkeypatch.setattr(vw.subprocess, "run", broken)
+    worker = vw.ProbeWorker("clip.mp4")
+    results = _collect(worker.done)
+    worker.run()
+    assert results == [("clip.mp4", None, "odd bytes")]
+
+
+def test_an_unexpected_export_error_is_still_reported(qapp, monkeypatch, tmp_path):
+    def broken(*_args, **_kwargs):
+        raise MemoryError
+
+    monkeypatch.setattr(vw, "export_command", broken)
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ff")
+    folder = _out_dir(tmp_path)
+    worker = vw.ExportWorker("in.mp4", str(folder / "o.mp4"), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    assert done == [(False, "MemoryError")]
+    assert list(folder.iterdir()) == []
