@@ -37,10 +37,15 @@ _CRF = {
 _AUDIO_BITRATE = {"high": "256k", "medium": "192k", "low": "128k"}
 _TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]}
 
-_DURATION_RE = re.compile(r"Duration:\s*(\d+):(\d{2}):(\d{2}(?:\.\d+)?)")
-_VIDEO_RE = re.compile(r"Stream #\d+:\d+.*?: Video: .*?(\d{2,5})x(\d{2,5})")
+_DURATION_RE = re.compile(r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
+# Applied to one stream line only, after a plain substring test picked it.
+_SIZE_RE = re.compile(r"\b(\d{2,5})x(\d{2,5})\b")
 _FPS_RE = re.compile(r"(\d+(?:\.\d+)?) fps")
-_AUDIO_RE = re.compile(r"Stream #\d+:\d+.*?: Audio: ")
+_STREAM = "Stream #"
+_VIDEO_TAG = ": Video: "
+_AUDIO_TAG = ": Audio: "
+_NORMAL_SPEED = 1.0
+_SPEED_TOLERANCE = 1e-9
 
 
 class VideoEditError(ValueError):
@@ -75,16 +80,20 @@ def parse_probe(text: str) -> ProbeResult:
     if match:
         hours, minutes, seconds = int(match[1]), int(match[2]), float(match[3])
         duration_ms = round((hours * 3600 + minutes * 60 + seconds) * _MS_PER_S)
+    streams = [line for line in text.splitlines() if line.lstrip().startswith(_STREAM)]
+    video_line = next((line for line in streams if _VIDEO_TAG in line), "")
     width = height = 0
     fps = 0.0
-    video_line = next((line for line in text.splitlines() if _VIDEO_RE.search(line)), "")
     if video_line:
-        size = _VIDEO_RE.search(video_line)
-        width, height = int(size[1]), int(size[2])
+        # The codec names come first, so the size is the last WxH on the line.
+        sizes = _SIZE_RE.findall(video_line.split(_VIDEO_TAG, 1)[1])
+        if sizes:
+            width, height = int(sizes[-1][0]), int(sizes[-1][1])
         rate = _FPS_RE.search(video_line)
         fps = float(rate[1]) if rate else 0.0
+    has_audio = any(_AUDIO_TAG in line for line in streams)
     return ProbeResult(duration_ms, width, height, fps,
-                       has_video=bool(video_line), has_audio=bool(_AUDIO_RE.search(text)))
+                       has_video=bool(video_line), has_audio=has_audio)
 
 
 def atempo_chain(speed: float) -> list[str]:
@@ -99,9 +108,14 @@ def atempo_chain(speed: float) -> list[str]:
     while remaining < _ATEMPO_MIN:
         filters.append(f"atempo={_ATEMPO_MIN:g}")
         remaining /= _ATEMPO_MIN
-    if abs(remaining - 1.0) > 1e-9 or not filters:
+    if changes_speed(remaining) or not filters:
         filters.append(f"atempo={remaining:.6g}")
     return filters
+
+
+def changes_speed(speed: float) -> bool:
+    """Whether ``speed`` differs from normal playback (a tolerance, not float equality)."""
+    return abs(speed - _NORMAL_SPEED) > _SPEED_TOLERANCE
 
 
 def output_duration_s(segments: tuple[Segment, ...], speed: float) -> float:
@@ -125,7 +139,7 @@ def _fades(kind: str, settings: VideoExportSettings, duration_s: float) -> list[
 def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]:
     """The picture changes, in order: speed, rotation, flips, size, rate, fades, pixel format."""
     filters = []
-    if settings.speed != 1.0:
+    if changes_speed(settings.speed):
         filters.append(f"setpts=PTS/{settings.speed:g}")
     filters += _TRANSPOSE.get(settings.rotation, [])
     if settings.flip_h:
@@ -146,7 +160,7 @@ def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]
 
 def audio_filters(settings: VideoExportSettings, duration_s: float) -> list[str]:
     """The sound changes, in order: speed, volume, fades."""
-    filters = atempo_chain(settings.speed) if settings.speed != 1.0 else []
+    filters = atempo_chain(settings.speed) if changes_speed(settings.speed) else []
     if settings.volume != 100:
         filters.append(f"volume={settings.volume / 100:g}")
     return filters + _fades("afade", settings, duration_s)
@@ -195,9 +209,9 @@ def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSetti
         parts += video_parts
         if settings.fmt == FORMAT_GIF:
             _chain(parts, label, video_filters(settings, duration_s), "[vpre]")
-            parts.append("[vpre]split[g0][g1]")
-            parts.append("[g0]palettegen=stats_mode=diff[pal]")
-            parts.append("[g1][pal]paletteuse=dither=sierra2_4a[vout]")
+            parts.extend(("[vpre]split[g0][g1]",
+                          "[g0]palettegen=stats_mode=diff[pal]",
+                          "[g1][pal]paletteuse=dither=sierra2_4a[vout]"))
         else:
             _chain(parts, label, video_filters(settings, duration_s), "[vout]")
         maps.append("[vout]")

@@ -21,6 +21,10 @@ _KOREAN_TRACBDB85C20BCF5C0 = '경로 복사'
 _KOREAN_TRC0ACC6A9C79020C9 = '사용자 지정'
 _KOREAN_TRCC3DC5D020B9DECD = '창에 맞추기'
 
+# Strings used three times or more, kept once (SonarQube S1192).
+_EXPORT_ELLIPSIS = "내보내기…"
+_SAVED_PATH = "{path} 저장됨"
+
 korean_word_dict = {
     "rigora_missing_notice": 'Puppet과 Desktop Pet에는 Rigora가 필요하지만 설치되어 있지 않습니다. 「Rigora 설치」를 누르면 Rigora의 공개 GitHub 저장소에서 0.1.1 버전을 내려받아 설치합니다. 소스 설치와 패키징 실행 파일 모두에서 동작하며, 설치가 끝나면 탭이 바로 열립니다.',
     "rigora_install_button": 'Rigora 설치',
@@ -35,7 +39,7 @@ korean_word_dict = {
     "smart_albums_auto": "위치로 자동 생성",
     "smart_albums_auto_done": "{n}개의 위치 앨범을 생성했습니다",
     "smart_albums_auto_none": "GPS 정보가 있는 이미지가 없습니다",
-    "smart_albums_export": "내보내기…",
+    "smart_albums_export": _EXPORT_ELLIPSIS,
     "smart_albums_import": "가져오기…",
     "smart_albums_exported": "{n}개의 앨범을 내보냈습니다",
     "smart_albums_imported": "{n}개의 앨범을 가져왔습니다",
@@ -1758,7 +1762,7 @@ korean_word_dict = {
     "local_contrast_clarity": "선명도:",
     "local_contrast_texture": "텍스처:",
     "local_contrast_apply": "적용 및 저장",
-    "local_contrast_done": "{path} 저장됨",
+    "local_contrast_done": _SAVED_PATH,
     "local_contrast_failed": "조정 실패",
 
     # --- Image Inspector (scopes) ---
@@ -1868,7 +1872,7 @@ korean_word_dict = {
     "colormap_failed": "컬러맵 실패",
     "stats_title": "이미지 통계",
     "stats_export_csv": "히스토그램 CSV 내보내기…",
-    "stats_exported": "{path} 저장됨",
+    "stats_exported": _SAVED_PATH,
 
     # --- Distort / pixel sort / anaglyph ---
     "distort_title": "왜곡",
@@ -2447,7 +2451,7 @@ korean_word_dict = {
     "paint_animation_delete_frame": "프레임 삭제",
     "paint_animation_fps_tooltip": "초당 재생 프레임 수",
     "paint_animation_play_tooltip": "선택한 FPS로 타임라인 반복 재생",
-    "paint_animation_export": "내보내기…",
+    "paint_animation_export": _EXPORT_ELLIPSIS,
     "paint_animation_export_tooltip": "선택한 FPS로 프레임을 GIF, WebP, PNG 애니메이션으로 저장",
     "paint_animation_export_title": "애니메이션 내보내기",
     "paint_animation_export_done": "애니메이션을 내보냈습니다",
@@ -3211,7 +3215,7 @@ korean_word_dict = {
     "video_edit_cancelled": "내보내기를 취소했습니다.",
     "video_edit_cannot_export": "내보낼 수 없습니다: {error}",
     "video_edit_empty": "동영상을 열거나 Imervue 탭에서 동영상을 표시하면 여기서 편집할 수 있습니다.",
-    "video_edit_export": "내보내기…",
+    "video_edit_export": _EXPORT_ELLIPSIS,
     "video_edit_export_failed": "내보내기 실패: {error}",
     "video_edit_exporting": "내보내는 중…",
     "video_edit_fade_in": "페이드 인:",
@@ -3249,7 +3253,7 @@ korean_word_dict = {
     "video_edit_resolution": "해상도:",
     "video_edit_rotate": "회전:",
     "video_edit_save_failed": "{path}을(를) 저장할 수 없습니다.",
-    "video_edit_saved": "{path} 저장됨",
+    "video_edit_saved": _SAVED_PATH,
     "video_edit_segments": "구간",
     "video_edit_show_in_folder": "폴더에서 보기",
     "video_edit_snapshot": "프레임 저장…",

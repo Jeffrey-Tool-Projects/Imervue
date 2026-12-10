@@ -252,3 +252,24 @@ def test_real_exports_have_the_expected_length_size_and_sound(
     assert out.duration_ms == pytest.approx(length_ms, abs=150)
     assert (out.width, out.height) == size
     assert out.has_audio is audio
+
+
+@pytest.mark.parametrize(("speed", "changed"), [
+    (1.0, False), (1.0 + 1e-12, False), (0.999, True), (1.001, True), (2.0, True),
+])
+def test_changes_speed_uses_a_tolerance(speed, changed):
+    assert fc.changes_speed(speed) is changed
+
+
+def test_parse_probe_takes_the_picture_size_not_a_codec_tag():
+    text = ("  Duration: 00:00:02.00, start: 0.0\n"
+            "  Stream #0:0: Video: hevc (Main 10) (hvc1 / 0x31637668), yuv420p10le, "
+            "3840x2160 [SAR 1:1 DAR 16:9], 59.94 fps\n")
+    probe = fc.parse_probe(text)
+    assert (probe.width, probe.height, probe.fps) == (3840, 2160, 59.94)
+    assert probe.has_video and not probe.has_audio
+
+
+def test_parse_probe_ignores_audio_mentions_outside_stream_lines():
+    text = "  Duration: 00:00:02.00\n  Metadata: comment: Audio: none\n"
+    assert fc.parse_probe(text).has_audio is False

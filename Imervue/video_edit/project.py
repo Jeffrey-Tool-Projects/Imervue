@@ -7,7 +7,7 @@ persist in ``user_setting.json``.
 """
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, replace
+from dataclasses import asdict, dataclass
 from typing import Any
 
 # A segment shorter than this is a slip of the mouse, not an edit.
@@ -201,8 +201,7 @@ class VideoExportSettings:
         base = cls()
         if not isinstance(data, dict):
             return base
-        return replace(
-            base,
+        return cls(
             fmt=_choice(data.get("fmt"), OUTPUT_FORMATS, base.fmt),
             speed=float(_choice(data.get("speed"), SPEEDS, base.speed)),
             rotation=int(_choice(data.get("rotation"), ROTATIONS, base.rotation)),

@@ -38,6 +38,9 @@ _ENGLISH_FIT_TO_WINDOW = 'Fit to Window'
 _ENGLISH_SATURATION = 'Saturation:'
 _ENGLISH_RADIUS_PX = 'Radius (px):'
 
+# Strings used three times or more, kept once (SonarQube S1192).
+_EXPORT_ELLIPSIS = "Export…"
+
 english_word_dict = {
     "rigora_missing_notice": 'Puppet and Desktop Pet require Rigora, which is not installed. Install Rigora downloads Rigora 0.1.1 from its public GitHub repository and installs it, in a source installation and in the packaged executable alike; the tabs open once it finishes.',
     "rigora_install_button": 'Install Rigora',
@@ -52,7 +55,7 @@ english_word_dict = {
     "smart_albums_auto": "Auto by location",
     "smart_albums_auto_done": "Created {n} location album(s)",
     "smart_albums_auto_none": "No geotagged images found",
-    "smart_albums_export": "Export…",
+    "smart_albums_export": _EXPORT_ELLIPSIS,
     "smart_albums_import": "Import…",
     "smart_albums_exported": "Exported {n} album(s)",
     "smart_albums_imported": "Imported {n} album(s)",
@@ -2473,7 +2476,7 @@ english_word_dict = {
     "paint_animation_delete_frame": "Delete frame",
     "paint_animation_fps_tooltip": "Playback frames per second",
     "paint_animation_play_tooltip": "Cycle the timeline at the chosen FPS",
-    "paint_animation_export": "Export…",
+    "paint_animation_export": _EXPORT_ELLIPSIS,
     "paint_animation_export_tooltip": "Save the frames as an animated GIF, WebP or PNG at the chosen FPS",
     "paint_animation_export_title": "Export Animation",
     "paint_animation_export_done": "Exported animation",
@@ -3237,7 +3240,7 @@ english_word_dict = {
     "video_edit_cancelled": "Export cancelled.",
     "video_edit_cannot_export": "Can't export: {error}",
     "video_edit_empty": "Open a video, or show one in the Imervue tab, to edit it here.",
-    "video_edit_export": "Export…",
+    "video_edit_export": _EXPORT_ELLIPSIS,
     "video_edit_export_failed": "Export failed: {error}",
     "video_edit_exporting": "Exporting…",
     "video_edit_fade_in": "Fade in:",
