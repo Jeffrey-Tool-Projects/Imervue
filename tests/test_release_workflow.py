@@ -36,6 +36,8 @@ LOCKED_INSTALL = ("python -m pip install --require-hashes --only-binary :all: "
 RELEASE_JOB = "release"
 BUILD_EXE_JOB = "build-exe-windows"
 PUBLISH_JOB = "publish-release"
+# Builds and uploads to PyPI after the tag exists; the only job with the token.
+PYPI_JOB = "publish-pypi"
 
 
 @pytest.fixture(scope="module")
@@ -51,6 +53,11 @@ def jobs(workflow) -> dict:
 @pytest.fixture(scope="module")
 def release_steps(jobs) -> list[dict]:
     return jobs[RELEASE_JOB]["steps"]
+
+
+@pytest.fixture(scope="module")
+def pypi_steps(jobs) -> list[dict]:
+    return jobs[PYPI_JOB]["steps"]
 
 
 @pytest.fixture(scope="module")
@@ -97,7 +104,7 @@ def test_workflow_default_permissions_are_read_only(workflow):
 # ---------------------------------------------------------------------------
 
 
-REQUIRED_JOBS = (RELEASE_JOB, BUILD_EXE_JOB, PUBLISH_JOB)
+REQUIRED_JOBS = (RELEASE_JOB, PYPI_JOB, BUILD_EXE_JOB, PUBLISH_JOB)
 
 
 @pytest.mark.parametrize("job_name", REQUIRED_JOBS)
@@ -158,7 +165,16 @@ def test_publish_release_grants_contents_write(jobs):
 def test_publish_release_depends_on_both_upstream_jobs(jobs):
     needs = jobs[PUBLISH_JOB]["needs"]
     assert RELEASE_JOB in needs
+    assert PYPI_JOB in needs
     assert BUILD_EXE_JOB in needs
+
+
+def test_pypi_job_waits_for_the_tag_and_the_native_wheels(jobs):
+    """The release job tags first; the native wheels are built from that tag,
+    and only then does publish-pypi assemble and upload the whole set."""
+    needs = jobs[PYPI_JOB]["needs"]
+    assert RELEASE_JOB in needs
+    assert "native-wheels" in needs
 
 
 # ---------------------------------------------------------------------------
@@ -200,9 +216,9 @@ def test_bump_step_reads_pr_labels(release_steps):
 # ---------------------------------------------------------------------------
 
 
-def test_twine_upload_uses_token_username(release_steps):
+def test_twine_upload_uses_token_username(pypi_steps):
     upload_step = next(
-        s for s in release_steps if s.get("name") == "Upload to PyPI with twine"
+        s for s in pypi_steps if s.get("name") == "Upload to PyPI with twine"
     )
     assert upload_step["env"]["TWINE_USERNAME"] == "__token__"
     # The password must come from a secret, never a literal.
@@ -210,11 +226,11 @@ def test_twine_upload_uses_token_username(release_steps):
     assert "secrets.PYPI_API_TOKEN" in pw
 
 
-def test_upload_runs_twine_check_before_upload(release_steps):
+def test_upload_runs_twine_check_before_upload(pypi_steps):
     """``twine check`` catches malformed long-description metadata
     before we burn an upload slot on PyPI (uploads are immutable)."""
     upload_step = next(
-        s for s in release_steps if s.get("name") == "Upload to PyPI with twine"
+        s for s in pypi_steps if s.get("name") == "Upload to PyPI with twine"
     )
     snippet = upload_step["run"]
     check_idx = snippet.find("twine check")
@@ -222,30 +238,43 @@ def test_upload_runs_twine_check_before_upload(release_steps):
     assert 0 <= check_idx < upload_idx, "twine check must precede twine upload"
 
 
-def test_release_installs_the_hash_locked_tooling_before_the_bump(release_steps):
-    """The job that uploads to PyPI installs one hash-locked file. It does so
-    before the version bump, so a lock that fails to install stops the job
-    before a tag is pushed."""
-    installs = {s["name"]: s["run"].strip() for s in release_steps
+def test_pypi_job_installs_only_the_hash_locked_tooling(pypi_steps):
+    """The job that uploads to PyPI installs one hash-locked file, before it
+    builds anything, and nothing else."""
+    installs = {s["name"]: s["run"].strip() for s in pypi_steps
                 if "pip install" in s.get("run", "")}
     assert installs == {"Install build tooling": LOCKED_INSTALL}
-    names = [s.get("name") for s in release_steps]
-    assert names.index("Install build tooling") < names.index("Bump version in pyproject.toml")
+    names = [s.get("name") for s in pypi_steps]
+    assert names.index("Install build tooling") < names.index("Build sdist and wheel")
 
 
-def test_release_builds_with_the_locked_backend(release_steps):
+def test_release_job_installs_nothing(release_steps):
+    """The job that pushes to main and tags installs no package at all."""
+    assert not [s for s in release_steps if "pip install" in s.get("run", "")]
+
+
+def test_only_the_pypi_job_sees_the_pypi_token(jobs):
+    for name, job in jobs.items():
+        text = yaml.safe_dump(job)
+        if name == PYPI_JOB:
+            assert "secrets.PYPI_API_TOKEN" in text
+        else:
+            assert "PYPI_API_TOKEN" not in text, f"{name} can read the PyPI token"
+
+
+def test_release_builds_with_the_locked_backend(pypi_steps):
     """``--no-isolation`` makes ``build`` use the setuptools of the lock; an
     isolated build would download the newest one next to the PyPI token."""
-    build_step = next(s for s in release_steps if s.get("name") == "Build sdist and wheel")
+    build_step = next(s for s in pypi_steps if s.get("name") == "Build sdist and wheel")
     assert build_step["run"].strip() == "python -m build --no-isolation"
 
 
-def test_release_stashes_pypi_artefacts(release_steps):
+def test_release_stashes_pypi_artefacts(pypi_steps):
     """``publish-release`` pulls the wheel + sdist out via
-    ``actions/download-artifact``; the release job has to upload
+    ``actions/download-artifact``; publish-pypi has to upload
     them under the matching artefact name first."""
     upload_step = next(
-        s for s in release_steps
+        s for s in pypi_steps
         if "actions/upload-artifact" in s.get("uses", "")
     )
     assert upload_step["with"]["name"] == "pypi-dist"
