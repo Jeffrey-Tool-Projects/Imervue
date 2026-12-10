@@ -130,6 +130,9 @@ class ViewResourcesMixin:
     def _init_animation(self, path: str):
         """偵測並初始化動畫播放"""
         self._stop_animation()
+        from Imervue.image.video_frames import is_video_path
+        if is_video_path(path):
+            return   # the video overlay plays it; Pillow can't open a video
         from Imervue.gpu_image_view.actions.animation_player import AnimationPlayer
         player = AnimationPlayer(self, path)
         if player.load():

@@ -124,3 +124,43 @@ def test_current_video_is_kept():
 def test_no_player_is_never_stale():
     assert _view(None, grid=True)._video_is_stale() is False
     assert _view(_FakePlayer(), grid=True)._video_is_stale() is False
+
+
+class _AnimView(SimpleNamespace):
+    _init_animation = ViewResourcesMixin._init_animation
+    _stop_animation = ViewResourcesMixin._stop_animation
+
+
+class _FakeAnimationPlayer:
+    """Stands in for ``AnimationPlayer``; records which paths were loaded."""
+
+    loaded: list[str] = []
+
+    def __init__(self, _view, path):
+        self.path = path
+
+    def load(self):
+        _FakeAnimationPlayer.loaded.append(self.path)
+        return False
+
+
+@pytest.fixture
+def fake_animation_player(monkeypatch):
+    from Imervue.gpu_image_view.actions import animation_player
+    _FakeAnimationPlayer.loaded = []
+    monkeypatch.setattr(animation_player, "AnimationPlayer", _FakeAnimationPlayer)
+    return _FakeAnimationPlayer
+
+
+@pytest.mark.parametrize("path", ["clip.mp4", "CLIP.MKV", "a.webm"])
+def test_init_animation_skips_videos(fake_animation_player, path):
+    view = _AnimView(_animation=None)
+    view._init_animation(path)
+    assert fake_animation_player.loaded == []
+    assert view._animation is None
+
+
+def test_init_animation_still_probes_images(fake_animation_player):
+    view = _AnimView(_animation=None)
+    view._init_animation("anim.gif")
+    assert fake_animation_player.loaded == ["anim.gif"]

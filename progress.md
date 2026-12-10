@@ -24,3 +24,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
   - the image layer's Pillow decode and resize (about 0.4 s at 4K);
   - the brush-kernel generation.
   Next: none planned. Port one of these only if a profile shows it matters, with a parity test.
+
+- [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
+  Next: in the EXE from the next release, open a video and confirm it plays with sound.

@@ -56,6 +56,9 @@ _ERROR_TEXT_RGBA = (255, 255, 255, 235)
 _ERROR_BACK_RGBA = (0, 0, 0, 170)
 _ERROR_PAD = 10
 _LOOP_GLYPH = "↻"
+# Shown when Qt finds no multimedia backend plugin (a build that left out
+# ``qt-plugins/multimedia``); the player's own text is just "Not available".
+_NO_BACKEND_DETAIL = "no video playback backend (Qt Multimedia plugin missing)"
 
 
 def _tr(key: str, fallback: str) -> str:
@@ -212,6 +215,12 @@ class VideoPlayerOverlay(QWidget):
         self._sync_geometry()
         self.show()
         self.raise_()
+        if not self._player.isAvailable():
+            # No multimedia backend plugin was found: the player emits no
+            # error for this, so without the check the video would sit on
+            # its poster frame and never play, with nothing said.
+            self._report_error(_NO_BACKEND_DETAIL)
+            return
         if autoplay:
             self._player.play()
         self.update()
@@ -346,6 +355,10 @@ class VideoPlayerOverlay(QWidget):
     def _on_error(self, _error: QMediaPlayer.Error, message: str) -> None:
         if not self.is_active:
             return
+        self._report_error(message)
+
+    def _report_error(self, message: str) -> None:
+        """Log ``message`` and show it over the poster frame in place of the video."""
         logger.warning("Video playback failed for %s: %s", self._path, message)
         self._error = _tr("video_error", "Can't play this video: {error}").format(
             error=message or "?")

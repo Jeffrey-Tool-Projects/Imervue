@@ -292,6 +292,7 @@ jobs:
             --standalone ^
             --windows-console-mode=disable ^
             --enable-plugin=pyside6 ^
+            --include-qt-plugins=sensible,multimedia ^
             --python-flag=-m ^
             --include-package=Imervue ^
             %RIGORA_NUITKA_ARGS% ^
@@ -331,6 +332,17 @@ jobs:
           $found = Get-ChildItem -Recurse build_nuitka\Imervue.dist -Filter "_core*.pyd"
           if (-not $found) { throw "Imervue.native._core is missing from the Nuitka bundle" }
           $found | ForEach-Object { $_.FullName }
+      # QtMultimedia loads its backend as a Qt plugin, which Nuitka's default
+      # plugin set leaves out: without it QMediaPlayer reports "Not available"
+      # and videos show their poster frame but never play.
+      - name: Check the EXE carries the video playback backend
+        shell: pwsh
+        run: |
+          foreach ($name in @("ffmpegmediaplugin.dll", "avcodec-*.dll", "avformat-*.dll")) {
+            $found = Get-ChildItem -Recurse build_nuitka\Imervue.dist -Filter $name
+            if (-not $found) { throw "$name is missing from the Nuitka bundle" }
+            $found | ForEach-Object { $_.FullName }
+          }
       - name: Zip standalone bundle
         shell: pwsh
         run: |
