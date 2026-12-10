@@ -260,6 +260,9 @@ REQUIRED_NUITKA_FLAGS = (
     "--standalone",
     "--windows-console-mode=disable",
     "--enable-plugin=pyside6",
+    # QMediaPlayer's backend is a Qt plugin outside the default set; without
+    # it the EXE shows video thumbnails but cannot play them.
+    "--include-qt-plugins=sensible,multimedia",
     # Plugins import Imervue modules nothing else does; without this the
     # bundle drops them and 10 of the 17 plugins fail to load.
     "--include-package=Imervue",
@@ -288,6 +291,19 @@ REQUIRED_NUITKA_FLAGS = (
 @pytest.mark.parametrize("flag", REQUIRED_NUITKA_FLAGS)
 def test_nuitka_command_includes_flag(nuitka_command, flag):
     assert flag in nuitka_command, f"workflow Nuitka command missing flag: {flag}"
+
+
+def test_exe_build_checks_the_video_backend_after_nuitka(jobs):
+    # The 1.0.112 EXE shipped QtMultimedia without its backend plugin, so no
+    # video played; the build must fail rather than ship that again.
+    steps = jobs[BUILD_EXE_JOB]["steps"]
+    names = [s.get("name") for s in steps]
+    check = "Check the EXE carries the video playback backend"
+    assert check in names
+    assert names.index(check) > names.index("Run Nuitka")
+    script = steps[names.index(check)]["run"]
+    for needle in ("ffmpegmediaplugin.dll", "avcodec-*.dll", "avformat-*.dll", "throw"):
+        assert needle in script
 
 
 def test_nuitka_command_does_not_copy_plugins_as_a_data_dir(nuitka_command):

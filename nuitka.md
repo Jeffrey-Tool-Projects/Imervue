@@ -98,6 +98,7 @@ python -m nuitka ^
   --standalone ^
   --windows-console-mode=disable ^
   --enable-plugin=pyside6 ^
+  --include-qt-plugins=sensible,multimedia ^
   --python-flag=-m ^
   --include-package=Imervue ^
   --include-package=qt_material ^
@@ -139,6 +140,7 @@ python -m nuitka `
   --standalone `
   --windows-console-mode=disable `
   --enable-plugin=pyside6 `
+  --include-qt-plugins=sensible,multimedia `
   --python-flag=-m `
   --include-package=Imervue `
   --include-package=qt_material `
@@ -176,7 +178,7 @@ python -m nuitka `
 **一行版（任何 shell 都能用，最保險）**：
 
 ```
-python -m nuitka --standalone --windows-console-mode=disable --enable-plugin=pyside6 --python-flag=-m --include-package=Imervue --include-package=qt_material --include-package=imageio --include-package=rawpy --include-module=PySide6.QtOpenGL --include-module=wave --include-package-data=qt_material --include-package-data=imageio --include-package-data=rawpy "--include-data-files=plugins=plugins/=**/*.py" --noinclude-data-files=plugins/*/models/* --noinclude-data-files=*.onnx --noinclude-data-files=*.pt --noinclude-data-files=*.pth --noinclude-data-files=*.safetensors --noinclude-data-files=*.gguf --noinclude-data-files=exe/*.log --noinclude-data-files=exe/*.json --include-data-dir=exe=exe --include-data-files=THIRD_PARTY_LICENSES.md=THIRD_PARTY_LICENSES.md --include-data-files=LICENSE=LICENSE --module-parameter=torch-disable-jit=yes --nofollow-import-to=pytest --nofollow-import-to=doctest --nofollow-import-to=rembg --windows-icon-from-ico=exe\Imervue.ico --output-filename=Imervue.exe --output-dir=build_nuitka --remove-output --assume-yes-for-downloads Imervue
+python -m nuitka --standalone --windows-console-mode=disable --enable-plugin=pyside6 --include-qt-plugins=sensible,multimedia --python-flag=-m --include-package=Imervue --include-package=qt_material --include-package=imageio --include-package=rawpy --include-module=PySide6.QtOpenGL --include-module=wave --include-package-data=qt_material --include-package-data=imageio --include-package-data=rawpy "--include-data-files=plugins=plugins/=**/*.py" --noinclude-data-files=plugins/*/models/* --noinclude-data-files=*.onnx --noinclude-data-files=*.pt --noinclude-data-files=*.pth --noinclude-data-files=*.safetensors --noinclude-data-files=*.gguf --noinclude-data-files=exe/*.log --noinclude-data-files=exe/*.json --include-data-dir=exe=exe --include-data-files=THIRD_PARTY_LICENSES.md=THIRD_PARTY_LICENSES.md --include-data-files=LICENSE=LICENSE --module-parameter=torch-disable-jit=yes --nofollow-import-to=pytest --nofollow-import-to=doctest --nofollow-import-to=rembg --windows-icon-from-ico=exe\Imervue.ico --output-filename=Imervue.exe --output-dir=build_nuitka --remove-output --assume-yes-for-downloads Imervue
 ```
 
 產物：`build_nuitka\Imervue.dist\Imervue.exe`（standalone）或 `build_nuitka\Imervue.exe`（onefile）。
@@ -202,6 +204,7 @@ python -m nuitka \
   --standalone \
   --disable-console \
   --enable-plugin=pyside6 \
+  --include-qt-plugins=sensible,multimedia \
   --python-flag=-m \
   --include-package=Imervue \
   --include-package=qt_material \
@@ -251,6 +254,7 @@ python -m nuitka \
   --standalone \
   --macos-create-app-bundle \
   --enable-plugin=pyside6 \
+  --include-qt-plugins=sensible,multimedia \
   --python-flag=-m \
   --include-package=Imervue \
   --include-package=qt_material \
@@ -319,6 +323,7 @@ xcrun stapler staple build_nuitka/Imervue.app
   - Linux：`--disable-console`（實際上 GUI 應用本來就沒 console，這行無害）
   - macOS：`--macos-create-app-bundle`（.app 沒有 console，自動處理）
 - `--enable-plugin=pyside6`：啟用 Nuitka 的 PySide6 plugin，自動處理 Qt 的 resource、plugin 目錄、translations。
+- **`--include-qt-plugins=sensible,multimedia`**：**必要**。影片播放器（`QMediaPlayer`）的解碼後端是 Qt plugin `multimedia/ffmpegmediaplugin`（另有 `windowsmediaplugin`），連同 PySide6 目錄裡的 `avcodec` / `avformat` 等 FFmpeg DLL，而 Nuitka 預設的 `sensible` 組合不含 `multimedia`。1.0.112 的 EXE 就是少了它：縮圖走 `imageio-ffmpeg` 正常顯示，播放器卻回報 `Not available`、按播放沒有任何反應。CI 打包後會檢查產物裡有 `ffmpegmediaplugin.dll` 與 FFmpeg DLL。
 - `--include-package=Imervue`：**必要**。以套件為編譯目標時 Nuitka 只會跟著 import 走，不是「整包都收」，所以只有外掛才 import 的模組不會進產物。2026-09-23 實測：沒有這個旗標時，EXE 啟動後 17 個內建外掛有 10 個掛掉，`imervue.log` 印的是 `No module named 'Imervue.plugin.model_dir'`、`'Imervue.image.inpaint'`、`'Imervue.plugin.subprocess_util'`；加上旗標後 17 個全部載入、產物只多 2 MB（687 → 689 MB）。外掛是執行期從磁碟載入的（見上一點），Nuitka 的靜態分析看不到它們的 import，所以逐一補 `--include-module=Imervue.foo` 只會在下一個外掛新增 import 時再壞一次。加上旗標後會跳 `Not allowed to include module 'Imervue.__main__' due to 'Main program is already included in package mode.'`，那只是說 entry point 不會被重複 include，可以忽略。
 - `--include-package-data=...`：把 `qt_material`、`imageio`、`rawpy` 的非 `.py` 資源（QSS、entry-point、原生 DLL / `.so` / `.dylib`）一起帶上。
 - `--include-data-files=plugins=plugins/=**/*.py`：把 `plugins/` 底下的 `.py` 當作**純資料**鏡射進產物，並保留目錄結構。**不要**改用 `--include-data-dir=plugins=plugins`：該選項只收「非程式碼檔」，而 plugin 全是 `.py`，結果一個檔都不會進產物，只會印 `Nuitka-Options:WARNING: No data files in directory 'plugins'`，做出來的 EXE 連 `plugins/` 目錄都沒有。**不要**對 `plugins` 用 `--include-package`——`plugins/` 底下沒有 `__init__.py`，不是 Python 套件；而且每個 plugin 的 `__init__.py` 是以「頂層模組」的方式自我 import（例如 `from ai_background_remover.ai_background_remover import ...`），把它們編譯成 `plugins.xxx` 子模組反而會破壞這條路徑。執行期 `plugin_manager.py` 會把 `<app_dir>/plugins` 插到 `sys.path`，再透過標準 `FileFinder` 從資料夾載入 `.py` 檔，因此 plugin 永遠是走 interpreter 路線，**不經過 Nuitka 的 frozen importer**。這同時也保留了使用者後續從 plugin 下載器新增 / 更新 plugin 的能力（不需要重新編譯整個 app）。**注意**：Puppet／Desktop Pet 現在由選用的外部 Rigora 提供；它不屬於 `plugins/` 或 `Imervue.*`，須於建置時另行收集。
@@ -369,6 +374,7 @@ python -m nuitka ^
   --standalone ^
   --windows-console-mode=disable ^
   --enable-plugin=pyside6 ^
+  --include-qt-plugins=sensible,multimedia ^
   --python-flag=-m ^
   --include-package=Imervue ^
   --include-package=qt_material ^
@@ -414,6 +420,7 @@ source .venv/bin/activate
 COMMON_ARGS=(
   --standalone
   --enable-plugin=pyside6
+  --include-qt-plugins=sensible,multimedia
   --python-flag=-m
   --include-package=Imervue
 

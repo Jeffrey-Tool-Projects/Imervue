@@ -24,3 +24,9 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
   - the image layer's Pillow decode and resize (about 0.4 s at 4K);
   - the brush-kernel generation.
   Next: none planned. Port one of these only if a profile shows it matters, with a parity test.
+
+- Five `tests/test_release_workflow.py` tests fail on `dev` (already at 168812a5): `test_twine_upload_uses_token_username`, `test_upload_runs_twine_check_before_upload`, `test_release_installs_the_hash_locked_tooling_before_the_bump`, `test_release_builds_with_the_locked_backend` and `test_release_stashes_pypi_artefacts` look for the PyPI build and upload steps in the `release` job, and `next()` finds none (`StopIteration`).
+  Next: find the job that now holds those steps in `release.yml` and point the `release_steps` lookups at it.
+
+- [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
+  Next: in the EXE from the next release, open a video and confirm it plays with sound.

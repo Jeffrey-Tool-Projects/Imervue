@@ -84,6 +84,26 @@ def test_open_shows_and_stop_releases(overlay, tmp_path):
     assert overlay._player.source().isEmpty()                    # noqa: SLF001
 
 
+def test_open_without_backend_reports_instead_of_playing(overlay, tmp_path, monkeypatch):
+    # A build without qt-plugins/multimedia: Qt emits no error for it, so the
+    # overlay has to ask, or the video sits on its poster frame in silence.
+    player = overlay._player                                     # noqa: SLF001
+    monkeypatch.setattr(player, "isAvailable", lambda: False)
+    played = []
+    monkeypatch.setattr(player, "play", lambda: played.append(1))
+    overlay.open(str(tmp_path / "clip.mp4"))
+    assert played == []
+    assert overlay.is_active
+    assert "Qt Multimedia plugin missing" in overlay._error      # noqa: SLF001
+    assert overlay._frame is None                                # noqa: SLF001
+
+
+def test_open_with_backend_shows_no_error(overlay, tmp_path):
+    overlay.open(str(tmp_path / "clip.mp4"), autoplay=False)
+    assert overlay._player.isAvailable()                         # noqa: SLF001
+    assert overlay._error is None                                # noqa: SLF001
+
+
 def test_open_resets_speed(overlay, tmp_path):
     overlay._player.setPlaybackRate(2.0)                         # noqa: SLF001
     overlay.open(str(tmp_path / "a.mp4"), autoplay=False)
