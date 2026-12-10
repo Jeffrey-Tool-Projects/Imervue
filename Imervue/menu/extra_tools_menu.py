@@ -133,6 +133,7 @@ def build_extra_tools_menu(ui: ImervueMainWindow):
     menu = ui.menuBar().addMenu(lang.get("extra_tools_menu", "Extra Tools"))
     menu.setObjectName(EXTRA_TOOLS_OBJECT_NAME)
 
+    _build_workspaces_submenu(menu, ui, lang)
     _build_batch_submenu(menu, ui, lang)
     _build_library_submenu(menu, ui, lang)
     _build_views_submenu(menu, ui, lang)
@@ -156,6 +157,14 @@ def _add_action(submenu, lang: dict, key: str, fallback: str, callback) -> None:
 
 
 # --- Submenus ---------------------------------------------------------------
+
+def _build_workspaces_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
+    """Puppet and Desktop Pet: workspaces opened as a tab on demand, not at startup."""
+    sub = _add_submenu(menu, lang, "workspaces_submenu", "Workspaces")
+    _add_action(sub, lang, "puppet_tab_title", "Puppet", lambda: ui.open_puppet_tab())
+    _add_action(sub, lang, "desktop_pet_tab_title", "Desktop Pet",
+                lambda: ui.open_desktop_pet_tab())
+
 
 def _build_batch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
     sub = _add_submenu(menu, lang, "batch_submenu", "Batch")

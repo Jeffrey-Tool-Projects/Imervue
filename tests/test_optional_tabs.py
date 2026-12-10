@@ -1,4 +1,4 @@
-"""The optional Puppet and Desktop Pet tabs: their settings, and no main-program module loading them early."""
+"""The Puppet and Desktop Pet workspaces: the pet-on-launch check, and no main-program module loading them early."""
 from __future__ import annotations
 
 import ast
@@ -7,29 +7,12 @@ from pathlib import Path
 import pytest
 
 from Imervue.gui import optional_tabs
-from Imervue.gui.optional_tabs import DESKTOP_PET_TAB, PUPPET_TAB
-from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 _ROOT = Path(__file__).resolve().parents[1] / "Imervue"
 _OPTIONAL_PACKAGES = ("rigora.puppet", "rigora.desktop_pet")
 # The two packages themselves, and the MCP server, which reads .puppet files with the
 # Qt-free puppet modules; everything else imports them only inside a function.
 _ALLOWED = ("puppet", "desktop_pet", "mcp_server")
-
-
-@pytest.mark.parametrize("key", [PUPPET_TAB, DESKTOP_PET_TAB])
-def test_tabs_are_on_unless_turned_off(key):
-    assert optional_tabs.tab_enabled(key) is True
-    optional_tabs.set_tab_enabled(key, False)
-    assert user_setting_dict[key] is False
-    assert optional_tabs.tab_enabled(key) is False
-    optional_tabs.set_tab_enabled(key, True)
-    assert optional_tabs.tab_enabled(key) is True
-
-
-def test_only_the_two_optional_tabs_can_be_turned_off():
-    with pytest.raises(ValueError, match="not an optional tab"):
-        optional_tabs.set_tab_enabled("paint_tab_enabled", False)
 
 
 @pytest.mark.parametrize("shown", [True, False])

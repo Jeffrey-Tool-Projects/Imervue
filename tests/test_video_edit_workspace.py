@@ -1,0 +1,301 @@
+"""Qt tests for the Video Edit tab body (``video_edit.workspace``).
+
+The workspace is a plain QWidget (the preview is a QVideoSink painted with
+QPainter, no GL), so it runs headless. The integration tests load a clip that
+ffmpeg generates and probe it on the real worker thread.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import QFileDialog
+
+from Imervue.user_settings.user_setting_dict import user_setting_dict
+from Imervue.video_edit import workspace as vw
+from Imervue.video_edit.ffmpeg_command import ProbeResult
+from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
+from Imervue.video_edit.workspace import VideoEditWorkspace
+
+_PROBE = ProbeResult(3000, 160, 120, 25.0, has_video=True, has_audio=True)
+
+
+@pytest.fixture(autouse=True)
+def _no_disk_save(monkeypatch):
+    saves = []
+    monkeypatch.setattr(vw, "schedule_save", lambda: saves.append(1))
+    user_setting_dict.pop(SETTINGS_KEY, None)
+    return saves
+
+
+@pytest.fixture
+def workspace(qapp, monkeypatch):
+    # The probe worker is replaced by an inline answer unless a test needs ffmpeg.
+    monkeypatch.setattr(VideoEditWorkspace, "_start_probe",
+                        lambda self, path: self._on_probed(path, _PROBE, ""))
+    widget = VideoEditWorkspace(None, current_video=lambda: None)
+    widget._player._audio.setMuted(True)                     # noqa: SLF001
+    yield widget
+    widget.shutdown()
+    widget.deleteLater()
+
+
+def _seek(widget, ms, monkeypatch):
+    monkeypatch.setattr(widget._player, "position_ms", lambda: ms)   # noqa: SLF001
+
+
+def test_starts_empty_with_editing_disabled(workspace):
+    assert workspace.source is None and workspace.segments == ()
+    assert not workspace._placeholder.isHidden()             # noqa: SLF001
+    assert not workspace._export_button.isEnabled()          # noqa: SLF001
+    assert not workspace._in_button.isEnabled()              # noqa: SLF001
+    assert workspace._open_button.isEnabled()                # noqa: SLF001
+
+
+def test_loading_starts_with_the_whole_video(workspace, tmp_path):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    assert workspace.segments == (Segment(0, 3000),)
+    assert workspace.probe == _PROBE
+    assert workspace._placeholder.isHidden()                 # noqa: SLF001
+    assert workspace._export_button.isEnabled()              # noqa: SLF001
+    assert workspace._segment_list.count() == 1              # noqa: SLF001
+    assert workspace._segment_list.item(0).text() == "1.  0:00.000 – 0:03.000  (3.0 s)"  # noqa: SLF001
+
+
+def test_first_in_out_range_replaces_the_default_then_ranges_add_up(workspace, tmp_path,
+                                                                   monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    assert workspace.add_in_out_segment() is False            # no marks yet
+    _seek(workspace, 2000, monkeypatch)
+    workspace.mark_in()
+    _seek(workspace, 500, monkeypatch)
+    workspace.mark_out()
+    assert workspace.marks == (2000, 500)
+    assert workspace.add_in_out_segment() is True
+    assert workspace.segments == (Segment(500, 2000),)
+    assert workspace.marks == (None, None)
+    _seek(workspace, 2500, monkeypatch)
+    workspace.mark_in()
+    _seek(workspace, 2900, monkeypatch)
+    workspace.mark_out()
+    workspace.add_in_out_segment()
+    assert workspace.segments == (Segment(500, 2000), Segment(2500, 2900))
+    assert workspace._segment_list.currentRow() == 1         # noqa: SLF001
+
+
+def test_too_short_range_is_refused(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    workspace.mark_in()
+    workspace.mark_out()
+    assert workspace.add_in_out_segment() is False
+    assert workspace.segments == (Segment(0, 3000),)
+    assert workspace._status.text() == "That range is too short."   # noqa: SLF001
+
+
+def test_split_remove_move_and_reset(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    assert workspace.split_at_playhead() is True
+    _seek(workspace, 2000, monkeypatch)
+    workspace.split_at_playhead()
+    assert workspace.segments == (Segment(0, 1000), Segment(1000, 2000), Segment(2000, 3000))
+    _seek(workspace, 2000, monkeypatch)
+    assert workspace.split_at_playhead() is False             # already a cut there
+    workspace._segment_list.setCurrentRow(0)                  # noqa: SLF001
+    workspace.move_selected(1)
+    assert workspace.segments[1] == Segment(0, 1000)
+    assert workspace._segment_list.currentRow() == 1          # noqa: SLF001
+    workspace.remove_selected()
+    assert workspace.segments == (Segment(1000, 2000), Segment(2000, 3000))
+    workspace.reset_segments()
+    assert workspace.segments == (Segment(0, 3000),)
+
+
+def test_selecting_a_segment_seeks_to_it(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1500, monkeypatch)
+    workspace.split_at_playhead()
+    seeks = []
+    monkeypatch.setattr(workspace._player, "seek", seeks.append)   # noqa: SLF001
+    workspace._segment_list.setCurrentRow(1)                  # noqa: SLF001
+    assert seeks == [1500]
+
+
+def test_editing_without_a_selection_does_nothing(workspace):
+    workspace.remove_selected()
+    workspace.move_selected(1)
+    workspace.mark_in()
+    assert workspace.segments == () and workspace.marks == (None, None)
+
+
+def test_settings_are_remembered(workspace, _no_disk_save):
+    workspace._settings_panel._speed.setCurrentIndex(         # noqa: SLF001
+        workspace._settings_panel._speed.findData(2.0))       # noqa: SLF001
+    assert user_setting_dict[SETTINGS_KEY]["speed"] == 2.0
+    assert _no_disk_save
+    other = VideoEditWorkspace(None)
+    try:
+        assert other._settings_panel.settings().speed == 2.0  # noqa: SLF001
+    finally:
+        other.shutdown()
+        other.deleteLater()
+
+
+def test_output_length_follows_segments_and_speed(workspace, tmp_path):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._on_settings_changed(VideoExportSettings(speed=2.0))   # noqa: SLF001
+    assert workspace._length_label.text() == "Output length: 0:01.500"   # noqa: SLF001
+
+
+def test_viewer_video_is_used_only_when_it_is_a_video(qapp, monkeypatch, tmp_path):
+    monkeypatch.setattr(VideoEditWorkspace, "_start_probe",
+                        lambda self, path: self._on_probed(path, _PROBE, ""))
+    current = {"path": str(tmp_path / "photo.jpg")}
+    widget = VideoEditWorkspace(None, current_video=lambda: current["path"])
+    try:
+        assert widget.load_viewer_video() is False
+        assert widget.source is None
+        current["path"] = str(tmp_path / "clip.MOV")
+        assert widget.load_viewer_video() is True
+        assert widget.source == current["path"]
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+
+
+def test_failed_probe_reports_and_keeps_export_off(qapp, monkeypatch, tmp_path):
+    monkeypatch.setattr(VideoEditWorkspace, "_start_probe",
+                        lambda self, path: self._on_probed(path, None, "bad data"))
+    widget = VideoEditWorkspace(None)
+    try:
+        widget.load(str(tmp_path / "broken.mp4"))
+        assert widget.probe is None
+        assert "bad data" in widget._status.text()          # noqa: SLF001
+        assert not widget._export_button.isEnabled()         # noqa: SLF001
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+
+
+def test_a_late_probe_for_another_file_is_ignored(workspace, tmp_path):
+    workspace.load(str(tmp_path / "b.mp4"))
+    workspace._on_probed(str(tmp_path / "a.mp4"), ProbeResult(9000, 1, 1, 1.0, True, True), "")  # noqa: SLF001
+    assert workspace.segments == (Segment(0, 3000),)
+
+
+def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: None)   # noqa: SLF001
+    assert workspace.save_snapshot() is None
+    frame = QImage(8, 6, QImage.Format.Format_RGB32)
+    frame.fill(0xFF00FF)
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: frame)  # noqa: SLF001
+    _seek(workspace, 61_234, monkeypatch)
+    first = workspace.save_snapshot()
+    second = workspace.save_snapshot()
+    assert Path(first).name == "clip_frame_01-01-234.png"
+    assert Path(second).name == "clip_frame_01-01-234_1.png"
+    assert QImage(first).width() == 8
+    assert not workspace._reveal_button.isHidden()           # noqa: SLF001
+
+
+def test_export_refused_reports_why(workspace, tmp_path):
+    assert workspace.export_to(str(tmp_path / "o.mp4")) is False
+    assert workspace._status.text() == "Open a video first."   # noqa: SLF001
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._segment_list.setCurrentRow(0)                  # noqa: SLF001
+    workspace.remove_selected()
+    assert workspace.export_to(str(tmp_path / "o.mp4")) is False
+    assert "no segments" in workspace._status.text()          # noqa: SLF001
+
+
+def test_choose_export_adds_the_extension(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._on_settings_changed(VideoExportSettings(fmt="gif"))   # noqa: SLF001
+    asked = []
+    monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                        lambda _p, _t, start, _f: (asked.append(start), (str(tmp_path / "x"), ""))[1])
+    started = []
+    monkeypatch.setattr(workspace, "export_to", started.append)
+    workspace.choose_export()
+    assert asked == [str(tmp_path / "clip_edit.gif")]
+    assert started == [str(tmp_path / "x.gif")]
+
+
+def test_choose_source_loads_the_picked_file(workspace, tmp_path, monkeypatch):
+    picked = str(tmp_path / "pick.mkv")
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_a: (picked, ""))
+    workspace.choose_source()
+    assert workspace.source == picked
+    assert "*.mkv" in vw.video_file_filter()
+
+
+def test_real_clip_probes_exports_and_cancels(qapp, sample_video_clip, tmp_path, pump_until):
+    widget = VideoEditWorkspace(None)
+    widget._player._audio.setMuted(True)                     # noqa: SLF001
+    try:
+        widget.load(sample_video_clip)
+        assert pump_until(lambda: widget.probe is not None, timeout=30)
+        assert widget.segments and widget.segments[0].start_ms == 0
+        out_dir = tmp_path / "out"
+        out_dir.mkdir()
+        output = out_dir / "cut.mp4"
+        assert widget.export_to(str(output)) is True
+        assert widget.export_running
+        assert not widget._settings_panel.isEnabled()         # noqa: SLF001
+        assert widget.export_to(str(output)) is False         # one at a time
+        assert pump_until(lambda: not widget.export_running, timeout=60)
+        assert output.exists() and widget._status.text().startswith("Saved")   # noqa: SLF001
+        widget._on_settings_changed(VideoExportSettings(speed=0.25))   # noqa: SLF001
+        assert widget.export_to(str(out_dir / "slow.mp4"))
+        widget.cancel_export()
+        assert pump_until(lambda: not widget.export_running, timeout=60)
+        assert widget._status.text() == "Export cancelled."   # noqa: SLF001
+        assert not (out_dir / "slow.mp4").exists()
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+
+
+def test_shutdown_during_an_export_stops_it(qapp, sample_video_clip, tmp_path, pump_until):
+    widget = VideoEditWorkspace(None)
+    widget.load(sample_video_clip)
+    try:
+        assert pump_until(lambda: widget.probe is not None, timeout=30)
+        widget._on_settings_changed(VideoExportSettings(speed=0.25, quality="high"))  # noqa: SLF001
+        widget.export_to(str(tmp_path / "x.mp4"))
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+    assert not widget.export_running
+
+
+def test_loading_while_exporting_is_refused(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "a.mp4"))
+    monkeypatch.setattr(VideoEditWorkspace, "export_running", property(lambda _self: True))
+    workspace.load(str(tmp_path / "b.mp4"))
+    assert workspace.source == str(tmp_path / "a.mp4")
+    assert workspace._status.text() == "Wait for the export to finish."   # noqa: SLF001
+
+
+def test_exporting_over_the_video_being_edited_is_refused(workspace, tmp_path, monkeypatch):
+    source = tmp_path / "Clip.mp4"
+    workspace.load(str(source))
+    started = []
+    monkeypatch.setattr(vw.ExportWorker, "start", lambda self: started.append(self))
+    assert workspace.export_to(str(tmp_path / "clip.mp4").replace("\\", "/")) is False
+    assert started == [] and not workspace.export_running
+    assert "can't replace the video being edited" in workspace._status.text()   # noqa: SLF001
+    assert workspace.export_to(str(tmp_path / "clip_edit.mp4")) is True
+    assert len(started) == 1
+    workspace._export_worker = None                            # noqa: SLF001 - never started
+
+
+def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._on_exported(False, vw.TARGET_LOCKED)            # noqa: SLF001
+    assert "open in another program" in workspace._status.text()   # noqa: SLF001
+    workspace._on_exported(False, "disk full")                 # noqa: SLF001
+    assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001

@@ -47,6 +47,7 @@ from Imervue.gui.main_window_views import MainWindowViewsMixin
 from Imervue.gui.main_window_status import MainWindowStatusMixin
 from Imervue.gui.main_window_browse import MainWindowBrowseMixin
 from Imervue.gui.main_window_navigation import MainWindowNavigationMixin
+from Imervue.gui.main_window_feature_tabs import MainWindowFeatureTabsMixin
 from Imervue.gui.main_window_workspaces import MainWindowWorkspacesMixin
 
 # 拖曳視窗時 moveEvent 連續觸發；停止移動這麼久後才檢查螢幕是否改變。
@@ -65,7 +66,7 @@ def _other_live_windows_remain(registry, closing) -> bool:
 
 
 class ImervueMainWindow(
-        MainWindowWorkspacesMixin, MainWindowNavigationMixin,
+        MainWindowWorkspacesMixin, MainWindowFeatureTabsMixin, MainWindowNavigationMixin,
         MainWindowLayoutMixin, MainWindowDocksMixin, MainWindowBrowseMixin,
         MainWindowStatusMixin, MainWindowViewsMixin,
         MainWindowScreensMixin, MainWindowTabsMixin, MainWindowFoldersMixin,
@@ -435,7 +436,7 @@ class ImervueMainWindow(
         with best_effort("stop the file-tree workers", _logger):
             self.tree.shutdown()
 
-        for name in ("puppet_workspace", "pet_workspace"):
+        for name in ("puppet_workspace", "pet_workspace", "_video_edit"):
             workspace = getattr(self, name, None)
             if workspace is not None:
                 with best_effort(f"shut down {name}", _logger):

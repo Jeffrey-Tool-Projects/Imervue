@@ -102,8 +102,11 @@ class ImervuePlugin:
     # ===========================
 
     def on_build_main_tabs(self, tabs: QTabWidget) -> None:
-        """Called once after the five built-in tabs (Imervue / Modify / Paint /
-        Puppet / Desktop Pet) are added to the main window's top-level QTabWidget.
+        """Called once after the four built-in tabs (Imervue / Modify / Paint /
+        Video Edit) are added to the main window's top-level QTabWidget.
+
+        Puppet and Desktop Pet are opened later from Extra Tools > Workspaces
+        and appended after the plugin tabs, so find a tab by its widget.
 
         Append your own tab here via ``tabs.addTab(widget, label)``. Plugin
         tabs are appended in plugin discovery order, after the built-in

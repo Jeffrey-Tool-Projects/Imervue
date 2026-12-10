@@ -211,6 +211,23 @@ class FrameReader:
         return int(counted) if counted and counted > 0 else 0
 
 
+def find_ffmpeg() -> str | None:
+    """The ffmpeg on PATH, else the one the optional imageio-ffmpeg package ships."""
+    import shutil
+    found = shutil.which("ffmpeg")
+    if found:
+        return found
+    try:
+        import imageio_ffmpeg
+    except ImportError:
+        return None
+    try:
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except RuntimeError as exc:
+        logger.info("imageio-ffmpeg has no ffmpeg binary: %s", exc)
+        return None
+
+
 def poster_frame(path: str) -> np.ndarray:
     """Decode the first frame of ``path`` as ``HxWx3`` uint8 RGB.
 

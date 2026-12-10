@@ -79,6 +79,8 @@ def _target(window, log: list, cvd_log: list, before: int):
     calls = log[before:]
     if cvd_log:
         return ("cvd", cvd_log.pop())
+    if window.opened_tabs:
+        return ("tab", window.opened_tabs.pop())
     if not calls:
         return ("no-call",)
     assert len(calls) == 1, calls
@@ -114,6 +116,9 @@ _V, _U = "viewer", "ui"
 
 EXPECTED_TREE = [
     ('menu', 'Extra Tools', 'extra_tools'),
+    ('', 'menu', 'Workspaces', 'extra_tools.workspaces_submenu'),
+    ('Workspaces', 'Puppet', 'tab', 'puppet'),
+    ('Workspaces', 'Desktop Pet', 'tab', 'desktop_pet'),
     ('', 'menu', 'Batch', 'extra_tools.batch_submenu'),
     ('Batch', 'Batch Format Conversion', 'batch_convert_dialog', 'open_batch_convert', _V),
     ('Batch', 'Batch EXIF Strip', 'exif_strip_dialog', 'open_exif_strip', _V),
@@ -271,6 +276,9 @@ def _build(window_viewer):
     from PySide6.QtWidgets import QMainWindow
     window = QMainWindow()
     window.viewer = window_viewer
+    window.opened_tabs = []
+    window.open_puppet_tab = lambda: window.opened_tabs.append("puppet")
+    window.open_desktop_pet_tab = lambda: window.opened_tabs.append("desktop_pet")
     extra_tools_menu.build_extra_tools_menu(window)
     return window
 

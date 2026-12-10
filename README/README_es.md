@@ -37,7 +37,7 @@ Modify distingue sobrescribir el original de guardar una copia y muestra el dest
 
 La barra de estado abre Background Jobs y muestra los trabajos activos y fallidos. Las capturas y grabaciones de Puppet conservan allí las rutas de salida o los detalles del fallo; después se puede abrir el resultado o su carpeta. Las grabaciones no ofrecen un reintento inaplicable. La cámara muestra los estados reales de inicio, ejecución, detención y error, con selección de dispositivo, reintento y diagnóstico; se ofrece instalación cuando faltan dependencias. La paleta explica los comandos no disponibles y prioriza los usados recientemente o con frecuencia.
 
-Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue conserva sus pestañas y los comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
+Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como pestañas desde **Extra Tools > Workspaces** y conserva sus comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
 
 ## Tabla de contenidos
 
@@ -47,6 +47,7 @@ Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue conserva sus pe
 - [Imervue — Visor y biblioteca de imágenes](#imervue--visor-y-biblioteca-de-imágenes)
 - [Modify — Revelado no destructivo](#modify--revelado-no-destructivo)
 - [Paint — Editor rasterizado con todas las funciones](#paint--editor-rasterizado-con-todas-las-funciones)
+- [Video Edit — cortar y exportar vídeos](#video-edit--cortar-y-exportar-vídeos)
 - [Puppet — Animación 2D con esqueleto](#puppet--animación-2d-con-esqueleto)
 - [Desktop Pet — superposición sin marco](#desktop-pet--superposición-sin-marco)
 - [Atajos de teclado y ratón](#atajos-de-teclado-y-ratón)
@@ -63,17 +64,18 @@ Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue conserva sus pe
 
 ## Resumen
 
-Imervue es una estación de trabajo de imágenes acelerada por GPU que ofrece **cinco pestañas de nivel superior**:
+Imervue es una estación de trabajo de imágenes acelerada por GPU que ofrece **cuatro pestañas de nivel superior**, además de dos espacios de trabajo que se abren desde **Extra Tools > Workspaces**:
 
 | Pestaña | Función |
 |---|---|
 | **Imervue** | Examinar, ver, organizar, buscar y procesar por lotes tu biblioteca de imágenes |
 | **Modify** | Cadena de revelado no destructiva — controles deslizantes, curvas, LUT, máscaras, retoque, multi-imagen |
 | **Paint** | Estudio de pintura rasterizada con todas las funciones, con pinceles, capas, animación, herramientas de manga, E/S de PSD |
-| **Puppet** | Animador 2D con esqueleto construido desde cero — mallas, deformadores, parámetros, animaciones, física |
-| **Desktop Pet** | Panel de control para ejecutar cualquier rig `.puppet` como una superposición de escritorio sin marco, transparente y siempre encima |
+| **Video Edit** | Cortar un vídeo en segmentos y exportarlo como MP4, WebM, GIF o audio — velocidad, rotación, tamaño, fundidos y volumen |
+| **Puppet** (Extra Tools > Workspaces) | Animador 2D con esqueleto construido desde cero — mallas, deformadores, parámetros, animaciones, física |
+| **Desktop Pet** (Extra Tools > Workspaces) | Panel de control para ejecutar cualquier rig `.puppet` como una superposición de escritorio sin marco, transparente y siempre encima |
 
-**Puppet** y **Desktop Pet** son opcionales: desactiva cualquiera de los dos en **File > Preferences > Optional tabs** y, desde el siguiente inicio, su pestaña no se añade y su código no se carga, así que Imervue arranca más rápido y usa menos memoria. Ambos vienen activados; cada uno se construye la primera vez que abres su pestaña, y la de Desktop Pet al iniciar cuando su mascota está configurada para mostrarse al arrancar.
+**Puppet** y **Desktop Pet** no son pestañas al iniciar: **Extra Tools > Workspaces** abre cualquiera de los dos como pestaña, que se construye la primera vez. El botón de cierre de su pestaña solo quita la pestaña: el espacio de trabajo, una marioneta sin guardar y una mascota de escritorio en ejecución se mantienen, y el menú vuelve a mostrar la misma pestaña. Ninguno se carga hasta que lo abres, así que Imervue arranca más rápido y usa menos memoria; una mascota configurada para mostrarse al arrancar sigue apareciendo al iniciar. El antiguo ajuste **File > Preferences > Optional tabs** ya no existe.
 
 Principios de diseño:
 
@@ -107,9 +109,9 @@ Los filtros de navegación tienen campos con etiquetas en dos filas y un botón 
 
 Modern Dark y Modern Light ofrecen navegación, superficies de panel y foco de teclado más claros. Paint usa una paleta de iconos desplazable de dos columnas; al pasar el cursor muestra nombres traducidos y atajos, y al acoplarla horizontalmente se reorganiza en dos filas. El inspector de altura completa presenta primero Color, Pincel, Capas y Materiales; Color channels despliega los controles RGB/HSV. Las vistas vacías ofrecen abrir carpeta o borrar filtros. Se conservan los diseños guardados; Window > Reset Workspace Layout aplica el nuevo inspector.
 
-Las cinco pestañas usan el diseño moderno del espacio de trabajo. Modify ofrece una paleta compacta de iconos, secciones separadas de revelado y anotación y ajustes avanzados desplegables. Puppet incluye una tarjeta inicial con acciones, controles en vivo agrupados y parámetros legibles; la reproducción de movimientos aparece al cargar un rig. Desktop Pet mantiene la selección del rig arriba y divide los ajustes en cuatro categorías desplazables: ventana, controladores en vivo, guion y atajos globales. Abrir los ajustes por sí solo no crea la superposición del escritorio.
+Las cuatro pestañas y los dos espacios de trabajo usan el diseño moderno del espacio de trabajo. Modify ofrece una paleta compacta de iconos, secciones separadas de revelado y anotación y ajustes avanzados desplegables. Puppet incluye una tarjeta inicial con acciones, controles en vivo agrupados y parámetros legibles; la reproducción de movimientos aparece al cargar un rig. Desktop Pet mantiene la selección del rig arriba y divide los ajustes en cuatro categorías desplazables: ventana, controladores en vivo, guion y atajos globales. Abrir los ajustes por sí solo no crea la superposición del escritorio.
 
-Al situar el cursor sobre controles, pestañas, menús y elementos de listas o tablas aparecen consejos. Los cinco espacios de trabajo y los diálogos abiertos después completan los consejos ausentes, conservando la ayuda y las rutas existentes. Los controles numéricos indican el rango permitido y los comandos de menú incluyen los atajos disponibles. Los consejos generados se actualizan al cambiar la etiqueta, el rango o el idioma; no copian valores introducidos, incluidas las contraseñas. Al volver a la aplicación con Paint abierto, la actualización del árbol de carpetas, la navegación por pestañas y las ayudas siguen respondiendo.
+Al situar el cursor sobre controles, pestañas, menús y elementos de listas o tablas aparecen consejos. Los seis espacios de trabajo y los diálogos abiertos después completan los consejos ausentes, conservando la ayuda y las rutas existentes. Los controles numéricos indican el rango permitido y los comandos de menú incluyen los atajos disponibles. Los consejos generados se actualizan al cambiar la etiqueta, el rango o el idioma; no copian valores introducidos, incluidas las contraseñas. Al volver a la aplicación con Paint abierto, la actualización del árbol de carpetas, la navegación por pestañas y las ayudas siguen respondiendo.
 
 Al abrir carpetas se agrupan los resultados consecutivos del análisis, evitando reconstruir la vista por cada lote. Las comparaciones usan búsquedas indexadas, los metadatos iniciales solo leen atributos sin abrir las cabeceras de imagen y la lista oculta se llena al seleccionarla. Los primeros resultados siguen apareciendo progresivamente, se conserva el orden final y el indicador de actividad se detiene al terminar una carpeta vacía. Las vistas previas del árbol eligen la primera imagen sin ordenar toda la lista, usan como máximo dos trabajadores y omiten las consultas de iconos de carpeta personalizados del sistema para reducir la competencia por el disco.
 
@@ -267,7 +269,7 @@ La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina e
 - **JPEG con cualquier nombre** — `.jpe`, `.jfif` y `.jif` se abren como `.jpg` (Chrome y Edge en Windows suelen guardar las fotos descargadas como `.jfif`): en el visor, el filtro JPG, las herramientas por lotes y la CLI
 - **Más formatos** — ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (la imagen combinada) se abren para ver, leídos por el propio Pillow; girar uno en su sitio y otras reescrituras se rechazan, así que una edición sale por Guardar como / Exportar
 - **Reproducción de animaciones** — GIF / APNG con controles de reproducir / pausar / fotograma a fotograma / velocidad; una animación que decodificada ocuparía más de 512 MB se decodifica fotograma a fotograma mientras se reproduce, no toda de antemano; un fotograma de 10 ms o menos se muestra 100 ms, como en los navegadores; un TIFF de varias páginas (un documento escaneado) muestra una página cada vez, que se pasa con `,` y `.` (la indicación muestra el número de página), y la vista previa que la cámara incrusta en un JPEG (MPF) nunca aparece como segundo fotograma, ni la imagen predeterminada de un APNG (la imagen fija para programas sin soporte de APNG) como primero
-- **Reproducción de vídeo** — un vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) abierto en el visor se reproduce con sonido en lugar de su fotograma de portada: abajo, reproducir / pausar, una barra de búsqueda con el tiempo transcurrido / total, silencio, volumen, velocidad (0,25×–4×) y bucle; un clic en la imagen reproduce / pausa, un doble clic alterna la pantalla completa y la rueda cambia el volumen; `Espacio` reproduce / pausa, `,` / `.` saltan 5 s y `[` / `]` cambian la velocidad; el volumen, el silencio y el bucle se recuerdan, y cambiar de pestaña pausa el vídeo
+- **Reproducción de vídeo** — un vídeo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG) abierto en el visor se reproduce con sonido en lugar de su fotograma de portada: abajo, reproducir / pausar, una barra de búsqueda con el tiempo transcurrido / total, silencio, volumen, velocidad (0,25×–4×) y bucle; un clic en la imagen reproduce / pausa, un doble clic alterna la pantalla completa y la rueda cambia el volumen; `Espacio` reproduce / pausa, `,` / `.` saltan 5 s y `[` / `]` cambian la velocidad; el volumen, el silencio y el bucle se recuerdan, y cambiar de pestaña pausa el vídeo; la pestaña **Video Edit** lo corta y lo exporta
 
 ### Modos de exploración
 
@@ -525,9 +527,19 @@ Al cambiar a Paint se conservan los documentos, las capas, los cambios sin guard
 
 ---
 
+## Video Edit — cortar y exportar vídeos
+
+La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y exporta el resultado con ffmpeg: el binario de `imageio-ffmpeg` del que Imervue ya depende, o un `ffmpeg` en el `PATH`. Al cambiar a la pestaña mientras el visor muestra un vídeo, este se carga; **Open Video…** elige otro archivo y **Use Viewer's Video** toma el vídeo actual del visor. El archivo original nunca se modifica.
+
+- **Vista previa** — el propio reproductor del visor: reproducir / pausar, barra de búsqueda, volumen, velocidad y bucle. La línea de tiempo de debajo muestra los segmentos conservados, las marcas In / Out y el cabezal de reproducción; haz clic o arrastra sobre ella para saltar
+- **Corte** — **Mark In** / **Mark Out** fijan un rango en el cabezal de reproducción y **Add In–Out** lo conserva como segmento: el primero sustituye al vídeo completo predeterminado y los siguientes se suman. **Split at Playhead** divide en dos el segmento que está bajo el cabezal. La lista **Segments** los mueve (**Up** / **Down**), los elimina o los restablece (**Whole Video**), y la exportación los une en el orden de la lista
+- **Salida** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (con una paleta generada) o solo audio (M4A); velocidad de 0,25× a 4× (el sonido conserva su tono), rotación de 90° / 180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar el sonido, volumen de 0 a 200 % y fundido de entrada / salida. Los ajustes se recuerdan y se muestra la duración del resultado
+- **Export…** — se ejecuta en segundo plano con una barra de progreso y **Cancel**. Escribe un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina correctamente, así que una exportación fallida o cancelada no deja nada; **Show in Folder** muestra el resultado
+- **Save Frame…** — guarda el fotograma en pantalla como PNG junto al vídeo (`clip_frame_01-02-345.png`), sin sobrescribir nunca uno anterior
+
 ## Puppet — Animación 2D con esqueleto
 
-La pestaña **Puppet** es un sistema de animación 2D con esqueleto construido desde cero: rigs de deformación de malla, parámetros, animaciones, física, expresiones, pose, sincronización labial y seguimiento facial por webcam, **sin SDK propietario**, **sin `live2d-py`**, y con un formato de archivo `.puppet` completamente abierto y documentado en [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
+La pestaña **Puppet**, que se abre desde **Extra Tools > Workspaces > Puppet**, es un sistema de animación 2D con esqueleto construido desde cero: rigs de deformación de malla, parámetros, animaciones, física, expresiones, pose, sincronización labial y seguimiento facial por webcam, **sin SDK propietario**, **sin `live2d-py`**, y con un formato de archivo `.puppet` completamente abierto y documentado en [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
 
 > **Tutorial completo**: [`puppet_guide.md`](../puppet_guide.md) cubre el
 > flujo de extremo a extremo tanto para streaming en vivo (OBS / NDI / cámara
@@ -705,7 +717,7 @@ máquinas bloqueadas donde no puedes instalar drivers.
 
 ## Desktop Pet — superposición sin marco
 
-Pestaña 5 — la **Desktop Pet** coloca cualquier personaje `.puppet` sobre tu escritorio como una superposición sin marco y transparente. La pestaña en sí es el panel de control; el personaje real flota encima (o detrás) de tus otras ventanas. Todo lo que puedes hacer con un rig en la pestaña Puppet — motions, expresiones, física, drivers de idle, entrada por webcam / micrófono — funciona también aquí.
+Abierta desde **Extra Tools > Workspaces > Desktop Pet**, la **Desktop Pet** coloca cualquier personaje `.puppet` sobre tu escritorio como una superposición sin marco y transparente. La pestaña en sí es el panel de control; el personaje real flota encima (o detrás) de tus otras ventanas. Todo lo que puedes hacer con un rig en la pestaña Puppet — motions, expresiones, física, drivers de idle, entrada por webcam / micrófono — funciona también aquí.
 
 ### Qué puedes hacer
 
@@ -744,7 +756,7 @@ Elige cualquier combinación desde la pestaña o el menú del clic derecho. Auto
 
 ### Cómo empezar
 
-1. Cambia a la pestaña **Desktop Pet**.
+1. Elige **Extra Tools > Workspaces > Desktop Pet**.
 2. Haz clic en **Load bundled Imeru** para usar el personaje incluido, o en **Open Puppet…** para elegir tu propio archivo `.puppet`.
 3. Marca **Show pet on desktop**.
 4. Arrastra el personaje a donde quieras; elige los drivers que quieras; ajusta opacidad / tamaño.
@@ -896,6 +908,18 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | X | Intercambiar colores de primer plano / fondo |
 | D | Restablecer los colores a negro / blanco |
 
+### Pestaña Video Edit
+
+| Atajo | Acción |
+|----------|--------|
+| Espacio | Reproducir / pausar |
+| I / O | Mark In / Mark Out en el cabezal de reproducción |
+| A | Añadir el rango In–Out como segmento |
+| S | Dividir el segmento que está bajo el cabezal |
+| Delete | Eliminar el segmento seleccionado |
+| ← / → | Fotograma anterior / siguiente |
+| Shift+← / Shift+→ | Retroceder / avanzar 5 segundos |
+
 ---
 
 ## Estructura de menús
@@ -915,8 +939,9 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 - Keyboard Shortcuts (atajos personalizables)
 - Exit
 
-### Tools (herramientas adicionales — organizadas en 8 submenús agrupados)
+### Tools (herramientas adicionales — organizadas en 9 submenús agrupados)
 
+- **Espacios de trabajo** — Puppet · Desktop Pet (cada uno se abre como pestaña)
 - **Lote** — Conversión de formato · Eliminación EXIF · Saneador de imágenes · Organizador de imágenes · Renombrado por lotes con tokens · Antiparpadeo (time-lapse) · Binarizar documento · Umbral de Otsu · Editar animación · Optimizar a un tamaño objetivo · Leyenda de meme · Esteganografía
 - **Biblioteca y metadatos** — Búsqueda en biblioteca · Álbumes inteligentes · Encontrar imágenes similares · Búsqueda semántica · Encontrar imágenes duplicadas · Auto-etiquetar imágenes · Etiquetas jerárquicas · Exportar metadatos (CSV / JSON) · Sidecars XMP · Geoetiqueta GPS · Geoetiquetar desde traza GPX · Editar hora de captura · Plantilla de metadatos · Caché de miniaturas
 - **Vistas** — Vista Timeline (por día / mes / año) · Vista Calendar · Vista Map · Scopes e inspector · Tiny Planet (360°) · Estadísticas de imagen · Informe de calidad · Carta de prueba · Vista previa de daltonismo (protanopía / deuteranopía / tritanopía / acromatopsia)
@@ -954,7 +979,7 @@ Imervue soporta plugins de terceros. Consulta [PLUGIN_DEV_GUIDE.md](../PLUGIN_DE
 | `on_plugin_loaded()` | Tras instanciar el plugin |
 | `on_plugin_unloaded()` | Al cerrarse su ventana, y antes de Reload Plugins |
 | `on_build_menu_bar(plugin_menu)` | Tras construir el menú Plugins compartido |
-| `on_build_main_tabs(tabs)` | Tras añadir las cinco pestañas integradas |
+| `on_build_main_tabs(tabs)` | Tras añadir las cuatro pestañas integradas |
 | `on_build_context_menu(menu, viewer)` | Al abrirse el menú del clic derecho |
 | `on_image_loaded(path, viewer)` | Tras cargar imagen en deep zoom |
 | `on_folder_opened(path, images, viewer)` | Tras abrir carpeta en cuadrícula |
@@ -1090,7 +1115,7 @@ Entradas clave del perfil activo:
 | `stack_raw_jpeg_pairs` | bool | Alternador de apilamiento RAW+JPEG |
 | `external_editors` | list | Editores configurados |
 | `macros` / `macro_last_name` | list / string | Macros guardadas + objetivo de Alt+M |
-| `puppet_tab_enabled` / `desktop_pet_tab_enabled` | bool | Pestañas opcionales (activadas por defecto; se aplica en el siguiente inicio) |
+| `video_edit` | dict | Ajustes de salida de Video Edit (formato, velocidad, rotación, volteos, tamaño, fotogramas por segundo, calidad, sonido, fundidos) |
 
 ---
 

@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-09 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-10 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -34,6 +34,7 @@
    - [6.17 `Imervue/plugin/`](#617-imervueplugin)
    - [6.18 `Imervue/mcp_server/`](#618-imervuemcp_server)
    - [6.19 `Imervue/native/`](#619-imervuenative)
+   - [6.20 `Imervue/video_edit/`](#620-imervuevideo_edit)
 7. [`plugins/` 外掛實作](#7-plugins-外掛實作)
 8. [`tests/` 測試體系](#8-tests-測試體系)
 9. [建置、封裝與 CI](#9-建置封裝與-ci)
@@ -67,29 +68,30 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 931 | 170,070 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,000 |
-| `Imervue/gui/` | 254 | 40,088 |
-| `Imervue/image/` | 154 | 16,311 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,074 |
-| `Imervue/multi_language/` | 9 | 16,442 |
+| `tests/` | 939 | 171,498 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,002 |
+| `Imervue/gui/` | 255 | 40,151 |
+| `Imervue/image/` | 154 | 16,328 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,134 |
+| `Imervue/multi_language/` | 9 | 16,712 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,274 |
-| `Imervue/menu/` | 25 | 4,047 |
-| `Imervue/` 根層 | 17 | 2,062 |
-| `Imervue/plugin/` | 23 | 3,341 |
+| `Imervue/menu/` | 25 | 4,056 |
+| `Imervue/` 根層 | 17 | 2,063 |
+| `Imervue/plugin/` | 23 | 3,344 |
 | `Imervue/system/` | 35 | 3,718 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `plugins/`（19 個外掛） | 94 | 16,741 |
+| `Imervue/video_edit/` | 7 | 1,642 |
+| `plugins/`（19 個外掛） | 94 | 16,798 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **1,986** | **348,816** |
+| **總計** | **2,002** | **352,368** |
 
-其中 `Imervue/` 套件本身 947 檔 / 159,826 行。
+其中 `Imervue/` 套件本身 955 檔 / 161,893 行。
 
-測試碼與產品碼比約 **0.96 : 1**（170,070 vs 176,567 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（171,498 vs 178,691 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -114,7 +116,8 @@ py -m Imervue [--debug] [--software_opengl] [file]
    ├─ 6. ImervueMainWindow(debug=…)
    │      └─ 內部：apply_saved_language()（存下的不是內建語言時，先匯入外掛、
    │                只呼叫各外掛類別的 register_languages() 註冊語言）
-   │                → 還原視窗幾何 → 建分頁（Puppet、Desktop Pet 依偏好設定開關，開著的也先是空頁，第一次打開才建）→ create_menu()
+   │                → 還原視窗幾何 → 建分頁（Paint、Video Edit 先是空頁，第一次打開才建；Puppet、Desktop Pet 啟動時不建分頁，
+   │                  由「Extra Tools > Workspaces」開啟；寵物設定為啟動時顯示時只建 PetWorkspace、不加分頁）→ create_menu()
    │                → _init_plugin_system_example() 載入外掛
    │                → QTimer(800ms) 顯示 What's New / 首次導覽
    └─ 7. 命令列帶檔案 → QTimer(100ms) open_path(viewer, path)
@@ -130,9 +133,9 @@ py -m Imervue [--debug] [--software_opengl] [file]
 
 ---
 
-## 4. 頂層結構：一個主視窗、五個分頁
+## 4. 頂層結構：一個主視窗、四個固定分頁 + 兩個隨選工作區
 
-`ImervueMainWindow(QMainWindow)`（`Imervue/Imervue_main_window.py`，492 行）是唯一的協調者；篩選列、遺失檔、資料夾監看、分頁、螢幕、檢視模式、狀態列、瀏覽模式、工作區分頁切換、導覽與拖放各由 `Imervue/gui/main_window_*.py` 的 mixin 提供。
+`ImervueMainWindow(QMainWindow)`（`Imervue/Imervue_main_window.py`，505 行）是唯一的協調者；篩選列、遺失檔、資料夾監看、分頁、螢幕、檢視模式、狀態列、瀏覽模式、工作區分頁切換、隨選工作區分頁（`main_window_feature_tabs.py`）、導覽與拖放各由 `Imervue/gui/main_window_*.py` 的 mixin 提供。
 中央是一個 `QTabWidget`：
 
 ```
@@ -152,10 +155,14 @@ ImervueMainWindow
 │   ├── Tab 1  "Modify"        ← 巢狀 QMainWindow `_modify_window`：左 dock「Tools」| 中央 `CanvasHost`
 │   │                             （提示文字 ↔ AnnotationCanvas）| 右 dock「Adjustments」
 │   ├── Tab 2  "Paint"         ← `_paint_page`；PaintWorkspace 第一次用到才建立（`paint_workspace` property），有待還原的自動存檔時啟動就建；切回分頁保留現有文件，首次進入顯示空白畫布
-│   ├── Tab 3  "Puppet"        ← 選用（`gui/optional_tabs.py`）；`_puppet_page`，第一次打開才建 PuppetWorkspace (QMainWindow-in-tab)
-│   └── Tab 4  "Desktop Pet"   ← 選用；`_pet_page`，第一次打開（或寵物設定為啟動時顯示）才建 PetWorkspace（控制面板；角色在另一個 top-level PetWindow）
+│   ├── Tab 3  "Video Edit"    ← `_video_page`；VideoEditWorkspace（`Imervue/video_edit/`）第一次打開才建（`video_edit_workspace` property）；
+│   │                             打開時若檢視器正顯示影片且分頁尚未載入，自動載入；切到其他分頁時暫停預覽
+│   ├── （外掛 `on_build_main_tabs` 加的分頁）
+│   ├── "Puppet"      ← 隨選：「Extra Tools > Workspaces > Puppet」才建 `_puppet_page` 與分頁並建 PuppetWorkspace；
+│   │                    分頁右側有關閉鈕，只移除分頁、保留工作區（未存的 puppet 不會遺失），再選選單回到同一頁
+│   └── "Desktop Pet" ← 隨選，同上；寵物設定為啟動時顯示時啟動就建 `_pet_page` + PetWorkspace 但不加分頁（角色在另一個 top-level PetWindow）
 ├── QStatusBar  ← 訊息 + 色標籤 chip + index/解析度/大小/縮放/游標 + MemoryPressureIndicator + 進度條
-└── 系統匣 PetTrayIcon（平台支援、且 Desktop Pet 分頁已建立時）
+└── 系統匣 PetTrayIcon（平台支援、且 PetWorkspace 已建立時）
 ```
 
 Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色階。Paint 左側為可捲動雙欄工具盤，水平停靠改為兩列；右側預設為單一全高度分頁檢查器，優先顯示顏色／筆刷／圖層／素材，Window 選單仍按三組工作流程分類。既有版面不強制遷移；重設才回到新 inspector，首次顯示的預設尺寸也不覆寫已還原版面。Paint／Modify 的內容透過 PanelScrollArea 保持小視窗可用；既有 QScrollArea 不再套第二層。Modify 採雙欄圖示工具、顯影／註解分類及展開式進階控制。Puppet 採起始操作卡片、直播選單、分行參數滑桿；首次顯示後設定 inspector 寬度，載入文件才展開動作面板。Desktop Pet 上方保留角色選擇，下方四個可捲動設定分類，僅開分頁不建立 overlay。
@@ -166,7 +173,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 **主視窗自己負責的職責**（其餘全部委派）：
 
-- 分頁切換路由（`_on_main_tab_changed`）、Modify/Paint 分頁的左右鍵改為換圖（`eventFilter`），皆在 `gui/main_window_workspaces.py`
+- 分頁切換路由（`_on_main_tab_changed`）、Modify/Paint 分頁的左右鍵改為換圖（`eventFilter`），皆在 `gui/main_window_workspaces.py`；切換時建立 Video Edit / Puppet / Desktop Pet 工作區（`_build_optional_tab_on_open`，以分頁 widget 判斷、不靠 index）在 `gui/main_window_feature_tabs.py`
 - 瀏覽模式切換 grid / list / dual、Theater mode（隱藏所有 chrome）、多螢幕鏡像視窗
 - 檔名 / 標籤 / 星等 / 日期過濾列，以及「檔案不見了」的批次修復（自動比對同名、移除、換根目錄）
 - 資料夾監控：開啟的資料夾約每秒輪詢一次修改時間（`system/folder_poll.py`，不持有目錄 handle，Windows 才能改名／搬移上層資料夾），變更經 500ms 去抖重掃；資料夾樹不監看（`DontWatchForChanges`），在 F5、回到前景、開啟的資料夾有變更時 refresh
@@ -428,7 +435,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 `raw_loader.py`(218) 省記憶體 RAW 載入；`raw_dimensions()` 只讀標頭取成像尺寸；`develop_raw(path, *, thumbnail)` 顯像成 8-bit RGB（嵌入預覽經 `upright_preview` 依 libraw `flip` 轉正，沒有可用預覽就半尺寸顯像；縮圖 worker 也用它），`LibRawError` 轉 `OSError`，不依賴 Qt（MCP 伺服器也用） · `in_place_save.py`(301) `can_rewrite_in_place(path)` / `in_place_format(path)` / `frame_count(path)`：能否把編輯後的像素寫回原檔（RAW、HEIC、JXL、SVG、多影格一律否）；旋轉、Modify 套用裁切、註解儲存都先問它；`carried_save_kwargs(source, fmt, path)` 把原檔的描述性 EXIF（`descriptive_exif`，白名單、不帶轉向與 TIFF 版面標籤）/ ICC / DPI / XMP / PNG 文字 / 壓縮設定（`webp_is_lossless`）轉成重存參數；`save_over_source(path, edited)` 把編輯後（已轉正、sRGB）的影像原子寫回原檔並帶回這些 metadata（不帶 ICC 與轉向），Modify 套用裁切／儲存註解、註解編輯器的 Save 與 AI 放大的覆寫都走它；`save_edited_copy(source, edited, target)` 寫新檔時也帶回來源的描述性 EXIF 與 DPI（同格式則全套）；`descriptive_exif(..., keep_location=False)` 另外去掉 GPS IFD 與 XMP，`keep_maker_note=False`（匯出與換格式的副本）去掉 MakerNote；`can_rewrite_exif` / `rewrite_exif(path, update)`：只換 EXIF 區塊（JPEG 走 `jpeg_exif`、WebP 走 `webp_exif`）並原子寫回，GPS 地理標記與 EXIF 編輯器共用 · `export_metadata.py`(96) 匯出的 metadata 政策：`export_save_options(source, policy)` 依「全部／位置以外（預設）／無」回傳描述性 EXIF bytes 與 normalized sRGB ICC（none 空 dict），不帶轉向與像素尺寸 · `jpeg_orientation.py`(65) `set_jpeg_orientation(data, code)`：只改 JPEG 的 EXIF 轉向值（有標籤就原地改 2 bytes，沒有才重組 EXIF 或新增 APP1 段），像素與其他 metadata 不動 · `webp_exif.py`(105) `update_webp_exif(data, update)`：換掉 WebP 的 `EXIF` chunk（簡單格式先升級成帶 `VP8X` 的延伸格式、畫布與 alpha 旗標取自位元串流），影像資料位元組不變 · `jpeg_exif.py`(169) 只靠 Pillow 改 JPEG 的 EXIF：`header_segments` / `exif_segment` / `replace_exif_segment` 換掉 APP1 段、`serialize_exif(exif, original)` 補回 `Image.Exif.tobytes` 會丟的 IFD1 縮圖、`update_jpeg_exif(data, update)` 一次做完（像素位元組不變） · `exif_types.py`(121) `restore_types(payload, original)`：把 Pillow `Exif.tobytes` 猜錯的項目型別（UNDEFINED 被寫成 BYTE、非負 SRATIONAL 被寫成 RATIONAL）依 EXIF 規格表或原檔改回，只換同元素大小的型別，值與位移不動；`jpeg_exif`、`export_metadata`、`in_place_save` 序列化 EXIF 都經過它 · `exif_fields.py`(153) EXIF 編輯器的純邏輯：`EDITABLE_FIELDS`、`read_fields` / `apply_fields`（UTF-8 文字標籤、依區塊位元組序的 UNICODE UserComment，空白即移除）、`can_edit`（JPEG、WebP）、`save_fields`（經 `in_place_save.rewrite_exif` 原子寫回） · `dimensions.py`(47) `image_dimensions(path)`：讀檔頭取像素尺寸的共用入口（RAW 走 libraw，Pillow 會回報內嵌預覽的尺寸）；`probe_image(path)` 另回報格式與模式（RAW 為副檔名與 `RGB`），CLI `info` 用它 · `heif_support.py`(60) HEIC / HEIF 經選用的 pillow-heif（1.x 起不處理 AVIF）· `avif_support.py`(18) AVIF 由 Pillow 內建外掛讀寫，`avif_available()` 回報這個 Pillow 有沒有 libavif · `jxl_support.py`(50) ·
 `formats.py`(86) 能開的副檔名唯一來源：`JPEG_EXTENSIONS`（`.jpg`／`.jpeg`／`.jpe`／`.jfif`／`.jif`，類型篩選、影像整理、各批次工具與 Paint 的 JPEG 判斷都用它）、`PILLOW_EXTRA_EXTENSIONS`（ICO、TGA、DDS、QOI、JPEG 2000、Netpbm、PCX、PSD 的合併圖：Pillow 自己讀得了，只供檢視，原地存檔不認得它們）、`RAW_EXTENSIONS`（LibRaw 讀得了的 23 種相機 RAW；RAW+JPEG 堆疊也用它）、`STILL_IMAGE_EXTENSIONS`（媒體庫）、`VIEWER_EXTENSIONS`（再加影片；檢視器、檔案樹、拖放、開啟對話框）、`RASTER_EXTENSIONS`（去掉要 Qt 的 SVG；CLI 與 MCP）、`ensure_pillow_opener(ext)` ·
 `save_formats.py`(110) 輸出格式中繼資料與 `save_image`（寫到路徑一律原子替換）；HEIC、JXL 依選用套件，AVIF 依 Pillow 有無 libavif 決定是否提供· `optimize.py`(73) 目標檔案大小編碼 ·
-`export_presets.py`(94) 匯出預設包 · `video_frames.py`(231) 影片解碼原語（瀏覽器與外掛共用） ·
+`export_presets.py`(94) 匯出預設包 · `video_frames.py`(248) 影片解碼原語（瀏覽器與外掛共用）與 `find_ffmpeg`（PATH 上的 ffmpeg，否則 `imageio-ffmpeg` 附的；GIF／影片對話框與影片編輯分頁共用） ·
 `pyramid.py`(38) `DeepZoomImage` 金字塔 · `tile_manager.py`(94) 圖磚 LRU 快取與淘汰 ·
 `thumbnail_disk_cache.py`(337) 縮圖磁碟快取（鍵含 `_KEY_VERSION`，快取像素的意義改變時遞增；相機 RAW 另用 `_RAW_KEY_VERSION`，只讓 RAW 的項目失效） · `folder_index.py`(91) 每資料夾圖片清單快取（只用於依解析度排序：其他排序直接以 `scandir` 掃描，比逐檔確認快取的路徑還在快得多） ·
 `read_errors.py`(15) `IMAGE_READ_ERRORS`：Pillow 讀圖失敗會丟的例外（`OSError`、`ValueError`、`SyntaxError`（損壞的 WebP EXIF）、`DecompressionBombError`）
@@ -488,7 +495,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `overlay_inspect.py` | 173 | `OverlayInspectMixin`：像素格線與 hover RGB HUD、deep zoom 與圖磚牆放大鏡、橡皮筋縮放框 |
 | `overlay_filmstrip.py` | 143 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
 | `overlay_style.py` | 26 | 疊層共用的字型與顏色常數，以及 numpy RGBA → `QPixmap` 轉換 |
-| `video_player.py` | 438 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名） |
+| `video_player.py` | 493 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
 | `video_playback.py` | 138 | 影片播放器的純運算：時間碼、跳轉與速度階梯（`PLAYBACK_RATES` 0.25×–4×）、滾輪音量、letterbox 矩形、`player_is_stale` 判斷、`VideoPlayerPrefs`（`to_dict`／`from_dict`，壞值退回預設） |
 | `tile_badges.py` | 93 | 圖磚徽章繪製：色彩標籤條、收藏、書籤、星等、堆疊數、日期、影片播放圓鈕（純 `QPainter`，不需 GL） |
 | `texture_upload.py` | 162 | 統一 RGBA 材質上傳（含 RGB→RGBA padding） |
@@ -693,9 +700,10 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `main_window_status.py` | 131 | `MainWindowStatusMixin`：狀態列訊息、掃描進度條、圖片資訊標籤、記憶體壓力指示器的資料來源與清快取 |
 | `main_window_workspaces.py` | 102 | `MainWindowWorkspacesMixin`：主分頁切換（Imervue／Modify／Paint；資料夾分頁快捷鍵只在 Imervue 分頁啟用）、`choose_paint_handoff` 經 `paint_handoff` 選原圖或顯影結果、把指定（預設目前）圖片解碼成新的 Paint 文件、Modify／Paint 主分頁列的左右鍵換圖（`eventFilter`） |
 | `main_window_navigation.py` | 130 | `MainWindowNavigationMixin`：檔案樹／breadcrumb 共用的 `navigate_to_path`（樹根一律經 `tree.set_root_path`）、啟動時開上次資料夾（含還原 deep zoom）、目錄載入後更新樹、整個視窗的拖放（只收資料夾與可檢視副檔名）；點資料夾／啟動資料夾改走 `_prime_metadata`（背景） |
-| `main_window_layout.py` | 412 | `MainWindowLayoutMixin`：主視窗建構子呼叫的 `_build_*`（檔案樹與其上方的搜尋／排序控制、檢視器欄（檔名列 `_filename_row` 兼放 deep zoom 面板切換鈕，`_build_deep_zoom_chrome`）、圖片分頁列、視圖堆疊、工作區分頁、狀態列與常駐工作指示器 `job_indicator`）；選用分頁 Puppet／Desktop Pet 只在開著時加一個空頁，第一次打開才建工作區（`_build_puppet_workspace`、`_build_pet_workspace`，後者另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建） |
+| `main_window_layout.py` | 356 | `MainWindowLayoutMixin`：主視窗建構子呼叫的 `_build_*`（檔案樹與其上方的搜尋／排序控制、檢視器欄（檔名列 `_filename_row` 兼放 deep zoom 面板切換鈕，`_build_deep_zoom_chrome`）、圖片分頁列、視圖堆疊、工作區分頁（Modify、Paint，再交給 `_build_feature_tabs`）、狀態列與常駐工作指示器 `job_indicator`） |
+| `main_window_feature_tabs.py` | 183 | `MainWindowFeatureTabsMixin`：隨選工作區分頁。固定的 Video Edit 分頁（`_video_page`，`video_edit_workspace` property 第一次用到才建 `VideoEditWorkspace`；切到分頁時若檢視器正顯示影片就載入，切走就暫停）；Puppet／Desktop Pet 啟動時不加分頁，`open_puppet_tab`／`open_desktop_pet_tab`（Extra Tools > Workspaces）才加分頁、建工作區並切過去，分頁右側的關閉鈕（`close_feature_tab`）只移除分頁、保留工作區；`_build_puppet_workspace`、`_build_pet_workspace`（另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建工作區、不加分頁）、`_on_rigora_installed`；`_build_optional_tab_on_open` 以分頁 widget（不是 index）判斷要建哪個工作區 |
 | `main_window_docks.py` | 214 | `MainWindowDocksMixin`（存版面時劇院模式與 deep zoom 暫時藏起的 dock 先還原、套用／重設版面後重新收合）：Imervue 與 Modify 分頁各是一個巢狀 `QMainWindow`（`make_dock_host()`），側邊面板都是 dock（`add_dock()`，以固定 objectName 供 `saveState`）；版面存回設定（`browse_dock_state`、`modify_dock_state`）、`reset_panel_layout()`、給工作區預設用的 `dock_layout_states()` / `apply_dock_layout_states()`；`CanvasHost`：Modify 中央的提示文字 ↔ 畫布堆疊；純函式 `encode_dock_state()` / `decode_dock_state()` |
-| `optional_tabs.py` | 113 | 選用分頁的設定：`tab_enabled`／`set_tab_enabled`（`puppet_tab_enabled`、`desktop_pet_tab_enabled`，預設開、下次啟動生效）、`pet_shows_on_launch`；缺 Rigora 時 `prepare_workspace` 放提示與「安裝 Rigora」按鈕（開 `InstallDependenciesDialog`，裝好後回呼主視窗 `_on_rigora_installed` 拿掉提示、就地建工作區），`clear_install_notice` |
+| `optional_tabs.py` | 95 | Puppet／Desktop Pet 工作區的 Rigora 閘門：`pet_shows_on_launch`；缺 Rigora 時 `prepare_workspace` 放提示與「安裝 Rigora」按鈕（開 `InstallDependenciesDialog`，裝好後回呼主視窗 `_on_rigora_installed` 拿掉提示、就地建工作區），`clear_install_notice` |
 | `main_window_browse.py` | 157 | `MainWindowBrowseMixin`：縮圖牆／清單切換、清單啟動、從 deep zoom 返回、縮圖尺寸與間距；`preview_search_result` 把檔案樹搜尋結果交給 `navigate_to_path`（檔案時切回檢視器）；`refetch_list_rows` 把磁碟上變了的路徑轉給清單檢視；`delete_list_selection` 走縮圖牆的 `delete_selected_tiles`（可復原、之後整批進回收筒），`undo_from_list` 執行檢視器的 undo 後重建清單；`escape_from_list`：清單裡的 Esc 先離開全螢幕，否則回縮圖牆；`mark_list_selection` 把選取列交給評分、最愛、挑片、色彩標籤的同一組函式（`targets=`） |
 | `annotation_models.py` | 183 | 註解資料模型（`Annotation`、`AnnotationProject` 的 dict／JSON 存讀、種類／筆刷／工具常數），無 Qt；保留 `bake`、`jitter_seed` 的匯入位置 |
 | `annotation_render.py` | 156 | **無 Qt 的 PIL 渲染路徑** `bake()`（可在 worker / 測試中使用）：先套馬賽克／模糊，再把框、橢圓、線、箭頭、自由手繪、文字疊到透明層合成 |
@@ -790,7 +798,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 批次 / 匯出 / 管理
 
 `batch_convert_dialog.py`(419) 批次格式轉換（registered JobState／failed-only retry、unique atomic 輸出／來源另存，經 `upright_image` 解碼、帶回描述性 EXIF 與 sRGB ICC；「刪除原檔」只把單影格點陣靜態圖一次送進資源回收筒） · `batch_export_dialog.py`(456) 批次匯出（格式、品質、縮放、浮水印、metadata；有顯影後端時多一列「運算裝置」，預設選第一個後端，worker 在自己的執行緒開啟算繪器、結束時關閉，`result_ready` 一定從 `finally` 發出） · `export_dialog.py`(270) 單張匯出（預設檔名經 `free_names` 挑還沒被占用的；目標就是原圖本身時另外詢問，其他既有檔案經 `dialog_rows.may_replace`，預設不取代） · `export_source.py`(55) `recipe_base_image()`（recipe 套用的底圖：轉正，舊幾何 recipe 例外；智慧裁切、人臉偵測在它上面算座標）、`upright_image()`（`image_loader.decode_image` 的別名入口；AI 放大與批次轉換共用） · `shown_qimage.py`(33) `shown_qimage(path, *, max_edge)`：檢視器解碼成 QImage，讀不到回傳空 QImage（比較、雙圖、多螢幕、資料夾縮圖取代 `QPixmap(path)`）、`open_export_source(path, renderer=None)`：兩個匯出共用的來源（經 `decode_image_file`：RAW 全尺寸、SVG 點陣化、sRGB、依 EXIF 轉正，再經 `develop_backends.render` 套 recipe，批次匯出可傳入 GPU 算繪器；輸出不帶 ICC 與轉向標籤，所以都烘進像素）· `export_metadata_combo.py`(44) `metadata_row()`：兩個匯出對話框共用的「Metadata」下拉（全部／位置以外／無），選擇記在 user settings `export_metadata` ·
-`optimize_dialog.py`(112) 目標檔案大小 · `gif_video_dialog.py`(430) 多張圖做 GIF／MP4（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
+`optimize_dialog.py`(112) 目標檔案大小 · `gif_video_dialog.py`(414) 多張圖做 GIF／MP4（ffmpeg 由 `video_frames.find_ffmpeg` 找）（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
 `web_gallery_dialog.py`(160) · `slideshow_mp4_dialog.py`(194) · `image_organizer_dialog.py`(221) 圖片整理對話框：預覽計畫樹、開始／進度／結果、搬移後經 `follow_saved_data` 在 GUI 執行緒重新對應評分等資料（re-export 規劃與 worker 的名稱） · `image_organizer_plan.py`(106) 整理規劃純邏輯（不依賴 Qt）：掃描資料夾、依日期／解析度／類型／大小／固定張數分組（`plan_organization`） · `image_organizer_worker.py`(109) `_OrganizerWorker`（QThread：逐組複製或搬移、同名加 `_N`、帶上 sidecar，`result_ready` 一定發出） · `image_organizer_ui.py`(169) `OrganizerLayoutMixin`：來源、規則、各規則選項、輸出、複製／搬移、預覽樹與按鈕列 ·
 `duplicate_detection_dialog.py`(310) 重複圖片對話框：檔案雜湊 + pHash 掃描、結果樹與縮圖（re-export 掃描與分群名稱） · `duplicate_detection_scan.py`(148) `_ScanWorker`（QThread：MD5 精確比對或 dHash 感知比對，逐檔發出進度與重複群組） · `duplicate_detection_clusters.py`(42) 重複分群純邏輯（不依賴 Qt）：union-find 依漢明距離合併、依掃描順序輸出群組 · `duplicate_detection_actions.py`(122) `DuplicateActionsMixin`：「選取多餘」（保留最佳）與批次刪除（`FileDeleteWorker`、資源回收筒拒收時詢問永久刪除） · `image_sanitize_dialog.py`(390) 淨化重繪對話框（剝除所有隱藏資料；re-export 核心與 worker 的名稱） · `image_sanitize_core.py`(314) 淨化純邏輯（不依賴 Qt）：從原始像素重建、LSB 擾亂、可選放大（`UpscaleSpec`）、日期 + 亂數命名、`SanitizeSettings` · `image_sanitize_worker.py`(130) `_SanitizeWorker`（QThread：先備妥傳統縮放或 ONNX session，再逐檔淨化，遞迴時鏡像子資料夾）·
 `exif_strip_dialog.py`(309) EXIF 批次清除（覆寫原檔走 `replace_atomically`；另存的 `_clean` 副本經 `free_names` 挑名） · `token_rename_dialog.py`(125) · `culling_dialog.py`(250) 挑片（刪除 reject 後以 `sync_tile_grid_incremental` 只拿掉被刪的格子） ·
@@ -810,7 +818,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 設定 / 系統
 
-`preferences_dialog.py`(298) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助、選用分頁） · `shortcut_settings_dialog.py`(407) · `profiles_dialog.py`(206) 多帳號 ·
+`preferences_dialog.py`(273) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助） · `shortcut_settings_dialog.py`(407) · `profiles_dialog.py`(206) 多帳號 ·
 `workspace_dialog.py`(235) · `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(136) 首次導覽 · `whats_new_dialog.py`(143)
@@ -821,7 +829,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `extra_tools_menu.py` | 432 | **最大的選單**：Batch / Library / Views / CVD / Workflow / Export / Develop / Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
+| `extra_tools_menu.py` | 441 | **最大的選單**：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop / Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 146 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果寫回 recipe 副本並重新載入） |
@@ -1053,7 +1061,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `plugin_base.py` | 264 | `ImervuePlugin` 基底類別，13 個 hook 加上類別方法 `register_languages()`（主視窗建立前註冊外掛語言）：`on_plugin_loaded/unloaded`、`on_build_menu_bar`、`on_build_context_menu`、`on_build_main_tabs`、`on_image_loaded/folder_opened/image_switched/image_deleted`、`on_key_press`、`get_translations`、`on_pet_created`（寵物視窗建立時，或外掛載入時寵物已存在）、`on_app_closing` |
+| `plugin_base.py` | 267 | `ImervuePlugin` 基底類別，13 個 hook 加上類別方法 `register_languages()`（主視窗建立前註冊外掛語言）：`on_plugin_loaded/unloaded`、`on_build_menu_bar`、`on_build_context_menu`、`on_build_main_tabs`、`on_image_loaded/folder_opened/image_switched/image_deleted`、`on_key_press`、`get_translations`、`on_pet_created`（寵物視窗建立時，或外掛載入時寵物已存在）、`on_app_closing` |
 | `plugin_manager.py` | 158 | `PluginManager`（混入 `PluginDispatchMixin`）：discover/load，instantiate failures 報狀態、partial-load cleanup 與 explicit fresh module reload；`unload_all` 反向順序；各視窗 instance 獨立；`register_plugin_languages`／`apply_saved_language` 啟動前註冊外掛語言（預設目錄經 `_plugins_dir`，測試 patch 此名稱） |
 | `plugin_discovery.py` | 148 | 外掛探索管線：依目錄再依名稱列候選（目錄 prepend 到 `sys.path`）、`plugin.json` API gate、import package／單檔外掛、找 `plugin_class` 或第一個 `ImervuePlugin` 子類；每步失敗都記 log、發 `failed` 狀態並跳過 |
 | `plugin_dispatch.py` | 113 | `PluginDispatchMixin`：`dispatch_*` hook 依載入順序送給各外掛，單一外掛 hook 例外記 log 後繼續下一個；`dispatch_key_press` 第一個吃下事件即停；`connect_pet_hooks` 只連一次 Desktop Pet 訊號 |
@@ -1118,6 +1126,20 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `effects.py` | 165 | `_effects.cpp` 與 `_blend.cpp` 的 wrapper；介面與 `__init__.py` 相同（無法執行時回傳 `None`，筆刷回傳 `False`）；`_BRUSH_MODES` 必須與 `blend_modes.BLEND_MODES` 同順序（`tests/test_native_effects.py` 把關） |
 
 呼叫端先試 native，拿到 `None` 才走原本的程式；原本的程式保留為參考實作，`tests/test_native.py` 逐位元比對兩條路徑（`block_features` 的浮點加總順序與 NumPy 不同，測試圖上結果相同）。外掛（`ai_smart_resize`、`ai_object_remove`）以 `try: from Imervue import native` 與 `getattr` 取用，所以裝在沒有這些核心的舊版 Imervue 上也照常運作。實測（Windows、MSVC 2022、Python 3.14，Python 路徑 → 原生）：4K 全開畫布油漆桶 4.7 s → 46 ms；4K 線稿標記 10.5 s → 52 ms；1080p 選區描摹 4.2 s → 14 ms；4K 套索 600 點 589 ms → 40 ms；1080p copy-move 1.4 s → 140 ms；1080p 一條接縫 6.7 s → 333 ms；1080p 擴散修補 300×200 洞 13.8 s → 215 ms；4K 選區擴大 40 px 490 ms → 42 ms、3 px 37 ms → 11 ms；4K develop 配方（11 個滑桿 + 色調曲線）4–5 s → 225 ms，位元組完全相同（約定容差為每 8-bit 通道 ±1，`tests/test_native_develop.py`）。develop 後段（4K）：3D LUT 7.0 s → 187 ms、三個局部遮罩 6.8 s → 645 ms、分割色調 928 → 71 ms、色版混合器 1016 → 40 ms、色階／漸層對應／臨界值／色調分離約 15–25 倍、鏡頭光暈 936 → 153 ms、底片顆粒約 2 倍（亂數占大半）；水彩筆刷 200 px 一筆 2.8 s → 296 ms；其他 11 種筆刷模式 120 px 一筆 0.43–0.70 s → 0.13–0.19 s；圖層堆疊一層（4K）文字 0.78–0.99 s → 0.10–0.14 s、LUT 圖層 9.3–10.2 s → 0.23–0.29 s、圖片圖層 1.0–1.4 s → 0.41–0.46 s（其餘為 Pillow 解碼與縮放）（`tests/test_native_effects.py`，除鏡頭光暈外逐位元相同）。
+
+### 6.20 `Imervue/video_edit/`
+
+影片編輯分頁（主分頁 3，Paint 之後）。把一段影片切成有順序的片段，套用變速、旋轉、翻轉、縮放、影格率、品質、音量、淡入淡出後用 ffmpeg 一次匯出。純邏輯與 Qt 殼分開：`project.py`、`ffmpeg_command.py` 不 import Qt。ffmpeg 一律在 QThread 上跑，GUI 執行緒不等子行程。
+
+| 模組 | 行數 | 功用 |
+| --- | ---: | --- |
+| `__init__.py` | 7 | 套件說明 |
+| `project.py` | 245 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`segment_index_at`、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
+| `ffmpeg_command.py` | 307 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（各片段 `split`＋`trim`／`atrim` → `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
+| `workers.py` | 206 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`ExportWorker`（stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 重試 5 次（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
+| `timeline_widget.py` | 131 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭；點擊或拖曳發出 `seek_requested(ms)` |
+| `settings_panel.py` | 176 | `VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
+| `workspace.py` | 643 | `VideoEditWorkspace`（拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、匯出（進度、取消、在資料夾中顯示）；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
 
 ## 7. `plugins/` 外掛實作
 
@@ -1539,6 +1561,16 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 17. **筆刷只替「蓋到」的透明像素換色。** `brush_dab` 的 NumPy 與 C++ 路徑把全透明像素的舊 RGB 換成筆刷色，
     以免軟邊混進被擦掉的顏色；條件必須同時是 alpha 權重大於 0，否則 dab 範圍內、選取區外或筆刷形狀外的
     透明像素也會被寫入筆刷色（看不見，但留在圖層資料裡）。兩條路徑要一起改，`tests/test_native.py` 比對兩者。
+
+18. **QtMultimedia 的後端是 Qt plugin，打包時要另外帶。** `QMediaPlayer` 靠 `qt-plugins/multimedia/ffmpegmediaplugin.dll`
+    （與 PySide6 目錄裡的 `avcodec`／`avformat` DLL）解碼；Nuitka 預設的 `sensible` plugin 組合不含 `multimedia`，
+    1.0.112 的 EXE 因此只看得到縮圖（走 `imageio-ffmpeg`）、影片放不出來。沒有後端時 `isAvailable()` 是 False，
+    而且**不會**發 `errorOccurred`，所以 `VideoPlayerOverlay.open` 必須自己檢查。`release.yml` 以
+    `--include-qt-plugins=sensible,multimedia` 打包，並在打包後檢查這些檔案。
+
+19. **qint64 訊號不能直接接到 `Signal(int)`。** `QMediaPlayer.positionChanged` 是 `qint64`，直接
+    `connect(self.position_changed)` 會在建構時丟 `RuntimeError: Failed to connect signal`，連檢視器的播放器都建不起來；
+    要經一個 slot 轉成 `int` 再 emit（`VideoPlayerOverlay._emit_position`）。
 
 ## FrontEngine puppet consumer
 

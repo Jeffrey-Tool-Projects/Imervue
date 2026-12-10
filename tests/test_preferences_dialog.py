@@ -129,35 +129,15 @@ def test_button_box_includes_restore_defaults(qapp):
         dlg.deleteLater()
 
 
-def test_the_optional_tabs_start_from_the_settings(qapp):
+def test_the_puppet_and_pet_are_no_longer_preferences(qapp):
+    """They open from Extra Tools > Workspaces now; an old on/off setting is left alone."""
     user_setting_dict["puppet_tab_enabled"] = False
     dlg = PreferencesDialog()
     try:
-        assert dlg._puppet_tab_check.isChecked() is False    # noqa: SLF001
-        assert dlg._pet_tab_check.isChecked() is True        # noqa: SLF001  # on unless turned off
-    finally:
-        dlg.deleteLater()
-
-
-def test_accept_persists_the_optional_tabs(qapp):
-    dlg = PreferencesDialog()
-    try:
-        dlg._puppet_tab_check.setChecked(False)     # noqa: SLF001
-        dlg._pet_tab_check.setChecked(False)        # noqa: SLF001
-        dlg._accept()                               # noqa: SLF001
+        assert not hasattr(dlg, "_puppet_tab_check")
+        assert not hasattr(dlg, "_pet_tab_check")
+        dlg._accept()                                       # noqa: SLF001
         assert user_setting_dict["puppet_tab_enabled"] is False
-        assert user_setting_dict["desktop_pet_tab_enabled"] is False
-    finally:
-        dlg.deleteLater()
-
-
-def test_restore_defaults_turns_the_optional_tabs_back_on(qapp):
-    user_setting_dict["puppet_tab_enabled"] = False
-    user_setting_dict["desktop_pet_tab_enabled"] = False
-    dlg = PreferencesDialog()
-    try:
-        dlg.restore_defaults()
-        assert dlg._puppet_tab_check.isChecked() is True     # noqa: SLF001
-        assert dlg._pet_tab_check.isChecked() is True        # noqa: SLF001
+        assert "desktop_pet_tab_enabled" not in user_setting_dict
     finally:
         dlg.deleteLater()

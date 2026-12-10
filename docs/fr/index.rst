@@ -1,7 +1,7 @@
 Guide de l'utilisateur Imervue
 ==============================
 
-Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue conserve leurs onglets et les commandes CLI/MCP existantes, mais n'embarque pas de second moteur d'animation. Rigora est publié depuis son dépôt public (https://github.com/Jeffrey-Tool-Projects/Rigora), sans version sur PyPI. S'il manque, les onglets Puppet et Desktop Pet affichent un avis avec le bouton **Installer Rigora** : il télécharge Rigora 0.1.1, épinglé sur le commit de sa version, l'installe avec ``--no-deps`` (Imervue dépend déjà de tous les paquets dont Rigora a besoin) et ouvre les onglets dès la fin de l'installation. Le bouton fonctionne dans une installation depuis les sources et dans l'exécutable empaqueté, où Rigora est installé dans ``lib/site-packages`` à côté du programme. Depuis un checkout, vous pouvez aussi exécuter ``python -m pip install "../Rigora[gui]"`` dans le même environnement Python puis redémarrer Imervue. Sans Rigora, le reste d'Imervue reste disponible. Rigora gère ses propres réglages et son cache de modèles ; le premier lancement intégré importe les préférences existantes utiles sans partager le fichier de réglages.
+Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue les ouvre comme onglets depuis ``Extra Tools`` > ``Workspaces`` et conserve les commandes CLI/MCP existantes, mais n'embarque pas de second moteur d'animation. Rigora est publié depuis son dépôt public (https://github.com/Jeffrey-Tool-Projects/Rigora), sans version sur PyPI. S'il manque, les onglets Puppet et Desktop Pet affichent un avis avec le bouton **Installer Rigora** : il télécharge Rigora 0.1.1, épinglé sur le commit de sa version, l'installe avec ``--no-deps`` (Imervue dépend déjà de tous les paquets dont Rigora a besoin) et ouvre les onglets dès la fin de l'installation. Le bouton fonctionne dans une installation depuis les sources et dans l'exécutable empaqueté, où Rigora est installé dans ``lib/site-packages`` à côté du programme. Depuis un checkout, vous pouvez aussi exécuter ``python -m pip install "../Rigora[gui]"`` dans le même environnement Python puis redémarrer Imervue. Sans Rigora, le reste d'Imervue reste disponible. Rigora gère ses propres réglages et son cache de modèles ; le premier lancement intégré importe les préférences existantes utiles sans partager le fichier de réglages.
 
 Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : traits de pinceau, pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving, ainsi que les curseurs de développement de Modify : balance des blancs, exposition, hautes lumières / ombres, blancs / noirs, luminosité / contraste, vibrance / saturation, courbe de tonalité, virage partiel, LUT 3D, masques locaux, niveaux, mélangeur de couches, courbe de dégradé, seuil / postérisation, reflet d'objectif, grain argentique et la pile de calques (3 à 300× sur de grandes images ; une recette de développement 4K environ 20×). Les wheels PyPI pour Windows x64, Linux x86_64 et macOS (Apple silicon et Intel) sous Python 3.11–3.14 et l'exécutable Windows les incluent ; les autres plateformes installent le wheel en Python pur. Dans une copie des sources, compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez ``IMERVUE_NATIVE=0`` pour l'imposer.
 
@@ -13,8 +13,9 @@ La barre d’état ouvre Background Jobs et affiche les tâches actives et écho
 
 Un échec d’export d’image Paint ou MCP préserve le fichier de destination existant. Les exports Puppet par lot distinguent les noms de mouvement en conflit et signalent les échecs d’enregistrement. La maintenance supprime uniquement les entrées dont l’absence est confirmée dans les racines lisibles de la bibliothèque. Les sauvegardes en arrière-plan n’écrasent pas les modifications simultanées des profils. Annuler une installation ou Auto-Tag arrête le travail en arrière-plan ; fermer une fenêtre arrête aussi ses services Puppet et Pet. Les galeries web et WebDAV encodent correctement les noms de fichiers. Les documents, sessions et requêtes VTS invalides produisent une erreur. Les cadres MCP respectent la même limite de sortie de 100 millions de pixels que les autres outils d’image limités. Les versions empaquetées conservent la plateforme OpenGL native du système.
 
-Station de travail d'image accélérée par GPU offrant **cinq onglets principaux**.
-La majeure partie de ce guide est organisée autour de ces cinq sections.
+Station de travail d'image accélérée par GPU offrant **quatre onglets principaux**, plus deux
+espaces de travail ouverts depuis ``Extra Tools`` > ``Workspaces``. La majeure partie de ce guide est
+organisée autour de ces six sections.
 
 .. list-table::
    :header-rows: 1
@@ -32,20 +33,24 @@ La majeure partie de ce guide est organisée autour de ces cinq sections.
    * - **Paint**
      - Studio de peinture matricielle complet avec pinceaux, calques, animation,
        outils manga, E/S PSD. Voir *Espace de travail Paint (onglet Paint)*.
+   * - **Video Edit**
+     - Découper une vidéo en segments et l'exporter en MP4, WebM, GIF ou audio — vitesse,
+       rotation, taille, fondus et volume. Voir *Espace de travail Video Edit (onglet Video Edit)*.
    * - **Puppet**
      - Animateur de marionnettes 2D riggées conçu de zéro — maillages, déformateurs,
-       paramètres, mouvements, physique. Voir *Espace de travail Puppet (onglet Puppet)*.
+       paramètres, mouvements, physique ; ouvert depuis ``Extra Tools`` > ``Workspaces``. Voir
+       *Espace de travail Puppet (onglet Puppet)*.
    * - **Desktop Pet**
      - Superposition sans cadre, transparente et toujours au premier plan qui
        exécute les mêmes rigs ``.puppet`` sur votre bureau avec des pilotes en
-       direct (idle / clignement / micro / webcam / suivi du curseur). Voir
-       *Espace de travail Desktop Pet (onglet Desktop Pet)*.
+       direct (idle / clignement / micro / webcam / suivi du curseur) ; ouvert depuis
+       ``Extra Tools`` > ``Workspaces``. Voir *Espace de travail Desktop Pet (onglet Desktop Pet)*.
 
 Les sections *Pour démarrer*, *Référence des raccourcis clavier*,
 *Référence du menu Extra Tools*, *Système de plugins*, *Utilisation en ligne de commande*
-et *Serveur MCP* sont transversales — elles s'appliquent à l'ensemble des cinq onglets.
+et *Serveur MCP* sont transversales — elles s'appliquent à l'ensemble d'entre eux.
 
-**Puppet** et **Desktop Pet** sont facultatifs : désactivez l'un ou l'autre dans ``File`` > ``Preferences`` > **Optional tabs** et, dès le démarrage suivant, son onglet n'est pas ajouté et son code n'est pas chargé, si bien qu'Imervue démarre plus vite et consomme moins de mémoire. Les deux sont activés par défaut ; chacun est construit la première fois que vous ouvrez son onglet, et l'onglet Desktop Pet dès le démarrage quand son compagnon doit s'afficher au lancement.
+**Puppet** et **Desktop Pet** ne sont pas des onglets au démarrage : ``Extra Tools`` > ``Workspaces`` ouvre l'un ou l'autre comme onglet, construit la première fois. Le bouton de fermeture de son onglet ne fait que retirer l'onglet — l'espace de travail, un puppet non enregistré et un compagnon de bureau en cours d'exécution restent, et le menu ramène le même onglet. Aucun des deux n'est chargé avant que vous ne l'ouvriez, si bien qu'Imervue démarre plus vite et consomme moins de mémoire ; un compagnon de bureau réglé pour s'afficher au lancement apparaît toujours au démarrage. L'ancien réglage ``File`` > ``Preferences`` > **Optional tabs** n'existe plus.
 
 La grille de miniatures libère de la place pour les nouvelles textures GPU en retirant d’abord celles hors du champ, tout en conservant les images visibles et en respectant le budget mémoire. Celles qui touchent seulement le bord ne réservent pas de capacité.
 
@@ -77,9 +82,9 @@ Les filtres de navigation ont des champs libellés sur deux lignes et un bouton 
 
 Modern Dark et Modern Light offrent une navigation, des surfaces de panneau et un focus clavier plus clairs. Paint utilise une palette d’icônes défilante sur deux colonnes ; le survol affiche les noms traduits et les raccourcis, et l’ancrage horizontal la réorganise sur deux lignes. L’inspecteur pleine hauteur présente d’abord Couleur, Pinceau, Calques et Matériaux ; Color channels déplie les réglages RGB/HSV. Les vues vides proposent d’ouvrir un dossier ou d’effacer les filtres. Les dispositions enregistrées sont conservées ; Window > Reset Workspace Layout applique le nouvel inspecteur.
 
-Les cinq onglets utilisent le design moderne des espaces de travail. Modify propose une palette compacte d’icônes, des sections distinctes de développement et d’annotation et des réglages avancés dépliables. Puppet propose une carte de démarrage avec actions, des commandes en direct regroupées et des paramètres lisibles ; la lecture des mouvements apparaît après le chargement d’un rig. Desktop Pet conserve la sélection du rig en haut et répartit les réglages en quatre catégories défilantes : fenêtre, pilotes en direct, script et raccourcis globaux. Ouvrir les réglages seuls ne crée pas de superposition sur le bureau.
+Les quatre onglets et les deux espaces de travail utilisent le design moderne des espaces de travail. Modify propose une palette compacte d’icônes, des sections distinctes de développement et d’annotation et des réglages avancés dépliables. Puppet propose une carte de démarrage avec actions, des commandes en direct regroupées et des paramètres lisibles ; la lecture des mouvements apparaît après le chargement d’un rig. Desktop Pet conserve la sélection du rig en haut et répartit les réglages en quatre catégories défilantes : fenêtre, pilotes en direct, script et raccourcis globaux. Ouvrir les réglages seuls ne crée pas de superposition sur le bureau.
 
-Survolez les commandes, onglets, menus et éléments de listes ou de tableaux pour afficher des conseils. Les cinq espaces de travail et les dialogues ouverts ensuite complètent les conseils manquants en conservant les descriptions et chemins existants. Les commandes numériques indiquent leur plage autorisée et les menus les raccourcis disponibles. Les conseils générés suivent les changements de libellé, de plage et de langue sans recopier les valeurs saisies, y compris les mots de passe. Au retour dans l’application avec Paint ouvert, l’actualisation de l’arborescence, la navigation par onglets et les infobulles restent réactives.
+Survolez les commandes, onglets, menus et éléments de listes ou de tableaux pour afficher des conseils. Les six espaces de travail et les dialogues ouverts ensuite complètent les conseils manquants en conservant les descriptions et chemins existants. Les commandes numériques indiquent leur plage autorisée et les menus les raccourcis disponibles. Les conseils générés suivent les changements de libellé, de plage et de langue sans recopier les valeurs saisies, y compris les mots de passe. Au retour dans l’application avec Paint ouvert, l’actualisation de l’arborescence, la navigation par onglets et les infobulles restent réactives.
 
 L’ouverture de dossiers regroupe les résultats successifs de l’analyse au lieu de reconstruire la vue à chaque lot. Les comparaisons utilisent des recherches indexées ; la préparation des métadonnées lit les attributs sans ouvrir les en-têtes et la liste masquée ne se remplit qu’à sa sélection. Les premiers résultats restent progressifs, le tri final est conservé et l’indicateur d’activité s’arrête après l’analyse d’un dossier vide. Les aperçus du navigateur choisissent la première image sans trier toute la liste, utilisent au plus deux tâches et évitent les recherches d’icônes système personnalisées pour limiter les accès concurrents au disque.
 
@@ -902,11 +907,44 @@ la taille des docks ne sont pas enregistrées.
 
 ----
 
+Espace de travail Video Edit (onglet Video Edit)
+------------------------------------------------
+
+L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et exporte le résultat
+avec ffmpeg — le binaire ``imageio-ffmpeg`` dont Imervue dépend déjà, ou un ``ffmpeg``
+présent dans le ``PATH``. Passer à l'onglet pendant que la visionneuse affiche une vidéo la
+charge ; ``Open Video…`` choisit un autre fichier et ``Use Viewer's Video`` reprend celle de
+la visionneuse. Le fichier d'origine n'est jamais modifié.
+
+* **Aperçu** — le lecteur de la visionneuse : lecture / pause, barre de progression, volume,
+  vitesse et boucle. La timeline en dessous affiche les segments conservés, les marques
+  In / Out et la tête de lecture ; cliquez ou glissez dessus pour vous déplacer.
+* **Découpe** — ``Mark In`` / ``Mark Out`` fixent une plage à la tête de lecture et
+  ``Add In–Out`` la conserve comme segment : le premier remplace la vidéo entière par
+  défaut, les suivants s'ajoutent. ``Split at Playhead`` coupe en deux le segment sous la
+  tête de lecture. La liste **Segments** les déplace (``Up`` / ``Down``), les supprime ou
+  les rétablit (``Whole Video``), et l'export les enchaîne dans l'ordre de la liste.
+* **Sortie** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (avec une palette générée) ou
+  audio seul (M4A) ; vitesse 0,25×–4× (le son garde sa hauteur), rotation 90° / 180° /
+  270°, retournement, résolution (jamais agrandie), fréquence d'images, qualité,
+  suppression du son, volume 0–200 % et fondu d'entrée / de sortie. Les réglages sont
+  mémorisés et la durée de sortie est affichée.
+* ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
+  écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
+  réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;
+  ``Show in Folder`` affiche le résultat.
+* ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
+  (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.
+
+Les touches sont listées sous *Référence des raccourcis clavier*.
+
+----
+
 Espace de travail Puppet (onglet Puppet)
 ----------------------------------------
 
-Le quatrième onglet principal — **Puppet** — est un système d'animation de marionnettes
-2D riggées conçu de zéro : rigs par déformation de maillage, paramètres, mouvements,
+L'onglet **Puppet**, ouvert depuis ``Extra Tools`` > ``Workspaces`` > ``Puppet``, est un système d'animation
+de marionnettes 2D riggées conçu de zéro : rigs par déformation de maillage, paramètres, mouvements,
 physique, expressions, groupes de poses, lip-sync et suivi par webcam,
 **sans SDK propriétaire**, **sans** ``live2d-py``, et avec un format de fichier
 ``.puppet`` entièrement ouvert.
@@ -978,7 +1016,7 @@ Mouvements — un simple clic associe le mouvement et démarre immédiatement la
    répertoire ``examples/`` est intégré aux builds Nuitka et PyInstaller ; une
    installation pip / wheel ne l'inclut pas (depuis une copie des sources, les rigs
    se trouvent dans ``../Rigora/examples/puppet/``).
-2. Cliquez sur l'onglet **Puppet** en haut de la fenêtre.
+2. Choisissez ``Extra Tools`` > ``Workspaces`` > ``Puppet``.
 3. **File > Examples > Imeru** (ou la liste déroulante
    **Examples ▾** de la barre d'outils). Le rig se charge centré et
    le dock des paramètres se remplit de ses curseurs.
@@ -1237,7 +1275,7 @@ chaque paquet Python optionnel en une seule fois.
 Espace de travail Desktop Pet (onglet Desktop Pet)
 --------------------------------------------------
 
-L'onglet 5 — le **Desktop Pet** — place n'importe quel personnage
+Ouvert depuis ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``, le **Desktop Pet** place n'importe quel personnage
 ``.puppet`` sur votre bureau sous forme de superposition sans cadre
 et transparente. L'onglet lui-même est un panneau de contrôle ; le
 personnage proprement dit est une fenêtre de premier niveau distincte
@@ -1277,7 +1315,7 @@ ainsi :
 Démarrage rapide
 ^^^^^^^^^^^^^^^^
 
-1. Passez à l'onglet **Desktop Pet**.
+1. Choisissez ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``.
 2. Cliquez sur **Load bundled Imeru** pour utiliser le
    personnage inclus, ou sur **Open Puppet…** pour choisir votre
    propre fichier ``.puppet``.
@@ -2002,7 +2040,7 @@ Un TIFF multipage — un document numérisé — n'est pas lu comme une animatio
 Lecture vidéo
 ------------------------------
 
-Une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) ouverte depuis la grille de vignettes ou l'arborescence de fichiers se lit dans la visionneuse, avec le son. Une barre en bas contient lecture / pause, une barre de progression avec le temps écoulé et total, muet, volume, vitesse de lecture et boucle. Un clic sur l'image lance ou met en pause, un double-clic bascule le plein écran et la molette règle le volume. Le volume, le mode muet et la boucle sont conservés d'une session à l'autre. Les flèches passent toujours au fichier précédent ou suivant, et passer à un autre onglet met la vidéo en pause. Un fichier que le moteur multimédia ne sait pas lire garde son image d'aperçu et en affiche la raison.
+Une vidéo (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG) ouverte depuis la grille de vignettes ou l'arborescence de fichiers se lit dans la visionneuse, avec le son. Une barre en bas contient lecture / pause, une barre de progression avec le temps écoulé et total, muet, volume, vitesse de lecture et boucle. Un clic sur l'image lance ou met en pause, un double-clic bascule le plein écran et la molette règle le volume. Le volume, le mode muet et la boucle sont conservés d'une session à l'autre. Les flèches passent toujours au fichier précédent ou suivant, et passer à un autre onglet met la vidéo en pause. Un fichier que le moteur multimédia ne sait pas lire garde son image d'aperçu et en affiche la raison. L'*Espace de travail Video Edit (onglet Video Edit)* découpe et exporte une vidéo.
 
 .. list-table::
    :header-rows: 1
@@ -2333,7 +2371,7 @@ journal.
        ``{placeholders}`` diffèrent de ceux de la chaîne anglaise de cette clé dans les données
        retournées, est écartée ; les problèmes sont journalisés
    * - ``on_build_main_tabs(tabs)``
-     - Une fois pendant la construction de la fenêtre principale, après les cinq onglets
+     - Une fois pendant la construction de la fenêtre principale, après les quatre onglets
        intégrés et avant ``on_build_menu_bar`` ; ``Reload Plugins`` ne le relance pas
      - ``tabs`` : le ``QTabWidget`` principal de la fenêtre ; ajoutez un onglet avec
        ``tabs.addTab(widget, label)``. Valeur de retour ignorée
@@ -2611,6 +2649,30 @@ Les touches des outils sont listées sous *Palette d'outils (bande de gauche)*. 
 ``Shortcuts…`` dans l'onglet Paint réassigne les touches des outils, de la taille du pinceau,
 des calques, d'annulation / rétablissement, de désélection, d'affichage et des couleurs
 (``Ctrl + Y`` reste une seconde touche Rétablir).
+
+Video Edit
+^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Touche
+     - Action
+   * - ``Space``
+     - Lecture / pause
+   * - ``I`` / ``O``
+     - Mark In / Mark Out à la tête de lecture
+   * - ``A``
+     - Ajouter la plage In–Out comme segment
+   * - ``S``
+     - Couper le segment sous la tête de lecture
+   * - ``Delete``
+     - Supprimer le segment sélectionné
+   * - ``Left`` / ``Right``
+     - Image précédente / suivante
+   * - ``Shift + Left`` / ``Shift + Right``
+     - Reculer / avancer de 5 secondes
 
 ----
 
@@ -3060,6 +3122,23 @@ enregistrent un nouveau fichier l'écrivent à côté de la source et ajoutent `
 lorsque le nom est déjà pris ; les entrées marquées « enregistré dans la recette » sont des
 modifications non destructives des réglages de développement de l'image. Les plugins peuvent
 ajouter leurs propres entrées à ces sous-menus.
+
+Sous-menu Workspaces
+^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entrée
+     - Rôle
+   * - ``Puppet``
+     - Ouvre l'espace de travail Puppet comme onglet (voir *Espace de travail Puppet (onglet
+       Puppet)*). Son bouton de fermeture retire l'onglet et conserve l'espace de travail ;
+       cette entrée le ramène.
+   * - ``Desktop Pet``
+     - Ouvre l'espace de travail Desktop Pet comme onglet (voir *Espace de travail Desktop Pet
+       (onglet Desktop Pet)*). Fermer l'onglet laisse sur le bureau un compagnon affiché.
 
 Sous-menu Batch
 ^^^^^^^^^^^^^^^

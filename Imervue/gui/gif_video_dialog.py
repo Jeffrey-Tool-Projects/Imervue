@@ -25,6 +25,7 @@ from Imervue.plugin.subprocess_util import terminate_process
 from Imervue.gpu_image_view.actions.select import selected_in_view_order
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.free_names import free_names
+from Imervue.image.video_frames import find_ffmpeg
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -34,23 +35,6 @@ logger = logging.getLogger("Imervue.gif_video")
 # libx264 with yuv420p refuses an odd width or height; pad such frames by one
 # pixel instead of failing the whole video.
 _EVEN_SIZE_FILTER = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
-
-
-def find_ffmpeg() -> str | None:
-    """The ffmpeg on PATH, else the one the optional imageio-ffmpeg package ships."""
-    import shutil
-    found = shutil.which("ffmpeg")
-    if found:
-        return found
-    try:
-        import imageio_ffmpeg
-    except ImportError:
-        return None
-    try:
-        return imageio_ffmpeg.get_ffmpeg_exe()
-    except RuntimeError as exc:
-        logger.info("imageio-ffmpeg has no ffmpeg binary: %s", exc)
-        return None
 
 
 class _CreateWorker(QThread):
