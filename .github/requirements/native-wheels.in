@@ -1,9 +1,10 @@
 # The native-wheels workflow (.github/workflows/native-wheels.yml) builds the platform wheels with
 # cibuildwheel, installed from native-wheels.txt, which is generated from this file:
-#   uv pip compile .github/requirements/native-wheels.in --generate-hashes --universal --python-version 3.12 --only-binary :all: --exclude-newer 2026-11-27 -o .github/requirements/native-wheels.txt
+#   uv pip compile .github/requirements/native-wheels.in --generate-hashes --universal --python-version 3.12 --only-binary :all: --exclude-newer 2026-11-27 --exclude-newer-package delvewheel=2026-12-04 -o .github/requirements/native-wheels.txt
 # --universal because the workflow runs on Windows, macOS and Linux; --python-version is the one it
 # sets up. --exclude-newer leaves out anything uploaded in the last seven days: move the date when
-# regenerating.
+# regenerating. --exclude-newer-package moves one package's date on its own, to take a single
+# update without moving the rest (pass --upgrade-package for it too, or uv keeps the locked pin).
 cibuildwheel
 # Repairs the Windows wheels: the kernels link msvcp140.dll, which Python does not ship, so it is
 # vendored into the wheel (Linux and macOS wheels are repaired by cibuildwheel's own defaults).
