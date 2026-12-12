@@ -71,6 +71,7 @@ _LONG_SEEK_MS = 5000
 _DEFAULT_FRAME_MS = 40
 _JOIN_TIMEOUT_MS = 5000
 _PREVIEW_MIN_HEIGHT = 200
+_STATUS_LINES = 4
 
 
 def _tr(key: str, fallback: str) -> str:
@@ -177,7 +178,11 @@ class VideoEditWorkspace(QWidget):
             rows.addLayout(row)
         return rows
 
-    def _build_right_column(self) -> QScrollArea:
+    def _build_right_column(self) -> QWidget:
+        panel = QWidget()
+        panel.setFixedWidth(scaled_px(_RIGHT_COLUMN_WIDTH))
+        layout = QVBoxLayout(panel)
+        layout.setContentsMargins(0, 0, 0, 0)
         body = QWidget()
         column = QVBoxLayout(body)
         column.addWidget(self._build_segment_group())
@@ -189,15 +194,15 @@ class VideoEditWorkspace(QWidget):
         self._length_label = QLabel()
         output_layout.addWidget(self._length_label)
         column.addWidget(output)
-        column.addWidget(self._build_export_box())
         column.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setFixedWidth(scaled_px(_RIGHT_COLUMN_WIDTH))
         scroll.setWidget(body)
-        return scroll
+        layout.addWidget(scroll, 1)
+        layout.addWidget(self._build_export_box())
+        return panel
 
     def _build_segment_group(self) -> QGroupBox:
         group = QGroupBox(_tr("video_edit_segments", "Segments"))
@@ -229,7 +234,9 @@ class VideoEditWorkspace(QWidget):
         self._progress = QProgressBar()
         self._progress.setRange(0, 100)
         self._status = QLabel()
+        self._status.setTextFormat(Qt.TextFormat.PlainText)
         self._status.setWordWrap(True)
+        self._status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._reveal_button = self._button(
             "video_edit_show_in_folder", "Show in Folder", self._reveal_output)
         for widget in (self._export_button, self._progress, self._cancel_button,
@@ -328,6 +335,7 @@ class VideoEditWorkspace(QWidget):
         self._pristine = True
         self._in_ms = self._out_ms = None
         self._last_output = None
+        self._progress.setValue(0)
         self._player.open(self._source, autoplay=False)
         self._set_status(_tr("video_edit_reading", "Reading the video…"))
         self._start_probe(self._source)
@@ -346,20 +354,20 @@ class VideoEditWorkspace(QWidget):
 
     def _on_probed(self, path: str, probe: ProbeResult | None, error: str) -> None:
         worker = self._probe_worker
+        if path != self._source or (worker is not None and self.sender() is not worker):
+            return
         if worker is not None:
             worker.wait()
             worker.deleteLater()
             self._probe_worker = None
-        if path != self._source:
-            return
         if probe is None:
             self._set_status(_tr("video_edit_read_failed", "Can't read this video: {error}")
                              .format(error=error or "?"))
             self._refresh()
             return
         self._probe = probe
-        self._segments = whole_video(probe.duration_ms)
-        self._pristine = True
+        if self._pristine:
+            self._segments = whole_video(self._duration_ms())
         self._set_status("")
         self._refresh()
 
@@ -367,8 +375,9 @@ class VideoEditWorkspace(QWidget):
         """Before ffmpeg answers (or if it cannot), the player's length draws the timeline."""
         if self._probe is None:
             self._refresh()
-        elif self._probe.duration_ms <= 0 < duration_ms and not self._segments:
-            self._segments = whole_video(duration_ms)
+        elif self._probe.duration_ms <= 0:
+            if self._pristine and not self.export_running:
+                self._segments = whole_video(duration_ms)
             self._refresh()
 
     def _on_position(self, position_ms: int) -> None:
@@ -377,20 +386,25 @@ class VideoEditWorkspace(QWidget):
     # ------------------------------------------------------------------
     # Editing
     # ------------------------------------------------------------------
+    def _can_edit(self) -> bool:
+        return self._probe is not None and self._duration_ms() > 0 and not self.export_running
+
     def mark_in(self) -> None:
         """Set the In mark at the playhead."""
-        if self._source:
+        if self._can_edit():
             self._in_ms = self._player.position_ms()
             self._refresh()
 
     def mark_out(self) -> None:
         """Set the Out mark at the playhead."""
-        if self._source:
+        if self._can_edit():
             self._out_ms = self._player.position_ms()
             self._refresh()
 
     def add_in_out_segment(self) -> bool:
         """Keep the In-Out range as a segment; the first one replaces the whole-video default."""
+        if not self._can_edit():
+            return False
         if self._in_ms is None or self._out_ms is None:
             self._set_status(_tr("video_edit_need_marks", "Mark In and Out first."))
             return False
@@ -407,6 +421,8 @@ class VideoEditWorkspace(QWidget):
 
     def split_at_playhead(self) -> bool:
         """Split the segment under the playhead in two; return whether one was split."""
+        if not self._can_edit():
+            return False
         before = self._segments
         self._segments = split_segments(before, self._player.position_ms())
         if self._segments == before:
@@ -418,7 +434,7 @@ class VideoEditWorkspace(QWidget):
     def remove_selected(self) -> None:
         """Drop the selected segment."""
         row = self._segment_list.currentRow()
-        if row < 0:
+        if row < 0 or not self._can_edit():
             return
         self._segments = remove_segment(self._segments, row)
         self._pristine = False
@@ -427,7 +443,7 @@ class VideoEditWorkspace(QWidget):
     def move_selected(self, delta: int) -> None:
         """Move the selected segment ``delta`` places in the output order."""
         row = self._segment_list.currentRow()
-        if row < 0:
+        if row < 0 or not self._can_edit():
             return
         self._segments, row = move_segment(self._segments, row, delta)
         self._pristine = False
@@ -435,6 +451,8 @@ class VideoEditWorkspace(QWidget):
 
     def reset_segments(self) -> None:
         """Go back to one segment holding the whole video."""
+        if not self._can_edit():
+            return
         self._segments = whole_video(self._duration_ms())
         self._pristine = True
         self._in_ms = self._out_ms = None
@@ -524,6 +542,7 @@ class VideoEditWorkspace(QWidget):
         worker.progress.connect(self._progress.setValue)
         worker.done.connect(self._on_exported)
         self._export_worker = worker
+        self._last_output = None
         self._progress.setValue(0)
         self._set_status(_tr("video_edit_exporting", "Exporting…"))
         self._refresh()
@@ -541,12 +560,11 @@ class VideoEditWorkspace(QWidget):
             worker.wait()
             worker.deleteLater()
             self._export_worker = None
+        self._progress.setValue(100 if ok else 0)
         if ok:
             self._last_output = message
-            self._progress.setValue(100)
             self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
         elif message == CANCELLED:
-            self._progress.setValue(0)
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
         elif message == TARGET_LOCKED:
             self._set_status(_tr(
@@ -587,21 +605,23 @@ class VideoEditWorkspace(QWidget):
     # Refresh
     # ------------------------------------------------------------------
     def _set_status(self, text: str) -> None:
+        # A multiline ffmpeg diagnostic must leave room for the settings above.
+        self._status.setMaximumHeight(_STATUS_LINES * self._status.fontMetrics().lineSpacing())
+        self._status.setToolTip(text)
         self._status.setText(text)
 
     def _refresh(self, *, select: int | None = None) -> None:
         loaded = self._source is not None
-        editable = loaded and self._duration_ms() > 0 and not self.export_running
+        editable = self._can_edit()
         self._placeholder.setVisible(not loaded)
         for widget in (self._in_button, self._out_button, self._add_button, self._split_button,
                        self._remove_button, self._up_button, self._down_button,
                        self._reset_button):
             widget.setEnabled(editable)
-        self._snapshot_button.setEnabled(loaded)
+        self._snapshot_button.setEnabled(loaded and not self.export_running)
         self._open_button.setEnabled(not self.export_running)
         self._use_viewer_button.setEnabled(not self.export_running)
-        self._export_button.setEnabled(
-            editable and self._probe is not None and bool(self._segments))
+        self._export_button.setEnabled(editable and bool(self._segments))
         self._settings_panel.setEnabled(not self.export_running)
         self._cancel_button.setVisible(self.export_running)
         self._progress.setVisible(self.export_running or self._progress.value() > 0)

@@ -31,7 +31,21 @@ class DocumentFiles:
         self.bridge = bridge
         self.workspace = bridge._workspace
 
-    def save(self, canvas=None, *, save_as: bool = False, reserved: set[str] | None = None) -> bool:
+    def _owner(self, path: str, *, exclude=None):
+        tabs = getattr(self.workspace, "_tabs", None)
+        if tabs is None:
+            return None
+        key = os.path.normcase(os.path.realpath(path))
+        for index in range(tabs.count()):
+            canvas = tabs.widget(index)
+            if canvas is exclude:
+                continue
+            saved = document_status(canvas).saved_path
+            if saved and os.path.normcase(os.path.realpath(saved)) == key:
+                return canvas
+        return None
+
+    def save(self, canvas=None, *, save_as: bool = False) -> bool:
         """Save one editable native document; cancellation/failure leaves it open and dirty."""
         canvas = self.workspace.canvas() if canvas is None else canvas
         state = document_status(canvas)
@@ -51,8 +65,7 @@ class DocumentFiles:
             if not path:
                 return False
         path = native_path(path)
-        key = os.path.normcase(os.path.realpath(path))
-        if reserved is not None and key in reserved:
+        if self._owner(path, exclude=canvas) is not None:
             self.bridge._warn("paint_file_save_document", language_wrapper.language_word_dict.get(
                 "paint_document_duplicate_target", "Another open document uses this save location",
             ))
@@ -63,8 +76,6 @@ class DocumentFiles:
             self.bridge._warn("paint_file_save_document", exc)
             return False
         state.saved_path, state.saved_format = path, "imervue"
-        if reserved is not None:
-            reserved.add(key)
         self.workspace._set_tab_dirty(canvas, False)
         self._name_tab(canvas, path)
         refresh_document_status(self.workspace, canvas)
@@ -76,12 +87,7 @@ class DocumentFiles:
         tabs = self.workspace._tabs
         canvases = [tabs.widget(i) for i in range(tabs.count())]
         dirty = self.workspace._tab_dirty
-        reserved = {os.path.normcase(os.path.realpath(document_status(c).saved_path))
-                    for c in canvases if not dirty.get(c, False) and document_status(c).saved_path}
-        for canvas in canvases:
-            if dirty.get(canvas, False) and not self.save(canvas, reserved=reserved):
-                return False
-        return True
+        return all(self.save(canvas) for canvas in canvases if dirty.get(canvas, False))
 
     def open(self, path: str = "") -> bool:
         """Decode before creating a tab, preserving every existing document on failure."""
@@ -92,6 +98,10 @@ class DocumentFiles:
             path, _ = QFileDialog.getOpenFileName(self.workspace, title, "", native_filter())
         if not path:
             return False
+        existing = self._owner(path)
+        if existing is not None:
+            self.workspace._tabs.setCurrentWidget(existing)
+            return True
         try:
             document = document_io.load_document(path)
         except (OSError, ValueError, MemoryError) as exc:

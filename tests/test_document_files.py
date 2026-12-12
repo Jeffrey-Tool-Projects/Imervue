@@ -183,3 +183,70 @@ def test_save_as_selects_new_destination_and_never_changes_source(host, tmp_path
     assert host._file_menu_bridge.save_document_as()
     assert state.saved_path == target and state.source == "camera.jpg"
     assert not (tmp_path / "previous.imervue").exists()
+
+
+def test_open_same_file_focuses_existing_dirty_tab(host, tmp_path):
+    path = tmp_path / "work.imervue"
+    document_io.save_document(host.canvas().document(), path)
+    bridge = host._file_menu_bridge
+    assert bridge.open_document_at(str(path))
+    original = host.canvas()
+    original.document().add_layer(name="Unsaved")
+    host._set_tab_dirty(original, True)
+    host.new_tab()
+    assert bridge.open_document_at(str(tmp_path / "unused" / ".." / path.name))
+    assert host._tabs.count() == 3
+    assert host._tabs.currentWidget() is original
+    assert original.document().layer_count == 2 and host._tab_dirty[original]
+
+
+@pytest.mark.parametrize("all_tabs", [False, True])
+def test_save_cannot_overwrite_later_dirty_tab(host, tmp_path, monkeypatch, all_tabs):
+    path = tmp_path / "work.imervue"
+    path.write_bytes(b"existing")
+    first, second = host.canvas(), host.new_tab()
+    state = document_status(second)
+    state.saved_path, state.saved_format = str(path), "imervue"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(path), ""))
+    bridge = host._file_menu_bridge
+    assert not (bridge.save_all_documents() if all_tabs else bridge.save_document(first))
+    assert path.read_bytes() == b"existing"
+    assert host._tab_dirty[first] and host._tab_dirty[second] and host.toasts
+
+
+@pytest.mark.parametrize("choice", ["cancel", "copy", "native"])
+def test_masked_psd_save_offers_lossless_document(host, tmp_path, monkeypatch, choice):
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    from Imervue.multi_language.traditional_chinese import traditional_chinese_word_dict as lang
+
+    monkeypatch.setattr(language_wrapper, "language_word_dict", lang)
+    canvas = host.canvas()
+    canvas.document().add_layer_mask(0, fill=0)
+    state = document_status(canvas)
+    original = str(tmp_path / "original.imervue")
+    state.saved_path, state.saved_format = original, "imervue"
+    psd, native = tmp_path / "work.psd", tmp_path / "work.imervue"
+    prompts = []
+    roles = {"cancel": QMessageBox.ButtonRole.RejectRole, "copy": QMessageBox.ButtonRole.ActionRole,
+             "native": QMessageBox.ButtonRole.AcceptRole}
+
+    def choose(box):
+        prompts.append(box.text())
+        buttons = {box.buttonRole(b): b for b in box.buttons()}
+        assert buttons[roles["copy"]].text() == lang["paint_psd_export_copy"]
+        assert box.defaultButton() is buttons[roles["native"]]
+        assert box.defaultButton().text() == lang["paint_file_save_document_as"]
+        buttons[roles[choice]].click()
+        return box.result()
+
+    monkeypatch.setattr(QMessageBox, "exec", choose)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *args: (
+        str(psd if "*.psd" in args[-1] else native), ""))
+    host._file_menu_bridge.save_psd()
+    assert prompts == [lang["paint_psd_loss_warning"]] and ".imervue" in prompts[0]
+    assert host._tab_dirty[canvas] == (choice != "native")
+    assert state.saved_path == (str(native) if choice == "native" else original)
+    assert psd.exists() == (choice == "copy")
+    assert native.exists() == (choice == "native")
+    if choice == "native":
+        assert np.all(document_io.load_document(native).layer_at(0).mask == 0)

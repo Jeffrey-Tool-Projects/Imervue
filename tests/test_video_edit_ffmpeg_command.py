@@ -5,6 +5,7 @@ clip, because only ffmpeg can say whether a filter graph is valid.
 """
 from __future__ import annotations
 
+import re
 import subprocess  # nosec B404  # the bundled ffmpeg, fixed argv
 
 import pytest
@@ -108,8 +109,8 @@ def test_audio_filters():
 def test_one_segment_graph_has_no_split():
     graph, maps = fc.build_filter_graph((Segment(500, 1500),), VideoExportSettings(), True)
     assert "split" not in graph
-    assert "[0:v]trim=start=0.500:end=1.500,setpts=PTS-STARTPTS[v0]" in graph
-    assert "[0:a]atrim=start=0.500:end=1.500,asetpts=PTS-STARTPTS[a0]" in graph
+    assert "[0:v]trim=start=0.500:end=1.500,setpts=PTS-0.500/TB[v0]" in graph
+    assert "[aligned]atrim=start=0.500:end=1.500,asetpts=PTS-0.500/TB[a0]" in graph
     assert maps == ["[vout]", "[aout]"]
 
 
@@ -117,10 +118,9 @@ def test_several_segments_are_split_and_joined_in_order():
     segments = (Segment(2000, 3000), Segment(0, 500))
     graph, _ = fc.build_filter_graph(segments, VideoExportSettings(), True)
     assert "[0:v]split=2[vin0][vin1]" in graph
-    assert "[0:a]asplit=2[ain0][ain1]" in graph
+    assert "[aligned]asplit=2[ain0][ain1]" in graph
     assert "[vin0]trim=start=2.000:end=3.000" in graph
-    assert "[v0][v1]concat=n=2:v=1:a=0[vcat]" in graph
-    assert "[a0][a1]concat=n=2:v=0:a=1[acat]" in graph
+    assert "[v0][a0][v1][a1]concat=n=2:v=1:a=1[vcat][acat]" in graph
     assert "[vcat]pad=" in graph and "[acat]anull[aout]" in graph
 
 
@@ -226,6 +226,29 @@ def test_the_generated_clip_is_probed(sample_video_clip):
     assert probe.duration_ms == pytest.approx(2000, abs=60)
     assert (probe.width, probe.height, probe.fps) == (160, 120, 25.0)
     assert probe.has_video and probe.has_audio
+
+
+@pytest.mark.parametrize(("segments", "onsets"), [
+    ((Segment(0, 3000),), [1.0]),
+    ((Segment(0, 400), Segment(600, 1500), Segment(400, 1400)), [0.8, 1.9]),
+])
+def test_export_preserves_delayed_audio_across_cuts(tmp_path, sample_video_clip, segments, onsets):
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    source = str(tmp_path / "delayed.mp4")
+    output = str(tmp_path / "out.mp4")
+    generated = _run([ffmpeg, "-i", sample_video_clip, "-itsoffset", "1", "-i",
+                      sample_video_clip, "-map", "0:v", "-map", "1:a",
+                      "-vf", "tpad=stop_mode=clone:stop_duration=1", "-c:a", "copy", source])
+    assert generated.returncode == 0, generated.stderr
+    result = _run(fc.export_command(ffmpeg, source, output, segments,
+                                    VideoExportSettings(), _probe(source)))
+    assert result.returncode == 0, result.stderr
+    decoded = _run([ffmpeg, "-i", output, "-af", "silencedetect=noise=-45dB:d=0.1",
+                    "-vn", "-f", "null", "-"])
+    assert decoded.returncode == 0, decoded.stderr
+    detected = re.findall(r"silence_end: ([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in detected] == pytest.approx(onsets, abs=0.06)
 
 
 @pytest.mark.parametrize(("settings", "length_ms", "size", "audio"), [

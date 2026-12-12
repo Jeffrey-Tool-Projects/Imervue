@@ -14,7 +14,7 @@ def iter_image_paths(inputs: Iterable[str], *, recursive: bool) -> list[Path]:
     """Expand *inputs* (files or directories) into a sorted list of image paths.
 
     A directory contributes its images without hidden files or, recursing,
-    hidden folders (``list_images``); a file named outright is always kept.
+    hidden folders (``list_images``); keep missing explicit files for per-item errors.
     """
     found: list[Path] = []
     for item in inputs:
@@ -22,7 +22,7 @@ def iter_image_paths(inputs: Iterable[str], *, recursive: bool) -> list[Path]:
         if path.is_dir():
             found.extend(Path(p) for p in list_images(str(path), RASTER_EXTENSIONS,
                                                       recursive=recursive))
-        elif path.is_file():
+        elif path.is_file() or not path.exists():
             found.append(path)
     return sorted(set(found))
 
