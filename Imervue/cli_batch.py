@@ -5,7 +5,9 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 from threading import Event, Lock
-from Imervue.cli_output import plan_targets, process_output, result_message, write_report
+from Imervue.cli_output import (
+    check_replacements, output_conflict, plan_targets, process_output, result_message, write_report,
+)
 from Imervue.cli_paths import _checked_path, _validated_out_dir, output_path
 from Imervue.cli_workers import _resolve_workers, _run_outputs
 from Imervue.image.output_policy import path_key
@@ -22,6 +24,8 @@ def _write(args, paths: Sequence[Path], operation, suffix: str, ext_fn) -> int:
     try:
         out_dir = _validated_out_dir(args.out)
         targets = plan_targets([output_path(src, out_dir, suffix, ext_fn(args)) for src in paths])
+        if output_conflict(args) == "replace":
+            check_replacements(paths, targets, allow_in_place=True)
         report = _checked_path(args.result_report) if getattr(args, "result_report", None) else None
         if report and path_key(report) in {path_key(p) for p in [*paths, *targets]}:
             raise ValueError("Result report must differ from every source and output")
@@ -29,10 +33,16 @@ def _write(args, paths: Sequence[Path], operation, suffix: str, ext_fn) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     cancelled, lock, completed = Event(), Lock(), {}
+    # An earlier job may create a path that was missing when the batch started.
+    missing = {src for src in paths if not src.is_file()}
 
     def work(pair):
         src, target = pair
-        result = process_output(src, target, operation, args, cancelled.is_set)
+        if src in missing:
+            result = JobItem(str(src), "failed",
+                             error="Input file does not exist or is inaccessible")
+        else:
+            result = process_output(src, target, operation, args, cancelled.is_set)
         with lock:
             completed[str(src)] = result
         return result
@@ -47,7 +57,7 @@ def _write(args, paths: Sequence[Path], operation, suffix: str, ext_fn) -> int:
         print(message, file=sys.stderr if status == "error" else sys.stdout)
     print(f"{tally['ok'] + tally['dry']} processed, {tally['skip']} skipped, "
           f"{tally['error']} errors", file=sys.stderr)
-    if report:
+    if report and not getattr(args, "dry_run", False):
         try:
             if path_key(report) in {path_key(r.output) for r in results if r.output}:
                 raise OSError("Result report conflicts with an actual output")

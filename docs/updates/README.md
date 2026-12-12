@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261213-01 | 2026-12-13 | Batch inputs, Paint saves, keyboard shortcuts and video export | #done #fix #video #paint #cli | [2026-12.md](2026-12.md) |
 | U-20261210-04 | 2026-12-10 | Video Edit export over the edited video, and locked targets | #done #fix #video | [2026-12.md](2026-12.md) |
 | U-20261210-03 | 2026-12-10 | Video Edit tab; Puppet and Desktop Pet open from Extra Tools > Workspaces | #feature #video #ui #i18n #docs | [2026-12.md](2026-12.md) |
 | U-20261210-02 | 2026-12-10 | Release-workflow tests follow the publish-pypi job | #done #fix #tests #ci | [2026-12.md](2026-12.md) |

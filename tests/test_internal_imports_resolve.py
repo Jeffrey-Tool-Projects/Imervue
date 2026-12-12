@@ -50,6 +50,14 @@ def _resolves(module: str, name: str) -> bool:
     return hasattr(mod, "__path__") and importlib.util.find_spec(f"{module}.{name}") is not None
 
 
+def _optional_kernel(path: Path, module: str, name: str) -> bool:
+    """Only the NumPy fallback loader may import the unbuilt C++ extension."""
+    if path != _REPO / "Imervue/native/__init__.py" or (module, name) != ("Imervue.native", "_core"):
+        return False
+    source = path.with_name("_core.cpp")
+    return source.is_file() and "PyInit__core(" in source.read_text(encoding="utf-8")
+
+
 def test_detector_finds_function_level_imports():
     source = "def f():\n    from Imervue.a.b import c, d as e\nfrom os import path\nfrom . import x\n"
     assert _internal_imports(source) == [(2, "Imervue.a.b", "c"), (2, "Imervue.a.b", "d")]
@@ -72,6 +80,6 @@ def test_internal_imports_resolve(path):
     missing = [
         f"{line}: from {module} import {name}"
         for line, module, name in _internal_imports(path.read_text(encoding="utf-8"), _ROOTS)
-        if not _resolves(module, name)
+        if not _resolves(module, name) and not _optional_kernel(path, module, name)
     ]
     assert missing == []

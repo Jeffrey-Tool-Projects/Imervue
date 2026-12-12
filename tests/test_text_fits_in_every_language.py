@@ -35,14 +35,16 @@ def _assert_text_fits(buttons):
         assert button.height() >= hint.height(), button.text()
 
 
-def test_uniform_size_starts_from_the_scaled_base_and_grows_to_the_longest(qapp, monkeypatch):
+@pytest.mark.parametrize("height", [10, 50])
+def test_uniform_size_starts_from_the_scaled_base_and_grows_to_the_longest(qapp, monkeypatch, height):
     monkeypatch.setattr(ui_scale, "scale_factor", lambda: 2.0)
     short, long = QToolButton(), QToolButton()
     short.setText("A")
     long.setText("A label far longer than the base width allows")
-    size = ui_scale.uniform_button_size([short, long], QSize(40, 10))
+    expected_height = max(height * 2, short.sizeHint().height(), long.sizeHint().height())
+    size = ui_scale.uniform_button_size([short, long], QSize(40, height))
     assert size.width() == long.sizeHint().width()
-    assert size.height() == 20                     # the scaled base was taller
+    assert size.height() == expected_height
     assert short.size() == long.size() == size
     for button in (short, long):
         button.deleteLater()

@@ -5,6 +5,7 @@ Custom Keyboard Shortcuts — let users remap keyboard shortcuts.
 from __future__ import annotations
 
 import logging
+from functools import partial
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
@@ -221,7 +223,8 @@ class ShortcutManager:
     def _rebuild_reverse(self):
         self._key_to_action.clear()
         for action_id, (key, mods) in self._action_to_key.items():
-            self._key_to_action[(key, mods)] = action_id
+            if key:
+                self._key_to_action[(key, mods)] = action_id
 
     def get_action(self, key: int, modifiers: int) -> str | None:
         """Look up which action_id a key combo maps to."""
@@ -303,9 +306,6 @@ class _KeyCaptureEdit(QLineEdit):
             return
         raw = event.modifiers()
         mods = (raw.value if hasattr(raw, "value") else int(raw)) & (_CTRL | _SHIFT | _ALT)
-        self._key = key
-        self._mods = mods
-        self.setText(ShortcutManager.key_to_string(key, mods))
         self.key_captured.emit(key, mods)
         self.clearFocus()
 
@@ -361,6 +361,7 @@ class ShortcutSettingsDialog(QDialog):
             key, mods = shortcut_manager.get_key(action_id)
             edit = _KeyCaptureEdit()
             edit.set_key(key, mods)
+            edit.key_captured.connect(partial(self._assign, action_id))
             self._edits[action_id] = edit
             self._table.setCellWidget(row, 1, edit)
 
@@ -389,6 +390,27 @@ class ShortcutSettingsDialog(QDialog):
         btn_row.addWidget(cancel_btn)
         btn_row.addWidget(save_btn)
         layout.addLayout(btn_row)
+
+    def _assign(self, action_id: str, key: int, mods: int) -> None:
+        """Resolve a conflict in the dialog's draft before changing either row."""
+        for other, edit in self._edits.items():
+            if other == action_id or (edit._key, edit._mods) != (key, mods):
+                continue
+            message = self._lang.get(
+                "shortcut_conflict_message",
+                "{key} is already assigned to {action}. Reassign it and leave "
+                "{action} without a shortcut?",
+            ).format(key=edit.text(), action=self._lang.get(
+                ACTION_DISPLAY_KEYS[other], ACTION_FALLBACKS[other]))
+            answer = QMessageBox.question(
+                self, self.windowTitle(), message,
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+            edit.set_key(0, 0)
+            break
+        self._edits[action_id].set_key(key, mods)
 
     def _reset_all(self):
         for action_id, edit in self._edits.items():

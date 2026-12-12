@@ -106,3 +106,66 @@ def test_report_cannot_replace_source_and_atomic_report_round_trip(tmp_path):
         JobItem(str(src), "failed", error="disk full"))
     assert plan_targets([]) == []
     assert plan_targets([src, src])[1] == src.with_name("src_1.png")
+
+
+@pytest.mark.parametrize("command", ["collage", "anaglyph"])
+def test_composite_rejects_input_as_destination(tmp_path, monkeypatch, capsys, command):
+    a = photo(tmp_path / "a.png")
+    b = photo(tmp_path / "collage.png", "blue")
+    before = b.read_bytes()
+    monkeypatch.chdir(tmp_path)
+    args = ["."] if command == "collage" else [str(a), str(b), "--out", b.name]
+    assert cli.main([command, *args]) == 2
+    assert b.name in capsys.readouterr().err
+    assert b.read_bytes() == before
+
+
+@pytest.mark.parametrize("jobs", ["1", "4"])
+@pytest.mark.parametrize("policy", [["--overwrite"], ["--output-conflict", "replace"]])
+def test_overwrite_refuses_cross_input_collision_before_any_write(tmp_path, jobs, policy, capsys):
+    a = photo(tmp_path / "a.png")
+    b = photo(tmp_path / "a_resized.png", "blue")
+    before = b.read_bytes()
+    assert cli.main(["resize", str(a), str(b), "--max", "4", "-j", jobs, *policy]) == 2
+    assert b.name in capsys.readouterr().err
+    assert b.read_bytes() == before
+    assert not (tmp_path / "a_resized_resized.png").exists()
+
+
+def test_overwrite_still_allows_explicit_in_place_update(tmp_path):
+    src = photo(tmp_path / "a.png")
+    assert cli.main(["resize", str(src), "--out", str(tmp_path), "--max", "4", "--overwrite"]) == 0
+    with Image.open(src) as image:
+        assert max(image.size) == 4
+
+
+def test_named_missing_input_is_a_reported_failure(tmp_path, capsys):
+    src = photo(tmp_path / "a.png")
+    missing = tmp_path / "missing.png"
+    report = tmp_path / "report.json"
+    assert cli.main(["resize", str(src), str(missing), "--result-report", str(report)]) == 1
+    err = capsys.readouterr().err
+    assert missing.name in err and "1 processed, 0 skipped, 1 errors" in err
+    rows = json.loads(report.read_text(encoding="utf-8"))["items"]
+    assert [row["status"] for row in rows] == ["succeeded", "failed"]
+    assert rows[1]["source"] == str(missing) and rows[1]["error"]
+
+
+def test_dry_run_preserves_report_and_does_not_create_directories(tmp_path):
+    src = photo(tmp_path / "a.png")
+    report = tmp_path / "report.json"
+    report.write_bytes(b"previous")
+    out = tmp_path / "out"
+    for path in (report, out / "new.json"):
+        assert cli.main(["resize", str(src), "--out", str(out), "--dry-run",
+                         "--result-report", str(path)]) == 0
+    assert report.read_bytes() == b"previous"
+    assert not out.exists()
+
+
+def test_missing_input_cannot_be_satisfied_by_an_earlier_output(tmp_path, capsys):
+    src = photo(tmp_path / "a.png")
+    missing = tmp_path / "a_resized.png"
+    assert cli.main(["resize", str(src), str(missing)]) == 1
+    assert missing.name in capsys.readouterr().err
+    assert not (tmp_path / "a_resized_resized.png").exists()

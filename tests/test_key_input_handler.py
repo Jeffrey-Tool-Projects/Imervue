@@ -1,4 +1,4 @@
-"""Tests for KeyInputHandler — keyboard routing (no shortcut dispatch path).
+"""Tests for KeyInputHandler — keyboard routing.
 
 Covers the hard-wired keys: F8 HUD toggle, F1-F5 colour labels, Escape
 handling, and arrow-key navigation. A fake view records the effects.
@@ -376,6 +376,21 @@ def test_alt_arrows_go_back_and_forward_on_the_wall(qapp):
     handler.handle(_key_event(Qt.Key.Key_Right, Qt.KeyboardModifier.AltModifier))
     assert view.actions == ["history_back", "history_forward"]
     assert view.focused_tile_index == -1
+
+
+def test_user_bindings_take_priority_over_colour_labels_and_hud(qapp, monkeypatch):
+    from Imervue.gui import shortcut_settings_dialog as dialog
+    manager = dialog.ShortcutManager()
+    monkeypatch.setattr(dialog, "shortcut_manager", manager)
+    view = _history_view()
+    handler = KeyInputHandler(view)
+    for key in (Qt.Key.Key_F1, Qt.Key.Key_F2, Qt.Key.Key_F3, Qt.Key.Key_F4,
+                Qt.Key.Key_F5, Qt.Key.Key_F8):
+        manager.set_key("undo", key.value, 0)
+        handler.handle(_key_event(key))
+        assert view.actions == ["undo"]
+        view.actions.clear()
+    assert view.applied_labels == [] and not view._show_osd
 
 
 def test_alt_arrows_go_back_and_forward_in_deep_zoom(qapp, monkeypatch):

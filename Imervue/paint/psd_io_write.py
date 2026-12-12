@@ -33,6 +33,26 @@ from Imervue.paint.psd_io_format import (
 )
 
 
+def psd_loses_edits(document: PaintDocument) -> bool:
+    """Detect editable content that the PSD writer omits or substitutes."""
+    if (document.panel_layout is not None or document.reference_layer_index() is not None
+            or document.selection() is not None or document.list_named_selections()):
+        return True
+    layers = document.layers()
+    members = {layer.group for layer in layers}
+    for group in document.groups():
+        supported = group.blend_mode == "pass_through" or group.blend_mode in _BLEND_MODE_TO_PSD
+        if group.name not in members or group.locked or not supported:
+            return True
+    return any(
+        layer.mask is not None or layer.clip or layer.locked or layer.color_label
+        or layer.adjustment is not None or layer.effects or layer.blend_if is not None
+        or layer.tone is not None or layer.binary is not None or layer.vector_data is not None
+        or layer.blend_mode not in _BLEND_MODE_TO_PSD
+        for layer in layers
+    )
+
+
 def _pack_header(h: int, w: int) -> bytes:
     return struct.pack(
         ">4sH6xHIIHH",

@@ -20,6 +20,7 @@ from Imervue.user_settings.user_setting_dict import (
 )
 
 _USER_SETTING_KEY = "paint_shortcuts"
+NEW_TAB_SHORTCUT = "Ctrl+N"
 
 
 @dataclass(frozen=True)
