@@ -179,15 +179,12 @@ def test_file_menu_exposes_open_and_save_psd_actions(workspace):
     assert any("PSD" in label for label in labels)
 
 
-def test_file_menu_open_psd_has_ctrl_o_shortcut(workspace):
+def test_file_menu_ctrl_o_opens_documents_including_psd(workspace):
+    from Imervue.multi_language.language_wrapper import language_wrapper
     from Imervue.paint.paint_menu_bar import menu_for
     file_menu = menu_for(workspace, "file")
-    # Find the "Open PSD" action by its translated label.
-    for action in file_menu.actions():
-        if action.text() and "PSD" in action.text() and "Open" in action.text():
-            assert not action.shortcut().isEmpty()
-            return
-    pytest.fail("Open PSD action not found in File menu")
+    labels = [a.text() for a in file_menu.actions() if a.shortcut().toString() == "Ctrl+O"]
+    assert labels == [language_wrapper.language_word_dict.get("paint_file_open_document", "Open Document…")]
 
 
 def test_workspace_psd_save_round_trip_via_path(workspace, tmp_path):

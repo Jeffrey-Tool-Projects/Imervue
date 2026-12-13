@@ -36,7 +36,7 @@ def test_existing_icons_follow_dark_and_light_palette_changes(qapp):
 @pytest.mark.parametrize("area", [Qt.ToolBarArea.LeftToolBarArea, Qt.ToolBarArea.TopToolBarArea])
 @pytest.mark.parametrize("percent", [80, 100, 150])
 def test_tool_palette_reflows_and_scrolls_to_every_action(qapp, monkeypatch, area, percent):
-    from Imervue.system.ui_scale import apply_ui_scale
+    from Imervue.system.ui_scale import apply_ui_scale, scaled_px
     from Imervue.user_settings.user_setting_dict import user_setting_dict
     monkeypatch.setitem(user_setting_dict, "ui_scale_percent", percent)
     apply_ui_scale(qapp, percent)
@@ -59,6 +59,8 @@ def test_tool_palette_reflows_and_scrolls_to_every_action(qapp, monkeypatch, are
         for tool in ts.TOOLS:
             button = buttons[bar.action_for(tool)]
             assert button.accessibleName() and button.toolTip()
+            assert min(button.iconSize().toTuple()) >= scaled_px(28)
+            assert min(button.size().toTuple()) >= scaled_px(42)
             bar._palette.ensureWidgetVisible(button)
             qapp.processEvents()
             centre = button.mapTo(bar._palette.viewport(), button.rect().center())
@@ -152,3 +154,106 @@ def test_browse_empty_states_and_recovery_actions(qapp):
         assert card.isVisible() and viewer.rect().contains(card.geometry())
     finally:
         viewer.deleteLater()
+
+
+@pytest.mark.parametrize("percent", [100, 150])
+def test_tab_text_grows_with_window_and_ui_scale(qapp, monkeypatch, percent):
+    from PySide6.QtWidgets import QTabWidget
+    from Imervue.gui.tab_sizing import fit_tab_text
+    from Imervue.system.ui_scale import scaled_px
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+    monkeypatch.setitem(user_setting_dict, "ui_scale_percent", percent)
+    host = QTabWidget()
+    bar = host.tabBar()
+    fit_tab_text(bar, host)
+    host.setTabsClosable(True)
+    for i in range(8):
+        host.addTab(QWidget(), f"long-name-for-image-{i}.png")
+    try:
+        host.resize(760, 360)
+        host.show()
+        qapp.processEvents()
+        small = bar.font().pixelSize()
+        assert small >= scaled_px(16)
+        assert bar.usesScrollButtons()
+        host.resize(1840, 480)
+        qapp.processEvents()
+        assert bar.font().pixelSize() == small + 4
+        assert bar.tabRect(0).height() >= bar.fontMetrics().height()
+        host.resize(760, 360)
+        qapp.processEvents()
+        assert bar.font().pixelSize() == small
+    finally:
+        host.close()
+        host.deleteLater()
+
+
+@pytest.mark.parametrize(("scale", "width", "height"), [(100, 520, 470), (150, 302, 405),
+                                                       (200, 370, 322)])
+def test_welcome_keeps_primary_actions_visible_with_long_recent_names(
+        qapp, monkeypatch, scale, width, height):
+    from Imervue.paint.welcome_overlay import WelcomeHint
+    from Imervue.system.modern_theme import build_stylesheet
+    from Imervue.system.ui_scale import scaled_px
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+    monkeypatch.setitem(user_setting_dict, "ui_scale_percent", scale)
+    host = QWidget()
+    host.resize(width, height)
+    font = host.font()
+    font.setPixelSize(scaled_px(14))
+    host.setFont(font)
+    host.setStyleSheet(build_stylesheet(MODERN_DARK))
+    hint = WelcomeHint(host)
+    paths = ["D:/pics/" + "very_long_image_name_" * 6 + str(i) + ".png" for i in range(3)]
+    hint.set_recent_paths(paths)
+    host.show()
+    hint.show()
+    try:
+        qapp.processEvents()
+        hint.position_centred(width, height)
+        qapp.processEvents()
+        assert host.rect().contains(hint.geometry())
+        assert hint._title.font().pixelSize() > font.pixelSize()
+        for button in (hint._open_btn, hint._new_btn):
+            assert button.isVisible() and hint.rect().contains(button.geometry())
+            assert button.height() >= button.sizeHint().height()
+        if scale == 100:
+            assert hint._recent_buttons[0].isVisible()
+            assert hint._recent_buttons[0].text().endswith("0.png")
+            assert hint._recent_buttons[0].toolTip() == paths[0]
+    finally:
+        host.close()
+        host.deleteLater()
+
+
+def test_options_remain_reachable_in_narrow_window(qapp):
+    from Imervue.paint.tool_bar import PaintOptionsBar
+    from Imervue.system.modern_theme import build_stylesheet
+
+    host = QMainWindow()
+    host.setStyleSheet(build_stylesheet(MODERN_LIGHT))
+    state = ts.ToolState()
+    bar = PaintOptionsBar(state, host)
+    host.addToolBar(bar)
+    host.resize(390, 300)
+    host.show()
+    try:
+        qapp.processEvents()
+        assert bar._stack.isVisible()
+        scroll = bar._scroll
+        assert scroll.horizontalScrollBar().maximum() > 0
+        scroll.ensureWidgetVisible(bar._snap_to_panel)
+        qapp.processEvents()
+        assert not bar._snap_to_panel.visibleRegion().isEmpty()
+        state.set_brush(opacity=0.34, hardness=0.55)
+        labels = {label.text() for label in bar._stack.currentWidget().findChildren(QLabel)}
+        assert {"34%", "55%"} <= labels
+        state.set_tool("fill")
+        qapp.processEvents()
+        assert scroll.horizontalScrollBar().value() == 0
+        assert bar._fill_tolerance.isVisible()
+    finally:
+        host.close()
+        host.deleteLater()

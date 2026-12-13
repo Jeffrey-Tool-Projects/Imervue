@@ -25,6 +25,9 @@ class Canvas(QWidget):
     def set_document(self, doc):
         self._doc = doc
 
+    def reset_view(self):
+        self.fitted_shape = self._doc.shape
+
 
 class Host(QWidget, TabManagerMixin):
     def __init__(self):
@@ -149,6 +152,7 @@ def test_open_native_preserves_existing_edits_and_failed_open_creates_no_tab(hos
     second = host.canvas()
     assert second is not first and host._tab_dirty[first] and not host._tab_dirty[second]
     assert document_status(second).source == str(target)
+    assert second.fitted_shape == (3, 4)
     assert not host._file_menu_bridge.open_document_at(str(tmp_path / "missing.imervue"))
     assert host._tabs.count() == 2 and host.canvas() is second
 
@@ -250,3 +254,233 @@ def test_masked_psd_save_offers_lossless_document(host, tmp_path, monkeypatch, c
     assert native.exists() == (choice == "native")
     if choice == "native":
         assert np.all(document_io.load_document(native).layer_at(0).mask == 0)
+
+
+def test_welcome_open_shows_images_and_documents_by_default(host, monkeypatch):
+    from Imervue.paint.workspace_shortcuts import ShortcutMixin
+
+    picked = []
+
+    def pick(_parent, _title, _directory, filters, selected):
+        picked.append(selected)
+        patterns = filters.split(";;")[0]
+        assert selected == patterns
+        assert "(*.png *.jpg *.jpeg " in selected
+        for suffix in ("png", "jpg", "jpeg", "webp", "bmp", "tiff", "psd", "imervue"):
+            assert f"*.{suffix}" in patterns
+        return "", ""
+
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", pick)
+    host._dismiss_welcome_hint = lambda: pytest.fail("Cancel should leave the welcome panel open")
+    ShortcutMixin._welcome_open_file(host)
+    assert len(picked) == 1
+    assert host._tabs.count() == 1
+
+
+@pytest.mark.parametrize("suffix", ["png", "JPG", "jpeg", "webp", "bmp", "tiff"])
+def test_open_raster_preserves_edits_and_source(host, monkeypatch, tmp_path, suffix):
+    from PIL import Image
+    from Imervue.paint import recent_files
+
+    path = tmp_path / f"photo.{suffix}"
+    Image.new("RGBA" if suffix == "png" else "RGB", (7, 5), (20, 40, 60, 80)).save(path)
+    previous = host.canvas()
+    opened = []
+    monkeypatch.setattr(recent_files, "add", opened.append)
+    assert host._file_menu_bridge.open_document_at(str(path))
+    canvas = host.canvas()
+    assert canvas is not previous and host._tabs.count() == 2
+    assert host._tab_dirty[previous] and not host._tab_dirty[canvas]
+    state = document_status(canvas)
+    assert state.source == str(path) and not state.saved_path
+    assert opened == [str(path)]
+    pixels = canvas.document().layer_at(0).image
+    assert pixels.shape == (5, 7, 4)
+    assert canvas.fitted_shape == (5, 7)
+    if suffix == "png":
+        assert tuple(pixels[0, 0]) == (20, 40, 60, 80)
+    canvas.document().add_layer(name="Overlay")
+    assert canvas.document().layer_count == 2
+
+
+def test_bad_raster_warns_without_replacing_document(host, tmp_path):
+    path = tmp_path / "broken.png"
+    path.write_bytes(b"broken")
+    previous = host.canvas()
+    assert not host._file_menu_bridge.open_document_at(str(path))
+    assert host.canvas() is previous and host._tabs.count() == 1
+    assert host._tab_dirty[previous] and host.toasts
+
+
+@pytest.mark.parametrize("success", [True, False])
+def test_open_document_uses_layered_psd_reader(host, monkeypatch, success):
+    bridge = host._file_menu_bridge
+    monkeypatch.setattr(bridge, "open_psd_at", lambda path: success and path == "layers.PSD")
+    assert bridge.open_document_at("layers.PSD") is success
+
+
+def test_open_edit_export_and_drop_keep_original_and_each_tab(host, tmp_path, monkeypatch):
+    from PIL import Image
+    from Imervue.paint.workspace_drop import FileDropMixin
+
+    source = tmp_path / "source.jpg"
+    output = tmp_path / "result.png"
+    Image.new("RGB", (4, 3), "white").save(source)
+    original = source.read_bytes()
+    bridge = host._file_menu_bridge
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (str(source), ""))
+    monkeypatch.setattr(bridge, "_pick_save_file", lambda **_: str(output))
+    assert bridge.open_document()
+    first = host.canvas()
+    first.document().layer_at(0).image[0, 0] = (12, 34, 56, 255)
+    bridge.export_active_image()
+    assert source.read_bytes() == original
+    FileDropMixin._open_dropped_path(host, str(output))
+    assert host._tabs.count() == 3 and host.canvas() is not first
+    assert tuple(host.canvas().document().layer_at(0).image[0, 0]) == (12, 34, 56, 255)
+
+
+@pytest.mark.parametrize(("selected", "suffix", "fmt"), [
+    ("PNG (*.png)", ".png", "PNG"),
+    ("JPEG (*.jpg *.jpeg)", ".jpg", "JPEG"),
+    ("WebP (*.webp)", ".webp", "WEBP"),
+    ("TIFF (*.tif *.tiff)", ".tif", "TIFF"),
+    ("BMP (*.bmp)", ".bmp", "BMP"),
+    ("Photoshop (*.psd)", ".psd", "PSD"),
+])
+def test_save_as_respects_selected_format_and_reuses_target(host, tmp_path, monkeypatch,
+                                                           selected, suffix, fmt):
+    from PIL import Image
+
+    def pick(_parent, _title, name, filters):
+        assert selected in filters.split(";;")
+        assert "*.imervue" in filters and "*.jpg" in filters and "*.png" in filters
+        assert not name.endswith(".imervue")
+        return str(tmp_path / "art"), selected
+
+    bridge = host._file_menu_bridge
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", pick)
+    assert bridge.save_document_as()
+    target = tmp_path / ("art" + suffix)
+    with Image.open(target) as image:
+        assert image.format == fmt and image.size == (4, 3)
+        if fmt in ("PNG", "TIFF", "WEBP"):
+            assert image.convert("RGBA").getpixel((0, 0))[3] == 31
+    assert document_status(host.canvas()).saved_path == str(target)
+    assert not host._tab_dirty[host.canvas()]
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: pytest.fail("picked twice"))
+    host.canvas().document().load_image(np.full((4, 6, 4), 255, dtype=np.uint8))
+    assert bridge.save_document()
+    with Image.open(target) as image:
+        assert image.size == (6, 4)
+
+
+def test_flat_copy_preserves_layered_edits_and_native_target(host, tmp_path, monkeypatch):
+    from PIL import Image
+
+    canvas = host.canvas()
+    doc = canvas.document()
+    doc.add_layer(name="Overlay")
+    doc.layer_at(1).image[0, 0] = (60, 70, 80, 255)
+    state = document_status(canvas)
+    state.saved_path, state.saved_format = str(tmp_path / "layers.imervue"), "imervue"
+    target = tmp_path / "preview.PNG"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(target), ""))
+    assert host._file_menu_bridge.save_document_as()
+    assert state.exported_path == str(target)
+    assert state.saved_path == str(tmp_path / "layers.imervue")
+    assert host._tab_dirty[canvas] and doc.layer_count == 2
+    with Image.open(target) as image:
+        assert image.getpixel((0, 0)) == (60, 70, 80, 255)
+
+
+def test_new_layer_does_not_automatically_overwrite_flat_file(host, tmp_path, monkeypatch):
+    target = tmp_path / "art.jpeg"
+    bridge = host._file_menu_bridge
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(target), ""))
+    assert bridge.save_document()
+    original = target.read_bytes()
+    canvas = host.canvas()
+    canvas.document().add_layer(name="New")
+    host._set_tab_dirty(canvas, True)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: ("", ""))
+    assert not bridge.save_document()
+    assert host._tab_dirty[canvas] and target.read_bytes() == original
+
+
+@pytest.mark.parametrize(("command", "suffix"), [
+    ("save_psd", ".psd"), ("export_active_image", ".png"),
+])
+def test_copy_commands_cannot_overwrite_another_tabs_file(host, tmp_path, monkeypatch,
+                                                         command, suffix):
+    path = tmp_path / ("other" + suffix)
+    path.write_bytes(b"another tab owns this file")
+    document_status(host.canvas()).saved_path = str(path)
+    current = host.new_tab()
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(path), ""))
+    getattr(host._file_menu_bridge, command)()
+    assert path.read_bytes() == b"another tab owns this file"
+    assert host._tab_dirty[current] and host.toasts
+    assert not document_status(current).saved_path
+    assert not document_status(current).exported_path
+
+
+@pytest.mark.parametrize(("command", "suffix", "selected"), [
+    ("save_document_as", ".imervue", ""),
+    ("save_document_as", ".jpg", "JPEG (*.jpg *.jpeg)"),
+    ("save_psd", ".psd", "Photoshop (*.psd)"),
+    ("export_active_image", ".webp", "WebP (*.webp)"),
+])
+def test_suffix_added_after_dialog_requires_replace_confirmation(
+        host, tmp_path, monkeypatch, command, suffix, selected):
+    picked = tmp_path / "existing"
+    final = picked.with_suffix(suffix)
+    final.write_bytes(b"previous")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(picked), selected))
+    prompts = []
+
+    def refuse(_parent, _title, message, *_):
+        prompts.append(message)
+        return QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(QMessageBox, "question", refuse)
+    getattr(host._file_menu_bridge, command)()
+    assert len(prompts) == 1 and final.name in prompts[0]
+    assert final.read_bytes() == b"previous" and not picked.exists()
+    assert host._tab_dirty[host.canvas()]
+
+
+def test_another_tab_keeps_its_source_protected_after_saving_as(host, tmp_path):
+    state = document_status(host.canvas())
+    state.source = str(tmp_path / "photo.png")
+    state.saved_path = str(tmp_path / "layers.imervue")
+    other = host.new_tab()
+    assert not host._file_menu_bridge._documents.can_write(other, state.source)
+    assert not host._file_menu_bridge._documents.can_write(other, state.saved_path)
+
+
+def test_psd_tabs_named_and_fitted_with_safe_suffix(host, tmp_path, monkeypatch):
+    from Imervue.paint.psd_io import save_psd
+
+    source = tmp_path / "initial.psd"
+    save_psd(host.canvas().document(), source)
+    host._layer_dock = SimpleNamespace(set_document=lambda _: None)
+    bridge = host._file_menu_bridge
+    assert bridge.open_psd_at(str(source))
+    assert host._tabs.tabText(1) == source.name
+    assert host.canvas().fitted_shape == (3, 4)
+    assert not host._tab_dirty[host.canvas()]
+    output = tmp_path / "new.jpg"
+    output.write_bytes(b"original")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(output), ""))
+    bridge.save_psd()
+    assert output.read_bytes() == b"original"
+    assert host._tabs.tabText(1) == "new.jpg.psd"
+    assert (tmp_path / "new.jpg.psd").read_bytes().startswith(b"8BPS")
+    edited = host.canvas()
+    edited.document().add_layer(name="Unsaved")
+    host._set_tab_dirty(edited, True)
+    host.new_tab()
+    assert bridge.open_psd_at(str(tmp_path / "new.jpg.psd"))
+    assert host._tabs.count() == 3 and host._tabs.currentWidget() is edited
+    assert host._tab_dirty[edited] and edited.document().layer_count == 2

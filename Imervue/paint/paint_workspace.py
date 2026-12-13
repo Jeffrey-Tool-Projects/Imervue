@@ -159,6 +159,9 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
         self._tabs = QTabWidget(self)
         # Native tab notifications must not reacquire a wrapper from inside the filter.
         self._canvas_tab_bar = self._tabs.tabBar()
+        from Imervue.gui.tab_sizing import fit_tab_text
+        fit_tab_text(self._canvas_tab_bar, self)
+        self._tabs.setElideMode(Qt.TextElideMode.ElideMiddle)
         self._tabs.setTabsClosable(True)
         self._tabs.setMovable(True)
         self._tabs.tabCloseRequested.connect(self._on_tab_close_requested)
@@ -171,9 +174,17 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
 
     def _build_toolbars(self) -> None:
         self._options_bar = PaintOptionsBar(self._state, self)
+        self._options_bar.color_requested.connect(lambda: self._show_options_dock(self._color_dock))
+        self._options_bar.brush_requested.connect(lambda: self._show_options_dock(self._brush_dock))
         self.addToolBar(Qt.ToolBarArea.TopToolBarArea, self._options_bar)
         self._tool_bar = PaintToolBar(self._state, self)
+        self._tool_bar.tool_reselected.connect(self._raise_dock_for_tool)
         self.addToolBar(Qt.ToolBarArea.LeftToolBarArea, self._tool_bar)
+
+    def _show_options_dock(self, dock) -> None:
+        if getattr(self, "_docks_collapsed", None) is not None:
+            self.toggle_all_docks()
+        self._set_dock_visibility(dock, True)
 
     def _build_size_hud(self) -> None:
         from Imervue.paint.size_hud import SizeHudState

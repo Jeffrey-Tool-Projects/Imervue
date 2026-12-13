@@ -39,6 +39,7 @@ def classify_region(
     *,
     ring_inner: float = DEFAULT_RING_INNER,
     ring_outer: float = DEFAULT_RING_OUTER,
+    hue: float = 0.0,
 ) -> str:
     """Return which sub-region of the picker ``point`` falls in.
 
@@ -57,10 +58,7 @@ def classify_region(
     radius = math.hypot(px, py)
     if ring_inner <= radius <= ring_outer:
         return REGION_RING
-    # Triangle-inscribed circle is much smaller than the ring inner;
-    # the cheap radius test rules out the corners between triangle
-    # and ring.
-    if radius <= TRIANGLE_INSCRIBED_RADIUS:
+    if min(_barycentric(*triangle_vertices(hue), point)) >= -1e-12:
         return REGION_TRIANGLE
     return REGION_OUTSIDE
 
@@ -171,14 +169,8 @@ def triangle_to_sv(
     total = a + b + c
     if total <= 0:
         return (0.0, 0.0)
-    a /= total
-    b /= total
-    c /= total
-    # Saturation = how far the cursor is from the white corner (away
-    # from b). Value = how far from the black corner (away from c).
-    saturation = max(0.0, min(1.0, 1.0 - b))
-    value = max(0.0, min(1.0, 1.0 - c))
-    return (saturation, value)
+    brightness = a + b
+    return (a / brightness if brightness > 1e-12 else 0.0, brightness / total)
 
 
 def sv_to_triangle(
@@ -194,19 +186,7 @@ def sv_to_triangle(
     )
     s = max(0.0, min(1.0, float(saturation)))
     v = max(0.0, min(1.0, float(value)))
-    # Bary coords reverse-mapping: pick a barycentric mix where
-    # b = 1 - s, c = 1 - v, a = s + v - 1 (clamped). The (1, 0, 0)
-    # corner is fully saturated full-value; (0, 1, 0) is white; (0,
-    # 0, 1) is black.
-    a = max(0.0, s + v - 1.0)
-    b = max(0.0, 1.0 - s)
-    c = max(0.0, 1.0 - v)
-    total = a + b + c
-    if total <= 0:
-        return (0.0, 0.0)
-    a /= total
-    b /= total
-    c /= total
+    a, b, c = s * v, (1.0 - s) * v, 1.0 - v
     return (
         a * sat_pt[0] + b * white_pt[0] + c * black_pt[0],
         a * sat_pt[1] + b * white_pt[1] + c * black_pt[1],

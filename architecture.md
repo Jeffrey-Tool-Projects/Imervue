@@ -91,6 +91,12 @@ only runs when no saved layout was restored. `gui/browser_empty_state.py` follow
 paint/resize/show events to offer welcome, empty-folder and no-match recovery actions,
 without polling or changing the image model.
 
+Paint routes Ctrl+O, Ctrl+S and Ctrl+Shift+S through the document file menu.
+Each tab tracks its source and save destination separately. Saving a layered
+document as a flat copy leaves its edits pending. External file drops offer
+separate tabs or one centered layer per file in the current document.
+Material drops keep their existing placement behavior.
+
 ## 3. Entry points and public interfaces
 
 | Entry | File | Notes |

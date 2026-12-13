@@ -270,12 +270,15 @@ class TabManagerMixin:
             self.exit_quick_mask()
         self._rebind_canvas_signals(self._canvas, new_canvas)
         self._canvas = new_canvas
+        self._last_hover = None
         self._last_autosave_at = getattr(self, "_autosave_last_by_canvas", {}).get(new_canvas)
         self._canvas.set_tool_dispatcher(self._dispatcher)
         if hasattr(self, "_layer_dock"):
             self._layer_dock.set_document(self._canvas.document())
         if hasattr(self, "_navigator_dock"):
             self._navigator_dock.set_zoom(self._canvas.zoom_factor())
+        self._refresh_cursor_for_tool()
+        self._refresh_zoom_indicator()
         self._refresh_navigator_preview()
         self._refresh_tab_title(new_canvas)
         self._refresh_status_line()

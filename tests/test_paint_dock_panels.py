@@ -42,6 +42,33 @@ def test_color_dock_constructs(qapp, state):
         dock.deleteLater()
 
 
+@pytest.mark.parametrize("percent", [100, 150])
+def test_color_and_layer_controls_scale_with_tool_targets(qapp, state, monkeypatch, percent):
+    from Imervue.system.ui_scale import scaled_px
+
+    monkeypatch.setitem(user_setting_dict, "ui_scale_percent", percent)
+    colors = ColorDock(state)
+    layers = LayerDock()
+    try:
+        for swatch in (colors._fg_swatch, colors._bg_swatch):
+            assert min(swatch.iconSize().toTuple()) >= scaled_px(28)
+            assert min(swatch.size().toTuple()) >= scaled_px(32)
+        assert min(layers._list.iconSize().toTuple()) >= scaled_px(44)
+        for button, _, action in layers._shortcut_buttons:
+            assert min(button.minimumSize().toTuple()) >= scaled_px(32)
+            if action != "paint.layer.duplicate":
+                assert button.font().pixelSize() >= scaled_px(18)
+        duplicate = next(b for b, _, a in layers._shortcut_buttons if a == "paint.layer.duplicate")
+        adjustment = next(b for b in layers.findChildren(type(duplicate)) if b.menu())
+        for button in (colors._transparent_btn, layers._lock_alpha_btn, duplicate, adjustment):
+            assert min(button.iconSize().toTuple()) >= scaled_px(22)
+            assert not button.icon().pixmap(button.iconSize()).isNull()
+            assert button.accessibleName()
+    finally:
+        colors.deleteLater()
+        layers.deleteLater()
+
+
 def test_color_dock_initial_hex_matches_state(qapp, state):
     state.set_foreground((100, 50, 25))
     dock = ColorDock(state)
@@ -78,6 +105,12 @@ def test_color_dock_history_swatches_match_state(qapp, state):
     try:
         layout = dock._history_grid.layout()
         assert layout.count() == len(state.color_history)
+        swatch = layout.itemAt(0).widget()
+        assert swatch.toolTip() == rgb_to_hex(state.color_history[0])
+        state.set_foreground((5, 8, 9))
+        assert layout.itemAt(0).widget() is swatch
+        state.set_foreground((1, 2, 3), commit=True)
+        assert layout.itemAt(0).widget().toolTip() == rgb_to_hex((1, 2, 3))
     finally:
         dock.deleteLater()
 

@@ -552,6 +552,34 @@ def test_eyedropper_falls_back_to_canvas_when_composite_none(state, canvas):
     assert state.foreground == (40, 50, 60)
 
 
+@pytest.mark.parametrize("size", [1, 2])
+@pytest.mark.parametrize("hardness", [0.0, 0.8, 1.0])
+@pytest.mark.parametrize("snap", [False, True])
+def test_tiny_brush_paints_continuous_lines_to_both_edges(state, canvas, size, hardness, snap):
+    state.set_brush(size=size, hardness=hardness)
+    state.set_foreground((20, 40, 60))
+    state.snap_to_pixel = snap
+    tool = BrushTool(state)
+    tool.handle(_press(0.5, 5.5), canvas)
+    tool.handle(_move(63.5, 5.5), canvas)
+    tool.handle(_release(63.5, 5.5), canvas)
+    assert (canvas[5, :, :3] == (20, 40, 60)).all()
+    assert np.count_nonzero(canvas[..., 0] != 255) == size * 64
+
+
+@pytest.mark.parametrize("size", [1, 2])
+def test_tiny_brush_and_eraser_agree_at_pixel_centres(state, canvas, size):
+    state.set_brush(size=size)
+    state.set_foreground((0, 0, 0))
+    for tool in (BrushTool(state), EraserTool(state)):
+        tool.handle(_press(7.5, 9.5), canvas)
+        tool.handle(_release(7.5, 9.5), canvas)
+        if isinstance(tool, BrushTool):
+            assert np.count_nonzero(canvas[..., 0] == 0) == size * size
+    assert (canvas[9:9 + size, 7:7 + size, 3] == 0).all()
+    assert (canvas[canvas[..., 3] > 0] == 255).all()
+
+
 def test_brush_tool_forwards_snap_to_pixel_to_options(state, canvas):
     """When ``snap_to_pixel`` is on the brush dispatcher must build
     its BrushStrokeOptions with ``pixel_art=True`` so the engine

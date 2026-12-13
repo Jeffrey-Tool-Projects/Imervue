@@ -41,8 +41,8 @@ def round_brush_kernel(size: int, hardness: float) -> np.ndarray:
     """
     size = max(KERNEL_SIZE_MIN, min(KERNEL_SIZE_MAX, int(size)))
     hardness = max(0.0, min(1.0, float(hardness)))
-    if size == 1:
-        return np.array([[1.0]], dtype=np.float32)
+    if size <= 2:
+        return np.ones((size, size), dtype=np.float32)
 
     radius = (size - 1) / 2.0
     yy, xx = np.indices((size, size), dtype=np.float32)

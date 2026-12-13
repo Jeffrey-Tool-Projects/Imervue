@@ -22,10 +22,12 @@ from Imervue.paint.docks._helpers import (
     _array_to_icon,
     _blend_mode_combo,
     _label_with_color_chip,
+    _make_glyph_button,
     _slider,
 )
 from Imervue.paint.docks.layers_edits import LayerEditHandlersMixin
 from Imervue.paint.docks.layers_stack import LayerStackActionsMixin
+from Imervue.system.ui_scale import scaled_px
 
 
 def _layer_index_for_row(visible_indices, row: int) -> int:
@@ -69,16 +71,14 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
     edit_committed = Signal()
 
     def __init__(self, document=None, parent=None):
-        from Imervue.paint.layer_thumbnail import (
-            DEFAULT_THUMBNAIL_SIZE, ThumbnailCache,
-        )
+        from Imervue.paint.layer_thumbnail import ThumbnailCache
         lang = language_wrapper.language_word_dict
         super().__init__(lang.get("paint_dock_layers", "Layers"), parent)
         self._document = document
         self._suspend = False
         self._search_query = ""
         self._thumbnail_cache = ThumbnailCache()
-        self._thumbnail_size = DEFAULT_THUMBNAIL_SIZE
+        self._thumbnail_size = scaled_px(44)
 
         body = QWidget()
         layout = QVBoxLayout(body)
@@ -89,8 +89,15 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         layout.addLayout(self._build_action_row(lang))
         layout.addLayout(self._build_lock_row(lang))
 
-        layout.addWidget(QLabel(lang.get("paint_layers_opacity", "Opacity:")))
+        opacity_label = QLabel()
+        layout.addWidget(opacity_label)
         self._opacity = _slider(0, 100, 100)
+        opacity_label.setBuddy(self._opacity)
+        opacity_title = lang.get("paint_layers_opacity", "Opacity:")
+        self._opacity.setAccessibleName(opacity_title)
+        opacity_label.setText(f"{opacity_title} 100%")
+        self._opacity.valueChanged.connect(
+            lambda value: opacity_label.setText(f"{opacity_title} {value}%"))
         self._opacity.valueChanged.connect(self._on_opacity_changed)
         layout.addWidget(self._opacity)
 
@@ -98,7 +105,6 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         self._blend = _blend_mode_combo(lang)
         self._blend.currentIndexChanged.connect(self._on_blend_changed)
         layout.addWidget(self._blend)
-        layout.addStretch(1)
 
         self.setWidget(body)
 
@@ -164,9 +170,11 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
              "paint_layers_duplicate_tooltip", "Duplicate layer",
              "paint.layer.duplicate"),
         ):
-            btn = QToolButton()
+            icon = "duplicate_layer" if key == "paint_layers_duplicate" else None
+            btn = _make_glyph_button(icon=icon)
             btn.setText(lang.get(key, fallback))
             label = lang.get(tooltip_key, tooltip_fallback)
+            btn.setAccessibleName(label)
             btn.setToolTip(_with_shortcut(label, shortcuts, action_id))
             self._shortcut_buttons.append((btn, label, action_id))
             btn.clicked.connect(slot)
@@ -175,7 +183,7 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         # palette has the same affordance under a separate icon. The
         # ``+◐`` glyph (plus + half-tone disc) marks it as an
         # adjustment-only insert vs the plain ``+`` raster add.
-        adj_btn = QToolButton()
+        adj_btn = _make_glyph_button(icon="adjustment_layer")
         adj_btn.setText(
             lang.get("paint_layers_add_adjustment", "+◐"),
         )
@@ -185,6 +193,7 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
                 "Add adjustment layer…",
             ),
         )
+        adj_btn.setAccessibleName(adj_btn.toolTip())
         adj_btn.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         adj_btn.setMenu(self._build_adjustment_menu())
         row.addWidget(adj_btn)
@@ -199,7 +208,7 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         opacity / blend rather than buried in a context menu.
         """
         lock_row = QHBoxLayout()
-        self._lock_alpha_btn = QToolButton()
+        self._lock_alpha_btn = _make_glyph_button(icon="lock_alpha")
         self._lock_alpha_btn.setText(
             lang.get("paint_layers_lock_alpha", "🔒α"),
         )
@@ -211,6 +220,7 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
                 "already has pixels (Photoshop ⊠ Transparency)",
             ),
         )
+        self._lock_alpha_btn.setAccessibleName(self._lock_alpha_btn.toolTip())
         self._lock_alpha_btn.toggled.connect(self._on_lock_alpha_toggled)
         lock_row.addWidget(self._lock_alpha_btn)
         lock_row.addStretch(1)
@@ -277,12 +287,17 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
                         self._list.setCurrentRow(row)
                         break
 
+            selected = active_idx in visible_indices
+            for button, _, action in self._shortcut_buttons:
+                button.setEnabled(selected or action == "paint.layer.add")
+            self._blend.setEnabled(selected)
+            self._opacity.setEnabled(selected)
             active = self._document.active_layer()
             if active is not None:
                 self._opacity.setValue(int(round(active.opacity * 100)))
                 self._blend.setCurrentIndex(self._blend.findData(active.blend_mode))
                 self._lock_alpha_btn.setChecked(bool(active.lock_alpha))
-                self._lock_alpha_btn.setEnabled(True)
+                self._lock_alpha_btn.setEnabled(selected)
             else:
                 self._lock_alpha_btn.setChecked(False)
                 self._lock_alpha_btn.setEnabled(False)

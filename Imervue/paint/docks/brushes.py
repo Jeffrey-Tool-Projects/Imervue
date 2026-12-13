@@ -54,6 +54,7 @@ class BrushDock(QDockWidget):
 
         body = QWidget()
         form = QFormLayout(body)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self._kind = self._build_kind_combo(lang)
         self._build_dab_controls(lang)
         self._build_dynamics_controls(lang)
@@ -69,7 +70,7 @@ class BrushDock(QDockWidget):
             lang.get("paint_brush_presets_open", "Presets…"),
         )
         self._presets_btn.clicked.connect(self._on_presets_clicked)
-        form.addRow("", self._presets_btn)
+        form.addRow(self._presets_btn)
 
         self.setWidget(body)
         self._refresh_from_state()
@@ -297,6 +298,7 @@ class FillDock(QDockWidget):
 
         body = QWidget()
         form = QFormLayout(body)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self._build_fill_controls(lang)
         self._add_fill_rows(form, lang)
 
@@ -308,7 +310,7 @@ class FillDock(QDockWidget):
             lang.get("paint_fill_auto_regions", "Auto-fill closed regions"),
         )
         self._auto_fill_btn.clicked.connect(self._on_auto_fill_clicked)
-        form.addRow("", self._auto_fill_btn)
+        form.addRow(self._auto_fill_btn)
         self._auto_fill_callback = None
         self._base_colours_btn = QPushButton(
             lang.get("paint_fill_base_colours", "Base colours on a new layer"),
@@ -319,7 +321,7 @@ class FillDock(QDockWidget):
             "on a new layer under it",
         ))
         self._base_colours_btn.clicked.connect(self._on_base_colours_clicked)
-        form.addRow("", self._base_colours_btn)
+        form.addRow(self._base_colours_btn)
         self._base_colours_callback = None
 
         self.setWidget(body)
@@ -381,16 +383,12 @@ class FillDock(QDockWidget):
 
     def _add_fill_rows(self, form: QFormLayout, lang) -> None:
         """Lay the fill controls out in the dock's fixed row order."""
-        rows = [
-            (lang.get("paint_fill_tolerance", "Tolerance:"), self._tolerance),
-            ("", self._contiguous),
-            ("", self._sample_all),
-            ("", self._use_reference),
-            (lang.get("paint_fill_expand", "Expand (px):"), self._expand),
-            (lang.get("paint_fill_gap_close", "Close gap (px):"), self._gap_close),
-        ]
-        for label, widget in rows:
-            form.addRow(label, widget)
+        form.addRow(lang.get("paint_fill_tolerance", "Tolerance:"), self._tolerance)
+        form.addRow(self._contiguous)
+        form.addRow(self._sample_all)
+        form.addRow(self._use_reference)
+        form.addRow(lang.get("paint_fill_expand", "Expand (px):"), self._expand)
+        form.addRow(lang.get("paint_fill_gap_close", "Close gap (px):"), self._gap_close)
 
     def set_auto_fill_callback(self, callback) -> None:
         """Wire the workspace's auto-fill verb to the dock's button."""

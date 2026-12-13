@@ -95,8 +95,10 @@ class MainWindowWorkspacesMixin:
             switch_to_next_image,
             switch_to_previous_image,
         )
+        previous = self.viewer.current_index
         if direction > 0:
             switch_to_next_image(main_gui=self.viewer)
         else:
             switch_to_previous_image(main_gui=self.viewer)
-        self._bind_paint_workspace_to_current_image()
+        if self.viewer.current_index != previous:
+            self._bind_paint_workspace_to_current_image()

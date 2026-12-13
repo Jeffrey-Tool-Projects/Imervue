@@ -381,12 +381,13 @@ def test_zoom_change_refreshes_ring_and_zoom_chip(tool, expected):
 
 
 @pytest.mark.parametrize(("tool", "dock"), [
-    ("brush", "brush"), ("eraser", "brush"), ("text", "brush"),
+    ("brush", "color"), ("eraser", "brush"), ("text", "color"),
+    ("gradient", "color"), ("shape_line", "color"), ("bezier_pen", "color"),
     ("fill", "fill"), ("eyedropper", "color"), ("lasso", None),
 ])
 def test_raise_dock_for_tool(tool, dock):
     raised: list = []
-    docks = {name: SimpleNamespace(raise_=lambda n=name: raised.append(n))
+    docks = {name: SimpleNamespace(show=lambda: None, raise_=lambda n=name: raised.append(n))
              for name in ("brush", "fill", "color")}
     host = SimpleNamespace(_state=SimpleNamespace(tool=tool), _brush_dock=docks["brush"],
                            _fill_dock=docks["fill"], _color_dock=docks["color"])
@@ -604,3 +605,16 @@ def test_qt_dispatches_drag_and_drop_to_the_workspace(shell, qapp):
                       Qt.KeyboardModifier.NoModifier)
     qapp.sendEvent(shell, drop)
     assert shell.opened == ["C:/x.png"]
+
+
+def test_move_only_file_drag_is_rejected_before_opening(shell):
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile("C:/x.png")])
+    args = (Qt.DropAction.MoveAction, mime, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+    enter = QDragEnterEvent(QPoint(1, 1), *args)
+    shell.dragEnterEvent(enter)
+    assert not enter.isAccepted()
+    drop = QDropEvent(QPointF(1, 1), *args)
+    shell.dropEvent(drop)
+    assert not drop.isAccepted()
+    assert shell.opened == []

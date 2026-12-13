@@ -149,6 +149,11 @@ class BrushTool:
             (x, y), self._ruler, stroke_anchor=self._stroke_anchor,
         )
         if self._state.snap_to_pixel:
+            if self._state.brush.size <= 2:
+                from Imervue.paint.brush_dab import tiny_dab_origin
+                size = self._state.brush.size
+                x0, y0 = tiny_dab_origin(sx, sy, size)
+                return x0 + size // 2, y0 + size // 2
             from Imervue.paint.visual_guides import snap_to_pixel
             sx, sy = snap_to_pixel(sx, sy)
         return (sx, sy)

@@ -111,12 +111,41 @@ def test_sv_to_triangle_then_back_round_trips():
     """The forward + inverse SV maps must compose to identity for
     reasonable interior values."""
     hue = 0.4
-    cases = [(0.5, 0.5), (0.2, 0.8), (0.9, 0.3), (1.0, 1.0)]
+    cases = [(0.5, 0.5), (0.2, 0.8), (0.9, 0.3), (1.0, 1.0), (0.1, 0.2), (0.0, 0.4)]
     for s, v in cases:
         cartesian = sv_to_triangle(s, v, hue)
         recovered_s, recovered_v = triangle_to_sv(cartesian, hue)
         assert recovered_s == pytest.approx(s, abs=1e-6)
         assert recovered_v == pytest.approx(v, abs=1e-6)
+
+
+def test_gap_between_triangle_and_ring_ignores_clicks_as_hue_rotates():
+    assert classify_region((0, -0.6), hue=0) == REGION_OUTSIDE
+    assert classify_region((0, -0.6), hue=0.5) == REGION_TRIANGLE
+
+
+def test_rendered_wheel_colors_match_picks(qapp):
+    from Imervue.paint.color_wheel_widget import ColorWheelWidget
+
+    wheel = ColorWheelWidget()
+    wheel.resize(240, 240)
+    try:
+        for hue in (0.25, 0.75):
+            ring = ring_position_for_hue(hue)
+            image = wheel.grab().toImage()
+            pixel = image.pixelColor((wheel._from_unit(ring) * image.devicePixelRatio()).toPoint())
+            wheel._update_hue_from_unit(ring)
+            assert pixel.getRgb()[:3] == pytest.approx(wheel.color(), abs=4)
+            image = wheel.grab().toImage()
+            for s, v in ((0.15, 0.85), (0.6, 0.35), (0.8, 0.9)):
+                point = sv_to_triangle(s, v, hue)
+                pos = wheel._from_unit(point) * image.devicePixelRatio()
+                pixel = image.pixelColor(pos.toPoint())
+                wheel._update_sv_from_unit(point)
+                assert pixel.getRgb()[:3] == pytest.approx(wheel.color(), abs=5)
+            wheel.set_color((255, 0, 0))
+    finally:
+        wheel.deleteLater()
 
 
 def test_triangle_to_sv_clamps_outside_point():
