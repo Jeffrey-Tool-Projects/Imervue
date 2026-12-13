@@ -49,8 +49,39 @@ class FileMenuPsdMixin:
         recent_files.add(str(path))
         self.refresh_recent_menu()
 
-    def save_psd(self) -> None:  # pragma: no cover - QFileDialog
+    def _confirm_psd_copy(self) -> bool:
+        from PySide6.QtWidgets import QMessageBox
+        lang = language_wrapper.language_word_dict
+        box = QMessageBox(self._workspace)
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setWindowTitle(lang.get("paint_file_save_psd", "Save as PSD"))
+        box.setText(lang.get(
+            "paint_psd_loss_warning",
+            "PSD cannot preserve all edits in this document. Hidden pixels may become visible. "
+            "Save as .imervue to keep all edits, or export a PSD copy.",
+        ))
+        native = box.addButton(lang.get("paint_file_save_document_as", "Save Document As…"),
+                               QMessageBox.ButtonRole.AcceptRole)
+        copy = box.addButton(lang.get("paint_psd_export_copy", "Export PSD copy"),
+                             QMessageBox.ButtonRole.ActionRole)
+        box.addButton(QMessageBox.StandardButton.Cancel)
+        box.setDefaultButton(native)
+        box.exec()
+        clicked = box.clickedButton()
+        if clicked is native:
+            self.save_document_as()
+        return clicked is copy
+
+    def save_psd(self) -> None:
         from PySide6.QtWidgets import QFileDialog
+        from Imervue.paint.psd_io_write import psd_loses_edits
+        canvas = self._workspace.canvas()
+        document = canvas.document()
+        if document.shape is None:
+            return
+        copy_only = psd_loses_edits(document)
+        if copy_only and not self._confirm_psd_copy():
+            return
         path, _ = QFileDialog.getSaveFileName(
             self._workspace,
             language_wrapper.language_word_dict.get(
@@ -63,17 +94,15 @@ class FileMenuPsdMixin:
             return
         try:
             from Imervue.paint.psd_io import save_psd
-            document = self._workspace.canvas().document()
-            if document.shape is None:
-                return
             save_psd(document, path)
         except (OSError, ValueError) as exc:
             self._warn("paint_file_save_psd", exc)
             return
-        self._notify_success("paint_file_save_psd_done", "Saved PSD", path, saved=True)
-        state = document_status(self._workspace.canvas())
-        state.saved_path, state.saved_format = path, "psd"
-        refresh_document_status(self._workspace, self._workspace.canvas())
+        self._notify_success("paint_file_save_psd_done", "Saved PSD", path, saved=not copy_only)
+        if not copy_only:
+            state = document_status(canvas)
+            state.saved_path, state.saved_format = path, "psd"
+            refresh_document_status(self._workspace, canvas)
 
 
 # ---------------------------------------------------------------------------

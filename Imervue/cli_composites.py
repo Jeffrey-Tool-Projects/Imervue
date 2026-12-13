@@ -5,6 +5,7 @@ import sys
 from PIL import Image
 from pathlib import Path
 from Imervue.cli_native import _rgb
+from Imervue.cli_output import check_replacements
 from Imervue.cli_paths import _NO_INPUTS, _checked_path, _ensure_parent, iter_image_paths
 from Imervue.image.output_policy import OutputPolicy, write_output
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
@@ -19,6 +20,7 @@ def cmd_collage(args) -> int:
         return 1
     try:
         out = _checked_path(args.out)
+        check_replacements(paths, [out])
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -50,6 +52,7 @@ def cmd_anaglyph(args) -> int:
     try:
         out = _checked_path(args.out) if args.out else left.with_name(
             f"{left.stem}_anaglyph.png")
+        check_replacements([left, right], [out])
     except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

@@ -7,7 +7,10 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QMessageBox
 
+from Imervue.gui import shortcut_settings_dialog as dialog
 from Imervue.gui.shortcut_settings_dialog import (
     DEFAULT_SHORTCUTS,
     ACTION_DISPLAY_KEYS,
@@ -152,3 +155,30 @@ class TestShortcutPersistence:
         m2 = ShortcutManager()
         m2.load()
         assert m2.get_key("undo") == (custom_key, 0)
+
+
+@pytest.mark.parametrize("confirm", [True, False])
+def test_conflicting_shortcut_requires_confirmation_and_survives_reload(qapp, monkeypatch, confirm):
+    monkeypatch.setattr(dialog, "user_setting_dict", {})
+    monkeypatch.setattr(dialog, "schedule_save", lambda: None)
+    monkeypatch.setattr(dialog, "shortcut_manager", ShortcutManager())
+    prompts = []
+
+    def answer(parent, title, message, *args):
+        prompts.append(message)
+        return QMessageBox.StandardButton.Yes if confirm else QMessageBox.StandardButton.No
+
+    monkeypatch.setattr(QMessageBox, "question", answer)
+    window = dialog.ShortcutSettingsDialog(None)
+    QTest.keyClick(window._edits["undo"], Qt.Key.Key_Y, Qt.KeyboardModifier.ControlModifier)
+    assert len(prompts) == 1 and "Redo" in prompts[0]
+    assert dialog.shortcut_manager.get_key("undo") == DEFAULT_SHORTCUTS["undo"]
+    window._save_and_close()
+    saved = ShortcutManager()
+    assert saved.get_action(*DEFAULT_SHORTCUTS["redo"]) == ("undo" if confirm else "redo")
+    if confirm:
+        assert saved.get_key("redo") == (0, 0)
+        assert saved.get_action(*DEFAULT_SHORTCUTS["undo"]) is None
+    else:
+        assert saved.get_key("undo") == DEFAULT_SHORTCUTS["undo"]
+    window.deleteLater()

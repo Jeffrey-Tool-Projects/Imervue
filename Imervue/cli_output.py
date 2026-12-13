@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+from collections import Counter
+from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
@@ -29,13 +31,32 @@ def plan_targets(targets: list[Path]) -> list[Path]:
     return planned
 
 
+def output_conflict(args) -> str:
+    return getattr(args, "output_conflict", None) or (
+        "replace" if getattr(args, "overwrite", False) else "skip"
+    )
+
+
+def check_replacements(sources: Sequence[Path], targets: Sequence[Path], *,
+                       allow_in_place: bool = False) -> None:
+    """Only a file's own operation may replace it, never another job or a composite."""
+    keys = [path_key(source) for source in sources]
+    counts = Counter(keys)
+    for index, target in enumerate(targets):
+        key = path_key(target)
+        if allow_in_place and key == keys[index] and counts[key] == 1:
+            continue
+        if key in counts:
+            raise ValueError(f"Output would replace an input: {target}")
+
+
 def process_output(src: Path, target: Path, operation, args, cancelled) -> JobItem:
     """Publish an image only after its complete encoder transaction and cancellation check."""
     if cancelled():
         return JobItem(str(src), "cancelled")
     if args.dry_run:
         return JobItem(str(src), "dry", str(target))
-    conflict = getattr(args, "output_conflict", None) or ("replace" if args.overwrite else "skip")
+    conflict = output_conflict(args)
     policy = OutputPolicy(conflict, allow_source=conflict == "replace")
 
     def write(stage: Path) -> None:

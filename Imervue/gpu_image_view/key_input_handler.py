@@ -111,6 +111,8 @@ class KeyInputHandler:
 
     def _handle_builtin(self, key, modifiers) -> bool:
         """Handle the hard-wired keys; returns True when consumed."""
+        if (key == Qt.Key.Key_F8 or key in COLOR_LABEL_KEYS) and _bound_in_settings(key, modifiers):
+            return False
         if key == Qt.Key.Key_F8:
             self._toggle_hud(modifiers)
             return True

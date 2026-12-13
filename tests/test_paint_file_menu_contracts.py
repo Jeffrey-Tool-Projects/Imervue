@@ -153,6 +153,33 @@ def test_populate_uses_translated_labels(qapp, monkeypatch):
         menu.deleteLater()
 
 
+@pytest.mark.parametrize("localized", [True, False])
+def test_new_tab_hints_match_file_action_without_gl(qapp, monkeypatch, localized):
+    from PySide6.QtWidgets import QTabWidget
+    from Imervue.multi_language.traditional_chinese import traditional_chinese_word_dict
+    from Imervue.paint.workspace_shortcuts import _welcome_translations
+    from Imervue.paint.workspace_tab_strip import TabStripMixin
+    from Imervue.paint.welcome_overlay import WelcomeHint
+
+    lang = traditional_chinese_word_dict if localized else {}
+    monkeypatch.setattr(language_wrapper, "language_word_dict", lang)
+    menu, tabs = QMenu(), QTabWidget()
+    try:
+        host = SimpleNamespace(_file_menu=menu, _tabs=tabs, new_tab=lambda: None)
+        fm.populate_file_menu(host)
+        TabStripMixin._install_new_tab_corner_button(host)
+        shortcut = menu.actions()[0].shortcut().toString()
+        assert shortcut and shortcut in host._new_tab_btn.toolTip()
+        welcome = WelcomeHint(tabs)
+        welcome.set_translations(**_welcome_translations(lang))
+        assert shortcut in welcome._new_btn.toolTip()
+        if localized:
+            assert "新分頁" in host._new_tab_btn.toolTip() and "新分頁" in welcome._new_btn.toolTip()
+    finally:
+        menu.deleteLater()
+        tabs.deleteLater()
+
+
 def test_every_action_triggers_its_bridge_slot(qapp, monkeypatch):
     called = []
     slots = [row[2] for row in EXPECTED_TREE if row is not None]
@@ -232,6 +259,8 @@ def test_format_recent_label(path, label):
     ("C:/x/a.png", "dropped"),
 ])
 def test_open_recent_dispatches_by_format(monkeypatch, path, route):
+    from Imervue.paint.workspace_shortcuts import ShortcutMixin
+
     seen = []
     ws = _workspace(_open_dropped_path=lambda p: seen.append(("dropped", p)))
     bridge = _bridge(ws)
@@ -239,6 +268,10 @@ def test_open_recent_dispatches_by_format(monkeypatch, path, route):
     monkeypatch.setattr(bridge, "open_psd_at", lambda p: seen.append(("psd", p)))
     bridge.open_recent_at(path)
     assert seen == [(route, path)]
+    ws._file_menu_bridge = bridge
+    ws._dismiss_welcome_hint = lambda: None
+    ShortcutMixin._welcome_open_recent(ws, path)
+    assert seen == [(route, path), (route, path)]
 
 
 # ---------------------------------------------------------------------------
@@ -306,11 +339,19 @@ def test_open_psd_at_success_records_source_and_recent(monkeypatch):
     assert recent_files.paths() == ["C:/x/a.psd"]
 
 
+def _psd_workspace():
+    import numpy as np
+    from Imervue.paint.document import PaintDocument
+    doc = PaintDocument()
+    doc.load_image(np.zeros((4, 4, 4), dtype=np.uint8))
+    return _workspace(_canvas=_Canvas(doc))
+
+
 def test_save_psd_cancel_and_empty_document_do_nothing(monkeypatch):
     from Imervue.paint import psd_io
     writes = []
     monkeypatch.setattr(psd_io, "save_psd", lambda doc, path: writes.append(path))
-    ws = _workspace()
+    ws = _psd_workspace()
     seen = []
     _fake_save_dialog(monkeypatch, "", seen)
     _bridge(ws).save_psd()
@@ -329,7 +370,7 @@ def test_save_psd_failure_warns(monkeypatch):
         raise ValueError("bad")
     monkeypatch.setattr(psd_io, "save_psd", _fail)
     _fake_save_dialog(monkeypatch, "C:/x/a.psd", [])
-    ws = _workspace()
+    ws = _psd_workspace()
     _bridge(ws).save_psd()
     assert ws.toast.calls == [("error", "Error: bad")]
     assert ws.cleaned == []
@@ -340,7 +381,7 @@ def test_save_psd_success_marks_clean_and_records_path(monkeypatch):
     writes = []
     monkeypatch.setattr(psd_io, "save_psd", lambda doc, path: writes.append((doc, path)))
     _fake_save_dialog(monkeypatch, "C:/x/a.psd", [])
-    ws = _workspace()
+    ws = _psd_workspace()
     _bridge(ws).save_psd()
     assert writes == [(ws._canvas.document(), "C:/x/a.psd")]
     assert ws.toast.calls == [("success", "Saved PSD: a.psd")]

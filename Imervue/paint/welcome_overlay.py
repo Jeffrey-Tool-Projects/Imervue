@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
 from Imervue.paint.tool_icons import tool_icon
 from Imervue.system.ui_scale import scaled_px
 
@@ -97,7 +98,7 @@ class WelcomeHint(QFrame):
 
         self._new_btn = QPushButton("New tab", self)
         self._new_btn.setObjectName("welcome_create")
-        self._new_btn.setToolTip("Open an empty canvas in a new tab (Ctrl+T)")
+        self._new_btn.setToolTip(f"Open an empty canvas in a new tab ({NEW_TAB_SHORTCUT})")
         self._open_btn = QPushButton("Open file…", self)
         self._open_btn.setToolTip(
             "Pick an image or .psd from disk to open in this workspace",

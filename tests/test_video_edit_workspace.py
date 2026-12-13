@@ -9,8 +9,10 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QFileDialog
+from PySide6.QtCore import Qt
+from PySide6.QtGui import QFont, QImage
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QFileDialog, QScrollArea
 
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit import workspace as vw
@@ -183,6 +185,92 @@ def test_a_late_probe_for_another_file_is_ignored(workspace, tmp_path):
     workspace.load(str(tmp_path / "b.mp4"))
     workspace._on_probed(str(tmp_path / "a.mp4"), ProbeResult(9000, 1, 1, 1.0, True, True), "")  # noqa: SLF001
     assert workspace.segments == (Segment(0, 3000),)
+
+
+@pytest.mark.parametrize("player_first", [True, False])
+@pytest.mark.parametrize("probe_duration", [3000, 0])
+def test_editing_waits_for_probe_and_duration(workspace, monkeypatch, player_first, probe_duration):
+    monkeypatch.setattr(workspace, "_start_probe", lambda path: None)
+    monkeypatch.setattr(workspace._player, "open", lambda *args, **kwargs: None)
+    duration = 0
+    monkeypatch.setattr(workspace._player, "duration_ms", lambda: duration)
+    workspace.load("clip.mp4")
+    probe = ProbeResult(probe_duration, 160, 120, 25, True, True)
+    if player_first:
+        duration = 3000
+        workspace._on_player_duration(duration)
+        assert not workspace._in_button.isEnabled()
+        workspace.mark_in()
+        assert workspace.marks == (None, None)
+    workspace._on_probed("clip.mp4", probe, "")
+    if not player_first:
+        duration = 3000
+        workspace._on_player_duration(duration)
+    assert workspace.segments == (Segment(0, 3000),)
+    assert workspace._in_button.isEnabled()
+    workspace.remove_selected()
+    workspace._on_player_duration(duration)
+    assert workspace.segments == ()
+
+
+def test_edit_keys_cannot_change_exporting_segments(workspace, qapp, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace.show()
+    qapp.processEvents()
+    _seek(workspace, 1000, monkeypatch)
+    QTest.keyClick(workspace, Qt.Key.Key_S)
+    assert len(workspace.segments) == 2
+    before = workspace.segments
+    monkeypatch.setattr(vw.ExportWorker, "start", lambda self: None)
+    assert workspace.export_to(str(tmp_path / "out.mp4"))
+    for key in (Qt.Key.Key_Delete, Qt.Key.Key_I, Qt.Key.Key_O, Qt.Key.Key_A, Qt.Key.Key_S):
+        QTest.keyClick(workspace, key)
+    assert workspace.segments == before
+    assert workspace.marks == (None, None)
+    assert workspace._status.text() == "Exporting…"
+
+
+def test_previous_export_state_cleared_on_load_or_error(workspace, tmp_path):
+    workspace.load(str(tmp_path / "a.mp4"))
+    workspace._on_exported(True, "a_edit.mp4")
+    assert not workspace._progress.isHidden()
+    workspace.load(str(tmp_path / "b.mp4"))
+    assert workspace._progress.isHidden() and workspace._reveal_button.isHidden()
+    for error in (vw.CANCELLED, vw.TARGET_LOCKED, "disk full"):
+        workspace._progress.setValue(90)
+        workspace._on_exported(False, error)
+        assert workspace._progress.isHidden()
+        assert workspace._status.text()
+
+
+def test_export_controls_stay_in_view_while_scrolling(workspace, qapp, monkeypatch):
+    workspace.setFont(QFont("Microsoft JhengHei", 12))
+    workspace.resize(1024, 600)
+    workspace.show()
+    monkeypatch.setattr(VideoEditWorkspace, "export_running", property(lambda self: True))
+    workspace._set_status("Exporting…")
+    workspace._refresh()
+    qapp.processEvents()
+    scroll = workspace.findChild(QScrollArea)
+    bar = scroll.verticalScrollBar()
+    for position in (bar.minimum(), bar.maximum()):
+        bar.setValue(position)
+        for control in (workspace._export_button, workspace._cancel_button,
+                        workspace._progress, workspace._status):
+            assert control.visibleRegion().boundingRect() == control.rect()
+
+
+def test_long_export_errors_leave_room_for_settings(workspace, qapp):
+    workspace.resize(1024, 600)
+    workspace.show()
+    qapp.processEvents()
+    height = workspace.height()
+    error = "ffmpeg error\n" * 40
+    workspace._on_exported(False, error)
+    qapp.processEvents()
+    assert workspace.height() == height
+    assert workspace.findChild(QScrollArea).height() >= height // 2
+    assert error in workspace._status.toolTip()
 
 
 def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monkeypatch):

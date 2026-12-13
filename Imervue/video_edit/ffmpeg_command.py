@@ -174,26 +174,36 @@ def _seconds(ms: int) -> str:
     return f"{ms / _MS_PER_S:.3f}"
 
 
-def _trimmed(stream: str, segments: tuple[Segment, ...]) -> tuple[list[str], str]:
-    """Trim every segment out of stream ``v`` or ``a`` and join them; return graph and label."""
+def _trimmed(stream: str, segments: tuple[Segment, ...]) -> list[str]:
+    """Cut each stream relative to the selected time, including any initial silence."""
     audio = stream == "a"
     prefix = "a" if audio else ""
     count = len(segments)
     parts = []
+    source = f"[0:{stream}]"
+    if audio:
+        end = _seconds(max(segment.end_ms for segment in segments))
+        parts.append(f"[0:a]aresample=async=1:first_pts=0,apad=whole_dur={end}[aligned]")
+        source = "[aligned]"
     if count > 1:
-        parts.append(f"[0:{stream}]{prefix}split={count}"
+        parts.append(f"{source}{prefix}split={count}"
                      + "".join(f"[{stream}in{i}]" for i in range(count)))
-        inputs = [f"[{stream}in{i}]" for i in range(count)]
-    else:
-        inputs = [f"[0:{stream}]"]
-    for i, (segment, source) in enumerate(zip(segments, inputs, strict=True)):
-        parts.append(f"{source}{prefix}trim=start={_seconds(segment.start_ms)}"
-                     f":end={_seconds(segment.end_ms)},{prefix}setpts=PTS-STARTPTS"
-                     f"[{stream}{i}]")
-    joined = "".join(f"[{stream}{i}]" for i in range(count))
-    flags = "v=0:a=1" if audio else "v=1:a=0"
-    parts.append(f"{joined}concat=n={count}:{flags}[{stream}cat]")
-    return parts, f"[{stream}cat]"
+    for i, segment in enumerate(segments):
+        label = f"[{stream}in{i}]" if count > 1 else source
+        start = _seconds(segment.start_ms)
+        parts.append(f"{label}{prefix}trim=start={start}:end={_seconds(segment.end_ms)},"
+                     f"{prefix}setpts=PTS-{start}/TB[{stream}{i}]")
+    return parts
+
+
+def _joined(segments: tuple[Segment, ...], video: bool, audio: bool) -> list[str]:
+    """Join picture and sound together so rounding to frame boundaries cannot accumulate drift."""
+    streams = ("v" if video else "") + ("a" if audio else "")
+    parts = [part for stream in streams for part in _trimmed(stream, segments)]
+    inputs = "".join(f"[{stream}{i}]" for i in range(len(segments)) for stream in streams)
+    outputs = "".join(f"[{stream}cat]" for stream in streams)
+    parts.append(f"{inputs}concat=n={len(segments)}:v={int(video)}:a={int(audio)}{outputs}")
+    return parts
 
 
 def _chain(parts: list[str], label: str, filters: list[str], out: str) -> None:
@@ -206,11 +216,11 @@ def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSetti
                        has_audio: bool) -> tuple[str, list[str]]:
     """The ``-filter_complex`` graph and the ``-map`` labels of its outputs."""
     duration_s = output_duration_s(segments, settings.speed)
-    parts: list[str] = []
+    audio = settings.keeps_audio(has_audio)
+    parts = _joined(segments, settings.has_video, audio)
     maps: list[str] = []
     if settings.has_video:
-        video_parts, label = _trimmed("v", segments)
-        parts += video_parts
+        label = "[vcat]"
         if settings.fmt == FORMAT_GIF:
             _chain(parts, label, video_filters(settings, duration_s), "[vpre]")
             parts.extend(("[vpre]split[g0][g1]",
@@ -219,10 +229,8 @@ def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSetti
         else:
             _chain(parts, label, video_filters(settings, duration_s), "[vout]")
         maps.append("[vout]")
-    if settings.keeps_audio(has_audio):
-        audio_parts, label = _trimmed("a", segments)
-        parts += audio_parts
-        _chain(parts, label, audio_filters(settings, duration_s), "[aout]")
+    if audio:
+        _chain(parts, "[acat]", audio_filters(settings, duration_s), "[aout]")
         maps.append("[aout]")
     return ";".join(parts), maps
 

@@ -31,6 +31,7 @@ from Imervue.paint.file_menu_transfer import (
     write_export_image,
 )
 from Imervue.paint.paint_menu_bar import menu_for
+from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
 
 if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
@@ -66,7 +67,7 @@ def populate_file_menu(workspace: PaintWorkspace) -> None:
     from PySide6.QtGui import QKeySequence
     for key, fallback, slot, shortcut in (
         ("paint_file_new_tab", "New Tab",
-         bridge.new_tab, "Ctrl+N"),
+         bridge.new_tab, NEW_TAB_SHORTCUT),
         ("paint_file_new_canvas", "New Canvas…",
          bridge.new_canvas, ""),
         ("paint_file_new_project", "New Comic Project…",
@@ -228,7 +229,7 @@ class _FileMenuBridge(
         """Pop a non-blocking success toast for a file write that
         completed cleanly.
 
-        With ``saved`` (a PSD, which keeps the layers) the active tab is
+        With ``saved`` (a PSD that preserves the edits) the active tab is
         marked clean: no "modified" asterisk, no close prompt. An export
         (a flattened picture, a comic's pages) leaves it modified, so
         closing still asks before the layers are lost. Falls back to the

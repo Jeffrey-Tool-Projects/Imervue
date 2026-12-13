@@ -11,6 +11,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.shortcut_binding import apply_registry_bindings, registry_shortcut
+from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
 
 BRUSH_SIZE_MIN = 1
 BRUSH_SIZE_MAX = 500
@@ -289,8 +290,7 @@ class ShortcutMixin:
         bridge = getattr(self, "_file_menu_bridge", None)
         if bridge is None:
             return
-        if hasattr(bridge, "open_psd_at"):
-            bridge.open_psd_at(path)
+        bridge.open_recent_at(path)
         self._dismiss_welcome_hint()
 
 
@@ -308,8 +308,8 @@ def _welcome_translations(lang: dict) -> dict:
         "recent_label": lang.get("paint_welcome_recent", "Recent"),
         "new_tooltip": lang.get(
             "paint_welcome_new_tooltip",
-            "Open an empty canvas in a new tab (Ctrl+T)",
-        ),
+            "Open an empty canvas in a new tab ({shortcut})",
+        ).format(shortcut=NEW_TAB_SHORTCUT),
         "open_tooltip": lang.get(
             "paint_welcome_open_tooltip",
             "Pick an image or .psd from disk to open in this workspace",

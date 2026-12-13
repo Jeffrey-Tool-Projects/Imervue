@@ -1,6 +1,5 @@
 """Tests for the paint workspace's "+" new-tab corner button — Phase 35a.
 
-The tab strip used to expose only ``Ctrl+T`` as the "new tab" affordance.
 Mounting a corner-widget ``+`` button gives the same action a hover-
 discoverable surface and surfaces the keyboard hint via tooltip.
 """
@@ -40,7 +39,9 @@ def test_new_tab_button_tooltip_includes_shortcut(qapp):
     ws = PaintWorkspace()
     try:
         corner = ws._tabs.cornerWidget(Qt.Corner.TopRightCorner)   # noqa: SLF001
-        assert "Ctrl+T" in corner.toolTip()
+        shortcut = ws._file_menu.actions()[0].shortcut().toString()
+        assert shortcut and shortcut in corner.toolTip()
+        assert shortcut in ws._welcome_hint._new_btn.toolTip()
     finally:
         ws.deleteLater()
 

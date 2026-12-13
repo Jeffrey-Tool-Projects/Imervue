@@ -12,7 +12,7 @@ from types import SimpleNamespace
 
 import pytest
 from PIL import Image
-from PySide6.QtWidgets import QCheckBox, QLabel, QPushButton
+from PySide6.QtWidgets import QCheckBox, QLabel, QMessageBox, QPushButton
 
 from Imervue.gui import batch_convert_dialog as mod
 from Imervue.gui.batch_convert_dialog import BatchConvertDialog
@@ -152,3 +152,60 @@ def test_paths_prefill_both_folders(qapp, tmp_path):
         assert dlg._start_btn.isEnabled()  # noqa: SLF001
     finally:
         dlg.deleteLater()
+
+
+def test_edited_source_invalidates_selection_and_confirms_actual_inputs(qapp, tmp_path, monkeypatch):
+    old = tmp_path / "old.png"
+    folder = tmp_path / "new"
+    folder.mkdir()
+    new = folder / "new.png"
+    for path in (old, new):
+        Image.new("RGB", (4, 4)).save(path)
+    dlg = _make([str(old)])
+    prompts, started = [], []
+
+    def answer(box):
+        prompts.append((box.text(), box.detailedText(), box.standardButton(box.defaultButton())))
+        return QMessageBox.StandardButton.No if len(prompts) == 1 else QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox, "exec", answer)
+    monkeypatch.setattr(mod, "job_registry", lambda: SimpleNamespace(add=lambda *_args: None))
+    monkeypatch.setattr(mod._ConvertWorker, "start", lambda worker: started.append(worker))
+    try:
+        dlg._delete_orig.setChecked(True)
+        dlg._src_edit.setText(str(folder))
+        assert not dlg._start_btn.isEnabled()
+        dlg._do_convert()
+        assert not started
+        dlg._src_edit.editingFinished.emit()
+        assert dlg._start_btn.isEnabled()
+        dlg._start_btn.click()
+        assert not started
+        text, details, default = prompts[0]
+        assert default == QMessageBox.StandardButton.No
+        assert "1 image" in text and str(folder) in text
+        assert details == str(new)
+        dlg._start_btn.click()
+        assert len(started) == 1
+        assert started[0]._paths == [str(new)]
+        assert started[0]._output_dir == str(folder)
+        assert started[0]._delete_originals
+        assert not dlg._src_edit.isEnabled() and not _row(_items(dlg)[1])[1].isEnabled()
+        dlg._do_convert()
+        assert len(started) == 1
+        started[0].finished.emit()
+        assert dlg._start_btn.isEnabled() and dlg._src_edit.isEnabled()
+    finally:
+        dlg.deleteLater()
+
+
+def test_manual_empty_source_never_selects_working_directory(dialog, tmp_path, monkeypatch):
+    Image.new("RGB", (4, 4)).save(tmp_path / "a.png")
+    monkeypatch.chdir(tmp_path)
+    dialog._src_edit.setText(str(tmp_path))
+    dialog._src_edit.editingFinished.emit()
+    assert dialog._start_btn.isEnabled()
+    dialog._src_edit.clear()
+    dialog._src_edit.editingFinished.emit()
+    assert not dialog._start_btn.isEnabled()
+    assert not dialog._paths

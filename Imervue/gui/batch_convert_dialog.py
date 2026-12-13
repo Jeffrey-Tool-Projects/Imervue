@@ -9,7 +9,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import Qt, QThread, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QHBoxLayout,
     QLabel,
+    QMessageBox,
     QProgressBar,
     QPushButton,
     QVBoxLayout,
@@ -180,7 +181,7 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
     def __init__(self, main_gui: GPUImageView, paths: list[str] | None = None):
         super().__init__(main_gui.main_window)
         self._gui = main_gui
-        self._paths: list[str] = paths or []
+        self._paths = list(paths or [])
         self._lang = language_wrapper.language_word_dict
         self._worker = None
 
@@ -194,6 +195,13 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
             self._src_edit.setText(folder)
             self._out_edit.setText(folder)
             self._update_count()
+        else:
+            self._start_btn.setEnabled(False)
+
+        self._scan_timer = QTimer(self, singleShot=True, interval=250)
+        self._scan_timer.timeout.connect(self._scan_source)
+        self._src_edit.textChanged.connect(self._invalidate_source)
+        self._src_edit.editingFinished.connect(self._finish_source_edit)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
@@ -202,7 +210,7 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         # Source folder
         layout.addWidget(QLabel(
             self._lang.get("batch_convert_source", "Source folder:")))
-        src_row, self._src_edit, _src_browse = path_browse_row(
+        src_row, self._src_edit, self._src_browse = path_browse_row(
             self._browse_src, browse_text=browse_text)
         self._src_edit.setPlaceholderText(
             self._lang.get("batch_convert_source_hint",
@@ -313,10 +321,24 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
             self, self._lang.get("batch_convert_source", "Source folder"))
         if folder:
             self._src_edit.setText(folder)
-            self._paths = _scan_folder(folder)
-            self._update_count()
-            if self._same_dir_check.isChecked():
-                self._out_edit.setText(folder)
+            self._scan_source()
+
+    def _invalidate_source(self):
+        self._paths = []
+        self._update_count()
+        self._scan_timer.start()
+
+    def _finish_source_edit(self):
+        if self._scan_timer.isActive():
+            self._scan_source()
+
+    def _scan_source(self):
+        self._scan_timer.stop()
+        folder = self._src_edit.text().strip()
+        self._paths = _scan_folder(folder) if folder else []
+        self._update_count()
+        if self._same_dir_check.isChecked():
+            self._out_edit.setText(folder)
 
     def _browse_out(self):
         folder = QFileDialog.getExistingDirectory(
@@ -329,7 +351,7 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         self._count_label.setText(
             self._lang.get("batch_convert_count",
                            "{count} image(s) found").format(count=count))
-        self._start_btn.setEnabled(count > 0)
+        self._start_btn.setEnabled(count > 0 and self._worker is None)
 
     def _on_format_changed(self, _text=None):
         visible = self._fmt_combo.currentText() in QUALITY_FORMATS
@@ -341,8 +363,26 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         self._out_edit.setVisible(not checked)
         self._out_browse.setVisible(not checked)
 
+    def _confirm_trash(self, paths: list[str]) -> bool:
+        files = [Path(path).absolute() for path in paths]
+        folders = dict.fromkeys(str(path.parent) for path in files)
+        message = self._lang.get(
+            "batch_convert_confirm_trash",
+            "Convert {count} image(s) and move eligible originals to the recycle bin "
+            "after successful conversion?\n\n{folders}",
+        ).format(count=len(files), folders="\n".join(folders))
+        box = QMessageBox(self)
+        box.setWindowTitle(self.windowTitle())
+        box.setIcon(QMessageBox.Icon.Warning)
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(message)
+        box.setDetailedText("\n".join(map(str, files)))
+        box.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+        box.setDefaultButton(QMessageBox.StandardButton.No)
+        return box.exec() == QMessageBox.StandardButton.Yes
+
     def _do_convert(self):
-        if not self._paths:
+        if self._worker is not None or not self._paths:
             return
 
         if self._same_dir_check.isChecked():
@@ -351,18 +391,24 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
             output_dir = self._out_edit.text().strip()
         if not output_dir:
             return
+        paths = self._paths.copy()
+        delete = self._delete_orig.isChecked()
+        if delete and not self._confirm_trash(paths):
+            return
         Path(output_dir).mkdir(parents=True, exist_ok=True)
 
         self._start_btn.setEnabled(False)
-        self._progress.setMaximum(len(self._paths))
+        self._src_edit.setEnabled(False)
+        self._src_browse.setEnabled(False)
+        self._progress.setMaximum(len(paths))
         self._progress.setValue(0)
         self._progress.setVisible(True)
 
         self._worker = _ConvertWorker(
-            self._paths, output_dir,
+            paths, output_dir,
             self._fmt_combo.currentText(),
             self._quality_slider.value(),
-            self._delete_orig.isChecked(),
+            delete,
             self._skip_same.isChecked(),
         )
         self._worker.progress.connect(self._on_progress)
@@ -381,6 +427,9 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
 
     def _cleanup(self):
         self._worker = None
+        self._src_edit.setEnabled(True)
+        self._src_browse.setEnabled(True)
+        self._update_count()
 
     def _on_originals_replaced(self, replaced: dict) -> None:
         # A bound method, so the queued signal runs this on the GUI thread. The
@@ -390,7 +439,6 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
 
     def _on_finished(self, success, failed, skipped):
         self._progress.setValue(len(self._paths))
-        self._start_btn.setEnabled(True)
 
         msg = self._lang.get(
             "batch_convert_done",
