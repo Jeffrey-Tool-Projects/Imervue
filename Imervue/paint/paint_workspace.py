@@ -51,7 +51,7 @@ from Imervue.paint.workspace_canvas_events import CanvasEventsMixin
 from Imervue.paint.workspace_canvas_menu import CanvasMenuMixin
 from Imervue.paint.workspace_content import ContentOpsMixin
 from Imervue.paint.workspace_docks import DockBuilder, DockLayoutMixin
-from Imervue.paint.workspace_drop import FileDropMixin
+from Imervue.paint.workspace_drop import FileDropMixin, highlight_file_drop
 from Imervue.paint.workspace_shortcuts import ShortcutMixin
 from Imervue.paint.workspace_status import StatusLineMixin
 from Imervue.paint.workspace_tab_strip import TabStripMixin
@@ -293,6 +293,10 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
         self.apply_shortcut_registry(load_shortcuts())
 
     # ---- public ----------------------------------------------------------
+
+    def dragLeaveEvent(self, event) -> None:  # noqa: N802 - Qt override
+        highlight_file_drop(self, False)
+        event.accept()
 
     def showEvent(self, event) -> None:
         super().showEvent(event)

@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 939 | 172,715 |
+| `tests/` | 939 | 172,732 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,468 |
 | `Imervue/gui/` | 256 | 40,337 |
 | `Imervue/image/` | 154 | 16,330 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,800 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,003** | **354,441** |
+| **總計** | **2,003** | **354,458** |
 
 其中 `Imervue/` 套件本身 956 檔 / 162,747 行。
 
-測試碼與產品碼比約 **0.96 : 1**（172,715 vs 179,547 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -973,7 +973,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `paint_workspace.py` | 384 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
+| `paint_workspace.py` | 388 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
 | `tool_dispatcher.py` | 482 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
 | `tool_state.py` | 238 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
@@ -993,7 +993,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tool_palette.py` | 100 | ToolPalette：雙欄圖示工具盤（圖示 28、按鈕 42 邏輯像素），水平停靠時重排為兩列；可捲動、可存取名稱、各工具沿用 QAction 與快捷鍵提示 |
 | `tool_bar.py` | 571 | 圖示工具盤可重選，上方選項列可橫向捲動，提供前景色按鈕、筆刷設定與滑桿數值；按鈕、選取、提示沿用 QAction／ToolState，工具按鍵由 tools_menu 獨佔；兩個工具列具穩定 objectName 可保存位置 |
 | `document_status.py` | 64 | 無 Qt 的文件來源／原生或 PSD 保存／扁平輸出／快照状态；文件替換重設、共用分頁及狀態提示 |
-| `document_files.py` | 234 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
+| `document_files.py` | 237 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
 | `workspace_tabs.py` | 329 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
 | `workspace_docks.py` | 437 | 分頁式全高度 inspector、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
 | `workspace_content.py` | 240 | 文件內容命令（動畫影格／洋蔥皮、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
@@ -1002,7 +1002,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_secondary_views.py` | 69 | SecondaryViewMixin：總覽／鏡像／平鋪預覽副視窗的開啟、關閉追蹤與合成影像推送 |
 | `workspace_history.py` | 15 | 圖層選單、漫畫圖層與素材插入共用的完整編輯提交邊界 |
 | `workspace_undo.py` | 155 | 每畫布一個 Undo 堆疊（文件物件替換時重建）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
-| `workspace_drop.py` | 191 | 外部拖放每批選擇開為新分頁或加入目前文件為圖層。每個檔案合成一層，超出畫布時等比縮小，整批一次復原 |
+| `workspace_drop.py` | 187 | 外部拖放每批選擇開為新分頁或加入目前文件為圖層。每個檔案合成一層，超出畫布時等比縮小，整批一次復原 |
 | `workspace_canvas_events.py` | 141 | 工具狀態事件、筆刷環游標、依工具顯示面板（畫筆帶出調色盤，Tab 隱藏期間保留配置）、hover／載入狀態訊息；導覽器預覽與直方圖以 160 ms 計時器合併並推送副視窗 |
 | `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo／全選／取消選取／符合視窗／100 %）與選取輔助 |
 | `workspace_tab_strip.py` | 69 | 分頁列「+」角落按鈕；eventFilter：畫布縮放時置中歡迎提示，分頁列中鍵關閉分頁，其餘交給 Qt 基底 |
@@ -1023,7 +1023,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 
-`brushes.py`(462) 筆刷與填色 dock · `layers.py`(326) 圖層 dock 本體：建構、列刷新（新到舊、搜尋過濾時停用隱藏圖層的編輯按鈕、44 像素縮圖、可見勾選）、換文件與快捷鍵提示（完整操作後發出 edit_committed，列選取不建立 Undo 步驟） ·
+`brushes.py`(462) 筆刷與填色 dock · `layers.py`(323) 圖層 dock 本體：建構、列刷新（新到舊、搜尋過濾時停用隱藏圖層的編輯按鈕、44 像素縮圖、可見勾選）、換文件與快捷鍵提示（完整操作後發出 edit_committed，列選取不建立 Undo 步驟） ·
 `layers_stack.py`(88) 圖層 dock 堆疊動作 mixin：新增／刪除／複製／上下移與調整圖層選單（不重名命名） ·
 `layers_edits.py`(69) 圖層 dock 編輯 mixin：列選取、行內改名／可見度、不透明度、混合模式、透明度鎖定寫回文件 · `color.py`(412) 顏色 dock（色輪、HSB／RGB 滑桿、hex）·
 `materials.py`(265) 素材庫 dock · `navigators.py`(247) 導覽器 / 歷史 / 頁面導覽 dock ·

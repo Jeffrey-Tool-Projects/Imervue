@@ -1,6 +1,6 @@
 """Completion feedback must not hide a subsequent scan or overwrite newer messages."""
 import pytest
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QLabel, QProgressBar, QWidget
 
@@ -61,7 +61,10 @@ def status_window(qapp):
     class Window(QMainWindow, MainWindowLayoutMixin, MainWindowStatusMixin):
         pass
 
-    window = Window()
+    viewport = QWidget()
+    viewport.resize(800, 480)
+    window = Window(viewport)
+    window.setWindowFlags(Qt.WindowType.Widget)
     window.setStyleSheet(build_stylesheet(MODERN_DARK))
     window._main_tabs = QTabWidget()
     for title in ("Viewer", "Modify", "Paint"):
@@ -69,11 +72,11 @@ def status_window(qapp):
     window.setCentralWidget(window._main_tabs)
     window._build_status_bar()
     window.resize(800, 480)
-    window.show()
+    viewport.show()
     qapp.processEvents()
     yield window
-    window.close()
-    window.deleteLater()
+    viewport.close()
+    viewport.deleteLater()
 
 
 def test_image_fields_do_not_force_a_wider_window(status_window, qapp):
@@ -100,6 +103,7 @@ def test_image_fields_do_not_force_a_wider_window(status_window, qapp):
             assert field.width() >= field.sizeHint().width()
     window.resize(5000, 480)
     qapp.processEvents()
+    assert window.width() == 5000
     assert all(f.isVisible() for f in fields.findChildren(QLabel))
     assert window._status_label.text() == original
 

@@ -42,7 +42,7 @@ def _needs_layers(document) -> bool:
     if document.layer_count != 1 or document.groups() or psd_loses_edits(document):
         return True
     layer = document.layer_at(0)
-    return not layer.visible or layer.opacity != 1.0 or layer.blend_mode != "normal"
+    return not layer.visible or layer.opacity < 1.0 or layer.blend_mode != "normal"
 
 
 class DocumentFiles:
@@ -114,23 +114,26 @@ class DocumentFiles:
             return path
         return self.append_suffix(path, filters.get(selected, document_io.FILE_EXTENSION))
 
+    def _save_target(self, canvas, state, save_as, native_only) -> str:
+        if (not save_as
+                and Path(state.saved_path).suffix.lower() in SAVE_FORMATS
+                and (state.saved_format not in IMAGE_FORMATS.values()
+                     or not _needs_layers(state.document))):
+            return state.saved_path
+        return self._pick_target(canvas, save_as, native_only)
+
     def save(self, canvas=None, *, save_as: bool = False, native_only: bool = False) -> bool:
         """Reuse the tab's save target unless it would flatten new layers."""
         canvas = self.workspace.canvas() if canvas is None else canvas
         state = document_status(canvas)
         if state.document.shape is None:
             return False
-        path = "" if save_as else state.saved_path
-        if Path(path).suffix.lower() not in SAVE_FORMATS:
-            path = ""
-        if path and state.saved_format in IMAGE_FORMATS.values() and _needs_layers(state.document):
-            path = ""
-        if not path:
-            path = self._pick_target(canvas, save_as, native_only)
-            if not path:
-                return False
-        if not self.can_write(canvas, path):
+        path = self._save_target(canvas, state, save_as, native_only)
+        if not path or not self.can_write(canvas, path):
             return False
+        return self._write_target(canvas, state, path)
+
+    def _write_target(self, canvas, state, path: str) -> bool:
         fmt = SAVE_FORMATS[Path(path).suffix.lower()]
         copy_only = False
         try:

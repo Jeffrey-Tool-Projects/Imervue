@@ -251,6 +251,8 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         try:
             self._list.clear()
             visible_indices = self._filtered_indices()
+            active_idx = self._document.active_layer_index()
+            active_item = None
             for idx, layer in enumerate(self._document.layers()):
                 if idx not in visible_indices:
                     continue
@@ -278,16 +280,11 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
                 # top-down by appending in reverse-active order. Use
                 # insertItem(0, ...) so each new entry stacks on top.
                 self._list.insertItem(0, item)
-            active_idx = self._document.active_layer_index()
-            if active_idx in visible_indices:
-                # Find the dock-row position of the active layer.
-                for row in range(self._list.count()):
-                    item = self._list.item(row)
-                    if item.data(Qt.ItemDataRole.UserRole) == active_idx:
-                        self._list.setCurrentRow(row)
-                        break
-
-            selected = active_idx in visible_indices
+                if idx == active_idx:
+                    active_item = item
+            selected = active_item is not None
+            if selected:
+                self._list.setCurrentItem(active_item)
             for button, _, action in self._shortcut_buttons:
                 button.setEnabled(selected or action == "paint.layer.add")
             self._blend.setEnabled(selected)

@@ -164,7 +164,9 @@ def test_tab_text_grows_with_window_and_ui_scale(qapp, monkeypatch, percent):
     from Imervue.user_settings.user_setting_dict import user_setting_dict
 
     monkeypatch.setitem(user_setting_dict, "ui_scale_percent", percent)
-    host = QTabWidget()
+    viewport = QWidget()
+    viewport.resize(760, 360)
+    host = QTabWidget(viewport)
     bar = host.tabBar()
     fit_tab_text(bar, host)
     host.setTabsClosable(True)
@@ -172,21 +174,22 @@ def test_tab_text_grows_with_window_and_ui_scale(qapp, monkeypatch, percent):
         host.addTab(QWidget(), f"long-name-for-image-{i}.png")
     try:
         host.resize(760, 360)
-        host.show()
+        viewport.show()
         qapp.processEvents()
         small = bar.font().pixelSize()
         assert small >= scaled_px(16)
         assert bar.usesScrollButtons()
         host.resize(1840, 480)
         qapp.processEvents()
+        assert host.width() == 1840
         assert bar.font().pixelSize() == small + 4
         assert bar.tabRect(0).height() >= bar.fontMetrics().height()
         host.resize(760, 360)
         qapp.processEvents()
         assert bar.font().pixelSize() == small
     finally:
-        host.close()
-        host.deleteLater()
+        viewport.close()
+        viewport.deleteLater()
 
 
 @pytest.mark.parametrize(("scale", "width", "height"), [(100, 520, 470), (150, 302, 405),

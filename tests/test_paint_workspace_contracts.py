@@ -14,7 +14,7 @@ import pytest
 import shiboken6
 from PIL import Image
 from PySide6.QtCore import QEvent, QMimeData, QPoint, QPointF, Qt, QUrl
-from PySide6.QtGui import QDragEnterEvent, QDropEvent, QMouseEvent
+from PySide6.QtGui import QDragEnterEvent, QDragLeaveEvent, QDropEvent, QMouseEvent
 from PySide6.QtWidgets import QMainWindow, QTabBar, QWidget
 
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -71,6 +71,16 @@ def test_supported_drop_extensions_cover_documents_psd_and_rasters():
 ])
 def test_is_supported_drop_matches_case_insensitively(path, expected):
     assert PaintWorkspace._is_supported_drop(_drop_host(), path) is expected
+
+
+def test_drag_leave_clears_the_canvas_highlight():
+    changes = []
+    host = _drop_host(_canvas=SimpleNamespace(set_drag_overlay_active=changes.append))
+    leave = QDragLeaveEvent()
+    leave.ignore()
+    PaintWorkspace.dragLeaveEvent(host, leave)
+    assert leave.isAccepted()
+    assert changes == [False]
 
 
 def test_drag_enter_without_urls_is_ignored():

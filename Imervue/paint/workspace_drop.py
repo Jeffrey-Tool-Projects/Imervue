@@ -21,7 +21,7 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 logger = logging.getLogger("Imervue.paint.workspace")
 
 
-def _highlight(workspace, active: bool) -> None:
+def highlight_file_drop(workspace, active: bool) -> None:
     canvas = getattr(workspace, "_canvas", None)
     if hasattr(canvas, "set_drag_overlay_active"):
         canvas.set_drag_overlay_active(active)
@@ -105,7 +105,7 @@ class FileDropMixin:
             return
         for url in mime.urls():
             if url.isLocalFile() and self._is_supported_drop(url.toLocalFile()):
-                _highlight(self, True)
+                highlight_file_drop(self, True)
                 _accept_file(event)
                 return
         event.ignore()
@@ -114,13 +114,9 @@ class FileDropMixin:
         # Mirror dragEnter — Qt requires both for a clean drop visual.
         self.dragEnterEvent(event)
 
-    def dragLeaveEvent(self, event) -> None:  # noqa: N802 - Qt override
-        _highlight(self, False)
-        event.accept()
-
     def dropEvent(self, event) -> None:  # noqa: N802 - Qt override
         """Ask once for the whole drop, including files dropped on a canvas."""
-        _highlight(self, False)
+        highlight_file_drop(self, False)
         mime = event.mimeData()
         if mime is None or not mime.hasUrls() or not _can_copy(event):
             event.ignore()
