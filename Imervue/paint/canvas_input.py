@@ -3,7 +3,7 @@
 Mouse and tablet events become ``PointerEvent`` s (pressure, tilt, button,
 modifiers in image coordinates) routed to the tool dispatcher; middle-drag and
 Space-drag pan, the wheel zooms, Enter / Escape commit or cancel the pen tool,
-and image files dropped on the canvas open or become layers.
+and only material tiles become layers. File URLs bubble up to the workspace.
 ``PaintCanvas`` mixes these methods in.
 """
 from __future__ import annotations
@@ -278,7 +278,7 @@ class PaintCanvasInputMixin:
         if mime is None:
             event.ignore()
             return
-        if mime.hasFormat(MATERIAL_MIME_TYPE) or mime.hasUrls():
+        if mime.hasFormat(MATERIAL_MIME_TYPE):
             event.acceptProposedAction()
             self.set_drag_overlay_active(True)
         else:
@@ -315,11 +315,6 @@ class PaintCanvasInputMixin:
                 path = bytes(blob.data()).decode("utf-8")
             except UnicodeDecodeError:
                 path = None
-        elif mime.hasUrls():
-            for url in mime.urls():
-                if url.isLocalFile():
-                    path = url.toLocalFile()
-                    break
         if not path:
             event.ignore()
             return

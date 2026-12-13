@@ -89,6 +89,17 @@ def _opts(**overrides):
     return BrushStrokeOptions(**base)
 
 
+@pytest.mark.parametrize(("size", "position", "centre"), [
+    (1, 5.0, 5.5), (1, 5.5, 5.5), (2, 5.5, 6.0), (2, 0.0, 0.0),
+])
+def test_tiny_gpu_dab_matches_cpu_pixel_bounds(size, position, centre):
+    from Imervue.paint.gpu_brush import _dab_quad_vertices
+
+    quad = _dab_quad_vertices(position, position, size, size).reshape(4, 4)
+    assert tuple(quad[0, :2]) == (centre - size / 2,) * 2
+    assert tuple(quad[2, :2]) == (centre + size / 2,) * 2
+
+
 def test_gpu_supported_default_pen_stroke_is_supported():
     assert _gpu_supported(_opts()) is True
 

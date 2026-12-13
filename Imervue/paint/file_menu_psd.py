@@ -5,7 +5,8 @@ mixin is part of :class:`Imervue.paint.file_menu._FileMenuBridge`.
 """
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.document_status import document_status, refresh_document_status
@@ -33,7 +34,7 @@ class FileMenuPsdMixin:
             return
         self.open_psd_at(path)
 
-    def open_psd_at(self, path: str) -> None:
+    def open_psd_at(self, path: str) -> bool:
         """Open ``path`` and add it to the recent-files list.
 
         Centralised entry point for both the file-dialog open and the
@@ -41,15 +42,21 @@ class FileMenuPsdMixin:
         the recent list through one code path.
         """
         from Imervue.paint import recent_files
+        if self._documents.focus_saved(path):
+            return True
         if not commit_open_psd(self._workspace, path):
             self._warn("paint_file_open_psd", path)
-            return
-        document_status(self._workspace.canvas()).source = str(path)
-        refresh_document_status(self._workspace, self._workspace.canvas())
+            return False
+        canvas = self._workspace.canvas()
+        document_status(canvas).source = str(path)
+        self._documents.name_tab(canvas, path)
+        self._workspace.mark_active_tab_clean()
+        refresh_document_status(self._workspace, canvas)
         recent_files.add(str(path))
         self.refresh_recent_menu()
+        return True
 
-    def _confirm_psd_copy(self) -> bool:
+    def _confirm_psd_copy(self) -> Literal["native", "copy", "cancel"]:
         from PySide6.QtWidgets import QMessageBox
         lang = language_wrapper.language_word_dict
         box = QMessageBox(self._workspace)
@@ -69,8 +76,8 @@ class FileMenuPsdMixin:
         box.exec()
         clicked = box.clickedButton()
         if clicked is native:
-            self.save_document_as()
-        return clicked is copy
+            return "native"
+        return "copy" if clicked is copy else "cancel"
 
     def save_psd(self) -> None:
         from PySide6.QtWidgets import QFileDialog
@@ -80,8 +87,12 @@ class FileMenuPsdMixin:
         if document.shape is None:
             return
         copy_only = psd_loses_edits(document)
-        if copy_only and not self._confirm_psd_copy():
-            return
+        if copy_only:
+            choice = self._confirm_psd_copy()
+            if choice == "native":
+                self._documents.save(canvas, save_as=True, native_only=True)
+            if choice != "copy":
+                return
         path, _ = QFileDialog.getSaveFileName(
             self._workspace,
             language_wrapper.language_word_dict.get(
@@ -90,7 +101,9 @@ class FileMenuPsdMixin:
             "",
             "Photoshop (*.psd)",
         )
-        if not path:
+        if path and Path(path).suffix.lower() != ".psd":
+            path = self._documents.append_suffix(path, ".psd")
+        if not path or not self._documents.can_write(canvas, path):
             return
         try:
             from Imervue.paint.psd_io import save_psd
@@ -99,10 +112,13 @@ class FileMenuPsdMixin:
             self._warn("paint_file_save_psd", exc)
             return
         self._notify_success("paint_file_save_psd_done", "Saved PSD", path, saved=not copy_only)
-        if not copy_only:
-            state = document_status(canvas)
+        state = document_status(canvas)
+        if copy_only:
+            state.exported_path = path
+        else:
             state.saved_path, state.saved_format = path, "psd"
-            refresh_document_status(self._workspace, canvas)
+            self._documents.name_tab(canvas, path)
+        refresh_document_status(self._workspace, canvas)
 
 
 # ---------------------------------------------------------------------------
@@ -131,6 +147,8 @@ def commit_open_psd(workspace, path: str) -> bool:
     if hasattr(workspace, "new_tab"):
         canvas = workspace.new_tab()
         canvas.set_document(new_doc)
+        if hasattr(canvas, "reset_view"):
+            canvas.reset_view()
         workspace._ensure_undo_stack()
         workspace._layer_dock.set_document(new_doc)
     else:

@@ -11,7 +11,9 @@ from __future__ import annotations
 import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QConicalGradient, QMouseEvent, QPainter
+from PySide6.QtGui import (
+    QColor, QConicalGradient, QLinearGradient, QMouseEvent, QPainter, QPainterPath, QPen,
+)
 from PySide6.QtWidgets import QWidget
 
 from Imervue.paint.color_wheel import (
@@ -71,13 +73,13 @@ class ColorWheelWidget(QWidget):
             return (0.0, 0.0)
         cx = self.width() / 2.0
         cy = self.height() / 2.0
-        return ((pos.x() - cx) / radius, (pos.y() - cy) / radius)
+        return ((pos.x() - cx) / radius, (cy - pos.y()) / radius)
 
     def _from_unit(self, point: tuple[float, float]) -> QPointF:
         radius = self._unit_radius()
         cx = self.width() / 2.0
         cy = self.height() / 2.0
-        return QPointF(cx + point[0] * radius, cy + point[1] * radius)
+        return QPointF(cx + point[0] * radius, cy - point[1] * radius)
 
     def _unit_radius(self) -> float:
         return min(self.width(), self.height()) / 2.0 - 4.0
@@ -86,7 +88,7 @@ class ColorWheelWidget(QWidget):
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # pragma: no cover - Qt UI
         unit = self._to_unit(event.position())
-        region = classify_region(unit)
+        region = classify_region(unit, hue=self._hue)
         if region == REGION_RING:
             self._dragging_region = REGION_RING
             self._update_hue_from_unit(unit)
@@ -107,7 +109,7 @@ class ColorWheelWidget(QWidget):
         self._dragging_region = None
 
     def _update_hue_from_unit(self, unit: tuple[float, float]) -> None:
-        angle = math.atan2(-unit[1], unit[0])   # invert y for screen coords
+        angle = math.atan2(unit[1], unit[0])
         self._hue = ring_angle_to_hue(angle)
         self._emit_color()
         self.update()
@@ -142,7 +144,7 @@ class ColorWheelWidget(QWidget):
         gradient = QConicalGradient(QPointF(cx, cy), 90.0)
         for stop in range(0, 13):
             t = stop / 12.0
-            r, g, b = hsv_to_rgb(t, 1.0, 1.0)
+            r, g, b = hsv_to_rgb(1.0 - t, 1.0, 1.0)
             gradient.setColorAt(t, QColor(r, g, b))
         painter.setBrush(gradient)
         painter.setPen(Qt.PenStyle.NoPen)
@@ -152,21 +154,16 @@ class ColorWheelWidget(QWidget):
             radius * DEFAULT_RING_OUTER * 2,
             radius * DEFAULT_RING_OUTER * 2,
         )
-        painter.drawEllipse(outer_rect)
-        # Punch a transparent hole using the inner radius.
-        painter.setCompositionMode(
-            QPainter.CompositionMode.CompositionMode_Clear,
-        )
         inner_rect = QRectF(
             cx - radius * DEFAULT_RING_INNER,
             cy - radius * DEFAULT_RING_INNER,
             radius * DEFAULT_RING_INNER * 2,
             radius * DEFAULT_RING_INNER * 2,
         )
-        painter.drawEllipse(inner_rect)
-        painter.setCompositionMode(
-            QPainter.CompositionMode.CompositionMode_SourceOver,
-        )
+        ring = QPainterPath()
+        ring.addEllipse(outer_rect)
+        ring.addEllipse(inner_rect)
+        painter.drawPath(ring)
 
     def _paint_triangle(self, painter: QPainter) -> None:  # pragma: no cover
         from PySide6.QtGui import QPolygonF
@@ -175,12 +172,20 @@ class ColorWheelWidget(QWidget):
         white_qp = self._from_unit(white)
         black_qp = self._from_unit(black)
         polygon = QPolygonF([sat_qp, white_qp, black_qp])
-        # Cheap fill with the saturated-corner colour; the ring's
-        # gradient already does the heavy lifting visually.
-        r, g, b = hsv_to_rgb(self._hue, 1.0, 1.0)
+        tint = QLinearGradient(sat_qp, (white_qp + black_qp) / 2)
+        tint.setColorAt(0, QColor(*hsv_to_rgb(self._hue, 1.0, 1.0)))
+        tint.setColorAt(1, Qt.GlobalColor.black)
+        white_mix = QLinearGradient(white_qp, (sat_qp + black_qp) / 2)
+        white_mix.setColorAt(0, Qt.GlobalColor.white)
+        white_mix.setColorAt(1, Qt.GlobalColor.black)
+        painter.save()
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(r, g, b))
+        painter.setBrush(tint)
         painter.drawPolygon(polygon)
+        painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Plus)
+        painter.setBrush(white_mix)
+        painter.drawPolygon(polygon)
+        painter.restore()
 
     def _paint_indicators(self, painter: QPainter) -> None:  # pragma: no cover
         # Hue cursor on the ring.
@@ -194,11 +199,12 @@ class ColorWheelWidget(QWidget):
             cx + ring_radius * math.cos(angle),
             cy + ring_radius * math.sin(-angle),
         )
-        painter.setPen(QColor("#fff"))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawEllipse(ring_pos, 4.0, 4.0)
         # SV cursor inside the triangle.
         sv = self._from_unit(
             sv_to_triangle(self._saturation, self._value, self._hue),
         )
-        painter.drawEllipse(sv, 4.0, 4.0)
+        for color, width in (("#222", 3), ("#fff", 1)):
+            painter.setPen(QPen(QColor(color), width))
+            painter.drawEllipse(ring_pos, 4.0, 4.0)
+            painter.drawEllipse(sv, 4.0, 4.0)

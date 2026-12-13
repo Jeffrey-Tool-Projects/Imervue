@@ -20,15 +20,18 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QSize, Qt, Signal
 from PySide6.QtGui import QAction, QActionGroup
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
+    QSizePolicy,
     QSlider,
     QSpinBox,
     QStackedWidget,
@@ -38,6 +41,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint import tool_state as ts
+from Imervue.paint.docks._helpers import _make_swatch_button, _paint_swatch
 from Imervue.paint.gradient import GRADIENT_KINDS
 from Imervue.paint.selection import SELECTION_MODES
 from Imervue.paint.tools_menu import tool_shortcut
@@ -75,6 +79,7 @@ class PaintToolBar(QToolBar):
     """
 
     tool_picked = Signal(str)
+    tool_reselected = Signal()
 
     def __init__(self, state: ToolState, parent=None):
         lang = language_wrapper.language_word_dict
@@ -136,6 +141,8 @@ class PaintToolBar(QToolBar):
     def _on_tool_clicked(self, tool: str) -> None:
         if self._state.set_tool(tool):
             self.tool_picked.emit(tool)
+        else:
+            self.tool_reselected.emit()
 
     def _on_state_event(self, channel: str) -> None:
         if channel == ts.EVENT_TOOL:
@@ -152,8 +159,46 @@ def _show_key(action: QAction, key: str) -> None:
 # ---------------------------------------------------------------------------
 
 
+class _OptionsScroll(QScrollArea):
+    """Keep the active controls on the toolbar even when the row is wider than it."""
+
+    def __init__(self, stack):
+        super().__init__()
+        self.setFrameShape(QFrame.Shape.NoFrame)
+        self.setWidgetResizable(True)
+        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        self.setWidget(stack)
+        self.horizontalScrollBar().rangeChanged.connect(self._fit_height)
+        stack.currentChanged.connect(self._reset_page)
+        self._reset_page()
+
+    def _reset_page(self):
+        stack = self.widget()
+        for index in range(stack.count()):
+            policy = (QSizePolicy.Policy.Preferred if index == stack.currentIndex()
+                      else QSizePolicy.Policy.Ignored)
+            stack.widget(index).setSizePolicy(policy, QSizePolicy.Policy.Preferred)
+        self.horizontalScrollBar().setValue(0)
+        self._fit_height()
+
+    def _fit_height(self):
+        scroll = self.horizontalScrollBar()
+        extra = scroll.sizeHint().height() if scroll.maximum() else 0
+        self.setFixedHeight(self.widget().sizeHint().height() + extra)
+
+    def minimumSizeHint(self):
+        return QSize(80, self.height())
+
+    def sizeHint(self):
+        return self.minimumSizeHint()
+
+
 class PaintOptionsBar(QToolBar):
     """Context-sensitive options strip; swaps inner widget per tool."""
+
+    color_requested = Signal()
+    brush_requested = Signal()
 
     def __init__(self, state: ToolState, parent=None):
         lang = language_wrapper.language_word_dict
@@ -164,6 +209,13 @@ class PaintOptionsBar(QToolBar):
         self.setMovable(False)
         self.setFloatable(False)
 
+        self._foreground = _make_swatch_button()
+        label = lang.get("paint_dock_color", "Color")
+        self._foreground.setAccessibleName(label)
+        self._foreground.setToolTip(label)
+        self._foreground.clicked.connect(self.color_requested)
+        _paint_swatch(self._foreground, state.foreground)
+        self.addWidget(self._foreground)
         self._stack = QStackedWidget()
         self._page_for_tool: dict[str, int] = {}
 
@@ -198,7 +250,8 @@ class PaintOptionsBar(QToolBar):
         ):
             self._page_for_tool[tool] = empty_idx
 
-        self.addWidget(self._stack)
+        self._scroll = _OptionsScroll(self._stack)
+        self.addWidget(self._scroll)
         self.set_tool(state.tool)
         self._refresh_brush_strip()
         self._refresh_option_strips()
@@ -221,6 +274,9 @@ class PaintOptionsBar(QToolBar):
         row = QHBoxLayout(widget)
         row.setContentsMargins(6, 0, 6, 0)
 
+        self._brush_settings = QPushButton(lang.get("paint_dock_brush", "Brush"))
+        self._brush_settings.clicked.connect(self.brush_requested)
+        row.addWidget(self._brush_settings)
         row.addWidget(QLabel(lang.get("paint_brush_size", "Size:")))
         self._brush_size = QSpinBox()
         self._brush_size.setRange(ts.BRUSH_SIZE_MIN, ts.BRUSH_SIZE_MAX)
@@ -231,23 +287,21 @@ class PaintOptionsBar(QToolBar):
         ))
         row.addWidget(self._brush_size)
 
-        row.addWidget(QLabel(lang.get("paint_brush_opacity", "Opacity:")))
         self._brush_opacity = _slider(0, 100, 100)
         self._brush_opacity.valueChanged.connect(self._on_brush_opacity)
         self._brush_opacity.setToolTip(lang.get(
             "paint_brush_opacity_tooltip",
             "Per-dab paint coverage (0–100%)",
         ))
-        row.addWidget(self._brush_opacity)
+        _add_slider(row, lang.get("paint_brush_opacity", "Opacity:"), self._brush_opacity, "%")
 
-        row.addWidget(QLabel(lang.get("paint_brush_hardness", "Hardness:")))
         self._brush_hardness = _slider(0, 100, 80)
         self._brush_hardness.valueChanged.connect(self._on_brush_hardness)
         self._brush_hardness.setToolTip(lang.get(
             "paint_brush_hardness_tooltip",
             "Edge falloff — 0% soft, 100% hard disc",
         ))
-        row.addWidget(self._brush_hardness)
+        _add_slider(row, lang.get("paint_brush_hardness", "Hardness:"), self._brush_hardness, "%")
 
         self._snap_to_panel = QCheckBox(lang.get("paint_snap_to_panel", "Snap to panel"))
         self._snap_to_panel.setToolTip(lang.get(
@@ -266,7 +320,6 @@ class PaintOptionsBar(QToolBar):
         widget = QWidget()
         row = QHBoxLayout(widget)
         row.setContentsMargins(6, 0, 6, 0)
-        row.addWidget(QLabel(lang.get("paint_fill_tolerance", "Tolerance:")))
         self._fill_tolerance = _slider(0, 255, self._state.fill.tolerance)
         self._fill_tolerance.setToolTip(lang.get(
             "paint_fill_tolerance_tooltip",
@@ -274,7 +327,7 @@ class PaintOptionsBar(QToolBar):
         ))
         self._fill_tolerance.valueChanged.connect(
             lambda value: self._set_fill(tolerance=int(value)))
-        row.addWidget(self._fill_tolerance)
+        _add_slider(row, lang.get("paint_fill_tolerance", "Tolerance:"), self._fill_tolerance)
         self._fill_contiguous = QCheckBox(lang.get("paint_fill_contiguous", "Contiguous"))
         self._fill_contiguous.setToolTip(lang.get(
             "paint_fill_contiguous_tooltip",
@@ -431,6 +484,8 @@ class PaintOptionsBar(QToolBar):
     def _on_state_event(self, channel: str) -> None:
         if channel == ts.EVENT_TOOL:
             self.set_tool(self._state.tool)
+        elif channel == ts.EVENT_COLOR:
+            _paint_swatch(self._foreground, self._state.foreground)
         elif channel == ts.EVENT_BRUSH:
             self._refresh_brush_strip()
         elif channel in (ts.EVENT_FILL, ts.EVENT_SELECTION_MODE, ts.EVENT_GRADIENT,
@@ -493,9 +548,24 @@ class PaintOptionsBar(QToolBar):
         self._state.set_brush(hardness=self._brush_hardness.value() / 100.0)
 
 
+def _add_slider(row, name: str, slider: QSlider, unit: str = "") -> None:
+    label = QLabel(name)
+    label.setBuddy(slider)
+    slider.setAccessibleName(name)
+    value = QLabel(f"{slider.maximum()}{unit}")
+    value.setMinimumWidth(value.sizeHint().width())
+    value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+    value.setText(f"{slider.value()}{unit}")
+    slider.valueChanged.connect(lambda n: value.setText(f"{n}{unit}"))
+    row.addWidget(label)
+    row.addWidget(slider)
+    row.addWidget(value)
+
+
 def _slider(lo: int, hi: int, value: int) -> QSlider:
     s = QSlider(Qt.Orientation.Horizontal)
     s.setRange(lo, hi)
     s.setValue(value)
-    s.setFixedWidth(120)
+    s.setMinimumWidth(72)
+    s.setMaximumWidth(140)
     return s

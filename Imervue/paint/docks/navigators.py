@@ -11,7 +11,6 @@ from PySide6.QtWidgets import (
     QListWidget,
     QListWidgetItem,
     QPushButton,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -21,6 +20,7 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.docks._helpers import (
     _HINT_LABEL_STYLE,
     _slider,
+    _make_glyph_button,
 )
 
 
@@ -180,7 +180,7 @@ class PageNavigatorDock(QDockWidget):
             ("paint_pages_down", "↓", lambda: self._on_move(up=False),
              "paint_pages_down_tooltip", "Move page down"),
         ):
-            btn = QToolButton()
+            btn = _make_glyph_button()
             btn.setText(lang.get(key, fallback))
             btn.setToolTip(lang.get(tooltip_key, tooltip_fallback))
             btn.clicked.connect(slot)

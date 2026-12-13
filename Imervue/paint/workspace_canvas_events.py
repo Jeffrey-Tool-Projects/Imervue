@@ -64,16 +64,18 @@ class CanvasEventsMixin:
         front of its tab cluster on tool switch."""
         tool = self._state.tool
         targets = {
-            "brush": self._brush_dock,
+            "brush": self._color_dock,
             "eraser": self._brush_dock,
             "fill": self._fill_dock,
             "eyedropper": self._color_dock,
-            "text": self._brush_dock,   # text shares the brush cluster slot
+            "text": self._color_dock,
+            "gradient": self._color_dock,
+            "bezier_pen": self._color_dock,
         }
-        dock = targets.get(tool)
-        if dock is None:
+        dock = self._color_dock if tool.startswith("shape_") else targets.get(tool)
+        if dock is None or getattr(self, "_docks_collapsed", None) is not None:
             return
-        # raise_() is a no-op for a non-tabbed (top-level) dock.
+        dock.show()
         dock.raise_()
 
     def _on_hover_changed(self, x: int, y: int) -> None:

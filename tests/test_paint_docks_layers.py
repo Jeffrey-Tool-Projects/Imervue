@@ -60,15 +60,39 @@ def test_body_order(dock):
     items = _items(dock)
     kinds = [type(x).__name__ if x is not None else "stretch" for x in items]
     assert kinds == ["QLineEdit", "QListWidget", "QHBoxLayout", "QHBoxLayout",
-                     "QLabel", "QSlider", "QLabel", "QComboBox", "stretch"]
+                     "QLabel", "QSlider", "QLabel", "QComboBox"]
     assert items[0] is dock._search  # noqa: SLF001
     assert items[1] is dock._list  # noqa: SLF001
-    assert items[4].text() == "Opacity:"
+    assert items[4].text() == "Opacity: 100%"
     assert items[5] is dock._opacity  # noqa: SLF001
     assert items[6].text() == "Blend:"
     assert items[7] is dock._blend  # noqa: SLF001
     assert dock.widget().layout().stretch(1) == 1
     assert dock.windowTitle() == "Layers"
+
+
+def test_opacity_readout_tracks_slider_and_layer_selection(dock, doc):
+    dock._opacity.setValue(37)
+    assert _items(dock)[4].text() == "Opacity: 37%"
+    doc.add_layer(name="Ink")
+    assert _items(dock)[4].text() == "Opacity: 100%"
+    dock._list.setCurrentRow(1)
+    assert _items(dock)[4].text() == "Opacity: 37%"
+
+
+def test_filter_cannot_delete_a_layer_missing_from_results(dock, doc):
+    doc.add_layer(name="Paper")
+    doc.add_layer(name="Ink")
+    delete = _row_widgets(_items(dock)[2])[1]
+    dock._search.setText("Paper")
+    assert not delete.isEnabled() and not dock._opacity.isEnabled()
+    delete.click()
+    assert doc.active_layer().name == "Ink"
+    dock._list.setCurrentRow(0)
+    assert doc.active_layer().name == "Paper"
+    assert delete.isEnabled() and dock._opacity.isEnabled()
+    delete.click()
+    assert [layer.name for layer in doc.layers()][-1] == "Ink"
 
 
 def test_search_edit(dock):

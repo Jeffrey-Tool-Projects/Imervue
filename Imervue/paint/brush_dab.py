@@ -12,6 +12,7 @@ import location.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import floor
 
 import numpy as np
 
@@ -93,6 +94,12 @@ def apply_dab(
     return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
 
 
+def tiny_dab_origin(cx: float, cy: float, size: int) -> tuple[int, int]:
+    """Place a 1 px tip in the pointer's pixel or centre a 2 px tip on a grid line."""
+    offset = (size - 1) / 2
+    return floor(cx - offset), floor(cy - offset)
+
+
 def dab_bbox(
     canvas_shape: tuple[int, int],
     kernel_shape: tuple[int, int],
@@ -101,16 +108,19 @@ def dab_bbox(
 ) -> tuple[int, int, int, int, int, int, int, int] | None:
     """Clip the kernel placement against the canvas bounds.
 
-    The kernel's origin is ``round(c) - k // 2`` on each axis, so an even
-    kernel is biased left / up. Returns ``(cx0, cy0, cx1, cy1, kx0, ky0,
+    Tiny tips align to the pixel grid without rounding half-pixel centres
+    to alternating even indices. Returns ``(cx0, cy0, cx1, cy1, kx0, ky0,
     kx1, ky1)`` — the canvas slice and the matching kernel slice — or
     ``None`` when the dab is fully off-canvas. Every dab-based tool (brush,
     eraser, blur, dodge / burn, sponge, smudge, clone stamp) clips here.
     """
     kh, kw = kernel_shape
     h, w = canvas_shape
-    x0 = int(round(cx)) - kw // 2
-    y0 = int(round(cy)) - kh // 2
+    if kw == kh and kw <= 2:
+        x0, y0 = tiny_dab_origin(cx, cy, kw)
+    else:
+        x0 = int(round(cx)) - kw // 2
+        y0 = int(round(cy)) - kh // 2
     cx0 = max(0, x0)
     cy0 = max(0, y0)
     cx1 = min(w, x0 + kw)

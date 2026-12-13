@@ -79,14 +79,15 @@ def populate_file_menu(workspace: PaintWorkspace) -> None:
         ("paint_file_close_tab", "Close Tab",
          bridge.close_active_tab, "Ctrl+W"),
         (None, None, None, None),
-        ("paint_file_open_document", "Open Document…", bridge.open_document, ""),
-        ("paint_file_save_document", "Save Document…", bridge.save_document, ""),
-        ("paint_file_save_document_as", "Save Document As…", bridge.save_document_as, ""),
+        ("paint_file_open_document", "Open Document…", bridge.open_document, "Ctrl+O"),
+        ("paint_file_save_document", "Save Document…", bridge.save_document, "Ctrl+S"),
+        ("paint_file_save_document_as", "Save Document As…",
+         bridge.save_document_as, "Ctrl+Shift+S"),
         ("paint_file_save_all", "Save All Documents", bridge.save_all_documents, ""),
         ("paint_file_open_psd", "Open PSD…",
-         bridge.open_psd, "Ctrl+O"),
+         bridge.open_psd, ""),
         ("paint_file_save_psd", "Save as PSD…",
-         bridge.save_psd, "Ctrl+S"),
+         bridge.save_psd, ""),
         (None, None, None, None),
         ("paint_file_import_brush_preset", "Import brush preset…",
          bridge.import_brush_preset, ""),
@@ -143,11 +144,11 @@ class _FileMenuBridge(
         self._documents = DocumentFiles(self)
 
     def open_document(self) -> bool:
-        """Open an editable native bundle in a fresh tab."""
+        """Open a document or image in a fresh tab."""
         return self._documents.open()
 
     def open_document_at(self, path: str) -> bool:
-        """Open a native bundle selected by recent-files or drag and drop."""
+        """Open a document or image selected by recent-files or drag and drop."""
         return self._documents.open(path)
 
     def save_document(self, canvas=None) -> bool:
@@ -155,7 +156,7 @@ class _FileMenuBridge(
         return self._documents.save(None if isinstance(canvas, bool) else canvas)
 
     def save_document_as(self) -> bool:
-        """Pick a new native save destination for the active document."""
+        """Pick a format and destination for the active document."""
         return self._documents.save(save_as=True)
 
     def save_all_documents(self) -> bool:
@@ -215,12 +216,17 @@ class _FileMenuBridge(
         self, *, title_key: str, title_fallback: str, name_filter: str,
     ) -> str | None:
         lang = language_wrapper.language_word_dict
-        path, _ = QFileDialog.getSaveFileName(
+        path, selected = QFileDialog.getSaveFileName(
             self._workspace,
             lang.get(title_key, title_fallback),
             "",
             name_filter,
         )
+        if path and name_filter == EXPORT_IMAGE_FILTER:
+            from pathlib import Path
+            from Imervue.paint.file_menu_transfer import IMAGE_FILTERS, IMAGE_FORMATS
+            if Path(path).suffix.lower() not in IMAGE_FORMATS:
+                path = self._documents.append_suffix(path, IMAGE_FILTERS.get(selected, ".png"))
         return path or None
 
     def _notify_success(
