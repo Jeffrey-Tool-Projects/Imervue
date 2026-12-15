@@ -152,3 +152,18 @@ def test_paint_handoff_menu_calls_the_window(qapp):
     action = next(a for a in menu.actions() if a.objectName() == "file.open_in_paint")
     action.trigger()
     assert calls == ["paint"]
+
+
+@pytest.mark.parametrize(("index", "direction"), [(0, -1), (1, 1)])
+def test_arrow_at_gallery_boundary_does_not_duplicate_paint_tab(window, monkeypatch,
+                                                              index, direction):
+    from Imervue.gpu_image_view.actions import select
+
+    window.viewer.current_index = index
+    window.viewer.update = lambda: None
+    monkeypatch.setattr(select, "_auto_loop_enabled", lambda: False)
+    monkeypatch.setattr(image_loader, "decode_image_file",
+                        lambda _: pytest.fail("No image change should trigger no decoding"))
+    window._navigate_paint_image(direction)
+    assert len(window.paint_workspace.documents) == 1
+    assert window.tab_changes == []

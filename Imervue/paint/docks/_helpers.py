@@ -3,7 +3,7 @@ from __future__ import annotations
 
 
 import numpy as np
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
@@ -11,8 +11,9 @@ from PySide6.QtWidgets import (
     QToolButton,
 )
 
+from Imervue.system.ui_scale import scaled_px
 
-_SWATCH_PX = 22
+_CONTROL_PX = 32
 
 # Restore-from-transparent fallbacks used when the user toggles a
 # slot to ``None`` without ever having set a colour first. Black for
@@ -44,9 +45,26 @@ def _blend_mode_combo(lang) -> QComboBox:
     return combo
 
 
+def _make_glyph_button(parent=None, *, icon: str | None = None) -> QToolButton:
+    """Size single-symbol controls independently of the surrounding text."""
+    button = QToolButton(parent)
+    button.setProperty("paintTool", True)
+    button.setMinimumSize(scaled_px(_CONTROL_PX), scaled_px(_CONTROL_PX))
+    if icon:
+        from Imervue.gui.tool_icons import tool_icon
+        button.setIcon(tool_icon(icon))
+        button.setIconSize(QSize(scaled_px(22), scaled_px(22)))
+        return button
+    font = button.font()
+    font.setPixelSize(scaled_px(18))
+    button.setFont(font)
+    return button
+
+
 def _make_swatch_button() -> QToolButton:
     btn = QToolButton()
-    btn.setFixedSize(_SWATCH_PX, _SWATCH_PX)
+    btn.setProperty("paintTool", True)
+    btn.setFixedSize(scaled_px(_CONTROL_PX), scaled_px(_CONTROL_PX))
     btn.setAutoRaise(False)
     return btn
 
@@ -62,7 +80,8 @@ def _paint_swatch(
     Photoshop /  / raster paint apps use for "no fill" so users can
     spot the transparent slot at a glance.
     """
-    pix = QPixmap(_SWATCH_PX, _SWATCH_PX)
+    side = scaled_px(28)
+    pix = QPixmap(side, side)
     if rgb is None:
         pix.fill(QColor(255, 255, 255))
         painter = QPainter(pix)
@@ -70,8 +89,8 @@ def _paint_swatch(
         cell = 4
         painter.setPen(Qt.PenStyle.NoPen)
         painter.setBrush(QColor(200, 200, 200))
-        for y in range(0, _SWATCH_PX, cell):
-            for x in range(0, _SWATCH_PX, cell):
+        for y in range(0, side, cell):
+            for x in range(0, side, cell):
                 if ((x // cell) + (y // cell)) % 2 == 0:
                     painter.drawRect(x, y, cell, cell)
         # Red slash for the universal "no colour" affordance.
@@ -79,16 +98,16 @@ def _paint_swatch(
         pen = QPen(QColor(220, 40, 40))
         pen.setWidth(2)
         painter.setPen(pen)
-        painter.drawLine(2, _SWATCH_PX - 3, _SWATCH_PX - 3, 2)
+        painter.drawLine(2, side - 3, side - 3, 2)
         painter.setPen(QColor(0, 0, 0, 120))
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawRect(0, 0, _SWATCH_PX - 1, _SWATCH_PX - 1)
+        painter.drawRect(0, 0, side - 1, side - 1)
         painter.end()
     else:
         pix.fill(QColor(*rgb))
         painter = QPainter(pix)
         painter.setPen(QColor(0, 0, 0, 80))
-        painter.drawRect(0, 0, _SWATCH_PX - 1, _SWATCH_PX - 1)
+        painter.drawRect(0, 0, side - 1, side - 1)
         painter.end()
     button.setIcon(pix)
     button.setIconSize(pix.size())

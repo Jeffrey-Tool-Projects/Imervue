@@ -54,7 +54,7 @@ class ImageFilterBar(QWidget):
         self.date_to = self._text_field("image_filter_date_to", 2, 1, is_date=True)
         self.reset = QPushButton(lang["image_filter_reset"])
         self.reset.setEnabled(False)
-        self._layout.addWidget(self.reset, 3, 2)
+        self._layout.addWidget(self.reset, 3, 2, 1, 2)
         self.missing = QPushButton(lang.get("missing_batch_menu", "Missing"))
         self._layout.addWidget(self.missing, 1, 3)
         self.feedback = QLabel()

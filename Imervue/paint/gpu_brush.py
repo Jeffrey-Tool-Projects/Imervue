@@ -233,8 +233,12 @@ def make_brush_stroke(options, *, prefer_gpu: bool = True):
 
 def _dab_quad_vertices(cx: float, cy: float, kw: int, kh: int) -> np.ndarray:
     """Four ``(x, y, u, v)`` vertices of a ``kw`` x ``kh`` quad centred on ``(cx, cy)``."""
-    x0 = float(cx) - kw / 2.0
-    y0 = float(cy) - kh / 2.0
+    if kw == kh and kw <= 2:
+        from Imervue.paint.brush_dab import tiny_dab_origin
+        x0, y0 = tiny_dab_origin(cx, cy, kw)
+    else:
+        x0 = float(cx) - kw / 2.0
+        y0 = float(cy) - kh / 2.0
     return np.array([
         x0,           y0,           0.0, 0.0,
         x0 + kw,      y0,           1.0, 0.0,

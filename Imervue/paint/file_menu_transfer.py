@@ -27,10 +27,12 @@ if TYPE_CHECKING:
 
 # Export image…: the file types offered, PNG first (the default), and the
 # format each suffix names. A lossy format is written at full size, quality 95.
-EXPORT_IMAGE_FILTER = ";;".join((
-    "PNG (*.png)", "JPEG (*.jpg *.jpeg)", "WebP (*.webp)", "TIFF (*.tif *.tiff)", "BMP (*.bmp)",
-))
-_EXPORT_SUFFIX_FORMATS = {
+IMAGE_FILTERS = {
+    "PNG (*.png)": ".png", "JPEG (*.jpg *.jpeg)": ".jpg", "WebP (*.webp)": ".webp",
+    "TIFF (*.tif *.tiff)": ".tif", "BMP (*.bmp)": ".bmp",
+}
+EXPORT_IMAGE_FILTER = ";;".join(IMAGE_FILTERS)
+IMAGE_FORMATS = {
     ".png": "png", ".jpg": "jpeg", ".jpeg": "jpeg", ".webp": "webp",
     ".tif": "tiff", ".tiff": "tiff", ".bmp": "bmp",
 }
@@ -44,7 +46,7 @@ def export_format_for(path: str) -> tuple[str, str]:
     suffix is written as PNG with ``.png`` appended.
     """
     from pathlib import Path
-    fmt = _EXPORT_SUFFIX_FORMATS.get(Path(path).suffix.lower())
+    fmt = IMAGE_FORMATS.get(Path(path).suffix.lower())
     if fmt is None:
         return "png", f"{path}.png"
     return fmt, path
@@ -120,7 +122,8 @@ class FileMenuTransferMixin:
 
     def export_active_image(self) -> None:
         """Flatten the active tab into the file the user picks, in the format its type names."""
-        composite = self._workspace.canvas().document().composite()
+        canvas = self._workspace.canvas()
+        composite = canvas.document().composite()
         if composite is None:
             return
         path = self._pick_save_file(
@@ -131,11 +134,13 @@ class FileMenuTransferMixin:
         if not path:
             return
         fmt, path = export_format_for(path)
+        if not self._documents.can_write(canvas, path):
+            return
         try:
             write_export_image(composite, path, fmt)
         except (OSError, ValueError) as exc:
             self._warn("paint_file_export_image", exc)
             return
         self._notify_success("paint_file_export_image_done", "Exported", path)
-        document_status(self._workspace.canvas()).exported_path = path
-        refresh_document_status(self._workspace, self._workspace.canvas())
+        document_status(canvas).exported_path = path
+        refresh_document_status(self._workspace, canvas)

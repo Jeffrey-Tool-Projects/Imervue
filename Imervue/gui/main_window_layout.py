@@ -21,6 +21,7 @@ from Imervue.gui.file_tree_sort import FileTreeSortProxy
 from Imervue.gui.file_tree_view import _FileTreeView
 from Imervue.gui.folder_thumbnail_model import DEFAULT_ICON_SIZE, FolderThumbnailModel
 from Imervue.gui.main_window_docks import CanvasHost, make_dock_host
+from Imervue.gui.tab_sizing import fit_tab_text
 from Imervue.image.formats import VIEWER_EXTENSIONS
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.ui_scale import scaled_px
@@ -215,7 +216,7 @@ class MainWindowLayoutMixin:
         self._tab_bar.setTabsClosable(True)
         self._tab_bar.setMovable(True)
         self._tab_bar.setExpanding(False)
-        self._tab_bar.setUsesScrollButtons(True)
+        fit_tab_text(self._tab_bar, self)
         self._tab_bar.setElideMode(Qt.TextElideMode.ElideMiddle)
         self._tab_bar.setDocumentMode(True)
         self._tab_bar.currentChanged.connect(self._on_tab_changed)
@@ -307,9 +308,11 @@ class MainWindowLayoutMixin:
         # ===== 狀態列 =====
         self._status_bar = QStatusBar()
         self.setStatusBar(self._status_bar)
-        self._status_label = QLabel("")
+        from Imervue.gui.main_window_status import StatusMessage, ViewerStatusFields
+        self._status_label = StatusMessage()
         self._progress_bar = QProgressBar()
-        self._progress_bar.setFixedWidth(scaled_px(180))
+        self._progress_bar.setMaximumWidth(scaled_px(180))
+        self._progress_bar.setMinimumWidth(scaled_px(64))
         self._progress_bar.setVisible(False)
         self._progress_hide_timer = QTimer(self)
         self._progress_hide_timer.setSingleShot(True)
@@ -331,16 +334,17 @@ class MainWindowLayoutMixin:
         ):
             lbl.setStyleSheet(f"padding: 0 {scaled_px(6)}px;")
             lbl.setEnabled(False)   # the palette's muted text, in any theme
-        self._status_info_label.setStyleSheet(
-            f"padding: 0 {scaled_px(8)}px; border-radius: 3px;"
+        self._status_fields = ViewerStatusFields(
+            self._status_info_label, self._status_info_index, self._status_info_zoom,
+            self._status_info_resolution, self._status_info_size, self._status_info_cursor,
         )
         self._status_bar.addWidget(self._status_label, stretch=1)
-        self._status_bar.addPermanentWidget(self._status_info_label)
-        self._status_bar.addPermanentWidget(self._status_info_index)
-        self._status_bar.addPermanentWidget(self._status_info_resolution)
-        self._status_bar.addPermanentWidget(self._status_info_size)
-        self._status_bar.addPermanentWidget(self._status_info_zoom)
-        self._status_bar.addPermanentWidget(self._status_info_cursor)
+        self._status_bar.addPermanentWidget(self._status_fields)
+        tabs = getattr(self, "_main_tabs", None)
+        if tabs is not None:
+            tabs.currentChanged.connect(
+                lambda index: self._status_fields.setVisible(index == 0))
+            self._status_fields.setVisible(tabs.currentIndex() == 0)
         # VRAM tile-cache pressure indicator — green / yellow / red
         # dot + percentage. Polls the viewer; click clears the cache.
         from Imervue.gpu_image_view.memory_pressure import (

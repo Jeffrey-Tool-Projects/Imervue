@@ -54,6 +54,13 @@ TOOL_GLYPHS = {
 
 
 _WORKSPACE_GLYPHS = {
+    "duplicate_layer": '<rect x="8" y="8" width="13" height="13" rx="2"/>'
+                       '<path d="M4 16H3V3h13v1"/>',
+    "adjustment_layer": '<circle cx="14" cy="14" r="7"/>'
+                        '<path d="M14 7v14M16 8v12M18 9v10M2 5h6M5 2v6"/>',
+    "lock_alpha": '<rect x="4" y="10" width="16" height="11" rx="2"/>'
+                  '<path d="M8 10V7a4 4 0 0 1 8 0v3M10 10v11M15 10v11M4 15.5h16"/>',
+    "transparent": '<circle cx="12" cy="12" r="9"/><path d="M5.6 18.4 18.4 5.6"/>',
     "arrow": '<path d="M4 20 20 4M8 4h12v12"/>',
     "mosaic": '<path d="M3 3h8v8H3zM13 3h8v8h-8zM3 13h8v8H3zM13 13h8v8h-8z"/>',
     "rotate_ccw": '<path d="M3 10a9 9 0 1 1 1 8M3 3v7h7"/>',

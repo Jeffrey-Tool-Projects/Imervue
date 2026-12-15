@@ -39,6 +39,9 @@ Chrome and Edge on Windows often save a downloaded JPEG as ``.jfif``; Pillow
 reads the file by its content, so each of these opens as a JPEG.
 """
 
+COMMON_RASTER_EXTENSIONS = JPEG_EXTENSIONS | {".png", ".tif", ".tiff", ".bmp", ".webp"}
+"""Single-layer image imports offered by Paint's Open dialog and drop target."""
+
 PILLOW_EXTRA_EXTENSIONS: frozenset[str] = frozenset({
     ".ico",                          # Windows icons: the largest size shows
     ".tga",                          # Truevision TGA textures
@@ -57,8 +60,7 @@ and an edit goes out through Save As / Export.
 """
 
 STILL_IMAGE_EXTENSIONS: frozenset[str] = (
-    frozenset({".png", ".bmp", ".tiff", ".tif", ".webp", ".gif", ".apng", ".svg"})
-    | JPEG_EXTENSIONS | PILLOW_EXTRA_EXTENSIONS | RAW_EXTENSIONS
+    COMMON_RASTER_EXTENSIONS | {".gif", ".apng", ".svg"} | PILLOW_EXTRA_EXTENSIONS | RAW_EXTENSIONS
     | HEIF_EXTENSIONS | AVIF_EXTENSIONS | JXL_EXTENSIONS
 )
 """Every still-image format the viewer opens; what the library indexes."""

@@ -18,6 +18,7 @@ from Imervue.gui.trash_failure_notice import finish_pending_commit, offer_perman
 from Imervue.gui.toast import ToastManager
 from Imervue.gui.background_jobs import drain_background_jobs
 from Imervue.gui.control_tooltips import enable_control_tooltips
+from Imervue.gui.tab_sizing import fit_tab_text
 from Imervue.plugin.worker_retirement import drain_retiring_workers
 from Imervue.image.browser_state import (
     ImageMetadataIndex,
@@ -103,6 +104,7 @@ class ImervueMainWindow(
         # Keep the wrapper alive; event filters must not reacquire it during dispatch.
         self._workspace_tab_bar = self._main_tabs.tabBar()
         self._main_tabs.setObjectName("workspaceTabs")
+        fit_tab_text(self._workspace_tab_bar, self)
         brand = QLabel("IMERVUE")
         brand.setObjectName("workspaceBrand")
         self._main_tabs.setCornerWidget(brand, Qt.Corner.TopRightCorner)

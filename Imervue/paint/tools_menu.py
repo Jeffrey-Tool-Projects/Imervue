@@ -145,7 +145,8 @@ class _ToolsMenuBridge:
         self._workspace = workspace
 
     def activate(self, tool_id: str) -> None:
-        self._workspace.state().set_tool(tool_id)
+        if not self._workspace.state().set_tool(tool_id):
+            self._workspace._raise_dock_for_tool()
 
     def refresh_check_states(self) -> None:
         active = self._workspace.state().tool

@@ -161,22 +161,43 @@ def test_save_then_restore_round_trip_keeps_workspace_alive(qapp):
 # ---------------------------------------------------------------------------
 
 
-def test_brush_tool_raises_brush_dock(qapp):
+def test_brush_reopens_color_and_options_switch_without_changing_tools(qapp, monkeypatch):
     ws = PaintWorkspace()
     try:
-        ws._state.set_tool("brush")  # noqa: SLF001
-        # We can't easily assert tab activation in a headless test
-        # without showing the window, but the raise call must run
-        # without raising — verify the wiring fires by spying.
-        captured: list[str] = []
-        original = ws._brush_dock.raise_   # noqa: SLF001
+        raised = []
+        monkeypatch.setattr(ws._color_dock, "raise_", lambda: raised.append("color"))
+        monkeypatch.setattr(ws._brush_dock, "raise_", lambda: raised.append("brush"))
+        ws.state().set_tool("hand")
+        ws._color_dock.hide()
+        brush = ws._tool_bar.action_for("brush")
+        brush.trigger()
+        assert not ws._color_dock.isHidden()
+        assert raised == ["color"]
+        options = ws._options_bar
+        before = options._foreground.icon().cacheKey()
+        ws._color_dock._wheel.color_chosen.emit(12, 34, 56)
+        assert ws.state().foreground == (12, 34, 56)
+        assert options._foreground.icon().cacheKey() != before
+        options._brush_settings.click()
+        options._foreground.click()
+        brush.trigger()
+        ws._tools_menu_bridge.activate("brush")
+        assert raised == ["color", "brush", "color", "color", "color"]
+        assert ws.state().tool == "brush"
+    finally:
+        ws.deleteLater()
 
-        def spy():
-            captured.append("brush_dock")
-            original()
-        ws._brush_dock.raise_ = spy   # noqa: SLF001
-        ws._raise_dock_for_tool()     # noqa: SLF001
-        assert captured == ["brush_dock"]
+
+def test_tool_change_respects_tab_hide_until_color_is_requested(qapp):
+    ws = PaintWorkspace()
+    try:
+        ws.toggle_all_docks()
+        ws.state().set_tool("eraser")
+        ws.state().set_tool("brush")
+        assert ws._color_dock.isHidden() and ws._brush_dock.isHidden()
+        ws._options_bar._foreground.click()
+        assert not ws._color_dock.isHidden()
+        assert ws._docks_collapsed is None
     finally:
         ws.deleteLater()
 

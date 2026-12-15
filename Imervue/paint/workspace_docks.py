@@ -311,16 +311,18 @@ class DockLayoutMixin:
 
     def _size_default_inspector(self) -> None:
         from PySide6.QtWidgets import QTabBar
+        from Imervue.gui.tab_sizing import fit_tab_text
         from Imervue.system.ui_scale import scaled_px
         clusters = getattr(self, "_dock_clusters", {})
         if clusters.get("drawing"):
-            self.resizeDocks([clusters["drawing"][0]], [scaled_px(320)],
+            width = min(scaled_px(320), max(scaled_px(180), round(self.width() * 0.36)))
+            self.resizeDocks([clusters["drawing"][0]], [width],
                              Qt.Orientation.Horizontal)
         for bar in self.findChildren(QTabBar):
             if bar.parent() is self:
                 bar.setObjectName("inspectorTabs")
                 bar.setExpanding(False)
-                bar.setUsesScrollButtons(True)
+                fit_tab_text(bar, self)
                 # Scroll rather than elide: a cut-off name ("グローバ…")
                 # is what the user saw; the arrows keep every name whole.
                 bar.setElideMode(Qt.TextElideMode.ElideNone)

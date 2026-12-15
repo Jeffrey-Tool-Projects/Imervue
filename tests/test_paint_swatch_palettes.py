@@ -74,10 +74,15 @@ def test_the_box_lists_recent_then_every_palette(panel):
 
 
 def test_choosing_a_palette_shows_it_and_is_remembered(panel, state):
+    assert not panel._clear_btn.isHidden()
+    assert not panel._save_palette_btn.isHidden()
+    assert panel._delete_palette_btn.isHidden()
     panel._palette_box.setCurrentIndex(panel._palette_box.findData("Manga"))
     assert state.swatch_palette == "Manga"
     assert panel._grid.count() == len(BUILT_IN_PALETTES[2].colors)
     assert not panel._clear_btn.isEnabled()
+    assert panel._clear_btn.isHidden() and panel._save_palette_btn.isHidden()
+    assert panel._delete_palette_btn.isHidden()
     assert not panel._delete_palette_btn.isEnabled()          # built-in palettes stay
     assert ts.ToolState.from_dict(state.to_dict()).swatch_palette == "Manga"
 
@@ -90,6 +95,8 @@ def test_saving_the_recent_colours_as_a_palette(panel, state):
     assert state.swatch_palette == "Sunset"
     assert panel._palette_box.currentData() == "Sunset"
     assert panel._delete_palette_btn.isEnabled()
+    assert not panel._delete_palette_btn.isHidden()
+    assert panel._clear_btn.isHidden() and panel._save_palette_btn.isHidden()
 
 
 @pytest.mark.parametrize("name", ["", "   ", "Manga"])

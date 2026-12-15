@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261213-02 | 2026-12-13 | Paint image files, drawing controls and responsive layouts | #feature #paint #ui | [2026-12.md](2026-12.md) |
 | U-20261213-01 | 2026-12-13 | Batch inputs, Paint saves, keyboard shortcuts and video export | #done #fix #video #paint #cli | [2026-12.md](2026-12.md) |
 | U-20261210-04 | 2026-12-10 | Video Edit export over the edited video, and locked targets | #done #fix #video | [2026-12.md](2026-12.md) |
 | U-20261210-03 | 2026-12-10 | Video Edit tab; Puppet and Desktop Pet open from Extra Tools > Workspaces | #feature #video #ui #i18n #docs | [2026-12.md](2026-12.md) |
@@ -106,6 +107,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 20 |
+| [2026-12.md](2026-12.md) | 2026-12 | 21 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
