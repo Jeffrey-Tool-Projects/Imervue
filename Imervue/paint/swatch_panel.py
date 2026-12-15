@@ -6,7 +6,7 @@ This module wraps that list in a free-floating dock so the user can
 keep their last N colours one click away regardless of which tab
 the colour dock is on.
 
-The dock body shows a 6-column grid of swatches (each 24×24 px) plus
+The dock body shows a 6-column grid of swatches plus
 a "Clear history" button at the bottom. Clicking a swatch sets the
 foreground; right-clicking removes that swatch from the list. The
 list also supports drag-to-reorder via :meth:`reorder` so frequently-
@@ -17,7 +17,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QComboBox,
     QDockWidget,
@@ -30,12 +29,12 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.dialog_rows import confirm
+from Imervue.paint.docks._helpers import _make_swatch_button, _paint_swatch
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
     from Imervue.paint.tool_state import ToolState
 
-_SWATCH_PX = 24
 _SWATCH_COLUMNS = 6
 
 
@@ -120,9 +119,13 @@ class SwatchPanel(QDockWidget):
         self._fill_palette_box()
         chosen = self._state.swatch_palette
         recent = chosen == RECENT_COLOURS
-        self._clear_btn.setEnabled(recent)
+        deletable = not recent and not is_built_in(chosen)
+        self._clear_btn.setVisible(recent)
+        self._save_palette_btn.setVisible(recent)
+        self._delete_palette_btn.setVisible(deletable)
+        self._clear_btn.setEnabled(recent and bool(self._state.color_history))
         self._save_palette_btn.setEnabled(recent and bool(self._state.color_history))
-        self._delete_palette_btn.setEnabled(not recent and not is_built_in(chosen))
+        self._delete_palette_btn.setEnabled(deletable)
         self._clear_grid()
         for index, rgb in enumerate(palette_colours(chosen, self._state.color_history)):
             row, col = divmod(index, _SWATCH_COLUMNS)
@@ -284,17 +287,8 @@ class SwatchPanel(QDockWidget):
                 widget.deleteLater()
 
     def _make_swatch_button(self, rgb: tuple[int, int, int]) -> QToolButton:
-        btn = QToolButton()
-        btn.setFixedSize(_SWATCH_PX, _SWATCH_PX)
-        btn.setAutoRaise(False)
-        pix = QPixmap(_SWATCH_PX, _SWATCH_PX)
-        pix.fill(QColor(*rgb))
-        painter = QPainter(pix)
-        painter.setPen(QColor(0, 0, 0, 80))
-        painter.drawRect(0, 0, _SWATCH_PX - 1, _SWATCH_PX - 1)
-        painter.end()
-        btn.setIcon(pix)
-        btn.setIconSize(pix.size())
+        btn = _make_swatch_button()
+        _paint_swatch(btn, rgb)
         btn.setToolTip(
             f"#{rgb[0]:02X}{rgb[1]:02X}{rgb[2]:02X}  ({rgb[0]},{rgb[1]},{rgb[2]})",
         )

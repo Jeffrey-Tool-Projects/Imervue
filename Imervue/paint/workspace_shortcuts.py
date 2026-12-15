@@ -280,11 +280,8 @@ class ShortcutMixin:
 
     def _welcome_open_file(self) -> None:
         bridge = getattr(self, "_file_menu_bridge", None)
-        if bridge is None:
-            return
-        if hasattr(bridge, "open_psd"):
-            bridge.open_psd()
-        self._dismiss_welcome_hint()
+        if bridge is not None and bridge.open_document():
+            self._dismiss_welcome_hint()
 
     def _welcome_open_recent(self, path: str) -> None:
         bridge = getattr(self, "_file_menu_bridge", None)

@@ -9,6 +9,10 @@ from PySide6.QtWidgets import (
 from Imervue.system.ui_scale import scaled_px
 
 
+_TOOL_BUTTON_PX = 42
+_TOOL_ICON_PX = 28
+
+
 class ToolPalette(QScrollArea):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -31,8 +35,8 @@ class ToolPalette(QScrollArea):
         button.setAccessibleName(action.text())
         button.setProperty("paintTool", True)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
-        button.setIconSize(QSize(scaled_px(21), scaled_px(21)))
-        button.setFixedSize(scaled_px(34), scaled_px(34))
+        button.setIconSize(QSize(scaled_px(_TOOL_ICON_PX), scaled_px(_TOOL_ICON_PX)))
+        button.setFixedSize(scaled_px(_TOOL_BUTTON_PX), scaled_px(_TOOL_BUTTON_PX))
         self._items.append(button)
 
     def add_separator(self) -> None:
@@ -93,4 +97,4 @@ class ToolPalette(QScrollArea):
 
     def _cross_extent(self) -> int:
         scrollbar = self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent)
-        return max(scaled_px(88), 2 * scaled_px(34) + 3 * scaled_px(4) + scrollbar)
+        return 2 * scaled_px(_TOOL_BUTTON_PX) + 3 * scaled_px(4) + scrollbar

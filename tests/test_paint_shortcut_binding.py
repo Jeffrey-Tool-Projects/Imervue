@@ -194,7 +194,8 @@ def test_accepting_the_shortcut_dialog_rebinds_at_once(workspace, monkeypatch):
     workspace._settings_menu_bridge.open_shortcuts()   # noqa: SLF001
     assert _keys(_tagged(workspace)["paint.tool.hand"][0]) == ["Shift+H"]
     # The dialog is told which keys other actions already hold.
-    assert seen["reserved"]["Ctrl+S"] == "Save as PSD…"
+    assert seen["reserved"]["Ctrl+S"] == "Save Document…"
+    assert seen["reserved"]["Ctrl+Shift+S"] == "Save Document As…"
     assert "B" not in seen["reserved"]   # a registry key, not a reserved one
 
 

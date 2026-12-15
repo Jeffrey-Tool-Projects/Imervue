@@ -184,6 +184,16 @@ def test_fill_form_rows_in_order(fill_dock):
     assert d.windowTitle() == "Bucket"
 
 
+def test_fill_actions_can_use_the_full_inspector_width(fill_dock, qapp):
+    fill_dock.resize(320, 500)
+    fill_dock.show()
+    qapp.processEvents()
+    left = fill_dock.widget().layout().contentsMargins().left()
+    for control in (fill_dock._auto_fill_btn, fill_dock._base_colours_btn,
+                    fill_dock._contiguous, fill_dock._sample_all, fill_dock._use_reference):
+        assert control.x() == left
+
+
 def test_fill_controls(fill_dock):
     d = fill_dock
     ranges = {

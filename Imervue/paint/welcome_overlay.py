@@ -20,10 +20,13 @@ from __future__ import annotations
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
+    QScrollArea,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -54,7 +57,6 @@ class WelcomeHint(QFrame):
         super().__init__(parent)
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setObjectName("paintWelcome")
-        self.setMinimumWidth(scaled_px(340))
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setStyleSheet(
             """
@@ -87,7 +89,10 @@ class WelcomeHint(QFrame):
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._title.setWordWrap(True)
         title_font = QFont(self.font())
-        title_font.setPointSizeF(max(1.0, title_font.pointSizeF()) + 3)
+        if title_font.pixelSize() > 0:
+            title_font.setPixelSize(title_font.pixelSize() + scaled_px(4))
+        else:
+            title_font.setPointSizeF(title_font.pointSizeF() + 3)
         title_font.setWeight(QFont.Weight.DemiBold)
         self._title.setFont(title_font)
 
@@ -95,6 +100,7 @@ class WelcomeHint(QFrame):
         self._subtitle.setObjectName("welcome_subtitle")
         self._subtitle.setText("or pick a starting point")
         self._subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._subtitle.setWordWrap(True)
 
         self._new_btn = QPushButton("New tab", self)
         self._new_btn.setObjectName("welcome_create")
@@ -164,21 +170,27 @@ class WelcomeHint(QFrame):
         from pathlib import Path
 
         for btn in self._recent_buttons:
+            self._recent_layout.removeWidget(btn)
+            btn.hide()
             btn.deleteLater()
         self._recent_buttons.clear()
         trimmed = list(paths)[:_MAX_RECENT_ROWS]
         self._recent_label.setVisible(bool(trimmed))
+        self._recent_scroll.setVisible(bool(trimmed))
         for path in trimmed:
             label = Path(path).name or path
             btn = QPushButton(label, self)
             btn.setObjectName("welcome_recent_row")
+            btn.setAccessibleName(label)
+            btn.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
             btn.setToolTip(path)
             btn.clicked.connect(
                 lambda _checked=False, p=path: self.recent_requested.emit(p),
             )
             self._recent_layout.addWidget(btn)
             self._recent_buttons.append(btn)
-        self.adjustSize()
+        if self.parentWidget() is not None:
+            self.position_centred(self.parentWidget().width(), self.parentWidget().height())
 
     def position_centred(self, parent_w: int, parent_h: int) -> None:
         """Reposition self at the centre of the parent given its size.
@@ -187,10 +199,47 @@ class WelcomeHint(QFrame):
         on document changes / window resizes without spawning Qt
         events that ricochet through the canvas's GL paint path.
         """
-        self.adjustSize()
-        x = max(0, (parent_w - self.width()) // 2)
-        y = max(0, (parent_h - self.height()) // 2)
-        self.move(x, y)
+        if parent_w <= 0 or parent_h <= 0:
+            self.move(0, 0)
+            return
+        width = min(scaled_px(420), max(1, parent_w - scaled_px(12)))
+        height = max(1, parent_h - scaled_px(12))
+        compact = width < scaled_px(340) or height < scaled_px(360)
+        margin = scaled_px(10 if compact else 22)
+        self.layout().setContentsMargins(margin, margin, margin, margin)
+        inner = max(1, width - 2 * margin)
+        buttons = self._new_btn.sizeHint().width() + self._open_btn.sizeHint().width()
+        stacked = buttons + self._button_row.spacing() > inner
+        self._button_row.setDirection(QBoxLayout.Direction.TopToBottom if stacked
+                                      else QBoxLayout.Direction.LeftToRight)
+        self._mark.setVisible(not compact)
+        self._subtitle.setVisible(not compact)
+        self._title.setVisible(height > scaled_px(170) and inner >= scaled_px(130))
+        self._recent_label.setVisible(bool(self._recent_buttons))
+        self._recent_scroll.hide()
+        if self._recent_buttons:
+            available = height - self._panel_height(width) - self.layout().spacing()
+            row_height = self._recent_buttons[0].sizeHint().height()
+            if available >= row_height:
+                self._recent_scroll.setFixedHeight(
+                    min(available, self._recent_layout.sizeHint().height()),
+                )
+                self._recent_scroll.show()
+                for btn in self._recent_buttons:
+                    text = btn.fontMetrics().elidedText(
+                        btn.accessibleName(), Qt.TextElideMode.ElideMiddle,
+                        max(1, inner - scaled_px(52)),
+                    )
+                    btn.setText(text.replace("&", "&&"))
+            else:
+                self._recent_label.hide()
+        if self._panel_height(width) > height:
+            self._title.hide()
+        panel_h = min(height, self._panel_height(width))
+        self.setGeometry((parent_w - width) // 2, (parent_h - panel_h) // 2, width, panel_h)
+
+    def _panel_height(self, width: int) -> int:
+        return max(self.layout().totalHeightForWidth(width), self.minimumSizeHint().height())
 
     # ---- internals ---------------------------------------------------------
 
@@ -198,25 +247,30 @@ class WelcomeHint(QFrame):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(scaled_px(28), scaled_px(24), scaled_px(28), scaled_px(24))
         outer.setSpacing(scaled_px(8))
-        mark = QLabel(self)
-        mark.setPixmap(tool_icon("brush").pixmap(scaled_px(32), scaled_px(32)))
-        mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        outer.addWidget(mark)
+        self._mark = QLabel(self)
+        self._mark.setPixmap(tool_icon("brush").pixmap(scaled_px(32), scaled_px(32)))
+        self._mark.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        outer.addWidget(self._mark)
         outer.addWidget(self._title)
         outer.addWidget(self._subtitle)
 
         button_row = QHBoxLayout()
+        self._button_row = button_row
         button_row.setSpacing(scaled_px(8))
-        button_row.addStretch(1)
         button_row.addWidget(self._new_btn)
         button_row.addWidget(self._open_btn)
-        button_row.addStretch(1)
-        outer.addSpacing(6)
         outer.addLayout(button_row)
 
-        outer.addSpacing(10)
         outer.addWidget(self._recent_label)
-        self._recent_layout = QVBoxLayout()
+        self._recent_scroll = QScrollArea(self)
+        self._recent_scroll.setWidgetResizable(True)
+        self._recent_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self._recent_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        rows = QWidget()
+        self._recent_layout = QVBoxLayout(rows)
         self._recent_layout.setContentsMargins(0, 0, 0, 0)
         self._recent_layout.setSpacing(2)
-        outer.addLayout(self._recent_layout)
+        self._recent_scroll.setWidget(rows)
+        outer.addWidget(self._recent_scroll)
+        self._recent_scroll.hide()
+        self._recent_label.hide()

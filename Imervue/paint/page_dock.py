@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.paint.docks._helpers import _make_glyph_button
 
 if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
@@ -96,7 +97,7 @@ class PageDock(QDockWidget):
             ("paint_pages_down", "↓", lambda: self._on_move(up=False),
              "paint_pages_down_tooltip", "Move page down"),
         ):
-            btn = QToolButton()
+            btn = _make_glyph_button()
             btn.setText(lang.get(key, fallback))
             btn.clicked.connect(slot)
             btn.setToolTip(lang.get(tip_key, tip_fallback))

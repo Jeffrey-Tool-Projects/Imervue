@@ -186,6 +186,26 @@ def test_workspace_dismisses_welcome_on_first_document_change(qapp):
         ws.deleteLater()
 
 
+def test_welcome_open_button_loads_png_after_cancel(qapp, monkeypatch, tmp_path):
+    from PIL import Image
+    from PySide6.QtWidgets import QFileDialog
+
+    path = tmp_path / "drawing.png"
+    Image.new("RGBA", (7, 5), (20, 40, 60, 80)).save(path)
+    choices = iter(("", str(path)))
+    monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_: (next(choices), ""))
+    ws = PaintWorkspace()
+    try:
+        ws._welcome_hint._open_btn.click()
+        assert not ws._welcome_dismissed
+        ws._welcome_hint._open_btn.click()
+        assert ws._welcome_dismissed
+        assert ws.canvas().document().shape == (5, 7)
+        assert tuple(ws.canvas().document().layer_at(0).image[0, 0]) == (20, 40, 60, 80)
+    finally:
+        ws.deleteLater()
+
+
 def test_workspace_welcome_routes_new_tab(qapp):
     """The welcome panel's "New tab" button must add a tab to the
     workspace and dismiss the hint."""

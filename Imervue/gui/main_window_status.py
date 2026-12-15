@@ -7,7 +7,76 @@ info label (file name, size, zoom, index) kept in step with the viewer.
 from __future__ import annotations
 
 
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QLayout, QSizePolicy, QWidget
+
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.ui_scale import scaled_px
+
+
+class StatusMessage(QLabel):
+    """Preserve the end of a long path and expose the entire message on hover."""
+
+    def __init__(self):
+        super().__init__()
+        self._message = ""
+        self.setTextFormat(Qt.TextFormat.PlainText)
+        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setMinimumWidth(scaled_px(110))
+
+    def setText(self, text):  # noqa: N802 - Qt override
+        self._message = text
+        self.setToolTip(text)
+        self.setAccessibleName(text)
+        self._fit_message()
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        self._fit_message()
+
+    def _fit_message(self):
+        super().setText(self.fontMetrics().elidedText(
+            self._message, Qt.TextElideMode.ElideMiddle, self.contentsRect().width()))
+
+
+class ViewerStatusFields(QWidget):
+    """Keep complete image fields in the space left by progress and messages."""
+
+    def __init__(self, *fields: QLabel):
+        super().__init__()
+        self._fields = fields
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        row.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
+        row.addStretch()
+        for field in fields:
+            row.addWidget(field)
+        self.refresh()
+
+    def minimumSizeHint(self):
+        return QSize(0, self.sizeHint().height())
+
+    def sizeHint(self):
+        return QSize(sum(f.sizeHint().width() for f in self._fields if f.text()),
+                     max(f.sizeHint().height() for f in self._fields))
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt override
+        self._fit_fields()
+
+    def refresh(self):
+        self.setToolTip(" · ".join(f.text() for f in self._fields if f.text()))
+        self.updateGeometry()
+        self._fit_fields()
+
+    def _fit_fields(self):
+        remaining = self.width()
+        for field in self._fields:
+            width = field.sizeHint().width()
+            show = bool(field.text()) and width <= remaining
+            field.setVisible(show)
+            if show:
+                remaining -= width
 
 
 class MainWindowStatusMixin:
@@ -68,19 +137,15 @@ class MainWindowStatusMixin:
             self._status_info_cursor.setText(cursor)
         if label is not None:
             self._apply_status_label(label)
+        self._status_fields.refresh()
 
     def _apply_status_label(self, color: str) -> None:
         """Render the colour-label chip as a coloured pill, or hide when empty."""
         from Imervue.user_settings.color_labels import COLOR_RGB
-        if not color:
-            self._status_info_label.setText("")
-            self._status_info_label.setStyleSheet(
-                "padding: 0 8px; border-radius: 3px;"
-            )
-            return
         rgb = COLOR_RGB.get(color)
         if rgb is None:
             self._status_info_label.setText("")
+            self._status_info_label.setStyleSheet("")
             return
         r, g, b = rgb
         display = language_wrapper.language_word_dict.get(
@@ -88,8 +153,8 @@ class MainWindowStatusMixin:
         )
         self._status_info_label.setText(display)
         self._status_info_label.setStyleSheet(
-            f"background-color: rgb({r},{g},{b}); color: white;"
-            " padding: 0 8px; border-radius: 3px; font-weight: bold;"
+            f"background-color: rgb({r},{g},{b}); color: black;"
+            f" padding: 0 {scaled_px(8)}px; border-radius: 3px; font-weight: bold;"
         )
 
     def clear_status_info(self) -> None:

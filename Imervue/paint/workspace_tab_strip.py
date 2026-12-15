@@ -24,9 +24,9 @@ class TabStripMixin:
     def _install_new_tab_corner_button(self) -> None:
         """Mount a small "+" button in the tab strip's right corner so
         the artist has a one-click affordance for ``new_tab``."""
-        from PySide6.QtWidgets import QToolButton
+        from Imervue.paint.docks._helpers import _make_glyph_button
         lang = language_wrapper.language_word_dict
-        self._new_tab_btn = QToolButton(self._tabs)
+        self._new_tab_btn = _make_glyph_button(self._tabs)
         self._new_tab_btn.setText("+")
         self._new_tab_btn.setAutoRaise(True)
         self._new_tab_btn.setToolTip(

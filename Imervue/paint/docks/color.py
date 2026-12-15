@@ -37,6 +37,7 @@ from Imervue.paint.docks._helpers import (
     DEFAULT_BG_FALLBACK,
     DEFAULT_FG_FALLBACK,
     _HINT_LABEL_STYLE,
+    _make_glyph_button,
     _make_swatch_button,
     _paint_swatch,
     _slider,
@@ -71,10 +72,10 @@ class ColorDock(QDockWidget):
         layout.addWidget(self._build_history_label(lang))
         self._history_grid = self._build_history_grid()
         layout.addWidget(self._history_grid)
-        layout.addStretch(1)
         self.setWidget(body)
 
         self._refresh_from_state()
+        self._refresh_history()
         self._unsubscribe = state.subscribe(self._on_state_event)
         self.destroyed.connect(lambda *_: self._unsubscribe())
 
@@ -124,11 +125,11 @@ class ColorDock(QDockWidget):
             "Background (gradient end, X-swap target) — "
             "click to pick, right-click for transparent",
         ))
-        swap = QToolButton()
+        swap = _make_glyph_button()
         swap.setText(lang.get("paint_color_swap", "X"))
         swap.setToolTip(lang.get("paint_color_swap_tooltip", "Swap (X)"))
         swap.clicked.connect(self._state.swap_colors)
-        reset = QToolButton()
+        reset = _make_glyph_button()
         reset.setText(lang.get("paint_color_reset", "D"))
         reset.setToolTip(lang.get("paint_color_reset_tooltip", "Reset (D)"))
         reset.clicked.connect(self._state.reset_colors)
@@ -136,7 +137,7 @@ class ColorDock(QDockWidget):
         # slot between its current colour and ``None`` so the user
         # doesn't have to dig through a context menu when they just
         # want a clean fade-to-transparent gradient.
-        self._transparent_btn = QToolButton()
+        self._transparent_btn = _make_glyph_button(icon="transparent")
         self._transparent_btn.setText(
             lang.get("paint_color_transparent", "∅"),
         )
@@ -146,6 +147,7 @@ class ColorDock(QDockWidget):
                 "Toggle BG transparent (right-click swatch for FG)",
             ),
         )
+        self._transparent_btn.setAccessibleName(self._transparent_btn.toolTip())
         self._transparent_btn.clicked.connect(self._toggle_bg_transparent)
 
         row.addWidget(QLabel(lang.get("paint_color_fg", "FG")))
@@ -282,8 +284,10 @@ class ColorDock(QDockWidget):
     # ---- state sync ------------------------------------------------------
 
     def _on_state_event(self, channel: str) -> None:
-        if channel in (ts.EVENT_COLOR, ts.EVENT_HISTORY):
+        if channel == ts.EVENT_COLOR:
             self._refresh_from_state()
+        elif channel == ts.EVENT_HISTORY:
+            self._refresh_history()
 
     def _refresh_from_state(self) -> None:
         self._suspend = True
@@ -313,7 +317,6 @@ class ColorDock(QDockWidget):
                     self._wheel.set_color(fg)
             _paint_swatch(self._fg_swatch, fg)
             _paint_swatch(self._bg_swatch, self._state.background)
-            self._refresh_history()
         finally:
             self._suspend = False
 
@@ -327,6 +330,8 @@ class ColorDock(QDockWidget):
         for idx, rgb in enumerate(self._state.color_history):
             btn = _make_swatch_button()
             btn.setProperty("rgb", rgb)
+            btn.setToolTip(rgb_to_hex(rgb))
+            btn.setAccessibleName(btn.toolTip())
             btn.clicked.connect(
                 lambda _checked=False, c=rgb:
                 self._state.set_foreground(c, commit=True),

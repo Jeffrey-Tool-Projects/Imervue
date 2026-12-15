@@ -74,6 +74,25 @@ def test_drawing_submenu_holds_drawing_dock_toggles(qapp):
 # ---------------------------------------------------------------------------
 
 
+def test_switching_tabs_refreshes_zoom_cursor_and_coordinates(qapp, monkeypatch):
+    ws = PaintWorkspace()
+    try:
+        first = ws.canvas()
+        first.set_zoom(2.0)
+        ws.new_tab(width=50, height=50)
+        ws.canvas().set_zoom(0.5)
+        ws._on_hover_changed(22, 33)
+        ws.state().set_tool("hand")
+        cursors = []
+        monkeypatch.setattr(first, "set_cursor_for_tool", cursors.append)
+        ws._tabs.setCurrentWidget(first)
+        assert ws._zoom_btn.text() == "200%"
+        assert ws._last_hover is None
+        assert cursors == ["hand"]
+    finally:
+        ws.deleteLater()
+
+
 def test_supported_drop_predicate_accepts_image_extensions(qapp):
     ws = PaintWorkspace()
     try:
@@ -106,26 +125,18 @@ def test_drop_event_routes_psd_through_file_bridge(qapp, monkeypatch, tmp_path):
         ws.deleteLater()
 
 
-def test_drop_event_routes_png_through_canvas_load_image(
-    qapp, tmp_path,
-):
-    """A dropped raster file is loaded via canvas.load_image, the
-    same path the existing image-open flow uses."""
-    import numpy as np
+def test_drop_event_opens_png_in_its_own_tab(qapp, tmp_path):
     from PIL import Image
     ws = PaintWorkspace()
     try:
         png = tmp_path / "drop.png"
         Image.new("RGBA", (16, 12), (10, 20, 30, 255)).save(png)
-        captured: list[np.ndarray] = []
-        original = ws._canvas.load_image
-        ws._canvas.load_image = lambda arr: captured.append(arr)  # type: ignore[assignment]
-        try:
-            ws._open_dropped_path(str(png))   # noqa: SLF001
-        finally:
-            ws._canvas.load_image = original  # type: ignore[assignment]
-        assert len(captured) == 1
-        assert captured[0].shape == (12, 16, 4)
+        original = ws.canvas()
+        ws._open_dropped_path(str(png))
+        assert ws.canvas() is not original
+        pixels = ws.canvas().document().layer_at(0).image
+        assert pixels.shape == (12, 16, 4)
+        assert tuple(pixels[0, 0]) == (10, 20, 30, 255)
         # Recent list now contains the path.
         assert str(png) in recent_files.paths()
     finally:
@@ -231,5 +242,62 @@ def test_status_line_brush_size_updates_when_size_changes(qapp):
         ws._state.set_brush(size=42)  # noqa: SLF001
         ws._on_hover_changed(0, 0)    # noqa: SLF001
         assert "42" in ws._status.currentMessage()  # noqa: SLF001
+    finally:
+        ws.deleteLater()
+
+
+@pytest.mark.parametrize(("surface", "choice"), [
+    ("canvas", "layers"), ("welcome", "tabs"), ("tab_bar", "cancel"),
+])
+def test_external_file_drop_asks_once(qapp, monkeypatch, tmp_path, surface, choice):
+    from PIL import Image
+    from PySide6.QtCore import QPoint, QPointF, Qt
+    from PySide6.QtGui import QDragEnterEvent, QDropEvent
+    from PySide6.QtWidgets import QMessageBox
+
+    roles = {"layers": QMessageBox.ButtonRole.ActionRole, "tabs": QMessageBox.ButtonRole.AcceptRole,
+             "cancel": QMessageBox.ButtonRole.RejectRole}
+    prompts = []
+
+    def choose(box):
+        prompts.append(box.text())
+        next(b for b in box.buttons() if box.buttonRole(b) == roles[choice]).click()
+
+    monkeypatch.setattr(QMessageBox, "exec", choose)
+    ws = PaintWorkspace()
+    try:
+        if surface == "canvas":
+            ws.new_tab(width=16, height=12)
+        count = ws.tab_count()
+        canvas = ws.canvas()
+        target = {"canvas": canvas, "welcome": ws._welcome_hint,
+                  "tab_bar": ws._canvas_tab_bar}[surface]
+        paths = [tmp_path / name for name in ("small.png", "wide.jpg")]
+        Image.new("RGBA", (4, 2), (10, 20, 30, 100)).save(paths[0])
+        Image.new("RGB", (64, 32), "white").save(paths[1])
+        mime = QMimeData()
+        mime.setUrls([QUrl.fromLocalFile(str(p)) for p in paths])
+        args = (Qt.CopyAction, mime, Qt.LeftButton, Qt.NoModifier)
+        enter = QDragEnterEvent(QPoint(2, 2), *args)
+        qapp.sendEvent(target, enter)
+        assert enter.isAccepted() and canvas._drag_overlay_active
+        drop = QDropEvent(QPointF(2, 2), *args)
+        qapp.sendEvent(target, drop)
+        assert not canvas._drag_overlay_active
+        assert len(prompts) == 1 and "2" in prompts[0]
+        assert drop.isAccepted() == (choice != "cancel")
+        assert ws.tab_count() == count + (2 if choice == "tabs" else 0)
+        if choice == "layers":
+            doc = canvas.document()
+            assert [layer.name for layer in doc.layers()[1:]] == [p.name for p in paths]
+            assert tuple(doc.layer_at(1).image[5, 6]) == (10, 20, 30, 100)
+            assert doc.layer_at(2).image[:, :, 3].sum() == 16 * 8 * 255
+            assert ws._tab_dirty[canvas]
+            ws.undo()
+            assert doc.layer_count == 1
+            ws.redo()
+            assert doc.layer_count == 3
+        else:
+            assert canvas.document().layer_count == 1
     finally:
         ws.deleteLater()
