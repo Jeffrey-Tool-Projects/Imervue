@@ -131,7 +131,7 @@ Paint와 MCP 이미지 내보내기가 실패해도 기존 대상 파일은 보�
 ### 소스에서 설치
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

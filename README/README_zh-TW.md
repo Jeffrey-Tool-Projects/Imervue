@@ -130,7 +130,7 @@ Paint 與 MCP 圖片匯出失敗時會保留原有目標檔案。Puppet 批次�
 ### 從原始碼安裝
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

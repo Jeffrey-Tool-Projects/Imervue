@@ -131,7 +131,7 @@ Un échec d’export d’image Paint ou MCP préserve le fichier de destination 
 ### Installation depuis les sources
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

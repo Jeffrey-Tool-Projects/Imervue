@@ -131,7 +131,7 @@ Falhas na exportação de imagens pelo Paint ou MCP preservam o arquivo de desti
 ### Instalar a partir do código-fonte
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

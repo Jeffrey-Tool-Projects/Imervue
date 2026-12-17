@@ -131,7 +131,7 @@ Modern Dark и Modern Light получили более ясную навига�
 ### Установка из исходного кода
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

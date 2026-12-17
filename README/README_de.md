@@ -131,7 +131,7 @@ Fehlgeschlagene Bildexporte aus Paint und MCP erhalten die bisherige Zieldatei. 
 ### Installation aus dem Quellcode
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

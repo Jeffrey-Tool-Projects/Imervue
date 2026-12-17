@@ -131,7 +131,7 @@ Failed Paint and MCP image exports preserve the previous destination. Puppet bat
 ### Install from source
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```

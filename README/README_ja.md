@@ -131,7 +131,7 @@ Paint と MCP の画像書き出しに失敗しても、既存の出力ファイ
 ### ソースからインストール
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```
