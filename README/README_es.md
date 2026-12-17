@@ -31,14 +31,6 @@
 
 ---
 
-Los resultados de búsqueda del árbol se abren con Intro o doble clic; localizar sigue siendo una acción independiente. Se distinguen nombres y rutas relativas, y los resultados se pueden contraer sin borrar la consulta. Los controles superiores indican si el orden es global o de esta carpeta, con direcciones claras para fechas y tamaños y un restablecimiento visible. La búsqueda muestra la carpeta y el alcance de subcarpetas; los filtros de imágenes independientes muestran condiciones eliminables, recuentos de coincidencias y cuándo se conserva una imagen abierta explícitamente aunque no coincida.
-
-Modify distingue sobrescribir el original de guardar una copia y muestra el destino. El recorte también indica cuándo escribe en el original. Los formatos de origen de solo lectura usan una copia; los fallos de escritura conservan las ediciones y los guardados correctos muestran la ruta real. Al enviar a Paint se puede elegir el original o el resultado revelado actual a calidad completa, con una opción explícita para las anotaciones, en un documento nuevo. Los documentos de Paint existentes y sus historiales de deshacer se conservan.
-
-La barra de estado abre Background Jobs y muestra los trabajos activos y fallidos. Las capturas y grabaciones de Puppet conservan allí las rutas de salida o los detalles del fallo; después se puede abrir el resultado o su carpeta. Las grabaciones no ofrecen un reintento inaplicable. La cámara muestra los estados reales de inicio, ejecución, detención y error, con selección de dispositivo, reintento y diagnóstico; se ofrece instalación cuando faltan dependencias. La paleta explica los comandos no disponibles y prioriza los usados recientemente o con frecuencia.
-
-Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como pestañas desde **Extra Tools > Workspaces** y conserva sus comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
-
 ## Tabla de contenidos
 
 - [Resumen](#resumen)
@@ -50,6 +42,7 @@ Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como p
 - [Video Edit — cortar y exportar vídeos](#video-edit--cortar-y-exportar-vídeos)
 - [Puppet — Animación 2D con esqueleto](#puppet--animación-2d-con-esqueleto)
 - [Desktop Pet — superposición sin marco](#desktop-pet--superposición-sin-marco)
+- [Flujos de trabajo, tareas y fiabilidad](#flujos-de-trabajo-tareas-y-fiabilidad)
 - [Atajos de teclado y ratón](#atajos-de-teclado-y-ratón)
 - [Estructura de menús](#estructura-de-menús)
 - [Sistema de plugins](#sistema-de-plugins)
@@ -85,41 +78,9 @@ Principios de diseño:
 - **Revelado no destructivo** — Cada ajuste se guarda en una recipe por imagen; el archivo en disco nunca se sobrescribe hasta que exportas explícitamente
 - **Extensible** — Sistema completo de plugins con hooks de ciclo de vida / menú / imagen / entrada; el servidor MCP expone herramientas de lógica pura sin Qt para asistentes de IA
 
+**Estado:** en desarrollo activo y marcado como Pre-Alpha en PyPI. Las versiones se publican en PyPI como `Imervue`; el trabajo llega primero a la rama `dev` y después a `main`.
+
 ---
-
-Cancelar o cerrar una herramienta en segundo plano vuelve de inmediato. El diálogo indica la cancelación y desactiva sus controles hasta que terminen el trabajo actual que no puede interrumpirse y la limpieza; después se cierra con el resultado original. Al completar normalmente puede mostrar brevemente la finalización. Al volver a abrirlo no recibe resultados antiguos. Al salir definitivamente, la aplicación espera a que termine de forma segura el trabajo pendiente.
-
-Abra `Extra Tools` > `Workflow` > `Background Jobs` para ver exportaciones por lotes, escaneos de biblioteca, ampliación IA/transformaciones compartidas de plugins y descargas de plugins de todas las ventanas. Los resultados conservan salidas guardadas y motivos de fallo al cerrar el diálogo original. La cancelación es cooperativa; las operaciones siguen vivas hasta terminar. Reintentar crea otro intento solo para elementos fallidos y conserva las salidas correctas. Una descarga de plugin es una instalación atómica. El panel muestra hasta 500 detalles, primero los fallos; guardar el informe completo escribe todos los resultados en JSON. Limpiar finalizados libera su historial.
-
-En Paint, pulsa `Ctrl + O` para abrir archivos PNG, JPEG, WebP, TIFF, BMP, PSD o `.imervue`. Usa `Ctrl + S` para guardar o `Ctrl + Shift + S` para elegir otro nombre y formato. Al arrastrar archivos, puedes abrirlos en pestañas separadas o añadir una capa centrada por archivo. Las imágenes grandes se reducen para caber en el lienzo. Guarda en `.imervue` para conservar todas las ediciones. Guardar todos procesa las pestañas modificadas sin cambiar la activa; cancelar o fallar detiene la secuencia y mantiene abiertos los documentos pendientes. Al cerrar la ventana se pueden guardar todos; al cerrar una pestaña se guarda esa pestaña. Undo/Redo tras guardar vuelve a marcar cambios. La exportación plana no borra ese estado. Las ayudas muestran origen, destino, exportación y estado/hora/error del autoguardado de recuperación. Abrir y arrastrar preservan ediciones.
-
-La conversión por lotes vuelve a explorar las rutas de origen modificadas. Revise las carpetas y la cantidad antes de confirmar la eliminación de originales. La CLI informa de archivos ausentes e impide sobrescribir otras entradas. --dry-run también omite el informe.
-
-Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prioridad sobre las acciones predeterminadas de F1–F5 y F8. El editor de vídeo conserva el retardo de audio, bloquea los cortes durante la exportación y mantiene visibles los controles de exportación al desplazarse.
-
-`Extra Tools` > `Workflow` > `Photo Workflow` conecta búsqueda, comparación, selección/rechazo, preset de revelado y exportación por lotes. Library Search añade resultados resaltados o todos si no hay resaltados; conserva consulta y resultados al reabrir. Cada ventana retiene orden entre carpetas, casillas, filtro y presets. Filtrar solo cambia la vista: fotos marcadas ocultas siguen siendo destinos y se cuentan. Seleccionar marca; rechazar desmarca sin borrar. Comparación con lado máximo de 800 píxeles. Se reutilizan presets existentes y las mismas fuentes marcadas no rechazadas en Batch Export. Hay 500 filas por página; se sincronizan cambios externos antes de aplicar/exportar. Limpiar reinicia el flujo explícitamente.
-
-Exportación individual, por lotes y conversión escriben atómicamente; `Background Jobs` conserva rutas/errores. Los lotes renombran conflictos, incluso mismo formato; reemplazo individual requiere confirmación. GUI incluye ICC sRGB al conservar metadata; conversión conserva descripciones, exportación omite ubicación por defecto. CLI por imagen: `--output-conflict` (`rename`, `skip`, `replace`), `--export-metadata` (`all`, `no_location`, `none`), JSON `--result-report` con enlaces. Se mantienen omitir/`--overwrite` y codificador por defecto; metadata explícita puede recodificar. `strip` siempre elimina metadata. Ctrl+C conserva salidas completas y informa cancelación. PDF, MP4 y archivos de galería se publican atómicamente; copias originales conservan metadata.
-
-`Manage Plugins` muestra fallos por ventana y estados compartidos de dependencias, descarga, modelos y backend con causas. Cargado implica comprobar opciones al usarlas; herramientas conservan modelo/backend y motivo del fallback CPU. Descarga/reintento conserva instalación, modelos y recursos; instalación simultánea del mismo plugin/intérprete se rechaza. Cancelar no bloquea; importaciones fallidas no indican éxito. `Reload Plugins` lee código nuevo por ventana; GPU Develop conserva otros proveedores y requiere API 3. Tras descargar/reintentar, recargue cada ventana o reinicie.
-
-El inventario de miniaturas corre en segundo plano; lectura/escritura inmediata. Escritura atómica y cambios de primer plano prevalecen sobre datos antiguos; limpiar incluye archivos aún sin explorar. Inicio limpia NPY antiguos y reconcilia cuota; totales provisionales hasta terminar. Archivos bloqueados legibles siguen contando y pueden impedir la cuota. Con 100.000 archivos, p95 de construcción inferior a 10 ms; duración/coste del inventario se mide aparte.
-
-La biblioteca consulta una conexión WAL separada de solo lectura: ve datos confirmados durante un lote de escaneo. Notas, etiquetas jerárquicas, selección y álbumes comparten una instantánea por llamada. Escrituras serializadas; revertir un lote no pierde un cambio posterior de etiqueta. Las páginas de huellas liberan el lector; cerrar espera consultas activas. Compatibilidad con esquema 2 y bibliotecas existentes.
-
-GPU Develop sigue como acelerador opcional de exportación por lotes. Nuevos diálogos eligen CPU; seleccionar GPU explícitamente en Procesar en. Las etapas de color mixtas pueden diferir en bytes; umbral o posterización activados procesan toda la receta en CPU para evitar amplificar redondeos. Modify y exportación CPU usan sRGB de 8 bits; perfiles incrustados se normalizan una vez y las salidas llevan sRGB salvo al quitar metadatos. No es edición HDR lineal ni de gama amplia. wgpu opcional en el plugin, sin pesos de modelos; fallos/dispositivos ausentes usan CPU. Informes 640k/24MP/60MP documentan mantener vistas previas CPU.
-
-Los filtros de navegación tienen campos con etiquetas en dos filas y un botón para borrarlos. Las fechas usan YYYY-MM-DD; se explican e ignoran las fechas no válidas y los intervalos invertidos. Las etiquetas escritas se conservan al volver a una carpeta. Al iniciar otro análisis, su indicador de progreso permanece visible. Arrastra el asa superior de la barra de herramientas izquierda de Paint para moverla, acoplarla a otro borde o dejarla flotante. Su posición se guarda; Reset Workspace Layout la devuelve a la izquierda.
-
-Modern Dark y Modern Light ofrecen navegación, superficies de panel y foco de teclado más claros. Paint usa una paleta de iconos desplazable de dos columnas; al pasar el cursor muestra nombres traducidos y atajos, y al acoplarla horizontalmente se reorganiza en dos filas. El inspector de altura completa presenta primero Color, Pincel, Capas y Materiales; Color channels despliega los controles RGB/HSV. Las vistas vacías ofrecen abrir carpeta o borrar filtros. Se conservan los diseños guardados; Window > Reset Workspace Layout aplica el nuevo inspector.
-
-Las cuatro pestañas y los dos espacios de trabajo usan el diseño moderno del espacio de trabajo. Modify ofrece una paleta compacta de iconos, secciones separadas de revelado y anotación y ajustes avanzados desplegables. Puppet incluye una tarjeta inicial con acciones, controles en vivo agrupados y parámetros legibles; la reproducción de movimientos aparece al cargar un rig. Desktop Pet mantiene la selección del rig arriba y divide los ajustes en cuatro categorías desplazables: ventana, controladores en vivo, guion y atajos globales. Abrir los ajustes por sí solo no crea la superposición del escritorio.
-
-Al situar el cursor sobre controles, pestañas, menús y elementos de listas o tablas aparecen consejos. Los seis espacios de trabajo y los diálogos abiertos después completan los consejos ausentes, conservando la ayuda y las rutas existentes. Los controles numéricos indican el rango permitido y los comandos de menú incluyen los atajos disponibles. Los consejos generados se actualizan al cambiar la etiqueta, el rango o el idioma; no copian valores introducidos, incluidas las contraseñas. Al volver a la aplicación con Paint abierto, la actualización del árbol de carpetas, la navegación por pestañas y las ayudas siguen respondiendo.
-
-Al abrir carpetas se agrupan los resultados consecutivos del análisis, evitando reconstruir la vista por cada lote. Las comparaciones usan búsquedas indexadas, los metadatos iniciales solo leen atributos sin abrir las cabeceras de imagen y la lista oculta se llena al seleccionarla. Los primeros resultados siguen apareciendo progresivamente, se conserva el orden final y el indicador de actividad se detiene al terminar una carpeta vacía. Las vistas previas del árbol eligen la primera imagen sin ordenar toda la lista, usan como máximo dos trabajadores y omiten las consultas de iconos de carpeta personalizados del sistema para reducir la competencia por el disco.
-
-Los fallos al exportar imágenes desde Paint o MCP conservan el archivo de destino anterior. La exportación por lotes de Puppet distingue nombres de movimiento en conflicto e informa de los fallos de grabación. El mantenimiento solo elimina entradas cuya ausencia se confirma dentro de raíces de biblioteca legibles. Los guardados en segundo plano no sobrescriben cambios simultáneos de perfiles. Cancelar una instalación o Auto-Tag detiene el trabajo en segundo plano; cerrar una ventana también detiene sus servicios Puppet y Pet. Las galerías web y WebDAV codifican correctamente los nombres de archivo. Los documentos, sesiones y solicitudes VTS no válidos producen errores. Los marcos MCP aplican el mismo límite de salida de 100 millones de píxeles que otras herramientas de imagen limitadas. Las versiones empaquetadas conservan la plataforma OpenGL nativa del sistema.
 
 ## Instalación
 
@@ -127,6 +88,13 @@ Los fallos al exportar imágenes desde Paint o MCP conservan el archivo de desti
 
 - Python >= 3.11
 - GPU con soporte para OpenGL (también hay opción de renderizado por software como respaldo)
+
+### Instalación desde PyPI
+
+```bash
+pip install Imervue
+python -m Imervue
+```
 
 ### Instalación desde el código fuente
 
@@ -138,11 +106,15 @@ pip install -r requirements.txt
 
 Los núcleos opcionales en C++ aceleran el trabajo por píxel de Paint y de varias herramientas: trazos de pincel, bote de pintura, **Auto-fill closed regions** y colores base, selección de lazo, trazado de imagen, ampliar / reducir / refinar la selección y trazos de capa, detección de copiar-mover, inpainting por difusión (eliminación de objetos, outpaint) y seam carving, y los controles de revelado de Modify: balance de blancos, exposición, luces / sombras, blancos / negros, brillo / contraste, intensidad / saturación, curva de tonos, virado dividido, LUT 3D, máscaras locales, niveles, mezclador de canales, mapa de degradado, umbral / posterizar, destello de lente, grano de película y la pila de capas (de 3 a 300× en imágenes grandes; una receta de revelado 4K unas 20×). Los wheels de PyPI para Windows x64, Linux x86_64 y macOS (Apple silicon e Intel) con Python 3.11–3.14 y el ejecutable de Windows los incluyen; las demás plataformas instalan el wheel de Python puro. En una copia del código fuente, compílelos en el propio árbol con un compilador de C++17 (Visual Studio Build Tools en Windows): `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sin ellos, Imervue ejecuta el mismo código Python / NumPy con resultados idénticos; defina `IMERVUE_NATIVE=0` para forzarlo.
 
-### Instalación como paquete
+### Instalar un checkout como paquete
 
 ```bash
 pip install .
 ```
+
+### Puppet y Desktop Pet (Rigora)
+
+Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como pestañas desde **Extra Tools > Workspaces** y conserva sus comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
 
 ### Dependencias
 
@@ -248,13 +220,13 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ## Imervue — Visor y biblioteca de imágenes
 
+La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina el visor de imágenes con el árbol de carpetas, el panel de información de la imagen y las herramientas de biblioteca/organización. El árbol de carpetas, el panel de información y los paneles Tools y Adjustments de la pestaña Modify son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en **Thumbnail Size > Panels**, y **Reset Panel Layout** los devuelve a su sitio. El aspecto predeterminado es el tema **Modern Dark**; **File > Preferences** ofrece **Modern Light**, el aspecto del sistema y cuatro más.
+
 La cuadrícula de miniaturas libera espacio para nuevas texturas GPU eliminando primero las que están fuera de la vista, preservando las visibles y respetando el presupuesto de memoria. Las que solo tocan el borde no reservan capacidad.
 
 El dibujo, las solicitudes de miniaturas y la liberación de texturas comparten el rango visible con una fila/columna adicional. Los tamaños normales se decodifican bajo demanda, con tantas tareas simultáneas como trabajadores del grupo de miniaturas; al desplazarse se sustituyen las solicitudes aún no iniciadas. El modo de resolución completa descubre en segundo plano, con concurrencia limitada, imágenes que superan sus celdas. El progreso cuenta la vista actual y las solicitudes explícitas. Al volver de Deep Zoom se conservan la caché y la posición.
 
 La precarga de imágenes vecinas suma los bytes reales de las pirámides y las reservas de las decodificaciones en curso. Las ventanas abiertas comparten equitativamente el 20% de la RAM física (256 MiB–8 GiB); sin detección opcional de memoria comparten un presupuesto de respaldo de 2 GiB. Las reservas de decodificaciones canceladas se liberan cuando estas terminan; al abrir una imagen omitida por el presupuesto se carga normalmente en primer plano. El presupuesto de RAM es independiente del de texturas GPU y no limita todo el proceso ni la imagen en primer plano.
-
-La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina el visor de imágenes con el árbol de carpetas, el panel de información de la imagen y las herramientas de biblioteca/organización. El árbol de carpetas, el panel de información y los paneles Tools y Adjustments de la pestaña Modify son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en **Thumbnail Size > Panels**, y **Reset Panel Layout** los devuelve a su sitio. El aspecto predeterminado es el tema **Modern Dark**; **File > Preferences** ofrece **Modern Light**, el aspecto del sistema y cuatro más.
 
 ### Visor
 
@@ -375,9 +347,9 @@ Se accede desde el menú **Tools**; organizadas en submenús agrupados por funci
 
 ## Modify — Revelado no destructivo
 
-Modify mantiene los controles ágiles con una vista previa de menor resolución en segundo plano durante los ajustes y calcula la calidad completa tras una pausa. Los cambios rápidos y de foto descartan resultados anteriores; las anotaciones conservan las coordenadas del tamaño completo. Guardar o aplicar efectos destructivos completa primero el cálculo a calidad completa.
-
 La pestaña **Modify** es la estación de revelado. Cada ajuste vive en una **recipe** por imagen almacenada junto al archivo — los píxeles originales en disco nunca se sobrescriben hasta que uses explícitamente **Export** o **Save As**. **Apply Crop** y el **Save** de anotaciones son las dos excepciones: escriben el resultado sobre el archivo y conservan su EXIF (cámara, fecha de captura, GPS), XMP y DPI. Un RAW de cámara, un HEIC o un archivo animado / de varias páginas nunca se sobrescribe: el recorte te pide exportar y el guardado de anotaciones te pide un archivo nuevo. Las herramientas de un solo paso (CLAHE, mezclador HSL, marco de foto, enderezado automático…) guardan el resultado junto al original como `photo_clahe.png`; volver a ejecutarlas guarda `photo_clahe_1.png` en vez de reemplazar el último resultado. **Auto-Rotate by EXIF**, las copias de **Batch EXIF Strip** y **Split Pages…** numeran sus archivos de la misma manera. La receta y las copias virtuales de una foto la acompañan cuando Imervue la gira sin pérdida (el recorte gira con ella) o reescribe su EXIF (geoetiquetado GPS, editor EXIF); una receta con máscaras locales, capas, destello de lente o etiquetas de rostros se queda con la versión sin girar hasta que se vuelve a girar.
+
+Modify mantiene los controles ágiles con una vista previa de menor resolución en segundo plano durante los ajustes y calcula la calidad completa tras una pausa. Los cambios rápidos y de foto descartan resultados anteriores; las anotaciones conservan las coordenadas del tamaño completo. Guardar o aplicar efectos destructivos completa primero el cálculo a calidad completa.
 
 ### Controles deslizantes de revelado
 
@@ -809,6 +781,60 @@ Un ejemplo funcional está en [`../Rigora/examples/desktop_pet/imeru.petscript.j
 
 ---
 
+## Flujos de trabajo, tareas y fiabilidad
+
+Cómo se comporta Imervue con el trabajo de larga duración, al guardar y exportar, y en la interfaz común. Cada párrafo describe el comportamiento actual.
+
+### Tareas en segundo plano y flujos de trabajo
+
+Abra `Extra Tools` > `Workflow` > `Background Jobs` para ver exportaciones por lotes, escaneos de biblioteca, ampliación IA/transformaciones compartidas de plugins y descargas de plugins de todas las ventanas. Los resultados conservan salidas guardadas y motivos de fallo al cerrar el diálogo original. La cancelación es cooperativa; las operaciones siguen vivas hasta terminar. Reintentar crea otro intento solo para elementos fallidos y conserva las salidas correctas. Una descarga de plugin es una instalación atómica. El panel muestra hasta 500 detalles, primero los fallos; guardar el informe completo escribe todos los resultados en JSON. Limpiar finalizados libera su historial.
+
+La barra de estado abre Background Jobs y muestra los trabajos activos y fallidos. Las capturas y grabaciones de Puppet conservan allí las rutas de salida o los detalles del fallo; después se puede abrir el resultado o su carpeta. Las grabaciones no ofrecen un reintento inaplicable. La cámara muestra los estados reales de inicio, ejecución, detención y error, con selección de dispositivo, reintento y diagnóstico; se ofrece instalación cuando faltan dependencias. La paleta explica los comandos no disponibles y prioriza los usados recientemente o con frecuencia.
+
+Cancelar o cerrar una herramienta en segundo plano vuelve de inmediato. El diálogo indica la cancelación y desactiva sus controles hasta que terminen el trabajo actual que no puede interrumpirse y la limpieza; después se cierra con el resultado original. Al completar normalmente puede mostrar brevemente la finalización. Al volver a abrirlo no recibe resultados antiguos. Al salir definitivamente, la aplicación espera a que termine de forma segura el trabajo pendiente.
+
+`Extra Tools` > `Workflow` > `Photo Workflow` conecta búsqueda, comparación, selección/rechazo, preset de revelado y exportación por lotes. Library Search añade resultados resaltados o todos si no hay resaltados; conserva consulta y resultados al reabrir. Cada ventana retiene orden entre carpetas, casillas, filtro y presets. Filtrar solo cambia la vista: fotos marcadas ocultas siguen siendo destinos y se cuentan. Seleccionar marca; rechazar desmarca sin borrar. Comparación con lado máximo de 800 píxeles. Se reutilizan presets existentes y las mismas fuentes marcadas no rechazadas en Batch Export. Hay 500 filas por página; se sincronizan cambios externos antes de aplicar/exportar. Limpiar reinicia el flujo explícitamente.
+
+Exportación individual, por lotes y conversión escriben atómicamente; `Background Jobs` conserva rutas/errores. Los lotes renombran conflictos, incluso mismo formato; reemplazo individual requiere confirmación. GUI incluye ICC sRGB al conservar metadata; conversión conserva descripciones, exportación omite ubicación por defecto. CLI por imagen: `--output-conflict` (`rename`, `skip`, `replace`), `--export-metadata` (`all`, `no_location`, `none`), JSON `--result-report` con enlaces. Se mantienen omitir/`--overwrite` y codificador por defecto; metadata explícita puede recodificar. `strip` siempre elimina metadata. Ctrl+C conserva salidas completas y informa cancelación. PDF, MP4 y archivos de galería se publican atómicamente; copias originales conservan metadata.
+
+La conversión por lotes vuelve a explorar las rutas de origen modificadas. Revise las carpetas y la cantidad antes de confirmar la eliminación de originales. La CLI informa de archivos ausentes e impide sobrescribir otras entradas. --dry-run también omite el informe.
+
+Los fallos al exportar imágenes desde Paint o MCP conservan el archivo de destino anterior. La exportación por lotes de Puppet distingue nombres de movimiento en conflicto e informa de los fallos de grabación. El mantenimiento solo elimina entradas cuya ausencia se confirma dentro de raíces de biblioteca legibles. Los guardados en segundo plano no sobrescriben cambios simultáneos de perfiles. Cancelar una instalación o Auto-Tag detiene el trabajo en segundo plano; cerrar una ventana también detiene sus servicios Puppet y Pet. Las galerías web y WebDAV codifican correctamente los nombres de archivo. Los documentos, sesiones y solicitudes VTS no válidos producen errores. Los marcos MCP aplican el mismo límite de salida de 100 millones de píxeles que otras herramientas de imagen limitadas. Las versiones empaquetadas conservan la plataforma OpenGL nativa del sistema.
+
+### Exploración, búsqueda y biblioteca
+
+Los resultados de búsqueda del árbol se abren con Intro o doble clic; localizar sigue siendo una acción independiente. Se distinguen nombres y rutas relativas, y los resultados se pueden contraer sin borrar la consulta. Los controles superiores indican si el orden es global o de esta carpeta, con direcciones claras para fechas y tamaños y un restablecimiento visible. La búsqueda muestra la carpeta y el alcance de subcarpetas; los filtros de imágenes independientes muestran condiciones eliminables, recuentos de coincidencias y cuándo se conserva una imagen abierta explícitamente aunque no coincida.
+
+Los filtros de navegación tienen campos con etiquetas en dos filas y un botón para borrarlos. Las fechas usan YYYY-MM-DD; se explican e ignoran las fechas no válidas y los intervalos invertidos. Las etiquetas escritas se conservan al volver a una carpeta. Al iniciar otro análisis, su indicador de progreso permanece visible. Arrastra el asa superior de la barra de herramientas izquierda de Paint para moverla, acoplarla a otro borde o dejarla flotante. Su posición se guarda; Reset Workspace Layout la devuelve a la izquierda.
+
+Al abrir carpetas se agrupan los resultados consecutivos del análisis, evitando reconstruir la vista por cada lote. Las comparaciones usan búsquedas indexadas, los metadatos iniciales solo leen atributos sin abrir las cabeceras de imagen y la lista oculta se llena al seleccionarla. Los primeros resultados siguen apareciendo progresivamente, se conserva el orden final y el indicador de actividad se detiene al terminar una carpeta vacía. Las vistas previas del árbol eligen la primera imagen sin ordenar toda la lista, usan como máximo dos trabajadores y omiten las consultas de iconos de carpeta personalizados del sistema para reducir la competencia por el disco.
+
+El inventario de miniaturas corre en segundo plano; lectura/escritura inmediata. Escritura atómica y cambios de primer plano prevalecen sobre datos antiguos; limpiar incluye archivos aún sin explorar. Inicio limpia NPY antiguos y reconcilia cuota; totales provisionales hasta terminar. Archivos bloqueados legibles siguen contando y pueden impedir la cuota. Con 100.000 archivos, p95 de construcción inferior a 10 ms; duración/coste del inventario se mide aparte.
+
+La biblioteca consulta una conexión WAL separada de solo lectura: ve datos confirmados durante un lote de escaneo. Notas, etiquetas jerárquicas, selección y álbumes comparten una instantánea por llamada. Escrituras serializadas; revertir un lote no pierde un cambio posterior de etiqueta. Las páginas de huellas liberan el lector; cerrar espera consultas activas. Compatibilidad con esquema 2 y bibliotecas existentes.
+
+### Edición en Modify, Paint y Video Edit
+
+Modify distingue sobrescribir el original de guardar una copia y muestra el destino. El recorte también indica cuándo escribe en el original. Los formatos de origen de solo lectura usan una copia; los fallos de escritura conservan las ediciones y los guardados correctos muestran la ruta real. Al enviar a Paint se puede elegir el original o el resultado revelado actual a calidad completa, con una opción explícita para las anotaciones, en un documento nuevo. Los documentos de Paint existentes y sus historiales de deshacer se conservan.
+
+En Paint, pulsa `Ctrl + O` para abrir archivos PNG, JPEG, WebP, TIFF, BMP, PSD o `.imervue`. Usa `Ctrl + S` para guardar o `Ctrl + Shift + S` para elegir otro nombre y formato. Al arrastrar archivos, puedes abrirlos en pestañas separadas o añadir una capa centrada por archivo. Las imágenes grandes se reducen para caber en el lienzo. Guarda en `.imervue` para conservar todas las ediciones. Guardar todos procesa las pestañas modificadas sin cambiar la activa; cancelar o fallar detiene la secuencia y mantiene abiertos los documentos pendientes. Al cerrar la ventana se pueden guardar todos; al cerrar una pestaña se guarda esa pestaña. Undo/Redo tras guardar vuelve a marcar cambios. La exportación plana no borra ese estado. Las ayudas muestran origen, destino, exportación y estado/hora/error del autoguardado de recuperación. Abrir y arrastrar preservan ediciones.
+
+Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prioridad sobre las acciones predeterminadas de F1–F5 y F8. El editor de vídeo conserva el retardo de audio, bloquea los cortes durante la exportación y mantiene visibles los controles de exportación al desplazarse.
+
+### Plugins
+
+`Manage Plugins` muestra fallos por ventana y estados compartidos de dependencias, descarga, modelos y backend con causas. Cargado implica comprobar opciones al usarlas; herramientas conservan modelo/backend y motivo del fallback CPU. Descarga/reintento conserva instalación, modelos y recursos; instalación simultánea del mismo plugin/intérprete se rechaza. Cancelar no bloquea; importaciones fallidas no indican éxito. `Reload Plugins` lee código nuevo por ventana; GPU Develop conserva otros proveedores y requiere API 3. Tras descargar/reintentar, recargue cada ventana o reinicie.
+
+### Aspecto y manejo
+
+Modern Dark y Modern Light ofrecen navegación, superficies de panel y foco de teclado más claros. Paint usa una paleta de iconos desplazable de dos columnas; al pasar el cursor muestra nombres traducidos y atajos, y al acoplarla horizontalmente se reorganiza en dos filas. El inspector de altura completa presenta primero Color, Pincel, Capas y Materiales; Color channels despliega los controles RGB/HSV. Las vistas vacías ofrecen abrir carpeta o borrar filtros. Se conservan los diseños guardados; Window > Reset Workspace Layout aplica el nuevo inspector.
+
+Las cuatro pestañas y los dos espacios de trabajo usan el diseño moderno del espacio de trabajo. Modify ofrece una paleta compacta de iconos, secciones separadas de revelado y anotación y ajustes avanzados desplegables. Puppet incluye una tarjeta inicial con acciones, controles en vivo agrupados y parámetros legibles; la reproducción de movimientos aparece al cargar un rig. Desktop Pet mantiene la selección del rig arriba y divide los ajustes en cuatro categorías desplazables: ventana, controladores en vivo, guion y atajos globales. Abrir los ajustes por sí solo no crea la superposición del escritorio.
+
+Al situar el cursor sobre controles, pestañas, menús y elementos de listas o tablas aparecen consejos. Los seis espacios de trabajo y los diálogos abiertos después completan los consejos ausentes, conservando la ayuda y las rutas existentes. Los controles numéricos indican el rango permitido y los comandos de menú incluyen los atajos disponibles. Los consejos generados se actualizan al cambiar la etiqueta, el rango o el idioma; no copian valores introducidos, incluidas las contraseñas. Al volver a la aplicación con Paint abierto, la actualización del árbol de carpetas, la navegación por pestañas y las ayudas siguen respondiendo.
+
+---
+
 ## Atajos de teclado y ratón
 
 ### Navegación (todos los modos)
@@ -1129,7 +1155,8 @@ Entradas clave del perfil activo:
 Imervue/
 ├── __main__.py              # Punto de entrada de la aplicación
 ├── cli.py                   # CLI por lotes sin interfaz (sin Qt)
-├── Imervue_main_window.py   # Ventana principal (QMainWindow) — monta las 5 pestañas
+├── cli_*.py                 #   analizador de la CLI, ejecutor por lotes, informes, pipelines y workers
+├── Imervue_main_window.py   # Ventana principal (QMainWindow) — aloja las cuatro pestañas (construida con gui/main_window_*)
 ├── gpu_image_view/          # PESTAÑA IMERVUE — visor GPU, zoom profundo, muro de teselas
 │   ├── actions/             #   verbos del visor (borrar / seleccionar / comparar / pase)
 │   └── images/              #   capa de carga (workers de decodificación, escaneo, precarga)
@@ -1137,8 +1164,8 @@ Imervue/
 ├── paint/                   # PESTAÑA PAINT — editor ráster completo
 │   ├── docks/               #   paneles acoplables (color / pincel / capa / material / …)
 │   └── tools/               #   manejadores de herramientas de puntero
-├── puppet/                  # PESTAÑA PUPPET — animador 2D con rig + interoperabilidad Cubism
-├── desktop_pet/             # PESTAÑA DESKTOP PET — superposición sin marco + drivers y ganchos
+├── video_edit/              # PESTAÑA VIDEO EDIT — línea de tiempo, generador de comandos ffmpeg, workers de exportación
+├── native/                  # Núcleos C++ opcionales para Paint, el revelado y los efectos
 ├── image/                   # Núcleo de imagen puro (sin Qt) — pipeline de recipe, filtros, códecs,
 │                            #   pirámide / gestor de teselas, XMP, pHash, metadatos
 ├── library/                 # Índice SQLite de biblioteca, álbumes inteligentes, búsqueda CLIP, descarte
@@ -1151,7 +1178,8 @@ Imervue/
 ├── plugin/                  # Sistema de plugins (base / manager / downloader / instalador pip)
 ├── sessions/                # Serialización de sesión y espacio de trabajo + migración
 ├── system/                  # Integración con el SO — temas, escala de UI, asociación de archivos,
-│                            #   monitor del portapapeles, vigilante del árbol, papelera por lotes, logging
+│                            #   monitor del portapapeles, vigilante del árbol, papelera por lotes, logging,
+│                            #   el instalador de Rigora para Puppet / Desktop Pet
 └── user_settings/           # Configuración multiperfil persistente, etiquetas, valoraciones, marcadores
 ```
 
@@ -1177,6 +1205,8 @@ Dos reglas se mantienen en todo el árbol:
 - **Invalidación**: Automática al cambiar metadatos del archivo
 
 ### Renderizado de Puppet (pestaña Puppet)
+
+El renderizador de Puppet forma parte de [Rigora](https://github.com/Jeffrey-Tool-Projects/Rigora), que Imervue carga para las pestañas Puppet y Desktop Pet:
 
 - `QOpenGLWidget` con `glDrawElements` + arrays de vértices del lado cliente
 - Por drawable: vértices en reposo cacheados como numpy float32; vertex morphs vectorizados; ordenamiento topológico de deformadores izado fuera del bucle por drawable
