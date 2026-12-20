@@ -59,6 +59,29 @@ def record_delete_undo(view, action: dict) -> None:
     view.undo_stack.append(action)
 
 
+def announce_delete(view, action: dict) -> None:
+    """Say what was deleted, with an Undo button that restores exactly that delete.
+
+    Deleting on the viewer used to show nothing, so a stray Delete went
+    unnoticed. The button restores the delete only while it is still the
+    newest one; a later delete or a commit to the Recycle Bin makes it a no-op.
+    """
+    toast = getattr(getattr(view, "main_window", None), "toast", None)
+    if toast is None:
+        return
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    lang = language_wrapper.language_word_dict
+    count = len(action.get("deleted_paths", ()))
+
+    def undo_this() -> None:
+        stack = getattr(view, "undo_stack", None)
+        if stack and stack[-1] is action and not action.get("committing"):
+            undo_delete(view)
+
+    toast.success(lang.get("delete_toast_deleted", "Deleted {count} image(s)").format(count=count),
+                  action=(lang.get("toast_undo", "Undo"), undo_this))
+
+
 def delete_is_latest(view) -> bool:
     """Whether Ctrl+Z should restore the last delete before undoing a recipe command.
 
@@ -89,12 +112,14 @@ def delete_current_image(main_gui: GPUImageView):
     images.pop(deleted_index)
 
     # ===== 存入 undo stack（統一格式）=====
-    record_delete_undo(main_gui, {
+    action = {
         "mode": "delete",
         "deleted_paths": [path_to_delete],
         "indices": [deleted_index],
         "restored": False,
-    })
+    }
+    record_delete_undo(main_gui, action)
+    announce_delete(main_gui, action)
 
     # Plugin hook: image deleted
     if hasattr(main_gui.main_window, "plugin_manager"):
@@ -131,12 +156,14 @@ def delete_selected_tiles(main_gui):
     deleted_paths = [path for _idx, path in removed]
     images[:] = [path for path in images if path not in doomed]
 
-    record_delete_undo(main_gui, {
+    action = {
         "mode": "delete",
         "deleted_paths": deleted_paths,
         "indices": deleted_indices,
         "restored": False,
-    })
+    }
+    record_delete_undo(main_gui, action)
+    announce_delete(main_gui, action)
 
     # Plugin hook: image deleted
     if hasattr(main_gui.main_window, "plugin_manager"):

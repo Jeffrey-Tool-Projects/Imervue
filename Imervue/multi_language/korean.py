@@ -3305,4 +3305,10 @@ korean_word_dict = {
     "plugin_col_author": "작성자",
     "onboarding_step_workspaces_title": "Paint와 Video Edit",
     "onboarding_step_workspaces_body": "Paint 탭은 그리기와 만화 작업 공간이고, Video Edit는 클립을 자르고 내보냅니다. '파일 > 현재 이미지를 Paint에서 열기'로 보고 있는 그림을 Paint로 보냅니다.",
+    "delete_toast_deleted": "이미지 {count}개를 삭제했습니다",
+    "toast_undo": "실행 취소",
+    "error_toast_unexpected": "오류가 발생했습니다: {error}",
+    "error_toast_open_log": "로그 폴더 열기",
+    "plugin_failed_toast": "플러그인 {count}개를 불러오지 못했습니다: {names}",
+    "plugin_failed_details": "자세히",
 }

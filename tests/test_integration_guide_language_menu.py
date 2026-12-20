@@ -119,3 +119,49 @@ def test_resolve_language_menu_returns_none_when_menubar_has_no_match(qapp):
         assert _resolve_language_menu(win) is None
     finally:
         win.deleteLater()
+
+
+# ---------------------------------------------------------------------------
+# Plugins that failed to load are reported on the window
+# ---------------------------------------------------------------------------
+
+class _WarnRecorder:
+    def __init__(self):
+        self.calls: list = []
+
+    def warning(self, text, duration_ms=None, *, action=None):
+        self.calls.append((text, action))
+
+
+def test_failed_plugins_are_reported_with_a_details_button(monkeypatch):
+    """A plugin that failed to import left only a log line; its menu entries were just missing."""
+    from types import SimpleNamespace
+
+    from Imervue import integration_guide
+    from Imervue.plugin.status import status_registry
+    scope = "window:test-failures"
+    status_registry.publish(f"{scope}:A", "Alpha", "failed", "ImportError", scope=scope)
+    status_registry.publish(f"{scope}:B", "Beta", "loaded", scope=scope)
+    status_registry.publish("global:C", "Gamma", "failed", "elsewhere")
+    opened: list = []
+    monkeypatch.setattr("Imervue.menu.plugin_menu._open_manage_dialog", opened.append)
+    try:
+        window = SimpleNamespace(toast=_WarnRecorder())
+        manager = SimpleNamespace(status_scope=scope)
+        assert integration_guide.report_plugin_failures(window, manager) == 1
+        (text, (label, details)), = window.toast.calls
+        assert "Alpha" in text and "Gamma" not in text and label == "Details"
+        details()
+        assert opened == [window]
+    finally:
+        status_registry.clear(scope)
+
+
+def test_no_failures_means_no_toast():
+    from types import SimpleNamespace
+
+    from Imervue import integration_guide
+    window = SimpleNamespace(toast=_WarnRecorder())
+    assert integration_guide.report_plugin_failures(
+        window, SimpleNamespace(status_scope="window:none")) == 0
+    assert window.toast.calls == []

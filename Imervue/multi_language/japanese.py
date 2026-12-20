@@ -3302,4 +3302,10 @@ japanese_word_dict = {
     "plugin_col_author": "作者",
     "onboarding_step_workspaces_title": "Paint と Video Edit",
     "onboarding_step_workspaces_body": "Paint タブは描画とマンガ制作のワークスペース、Video Edit は動画のカットと書き出しを行います。「ファイル > 現在の画像を Paint で開く」で表示中の画像を Paint に送れます。",
+    "delete_toast_deleted": "{count} 枚の画像を削除しました",
+    "toast_undo": "元に戻す",
+    "error_toast_unexpected": "エラーが発生しました：{error}",
+    "error_toast_open_log": "ログフォルダーを開く",
+    "plugin_failed_toast": "{count} 件のプラグインを読み込めませんでした：{names}",
+    "plugin_failed_details": "詳細",
 }

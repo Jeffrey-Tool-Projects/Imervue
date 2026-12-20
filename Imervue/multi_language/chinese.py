@@ -3286,4 +3286,10 @@ chinese_word_dict = {
     "plugin_col_author": "作者",
     "onboarding_step_workspaces_title": "Paint 与 Video Edit",
     "onboarding_step_workspaces_body": "Paint 标签页是绘图与漫画工作区，Video Edit 用来剪辑与导出视频。“文件 > 在 Paint 打开当前图片”会把正在看的图片送到 Paint。",
+    "delete_toast_deleted": "已删除 {count} 张图片",
+    "toast_undo": "撤销",
+    "error_toast_unexpected": "发生错误：{error}",
+    "error_toast_open_log": "打开日志文件夹",
+    "plugin_failed_toast": "有 {count} 个插件加载失败：{names}",
+    "plugin_failed_details": "详细信息",
 }

@@ -56,6 +56,34 @@ def _init_plugin_system_example(main_window: ImervueMainWindow) -> None:
     plugin_menu = build_plugin_menu(main_window)
     dispatch_plugin_menus(main_window, manager, plugin_menu)
     manager.connect_pet_hooks()
+    report_plugin_failures(main_window, manager)
+
+
+def failed_plugin_names(manager: PluginManager) -> list[str]:
+    """Names of the plugins that failed to load in *manager*'s window."""
+    from Imervue.plugin.status import status_registry
+    return [row.name for row in status_registry.snapshot(manager.status_scope)
+            if row.status == "failed" and row.scope == manager.status_scope]
+
+
+def report_plugin_failures(main_window, manager: PluginManager) -> int:
+    """Say on the window when plugins failed to load, with a way to the details.
+
+    A plugin that failed to import or start used to be skipped with only a
+    log line, so its menu entries were simply missing.
+    """
+    names = failed_plugin_names(manager)
+    toast = getattr(main_window, "toast", None)
+    if not names or toast is None:
+        return len(names)
+    from Imervue.menu.plugin_menu import _open_manage_dialog
+    lang = language_wrapper.language_word_dict
+    toast.warning(
+        lang.get("plugin_failed_toast", "{count} plugin(s) failed to load: {names}").format(
+            count=len(names), names=", ".join(names[:3]) + (", …" if len(names) > 3 else "")),
+        action=(lang.get("plugin_failed_details", "Details"),
+                lambda: _open_manage_dialog(main_window)))
+    return len(names)
 
 
 def _dispatch_main_tab_hook(manager: PluginManager, tabs) -> None:

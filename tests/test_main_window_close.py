@@ -48,7 +48,7 @@ class _Window(_Base):
         for name in ("_save_current_folder_session", "_main_tabs", "tree", "modify_panel",
                      "viewer", "_save_window_geometry", "_save_dock_layouts",
                      "plugin_manager", "deleteLater",
-                     "_folder_watcher"):
+                     "_folder_watcher", "_error_notifier"):
             setattr(self, name, _Rec(log, name, failing))
         self._on_main_tab_changed = object()
 
@@ -101,6 +101,7 @@ def run(monkeypatch):
 _TEARDOWN = [
     # The close guard asks the Modify panel about unsaved annotations first.
     "modify_panel.unsaved_annotation_paths",
+    "_error_notifier.detach",
     "_save_current_folder_session",
     "_main_tabs.currentChanged.disconnect",
     "_folder_watcher.stop",

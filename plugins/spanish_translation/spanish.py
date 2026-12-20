@@ -1960,4 +1960,10 @@ spanish_word_dict.update({
     "plugin_col_author": "Autor",
     "onboarding_step_workspaces_title": "Paint y Video Edit",
     "onboarding_step_workspaces_body": "La pestaña Paint es un espacio de dibujo y cómic, y Video Edit recorta y exporta clips. Archivo > Open Current Image in Paint envía a Paint la imagen que estás viendo.",
+    "delete_toast_deleted": "Se eliminaron {count} imagen(es)",
+    "toast_undo": "Deshacer",
+    "error_toast_unexpected": "Algo salió mal: {error}",
+    "error_toast_open_log": "Abrir carpeta de registro",
+    "plugin_failed_toast": "No se pudieron cargar {count} plugin(s): {names}",
+    "plugin_failed_details": "Detalles",
 })

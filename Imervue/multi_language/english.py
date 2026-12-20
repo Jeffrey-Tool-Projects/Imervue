@@ -3330,4 +3330,10 @@ english_word_dict = {
     "plugin_col_author": "Author",
     "onboarding_step_workspaces_title": "Paint and Video Edit",
     "onboarding_step_workspaces_body": "The Paint tab is a painting and comic workspace, and Video Edit cuts and exports clips. File > Open Current Image in Paint sends the picture you are viewing to Paint.",
+    "delete_toast_deleted": "Deleted {count} image(s)",
+    "toast_undo": "Undo",
+    "error_toast_unexpected": "Something went wrong: {error}",
+    "error_toast_open_log": "Open Log Folder",
+    "plugin_failed_toast": "{count} plugin(s) failed to load: {names}",
+    "plugin_failed_details": "Details",
 }

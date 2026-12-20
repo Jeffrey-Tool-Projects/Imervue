@@ -721,3 +721,48 @@ def test_dialog_restore_external_does_not_touch_images(qapp, tmp_path):
 
     assert viewer.undo_stack[0]["restored"] is True
     assert viewer.model.images == ["/x", "/y"]  # image list untouched
+
+
+class _ToastRecorder:
+    def __init__(self):
+        self.calls: list = []
+
+    def success(self, text, duration_ms=None, *, action=None):
+        self.calls.append((text, action))
+
+
+def test_a_viewer_delete_says_so_with_an_undo_button(tmp_path, monkeypatch):
+    """Deleting on the viewer showed nothing, so a stray Delete went unnoticed."""
+    from types import SimpleNamespace
+
+    from Imervue.gpu_image_view.actions import delete as delete_mod
+    a, b, c = (str(tmp_path / f"{name}.png") for name in "abc")
+    view = _DeleteView([a, b, c])
+    toast = _ToastRecorder()
+    view.main_window = SimpleNamespace(toast=toast)
+    restored: list = []
+    monkeypatch.setattr(delete_mod, "undo_delete", lambda main_gui: restored.append(
+        main_gui.undo_stack.pop()["deleted_paths"]))
+    view.selected_tiles = {a, c}
+    delete_mod.delete_selected_tiles(view)
+    text, (label, undo) = toast.calls[-1]
+    assert "2" in text and label == "Undo"
+    undo()
+    assert restored == [[a, c]]
+
+
+def test_an_older_deletes_undo_button_restores_nothing(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from Imervue.gpu_image_view.actions import delete as delete_mod
+    a, b = str(tmp_path / "a.png"), str(tmp_path / "b.png")
+    view = _DeleteView([a, b])
+    toast = _ToastRecorder()
+    view.main_window = SimpleNamespace(toast=toast)
+    restored: list = []
+    monkeypatch.setattr(delete_mod, "undo_delete", lambda main_gui: restored.append(True))
+    delete_mod.delete_current_image(view)
+    first_undo = toast.calls[-1][1][1]
+    delete_mod.delete_current_image(view)
+    first_undo()
+    assert restored == []

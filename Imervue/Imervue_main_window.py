@@ -170,6 +170,9 @@ class ImervueMainWindow(
         # ===== Toast 通知 =====
         # Over the central widget, so a message shows on every tab and view.
         self.toast = ToastManager(self)
+        # Unhandled exceptions become an error toast instead of only a log line.
+        from Imervue.gui.error_notifier import ErrorNotifier
+        self._error_notifier = ErrorNotifier(self)
 
         # ===== 剪貼簿監聽（ShareX 風格 PrintScreen → 註解視窗） =====
         from Imervue.system.clipboard_monitor import ClipboardMonitor
@@ -379,6 +382,8 @@ class ImervueMainWindow(
             event.ignore()
             return
 
+        with best_effort("stop showing unexpected errors", _logger):
+            self._error_notifier.detach()
         self._release_for_close()
         self._persist_for_close()
 

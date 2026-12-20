@@ -3286,4 +3286,10 @@ traditional_chinese_word_dict = {
     "plugin_col_author": "作者",
     "onboarding_step_workspaces_title": "Paint 與 Video Edit",
     "onboarding_step_workspaces_body": "Paint 分頁是繪圖與漫畫工作區，Video Edit 用來剪輯與匯出影片。「檔案 > 在 Paint 開啟目前圖片」會把正在看的圖片送到 Paint。",
+    "delete_toast_deleted": "已刪除 {count} 張圖片",
+    "toast_undo": "復原",
+    "error_toast_unexpected": "發生錯誤：{error}",
+    "error_toast_open_log": "開啟記錄資料夾",
+    "plugin_failed_toast": "有 {count} 個外掛載入失敗：{names}",
+    "plugin_failed_details": "詳細資訊",
 }
