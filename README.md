@@ -831,7 +831,7 @@ Confirm before reassigning a shortcut. Custom bindings take priority over built-
 
 ### Plugins
 
-`Manage Plugins` shows per-window load failures and shared dependency, download, model and backend states with reasons. Loaded means optional capabilities are checked on use; shared tool results retain selected model/backend options and CPU fallback reasons. Downloads and retries preserve working installations, models and assets; concurrent installs of the same plugin/interpreter are refused. Dependency dialogs cancel without blocking, and failed imports cannot report success. `Reload Plugins` reads fresh code in each window; GPU Develop retains providers used by other windows and requires plugin API 3. After downloading or retrying, reload each open window (or restart).
+`Manage Plugins` shows per-window load failures and shared dependency, download, model and backend states with reasons. Loaded means optional capabilities are checked on use; shared tool results retain selected model/backend options and CPU fallback reasons. Downloads and retries preserve working installations, models and assets; concurrent installs of the same plugin/interpreter are refused. Dependency dialogs cancel without blocking, and failed imports cannot report success. `Reload Plugins` reads fresh code in each window; GPU Develop retains providers used by other windows and requires plugin API 3. After downloading or retrying, reload each open window (or restart). Untick a plugin there to stop loading it without deleting it (after **Reload Plugins** or a restart); plugins that failed to load are named in a notice with **Details** when the window opens.
 
 ### Look and feel
 

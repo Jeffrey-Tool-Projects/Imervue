@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 946 | 174,687 |
+| `tests/` | 947 | 174,764 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,622 |
 | `Imervue/gui/` | 259 | 41,098 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,519 |
-| `Imervue/multi_language/` | 9 | 17,022 |
+| `Imervue/multi_language/` | 9 | 17,032 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
-| `Imervue/menu/` | 25 | 4,113 |
+| `Imervue/menu/` | 25 | 4,140 |
 | `Imervue/` 根層 | 17 | 2,147 |
-| `Imervue/plugin/` | 23 | 3,390 |
+| `Imervue/plugin/` | 24 | 3,444 |
 | `Imervue/system/` | 35 | 3,800 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 8 | 1,867 |
-| `plugins/`（19 個外掛） | 94 | 16,847 |
+| `plugins/`（19 個外掛） | 94 | 16,849 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,016** | **358,424** |
+| **總計** | **2,018** | **358,594** |
 
-其中 `Imervue/` 套件本身 962 檔 / 164,711 行。
+其中 `Imervue/` 套件本身 963 檔 / 164,802 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3349 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3305 | 繁體中文 |
-| `chinese.py` | 3305 | 簡體中文 |
-| `japanese.py` | 3321 | 日文 |
-| `korean.py` | 3324 | 韓文 |
+| `english.py` | 3351 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3307 | 繁體中文 |
+| `chinese.py` | 3307 | 簡體中文 |
+| `japanese.py` | 3323 | 日文 |
+| `korean.py` | 3326 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -853,7 +853,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_menu.py` | 598 | 開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
 | `tip_menu.py` | 292 | 操作說明選單 + 快捷鍵速查對話框 |
 | `filter_menu.py` | 286 | Filter 選單：依副檔名 / 色彩標籤 / 星等 / 標籤 / 相簿 / 分揀狀態過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
-| `plugin_menu.py` | 380 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、下載、開啟資料夾；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
+| `plugin_menu.py` | 407 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
 | `sort_menu.py` | 185 | 依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
 | `language_menu.py` | 56 | 語言選單；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
@@ -1069,7 +1069,8 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | --- | ---: | --- |
 | `plugin_base.py` | 267 | `ImervuePlugin` 基底類別，13 個 hook 加上類別方法 `register_languages()`（主視窗建立前註冊外掛語言）：`on_plugin_loaded/unloaded`、`on_build_menu_bar`、`on_build_context_menu`、`on_build_main_tabs`、`on_image_loaded/folder_opened/image_switched/image_deleted`、`on_key_press`、`get_translations`、`on_pet_created`（寵物視窗建立時，或外掛載入時寵物已存在）、`on_app_closing` |
 | `plugin_manager.py` | 158 | `PluginManager`（混入 `PluginDispatchMixin`）：discover/load，instantiate failures 報狀態、partial-load cleanup 與 explicit fresh module reload；`unload_all` 反向順序；各視窗 instance 獨立；`register_plugin_languages`／`apply_saved_language` 啟動前註冊外掛語言（預設目錄經 `_plugins_dir`，測試 patch 此名稱） |
-| `plugin_discovery.py` | 148 | 外掛探索管線：依目錄再依名稱列候選（目錄 prepend 到 `sys.path`）、`plugin.json` API gate、import package／單檔外掛、找 `plugin_class` 或第一個 `ImervuePlugin` 子類；每步失敗都記 log、發 `failed` 狀態並跳過 |
+| `plugin_switches.py` | 38 | 外掛開關：`user_setting_dict["disabled_plugins"]` 的讀寫（`disabled_plugins`、`is_plugin_enabled`、`set_plugin_enabled`），探索時略過關掉的外掛 |
+| `plugin_discovery.py` | 165 | 外掛探索管線：依目錄再依名稱列候選（目錄 prepend 到 `sys.path`）、`plugin.json` API gate、import package／單檔外掛、找 `plugin_class` 或第一個 `ImervuePlugin` 子類；每步失敗都記 log、發 `failed` 狀態並跳過 |
 | `plugin_dispatch.py` | 113 | `PluginDispatchMixin`：`dispatch_*` hook 依載入順序送給各外掛，單一外掛 hook 例外記 log 後繼續下一個；`dispatch_key_press` 第一個吃下事件即停；`connect_pet_hooks` 只連一次 Desktop Pet 訊號 |
 | `plugin_downloader.py` | 132 | 外掛下載的公開入口與發佈 repo 契約：`REPO_BRANCH`（`main`）／`REPO_TREE_URL`／`RAW_BASE_URL`／`PLUGIN_CATEGORIES`、一次遞迴 git-tree 呼叫的純函式 `parse_plugin_tree`（只收 `plugins`/`languages` 類別、只收外掛目錄下的扁平檔，跳過 dot／dunder 目錄）、`is_safe_path_component` 路徑檢查、`_github_get`、`_get_plugin_dir`，以及 `_https_urlopen` 守衛（拒絕非 https scheme）；以 `__all__` 轉出 workers 與 dialog（`plugin_menu`、測試仍從這裡 import，並 patch 這裡的網路 helper） |
 | `plugin_downloader_workers.py` | 140 | `FetchPluginListWorker`（列清單）與 `DownloadPluginWorker`（檔案走 raw.githubusercontent，先下載到暫存目錄，換上前用 `plugin_api.check_compatible` 拒絕需要較新 Imervue 的外掛並保留已安裝版本，狀態列顯示 `needs_newer_text`；one atomic plugin job／failure retry `_retry_download` 與 cooperative cancellation）；`_https_urlopen`／`_github_get`／`_get_plugin_dir` 在呼叫時經 `plugin_downloader` 讀取 |

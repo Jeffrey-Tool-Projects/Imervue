@@ -1976,4 +1976,6 @@ spanish_word_dict.update({
     "video_edit_replace_text": "Abrir otro vídeo descarta los segmentos que hiciste para {name}.",
     "tool_open_result": "Abrir",
     "video_edit_export_done": "Vídeo exportado: {name}",
+    "plugin_switches_title": "Cargar estos plugins:",
+    "plugin_switches_hint": "El cambio se aplica tras Recargar plugins o al reiniciar.",
 })

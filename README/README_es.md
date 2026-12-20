@@ -823,7 +823,7 @@ Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prio
 
 ### Plugins
 
-`Manage Plugins` muestra fallos por ventana y estados compartidos de dependencias, descarga, modelos y backend con causas. Cargado implica comprobar opciones al usarlas; herramientas conservan modelo/backend y motivo del fallback CPU. Descarga/reintento conserva instalación, modelos y recursos; instalación simultánea del mismo plugin/intérprete se rechaza. Cancelar no bloquea; importaciones fallidas no indican éxito. `Reload Plugins` lee código nuevo por ventana; GPU Develop conserva otros proveedores y requiere API 3. Tras descargar/reintentar, recargue cada ventana o reinicie.
+`Manage Plugins` muestra fallos por ventana y estados compartidos de dependencias, descarga, modelos y backend con causas. Cargado implica comprobar opciones al usarlas; herramientas conservan modelo/backend y motivo del fallback CPU. Descarga/reintento conserva instalación, modelos y recursos; instalación simultánea del mismo plugin/intérprete se rechaza. Cancelar no bloquea; importaciones fallidas no indican éxito. `Reload Plugins` lee código nuevo por ventana; GPU Develop conserva otros proveedores y requiere API 3. Tras descargar/reintentar, recargue cada ventana o reinicie. Desmarca allí un plugin para dejar de cargarlo sin borrarlo (tras **Recargar plugins** o reiniciar); los plugins que no se pudieron cargar aparecen en un aviso con **Detalles** al abrir la ventana.
 
 ### Aspecto y manejo
 

@@ -3321,4 +3321,6 @@ korean_word_dict = {
     "video_edit_replace_text": "다른 동영상을 열면 {name}에 만든 구간이 사라집니다.",
     "tool_open_result": "열기",
     "video_edit_export_done": "동영상을 내보냈습니다: {name}",
+    "plugin_switches_title": "불러올 플러그인:",
+    "plugin_switches_hint": "변경 내용은 플러그인을 다시 불러오거나 다시 시작한 뒤 적용됩니다.",
 }

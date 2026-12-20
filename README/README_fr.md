@@ -775,7 +775,7 @@ Confirmez la réaffectation des raccourcis. Les raccourcis personnalisés ont pr
 
 ### Plugins
 
-`Manage Plugins` affiche échecs par fenêtre et états communs des dépendances, téléchargements, modèles et backends avec raisons. Chargé signifie vérification optionnelle à l’usage ; résultats gardent modèle/backend et repli CPU. Téléchargement/reprise préserve installation, modèles et ressources ; installation simultanée du même plugin/interpréteur refusée. Annulation sans blocage ; import échoué sans faux succès. `Reload Plugins` relit le code par fenêtre ; GPU Develop conserve les autres fournisseurs et exige API 3. Après téléchargement/reprise, rechargez chaque fenêtre ou redémarrez.
+`Manage Plugins` affiche échecs par fenêtre et états communs des dépendances, téléchargements, modèles et backends avec raisons. Chargé signifie vérification optionnelle à l’usage ; résultats gardent modèle/backend et repli CPU. Téléchargement/reprise préserve installation, modèles et ressources ; installation simultanée du même plugin/interpréteur refusée. Annulation sans blocage ; import échoué sans faux succès. `Reload Plugins` relit le code par fenêtre ; GPU Develop conserve les autres fournisseurs et exige API 3. Après téléchargement/reprise, rechargez chaque fenêtre ou redémarrez. Décochez-y un plugin pour ne plus le charger sans le supprimer (après **Reload Plugins** ou un redémarrage) ; les plugins qui n'ont pas pu se charger sont nommés dans une notification avec **Details** à l'ouverture de la fenêtre.
 
 ### Apparence et ergonomie
 

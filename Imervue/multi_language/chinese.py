@@ -3302,4 +3302,6 @@ chinese_word_dict = {
     "video_edit_replace_text": "打开另一个视频会丢弃你为 {name} 建立的片段。",
     "tool_open_result": "打开",
     "video_edit_export_done": "视频已导出：{name}",
+    "plugin_switches_title": "加载以下插件：",
+    "plugin_switches_hint": "更改会在“重新加载插件”或重新启动后生效。",
 }

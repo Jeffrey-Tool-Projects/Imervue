@@ -822,7 +822,7 @@ Bestätigen Sie die Neubelegung von Tastenkürzeln. Eigene Belegungen haben Vorr
 
 ### Plugins
 
-`Manage Plugins` zeigt Ladefehler pro Fenster und gemeinsame Abhängigkeits-, Download-, Modell- und Backend-Zustände mit Gründen. Geladen bedeutet optionale Prüfung bei Nutzung; Tool-Ergebnisse enthalten Modell/Backend und CPU-Fallback. Downloads/Wiederholungen erhalten Installation, Modelle und Assets; parallele Installation desselben Plugins/Interpreters wird verweigert. Abbruch blockiert nicht; Importfehler melden keinen Erfolg. `Reload Plugins` liest neuen Code pro Fenster; GPU Develop erhält fremde Provider und braucht Plugin-API 3. Nach Download/Wiederholung jedes Fenster neu laden oder neu starten.
+`Manage Plugins` zeigt Ladefehler pro Fenster und gemeinsame Abhängigkeits-, Download-, Modell- und Backend-Zustände mit Gründen. Geladen bedeutet optionale Prüfung bei Nutzung; Tool-Ergebnisse enthalten Modell/Backend und CPU-Fallback. Downloads/Wiederholungen erhalten Installation, Modelle und Assets; parallele Installation desselben Plugins/Interpreters wird verweigert. Abbruch blockiert nicht; Importfehler melden keinen Erfolg. `Reload Plugins` liest neuen Code pro Fenster; GPU Develop erhält fremde Provider und braucht Plugin-API 3. Nach Download/Wiederholung jedes Fenster neu laden oder neu starten. Dort lässt sich ein Plugin abhaken, damit es nicht mehr geladen wird, ohne es zu löschen (nach **Reload Plugins** oder einem Neustart); Plugins, die nicht geladen werden konnten, nennt beim Öffnen des Fensters ein Hinweis mit **Details**.
 
 ### Aussehen und Bedienung
 
