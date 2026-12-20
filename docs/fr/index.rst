@@ -222,7 +222,7 @@ Les fichiers que Windows marque cachés — cachés aussi dans l'Explorateur et 
    * - Zoomer / dézoomer
      - Molette de la souris ou pincement sur le pavé tactile
    * - Panoramique
-     - Maintenir le bouton central de la souris
+     - Maintenir le bouton central de la souris, ou glisser avec le bouton gauche, ou faire défiler à deux doigts sur le pavé tactile ; ``Ctrl``-glisser encadre une zone à agrandir
    * - Image précédente
      - ``Flèche gauche`` (ou glisser vers la droite sur le pavé tactile)
    * - Image suivante

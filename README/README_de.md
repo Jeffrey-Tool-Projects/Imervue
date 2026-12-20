@@ -908,7 +908,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | Linksklick | Tile auswählen oder Bild öffnen (Ctrl+Klick fügt ein Tile zur Auswahl hinzu oder entfernt es, Shift+Klick wählt die Reihe ab dem zuletzt angeklickten aus) |
 | Linksdrag | Rechteck-Mehrfachauswahl im Grid |
 | Long Press (500 ms) | Tile-Selektionsmodus betreten |
-| Mitteldrag | Pan in Deep Zoom |
+| Mitteldrag | Pan in Deep Zoom (auch Ziehen mit der linken Taste und Zwei-Finger-Scrollen auf dem Touchpad schwenken; Ctrl+Ziehen zoomt in den eingerahmten Bereich) |
 | Scrollrad | Zoomen oder Scrollen |
 | Rechtsklick | Kontextmenü für das Bild oder das Tile unter dem Zeiger |
 | Pinch | Zoomen in Deep Zoom |

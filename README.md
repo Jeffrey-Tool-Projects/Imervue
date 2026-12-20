@@ -917,7 +917,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | Left Click | Select tile or open image (Ctrl+click adds or removes a tile from the selection, Shift+click selects the run from the last one clicked) |
 | Left Drag | Rectangle multi-select in grid |
 | Long Press (500 ms) | Enter tile selection mode |
-| Middle Drag | Pan in deep zoom |
+| Middle Drag | Pan in deep zoom (a plain left drag pans too, as does a two-finger touchpad scroll; Ctrl+left drag zooms into the framed region) |
 | Scroll Wheel | Zoom in/out or scroll |
 | Right Click | Context menu for the image or the tile under the pointer |
 | Pinch | Zoom in/out in deep zoom |

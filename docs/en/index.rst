@@ -225,7 +225,7 @@ Files Windows marks hidden — hidden in Explorer and the folder tree too — an
    * - Zoom in/out
      - Mouse wheel or touchpad pinch
    * - Pan
-     - Hold middle mouse button
+     - Hold middle mouse button, or drag with the left button, or scroll with two fingers on a touchpad; ``Ctrl``-drag frames a region to zoom into
    * - Previous image
      - ``Left Arrow`` (or swipe right on touchpad)
    * - Next image

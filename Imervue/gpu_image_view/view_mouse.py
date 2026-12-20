@@ -13,6 +13,21 @@ from Imervue.gpu_image_view.minimap import point_in_rect
 from Imervue.menu.right_click_menu import right_click_context_menu
 
 
+def left_drag_zooms(modifiers) -> bool:
+    """Whether a left-drag in deep zoom frames a zoom region (Ctrl held) instead of panning."""
+    return bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+
+
+def wheel_pans(pixel_dx: int, pixel_dy: int, modifiers) -> bool:
+    """Whether a wheel event in deep zoom pans: a touchpad's pixel scroll without Ctrl.
+
+    A mouse wheel reports no pixel delta and keeps zooming.
+    """
+    if modifiers & Qt.KeyboardModifier.ControlModifier:
+        return False
+    return bool(pixel_dx or pixel_dy)
+
+
 class ViewMouseMixin:
     """Mouse and wheel input of the viewer."""
 
@@ -38,6 +53,11 @@ class ViewMouseMixin:
             self._browse.reading_wheel(delta)
             return
         if self.deep_zoom:
+            pixels = event.pixelDelta()
+            if wheel_pans(pixels.x(), pixels.y(), event.modifiers()):
+                # A touchpad's two-finger scroll pans; Ctrl (or a pinch) zooms.
+                self._input.handle_middle_drag(pixels)
+                return
             self._input.handle_deep_zoom_wheel(event, delta)
 
     def _zoom_step(self, zoom_in: bool) -> None:
@@ -62,8 +82,7 @@ class ViewMouseMixin:
 
         # ===== 中鍵拖動 =====
         if event.button() == Qt.MouseButton.MiddleButton:
-            self._middle_dragging = True
-            self._last_pan_velocity = (0.0, 0.0)
+            self._begin_pan_drag(Qt.MouseButton.MiddleButton)
             return
 
         # ===== 右鍵 → 顯示選單 =====
@@ -86,7 +105,13 @@ class ViewMouseMixin:
             elif self.deep_zoom:
                 if self._browse.handle_deep_zoom_press(event.position()):
                     return
-                self._input.begin_zoom_band(event.position())
+                if left_drag_zooms(event.modifiers()):
+                    # Ctrl+drag frames a region to zoom into.
+                    self._input.begin_zoom_band(event.position())
+                else:
+                    # A plain drag pans: the rubber band used to take the left
+                    # button, so panning needed a middle button (no touchpad has one).
+                    self._begin_pan_drag(Qt.MouseButton.LeftButton)
             return
 
         super().mousePressEvent(event)
@@ -127,9 +152,19 @@ class ViewMouseMixin:
 
         self._input.handle_left_drag_select(event)
 
+    def _begin_pan_drag(self, button) -> None:
+        """Start a drag that pans (grid or deep zoom) until *button* is released."""
+        self._middle_dragging = True
+        self._pan_drag_button = button
+        self._last_pan_velocity = (0.0, 0.0)
+        if self.deep_zoom:
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+
     def mouseReleaseEvent(self, event):  # NOSONAR - Qt event override
-        if event.button() == Qt.MouseButton.MiddleButton:
+        if self._middle_dragging and event.button() == getattr(
+                self, "_pan_drag_button", Qt.MouseButton.MiddleButton):
             self._middle_dragging = False
+            self.unsetCursor()
             self._input.start_pan_momentum()
             return
         if event.button() == Qt.MouseButton.LeftButton and self._minimap_dragging:

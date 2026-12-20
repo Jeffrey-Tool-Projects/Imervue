@@ -226,7 +226,7 @@ Los archivos que Windows marca como ocultos — también ocultos en el Explorado
    * - Acercar/alejar
      - Rueda del ratón o pellizco en el touchpad
    * - Encuadre
-     - Mantenga pulsado el botón central del ratón
+     - Mantenga pulsado el botón central del ratón, o arrastrar con el botón izquierdo, o desplazar con dos dedos en el touchpad; ``Ctrl``-arrastrar enmarca una zona para ampliarla
    * - Imagen anterior
      - ``Left Arrow`` (o deslizar a la derecha en el touchpad)
    * - Imagen siguiente

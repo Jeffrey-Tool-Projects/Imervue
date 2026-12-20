@@ -223,7 +223,7 @@ Dateien, die Windows als versteckt markiert — auch im Explorer und im Ordnerba
    * - Heran-/Herauszoomen
      - Mausrad oder Touchpad-Pinch
    * - Schwenken
-     - Mittlere Maustaste halten
+     - Mittlere Maustaste halten, oder mit der linken Taste ziehen, oder auf dem Touchpad mit zwei Fingern scrollen; ``Ctrl``-Ziehen rahmt einen Bereich zum Hineinzoomen ein
    * - Vorheriges Bild
      - ``Pfeil links`` (oder auf Touchpad nach rechts wischen)
    * - Nächstes Bild

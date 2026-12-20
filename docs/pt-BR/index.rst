@@ -223,7 +223,7 @@ Arquivos que o Windows marca como ocultos — ocultos também no Explorer e na �
    * - Zoom in/out
      - Roda do mouse ou pinça no touchpad
    * - Deslocar
-     - Mantenha o botão do meio do mouse pressionado
+     - Mantenha o botão do meio do mouse pressionado, ou arrastar com o botão esquerdo, ou rolar com dois dedos no touchpad; ``Ctrl``-arrastar enquadra uma área para ampliar
    * - Imagem anterior
      - ``Seta Esquerda`` (ou deslize para a direita no touchpad)
    * - Próxima imagem

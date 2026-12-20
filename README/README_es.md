@@ -909,7 +909,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | Clic izquierdo | Seleccionar mosaico o abrir imagen (Ctrl+clic añade o quita un mosaico de la selección, Shift+clic selecciona la serie desde el último pulsado) |
 | Arrastre izquierdo | Selección rectangular múltiple en cuadrícula |
 | Pulsación larga (500 ms) | Entrar en modo de selección de mosaicos |
-| Arrastre del botón medio | Paneo en deep zoom |
+| Arrastre del botón medio | Paneo en deep zoom (arrastrar con el botón izquierdo y desplazar con dos dedos en el touchpad también desplazan; Ctrl+arrastrar amplía la zona enmarcada) |
 | Rueda de desplazamiento | Acercar/alejar o desplazar |
 | Clic derecho | Menú contextual de la imagen o del mosaico bajo el puntero |
 | Pellizco | Acercar/alejar en deep zoom |

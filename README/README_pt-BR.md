@@ -889,7 +889,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | Clique esquerdo | Selecionar tile ou abrir imagem (Ctrl+clique adiciona ou remove um tile da seleção, Shift+clique seleciona a sequência a partir do último clicado) |
 | Arrasto esquerdo | Multi-seleção retangular na grade |
 | Pressionar e segurar (500 ms) | Entrar no modo de seleção de tiles |
-| Arrasto do meio | Pan em deep zoom |
+| Arrasto do meio | Pan em deep zoom (arrastar com o botão esquerdo e rolar com dois dedos no touchpad também deslocam; Ctrl+arrastar amplia a área enquadrada) |
 | Roda de rolagem | Zoom in/out ou rolagem |
 | Clique direito | Menu de contexto da imagem ou do tile sob o ponteiro |
 | Pinça | Zoom in/out em deep zoom |
