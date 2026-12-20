@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 968 | 177,572 |
+| `tests/` | 968 | 177,576 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 241 | 46,360 |
 | `Imervue/gui/` | 267 | 42,356 |
 | `Imervue/image/` | 154 | 16,335 |
@@ -87,7 +87,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,915 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,058** | **364,813** |
+| **總計** | **2,058** | **364,817** |
 
 其中 `Imervue/` 套件本身 982 檔 / 168,117 行。
 

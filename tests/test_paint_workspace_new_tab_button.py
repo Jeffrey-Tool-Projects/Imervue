@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QToolButton
 
 from Imervue.paint import tool_state as ts
 from Imervue.paint.paint_workspace import PaintWorkspace
+from Imervue.paint.shortcut_registry import NEW_CANVAS_SHORTCUT
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 from _qt_skip import pytestmark  # noqa: E402,F401
@@ -39,9 +40,12 @@ def test_new_tab_button_tooltip_includes_shortcut(qapp):
     ws = PaintWorkspace()
     try:
         corner = ws._tabs.cornerWidget(Qt.Corner.TopRightCorner)   # noqa: SLF001
-        shortcut = ws._file_menu.actions()[0].shortcut().toString()
-        assert shortcut and shortcut in corner.toolTip()
-        assert shortcut in ws._welcome_hint._new_btn.toolTip()
+        # The "+" makes a tab of the default size; its tooltip names the key
+        # of New Canvas…, which asks for the size first.
+        keys = [a.shortcut().toString() for a in ws._file_menu.actions()]  # noqa: SLF001
+        assert NEW_CANVAS_SHORTCUT in keys
+        assert NEW_CANVAS_SHORTCUT in corner.toolTip()
+        assert NEW_CANVAS_SHORTCUT in ws._welcome_hint._new_btn.toolTip()  # noqa: SLF001
     finally:
         ws.deleteLater()
 
