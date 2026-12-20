@@ -3503,4 +3503,9 @@ korean_word_dict = {
     "live_preview_unavailable": "미리 보기 없음",
     "output_save_to": "저장 위치:",
     "output_save_as": "사본 저장 위치",
+    "effect_source_label": "적용 대상:",
+    "effect_source_this": "이 사진",
+    "effect_source_selection": "선택한 사진 {count}장",
+    "effect_batch_saved": "사본 {count}개를 저장했습니다",
+    "effect_batch_failed": "{count}개 실패",
 }

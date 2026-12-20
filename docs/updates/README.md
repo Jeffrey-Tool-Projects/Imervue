@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-50 | 2026-12-21 | Apply an effect to every selected photo | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-49 | 2026-12-21 | Effect dialogs show where the copy goes, and let you change it | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-48 | 2026-12-21 | A live preview in the effect dialogs | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-47 | 2026-12-21 | The apply-and-save tools open beside the window | #done #ux #tools | [2026-12](2026-12.md) |
@@ -199,6 +200,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 113 |
+| [2026-12.md](2026-12.md) | 2026-12 | 114 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

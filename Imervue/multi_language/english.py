@@ -3528,4 +3528,9 @@ english_word_dict = {
     "live_preview_unavailable": "No preview",
     "output_save_to": "Save to:",
     "output_save_as": "Save the copy as",
+    "effect_source_label": "Apply to:",
+    "effect_source_this": "This photo",
+    "effect_source_selection": "The {count} selected photos",
+    "effect_batch_saved": "Saved {count} copies",
+    "effect_batch_failed": "{count} failed",
 }

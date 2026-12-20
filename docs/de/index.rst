@@ -3101,7 +3101,7 @@ die angewendet und gleich gespeichert werden. Jeder ist ein schlanker Schiebereg
 über einer reinen NumPy-Transformation (Frame & Caption zeichnet mit Pillow; dieselbe
 Logik steht auch als MCP-Werkzeug bereit):
 
-``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` und ``Detail Equalizer`` zeigen oben im Dialog eine Live-Vorschau des Fotos, die kurz nach jeder Änderung mit demselben Effekt neu gezeichnet wird, den Apply & Save ausführt. Ihre Zeile **Save to** zeigt den Namen der Kopie und lässt einen anderen Ort oder Namen wählen.
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` und ``Detail Equalizer`` zeigen oben im Dialog eine Live-Vorschau des Fotos, die kurz nach jeder Änderung mit demselben Effekt neu gezeichnet wird, den Apply & Save ausführt. Ihre Zeile **Save to** zeigt den Namen der Kopie und lässt einen anderen Ort oder Namen wählen. Sind mehrere Miniaturen ausgewählt, bietet die Liste **Apply to** **The N selected photos** an: dieselben Einstellungen laufen im Hintergrund über jedes Foto, mit einer Kopie daneben; ein fehlschlagendes Foto wird gemeldet, die übrigen laufen weiter.
 
 - **Graduated Density** — ein linearer Neutraldichte-Gradient, festgelegt über Winkel,
   Härte und Versatz, optional eingefärbt; dunkelt Himmel oder Vordergrund ohne

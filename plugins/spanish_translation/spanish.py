@@ -2161,4 +2161,9 @@ spanish_word_dict.update({
     "live_preview_unavailable": "Sin vista previa",
     "output_save_to": "Guardar en:",
     "output_save_as": "Guardar la copia como",
+    "effect_source_label": "Aplicar a:",
+    "effect_source_this": "Esta foto",
+    "effect_source_selection": "Las {count} fotos seleccionadas",
+    "effect_batch_saved": "Se guardaron {count} copias",
+    "effect_batch_failed": "{count} fallaron",
 })

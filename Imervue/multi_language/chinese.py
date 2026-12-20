@@ -3484,4 +3484,9 @@ chinese_word_dict = {
     "live_preview_unavailable": "无法预览",
     "output_save_to": "保存到：",
     "output_save_as": "副本另存为",
+    "effect_source_label": "应用到：",
+    "effect_source_this": "这张照片",
+    "effect_source_selection": "选中的 {count} 张照片",
+    "effect_batch_saved": "已保存 {count} 份副本",
+    "effect_batch_failed": "{count} 张失败",
 }

@@ -2717,7 +2717,7 @@ bilateral 노이즈 감소와 언샤프 마스크 선명화를 결합합니다. 
 
 ``Extra Tools`` > ``Effects (Save a Copy)`` 에는 한 번 적용하고 저장하는 효과들이 모여 있습니다. 각 효과는 순수 NumPy 변환 위에 얇은 슬라이더 대화상자를 얹은 것이며(프레임 및 캡션만 Pillow로 그립니다), 같은 로직은 MCP 도구로도 제공됩니다:
 
-``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer``, ``Detail Equalizer``\ 는 대화상자 위쪽에 사진의 실시간 미리 보기를 보여 주며, 설정을 바꾸면 잠시 뒤 Apply & Save와 같은 효과로 다시 그립니다. **Save to** 줄에는 사본의 이름이 표시되며 다른 위치나 이름을 고를 수 있습니다.
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer``, ``Detail Equalizer``\ 는 대화상자 위쪽에 사진의 실시간 미리 보기를 보여 주며, 설정을 바꾸면 잠시 뒤 Apply & Save와 같은 효과로 다시 그립니다. **Save to** 줄에는 사본의 이름이 표시되며 다른 위치나 이름을 고를 수 있습니다. 썸네일을 여러 장 선택했다면 **Apply to** 목록에 **The N selected photos**\ 가 나타나며, 같은 설정을 백그라운드에서 각 사진에 적용해 옆에 사본을 저장합니다. 실패한 사진은 알려 주고 나머지는 계속 진행합니다.
 
 - **그러데이션 농도** (Graduated Density) — 각도, 경도, 오프셋으로 정의되는 선형 ND 그러데이션이며 색조를 입힐 수도 있습니다. 수동 마스크 없이 하늘이나 전경을 어둡게 합니다.
 - **톤 이퀄라이저** (Tone Equalizer) — 부드럽게 다듬은 마스크 위에서 휘도 구간마다 노출을 따로 조정합니다(검정부터 흰색까지 구간마다 슬라이더 하나). 조정이 장면의 톤을 따라갑니다.

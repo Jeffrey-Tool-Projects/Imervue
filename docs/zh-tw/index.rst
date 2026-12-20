@@ -2437,7 +2437,7 @@ bilateral 降噪，再以 unsharp mask 銳化。「僅亮度通道」會保留�
 效果，每個都是薄薄一層滑桿對話框、底層是純 NumPy 轉換（外框與說明文字用 Pillow
 繪製；同樣的邏輯也以 MCP 工具形式對外提供）：
 
-``Velvia``、``Emboss``、``Kaleidoscope``、``Polar Coordinates``、``Frosted Glass``、``Graduated Density``、``Defringe``、``Film Negative``、``Filmic Tone Map``、``Tone Equalizer`` 與 ``Detail Equalizer``\ 會在對話框頂端顯示照片的即時預覽，調整設定後稍候即以與 Apply & Save 相同的效果重繪。**Save to** 一列會顯示副本的檔名，也可選擇其他位置或名稱。
+``Velvia``、``Emboss``、``Kaleidoscope``、``Polar Coordinates``、``Frosted Glass``、``Graduated Density``、``Defringe``、``Film Negative``、``Filmic Tone Map``、``Tone Equalizer`` 與 ``Detail Equalizer``\ 會在對話框頂端顯示照片的即時預覽，調整設定後稍候即以與 Apply & Save 相同的效果重繪。**Save to** 一列會顯示副本的檔名，也可選擇其他位置或名稱。選取多張縮圖時，**Apply to** 清單會出現 **The N selected photos**\ ：以相同設定在背景逐張處理，在每張旁邊儲存副本；處理失敗的照片會被回報，其餘照片繼續。
 
 - **漸層減光（Graduated Density）** — 依角度、硬度與偏移定義的線性中性減光
   漸層，可加色調；免手繪遮罩就能壓暗天空或前景。

@@ -3484,4 +3484,9 @@ traditional_chinese_word_dict = {
     "live_preview_unavailable": "無法預覽",
     "output_save_to": "儲存到：",
     "output_save_as": "副本另存為",
+    "effect_source_label": "套用到：",
+    "effect_source_this": "這張照片",
+    "effect_source_selection": "選取的 {count} 張照片",
+    "effect_batch_saved": "已儲存 {count} 份副本",
+    "effect_batch_failed": "{count} 張失敗",
 }

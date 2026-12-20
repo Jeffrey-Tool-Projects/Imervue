@@ -3500,4 +3500,9 @@ japanese_word_dict = {
     "live_preview_unavailable": "プレビューなし",
     "output_save_to": "保存先：",
     "output_save_as": "コピーの保存先",
+    "effect_source_label": "適用先：",
+    "effect_source_this": "この写真",
+    "effect_source_selection": "選択した {count} 枚の写真",
+    "effect_batch_saved": "{count} 件のコピーを保存しました",
+    "effect_batch_failed": "{count} 件失敗",
 }
