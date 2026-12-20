@@ -2884,6 +2884,8 @@ GPS 地理標記
    python -m Imervue 資料夾路徑           # 直接開啟指定資料夾
    python -m Imervue --debug              # 啟用除錯模式
    python -m Imervue --software_opengl    # 使用軟體渲染（顯卡不支援時）
+   python -m Imervue a.jpg b.jpg c.jpg    # 開啟多個檔案，各開一個分頁
+   python -m Imervue --new-window         # 另開一個視窗
 
 無介面批次 CLI
 ^^^^^^^^^^^^^^

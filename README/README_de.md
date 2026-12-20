@@ -165,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | Debug-Modus aktivieren |
 | `--software_opengl` | Software-OpenGL-Rendering verwenden (setzt `QT_OPENGL=software` und `QT_ANGLE_PLATFORM=warp`) |
-| `file` | (Positionsargument) Beim Start zu öffnende Bilddatei oder Ordner |
+| `--new-window` | Ein eigenes Fenster starten, auch wenn Imervue bereits läuft |
+| `files` | (Positionsargument) Beim Start zu öffnende Bilddateien oder ein Ordner; jede Datei öffnet sich in einem eigenen Tab. Läuft Imervue bereits, öffnen sie sich stattdessen in diesem Fenster |
 
 ### Headless-Batch-CLI
 

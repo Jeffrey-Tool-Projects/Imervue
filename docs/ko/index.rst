@@ -3210,6 +3210,8 @@ PDF 로 배치합니다. 페이지 크기, 방향, 그리드, 여백, 간격, �
    python -m Imervue /path/to/folder      # 지정한 폴더 열기
    python -m Imervue --debug              # 디버그 모드 활성화
    python -m Imervue --software_opengl    # 소프트웨어 렌더링 사용 (GPU 미지원 시)
+   python -m Imervue a.jpg b.jpg c.jpg    # 여러 파일을 각각 탭으로 열기
+   python -m Imervue --new-window         # 별도의 창 열기
 
 헤드리스 배치 CLI
 ^^^^^^^^^^^^^^^^^

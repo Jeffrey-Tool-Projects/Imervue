@@ -3540,6 +3540,8 @@ Uso na Linha de Comando
    python -m Imervue /caminho/para/pasta      # Abrir uma pasta específica
    python -m Imervue --debug                  # Habilitar modo debug
    python -m Imervue --software_opengl        # Usar renderização por software (quando a GPU não é suportada)
+   python -m Imervue a.jpg b.jpg c.jpg    # Abrir vários arquivos, cada um numa aba
+   python -m Imervue --new-window         # Abrir uma janela separada
 
 CLI de lote sem interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -3047,6 +3047,8 @@ Web ギャラリー
    python -m Imervue /path/to/folder      # 指定したフォルダを開く
    python -m Imervue --debug              # デバッグモードを有効化
    python -m Imervue --software_opengl    # ソフトウェアレンダリングを使用（GPU 非対応時）
+   python -m Imervue a.jpg b.jpg c.jpg    # 複数のファイルをそれぞれのタブで開く
+   python -m Imervue --new-window         # 別のウィンドウを開く
 
 ヘッドレスバッチ CLI
 ^^^^^^^^^^^^^^^^^^^^

@@ -165,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | 디버그 모드 활성화 |
 | `--software_opengl` | 소프트웨어 OpenGL 렌더링 사용 (`QT_OPENGL=software` 및 `QT_ANGLE_PLATFORM=warp` 설정) |
-| `file` | (위치 인자) 시작 시 열 이미지 파일 또는 폴더 |
+| `--new-window` | Imervue가 이미 실행 중이어도 별도의 창을 엽니다 |
+| `files` | (위치 인자) 시작 시 열 이미지 파일들 또는 폴더. 파일마다 자체 탭에서 열립니다. Imervue가 이미 실행 중이면 그 창에서 열립니다 |
 
 ### 헤드리스 배치 CLI
 

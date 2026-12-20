@@ -3048,6 +3048,8 @@ GPS 地理标记
    python -m Imervue 文件夹路径           # 直接打开指定文件夹
    python -m Imervue --debug              # 启用调试模式
    python -m Imervue --software_opengl    # 使用软件渲染（显卡不支持时）
+   python -m Imervue a.jpg b.jpg c.jpg    # 打开多个文件，各开一个标签页
+   python -m Imervue --new-window         # 另开一个窗口
 
 无界面批处理 CLI
 ^^^^^^^^^^^^^^^^

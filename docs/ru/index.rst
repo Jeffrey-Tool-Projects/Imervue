@@ -3706,6 +3706,8 @@ Multi-Image — несколько изображений
    python -m Imervue /path/to/folder      # Открыть определённую папку
    python -m Imervue --debug              # Включить режим отладки
    python -m Imervue --software_opengl    # Использовать программный рендеринг (когда GPU не поддерживается)
+   python -m Imervue a.jpg b.jpg c.jpg    # Открыть несколько файлов, каждый во вкладке
+   python -m Imervue --new-window         # Открыть отдельное окно
 
 Пакетный CLI без интерфейса
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -165,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | Active le mode débogage |
 | `--software_opengl` | Utilise le rendu OpenGL logiciel (définit `QT_OPENGL=software` et `QT_ANGLE_PLATFORM=warp`) |
-| `file` | (positionnel) Fichier image ou dossier à ouvrir au démarrage |
+| `--new-window` | Lancer une fenêtre distincte même si Imervue est déjà lancé |
+| `files` | (positionnel) Fichiers image ou dossier à ouvrir au démarrage ; chaque fichier s'ouvre dans son propre onglet. Si Imervue est déjà lancé, ils s'ouvrent dans cette fenêtre |
 
 ### CLI de traitement par lots sans interface
 

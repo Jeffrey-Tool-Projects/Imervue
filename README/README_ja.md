@@ -165,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | デバッグモードを有効化 |
 | `--software_opengl` | ソフトウェア OpenGL レンダリングを使用(`QT_OPENGL=software` と `QT_ANGLE_PLATFORM=warp` を設定) |
-| `file` | (位置引数)起動時に開く画像ファイルまたはフォルダ |
+| `--new-window` | Imervue が起動中でも別のウィンドウを開く |
+| `files` | (位置引数)起動時に開く画像ファイルまたはフォルダ。各ファイルはそれぞれのタブで開きます。Imervue が既に起動していれば、そのウィンドウで開きます |
 
 ### ヘッドレスバッチ CLI
 

@@ -50,7 +50,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 
 | Path | Responsibility |
 | --- | --- |
-| `Imervue/__main__.py` | Process entry: frozen-build fixes (default OpenGL nt backend only on Windows), UTF-8 I/O, settings/theme/UI-scale before any widget, main window |
+| `Imervue/__main__.py` | Process entry: frozen-build fixes (default OpenGL nt backend only on Windows), UTF-8 I/O, single-instance hand-over, settings/theme/UI-scale before any widget, main window |
 | `Imervue/Imervue_main_window.py` | `ImervueMainWindow`: owns the tab widget and coordinates the six workspaces (Puppet and Desktop Pet tabs are added on demand by `main_window_feature_tabs.py`); its filter row, missing-file handling, folder watching, folder tabs, screen handling, view modes, status bar, browse modes, dock panels, workspace-tab switching and folder/file navigation with drag-and-drop come from the `Imervue/gui/main_window_*.py` mixins. The Imervue and Modify tabs are each a nested `QMainWindow` whose side panels are docks (`main_window_docks.py`) |
 | `Imervue/menu/` | Menu construction only; `extra_tools_menu.py` builds the Extra Tools tree, `extra_tools_open_*.py` hold the `_open_<feature>()` entry points |
 | `Imervue/gui/` | Qt dialogs and main-window widgets (develop panel, file tree, list/dual views, EXIF sidebar); most dialogs are shells over `Imervue/image/` |
@@ -101,7 +101,7 @@ Material drops keep their existing placement behavior.
 
 | Entry | File | Notes |
 | --- | --- | --- |
-| `py -m Imervue [--debug] [--software_opengl] [file]` | `Imervue/__main__.py` | GUI application |
+| `py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]` | `Imervue/__main__.py` | GUI application; a later launch hands its files to the running one (`system/single_instance.py`) |
 | `py -m Imervue.cli <subcommand>` | `Imervue/cli.py` | Headless batch; `list-ops` lists subcommands; every MCP tool is also a subcommand (`Imervue/cli_tools.py`) |
 | `py -m Imervue.mcp_server` | `Imervue/mcp_server/__main__.py` | Calls `run()` from `Imervue/mcp_server/server.py` (defined in `server_transport.py`) |
 | `exe/start_Imervue.py` | — | Launch shim for frozen builds |
@@ -195,7 +195,9 @@ folder-icon queries before enumeration to reduce competing disk work.
    (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
    at once without a tab; `create_menu()`) →
    `_init_plugin_system_example()` (`Imervue/integration_guide.py`) →
-   `PluginManager.discover_and_load()` → optional `open_path()` for a file given on the command line.
+   `PluginManager.discover_and_load()` → `InstanceServer` listens for later launches → optional
+   `open_launch_paths()` for the files given on the command line (each in a tab). A launch while
+   another Imervue runs (no `--new-window`) hands its paths to it over a per-user local socket and exits.
 2. **Browse and view** — `open_path()` (`gpu_image_view/images/image_loader.py`) →
    `FolderScanWorker` + `gpu_image_view/tile_loader.py` fill the tile wall → selecting an image
    starts `LoadDeepZoomWorker` with the stored recipe (`recipe_store.get_for_path()`) →

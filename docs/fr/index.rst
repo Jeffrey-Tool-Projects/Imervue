@@ -3643,6 +3643,8 @@ Utilisation en ligne de commande
    python -m Imervue /path/to/folder      # Open a specific folder
    python -m Imervue --debug              # Enable debug mode
    python -m Imervue --software_opengl    # Use software rendering (when GPU is unsupported)
+   python -m Imervue a.jpg b.jpg c.jpg    # Ouvrir plusieurs fichiers, chacun dans un onglet
+   python -m Imervue --new-window         # Lancer une fenêtre distincte
 
 CLI de traitement par lots sans interface
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

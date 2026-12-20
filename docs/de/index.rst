@@ -3661,6 +3661,8 @@ Kommandozeilen-Verwendung
    python -m Imervue /path/to/folder      # Bestimmten Ordner öffnen
    python -m Imervue --debug              # Debug-Modus aktivieren
    python -m Imervue --software_opengl    # Software-Rendering verwenden (wenn GPU nicht unterstützt)
+   python -m Imervue a.jpg b.jpg c.jpg    # Mehrere Dateien öffnen, jede in einem Tab
+   python -m Imervue --new-window         # Ein eigenes Fenster starten
 
 Headless-Batch-CLI
 ^^^^^^^^^^^^^^^^^^

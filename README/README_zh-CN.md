@@ -164,7 +164,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | 启用调试模式 |
 | `--software_opengl` | 使用软件 OpenGL 渲染（设置 `QT_OPENGL=software` 和 `QT_ANGLE_PLATFORM=warp`） |
-| `file` | （位置参数）启动时要打开的图片或文件夹 |
+| `--new-window` | 即使 Imervue 已在运行，也另开一个窗口 |
+| `files` | （位置参数）启动时要打开的图片或文件夹，每个文件各开一个标签页；若 Imervue 已在运行，则在该窗口中打开 |
 
 ### 无界面批处理 CLI
 

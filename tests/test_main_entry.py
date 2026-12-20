@@ -56,13 +56,23 @@ def test_set_windows_app_user_model_id_is_a_noop_off_windows(monkeypatch):
 def test_parse_args_defaults(monkeypatch):
     monkeypatch.setattr(sys, "argv", ["Imervue"])
     args = entry.parse_args()
-    assert (args.debug, args.software_opengl, args.file) == (False, False, None)
+    assert (args.debug, args.software_opengl, args.new_window, args.files) == (
+        False, False, False, [])
 
 
 def test_parse_args_reads_flags_and_file(monkeypatch):
-    monkeypatch.setattr(sys, "argv", ["Imervue", "--debug", "--software_opengl", "a.png"])
+    monkeypatch.setattr(sys, "argv", ["Imervue", "--debug", "--software_opengl", "--new-window",
+                                      "a.png", "b.png"])
     args = entry.parse_args()
-    assert (args.debug, args.software_opengl, args.file) == (True, True, "a.png")
+    assert (args.debug, args.software_opengl, args.new_window, args.files) == (
+        True, True, True, ["a.png", "b.png"])
+
+
+def test_launch_paths_keeps_existing_paths_made_absolute(tmp_path, monkeypatch):
+    (tmp_path / "a.png").write_bytes(b"")
+    monkeypatch.chdir(tmp_path)
+    assert entry.launch_paths(["a.png", "missing.png", str(tmp_path)]) == [
+        str(tmp_path / "a.png"), str(tmp_path)]
 
 
 class _Stream:

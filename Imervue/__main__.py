@@ -63,13 +63,37 @@ def parse_args():
         help="Enable software opengl"
     )
     parser.add_argument(
-        "file",
-        nargs="?",
-        default=None,
-        help="Image file or folder to open"
+        "--new-window",
+        action="store_true",
+        help="Start a separate Imervue even if one is already running"
+    )
+    parser.add_argument(
+        "files",
+        nargs="*",
+        default=[],
+        help="Image files or a folder to open (each file in a tab of its own)"
     )
 
     return parser.parse_args()
+
+
+def launch_paths(files: list[str]) -> list[str]:
+    """The given files and folders that exist, as absolute paths."""
+    return [os.path.abspath(path) for path in files if os.path.exists(path)]
+
+
+def _hand_over(paths: list[str]) -> bool:
+    """Give *paths* to an Imervue that is already running; ``True`` when one took them."""
+    from Imervue.system.single_instance import send_to_running_instance
+    return send_to_running_instance(paths)
+
+
+def _listen_for_launches(window) -> None:
+    """Let later launches hand their files to *window* instead of starting another copy."""
+    from Imervue.system.single_instance import InstanceServer
+    server = InstanceServer(window)
+    server.open_requested.connect(window.open_launch_paths)
+    server.listen()
 
 
 def main() -> int:
@@ -99,6 +123,10 @@ def main() -> int:
 
     _set_windows_app_user_model_id()
     app = QApplication(sys.argv)
+    paths = launch_paths(args.files)
+    single = not (args.new_window or args.debug)
+    if single and _hand_over(paths):
+        return 0
     icon = QIcon(str(_app_icon_path()))
     if not icon.isNull():
         app.setWindowIcon(icon)
@@ -116,13 +144,13 @@ def main() -> int:
     window = ImervueMainWindow(debug=args.debug)
     # 視窗位置由 _restore_window_geometry() 在 __init__ 中自動還原
     # 首次啟動時會 showMaximized()，之後記住上次的位置/大小/螢幕
+    if single:
+        _listen_for_launches(window)
 
     # 從命令列開啟指定檔案/資料夾
-    if args.file and os.path.exists(args.file):
-        from Imervue.gpu_image_view.images.image_loader import open_path
+    if paths:
         from Imervue.system.qt_timers import call_later
-        path = os.path.abspath(args.file)
-        call_later(100, window, lambda: open_path(main_gui=window.viewer, path=path))
+        call_later(100, window, lambda: window.open_launch_paths(paths))
 
     return app.exec()
 

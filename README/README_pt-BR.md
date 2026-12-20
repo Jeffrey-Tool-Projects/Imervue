@@ -165,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | Habilita o modo de depuração |
 | `--software_opengl` | Usa renderização OpenGL por software (define `QT_OPENGL=software` e `QT_ANGLE_PLATFORM=warp`) |
-| `file` | (posicional) Arquivo de imagem ou pasta a abrir na inicialização |
+| `--new-window` | Abrir uma janela separada mesmo se o Imervue já estiver aberto |
+| `files` | (posicional) Arquivos de imagem ou uma pasta a abrir na inicialização; cada arquivo abre em sua própria aba. Se o Imervue já estiver aberto, eles abrem naquela janela |
 
 ### CLI de lote sem interface
 
