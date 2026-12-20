@@ -3361,4 +3361,12 @@ korean_word_dict = {
     "shortcut_reserved": "{key}는 뷰어가 사용하므로 지정할 수 없습니다. Ctrl, Shift 또는 Alt를 함께 누르세요.",
     "effects_submenu": "효과 (사본 저장)",
     "modify_crop_in_recipe": "파일을 바꾸지 않고 잘랐습니다 — Ctrl+Z 또는 재설정으로 되돌릴 수 있습니다",
+    "paint_edit_cut": "잘라내기",
+    "paint_edit_copy": "복사",
+    "paint_edit_paste": "붙여넣기",
+    "paint_pasted_layer": "붙여넣은 레이어",
+    "paint_shortcut_cut": "잘라내기",
+    "paint_shortcut_copy": "복사",
+    "paint_shortcut_paste": "새 레이어로 붙여넣기",
+    "paint_shortcut_select_all": "모두 선택",
 }

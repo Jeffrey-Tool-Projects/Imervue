@@ -82,13 +82,15 @@ class ShortcutMixin:
         self._registry_shortcut("paint.layer.move_down", lambda: self._move_active_layer(up=False))
 
     def _bind_view_colour_tab_shortcuts(self) -> None:
-        """View (fit / actual-size), colour (swap / reset), deselect and
-        tab-cycle shortcuts, then the user's remaps from the registry."""
+        """View (fit / actual-size), colour (swap / reset) and tab-cycle
+        shortcuts, then the user's remaps from the registry.
+
+        Deselect (Ctrl+D) is an Edit-menu action with the clipboard verbs.
+        """
         self._registry_shortcut("paint.view.fit", self._fit_view)
         self._registry_shortcut("paint.view.actual_size", self._actual_size_view)
         self._registry_shortcut("paint.color.swap", self._state.swap_colors)
         self._registry_shortcut("paint.color.reset", self._state.reset_colors)
-        self._registry_shortcut("paint.edit.deselect", self._deselect_canvas)
         self._shortcut("Ctrl+Tab", lambda: self.cycle_active_tab(+1))
         self._shortcut("Ctrl+Shift+Tab", lambda: self.cycle_active_tab(-1))
 

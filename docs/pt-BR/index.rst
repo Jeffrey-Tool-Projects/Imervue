@@ -2586,8 +2586,10 @@ Paint
      - Desfazer
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Refazer
-   * - ``Ctrl + D``
-     - Desmarcar seleção
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Recortar / copiar os pixels selecionados da camada ativa (a camada inteira sem seleção); colar a área de transferência como camada nova, selecionada, onde foi copiada
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Selecionar tudo / Desmarcar seleção
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - Ajustar à janela / Tamanho real (100 %)
    * - ``X``
@@ -2599,7 +2601,7 @@ Paint
 
 As teclas das ferramentas estão listadas em *Paleta de Ferramentas (Tira Esquerda)*. ``Settings`` >
 ``Shortcuts…`` na aba Paint remapeia as teclas de ferramenta, tamanho do pincel, camada, desfazer /
-refazer, desmarcar, visualização e cor (``Ctrl + Y`` continua como segunda tecla de Refazer).
+refazer, área de transferência, selecionar tudo, desmarcar, visualização e cor (``Ctrl + Y`` continua como segunda tecla de Refazer).
 
 Video Edit
 ^^^^^^^^^^

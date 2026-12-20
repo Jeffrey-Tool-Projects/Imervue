@@ -3358,4 +3358,12 @@ japanese_word_dict = {
     "shortcut_reserved": "{key} はビューアーが使うため割り当てられません。Ctrl・Shift・Alt を組み合わせてください。",
     "effects_submenu": "エフェクト（コピーを保存）",
     "modify_crop_in_recipe": "ファイルを変更せずにトリミングしました — Ctrl+Z または「リセット」で元に戻せます",
+    "paint_edit_cut": "切り取り",
+    "paint_edit_copy": "コピー",
+    "paint_edit_paste": "貼り付け",
+    "paint_pasted_layer": "貼り付けたレイヤー",
+    "paint_shortcut_cut": "切り取り",
+    "paint_shortcut_copy": "コピー",
+    "paint_shortcut_paste": "新しいレイヤーとして貼り付け",
+    "paint_shortcut_select_all": "すべてを選択",
 }

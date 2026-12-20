@@ -2553,8 +2553,10 @@ Paint
      - Undo
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Redo
-   * - ``Ctrl + D``
-     - Deselect
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Cut / copy the active layer's selected pixels (the whole layer when nothing is selected); paste the clipboard as a new layer, selected, back where it was copied from
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Select all / Deselect
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - Fit to window / Actual size (100 %)
    * - ``X``
@@ -2565,7 +2567,7 @@ Paint
      - Next / previous Paint tab
 
 Tool keys are listed under *Tool Palette*. ``Settings`` > ``Shortcuts…`` in the Paint tab remaps
-the tool, brush-size, layer, undo / redo, deselect, view and colour keys (``Ctrl + Y`` stays as a
+the tool, brush-size, layer, undo / redo, clipboard, select-all, deselect, view and colour keys (``Ctrl + Y`` stays as a
 second Redo key).
 
 Video Edit

@@ -911,7 +911,8 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | 0-9 | Opacidade do pincel em passos de 10% |
 | Alt+[ / Alt+] | Mover camada ativa para baixo / cima |
 | Ctrl+[ / Ctrl+] | Mover a camada ativa para baixo / cima na pilha |
-| Ctrl+D | Desmarcar seleção |
+| Ctrl+X / Ctrl+C / Ctrl+V | Recortar / copiar os pixels selecionados da camada ativa (a camada inteira sem seleção); colar a área de transferência como camada nova, selecionada, onde foi copiada |
+| Ctrl+A / Ctrl+D | Selecionar tudo / Desmarcar seleção |
 | [ / ] | Diminuir / aumentar o tamanho do pincel em cerca de 15 %, com indicador de tamanho na tela |
 | Shift+[ / Shift+] | Diminuir / aumentar o tamanho do pincel em 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Adicionar camada / Duplicar camada / Mesclar para baixo |

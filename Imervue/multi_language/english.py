@@ -3386,4 +3386,12 @@ english_word_dict = {
     "shortcut_reserved": "{key} is kept by the viewer and cannot be assigned. Add Ctrl, Shift or Alt.",
     "effects_submenu": "Effects (Save a Copy)",
     "modify_crop_in_recipe": "Cropped without touching the file — Ctrl+Z or Reset brings it back",
+    "paint_edit_cut": "Cut",
+    "paint_edit_copy": "Copy",
+    "paint_edit_paste": "Paste",
+    "paint_pasted_layer": "Pasted",
+    "paint_shortcut_cut": "Cut",
+    "paint_shortcut_copy": "Copy",
+    "paint_shortcut_paste": "Paste as a new layer",
+    "paint_shortcut_select_all": "Select all",
 }

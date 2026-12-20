@@ -931,7 +931,8 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | 0-9 | Opacidad de pincel en pasos del 10 % |
 | Alt+[ / Alt+] | Bajar / subir un paso la capa activa |
 | Ctrl+[ / Ctrl+] | Mover la capa activa hacia abajo / arriba en la pila |
-| Ctrl+D | Deseleccionar |
+| Ctrl+X / Ctrl+C / Ctrl+V | Cortar / copiar los píxeles seleccionados de la capa activa (toda la capa si no hay selección); pegar el portapapeles como capa nueva, seleccionada, donde se copió |
+| Ctrl+A / Ctrl+D | Seleccionar todo / Deseleccionar |
 | [ / ] | Reducir / aumentar el tamaño del pincel un 15 % aprox., con indicador de tamaño en el lienzo |
 | Shift+[ / Shift+] | Reducir / aumentar el tamaño del pincel en 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Añadir capa / Duplicar capa / Combinar hacia abajo |

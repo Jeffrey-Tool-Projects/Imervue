@@ -2629,8 +2629,10 @@ Paint
      - Deshacer
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Rehacer
-   * - ``Ctrl + D``
-     - Deseleccionar
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Cortar / copiar los píxeles seleccionados de la capa activa (toda la capa si no hay selección); pegar el portapapeles como capa nueva, seleccionada, donde se copió
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Seleccionar todo / Deseleccionar
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - Ajustar a la ventana / Tamaño real (100 %)
    * - ``X``
@@ -2642,7 +2644,7 @@ Paint
 
 Las teclas de herramientas se enumeran en *Paleta de herramientas (Banda izquierda)*.
 ``Settings`` > ``Shortcuts…`` en la pestaña Paint reasigna las teclas de herramientas, tamaño de
-pincel, capas, deshacer / rehacer, deseleccionar, vista y color (``Ctrl + Y`` se mantiene como
+pincel, capas, deshacer / rehacer, portapapeles, seleccionar todo, deseleccionar, vista y color (``Ctrl + Y`` se mantiene como
 segunda tecla de Rehacer).
 
 Video Edit

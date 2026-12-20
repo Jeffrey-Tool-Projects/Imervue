@@ -3342,4 +3342,12 @@ chinese_word_dict = {
     "shortcut_reserved": "{key} 由查看器保留，无法分配。请加上 Ctrl、Shift 或 Alt。",
     "effects_submenu": "效果（另存副本）",
     "modify_crop_in_recipe": "已裁剪，文件没有改动——Ctrl+Z 或“重置”可以恢复",
+    "paint_edit_cut": "剪切",
+    "paint_edit_copy": "复制",
+    "paint_edit_paste": "粘贴",
+    "paint_pasted_layer": "粘贴的图层",
+    "paint_shortcut_cut": "剪切",
+    "paint_shortcut_copy": "复制",
+    "paint_shortcut_paste": "粘贴为新图层",
+    "paint_shortcut_select_all": "全选",
 }

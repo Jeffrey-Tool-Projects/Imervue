@@ -2663,8 +2663,10 @@ Paint
      - Rückgängig
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Wiederholen
-   * - ``Ctrl + D``
-     - Auswahl aufheben
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Ausgewählte Pixel der aktiven Ebene ausschneiden / kopieren (ohne Auswahl die ganze Ebene); die Zwischenablage als neue, ausgewählte Ebene an der Stelle einfügen, von der sie kopiert wurde
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Alles auswählen / Auswahl aufheben
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - An Fenster anpassen / Originalgröße (100 %)
    * - ``X``
@@ -2675,8 +2677,8 @@ Paint
      - Nächster / vorheriger Paint-Tab
 
 Die Werkzeugtasten stehen unter *Werkzeugpalette (linke Leiste)*. ``Settings`` > ``Shortcuts…`` im
-Paint-Tab belegt die Tasten für Werkzeuge, Pinselgröße, Layer, Rückgängig / Wiederholen, Auswahl
-aufheben, Ansicht und Farben neu (``Ctrl + Y`` bleibt eine zweite Taste für Wiederholen).
+Paint-Tab belegt die Tasten für Werkzeuge, Pinselgröße, Layer, Rückgängig / Wiederholen, Zwischenablage,
+Alles auswählen, Auswahl aufheben, Ansicht und Farben neu (``Ctrl + Y`` bleibt eine zweite Taste für Wiederholen).
 
 Video Edit
 ^^^^^^^^^^

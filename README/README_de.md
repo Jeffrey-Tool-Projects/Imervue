@@ -930,7 +930,8 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | 0-9 | Brush-Opazität in 10-%-Schritten |
 | Alt+[ / Alt+] | Aktiven Layer ab- / aufwärts schalten |
 | Ctrl+[ / Ctrl+] | Aktiven Layer im Stapel nach unten / oben verschieben |
-| Ctrl+D | Auswahl aufheben |
+| Ctrl+X / Ctrl+C / Ctrl+V | Ausgewählte Pixel der aktiven Ebene ausschneiden / kopieren (ohne Auswahl die ganze Ebene); die Zwischenablage als neue, ausgewählte Ebene an der Stelle einfügen, von der sie kopiert wurde |
+| Ctrl+A / Ctrl+D | Alles auswählen / Auswahl aufheben |
 | [ / ] | Pinselgröße um etwa 15 % verkleinern / vergrößern, mit Größenanzeige auf der Leinwand |
 | Shift+[ / Shift+] | Pinselgröße um 5 px verkleinern / vergrößern |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Layer hinzufügen / Layer duplizieren / Nach unten zusammenfügen |

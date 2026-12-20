@@ -883,7 +883,8 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | 0-9 | Opacité du pinceau par pas de 10 % |
 | Alt+[ / Alt+] | Descendre / monter le calque actif |
 | Ctrl+[ / Ctrl+] | Déplacer le calque actif vers le bas / le haut de la pile |
-| Ctrl+D | Désélectionner |
+| Ctrl+X / Ctrl+C / Ctrl+V | Couper / copier les pixels sélectionnés du calque actif (tout le calque sans sélection) ; coller le presse-papiers comme nouveau calque, sélectionné, à l'endroit d'où il a été copié |
+| Ctrl+A / Ctrl+D | Tout sélectionner / Désélectionner |
 | [ / ] | Diminuer / augmenter la taille du pinceau d'environ 15 %, avec l'affichage de la taille sur le canevas |
 | Shift+[ / Shift+] | Diminuer / augmenter la taille du pinceau de 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Ajouter un calque / Dupliquer le calque / Fusionner avec le calque inférieur |

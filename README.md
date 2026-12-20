@@ -939,7 +939,8 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | 0-9 | Brush opacity 10% steps |
 | Alt+[ / Alt+] | Step active layer down / up |
 | Ctrl+[ / Ctrl+] | Move active layer down / up the stack |
-| Ctrl+D | Deselect |
+| Ctrl+X / Ctrl+C / Ctrl+V | Cut / copy the active layer's selected pixels (the whole layer when nothing is selected); paste the clipboard as a new layer, selected, back where it was copied from |
+| Ctrl+A / Ctrl+D | Select all / Deselect |
 | [ / ] | Decrease / increase brush size by about 15 %, with an on-canvas size readout |
 | Shift+[ / Shift+] | Decrease / increase brush size by 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Add layer / Duplicate layer / Merge down |

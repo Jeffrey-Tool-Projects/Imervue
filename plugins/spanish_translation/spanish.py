@@ -2019,4 +2019,12 @@ spanish_word_dict.update({
     "shortcut_reserved": "{key} lo reserva el visor y no se puede asignar. Añade Ctrl, Shift o Alt.",
     "effects_submenu": "Efectos (guardar una copia)",
     "modify_crop_in_recipe": "Recortado sin tocar el archivo: Ctrl+Z o Restablecer lo deshacen",
+    "paint_edit_cut": "Cortar",
+    "paint_edit_copy": "Copiar",
+    "paint_edit_paste": "Pegar",
+    "paint_pasted_layer": "Pegado",
+    "paint_shortcut_cut": "Cortar",
+    "paint_shortcut_copy": "Copiar",
+    "paint_shortcut_paste": "Pegar como capa nueva",
+    "paint_shortcut_select_all": "Seleccionar todo",
 })

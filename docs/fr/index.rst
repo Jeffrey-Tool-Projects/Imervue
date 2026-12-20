@@ -2639,8 +2639,10 @@ Paint
      - Annuler
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Rétablir
-   * - ``Ctrl + D``
-     - Désélectionner
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Couper / copier les pixels sélectionnés du calque actif (tout le calque sans sélection) ; coller le presse-papiers comme nouveau calque, sélectionné, à l'endroit d'où il a été copié
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Tout sélectionner / Désélectionner
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - Ajuster à la fenêtre / Taille réelle (100 %)
    * - ``X``
@@ -2652,7 +2654,7 @@ Paint
 
 Les touches des outils sont listées sous *Palette d'outils (bande de gauche)*. ``Settings`` >
 ``Shortcuts…`` dans l'onglet Paint réassigne les touches des outils, de la taille du pinceau,
-des calques, d'annulation / rétablissement, de désélection, d'affichage et des couleurs
+des calques, d'annulation / rétablissement, du presse-papiers, de sélection totale, de désélection, d'affichage et des couleurs
 (``Ctrl + Y`` reste une seconde touche Rétablir).
 
 Video Edit
