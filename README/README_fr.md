@@ -790,6 +790,8 @@ Survolez les commandes, onglets, menus et éléments de listes ou de tableaux po
 
 ## Raccourcis clavier et souris
 
+**Instructions > Keyboard** affiche les touches telles que vous les avez attribuées dans **File > Keyboard Shortcuts** ; une touche réattribuée apparaît avec sa nouvelle combinaison.
+
 ### Navigation (tous les modes)
 
 | Raccourci | Action |

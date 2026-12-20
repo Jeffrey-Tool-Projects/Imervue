@@ -786,6 +786,8 @@ Modern Dark 与 Modern Light 采用更清晰的导航、面板层次与键盘焦
 
 ## 键盘与鼠标快捷键
 
+**Instructions > Keyboard** 会按你在 **File > Keyboard Shortcuts** 中的设置列出按键，重新指定的按键会显示新的组合。
+
 ### 导航（所有模式）
 
 | 快捷键 | 动作 |

@@ -788,6 +788,8 @@ Modern Dark와 Modern Light는 더 명확한 탐색, 패널 구분 및 키보드
 
 ## 키보드 및 마우스 단축키
 
+**Instructions > Keyboard**는 **File > Keyboard Shortcuts**에서 지정한 그대로 키를 보여 주므로, 바꾼 키는 새 조합으로 표시됩니다.
+
 ### 내비게이션 (모든 모드)
 
 | 단축키 | 동작 |

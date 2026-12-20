@@ -107,3 +107,44 @@ def test_error_report_unexpected_error_propagates(ui, monkeypatch):
     _report_outcome(monkeypatch, RuntimeError("bug"))
     with pytest.raises(RuntimeError):
         tip_menu._generate_error_report(ui)  # noqa: SLF001
+
+
+# ---------------------------------------------------------------------------
+# The Keyboard tab shows the keys as bound now
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def restore_bindings():
+    from Imervue.gui.shortcut_settings_dialog import shortcut_manager
+    yield
+    shortcut_manager.reset_to_defaults()
+
+
+def test_keys_text():
+    from Imervue.menu.tip_menu import keys_text
+    keys = {"a": "A", "b": "Shift+B", "none": ""}
+    assert keys_text("Esc", keys.get) == "Esc"
+    assert keys_text(("a",), keys.get) == "A"
+    assert keys_text(("a", "b"), keys.get) == "A  /  Shift+B"
+    assert keys_text(("none", "b"), keys.get) == "Shift+B"
+    assert keys_text(("none",), keys.get) == "\u2013"
+
+
+def test_every_named_action_is_a_remappable_one():
+    from Imervue.gui.shortcut_settings_dialog import DEFAULT_SHORTCUTS
+    from Imervue.menu.tip_menu import KEYBOARD_ROWS
+    named = {action for spec, _tip in KEYBOARD_ROWS if isinstance(spec, tuple) for action in spec}
+    assert named <= set(DEFAULT_SHORTCUTS)
+
+
+def test_the_tab_follows_a_remap(qapp, restore_bindings):
+    from PySide6.QtCore import Qt
+
+    from Imervue.gui.shortcut_settings_dialog import shortcut_manager
+    from Imervue.menu.tip_menu import _keyboard_shortcuts
+    rows = dict((tip, keys) for keys, tip in _keyboard_shortcuts())
+    assert rows["keyboard_f_tip"] == "F"
+    shortcut_manager.set_key("fullscreen", Qt.Key.Key_F11.value, 0)
+    rows = dict((tip, keys) for keys, tip in _keyboard_shortcuts())
+    assert rows["keyboard_f_tip"] == "F11"
+    assert rows["keyboard_control_esc_tip"] == "Esc"        # a fixed key stays as written

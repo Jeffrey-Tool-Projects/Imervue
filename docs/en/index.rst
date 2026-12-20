@@ -2384,6 +2384,8 @@ overwritten, so a plugin cannot break a shipped string.
 Keyboard Shortcuts Reference
 -----------------------------
 
+**Instructions > Keyboard** lists the keys as you have bound them in **File > Keyboard Shortcuts**, so a remapped key shows its new combination.
+
 Browsing
 ^^^^^^^^
 

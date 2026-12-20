@@ -2470,6 +2470,8 @@ compléter les traductions d'une langue existante ; les clés déjà présentes 
 Référence des raccourcis clavier
 --------------------------------
 
+**Instructions > Keyboard** affiche les touches telles que vous les avez attribuées dans **File > Keyboard Shortcuts** ; une touche réattribuée apparaît avec sa nouvelle combinaison.
+
 Navigation
 ^^^^^^^^^^
 

@@ -787,6 +787,8 @@ Modern Dark と Modern Light は、わかりやすいナビゲーション、パ
 
 ## キーボード & マウスショートカット
 
+**Instructions > Keyboard** には **File > Keyboard Shortcuts** で割り当てたとおりのキーが表示され、割り当てを変えたキーは新しい組み合わせで表示されます。
+
 ### ナビゲーション(全モード)
 
 | ショートカット | 動作 |

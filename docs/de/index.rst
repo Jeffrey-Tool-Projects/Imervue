@@ -2494,6 +2494,8 @@ ein Plugin kann also keine mitgelieferte Zeichenkette kaputt machen.
 Tastenkürzel-Referenz
 ---------------------
 
+**Instructions > Keyboard** zeigt die Tasten so, wie sie unter **File > Keyboard Shortcuts** belegt sind; eine neu belegte Taste erscheint mit ihrer neuen Kombination.
+
 Durchsuchen
 ^^^^^^^^^^^
 

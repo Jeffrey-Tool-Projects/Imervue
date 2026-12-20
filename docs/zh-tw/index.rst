@@ -1897,6 +1897,8 @@ Imervue 支援外掛擴充功能。
 所有快捷鍵一覽
 --------------
 
+**Instructions > Keyboard** 會依你在 **File > Keyboard Shortcuts** 中的設定列出按鍵，重新指定的按鍵會顯示新的組合。
+
 瀏覽
 ^^^^
 

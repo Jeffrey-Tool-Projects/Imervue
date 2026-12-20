@@ -838,6 +838,8 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 
 ## Atajos de teclado y ratón
 
+**Instructions > Keyboard** muestra las teclas tal como las asignaste en **File > Keyboard Shortcuts**, así que una tecla reasignada aparece con su nueva combinación.
+
 ### Navegación (todos los modos)
 
 | Atajo | Acción |

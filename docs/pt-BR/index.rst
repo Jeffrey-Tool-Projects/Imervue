@@ -2417,6 +2417,8 @@ consegue quebrar uma string de fábrica.
 Referência de Atalhos de Teclado
 --------------------------------
 
+**Instructions > Keyboard** mostra as teclas como você as definiu em **File > Keyboard Shortcuts**, então uma tecla remapeada aparece com a nova combinação.
+
 Navegação
 ^^^^^^^^^
 

@@ -2460,6 +2460,8 @@ un plugin no puede romper una cadena de fábrica.
 Referencia de atajos de teclado
 -------------------------------
 
+**Instructions > Keyboard** muestra las teclas tal como las asignaste en **File > Keyboard Shortcuts**, así que una tecla reasignada aparece con su nueva combinación.
+
 Navegación
 ^^^^^^^^^^
 

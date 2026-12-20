@@ -2063,6 +2063,8 @@ Imervue 停止运行。含示例的完整指南见
 所有快捷键一览
 --------------
 
+**Instructions > Keyboard** 会按你在 **File > Keyboard Shortcuts** 中的设置列出按键，重新指定的按键会显示新的组合。
+
 浏览
 ^^^^
 

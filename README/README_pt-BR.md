@@ -818,6 +818,8 @@ Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver
 
 ## Atalhos de teclado e mouse
 
+**Instructions > Keyboard** mostra as teclas como você as definiu em **File > Keyboard Shortcuts**, então uma tecla remapeada aparece com a nova combinação.
+
 ### Navegação (todos os modos)
 
 | Atalho | Ação |

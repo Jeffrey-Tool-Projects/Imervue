@@ -837,6 +837,8 @@ Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie 
 
 ## Tastatur- und Maus-Shortcuts
 
+**Instructions > Keyboard** zeigt die Tasten so, wie sie unter **File > Keyboard Shortcuts** belegt sind; eine neu belegte Taste erscheint mit ihrer neuen Kombination.
+
 ### Navigation (alle Modi)
 
 | Shortcut | Aktion |

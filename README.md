@@ -846,6 +846,8 @@ Hover over controls, workspace tabs, menus and list or table items for tips. Mis
 
 ## Keyboard & Mouse Shortcuts
 
+**Instructions > Keyboard** lists the keys as you have bound them in **File > Keyboard Shortcuts**, so a remapped key shows its new combination.
+
 ### Navigation (all modes)
 
 | Shortcut | Action |
