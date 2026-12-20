@@ -2445,7 +2445,7 @@ Cambie el idioma de la interfaz desde el menú ``Language``:
 - Japonés (日本語)
 
 El nuevo idioma se aplica de inmediato a todas las ventanas, menús y diálogos
-abiertos; no hace falta reiniciar. Cada entrada aparece en su propio idioma (con su nombre en el idioma actual entre paréntesis) y el idioma en uso está marcado.
+abiertos; no hace falta reiniciar. Cada entrada aparece en su propio idioma (con su nombre en el idioma actual entre paréntesis) y el idioma en uso está marcado. La primera ejecución arranca en el idioma del sistema si es uno de los cinco integrados; si no, en inglés.
 
 Los plugins pueden añadir idiomas propios. **Español** se distribuye exactamente así:
 instala el plugin ``spanish_translation`` desde el descargador de plugins y aparecerá en el

@@ -88,6 +88,14 @@ def _hand_over(paths: list[str]) -> bool:
     return send_to_running_instance(paths)
 
 
+def _adopt_system_language(first_run: bool) -> None:
+    """On the first run, start in the operating system's language when Imervue has it."""
+    from PySide6.QtCore import QLocale
+
+    from Imervue.system.first_run_language import adopt_system_language
+    adopt_system_language(first_run=first_run, locale_names=list(QLocale.system().uiLanguages()))
+
+
 def _listen_for_launches(window) -> None:
     """Let later launches hand their files to *window* instead of starting another copy."""
     from Imervue.system.single_instance import InstanceServer
@@ -137,7 +145,8 @@ def main() -> int:
     from Imervue.user_settings.user_setting_dict import read_user_setting
     from Imervue.system.ui_scale import load_and_apply_from_settings
     from Imervue.system.themes import load_and_apply_theme
-    read_user_setting()
+    first_run = not read_user_setting().is_file()
+    _adopt_system_language(first_run)
     load_and_apply_theme(app)
     load_and_apply_from_settings(app)
 

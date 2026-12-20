@@ -2369,7 +2369,7 @@ Switch the interface language from the ``Language`` menu:
 - Japanese (日本語)
 
 The new language applies at once to every open window, menu and dialog; no
-restart is needed. Each entry is named in its own language (with the current language's name for it in brackets), and the language in use is ticked.
+restart is needed. Each entry is named in its own language (with the current language's name for it in brackets), and the language in use is ticked. The very first run starts in the system's language when it is one of the five built-ins, otherwise in English.
 
 Plugins can add languages of their own. **Español** ships this way — install the
 ``spanish_translation`` plugin from the plugin downloader and it appears in the

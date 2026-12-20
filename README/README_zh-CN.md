@@ -1062,7 +1062,7 @@ python -m Imervue.mcp_server
 | 한국어 | `Korean` |
 | 日本語 | `Japanese` |
 
-从 **Language** 菜单切换。新语言会立即套用到所有已打开的窗口、菜单与对话框，无需重启。每个项目都以该语言本身的名称显示（括号内为当前语言的名称），正在使用的语言会打勾。
+从 **Language** 菜单切换。新语言会立即套用到所有已打开的窗口、菜单与对话框，无需重启。每个项目都以该语言本身的名称显示（括号内为当前语言的名称），正在使用的语言会打勾。第一次启动时，若系统语言是内置的五种之一就使用该语言，否则使用英语。
 
 插件可通过 `language_wrapper.register_language()` 注册全新语言，或通过 `get_translations()` 为内置语言补充翻译（已有键永远不会被覆盖，所以插件不可能弄坏内置字符串）。插件字符串若为空，或其 `{placeholders}` 与英文版不同，就会被丢弃并写入日志，界面改为显示内置文本，而不会出现空白或错误。**Español** 正是这样提供的 —— 从下载器安装 `spanish_translation` 插件后，它就会与五个内置语言一起出现在语言菜单中。详见 [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n)。
 
