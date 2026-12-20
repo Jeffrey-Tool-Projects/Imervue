@@ -6,6 +6,9 @@ Checkout-only release tooling, run by the workflows:
   cibuildwheel. Every wheel must hold the extension module, and the one this runner's Python can
   install is opened and the extension loaded straight from it, without installing the wheel or its
   dependencies. Two kernels are then called on plain ``memoryview`` buffers, with no NumPy.
+* ``python scripts/native_wheels.py load wheelhouse`` runs on an Intel Mac for each supported
+  Python, on the macOS wheels the arm64 runner cross-built: the x86_64 wheel for that Python must
+  be there and load, or the job fails.
 * ``python scripts/native_wheels.py verify dist`` runs in the publish jobs before anything is
   uploaded. ``dist`` must hold one sdist, the pure-Python wheel (the fallback for every other
   platform), and a platform wheel for each supported Python on each supported platform, all of one
@@ -131,6 +134,21 @@ def smoke_test(wheel: Path) -> str:
     return "label4 and flood_fill4 answer correctly"
 
 
+def load_own(directory: Path) -> list[str]:
+    """Load the wheel built for this interpreter and machine; fail when there is none.
+
+    ``check`` loads that wheel only when the runner built one. The macOS x86_64
+    wheels are cross-built on the arm64 runner, so a later job on an Intel Mac
+    downloads them and runs this, which must find and load its own.
+    """
+    wheels = sorted(directory.glob("*.whl"))
+    own = own_wheel(wheels)
+    if own is None:
+        raise WheelError(f"no wheel in {directory} for cp{sys.version_info.major}"
+                         f"{sys.version_info.minor} on {platform.machine()}")
+    return [f"loaded from {own.name}: {smoke_test(own)}"]
+
+
 def verify_dist(directory: Path) -> list[str]:
     """Check a whole release before upload; return the report lines."""
     sdists = [path.name for path in directory.glob("*.tar.gz")]
@@ -159,8 +177,8 @@ def verify_dist(directory: Path) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Run ``check <wheelhouse>`` or ``verify <dist>``; return the process exit code."""
-    commands = {"check": check_wheelhouse, "verify": verify_dist}
+    """Run ``check``, ``load`` (both on a wheelhouse) or ``verify <dist>``; return the exit code."""
+    commands = {"check": check_wheelhouse, "load": load_own, "verify": verify_dist}
     if len(argv) != 2 or argv[0] not in commands:
         print(__doc__, file=sys.stderr)
         return 2

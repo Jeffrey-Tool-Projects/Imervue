@@ -15,8 +15,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - user_setting_dict.py now measures 45 locally after the profile changes moved to profiles.py (38); it scored 76 on hosted Codacy before. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: once the dev merge lands on main, confirm the hosted scores of both files are under 80.
 
-- [UNVERIFIED] C++ kernels, macOS x86_64 wheels: they are cross-built on an arm64 runner and were never loaded; the other 14 native wheels load on their runners, and `Imervue` 1.0.110 shipped all 16.
-  Next: on an Intel Mac or an x86_64 Python under Rosetta, put the x86_64 wheels in a folder and run `python scripts/native_wheels.py check <folder>`, which loads the one that Python can install.
+- C++ kernels, macOS x86_64 wheels: `native-wheels.yml` now loads each Python's x86_64 wheel on an Intel Mac runner (`intel-mac` job, `native_wheels.py load`).
+  Next: confirm the job passes on the first dev push that carries it, then delete this item.
 
 - C++ kernels, what is left (small): every measured develop stage, the layer-stack blend and all 12 brush blend modes run in C++. Not ported:
   - film grain's noise (NumPy's random generator, about 0.56 s of a 4K colour grain); a C++ generator would change the grain;
