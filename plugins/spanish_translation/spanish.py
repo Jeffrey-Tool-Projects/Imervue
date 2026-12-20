@@ -2007,4 +2007,5 @@ spanish_word_dict.update({
     "preferences_section_confirmations": "Confirmaciones",
     "culling_auto_run": "Ejecutar descarte automático",
     "culling_auto_scope": "Sobre las {n} foto(s) seleccionada(s)",
+    "image_filter_more": "Más filtros",
 })

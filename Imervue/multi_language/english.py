@@ -3375,4 +3375,5 @@ english_word_dict = {
     "preferences_section_confirmations": "Confirmations",
     "culling_auto_run": "Run Auto-cull",
     "culling_auto_scope": "On the {n} selected photo(s)",
+    "image_filter_more": "More Filters",
 }

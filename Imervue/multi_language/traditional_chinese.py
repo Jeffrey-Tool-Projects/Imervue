@@ -3331,4 +3331,5 @@ traditional_chinese_word_dict = {
     "preferences_section_confirmations": "確認問題",
     "culling_auto_run": "執行自動篩選",
     "culling_auto_scope": "針對選取的 {n} 張相片",
+    "image_filter_more": "更多篩選",
 }

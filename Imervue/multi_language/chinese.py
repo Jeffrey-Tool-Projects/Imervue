@@ -3331,4 +3331,5 @@ chinese_word_dict = {
     "preferences_section_confirmations": "确认问题",
     "culling_auto_run": "执行自动筛选",
     "culling_auto_scope": "针对选取的 {n} 张照片",
+    "image_filter_more": "更多筛选",
 }

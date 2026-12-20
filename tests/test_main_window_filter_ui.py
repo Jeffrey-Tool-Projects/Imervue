@@ -90,6 +90,7 @@ def test_reversed_date_range_is_explained_and_ignored(host):
 
 
 def test_filter_inputs_fit_a_narrow_viewer_and_have_accessible_names(host, qapp):
+    host.bar.set_expanded(True)          # every input showing, as More Filters opens them
     host.bar.resize(520, host.bar.sizeHint().height())
     host.bar.show()
     qapp.processEvents()
@@ -147,6 +148,7 @@ def test_scaled_translated_filters_fit_with_long_tags(qapp, monkeypatch, percent
     try:
         width = round(520 * percent / 100)
         widget.tag_filter.setEditText("long-tag-" * 50)
+        widget.bar.set_expanded(True)
         widget.bar.resize(width, widget.bar.sizeHint().height())
         widget.bar.show()
         qapp.processEvents()
@@ -157,3 +159,33 @@ def test_scaled_translated_filters_fit_with_long_tags(qapp, monkeypatch, percent
     finally:
         widget.bar.deleteLater()
         widget.deleteLater()
+
+
+
+def test_more_filters_folds_the_extra_inputs_and_is_remembered(host):
+    """All six inputs stood above the wall at all times; the name search is enough by default."""
+    from Imervue.gui.image_filter_bar import EXPANDED_KEY
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    bar = host.bar
+    assert not bar.expanded
+    assert bar.filename.isHidden() is False
+    assert all(widget.isHidden() for widget in (bar.tag, bar.rating, bar.date_from,
+                                                 bar.date_to, bar.reset))
+    bar.more.click()
+    assert bar.expanded and not bar.tag.isHidden() and not bar.reset.isHidden()
+    assert user_setting_dict[EXPANDED_KEY] is True
+    other = FilterHost()
+    try:
+        assert other.bar.expanded                     # the choice carries to the next bar
+    finally:
+        other.bar.deleteLater()
+        other.deleteLater()
+    bar.set_expanded(False)
+    assert bar.tag.isHidden() and user_setting_dict[EXPANDED_KEY] is False
+
+
+def test_folded_filters_still_show_as_chips(host):
+    host.rating_filter.setCurrentIndex(3)
+    host.bar.update_conditions({"filename": "", "tag": "", "rating": ">=3",
+                                "date_from": "", "date_to": ""}, lambda field: None)
+    assert not host.bar.expanded and list(host.bar.condition_buttons) == ["rating"]

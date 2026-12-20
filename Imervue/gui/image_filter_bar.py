@@ -22,8 +22,16 @@ def filter_date(value: str) -> date | None:
         return None
 
 
+EXPANDED_KEY = "image_filter_expanded"
+
+
 class ImageFilterBar(QWidget):
-    """Two rows keep inputs usable when the folder and info docks are open."""
+    """A name search with More Filters for tag, rating and dates; active filters show as chips.
+
+    All six inputs used to stand in a grid of labels above the wall at all
+    times. The bar now shows the name search, the More Filters switch and the
+    chips of active filters; the other inputs fold away, and the choice is kept.
+    """
 
     changed = Signal()
 
@@ -37,47 +45,73 @@ class ImageFilterBar(QWidget):
         self._layout.setSpacing(gap)
         self._lang = ChainMap(language_wrapper.language_word_dict, english_word_dict)
         lang = self._lang
-        self.filename = self._text_field("image_filter_filename_placeholder", 0, 0)
+        self._advanced: list[QWidget] = []
+        self.filename = self._text_field("image_filter_filename_placeholder", 0, 0,
+                                         advanced=False)
+        self.more = QPushButton(lang.get("image_filter_more", "More Filters"))
+        self.more.setObjectName("filterMore")
+        self.more.setCheckable(True)
+        self.more.toggled.connect(self.set_expanded)
+        self._layout.addWidget(self.more, 1, 2)
         self.tag = QComboBox()
         self.tag.setEditable(True)
         self.tag.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
         self.tag.addItem(lang["image_filter_any_tag"], "")
         self.tag.currentTextChanged.connect(self.changed)
-        self._field(self.tag, "image_filter_tag", 0, 1)
+        self._field(self.tag, "image_filter_tag", 2, 0)
         self.rating = QComboBox()
         self.rating.addItem(lang["image_filter_any_rating"], "")
         for rating in range(1, 6):
             self.rating.addItem(f"≥ {rating} ★", f">={rating}")
         self.rating.currentIndexChanged.connect(self.changed)
-        self._field(self.rating, "list_col_rating", 0, 2)
-        self.date_from = self._text_field("image_filter_date_from", 2, 0, is_date=True)
-        self.date_to = self._text_field("image_filter_date_to", 2, 1, is_date=True)
+        self._field(self.rating, "list_col_rating", 2, 1)
+        self.date_from = self._text_field("image_filter_date_from", 4, 0, is_date=True)
+        self.date_to = self._text_field("image_filter_date_to", 4, 1, is_date=True)
         self.reset = QPushButton(lang["image_filter_reset"])
         self.reset.setEnabled(False)
-        self._layout.addWidget(self.reset, 3, 2, 1, 2)
+        self._layout.addWidget(self.reset, 5, 2, 1, 2)
+        self._advanced.append(self.reset)
         self.missing = QPushButton(lang.get("missing_batch_menu", "Missing"))
         self._layout.addWidget(self.missing, 1, 3)
         self.feedback = QLabel()
         self.feedback.setObjectName("filterFeedback")
         self.feedback.setWordWrap(True)
         self.feedback.setVisible(False)
-        self._layout.addWidget(self.feedback, 4, 0, 1, 4)
+        self._layout.addWidget(self.feedback, 6, 0, 1, 4)
         for column in range(3):
             self._layout.setColumnStretch(column, 1)
         self.summary = QLabel()
         self.summary.setObjectName("filterSummary")
         self.summary.setTextFormat(Qt.TextFormat.PlainText)
         self.summary.setWordWrap(True)
-        self._layout.addWidget(self.summary, 5, 0, 1, 4)
+        self._layout.addWidget(self.summary, 7, 0, 1, 4)
         self.retained = QLabel(lang.get("image_filter_retained",
                                        "The opened image is outside these filters."))
         self.retained.setObjectName("filterRetainedImage")
         self.retained.setWordWrap(True)
         self.retained.hide()
-        self._layout.addWidget(self.retained, 6, 0, 1, 4)
+        self._layout.addWidget(self.retained, 8, 0, 1, 4)
         self._conditions = QGridLayout()
-        self._layout.addLayout(self._conditions, 7, 0, 1, 4)
+        self._layout.addLayout(self._conditions, 9, 0, 1, 4)
         self.condition_buttons: dict[str, QPushButton] = {}
+        from Imervue.user_settings.user_setting_dict import user_setting_dict
+        self.set_expanded(user_setting_dict.get(EXPANDED_KEY) is True)
+
+    def set_expanded(self, expanded: bool) -> None:
+        """Show or fold away the tag, rating and date inputs (remembered for next time)."""
+        for widget in self._advanced:
+            widget.setVisible(expanded)
+        if self.more.isChecked() != expanded:
+            self.more.setChecked(expanded)
+        from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
+        if user_setting_dict.get(EXPANDED_KEY) != expanded:
+            user_setting_dict[EXPANDED_KEY] = expanded
+            schedule_save()
+
+    @property
+    def expanded(self) -> bool:
+        """Whether the tag, rating and date inputs are showing."""
+        return self.more.isChecked()
 
     def update_conditions(self, state: dict[str, str], clear_condition) -> None:
         """Show each active input as a removable condition without losing others."""
@@ -114,7 +148,8 @@ class ImageFilterBar(QWidget):
         self.summary.setToolTip(folder)
         self.retained.setVisible(retained)
 
-    def _field(self, widget: QWidget, key: str, row: int, column: int) -> None:
+    def _field(self, widget: QWidget, key: str, row: int, column: int, *,
+               advanced: bool = True) -> None:
         title = self._lang[key]
         label = QLabel(title)
         label.setBuddy(widget)
@@ -127,13 +162,16 @@ class ImageFilterBar(QWidget):
         widget.setMinimumWidth(scaled_px(80))
         self._layout.addWidget(label, row, column)
         self._layout.addWidget(widget, row + 1, column)
+        if advanced:
+            self._advanced += [label, widget]
 
-    def _text_field(self, key: str, row: int, column: int, *, is_date=False) -> QLineEdit:
+    def _text_field(self, key: str, row: int, column: int, *, is_date=False,
+                    advanced: bool = True) -> QLineEdit:
         field = QLineEdit()
         field.setClearButtonEnabled(True)
         placeholder = "YYYY-MM-DD" if is_date else self._lang[key]
         field.setPlaceholderText(placeholder)
-        self._field(field, key, row, column)
+        self._field(field, key, row, column, advanced=advanced)
         field.textChanged.connect(self.changed)
         return field
 
