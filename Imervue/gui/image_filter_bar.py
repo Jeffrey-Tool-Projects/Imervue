@@ -4,9 +4,9 @@ from __future__ import annotations
 from collections import ChainMap
 from datetime import date
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QDate, Qt, Signal
 from PySide6.QtWidgets import (
-    QComboBox, QGridLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QWidget,
+    QCalendarWidget, QComboBox, QGridLayout, QLabel, QLineEdit, QPushButton, QSizePolicy, QWidget,
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -172,8 +172,38 @@ class ImageFilterBar(QWidget):
         placeholder = "YYYY-MM-DD" if is_date else self._lang[key]
         field.setPlaceholderText(placeholder)
         self._field(field, key, row, column, advanced=advanced)
+        if is_date:
+            self._add_calendar(field)
         field.textChanged.connect(self.changed)
         return field
+
+    def _add_calendar(self, field: QLineEdit) -> None:
+        """A calendar button in a date field: dates had to be typed as YYYY-MM-DD."""
+        from PySide6.QtWidgets import QStyle
+        icon = self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView)
+        action = field.addAction(icon, QLineEdit.ActionPosition.TrailingPosition)
+        action.setToolTip(self._lang.get("image_filter_pick_date", "Pick a date"))
+        action.triggered.connect(lambda: self.pick_date(field))
+
+    def pick_date(self, field: QLineEdit) -> QCalendarWidget:
+        """Pop a calendar under *field*; a chosen day is written into it as YYYY-MM-DD."""
+        from PySide6.QtWidgets import QMenu, QWidgetAction
+        menu = QMenu(field)
+        calendar = QCalendarWidget(menu)
+        current = filter_date(field.text())
+        if current is not None:
+            calendar.setSelectedDate(QDate(current.year, current.month, current.day))
+        holder = QWidgetAction(menu)
+        holder.setDefaultWidget(calendar)
+        menu.addAction(holder)
+
+        def chosen(day: QDate) -> None:
+            field.setText(day.toString("yyyy-MM-dd"))
+            menu.close()
+
+        calendar.clicked.connect(chosen)
+        menu.popup(field.mapToGlobal(field.rect().bottomLeft()))
+        return calendar
 
     def update_feedback(self, *, active: bool) -> None:
         """Explain ignored input without modal dialogs or stealing keyboard focus."""

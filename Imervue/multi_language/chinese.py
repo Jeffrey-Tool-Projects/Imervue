@@ -3332,4 +3332,5 @@ chinese_word_dict = {
     "culling_auto_run": "执行自动筛选",
     "culling_auto_scope": "针对选取的 {n} 张照片",
     "image_filter_more": "更多筛选",
+    "image_filter_pick_date": "选择日期",
 }

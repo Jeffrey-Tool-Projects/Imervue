@@ -3351,4 +3351,5 @@ korean_word_dict = {
     "culling_auto_run": "자동 선별 실행",
     "culling_auto_scope": "선택한 사진 {n}장 대상",
     "image_filter_more": "필터 더 보기",
+    "image_filter_pick_date": "날짜 선택",
 }

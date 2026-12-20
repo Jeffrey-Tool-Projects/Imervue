@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-10 | 2026-12-21 | Filter dates can be picked from a calendar | #done #ux #browse | [2026-12](2026-12.md) |
 | U-20261221-09 | 2026-12-21 | Browse filter bar folds away all but the name search | #done #ux #browse | [2026-12](2026-12.md) |
 | U-20261221-08 | 2026-12-21 | Tags & Albums, Staging Tray and Auto-Tag open beside the window | #done #ux #library | [2026-12](2026-12.md) |
 | U-20261221-07 | 2026-12-21 | One auto-cull: three methods in the Culling dialog, all off the GUI thread | #done #ux #culling | [2026-12](2026-12.md) |
@@ -159,6 +160,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 73 |
+| [2026-12.md](2026-12.md) | 2026-12 | 74 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

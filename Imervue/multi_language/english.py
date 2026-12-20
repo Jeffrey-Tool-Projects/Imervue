@@ -3376,4 +3376,5 @@ english_word_dict = {
     "culling_auto_run": "Run Auto-cull",
     "culling_auto_scope": "On the {n} selected photo(s)",
     "image_filter_more": "More Filters",
+    "image_filter_pick_date": "Pick a date",
 }

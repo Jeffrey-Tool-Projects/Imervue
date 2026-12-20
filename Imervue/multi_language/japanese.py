@@ -3348,4 +3348,5 @@ japanese_word_dict = {
     "culling_auto_run": "自動選別を実行",
     "culling_auto_scope": "選択した {n} 枚の写真が対象",
     "image_filter_more": "その他のフィルター",
+    "image_filter_pick_date": "日付を選ぶ",
 }

@@ -189,3 +189,16 @@ def test_folded_filters_still_show_as_chips(host):
     host.bar.update_conditions({"filename": "", "tag": "", "rating": ">=3",
                                 "date_from": "", "date_to": ""}, lambda field: None)
     assert not host.bar.expanded and list(host.bar.condition_buttons) == ["rating"]
+
+
+def test_a_date_can_be_picked_from_a_calendar(host):
+    """Dates had to be typed as YYYY-MM-DD; the field now carries a calendar button."""
+    from PySide6.QtCore import QDate
+    field = host.date_from_filter
+    assert len(field.actions()) >= 1
+    calendar = host.bar.pick_date(field)
+    calendar.clicked.emit(QDate(2024, 5, 17))
+    assert field.text() == "2024-05-17"
+    again = host.bar.pick_date(field)                 # opens on the date already set
+    assert again.selectedDate() == QDate(2024, 5, 17)
+    again.parent().close()
