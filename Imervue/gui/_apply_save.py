@@ -236,14 +236,30 @@ def finish_save(dialog, ok: bool, message: str, failed_key: str, failed_fallback
         dialog.accept()
 
 
-def show_toast(viewer, text: str, *, error: bool = False) -> None:
+def show_toast(viewer, text: str, *, error: bool = False, action=None) -> None:
     """Show *text* in the main window's toast (an error toast if *error*); no toast, no-op.
 
-    Plugins import this through ``Imervue.plugin.tool_dialog`` (plugin API 2).
+    *action* is an optional ``(label, callback)`` button on the toast. Plugins
+    import this through ``Imervue.plugin.tool_dialog`` (plugin API 2).
     """
     toast = getattr(getattr(viewer, "main_window", None), "toast", None)
-    if toast is not None:
-        (toast.error if error else toast.info)(text)
+    if toast is None:
+        return
+    show = toast.error if error else toast.info
+    if action is None:
+        show(text)
+    else:
+        show(text, action=action)
+
+
+def open_result(viewer, path: str) -> bool:
+    """Show a tool's saved copy in the viewer (the "Open" button of its toast)."""
+    window = getattr(viewer, "main_window", None)
+    navigate = getattr(window, "navigate_to_path", None)
+    if not callable(navigate) or not Path(path).is_file():
+        return False
+    navigate(str(path))
+    return True
 
 
 def notify_saved(
@@ -256,6 +272,10 @@ def notify_saved(
     """
     lang = language_wrapper.language_word_dict
     if ok:
-        show_toast(viewer, lang.get(done_key, done_fallback).format(path=Path(message).name))
+        # The copy lands beside the original; the button shows it, so the user
+        # does not have to go and find it in the folder.
+        show_toast(viewer, lang.get(done_key, done_fallback).format(path=Path(message).name),
+                   action=(lang.get("tool_open_result", "Open"),
+                           lambda: open_result(viewer, message)))
     else:
         show_toast(viewer, f"{lang.get(failed_key, failed_fallback)}: {message}", error=True)

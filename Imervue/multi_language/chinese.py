@@ -3300,4 +3300,5 @@ chinese_word_dict = {
     "paint_history_edit": "编辑",
     "video_edit_replace_title": "替换剪辑清单？",
     "video_edit_replace_text": "打开另一个视频会丢弃你为 {name} 建立的片段。",
+    "tool_open_result": "打开",
 }

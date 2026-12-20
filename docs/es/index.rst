@@ -587,7 +587,7 @@ volver a ejecutarlas guarda ``photo_clahe_1.png`` en vez de reemplazar el últim
 resultado. **Auto-Rotate by EXIF**, las copias de **Batch EXIF Strip** y **Split Pages…** numeran sus archivos de la misma manera. La receta y las copias virtuales de una foto la acompañan cuando Imervue la gira
 sin pérdida (el recorte gira con ella) o reescribe su EXIF (geoetiquetado GPS,
 editor EXIF); una receta con máscaras locales, capas, destello de lente o etiquetas
-de rostros se queda con la versión sin girar hasta que se vuelve a girar.
+de rostros se queda con la versión sin girar hasta que se vuelve a girar. El aviso de la copia de una herramienta tiene un botón **Abrir** que la muestra en el visor.
 
 Guardar y deshacer
 ^^^^^^^^^^^^^^^^^^

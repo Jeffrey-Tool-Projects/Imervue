@@ -181,8 +181,11 @@ class _Recorder:
         self.accepted = False
         self.running = True
         self.progress_shown = True
-        toast = SimpleNamespace(info=lambda m: self.toasts.append(("info", m)),
-                                error=lambda m: self.toasts.append(("error", m)))
+        self.actions: list = []
+        toast = SimpleNamespace(
+            info=lambda m, action=None: (self.toasts.append(("info", m)),
+                                         self.actions.append(action)),
+            error=lambda m, action=None: self.toasts.append(("error", m)))
         self._viewer = SimpleNamespace(main_window=SimpleNamespace(toast=toast))
         self._progress = SimpleNamespace(setVisible=self._set_progress)
         self._run_btn = SimpleNamespace(setEnabled=self._set_enabled)
@@ -300,3 +303,26 @@ def test_save_rgba_refuses_an_unwritable_extension(tmp_path):
     from Imervue.gui._apply_save import save_rgba
     with pytest.raises(ValueError, match="cr2"):
         save_rgba(np.zeros((2, 2, 4), dtype=np.uint8), str(tmp_path / "copy.cr2"))
+
+
+def test_a_saved_copy_toast_opens_the_copy(tmp_path):
+    """The copy landed beside the original with only its name in a toast; now a button shows it."""
+    from Imervue.gui._apply_save import finish_save
+    out = tmp_path / "photo_clahe.png"
+    out.write_bytes(b"x")
+    rec = _Recorder()
+    opened: list = []
+    rec._viewer.main_window.navigate_to_path = opened.append
+    finish_save(rec, True, str(out), "k", "failed")
+    label, open_it = rec.actions[-1]
+    assert label == "Open"
+    open_it()
+    assert opened == [str(out)]
+
+
+def test_open_result_refuses_a_missing_file(tmp_path):
+    from types import SimpleNamespace
+
+    from Imervue.gui._apply_save import open_result
+    viewer = SimpleNamespace(main_window=SimpleNamespace(navigate_to_path=lambda _p: None))
+    assert open_result(viewer, str(tmp_path / "gone.png")) is False

@@ -1974,4 +1974,5 @@ spanish_word_dict.update({
     "paint_history_edit": "Edición",
     "video_edit_replace_title": "¿Reemplazar la lista de cortes?",
     "video_edit_replace_text": "Abrir otro vídeo descarta los segmentos que hiciste para {name}.",
+    "tool_open_result": "Abrir",
 })

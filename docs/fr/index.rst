@@ -578,7 +578,7 @@ lieu de remplacer le dernier résultat. **Auto-Rotate by EXIF**, les copies de *
 pivoter sans perte (le recadrage pivote avec elle) ou réécrit son EXIF (géomarquage
 GPS, éditeur EXIF) ; une recette avec des masques locaux, des calques, un reflet
 d'objectif ou des étiquettes de visages reste avec la version non pivotée jusqu'à ce
-qu'on la repivote.
+qu'on la repivote. La notification d'une copie produite par un outil a un bouton **Open** qui l'affiche dans la visionneuse.
 
 Enregistrer et annuler
 ^^^^^^^^^^^^^^^^^^^^^^

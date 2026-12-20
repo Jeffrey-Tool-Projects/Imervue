@@ -580,7 +580,7 @@ ihr Ergebnis neben dem Original als ``photo_clahe.png``; ein erneuter Lauf speic
 ``photo_clahe_1.png``, statt das letzte Ergebnis zu ersetzen. **Auto-Rotate by EXIF**, die Kopien von **Batch EXIF Strip** und **Split Pages…** nummerieren ihre Dateien genauso. Rezept und virtuelle Kopien eines Fotos bleiben bei ihm, wenn
 Imervue es verlustfrei dreht (der Zuschnitt dreht mit) oder sein EXIF neu schreibt
 (GPS-Geotag, EXIF-Editor); ein Rezept mit lokalen Masken, Ebenen, Linsenreflex oder
-Gesichtstags bleibt bei der ungedrehten Fassung, bis sie zurückgedreht wird.
+Gesichtstags bleibt bei der ungedrehten Fassung, bis sie zurückgedreht wird. Die Meldung zur Kopie eines Werkzeugs hat eine Schaltfläche **Open**, die sie im Viewer zeigt.
 
 Speichern und rückgängig
 ^^^^^^^^^^^^^^^^^^^^^^^^
