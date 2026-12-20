@@ -55,3 +55,30 @@ class TestLoadGroups:
                 monkeypatch.setitem(user_setting_dict, key, stored)
         assert mod.TagFilterDialog._load_tags() == {}
         assert mod.TagFilterDialog._load_albums() == {}
+
+
+def test_the_tag_and_album_submenus_list_what_exists_when_opened(qapp):
+    """They were built once at start-up, so a tag added later was missing until a restart."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMainWindow
+
+    from Imervue.menu import filter_menu
+    from Imervue.user_settings import tags
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    window = QMainWindow()
+    window.viewer = SimpleNamespace()
+    user_setting_dict["albums"] = {}
+    try:
+        menu = filter_menu.build_filter_menu(window)
+        by_tag = next(a.menu() for a in menu.actions() if a.menu() and "Tag" in a.text())
+        assert [a.text() for a in by_tag.actions()] == ["(No tags)"]
+        tags.add_tag("sunset", "C:/p/a.jpg")
+        by_tag.aboutToShow.emit()
+        assert [a.text() for a in by_tag.actions()] == ["sunset  (1)"]
+        tags.create_album("Trip")
+        by_album = next(a.menu() for a in menu.actions() if a.menu() and "Album" in a.text())
+        by_album.aboutToShow.emit()
+        assert any(a.text().startswith("Trip") for a in by_album.actions())
+    finally:
+        window.deleteLater()

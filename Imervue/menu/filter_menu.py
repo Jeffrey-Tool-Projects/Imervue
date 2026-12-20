@@ -38,8 +38,10 @@ def build_filter_menu(ui: ImervueMainWindow):
     _add_rating_menu(ui, filter_menu, lang)
 
     # ===== 依標籤 / 依相簿 =====
-    _build_tag_filter(ui, filter_menu.addMenu(lang.get("filter_by_tag", "By Tag")))
-    _build_album_filter(ui, filter_menu.addMenu(lang.get("filter_by_album", "By Album")))
+    # Built as they open: a tag or album added since start-up was missing until a restart.
+    _live_submenu(ui, filter_menu.addMenu(lang.get("filter_by_tag", "By Tag")), _build_tag_filter)
+    _live_submenu(ui, filter_menu.addMenu(lang.get("filter_by_album", "By Album")),
+                  _build_album_filter)
 
     filter_menu.addSeparator()
 
@@ -70,6 +72,16 @@ def build_filter_menu(ui: ImervueMainWindow):
 
     ui._filter_menu = filter_menu
     return filter_menu
+
+
+def _live_submenu(ui: ImervueMainWindow, menu, build) -> None:
+    """Fill *menu* with *build* now and again each time it opens, so it lists what exists."""
+    def refill() -> None:
+        menu.clear()
+        build(ui, menu)
+
+    refill()
+    menu.aboutToShow.connect(refill)
 
 
 def _add_extension_menu(ui: ImervueMainWindow, filter_menu, lang: dict) -> None:
