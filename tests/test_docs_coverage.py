@@ -65,6 +65,11 @@ def plugin_hooks() -> list[str]:
     return [*hooks, "register_languages", "get_translations"]
 
 
+def shown_text(label: str) -> str:
+    from Imervue.gui.menu_tree import shown_text as menu_text
+    return menu_text(label)
+
+
 class _RecordingMenu:
     """Stands in for a QMenu: remembers every action label under its menu path."""
 
@@ -73,10 +78,11 @@ class _RecordingMenu:
         self._path = path
 
     def addMenu(self, title: str) -> _RecordingMenu:  # noqa: N802 - Qt API
-        return _RecordingMenu(self._labels, (*self._path, title))
+        return _RecordingMenu(self._labels, (*self._path, shown_text(title)))
 
     def addAction(self, text: str) -> SimpleNamespace:  # noqa: N802 - Qt API
-        self._labels.append((*self._path, text))
+        # As the menu shows it: a "&&" escaped for Qt reads as one "&".
+        self._labels.append((*self._path, shown_text(text)))
         return SimpleNamespace(triggered=SimpleNamespace(connect=lambda _slot: None))
 
     def __getattr__(self, _name):   # setObjectName, addSeparator, ...
