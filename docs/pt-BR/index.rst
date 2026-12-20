@@ -3103,7 +3103,7 @@ Lote (Batch)
        pular o mesmo formato e de enviar os originais para a lixeira.
    * - ``Batch EXIF Strip``
      - Remove EXIF, GPS e outros metadados de todas as imagens de uma pasta por privacidade,
-       sobrescrevendo os originais ou gravando cópias limpas em uma pasta de saída.
+       sobrescrevendo os originais ou gravando cópias limpas em uma pasta de saída. Por padrão, cria cópias limpas (ao lado dos originais quando não há pasta de saída); antes de sobrescrever, pergunta informando o número de arquivos, e os JPEG mantêm sua compressão.
    * - ``Image Sanitizer``
      - Re-renderiza as imagens de uma pasta a partir dos pixels brutos, removendo todos os dados ocultos
        (metadados, esteganografia, bytes no fim do arquivo) e renomeando cada uma para data + texto

@@ -10,7 +10,7 @@ import os
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PIL import Image
+from PIL import Image, JpegImagePlugin
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -30,7 +30,7 @@ from Imervue.image.recipe_store import carry_recipe
 from Imervue.image.shown import as_shown
 from Imervue.system.atomic_write import replace_atomically
 from Imervue.system.free_names import free_names
-from Imervue.gui.dialog_rows import folder_picker_row
+from Imervue.gui.dialog_rows import confirm, folder_picker_row
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.image.formats import JPEG_EXTENSIONS
@@ -71,6 +71,11 @@ def strip_exif(path: str, *, remove_all: bool = True,
     # The orientation tag goes with the rest of the EXIF, so bake it into the
     # pixels first; otherwise a portrait phone photo comes out sideways for good.
     with Image.open(path) as opened:
+        # The JPEG's own quantisation tables and subsampling: re-saving at a
+        # fixed quality 95 visibly re-compressed photos that only lost tags.
+        jpeg_kwargs = ({"qtables": opened.quantization,
+                        "subsampling": JpegImagePlugin.get_sampling(opened)}
+                       if opened.format == "JPEG" else {})
         img = as_shown(opened)
         img.load()
 
@@ -98,9 +103,8 @@ def strip_exif(path: str, *, remove_all: bool = True,
     if icc:
         save_kwargs["icc_profile"] = icc
 
-    # For JPEG, preserve quality
     if fmt == "JPEG":
-        save_kwargs.setdefault("quality", 95)
+        save_kwargs.update(jpeg_kwargs or {"quality": 95})
 
     if overwrite:
         # In one step, so a failed save keeps the original; and the photo's
@@ -195,7 +199,8 @@ class ExifStripDialog(WorkerHostMixin, QDialog):
         # Overwrite checkbox
         self._overwrite_check = QCheckBox(
             lang.get("exif_strip_overwrite", "Overwrite original files"))
-        self._overwrite_check.setChecked(True)
+        # Copies by default: overwriting rewrites every original for good.
+        self._overwrite_check.setChecked(False)
         self._overwrite_check.toggled.connect(self._on_overwrite_changed)
         layout.addWidget(self._overwrite_check)
 
@@ -204,14 +209,13 @@ class ExifStripDialog(WorkerHostMixin, QDialog):
         self._out_label = QLabel(lang.get("organizer_output", "Output folder:"))
         self._out_row.addWidget(self._out_label)
         self._out_edit = QLineEdit()
+        self._out_edit.setPlaceholderText(
+            lang.get("exif_strip_beside_originals", "Next to the originals"))
         self._out_row.addWidget(self._out_edit, 1)
         self._out_browse = QPushButton(lang.get("batch_convert_browse", "Browse..."))
         self._out_browse.clicked.connect(self._browse_out)
         self._out_row.addWidget(self._out_browse)
         layout.addLayout(self._out_row)
-        self._out_label.hide()
-        self._out_edit.hide()
-        self._out_browse.hide()
 
         # Progress
         self._progress = QProgressBar()
@@ -229,7 +233,7 @@ class ExifStripDialog(WorkerHostMixin, QDialog):
         self._start_btn.clicked.connect(self._do_start)
         btn_row.addWidget(self._start_btn)
         btn_row.addStretch()
-        close_btn = QPushButton(lang.get("export_cancel", "Close"))
+        close_btn = QPushButton(lang.get("common_close", "Close"))
         close_btn.clicked.connect(self.close)
         btn_row.addWidget(close_btn)
         layout.addLayout(btn_row)
@@ -265,11 +269,17 @@ class ExifStripDialog(WorkerHostMixin, QDialog):
 
         overwrite = self._overwrite_check.isChecked()
         output_dir = None
-        if not overwrite:
-            output_dir = self._out_edit.text().strip()
-            if not output_dir:
+        if overwrite:
+            if not confirm(self, self.windowTitle(), self._lang.get(
+                    "exif_strip_confirm_overwrite",
+                    "Rewrite {count} original file(s) without their metadata? "
+                    "The removed metadata can't be restored.").format(count=len(paths))):
                 return
-            os.makedirs(output_dir, exist_ok=True)
+        else:
+            # Empty: the "_clean" copies go next to their originals.
+            output_dir = self._out_edit.text().strip() or None
+            if output_dir:
+                os.makedirs(output_dir, exist_ok=True)
 
         self._start_btn.setEnabled(False)
         self._progress.setValue(0)

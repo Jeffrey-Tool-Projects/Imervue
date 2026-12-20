@@ -3291,4 +3291,6 @@ japanese_word_dict = {
     "close_annotations_title": "未保存の注釈",
     "close_annotations_text": "Modify タブでこれらの画像に描いた注釈は保存されていません。破棄して終了しますか？",
     "close_annotations_discard": "破棄して終了",
+    "exif_strip_beside_originals": "元ファイルと同じ場所",
+    "exif_strip_confirm_overwrite": "{count} 件の元ファイルをメタデータなしで書き換えますか？削除したメタデータは元に戻せません。",
 }

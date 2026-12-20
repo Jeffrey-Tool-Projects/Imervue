@@ -3062,7 +3062,7 @@ Batch
        send-originals-to-trash options.
    * - ``Batch EXIF Strip``
      - Removes EXIF, GPS and other metadata from every image in a folder for privacy, either
-       overwriting the originals or writing clean copies to an output folder.
+       overwriting the originals or writing clean copies to an output folder. Clean copies are the default (beside the originals when no output folder is set); overwriting asks first with the number of files, and JPEGs keep their compression.
    * - ``Image Sanitizer``
      - Re-renders a folder's images from raw pixels, stripping all hidden data (metadata,
        steganography, trailing bytes) and renaming each to date + random string; can also upscale

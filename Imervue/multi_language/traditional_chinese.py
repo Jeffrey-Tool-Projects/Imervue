@@ -3275,4 +3275,6 @@ traditional_chinese_word_dict = {
     "close_annotations_title": "註解尚未儲存",
     "close_annotations_text": "在 Modify 分頁畫在這些圖片上的註解尚未儲存。要結束並捨棄它們嗎？",
     "close_annotations_discard": "捨棄並結束",
+    "exif_strip_beside_originals": "放在原檔旁邊",
+    "exif_strip_confirm_overwrite": "要把 {count} 個原檔改寫成不含中繼資料的版本嗎？移除的中繼資料無法復原。",
 }

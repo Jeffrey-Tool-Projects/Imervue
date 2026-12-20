@@ -3319,4 +3319,6 @@ english_word_dict = {
     "close_annotations_title": "Unsaved Annotations",
     "close_annotations_text": "Annotations drawn in the Modify tab on these images aren't saved. Quit and discard them?",
     "close_annotations_discard": "Discard and Quit",
+    "exif_strip_beside_originals": "Next to the originals",
+    "exif_strip_confirm_overwrite": "Rewrite {count} original file(s) without their metadata? The removed metadata can't be restored.",
 }

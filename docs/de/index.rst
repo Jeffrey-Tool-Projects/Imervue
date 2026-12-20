@@ -3196,7 +3196,7 @@ Batch — Stapelverarbeitung
    * - ``Batch EXIF Strip``
      - Entfernt aus Datenschutzgründen EXIF-, GPS- und andere Metadaten aus jedem Bild eines
        Ordners und überschreibt dabei entweder die Originale oder schreibt bereinigte Kopien in
-       einen Ausgabeordner.
+       einen Ausgabeordner. Standard sind bereinigte Kopien (neben den Originalen, wenn kein Ausgabeordner gesetzt ist); vor dem Überschreiben fragt der Dialog mit der Anzahl der Dateien nach, und JPEGs behalten ihre Kompression.
    * - ``Image Sanitizer``
      - Rendert die Bilder eines Ordners aus den reinen Pixeln neu, entfernt dabei alle versteckten
        Daten (Metadaten, Steganografie, angehängte Bytes) und benennt jedes nach Datum +

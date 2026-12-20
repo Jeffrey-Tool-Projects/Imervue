@@ -3275,4 +3275,6 @@ chinese_word_dict = {
     "close_annotations_title": "注释尚未保存",
     "close_annotations_text": "在 Modify 标签页画在这些图片上的注释尚未保存。要退出并丢弃它们吗？",
     "close_annotations_discard": "丢弃并退出",
+    "exif_strip_beside_originals": "放在原文件旁边",
+    "exif_strip_confirm_overwrite": "要把 {count} 个原文件改写成不含元数据的版本吗？移除的元数据无法恢复。",
 }

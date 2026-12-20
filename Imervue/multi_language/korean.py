@@ -3294,4 +3294,6 @@ korean_word_dict = {
     "close_annotations_title": "저장하지 않은 주석",
     "close_annotations_text": "Modify 탭에서 이 이미지들에 그린 주석이 저장되지 않았습니다. 버리고 종료할까요?",
     "close_annotations_discard": "버리고 종료",
+    "exif_strip_beside_originals": "원본과 같은 위치",
+    "exif_strip_confirm_overwrite": "원본 파일 {count}개를 메타데이터 없이 다시 쓸까요? 제거한 메타데이터는 복원할 수 없습니다.",
 }

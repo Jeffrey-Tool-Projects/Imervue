@@ -3161,7 +3161,7 @@ Sous-menu Batch
    * - ``Batch EXIF Strip``
      - Supprime les EXIF, le GPS et les autres métadonnées de toutes les images d'un dossier pour
        protéger la vie privée, soit en écrasant les originaux, soit en écrivant des copies
-       nettoyées dans un dossier de sortie.
+       nettoyées dans un dossier de sortie. Les copies nettoyées sont le choix par défaut (à côté des originaux si aucun dossier de sortie n'est indiqué) ; l'écrasement demande d'abord confirmation avec le nombre de fichiers, et les JPEG gardent leur compression.
    * - ``Image Sanitizer``
      - Re-rend les images d'un dossier à partir des pixels bruts, en supprimant toutes les
        données cachées (métadonnées, stéganographie, octets de fin) et en renommant chacune en

@@ -1949,4 +1949,6 @@ spanish_word_dict.update({
     "close_annotations_title": "Anotaciones sin guardar",
     "close_annotations_text": "Las anotaciones dibujadas en la pestaña Modify sobre estas imágenes no están guardadas. ¿Salir y descartarlas?",
     "close_annotations_discard": "Descartar y salir",
+    "exif_strip_beside_originals": "Junto a los originales",
+    "exif_strip_confirm_overwrite": "¿Reescribir {count} archivo(s) original(es) sin sus metadatos? Los metadatos eliminados no se pueden recuperar.",
 })

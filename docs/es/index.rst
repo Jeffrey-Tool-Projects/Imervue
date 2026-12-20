@@ -3146,7 +3146,7 @@ Lote (Batch)
        calidad, omitir el mismo formato y enviar los originales a la papelera.
    * - ``Batch EXIF Strip``
      - Elimina EXIF, GPS y otros metadatos de todas las imágenes de una carpeta por privacidad,
-       sobrescribiendo los originales o escribiendo copias limpias en una carpeta de salida.
+       sobrescribiendo los originales o escribiendo copias limpias en una carpeta de salida. Por defecto crea copias limpias (junto a los originales si no hay carpeta de salida); antes de sobrescribir pregunta indicando el número de archivos, y los JPEG conservan su compresión.
    * - ``Image Sanitizer``
      - Vuelve a renderizar las imágenes de una carpeta a partir de los píxeles en bruto, eliminando
        todos los datos ocultos (metadatos, esteganografía, bytes sobrantes al final) y renombrando
