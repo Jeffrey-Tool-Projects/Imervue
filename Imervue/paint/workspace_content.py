@@ -37,19 +37,35 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
 
     # ---- animation timeline --------------------------------------------
 
+    def _document_timeline(self):
+        """The active document's animation frames, with the Animation dock showing them.
+
+        Each document keeps its own frames (and saves them); the one dock
+        follows whichever document the canvas shows.
+        """
+        dock = self._animation_dock
+        document = self._canvas.document()
+        timeline = getattr(document, "animation", None)
+        if timeline is None:
+            return dock.timeline()
+        if dock.timeline() is not timeline:
+            dock.stop_playback()
+            dock.set_timeline(timeline)
+        return timeline
+
     def _on_animation_add_frame(self) -> None:
         """Snapshot the active canvas composite and append it to the
         animation timeline as a fresh frame."""
         composite = self._canvas.document().composite()
         if composite is None:
             return
-        timeline = self._animation_dock.timeline()
+        timeline = self._document_timeline()
         timeline.add_frame(composite)
         self._animation_dock.refresh()
         self._refresh_onion_skin_source()
 
     def _on_animation_remove_frame(self, index: int) -> None:
-        timeline = self._animation_dock.timeline()
+        timeline = self._document_timeline()
         if timeline.remove_frame(index):
             self._animation_dock.refresh()
             self._refresh_onion_skin_source()
@@ -62,7 +78,7 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         replaced. Onion-skin source is refreshed so the previous
         frame ghost stays current.
         """
-        timeline = self._animation_dock.timeline()
+        timeline = self._document_timeline()
         frame = timeline.frame_at(index)
         if frame is None:
             return

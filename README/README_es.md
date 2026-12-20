@@ -459,7 +459,7 @@ Rect / Lazo / Varita / Selección rápida con modos **Reemplazar / Añadir / Res
 
 ### Animación y manga
 
-- **Animación** — dock de línea de tiempo de fotogramas: **+ Frame** captura la imagen aplanada, reproducción a los FPS elegidos, el papel cebolla muestra el fotograma anterior; **Export…** guarda los fotogramas como GIF animado, WebP (sin pérdida) o PNG, y cada fotograma dura un tick de los FPS elegidos La reproducción muestra los fotogramas como vista previa sobre el lienzo y deja las capas como están.
+- **Animación** — dock de línea de tiempo de fotogramas: **+ Frame** captura la imagen aplanada, reproducción a los FPS elegidos, el papel cebolla muestra el fotograma anterior; **Export…** guarda los fotogramas como GIF animado, WebP (sin pérdida) o PNG, y cada fotograma dura un tick de los FPS elegidos La reproducción muestra los fotogramas como vista previa sobre el lienzo y deja las capas como están. Cada documento guarda sus propios fotogramas en su archivo `.imervue`.
 - **Herramientas de manga** — Cortador de viñetas (después, **Ajustar a la viñeta** del pincel mantiene cada trazo dentro de la viñeta en la que empieza) · Capas de trama · Estampar números de página · Líneas de velocidad (Radial / Paralela / Explosión) · Destello de acción · Texto a lo largo de la selección (coloca el texto que escribas a lo largo del contorno de la selección, en una capa nueva) · Herramienta de bocadillo
 
 ### Filtros y ayudas de vista

@@ -275,6 +275,8 @@ class TabManagerMixin:
         self._canvas.set_tool_dispatcher(self._dispatcher)
         if hasattr(self, "_layer_dock"):
             self._layer_dock.set_document(self._canvas.document())
+        if hasattr(self, "_animation_dock"):
+            self._document_timeline()      # each tab's document keeps its own frames
         if hasattr(self, "_navigator_dock"):
             self._navigator_dock.set_zoom(self._canvas.zoom_factor())
         self._refresh_cursor_for_tool()

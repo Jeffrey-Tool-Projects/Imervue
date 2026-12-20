@@ -834,7 +834,7 @@ El **dock Animation** convierte el documento en una tira de fotogramas:
 - ``+ Frame`` captura la imagen aplanada en un nuevo fotograma.
 - Haga clic en la miniatura de un fotograma para cargarlo en la capa activa.
 - ``Onion Skin`` (menú View) superpone el fotograma anterior con baja opacidad.
-- ``▶ Play`` recorre los fotogramas a los FPS elegidos como vista previa sobre el lienzo; las capas no se tocan, y hacer clic en un fotograma lo sigue cargando en la capa activa.
+- ``▶ Play`` recorre los fotogramas a los FPS elegidos como vista previa sobre el lienzo; las capas no se tocan, y hacer clic en un fotograma lo sigue cargando en la capa activa. Cada documento (pestaña) guarda sus propios fotogramas en su archivo ``.imervue``.
 - ``Export…`` guarda los fotogramas como GIF animado, WebP o PNG — el tipo de archivo
   que elija determina el formato y un nombre sin extensión se convierte en GIF — y
   cada fotograma dura un tick de los FPS elegidos. WebP se escribe sin pérdida; GIF

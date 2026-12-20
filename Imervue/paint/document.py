@@ -106,6 +106,10 @@ class PaintDocument(
         # The manga panel layout Panel Cutter drew last (``manga_panels.PanelLayout``),
         # which the brush's Snap to panel clips strokes to; native saves preserve it.
         self.panel_layout = None
+        # The Animation dock's frames for this document, saved with it. Kept out
+        # of the undo snapshots (_CONTENT_FIELDS): frames are full-size images.
+        from Imervue.paint.animation_timeline import AnimationTimeline
+        self.animation = AnimationTimeline()
 
     def __deepcopy__(self, memo: dict) -> PaintDocument:
         """Deep-copy the document CONTENT, not its runtime wiring.

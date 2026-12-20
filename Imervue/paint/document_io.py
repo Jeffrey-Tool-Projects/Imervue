@@ -134,7 +134,29 @@ def _decode_document_npz(data) -> PaintDocument:
         reference_layer_index=reference_index,
     )
     document.panel_layout = panel_layout_from_dict(metadata.get("panel_layout"))
+    document.animation = _read_animation(data, metadata)
     return document
+
+
+def _read_animation(data, metadata: dict):
+    """The saved Animation frames; a missing or damaged frame is left out."""
+    from Imervue.paint.animation_timeline import AnimationTimeline, Frame
+    timeline = AnimationTimeline()
+    raw = metadata.get("animation")
+    if not isinstance(raw, dict):
+        return timeline
+    shape = (int(metadata["height"]), int(metadata["width"]), 4)
+    count = raw.get("frames", 0)
+    for i in range(count if isinstance(count, int) else 0):
+        key = f"anim_frame_{i}"
+        if key in data.files and data[key].shape == shape and data[key].dtype == np.uint8:
+            timeline.frames.append(Frame(image=np.ascontiguousarray(data[key])))
+    fps, current = raw.get("fps"), raw.get("current")
+    if isinstance(fps, int):
+        timeline.set_fps(fps)
+    if isinstance(current, int) and 0 <= current < len(timeline.frames):
+        timeline.current_index = current
+    return timeline
 
 
 # ---------------------------------------------------------------------------

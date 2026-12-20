@@ -324,3 +324,74 @@ def test_onion_skin_source_set_after_second_frame(workspace):
     buf = source()
     assert buf is not None
     assert buf.shape[2] == 4
+
+
+# ---------------------------------------------------------------------------
+# Each document keeps its own frames, and saves them
+# ---------------------------------------------------------------------------
+
+def _doc_with_frames(values=(10, 20), fps=8, current=1):
+    from Imervue.paint.document import PaintDocument
+    doc = PaintDocument()
+    doc.load_image(np.zeros((6, 8, 4), dtype=np.uint8))
+    for value in values:
+        doc.animation.add_frame(np.full((6, 8, 4), value, dtype=np.uint8))
+    doc.animation.set_fps(fps)
+    doc.animation.current_index = current
+    return doc
+
+
+def test_frames_survive_save_and_load(tmp_path):
+    from Imervue.paint.document_io import load_document, save_document
+    path = tmp_path / "anim.imervue"
+    save_document(_doc_with_frames(), path)
+    again = load_document(path)
+    assert [int(f.image[0, 0, 0]) for f in again.animation.frames] == [10, 20]
+    assert (again.animation.fps, again.animation.current_index) == (8, 1)
+
+
+def test_a_document_without_frames_writes_no_animation(tmp_path):
+    from Imervue.paint.document_io import load_document, save_document
+    path = tmp_path / "still.imervue"
+    save_document(_doc_with_frames(values=(), current=0), path)
+    assert load_document(path).animation.frames == []
+
+
+def test_damaged_frames_are_left_out():
+    import json
+
+    from Imervue.paint.document_io import _read_animation
+    good = np.zeros((6, 8, 4), dtype=np.uint8)
+    data = type("NPZ", (), {"files": ["anim_frame_0", "anim_frame_1"],
+                            "__getitem__": lambda self, k: {
+                                "anim_frame_0": good,
+                                "anim_frame_1": np.zeros((2, 2, 4), dtype=np.uint8)}[k]})()
+    meta = {"height": 6, "width": 8, "animation": {"frames": 3, "fps": "fast", "current": 7}}
+    timeline = _read_animation(data, json.loads(json.dumps(meta)))
+    assert len(timeline.frames) == 1 and timeline.current_index == 0
+    assert _read_animation(data, {"height": 6, "width": 8, "animation": "x"}).frames == []
+
+
+def test_undo_snapshots_leave_the_frames_alone():
+    doc = _doc_with_frames()
+    from Imervue.paint.document import PaintDocument
+    other = PaintDocument()
+    other.load_image(np.zeros((6, 8, 4), dtype=np.uint8))
+    doc.adopt_content(other)
+    assert len(doc.animation.frames) == 2
+
+
+def test_the_dock_follows_the_tab_document(qapp):
+    ws = PaintWorkspace()
+    try:
+        first = ws.canvas().document()
+        first.animation.add_frame(np.zeros(first.layer_at(0).image.shape, dtype=np.uint8))
+        ws._document_timeline()  # noqa: SLF001
+        assert ws._animation_dock.timeline() is first.animation  # noqa: SLF001
+        ws.new_tab()
+        second = ws.canvas().document()
+        assert second is not first
+        assert ws._animation_dock.timeline() is second.animation  # noqa: SLF001
+        assert second.animation.frames == []
+    finally:
+        ws.deleteLater()
