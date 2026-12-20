@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 941 | 173,775 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,448 |
+| `tests/` | 942 | 173,853 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,529 |
 | `Imervue/gui/` | 258 | 40,763 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,201 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,831 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,007** | **356,319** |
+| **總計** | **2,009** | **356,478** |
 
-其中 `Imervue/` 套件本身 958 檔 / 163,534 行。
+其中 `Imervue/` 套件本身 959 檔 / 163,615 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -859,7 +859,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-235 個檔、45,448 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+236 個檔、45,529 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -880,11 +880,12 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `document_geometry.py` | 214 | `DocumentGeometryMixin`：裁切（矩形／選取／非透明）、翻轉、90/180° 旋轉、縮放、自由變形，圖層、遮罩與已存選取一起改 |
 | `document_merge.py` | 201 | `DocumentMergeMixin`：依色塊拆分作用中圖層、向下合併、合併可見、平面化 |
 | `document_groups.py` | 136 | `DocumentGroupsMixin`：圖層群組的建立／刪除／改名、成員與群組屬性 |
-| `canvas.py` | 408 | `PaintCanvas`：GPU 加速的中央繪圖表面——Qt 訊號、建構與初始狀態、工具游標（`cursor_for_tool`）、工具預覽／出血線／洋蔥皮／尺寸 HUD／像素格線設定；文件、GL 生命週期、疊加繪製、輸入、視圖變換來自下面五個 mixin，`PointerEvent`、`DEFAULT_CANVAS_*` 等由 `__all__` re-export |
+| `canvas.py` | 410 | `PaintCanvas`：GPU 加速的中央繪圖表面——Qt 訊號、建構與初始狀態、工具游標（`cursor_for_tool`）、工具預覽／出血線／洋蔥皮／尺寸 HUD／像素格線設定；文件、GL 生命週期、疊加繪製、輸入、視圖變換來自下面五個 mixin，`PointerEvent`、`DEFAULT_CANVAS_*` 等由 `__all__` re-export |
 | `canvas_document.py` | 177 | `PaintCanvasDocumentMixin` + `DEFAULT_CANVAS_*`：載入影像／空白畫布、換頁換文件、文件變更觸發整張重傳、選取遮罩與行進螞蟻外框 |
 | `canvas_gl.py` | 310 | `PaintCanvasGLMixin`：`initializeGL`／`resizeGL`／`paintGL`、顯示後與繪製時的適配補救、GL context 存活檢查、文件貼圖（整張或損壞矩形子區域）與棋盤格貼圖上傳 |
 | `canvas_overlays.py` | 538 | `PaintCanvasOverlaysMixin`：棋盤背景（`build_checker_pattern`）、行進螞蟻選取框、工具預覽、多邊形預覽、出血線、洋蔥皮、尺寸 HUD、拖放高亮、像素格線 VBO |
-| `canvas_input.py` | 360 | `PaintCanvasInputMixin`：指標與繪圖板事件、平移縮放、鋼筆與素材拖放。內部素材插入後建立 Undo 步驟，外部檔案交給工作區處理 |
+| `pan_gesture.py` | 55 | `PanGesture`：哪個按鍵開始平移（中鍵、Hand 工具的左鍵、按住 Space 的左鍵），只有起始按鍵放開才結束；失焦重設；Alt 留給工具 |
+| `canvas_input.py` | 370 | `PaintCanvasInputMixin`：指標與繪圖板事件、平移縮放（`PanGesture`：中鍵、Hand 工具、按住 Space；由起始按鍵放開結束）、鋼筆與素材拖放。內部素材插入後建立 Undo 步驟，外部檔案交給工作區處理 |
 | `canvas_view.py` | 187 | `PaintCanvasViewMixin` + `ZOOM_MIN`/`ZOOM_MAX`、`clamp_zoom()`、`wrap_rotation()`：縮放、繞中心旋轉、適配、螢幕↔影像座標 |
 | `pointer_event.py` | 35 | `PointerEvent`（工具收到的指標快照）與 `ToolDispatcher` 型別；不依賴 Qt widget |
 | `compositing.py` | 147 | 純 NumPy 圖層合成公開入口：`composite_stack`（單圖層快速路徑 + 逐層合成）；再匯出 `LAYER_BLEND_MODES`、`composite_layer_pair`、`composite_region` |
@@ -975,7 +976,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `paint_workspace.py` | 388 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
+| `paint_workspace.py` | 391 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
 | `tool_dispatcher.py` | 482 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
 | `tool_state.py` | 238 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
@@ -999,7 +1000,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_tabs.py` | 329 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
 | `workspace_docks.py` | 437 | 分頁式全高度 inspector、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
 | `workspace_content.py` | 237 | 文件內容命令（動畫影格／洋蔥皮、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
-| `workspace_quick_mask.py` | 86 | QuickMaskMixin：快速遮罩進出；以圖層身分與進入時的文件還原原始像素並轉回選取 |
+| `workspace_quick_mask.py` | 96 | QuickMaskMixin：快速遮罩進出（同步工具狀態的游標旗標）；以圖層身分與進入時的文件還原原始像素並轉回選取 |
 | `workspace_materials.py` | 128 | MaterialDropMixin：素材依類別分派（姿勢貼成圖層、紋理／網點／圖樣平鋪並遵守選取、筆刷筆尖綁定）；透過 workspace_history 提交 Undo 與髒狀態 |
 | `workspace_secondary_views.py` | 69 | SecondaryViewMixin：總覽／鏡像／平鋪預覽副視窗的開啟、關閉追蹤與合成影像推送 |
 | `workspace_history.py` | 15 | 圖層選單、漫畫圖層、素材插入、濾鏡、Image 選單變形／尺寸、描邊選取、姿勢／貼章與自動填色共用的完整編輯提交邊界（一個 undo 快照並標記分頁已修改） |
@@ -1009,7 +1010,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo／全選／取消選取／符合視窗／100 %）與選取輔助 |
 | `workspace_tab_strip.py` | 69 | 分頁列「+」角落按鈕；eventFilter：畫布縮放時置中歡迎提示，分頁列中鍵關閉分頁，其餘交給 Qt 基底 |
 | `workspace_status.py` | 349 | 狀態列與縮放指示；文件修改／保存位置、快照結果與上次時間；完整提示共用 document_status |
-| `workspace_shortcuts.py` | 314 | 快捷鍵、筆刷調整、歡迎畫面的「開啟檔案」與 Ctrl+O 共用圖片及文件選擇器；圖層排序完成時提交 Undo，邊界不建立空步驟 |
+| `workspace_shortcuts.py` | 331 | 快捷鍵、筆刷調整、歡迎畫面的「開啟檔案」與 Ctrl+O 共用圖片及文件選擇器；圖層排序完成時提交 Undo，邊界不建立空步驟 |
 | `workspace_presets.py` | 265 + `workspace_preset_dialog.py`(332) | 具名 dock 佈局預設 |
 | `workspace_autosave.py` | 144 | AutosaveMixin 組合下列三個 mixin；週期 timer（最少 1 秒、重用）、同步 explicit snapshot、每文件 saved／failed 狀態與時間、失敗 toast |
 | `workspace_autosave_queue.py` | 90 | dirty tabs 共用 immutable committed snapshots 至背景 queue（無 QObject 時同步寫入）；每文件 pending 狀態，late output 取消並丟棄 |
@@ -1021,7 +1022,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `recent_files.py` | 72 | 最近開啟清單 |
 | `export_presets.py` | 278 | 批次匯出設定檔 |
 | `canvas_presets.py` | 184 + `new_canvas_dialog.py`(136) | File > New Canvas… 的尺寸預設（紙張／漫畫／螢幕 + 自訂，存在設定）與對話框（尺寸、白或透明背景）|
-| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(327)、`image_menu.py`(246)、`layer_menu.py`(322)、`filter_menu.py`(565)、`view_menu.py`(311)、`tools_menu.py`(159)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
+| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(327)、`image_menu.py`(246)、`layer_menu.py`(322)、`filter_menu.py`(565)、`view_menu.py`(295)、`tools_menu.py`(159)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 

@@ -744,7 +744,7 @@ Paleta de herramientas (Banda izquierda)
      - Ocho manejadores de escala y un manejador de rotación
    * - Mano
      - ``H``
-     - Encuadre del lienzo arrastrando con el cursor
+     - Encuadre del lienzo arrastrando con el cursor ; mantén ``Space`` para una mano temporal con cualquier herramienta, y arrastrar con el botón central también desplaza
    * - Zoom
      - ``Z``
      - Clic para acercar, Alt-clic para alejar
@@ -2621,7 +2621,7 @@ Paint
    * - Tecla
      - Acción
    * - ``[`` / ``]``
-     - Reducir / aumentar el tamaño del pincel en 1 px
+     - Reducir / aumentar el tamaño del pincel un 15 % aprox., con indicador de tamaño en el lienzo
    * - ``Shift + [`` / ``Shift + ]``
      - Reducir / aumentar el tamaño del pincel en 5 px
    * - ``Ctrl + Z``

@@ -1,8 +1,9 @@
 """Pointer, keyboard and drag-and-drop input of the paint canvas.
 
 Mouse and tablet events become ``PointerEvent`` s (pressure, tilt, button,
-modifiers in image coordinates) routed to the tool dispatcher; middle-drag and
-Space-drag pan, the wheel zooms, Enter / Escape commit or cancel the pen tool,
+modifiers in image coordinates) routed to the tool dispatcher; middle-drag, the
+Hand tool and Space-drag pan (:class:`~Imervue.paint.pan_gesture.PanGesture`),
+the wheel zooms, Enter / Escape commit or cancel the pen tool,
 and only material tiles become layers. File URLs bubble up to the workspace.
 ``PaintCanvas`` mixes these methods in.
 """
@@ -48,6 +49,13 @@ class PaintCanvasInputMixin:
             trigger_size_hud(self._tool_state_for_hud, self._size_hud)
             self.update()
             return
+        if key == _Qt.Key.Key_Space:
+            # Hold Space for a temporary hand: left-drag pans, release returns.
+            if not event.isAutoRepeat():
+                self._pan.space_held = True
+                if not self._panning:
+                    self.setCursor(QCursor(_Qt.CursorShape.OpenHandCursor))
+            return
         if key in (_Qt.Key.Key_Return, _Qt.Key.Key_Enter):
             workspace = self._workspace_for_pen_commit()
             if workspace is None:
@@ -78,23 +86,11 @@ class PaintCanvasInputMixin:
         return None
 
     def mousePressEvent(self, event: QMouseEvent) -> None:  # pragma: no cover  # NOSONAR
-        if self._is_pan_button(event):
-            self._panning = True
-            self._pan_anchor = (event.position().x(), event.position().y())
-            self.setCursor(QCursor(Qt.CursorShape.ClosedHandCursor))
-            return
-        # Hand / zoom tools work on the canvas widget itself, not on
-        # the layer image — handle them here before the dispatcher
-        # would silently no-op (it has no handlers for these tools).
-        active_tool = (
-            self._tool_state_for_hud.tool
-            if self._tool_state_for_hud is not None
-            else None
-        )
-        if (
-            active_tool == "hand"
-            and event.button() == Qt.MouseButton.LeftButton
-        ):
+        active_tool = self._active_tool_name()
+        if self._pan.starts_pan(event.button(), active_tool):
+            # Middle-drag, the Hand tool, or Space held: pan the view. The
+            # button is remembered so only its release ends the pan.
+            self._pan.begin(event.button())
             self._panning = True
             self._pan_anchor = (event.position().x(), event.position().y())
             self.setCursor(QCursor(Qt.CursorShape.ClosedHandCursor))
@@ -114,6 +110,19 @@ class PaintCanvasInputMixin:
             return
         self._dispatch("press", event)
 
+    def _active_tool_name(self) -> str | None:
+        state = self._tool_state_for_hud
+        return state.tool if state is not None else None
+
+    def _restore_tool_cursor(self) -> None:
+        """The open hand while Space is held, else the active tool's cursor."""
+        if self._pan.space_held:
+            self.setCursor(QCursor(Qt.CursorShape.OpenHandCursor))
+            return
+        # Falling back to "brush" when the workspace hasn't installed a
+        # tool-state is safer than leaving the closed hand stuck.
+        self.set_cursor_for_tool(self._active_tool_name() or "brush")
+
     def mouseMoveEvent(self, event: QMouseEvent) -> None:  # pragma: no cover  # NOSONAR
         x, y = self._screen_to_image(event.position().x(), event.position().y())
         self.hover_changed.emit(int(x), int(y))
@@ -130,20 +139,29 @@ class PaintCanvasInputMixin:
         self._dispatch("move", event)
 
     def mouseReleaseEvent(self, event: QMouseEvent) -> None:  # pragma: no cover  # NOSONAR
-        if self._panning and self._is_pan_button(event):
+        if self._panning and self._pan.ends_with(event.button()):
+            self._pan.end()
             self._panning = False
-            # Restore the active tool's cursor — the open-hand was only
-            # valid while the pan gesture was active. Falling back to
-            # "brush" when the workspace hasn't installed a tool-state
-            # is safer than leaving the closed-hand stuck.
-            active_tool = (
-                self._tool_state_for_hud.tool
-                if self._tool_state_for_hud is not None
-                else "brush"
-            )
-            self.set_cursor_for_tool(active_tool)
+            self._restore_tool_cursor()
             return
         self._dispatch("release", event)
+
+    def keyReleaseEvent(self, event) -> None:  # pragma: no cover  # NOSONAR
+        """Letting go of Space ends the temporary hand."""
+        if event.key() == Qt.Key.Key_Space and not event.isAutoRepeat():
+            self._pan.space_held = False
+            if not self._panning:
+                self._restore_tool_cursor()
+            return
+        super().keyReleaseEvent(event)
+
+    def focusOutEvent(self, event) -> None:  # pragma: no cover  # NOSONAR
+        """A Space or pan button released elsewhere must not leave the canvas panning."""
+        self._pan.reset()
+        if self._panning:
+            self._panning = False
+        self._restore_tool_cursor()
+        super().focusOutEvent(event)
 
     def leaveEvent(self, event) -> None:  # pragma: no cover  # NOSONAR
         self.hover_changed.emit(-1, -1)
@@ -350,11 +368,3 @@ class PaintCanvasInputMixin:
             return
         self._drag_overlay_active = new_state
         self.update()
-
-    def _is_pan_button(self, event: QMouseEvent) -> bool:
-        if event.button() == Qt.MouseButton.MiddleButton:
-            return True
-        return bool(
-            event.button() == Qt.MouseButton.LeftButton
-            and event.modifiers() & Qt.KeyboardModifier.AltModifier,
-        )

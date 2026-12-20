@@ -30,8 +30,8 @@ def test_view_menu_has_documented_actions(qapp):
     ws = PaintWorkspace()
     try:
         view_menu = menu_for(ws, "view")
-        # 6 toggles + Hide All Docks (Tab) + 1 sep + 2 rotation = 10.
-        assert len(view_menu.actions()) == 10
+        # 5 toggles + Hide All Docks (Tab) + 1 sep + 2 rotation = 9.
+        assert len(view_menu.actions()) == 9
     finally:
         ws.deleteLater()
 
@@ -70,7 +70,7 @@ def test_view_menu_toggles_are_checkable(qapp):
         bridge = ws._view_menu_bridge   # noqa: SLF001
         for key in (
             "paint_view_pixel_grid", "paint_view_snap_pixel",
-            "paint_view_onion_skin", "paint_view_quick_mask",
+            "paint_view_onion_skin",
             "paint_view_bleed_guides",
         ):
             action = bridge._actions[key]   # noqa: SLF001
@@ -114,14 +114,11 @@ def test_toggle_snap_to_pixel_writes_state(qapp):
         ws.deleteLater()
 
 
-def test_toggle_quick_mask_writes_state(qapp):
+def test_view_menu_has_no_second_quick_mask(qapp):
+    """View > Quick Mask only recoloured the cursor; Edit > Quick Mask Mode is the mode."""
     ws = PaintWorkspace()
     try:
-        bridge = ws._view_menu_bridge   # noqa: SLF001
-        bridge.toggle_quick_mask(True)
-        assert ws.state().quick_mask_active is True
-        bridge.toggle_quick_mask(False)
-        assert ws.state().quick_mask_active is False
+        assert "paint_view_quick_mask" not in ws._view_menu_bridge._actions   # noqa: SLF001
     finally:
         ws.deleteLater()
 
@@ -164,8 +161,8 @@ def test_toggle_bleed_guides_flips_workspace_flag(qapp):
 
 
 def test_initial_state_reads_from_tool_state(qapp):
-    """Snap-to-pixel and quick-mask survive across workspace
-    instances via the persisted ToolState."""
+    """Snap-to-pixel survives across workspace instances via the persisted
+    ToolState; a saved quick-mask flag does not, since no mask is active."""
     state = ts.load_tool_state()
     state.snap_to_pixel = True
     state.quick_mask_active = True
@@ -173,7 +170,7 @@ def test_initial_state_reads_from_tool_state(qapp):
     try:
         bridge = ws._view_menu_bridge   # noqa: SLF001
         assert bridge.snap_to_pixel_active() is True
-        assert bridge.quick_mask_active() is True
+        assert ws.state().quick_mask_active is False
     finally:
         ws.deleteLater()
 

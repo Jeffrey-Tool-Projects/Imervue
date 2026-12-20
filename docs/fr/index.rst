@@ -740,7 +740,7 @@ Palette d'outils (bande de gauche)
      - Huit poignées de mise à l'échelle et une poignée de rotation
    * - Main
      - ``H``
-     - Panoramique du canevas par glissement du curseur
+     - Panoramique du canevas par glissement du curseur ; maintenir ``Space`` donne une main temporaire avec n'importe quel outil, et glisser avec le bouton du milieu déplace aussi
    * - Loupe
      - ``Z``
      - Clic pour zoomer, Alt+clic pour dézoomer
@@ -2631,7 +2631,7 @@ Paint
    * - Touche
      - Action
    * - ``[`` / ``]``
-     - Diminuer / augmenter la taille du pinceau de 1 px
+     - Diminuer / augmenter la taille du pinceau d'environ 15 %, avec l'affichage de la taille sur le canevas
    * - ``Shift + [`` / ``Shift + ]``
      - Diminuer / augmenter la taille du pinceau de 5 px
    * - ``Ctrl + Z``

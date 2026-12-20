@@ -736,7 +736,7 @@ Werkzeugpalette (linke Leiste)
      - Acht Skalier-Griffe und ein Dreh-Griff
    * - Hand
      - ``H``
-     - Leinwand mit Cursor schwenken
+     - Leinwand mit Cursor schwenken ; ``Space`` gedrückt halten ergibt mit jedem Werkzeug eine vorübergehende Hand, Ziehen mit der mittleren Taste schwenkt ebenfalls
    * - Zoom
      - ``Z``
      - Klicken zum Heranzoomen, Alt+Klick zum Herauszoomen
@@ -2655,7 +2655,7 @@ Paint
    * - Taste
      - Aktion
    * - ``[`` / ``]``
-     - Pinselgröße um 1 px verkleinern / vergrößern
+     - Pinselgröße um etwa 15 % verkleinern / vergrößern, mit Größenanzeige auf der Leinwand
    * - ``Shift + [`` / ``Shift + ]``
      - Pinselgröße um 5 px verkleinern / vergrößern
    * - ``Ctrl + Z``

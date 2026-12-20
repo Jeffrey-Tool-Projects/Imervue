@@ -86,3 +86,31 @@ def test_step_brush_size_returns_zero_when_state_missing(qapp):
         assert ws.step_brush_size(+1) == 0
     finally:
         ws.deleteLater()
+
+
+def test_bracket_keys_step_in_proportion_and_show_the_size(qapp):
+    """The [ / ] shortcuts stepped 1 px without the on-canvas size readout."""
+    ws = PaintWorkspace()
+    try:
+        ws._state.set_brush(size=100)
+        bumps: list[int] = []
+        hud = ws._canvas._size_hud  # noqa: SLF001
+        original_bump = hud.bump
+        hud.bump = lambda *a, **k: (bumps.append(1), original_bump(*a, **k))[1]
+        assert ws.bump_brush_size(larger=True) == 115
+        assert ws.bump_brush_size(larger=False) < 115
+        assert len(bumps) == 2
+    finally:
+        ws.deleteLater()
+
+
+def test_quick_mask_mode_drives_the_cursor_flag(qapp):
+    """View > Quick Mask only recoloured the cursor; the real mode never did."""
+    ws = PaintWorkspace()
+    try:
+        assert ws.enter_quick_mask()
+        assert ws.state().quick_mask_active is True
+        assert ws.exit_quick_mask()
+        assert ws.state().quick_mask_active is False
+    finally:
+        ws.deleteLater()

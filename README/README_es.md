@@ -922,7 +922,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | B / E / G / I | Pincel / Borrador / Relleno / Cuentagotas |
 | V / T / U / R | Mover / Texto / Gradiente / Difuminar |
 | M / L / W | Selección rectangular / Lazo / Varita mágica |
-| P / S / C / Z / H | Pluma / Clonar / Recortar / Zoom / Mano |
+| P / S / C / Z / H | Pluma / Clonar / Recortar / Zoom / Mano (mantén Espacio para una Mano temporal; arrastrar con el botón central también desplaza) |
 | Q | Alternar modo máscara rápida |
 | Tab | Alternar todos los docks |
 | Ctrl+Tab / Ctrl+Shift+Tab | Pestaña Paint siguiente / anterior |
@@ -931,7 +931,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | Alt+[ / Alt+] | Bajar / subir un paso la capa activa |
 | Ctrl+[ / Ctrl+] | Mover la capa activa hacia abajo / arriba en la pila |
 | Ctrl+D | Deseleccionar |
-| [ / ] | Reducir / aumentar el tamaño del pincel en 1 px |
+| [ / ] | Reducir / aumentar el tamaño del pincel un 15 % aprox., con indicador de tamaño en el lienzo |
 | Shift+[ / Shift+] | Reducir / aumentar el tamaño del pincel en 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Añadir capa / Duplicar capa / Combinar hacia abajo |
 | Ctrl+0 / Ctrl+1 | Ajustar a la ventana / Tamaño real (100 %) |

@@ -736,7 +736,7 @@ Paleta de Ferramentas (Tira Esquerda)
      - Oito alças de escala e uma alça de rotação
    * - Mão
      - ``H``
-     - Deslocar a tela arrastando com o cursor
+     - Deslocar a tela arrastando com o cursor ; segure ``Space`` para uma mão temporária com qualquer ferramenta, e arrastar com o botão do meio também desloca
    * - Zoom
      - ``Z``
      - Clique para aproximar, Alt-clique para afastar
@@ -2578,7 +2578,7 @@ Paint
    * - Tecla
      - Ação
    * - ``[`` / ``]``
-     - Diminuir / aumentar o tamanho do pincel em 1 px
+     - Diminuir / aumentar o tamanho do pincel em cerca de 15 %, com indicador de tamanho na tela
    * - ``Shift + [`` / ``Shift + ]``
      - Diminuir / aumentar o tamanho do pincel em 5 px
    * - ``Ctrl + Z``

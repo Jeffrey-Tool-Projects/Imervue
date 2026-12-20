@@ -902,7 +902,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | B / E / G / I | Pincel / Borracha / Preenchimento / Conta-gotas |
 | V / T / U / R | Mover / Texto / Gradiente / Smudge |
 | M / L / W | Seleção retangular / Laço / Varinha mágica |
-| P / S / C / Z / H | Caneta / Clone / Recortar / Zoom / Mão |
+| P / S / C / Z / H | Caneta / Clone / Recortar / Zoom / Mão (segure Espaço para uma Mão temporária; arrastar com o botão do meio também desloca) |
 | Q | Alternar Modo Quick Mask |
 | Tab | Alternar todos os docks |
 | Ctrl+Tab / Ctrl+Shift+Tab | Aba Paint seguinte / anterior |
@@ -911,7 +911,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | Alt+[ / Alt+] | Mover camada ativa para baixo / cima |
 | Ctrl+[ / Ctrl+] | Mover a camada ativa para baixo / cima na pilha |
 | Ctrl+D | Desmarcar seleção |
-| [ / ] | Diminuir / aumentar o tamanho do pincel em 1 px |
+| [ / ] | Diminuir / aumentar o tamanho do pincel em cerca de 15 %, com indicador de tamanho na tela |
 | Shift+[ / Shift+] | Diminuir / aumentar o tamanho do pincel em 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Adicionar camada / Duplicar camada / Mesclar para baixo |
 | Ctrl+0 / Ctrl+1 | Ajustar à janela / Tamanho real (100 %) |

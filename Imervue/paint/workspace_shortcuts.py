@@ -64,8 +64,10 @@ class ShortcutMixin:
                 str(digit),
                 lambda d=digit: self.set_brush_opacity_from_digit(d),
             )
-        self._registry_shortcut("paint.brush.size_dec", lambda: self.step_brush_size(-1))
-        self._registry_shortcut("paint.brush.size_inc", lambda: self.step_brush_size(+1))
+        # The canvas's own [ / ] handler never ran: these shortcuts took the
+        # key first and stepped 1 px without the size readout.
+        self._registry_shortcut("paint.brush.size_dec", lambda: self.bump_brush_size(larger=False))
+        self._registry_shortcut("paint.brush.size_inc", lambda: self.bump_brush_size(larger=True))
         self._shortcut(
             "Shift+[", lambda: self.step_brush_size(-_BRUSH_SIZE_BIG_STEP),
         )
@@ -144,6 +146,21 @@ class ShortcutMixin:
             state.set_brush(size=new_size)
             self._refresh_status_line()
         return new_size
+
+    def bump_brush_size(self, *, larger: bool) -> int:
+        """``[`` / ``]``: a proportional step (15 %) shown on the canvas's size readout."""
+        state = getattr(self, "_state", None)
+        if state is None:
+            return 0
+        from Imervue.paint.size_hud_bridge import adjust_brush_size, trigger_size_hud
+        size = adjust_brush_size(state, larger=larger)
+        canvas = getattr(self, "_canvas", None)
+        hud = getattr(canvas, "_size_hud", None)
+        if hud is not None:
+            trigger_size_hud(state, hud)
+            canvas.update()
+        self._refresh_status_line()
+        return size
 
     def cycle_active_layer(self, direction: int) -> int | None:
         """Step the document's active layer index by ``direction``.

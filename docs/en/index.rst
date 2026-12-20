@@ -732,7 +732,7 @@ Tool Palette (Left Strip)
      - Eight scale handles and one rotate handle
    * - Hand
      - ``H``
-     - Pan the canvas with cursor drag
+     - Pan the canvas with cursor drag ; hold ``Space`` for a temporary hand with any tool, and middle-drag also pans
    * - Zoom
      - ``Z``
      - Click to zoom in, Alt-click to zoom out
@@ -2545,7 +2545,7 @@ Paint
    * - Key
      - Action
    * - ``[`` / ``]``
-     - Decrease / increase the brush size by 1 px
+     - Decrease / increase brush size by about 15 %, with an on-canvas size readout
    * - ``Shift + [`` / ``Shift + ]``
      - Decrease / increase the brush size by 5 px
    * - ``Ctrl + Z``

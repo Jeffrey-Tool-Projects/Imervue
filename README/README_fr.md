@@ -874,7 +874,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | B / E / G / I | Pinceau / Gomme / Remplissage / Pipette |
 | V / T / U / R | Déplacer / Texte / Dégradé / Doigt |
 | M / L / W | Sélection rectangulaire / Lasso / Baguette magique |
-| P / S / C / Z / H | Stylo / Clone / Recadrer / Zoom / Main |
+| P / S / C / Z / H | Stylo / Clone / Recadrer / Zoom / Main (maintenir Espace pour une Main temporaire ; glisser avec le bouton du milieu déplace aussi) |
 | Q | Basculer le mode masque rapide |
 | Tab | Basculer tous les docks |
 | Ctrl+Tab / Ctrl+Shift+Tab | Onglet Paint suivant / précédent |
@@ -883,7 +883,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | Alt+[ / Alt+] | Descendre / monter le calque actif |
 | Ctrl+[ / Ctrl+] | Déplacer le calque actif vers le bas / le haut de la pile |
 | Ctrl+D | Désélectionner |
-| [ / ] | Diminuer / augmenter la taille du pinceau de 1 px |
+| [ / ] | Diminuer / augmenter la taille du pinceau d'environ 15 %, avec l'affichage de la taille sur le canevas |
 | Shift+[ / Shift+] | Diminuer / augmenter la taille du pinceau de 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Ajouter un calque / Dupliquer le calque / Fusionner avec le calque inférieur |
 | Ctrl+0 / Ctrl+1 | Ajuster à la fenêtre / Taille réelle (100 %) |

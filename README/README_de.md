@@ -921,7 +921,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | B / E / G / I | Brush / Eraser / Fill / Eyedropper |
 | V / T / U / R | Move / Text / Gradient / Smudge |
 | M / L / W | Rechteck-Auswahl / Lasso / Zauberstab |
-| P / S / C / Z / H | Pen / Clone / Zuschneiden / Zoom / Hand |
+| P / S / C / Z / H | Pen / Clone / Zuschneiden / Zoom / Hand (Leertaste halten für eine vorübergehende Hand; Ziehen mit der mittleren Taste schwenkt ebenfalls) |
 | Q | Quick Mask Mode umschalten |
 | Tab | Alle Docks umschalten |
 | Ctrl+Tab / Ctrl+Shift+Tab | Nächster / vorheriger Paint-Tab |
@@ -930,7 +930,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | Alt+[ / Alt+] | Aktiven Layer ab- / aufwärts schalten |
 | Ctrl+[ / Ctrl+] | Aktiven Layer im Stapel nach unten / oben verschieben |
 | Ctrl+D | Auswahl aufheben |
-| [ / ] | Pinselgröße um 1 px verkleinern / vergrößern |
+| [ / ] | Pinselgröße um etwa 15 % verkleinern / vergrößern, mit Größenanzeige auf der Leinwand |
 | Shift+[ / Shift+] | Pinselgröße um 5 px verkleinern / vergrößern |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Layer hinzufügen / Layer duplizieren / Nach unten zusammenfügen |
 | Ctrl+0 / Ctrl+1 | An Fenster anpassen / Originalgröße (100 %) |

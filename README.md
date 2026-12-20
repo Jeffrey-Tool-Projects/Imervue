@@ -930,7 +930,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | B / E / G / I | Brush / Eraser / Fill / Eyedropper |
 | V / T / U / R | Move / Text / Gradient / Smudge |
 | M / L / W | Rectangle / Lasso / Magic Wand select |
-| P / S / C / Z / H | Pen / Clone / Crop / Zoom / Hand |
+| P / S / C / Z / H | Pen / Clone / Crop / Zoom / Hand (hold Space for a temporary Hand; middle-drag also pans) |
 | Q | Toggle Quick Mask Mode |
 | Tab | Toggle all docks |
 | Ctrl+Tab / Ctrl+Shift+Tab | Next / previous Paint tab |
@@ -939,7 +939,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | Alt+[ / Alt+] | Step active layer down / up |
 | Ctrl+[ / Ctrl+] | Move active layer down / up the stack |
 | Ctrl+D | Deselect |
-| [ / ] | Decrease / increase brush size by 1 px |
+| [ / ] | Decrease / increase brush size by about 15 %, with an on-canvas size readout |
 | Shift+[ / Shift+] | Decrease / increase brush size by 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Add layer / Duplicate layer / Merge down |
 | Ctrl+0 / Ctrl+1 | Fit to window / Actual size (100 %) |

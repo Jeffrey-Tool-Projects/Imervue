@@ -42,6 +42,7 @@ from Imervue.paint.canvas_document import (
     PaintCanvasDocumentMixin,
 )
 from Imervue.paint.canvas_gl import PaintCanvasGLMixin
+from Imervue.paint.pan_gesture import PanGesture
 
 # Other modules and the tests import these from here; the pointer event lives
 # in ``pointer_event``, the checker pattern in ``canvas_overlays`` and the
@@ -238,6 +239,7 @@ class PaintCanvas(
         self._dispatcher: ToolDispatcher | None = None
         self._panning = False
         self._pan_anchor = (0, 0)
+        self._pan = PanGesture()
 
         # Cached marquee segments — recomputed when set_selection() is
         # called, redrawn under an animated phase by _marquee_timer.
