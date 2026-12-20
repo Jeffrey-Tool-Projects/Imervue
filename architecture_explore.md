@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 948 | 175,066 |
+| `tests/` | 949 | 175,158 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,326 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,606 |
-| `Imervue/multi_language/` | 9 | 17,072 |
+| `Imervue/multi_language/` | 9 | 17,077 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
 | `Imervue/menu/` | 25 | 4,140 |
@@ -83,13 +83,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 8 | 1,867 |
-| `plugins/`（19 個外掛） | 94 | 16,857 |
+| `Imervue/video_edit/` | 9 | 1,958 |
+| `plugins/`（19 個外掛） | 94 | 16,858 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,020** | **359,299** |
+| **總計** | **2,022** | **359,488** |
 
-其中 `Imervue/` 套件本身 964 檔 / 165,167 行。
+其中 `Imervue/` 套件本身 965 檔 / 165,263 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3359 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3315 | 繁體中文 |
-| `chinese.py` | 3315 | 簡體中文 |
-| `japanese.py` | 3331 | 日文 |
-| `korean.py` | 3334 | 韓文 |
+| `english.py` | 3360 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3316 | 繁體中文 |
+| `chinese.py` | 3316 | 簡體中文 |
+| `japanese.py` | 3332 | 日文 |
+| `korean.py` | 3335 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -1147,8 +1147,9 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `workers.py` | 206 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`ExportWorker`（stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 重試 5 次（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
 | `timeline_widget.py` | 131 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 176 | `VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
+| `cut_lists.py` | 68 | 依來源影片保存剪輯清單（`user_setting_dict["video_cut_lists"]`，比對檔案大小與修改時間，最多 50 部；`remember_cut_list`、`remembered_cut_list`） |
 | `segment_history.py` | 50 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `(segments, pristine)` 狀態，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 738 | `VideoEditWorkspace`（`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
+| `workspace.py` | 761 | `VideoEditWorkspace`（`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
 
 ## 7. `plugins/` 外掛實作
 

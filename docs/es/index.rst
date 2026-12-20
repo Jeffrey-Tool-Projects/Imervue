@@ -929,7 +929,7 @@ del visor. El archivo original nunca se modifica.
   ``Add In–Out`` lo conserva como segmento: el primero sustituye al vídeo completo
   predeterminado y los siguientes se suman. ``Split at Playhead`` divide en dos el segmento
   que está bajo el cabezal. La lista **Segments** los mueve (``Up`` / ``Down``), los elimina
-  o los restablece (``Whole Video``), y la exportación los une en el orden de la lista.
+  o los restablece (``Whole Video``), y la exportación los une en el orden de la lista. La lista de cortes se guarda por vídeo y vuelve al abrir de nuevo el mismo archivo sin cambios; ``Whole Video`` empieza de nuevo.
 * **Salida** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (con una paleta generada) o solo
   audio (M4A); velocidad de 0,25× a 4× (el sonido conserva su tono), rotación de 90° /
   180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar

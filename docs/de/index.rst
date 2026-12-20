@@ -920,7 +920,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert.
   behält ihn als Segment: Das erste ersetzt die Vorgabe mit dem ganzen Video, weitere kommen
   hinzu. ``Split at Playhead`` teilt das Segment unter dem Abspielkopf in zwei. Die Liste
   **Segments** verschiebt sie (``Up`` / ``Down``), entfernt sie oder stellt sie wieder her
-  (``Whole Video``), und der Export fügt sie in Listenreihenfolge zusammen.
+  (``Whole Video``), und der Export fügt sie in Listenreihenfolge zusammen. Die Schnittliste wird pro Video gespeichert und kehrt zurück, wenn dieselbe, unveränderte Datei erneut geöffnet wird; ``Whole Video`` fängt neu an.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (mit erzeugter Palette) oder nur
   Audio (M4A); Geschwindigkeit 0,25×–4× (der Ton behält seine Tonhöhe), Drehen um 90° / 180° /
   270°, Spiegeln, Auflösung (nie vergrößert), Bildrate, Qualität, Ton entfernen, Lautstärke

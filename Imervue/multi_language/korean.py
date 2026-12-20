@@ -3331,4 +3331,5 @@ korean_word_dict = {
     "slideshow_resumed": "슬라이드쇼를 계속합니다",
     "preferences_hover_preview": "썸네일 위에 커서를 두면 큰 미리 보기 표시",
     "preferences_hover_delay": "미리 보기 지연:",
+    "video_edit_cut_list_restored": "이 동영상의 지난번 컷 목록을 복원했습니다. 전체 동영상으로 다시 시작할 수 있습니다.",
 }

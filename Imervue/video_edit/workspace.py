@@ -114,6 +114,7 @@ class VideoEditWorkspace(QWidget):
         self._source: str | None = None
         self._probe: ProbeResult | None = None
         self._segments: tuple[Segment, ...] = ()
+        self._kept_segments: tuple[Segment, ...] = ()   # what cut_lists holds for the source
         self._history = SegmentHistory()
         # True while the list is still the whole-video default: the first
         # added In-Out range then replaces it instead of joining it.
@@ -357,6 +358,7 @@ class VideoEditWorkspace(QWidget):
         self._source = str(path)
         self._probe = None
         self._segments = ()
+        self._kept_segments = ()
         self._pristine = True
         self._in_ms = self._out_ms = None
         self._last_output = None
@@ -391,9 +393,18 @@ class VideoEditWorkspace(QWidget):
             self._refresh()
             return
         self._probe = probe
+        status = ""
         if self._pristine:
-            self._segments = whole_video(self._duration_ms())
-        self._set_status("")
+            from Imervue.video_edit.cut_lists import remembered_cut_list
+            kept = remembered_cut_list(path, self._duration_ms())
+            if kept:
+                self._segments, self._pristine = kept, False
+                status = _tr("video_edit_cut_list_restored",
+                             "Restored this video's cut list from last time; "
+                             "Whole Video starts over.")
+            else:
+                self._segments = whole_video(self._duration_ms())
+        self._set_status(status)
         self._refresh()
 
     def _on_player_duration(self, duration_ms: int) -> None:
@@ -685,7 +696,19 @@ class VideoEditWorkspace(QWidget):
         self._status.setToolTip(text)
         self._status.setText(text)
 
+    def _keep_cut_list(self) -> None:
+        """Save the cut list for this video, or forget it once back to the whole video."""
+        if self._source is None or self._probe is None or self.export_running:
+            return
+        segments = () if self._pristine else self._segments
+        if segments == self._kept_segments:
+            return
+        from Imervue.video_edit.cut_lists import remember_cut_list
+        remember_cut_list(self._source, segments)
+        self._kept_segments = segments
+
     def _refresh(self, *, select: int | None = None) -> None:
+        self._keep_cut_list()
         loaded = self._source is not None
         editable = self._can_edit()
         self._placeholder.setVisible(not loaded)

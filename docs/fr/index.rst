@@ -928,7 +928,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié.
   ``Add In–Out`` la conserve comme segment : le premier remplace la vidéo entière par
   défaut, les suivants s'ajoutent. ``Split at Playhead`` coupe en deux le segment sous la
   tête de lecture. La liste **Segments** les déplace (``Up`` / ``Down``), les supprime ou
-  les rétablit (``Whole Video``), et l'export les enchaîne dans l'ordre de la liste.
+  les rétablit (``Whole Video``), et l'export les enchaîne dans l'ordre de la liste. La liste de coupes est conservée par vidéo et revient quand le même fichier, inchangé, est rouvert ; ``Whole Video`` repart de zéro.
 * **Sortie** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (avec une palette générée) ou
   audio seul (M4A) ; vitesse 0,25×–4× (le son garde sa hauteur), rotation 90° / 180° /
   270°, retournement, résolution (jamais agrandie), fréquence d'images, qualité,

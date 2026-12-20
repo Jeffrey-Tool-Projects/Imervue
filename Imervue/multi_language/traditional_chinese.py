@@ -3312,4 +3312,5 @@ traditional_chinese_word_dict = {
     "slideshow_resumed": "幻燈片繼續播放",
     "preferences_hover_preview": "游標停在縮圖上時顯示較大的預覽",
     "preferences_hover_delay": "預覽延遲：",
+    "video_edit_cut_list_restored": "已還原這部影片上次的剪輯清單；按「整段影片」可重新開始。",
 }

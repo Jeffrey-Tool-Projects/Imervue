@@ -916,7 +916,7 @@ never changed.
   as a segment: the first one replaces the whole-video default, later ones add up.
   ``Split at Playhead`` cuts the segment under the playhead in two. The **Segments** list
   moves (``Up`` / ``Down``), removes or restores (``Whole Video``) them, and the export joins
-  them in list order.
+  them in list order. The cut list is kept per video and comes back when the same, unchanged file is opened again; ``Whole Video`` starts over.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio
   only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip,
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
