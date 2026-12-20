@@ -878,7 +878,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | Atalho | Ação |
 |----------|--------|
 | Ctrl+L | Alternar Grade ↔ Lista |
-| Hover (500 ms) | Popup de pré-visualização ao passar o mouse |
+| Hover (500 ms) | Popup de pré-visualização ao passar o mouse; desativar / atraso em Preferences |
 | Delete | Excluir tiles selecionados (ou, sem seleção, o tile sob o ponteiro ou o anel de foco) |
 | Escape | Desmarcar todos (Ctrl+A seleciona todos; Ctrl+Space marca ou desmarca o tile em foco) |
 

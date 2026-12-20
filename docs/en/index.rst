@@ -177,7 +177,7 @@ After opening a folder, all images are displayed as thumbnails.
    * - Thumbnail density
      - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Hover preview popup
-     - Rest the cursor on a thumbnail for 500 ms to see a larger preview
+     - Rest the cursor on a thumbnail for 500 ms to see a larger preview; turn it off or change the delay in ``Preferences``
    * - Select multiple images
      - Left-click and drag to draw a selection rectangle ; ``Ctrl``-click adds or removes one thumbnail, ``Shift``-click selects the run from the last one clicked, ``Ctrl + A`` selects all and ``Ctrl + Space`` the focused one. ``Delete`` deletes the selection, or the thumbnail under the pointer when none is selected, and right-clicking a thumbnail opens its own menu
    * - Move between thumbnails with the keyboard

@@ -3310,4 +3310,6 @@ chinese_word_dict = {
     "slideshow_started": "幻灯片放映 — 空格键暂停，Esc 停止",
     "slideshow_paused": "幻灯片已暂停 — 按空格键继续",
     "slideshow_resumed": "幻灯片继续播放",
+    "preferences_hover_preview": "光标停在缩略图上时显示较大的预览",
+    "preferences_hover_delay": "预览延迟：",
 }

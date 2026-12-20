@@ -850,7 +850,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | Raccourci | Action |
 |----------|--------|
 | Ctrl+L | Basculer Grille ↔ Liste |
-| Survol (500 ms) | Aperçu au survol |
+| Survol (500 ms) | Aperçu au survol ; désactivation / délai dans Preferences |
 | Delete | Supprimer les tuiles sélectionnées (ou, sans sélection, la tuile sous le pointeur ou le cadre de focus) |
 | Escape | Tout désélectionner (Ctrl+A sélectionne tout ; Ctrl+Space sélectionne ou désélectionne la tuile active) |
 

@@ -897,7 +897,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | Shortcut | Aktion |
 |----------|--------|
 | Ctrl+L | Grid ↔ Liste umschalten |
-| Hover (500 ms) | Hover-Preview-Popup |
+| Hover (500 ms) | Hover-Preview-Popup; aus / Verzögerung in Preferences |
 | Delete | Ausgewählte Tiles löschen (oder, wenn keine ausgewählt sind, das Tile unter dem Zeiger bzw. dem Fokusrahmen) |
 | Escape | Alle abwählen (Ctrl+A wählt alle aus; Ctrl+Space wählt das fokussierte Tile aus oder ab) |
 

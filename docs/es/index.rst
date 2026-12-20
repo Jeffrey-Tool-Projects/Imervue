@@ -175,7 +175,7 @@ Tras abrir una carpeta, todas las imágenes se muestran como miniaturas.
    * - Densidad de miniaturas
      - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Vista previa al pasar el cursor
-     - Deje el cursor sobre una miniatura durante 500 ms para ver una vista previa ampliada
+     - Deje el cursor sobre una miniatura durante 500 ms para ver una vista previa ampliada; se desactiva o se cambia el retraso en ``Preferences``
    * - Seleccionar varias imágenes
      - Clic izquierdo y arrastrar para dibujar un rectángulo de selección ; ``Ctrl``-clic añade o quita una miniatura, ``Shift``-clic selecciona la serie desde la última pulsada, ``Ctrl + A`` todas y ``Ctrl + Space`` la que tiene el foco. ``Delete`` elimina la selección o, si no hay, la miniatura bajo el puntero, y el clic derecho sobre una miniatura abre su propio menú
    * - Moverse entre miniaturas con el teclado

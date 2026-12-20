@@ -898,7 +898,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | Atajo | Acción |
 |----------|--------|
 | Ctrl+L | Alternar Cuadrícula ↔ Lista |
-| Pasar el cursor (500 ms) | Popup de vista previa al pasar |
+| Pasar el cursor (500 ms) | Popup de vista previa al pasar; desactivar / retraso en Preferencias |
 | Delete | Eliminar mosaicos seleccionados (o, si no hay ninguno seleccionado, el mosaico bajo el puntero o el anillo de foco) |
 | Escape | Deseleccionar todo (Ctrl+A selecciona todo; Ctrl+Space selecciona o deselecciona el mosaico con foco) |
 

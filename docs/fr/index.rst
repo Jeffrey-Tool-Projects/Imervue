@@ -174,7 +174,7 @@ Une fois un dossier ouvert, toutes les images s'affichent sous forme de vignette
    * - Densité des vignettes
      - ``Taille des vignettes`` > ``Densité des vignettes`` > Compacte / Standard / Aérée
    * - Aperçu au survol
-     - Laissez le curseur 500 ms sur une vignette pour voir un aperçu agrandi
+     - Laissez le curseur 500 ms sur une vignette pour voir un aperçu agrandi ; on la désactive ou on change le délai dans ``Preferences``
    * - Sélectionner plusieurs images
      - Clic gauche maintenu et glisser pour tracer un rectangle de sélection ; ``Ctrl``-clic ajoute ou retire une vignette, ``Shift``-clic sélectionne la série depuis la dernière cliquée, ``Ctrl + A`` toutes et ``Ctrl + Space`` celle qui a le focus. ``Delete`` supprime la sélection ou, sans sélection, la vignette sous le pointeur, et un clic droit sur une vignette ouvre son propre menu
    * - Passer d'une vignette à l'autre au clavier

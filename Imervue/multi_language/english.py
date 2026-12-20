@@ -3354,4 +3354,6 @@ english_word_dict = {
     "slideshow_started": "Slideshow — Space pauses, Esc stops",
     "slideshow_paused": "Slideshow paused — Space to resume",
     "slideshow_resumed": "Slideshow resumed",
+    "preferences_hover_preview": "Show a larger preview when resting on a thumbnail",
+    "preferences_hover_delay": "Preview delay:",
 }

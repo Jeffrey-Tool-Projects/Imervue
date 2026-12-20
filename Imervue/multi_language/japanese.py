@@ -3326,4 +3326,6 @@ japanese_word_dict = {
     "slideshow_started": "スライドショー — Space で一時停止、Esc で終了",
     "slideshow_paused": "スライドショーを一時停止しました — Space で再開",
     "slideshow_resumed": "スライドショーを再開しました",
+    "preferences_hover_preview": "サムネイルにカーソルを置くと大きなプレビューを表示",
+    "preferences_hover_delay": "プレビューの遅延：",
 }

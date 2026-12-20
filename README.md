@@ -906,7 +906,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | Shortcut | Action |
 |----------|--------|
 | Ctrl+L | Toggle Grid ↔ List |
-| Hover (500 ms) | Hover preview popup |
+| Hover (500 ms) | Hover preview popup; off / delay in Preferences |
 | Delete | Delete selected tiles (or, with none selected, the tile under the pointer or the focus ring) |
 | Escape | Deselect all (Ctrl+A selects all; Ctrl+Space selects or deselects the focused tile) |
 

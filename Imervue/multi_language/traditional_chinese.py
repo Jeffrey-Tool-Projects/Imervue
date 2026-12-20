@@ -3310,4 +3310,6 @@ traditional_chinese_word_dict = {
     "slideshow_started": "幻燈片放映 — 空白鍵暫停，Esc 停止",
     "slideshow_paused": "幻燈片已暫停 — 按空白鍵繼續",
     "slideshow_resumed": "幻燈片繼續播放",
+    "preferences_hover_preview": "游標停在縮圖上時顯示較大的預覽",
+    "preferences_hover_delay": "預覽延遲：",
 }

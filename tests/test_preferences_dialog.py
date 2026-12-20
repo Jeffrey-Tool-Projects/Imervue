@@ -165,3 +165,20 @@ def test_ask_again_is_disabled_when_nothing_is_skipped(qapp):
         assert not dlg._reset_confirmations_btn.isEnabled()  # noqa: SLF001
     finally:
         dlg.deleteLater()
+
+
+def test_the_hover_preview_can_be_turned_off_and_delayed(qapp):
+    from Imervue.gui.hover_preview import HOVER_DELAY_KEY, HOVER_ENABLED_KEY
+    dlg = PreferencesDialog()
+    try:
+        assert dlg._hover_check.isChecked() and dlg._hover_delay_spin.value() == 500  # noqa: SLF001
+        dlg._hover_check.setChecked(False)                    # noqa: SLF001
+        assert not dlg._hover_delay_spin.isEnabled()          # noqa: SLF001
+        dlg._hover_delay_spin.setValue(1200)                  # noqa: SLF001
+        dlg._accept()                                         # noqa: SLF001
+        assert user_setting_dict[HOVER_ENABLED_KEY] is False
+        assert user_setting_dict[HOVER_DELAY_KEY] == 1200
+        dlg.restore_defaults()
+        assert dlg._hover_check.isChecked() and dlg._hover_delay_spin.value() == 500  # noqa: SLF001
+    finally:
+        dlg.deleteLater()

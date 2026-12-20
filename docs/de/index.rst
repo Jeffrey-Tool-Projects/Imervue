@@ -174,7 +174,7 @@ Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeig
    * - Miniaturansichtdichte
      - ``Miniaturansichtgröße`` > ``Dichte`` > Kompakt / Standard / Locker
    * - Hover-Vorschau-Popup
-     - Cursor 500 ms auf einer Miniaturansicht ruhen lassen für eine größere Vorschau
+     - Cursor 500 ms auf einer Miniaturansicht ruhen lassen für eine größere Vorschau; in ``Preferences`` abschalten oder die Verzögerung ändern
    * - Mehrere Bilder auswählen
      - Linksklicken und ziehen, um ein Auswahlrechteck aufzuziehen ; ``Ctrl``-Klick fügt ein Vorschaubild hinzu oder entfernt es, ``Shift``-Klick wählt die Reihe ab dem zuletzt angeklickten, ``Ctrl + A`` alle und ``Ctrl + Space`` das fokussierte. ``Delete`` löscht die Auswahl oder, ohne Auswahl, das Vorschaubild unter dem Zeiger, und ein Rechtsklick auf ein Vorschaubild öffnet dessen eigenes Menü
    * - Mit der Tastatur zwischen Miniaturansichten wechseln

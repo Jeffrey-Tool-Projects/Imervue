@@ -3329,4 +3329,6 @@ korean_word_dict = {
     "slideshow_started": "슬라이드쇼 — Space로 일시 정지, Esc로 중지",
     "slideshow_paused": "슬라이드쇼 일시 정지 — Space로 계속",
     "slideshow_resumed": "슬라이드쇼를 계속합니다",
+    "preferences_hover_preview": "썸네일 위에 커서를 두면 큰 미리 보기 표시",
+    "preferences_hover_delay": "미리 보기 지연:",
 }

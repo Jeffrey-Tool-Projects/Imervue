@@ -195,6 +195,19 @@ class PreferencesDialog(QDialog):
         self._smooth_nav_check.setChecked(
             bool(user_setting_dict.get("smooth_navigation_enabled", False)))
 
+        from Imervue.gui.hover_preview import HOVER_DELAY_RANGE, hover_preview_settings
+        hover_on, hover_delay = hover_preview_settings()
+        self._hover_check = QCheckBox(lang.get(
+            "preferences_hover_preview", "Show a larger preview when resting on a thumbnail"))
+        self._hover_check.setChecked(hover_on)
+        self._hover_delay_spin = QSpinBox()
+        self._hover_delay_spin.setRange(*HOVER_DELAY_RANGE)
+        self._hover_delay_spin.setSingleStep(100)
+        self._hover_delay_spin.setSuffix(" ms")
+        self._hover_delay_spin.setValue(hover_delay)
+        self._hover_delay_spin.setEnabled(hover_on)
+        self._hover_check.toggled.connect(self._hover_delay_spin.setEnabled)
+
         hint = QLabel(
             lang.get("preferences_browsing_hint",
                      "Deep-zoom browsing aids — applied immediately.")
@@ -205,6 +218,8 @@ class PreferencesDialog(QDialog):
         form.addRow("", self._filmstrip_check)
         form.addRow("", self._transition_check)
         form.addRow("", self._smooth_nav_check)
+        form.addRow("", self._hover_check)
+        form.addRow(lang.get("preferences_hover_delay", "Preview delay:"), self._hover_delay_spin)
         form.addRow(hint)
         return form
 
@@ -276,6 +291,9 @@ class PreferencesDialog(QDialog):
         self._filmstrip_check.setChecked(True)
         self._transition_check.setChecked(True)
         self._smooth_nav_check.setChecked(False)
+        from Imervue.gui.hover_preview import HOVER_DELAY_MS
+        self._hover_check.setChecked(True)
+        self._hover_delay_spin.setValue(HOVER_DELAY_MS)
 
     def _accept(self) -> None:
         user_setting_dict["vram_limit_auto"] = bool(self._auto_vram.isChecked())
@@ -287,6 +305,9 @@ class PreferencesDialog(QDialog):
             self._transition_check.isChecked())
         user_setting_dict["smooth_navigation_enabled"] = bool(
             self._smooth_nav_check.isChecked())
+        from Imervue.gui.hover_preview import HOVER_DELAY_KEY, HOVER_ENABLED_KEY
+        user_setting_dict[HOVER_ENABLED_KEY] = bool(self._hover_check.isChecked())
+        user_setting_dict[HOVER_DELAY_KEY] = int(self._hover_delay_spin.value())
         schedule_save()
         self._apply_browse_settings_live()
         self.accept()

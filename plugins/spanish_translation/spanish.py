@@ -1984,4 +1984,6 @@ spanish_word_dict.update({
     "slideshow_started": "Presentación — Espacio pausa, Esc detiene",
     "slideshow_paused": "Presentación en pausa — Espacio para continuar",
     "slideshow_resumed": "Presentación reanudada",
+    "preferences_hover_preview": "Mostrar una vista previa mayor al detenerse sobre una miniatura",
+    "preferences_hover_delay": "Retraso de la vista previa:",
 })
