@@ -141,3 +141,27 @@ def test_the_puppet_and_pet_are_no_longer_preferences(qapp):
         assert "desktop_pet_tab_enabled" not in user_setting_dict
     finally:
         dlg.deleteLater()
+
+
+def test_ask_again_clears_the_skipped_confirmations(qapp):
+    from Imervue.gui.dialog_rows import SKIPPED_CONFIRMATIONS_KEY, confirmation_skipped
+    user_setting_dict[SKIPPED_CONFIRMATIONS_KEY] = ["modify_overwrite_original", "other"]
+    dlg = PreferencesDialog()
+    try:
+        button = dlg._reset_confirmations_btn  # noqa: SLF001
+        assert button.isEnabled()
+        assert "2" in button.text()
+        button.click()
+        assert not confirmation_skipped("modify_overwrite_original")
+        assert not button.isEnabled()
+        assert "0" in button.text()
+    finally:
+        dlg.deleteLater()
+
+
+def test_ask_again_is_disabled_when_nothing_is_skipped(qapp):
+    dlg = PreferencesDialog()
+    try:
+        assert not dlg._reset_confirmations_btn.isEnabled()  # noqa: SLF001
+    finally:
+        dlg.deleteLater()

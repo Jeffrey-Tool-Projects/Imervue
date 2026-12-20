@@ -9,12 +9,16 @@ to the visible canvas.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from PIL import Image
 
 from Imervue.image.in_place_save import can_rewrite_in_place, save_over_source
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.multi_language.language_wrapper import language_wrapper
+
+# The "Don't ask again" key of the confirmation before writing over the original.
+OVERWRITE_CONFIRMATION = "modify_overwrite_original"
 
 # Shares the panel's logger so save failures keep reporting under it.
 logger = logging.getLogger("Imervue.develop_panel")
@@ -34,6 +38,18 @@ class DevelopCanvasSaveMixin:
             return
         toast.info(language_wrapper.language_word_dict.get(
             "modify_crop_cannot_overwrite", _CROP_CANNOT_OVERWRITE))
+
+    def _confirm_overwrite(self, path: str) -> bool:
+        """Ask once before writing over the original; the user may turn the question off."""
+        from Imervue.gui.dialog_rows import confirm_once
+        lang = language_wrapper.language_word_dict
+        return confirm_once(
+            self._canvas, OVERWRITE_CONFIRMATION,
+            lang.get("modify_confirm_overwrite_title", "Overwrite the original?"),
+            lang.get("modify_confirm_overwrite_text",
+                     "{name} will be replaced by the edited image. The adjustments are "
+                     "baked into its pixels and the original can't be restored.").format(
+                         name=Path(path).name))
 
     @staticmethod
     def _write_over_source(path: str, img: Image.Image) -> bool:
@@ -62,6 +78,8 @@ class DevelopCanvasSaveMixin:
         if not can_rewrite_in_place(path):
             # RAW, HEIC, animated or multi-page: a save over it would destroy it.
             self._warn_cannot_overwrite()
+            return
+        if not self._confirm_overwrite(path):
             return
         if not self._write_over_source(path, cropped):
             self._show_save_failure(path)
@@ -100,6 +118,8 @@ class DevelopCanvasSaveMixin:
             # RAW, HEIC, animated or multi-page: a save over it would destroy
             # it, so the annotated image goes to a new file instead.
             self._save_annotation_copy(path, img)
+            return
+        if not self._confirm_overwrite(path):
             return
         if not self._write_over_source(path, img):
             self._show_save_failure(path)

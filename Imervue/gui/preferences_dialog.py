@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFormLayout,
     QLabel,
+    QPushButton,
     QSpinBox,
     QVBoxLayout,
 )
@@ -72,6 +73,7 @@ class PreferencesDialog(QDialog):
         layout.addLayout(self._build_ui_scale_form())
         layout.addLayout(self._build_theme_form())
         layout.addLayout(self._build_browsing_form())
+        layout.addLayout(self._build_confirmations_form())
         layout.addStretch(1)
         layout.addWidget(self._build_button_box())
 
@@ -205,6 +207,37 @@ class PreferencesDialog(QDialog):
         form.addRow("", self._smooth_nav_check)
         form.addRow(hint)
         return form
+
+    def _build_confirmations_form(self) -> QFormLayout:
+        """A button that asks every "Don't ask again" confirmation again."""
+        from Imervue.gui.dialog_rows import SKIPPED_CONFIRMATIONS_KEY
+        lang = language_wrapper.language_word_dict
+        form = QFormLayout()
+        skipped = user_setting_dict.get(SKIPPED_CONFIRMATIONS_KEY)
+        count = len(skipped) if isinstance(skipped, list) else 0
+        self._reset_confirmations_btn = QPushButton(
+            lang.get("preferences_reset_confirmations", "Ask again ({count} skipped)").format(
+                count=count))
+        self._reset_confirmations_btn.setEnabled(count > 0)
+        self._reset_confirmations_btn.clicked.connect(self._reset_confirmations)
+        hint = QLabel(lang.get(
+            "preferences_confirmations_hint",
+            "Questions you turned off with \"Don't ask again\" are asked again."))
+        hint.setStyleSheet(_hint_label_style())
+        hint.setWordWrap(True)
+        form.addRow(lang.get("preferences_confirmations_label", "Confirmations:"),
+                    self._reset_confirmations_btn)
+        form.addRow(hint)
+        return form
+
+    def _reset_confirmations(self) -> None:
+        from Imervue.gui.dialog_rows import reset_skipped_confirmations
+        reset_skipped_confirmations()
+        lang = language_wrapper.language_word_dict
+        self._reset_confirmations_btn.setText(
+            lang.get("preferences_reset_confirmations", "Ask again ({count} skipped)").format(
+                count=0))
+        self._reset_confirmations_btn.setEnabled(False)
 
     def _build_button_box(self) -> QDialogButtonBox:
         buttons = QDialogButtonBox(

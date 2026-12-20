@@ -1132,3 +1132,46 @@ def test_reload_from_store_ignores_another_picture(panel, sample_file, tmp_path)
     store.set_for_path(other, Recipe(exposure=0.8))
     p.reload_from_store(other)
     assert p._exposure.value() == 0  # noqa: SLF001
+
+
+class TestOverwriteConfirmation:
+    """Ctrl+S / Overwrite / crop write over the original only after a Yes."""
+
+    def test_declining_leaves_the_original_untouched(self, panel, real_image, monkeypatch):
+        from Imervue.gui import dialog_rows
+        from Imervue.gui.annotation_models import Annotation
+        monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again", lambda *_a: (False, False))
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        before = real_image.read_bytes()
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p._save_annotation()
+        p._canvas._crop_rect = (10, 5, 40, 30)
+        p._apply_crop()
+        assert real_image.read_bytes() == before
+
+    def test_dont_ask_again_skips_the_question(self, panel, real_image, monkeypatch):
+        from Imervue.gui import dialog_rows
+        asked: list[str] = []
+
+        def ask(_parent, title, _text):
+            asked.append(title)
+            return True, True
+
+        monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again", ask)
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._save_annotation()
+        p._save_annotation()
+        assert asked == ["Overwrite the original?"]
+
+    def test_ctrl_shift_s_saves_a_copy(self, panel, real_image, monkeypatch):
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        copies: list[bool] = []
+        monkeypatch.setattr(p, "_save_annotation_copy", lambda *_a: copies.append(True))
+        overwrites: list[bool] = []
+        monkeypatch.setattr(p, "_write_over_source", lambda *_a: overwrites.append(True))
+        p._canvas._handle_ctrl_key(Qt.Key.Key_S, True)
+        assert copies == [True]
+        assert overwrites == []

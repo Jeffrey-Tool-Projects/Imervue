@@ -105,8 +105,10 @@ class DevelopCanvasLifecycleMixin:
 
         # Allow Left/Right arrow keys to switch images
         self._canvas.navigate_image.connect(self._on_navigate_image)
-        # Ctrl+S saves (with a toast), matching the Save button.
+        # Ctrl+S overwrites (after the one-time confirmation), matching the
+        # Overwrite button; Ctrl+Shift+S saves a copy, like everywhere else.
         self._canvas.save_requested.connect(self._save_annotation)
+        self._canvas.save_copy_requested.connect(self._save_copy)
         # Right-click → image operations (save / navigate / delete).
         self._canvas.context_menu_requested.connect(self._show_canvas_menu)
         # Delete (no annotation selected) trashes the current image, matching
@@ -149,6 +151,8 @@ class DevelopCanvasLifecycleMixin:
                 self._canvas.navigate_image.disconnect(self._on_navigate_image)
             with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.save_requested.disconnect(self._save_annotation)
+            with contextlib.suppress(RuntimeError, TypeError):
+                self._canvas.save_copy_requested.disconnect(self._save_copy)
             with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.context_menu_requested.disconnect(self._show_canvas_menu)
             # Cancel any in-flight text editor (its deleteLater would

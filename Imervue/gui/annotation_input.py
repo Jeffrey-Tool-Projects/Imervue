@@ -71,13 +71,14 @@ class AnnotationInputMixin:
         consumed.
 
         The inline Modify panel has no menu bar, so these chords reach the
-        canvas; the host wires ``save_requested`` to its save + toast. In the
+        canvas; the host wires ``save_requested`` (Ctrl+S) to its save + toast and
+        ``save_copy_requested`` (Ctrl+Shift+S) to its save-a-copy. In the
         standalone dialog the Save/Undo/Redo QActions claim the chords first,
         so this only takes effect where nothing else does.
         """
         actions = {
             (Qt.Key.Key_S, False): self.save_requested.emit,
-            (Qt.Key.Key_S, True): self.save_requested.emit,
+            (Qt.Key.Key_S, True): self.save_copy_requested.emit,
             (Qt.Key.Key_Z, False): self._undo_stack.undo,
             (Qt.Key.Key_Z, True): self._undo_stack.redo,
             (Qt.Key.Key_Y, False): self._undo_stack.redo,

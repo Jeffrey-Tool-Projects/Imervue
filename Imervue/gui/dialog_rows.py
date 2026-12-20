@@ -13,7 +13,8 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSlider, QWidget,
+    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSlider,
+    QWidget,
 )
 
 from Imervue.gui.file_filters import image_filter
@@ -84,6 +85,72 @@ def confirm(parent: QWidget | None, title: str, text: str) -> bool:
     no = QMessageBox.StandardButton.No
     answer = QMessageBox.question(parent, title, text, QMessageBox.StandardButton.Yes | no, no)
     return answer == QMessageBox.StandardButton.Yes
+
+
+# user_setting_dict key: the confirmations the user ticked "Don't ask again" on.
+SKIPPED_CONFIRMATIONS_KEY = "skipped_confirmations"
+
+
+def confirmation_skipped(key: str) -> bool:
+    """Whether the user chose "Don't ask again" for the confirmation named *key*."""
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    skipped = user_setting_dict.get(SKIPPED_CONFIRMATIONS_KEY)
+    return isinstance(skipped, list) and key in skipped
+
+
+def reset_skipped_confirmations() -> int:
+    """Ask every "Don't ask again" confirmation again; return how many were skipped."""
+    from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
+    skipped = user_setting_dict.get(SKIPPED_CONFIRMATIONS_KEY)
+    count = len(skipped) if isinstance(skipped, list) else 0
+    user_setting_dict[SKIPPED_CONFIRMATIONS_KEY] = []
+    schedule_save()
+    return count
+
+
+def _remember_skip(key: str) -> None:
+    from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
+    skipped = user_setting_dict.get(SKIPPED_CONFIRMATIONS_KEY)
+    skipped = list(skipped) if isinstance(skipped, list) else []
+    if key not in skipped:
+        skipped.append(key)
+    user_setting_dict[SKIPPED_CONFIRMATIONS_KEY] = skipped
+    schedule_save()
+
+
+def show_dont_ask_again_question(
+    parent: QWidget | None, title: str, text: str,
+) -> tuple[bool, bool]:
+    """Show the Yes / No question (No is the default); return ``(yes, dont_ask_again)``."""
+    box = QMessageBox(QMessageBox.Icon.Question, title, text,
+                      QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, parent)
+    box.setDefaultButton(QMessageBox.StandardButton.No)
+    remember = QCheckBox(language_wrapper.language_word_dict.get(
+        "confirm_dont_ask_again", "Don't ask again"))
+    box.setCheckBox(remember)
+    answer = box.exec() == QMessageBox.StandardButton.Yes
+    ticked = remember.isChecked()
+    box.deleteLater()
+    return answer, ticked
+
+
+# The question confirm_once shows; the test suite replaces it so nothing blocks on the modal.
+_ask_with_dont_ask_again = show_dont_ask_again_question
+
+
+def confirm_once(parent: QWidget | None, key: str, title: str, text: str) -> bool:
+    """Ask Yes / No (No is the default) with a "Don't ask again" box; True for Yes.
+
+    Once the user answers Yes with the box ticked, the confirmation named *key*
+    is skipped and answers Yes until Preferences asks every one again. A No
+    never remembers the box: it would turn the action off for good.
+    """
+    if confirmation_skipped(key):
+        return True
+    answer, ticked = _ask_with_dont_ask_again(parent, title, text)
+    if answer and ticked:
+        _remember_skip(key)
+    return answer
 
 
 def ask_to_replace(parent: QWidget | None, text: str) -> bool:

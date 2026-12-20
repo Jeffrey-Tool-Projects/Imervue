@@ -407,6 +407,19 @@ def _keep_what_the_bin_refused(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _answer_yes_once(monkeypatch):
+    """Answer Yes (without "Don't ask again") to every ``confirm_once`` question.
+
+    Overwriting the original in the Modify tab asks first; without this every
+    test that saves there would wait forever on the modal. Tests of the
+    question itself patch ``_ask_with_dont_ask_again`` with their own answer.
+    """
+    from Imervue.gui import dialog_rows
+    monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again",
+                        lambda _parent, _title, _text: (True, False))
+
+
+@pytest.fixture(autouse=True)
 def _isolate_library_db(tmp_path):
     """Point the library index at a throw-away DB, never the real ``library.db``.
 

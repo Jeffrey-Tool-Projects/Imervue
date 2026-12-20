@@ -113,10 +113,13 @@ def test_all_duplicate_selected_ids_keep_the_same_style(canvas):
     assert [annotation.stroke_width for annotation in canvas.get_annotations()] == [9, 9]
 
 
-@pytest.mark.parametrize("shift", [False, True])
-def test_save_shortcut_accepts_both_shift_states_and_unknown_keys_are_unhandled(canvas, shift):
+@pytest.mark.parametrize(("shift", "expected"), [(False, ["save"]), (True, ["copy"])])
+def test_ctrl_s_saves_ctrl_shift_s_saves_a_copy_and_unknown_keys_are_unhandled(
+        canvas, shift, expected):
+    """Ctrl+Shift+S used to overwrite the original too; everywhere else it is Save As."""
     saved = []
-    canvas.save_requested.connect(lambda: saved.append(True))
+    canvas.save_requested.connect(lambda: saved.append("save"))
+    canvas.save_copy_requested.connect(lambda: saved.append("copy"))
     assert canvas._handle_ctrl_key(Qt.Key.Key_S, shift) is True
     assert canvas._handle_ctrl_key(Qt.Key.Key_A, shift) is False
-    assert saved == [True]
+    assert saved == expected

@@ -285,3 +285,84 @@ def test_may_replace_asks_about_any_other_existing_file(qapp, questions, tmp_pat
     assert dialog_rows.may_replace(None, str(taken), None) is False
     assert [asked[1] for asked in questions["asked"]] == [
         "“out.gif” already exists. Replace it?"] * 2
+
+
+# ----------------------------------------------------------------------
+# confirm_once: Yes / No with "Don't ask again"
+# ----------------------------------------------------------------------
+
+@pytest.fixture
+def answers(monkeypatch):
+    """Script the question's answers; record how often it was shown."""
+    shown: list[str] = []
+    replies: list[tuple[bool, bool]] = []
+
+    def ask(_parent, title, _text):
+        shown.append(title)
+        return replies.pop(0)
+
+    monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again", ask)
+    return shown, replies
+
+
+def test_confirm_once_asks_and_returns_the_answer(answers):
+    shown, replies = answers
+    replies.extend([(False, False), (True, False)])
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is False
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is True
+    assert shown == ["T", "T"]
+
+
+def test_yes_with_dont_ask_again_skips_the_question_next_time(answers):
+    shown, replies = answers
+    replies.append((True, True))
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is True
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is True
+    assert shown == ["T"]
+    assert dialog_rows.confirmation_skipped("k")
+    assert not dialog_rows.confirmation_skipped("other")
+
+
+def test_no_never_remembers_the_box(answers):
+    """Remembering a No would switch the action off for good."""
+    _shown, replies = answers
+    replies.extend([(False, True), (True, False)])
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is False
+    assert not dialog_rows.confirmation_skipped("k")
+    assert dialog_rows.confirm_once(None, "k", "T", "text") is True
+
+
+def test_reset_asks_every_skipped_question_again(answers):
+    shown, replies = answers
+    replies.extend([(True, True), (True, True), (True, False)])
+    dialog_rows.confirm_once(None, "a", "A", "text")
+    dialog_rows.confirm_once(None, "b", "B", "text")
+    assert dialog_rows.reset_skipped_confirmations() == 2
+    assert dialog_rows.reset_skipped_confirmations() == 0
+    dialog_rows.confirm_once(None, "a", "A", "text")
+    assert shown == ["A", "B", "A"]
+
+
+def test_a_malformed_skip_list_is_treated_as_empty(answers):
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    _shown, replies = answers
+    user_setting_dict[dialog_rows.SKIPPED_CONFIRMATIONS_KEY] = "k"
+    assert not dialog_rows.confirmation_skipped("k")
+    replies.append((True, True))
+    dialog_rows.confirm_once(None, "k", "T", "text")
+    assert user_setting_dict[dialog_rows.SKIPPED_CONFIRMATIONS_KEY] == ["k"]
+
+
+def test_the_real_question_defaults_to_no_and_offers_the_box(qapp, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    seen = {}
+
+    def fake_exec(box):
+        seen["default"] = box.defaultButton() is box.button(QMessageBox.StandardButton.No)
+        seen["box"] = box.checkBox().text()
+        box.checkBox().setChecked(True)
+        return QMessageBox.StandardButton.Yes
+
+    monkeypatch.setattr(QMessageBox, "exec", fake_exec)
+    assert dialog_rows.show_dont_ask_again_question(None, "T", "text") == (True, True)
+    assert seen == {"default": True, "box": "Don't ask again"}
