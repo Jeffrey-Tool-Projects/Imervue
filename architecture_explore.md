@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 959 | 176,550 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 237 | 45,878 |
+| `tests/` | 961 | 176,762 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 239 | 46,088 |
 | `Imervue/gui/` | 265 | 42,087 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,620 |
-| `Imervue/multi_language/` | 9 | 17,222 |
+| `Imervue/multi_language/` | 9 | 17,262 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
 | `Imervue/menu/` | 25 | 4,221 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 16,890 |
+| `plugins/`（19 個外掛） | 94 | 16,898 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,042** | **362,692** |
+| **總計** | **2,046** | **363,162** |
 
-其中 `Imervue/` 套件本身 975 檔 / 167,043 行。
+其中 `Imervue/` 套件本身 977 檔 / 167,293 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -872,7 +872,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-237 個檔、45,878 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+239 個檔、46,088 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1020,10 +1020,10 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_undo.py` | 197 | 每畫布一個 Undo 堆疊（文件物件替換時重建；手勢以目前工具命名，`_refresh_history_dock` 填 History dock、`jump_to_history_state` 點擊跳步）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
 | `workspace_drop.py` | 187 | 外部拖放每批選擇開為新分頁或加入目前文件為圖層。每個檔案合成一層，超出畫布時等比縮小，整批一次復原 |
 | `workspace_canvas_events.py` | 141 | 工具狀態事件、筆刷環游標、依工具顯示面板（畫筆帶出調色盤，Tab 隱藏期間保留配置）、hover／載入狀態訊息；導覽器預覽與直方圖以 160 ms 計時器合併並推送副視窗 |
-| `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo／全選／取消選取／符合視窗／100 %）與選取輔助 |
+| `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo、剪下／複製／貼上／全選／取消選取（`edit_menu.CLIPBOARD_ACTIONS`）、符合視窗／100 %）與選取輔助 |
 | `workspace_tab_strip.py` | 69 | 分頁列「+」角落按鈕；eventFilter：畫布縮放時置中歡迎提示，分頁列中鍵關閉分頁，其餘交給 Qt 基底 |
 | `workspace_status.py` | 349 | 狀態列與縮放指示；文件修改／保存位置、快照結果與上次時間；完整提示共用 document_status |
-| `workspace_shortcuts.py` | 331 | 快捷鍵、筆刷調整（`[` / `]` 經 `bump_brush_size` 依比例調整並顯示大小）、歡迎畫面的「開啟檔案」與 Ctrl+O 共用圖片及文件選擇器；圖層排序完成時提交 Undo，邊界不建立空步驟 |
+| `workspace_shortcuts.py` | 333 | 快捷鍵、筆刷調整（`[` / `]` 經 `bump_brush_size` 依比例調整並顯示大小）、歡迎畫面的「開啟檔案」與 Ctrl+O 共用圖片及文件選擇器；圖層排序完成時提交 Undo，邊界不建立空步驟 |
 | `workspace_presets.py` | 265 + `workspace_preset_dialog.py`(332) | 具名 dock 佈局預設 |
 | `workspace_autosave.py` | 144 | AutosaveMixin 組合下列三個 mixin；週期 timer（最少 1 秒、重用）、同步 explicit snapshot、每文件 saved／failed 狀態與時間、失敗 toast |
 | `workspace_autosave_queue.py` | 90 | dirty tabs 共用 immutable committed snapshots 至背景 queue（無 QObject 時同步寫入）；每文件 pending 狀態，late output 取消並丟棄 |
@@ -1031,11 +1031,11 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_autosave_files.py` | 60 | 每分頁擁有的快照路徑；關閉分頁／放棄時只刪自己的檔案，無法刪除記錄警告 |
 | `autosave_jobs.py` | 159 | 一個背景 writer／每文件最新 pending；immutable materialization／NPZ 壓縮／file IO，application-owned QObject signals 與取消後清除 late snapshots，queued UI 完成與 sender retirement |
 | `auto_save.py` | 268 | Qt-free 原生快照／原子 metadata、每文件八份 quota、排序與損壞快照回復，供同步入口與背景 writer 共用 |
-| `shortcut_registry.py` | 185 + `shortcut_binding.py`(111) + `shortcut_dialog.py`(180) + `shortcuts_dialog.py`(107) | 可自訂快捷鍵登錄；`shortcut_binding.py` 標記擁有各登錄項的 `QAction` / `QShortcut`，把使用者重新指定的鍵套上去（只換登錄表的那個鍵，保留別名）；`fixed_shortcut_keys` 列出登錄表外動作已占用的鍵，對話框把撞到的列標紅並說明被誰占用 |
+| `shortcut_registry.py` | 189 + `shortcut_binding.py`(111) + `shortcut_dialog.py`(180) + `shortcuts_dialog.py`(107) | 可自訂快捷鍵登錄；`shortcut_binding.py` 標記擁有各登錄項的 `QAction` / `QShortcut`，把使用者重新指定的鍵套上去（只換登錄表的那個鍵，保留別名）；`fixed_shortcut_keys` 列出登錄表外動作已占用的鍵，對話框把撞到的列標紅並說明被誰占用 |
 | `recent_files.py` | 72 | 最近開啟清單 |
 | `export_presets.py` | 278 | 批次匯出設定檔 |
 | `canvas_presets.py` | 184 + `new_canvas_dialog.py`(136) | File > New Canvas… 的尺寸預設（紙張／漫畫／螢幕 + 自訂，存在設定）與對話框（尺寸、白或透明背景）|
-| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(328)、`image_menu.py`(251)、`layer_menu.py`(322)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(167)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
+| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(353)、`clipboard_ops.py`(87) 剪貼簿純邏輯（複製／剪下選取像素、貼上位置）、`edit_clipboard.py`(92) 經系統剪貼簿的剪下／複製／貼上為新圖層（Edit 選單的 `CLIPBOARD_ACTIONS`，Ctrl+D 也在此）、`image_menu.py`(251)、`layer_menu.py`(322)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(167)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 
