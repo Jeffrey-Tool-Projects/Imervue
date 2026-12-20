@@ -32,6 +32,7 @@ def test_duplicate_image_occurrences_keep_single_and_batch_semantics(
             "deleted_paths": expected,
             "indices": [0, 1, 2] if batch else [0],
             "restored": False,
+            "undo_index": 0,   # recipe commands done before it (Ctrl+Z order)
         }
     ]
     assert dispatched == [(expected, viewer)]

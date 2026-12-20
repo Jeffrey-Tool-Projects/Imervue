@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-05 | 2026-12-20 | Ctrl+Z takes back the latest of a delete and a recipe edit | #done #fix #ux #viewer | [2026-12](2026-12.md) |
 | U-20261220-04 | 2026-12-20 | Delete-rejects lists the files; auto-cull keeps hand-made flags | #done #fix #ux #library | [2026-12](2026-12.md) |
 | U-20261220-03 | 2026-12-20 | Modify asks once before overwriting the original | #done #fix #ux #develop | [2026-12](2026-12.md) |
 | U-20261220-02 | 2026-12-20 | Tool copies of JPEG and RAW sources save again | #done #fix #ux | [2026-12](2026-12.md) |
@@ -111,6 +112,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 25 |
+| [2026-12.md](2026-12.md) | 2026-12 | 26 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

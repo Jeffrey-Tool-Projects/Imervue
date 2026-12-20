@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.gpu_image_view.actions.delete import record_delete_undo
 
 
 def refresh_pending_hidden(self) -> None:
@@ -37,7 +38,8 @@ def _soft_delete_folder(self, path: str, notify: bool = True, *, refresh: bool =
     """Hide *path* pending deletion. ``refresh=False`` lets a batch
     caller re-sync the hidden rows once instead of once per folder."""
     viewer = self._main_window.viewer
-    viewer.undo_stack.append(
+    record_delete_undo(
+        viewer,
         {
             "mode": "delete_external",
             "deleted_paths": [path],

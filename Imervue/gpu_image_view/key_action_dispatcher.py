@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gpu_image_view.actions.delete import (
     delete_current_image,
+    delete_is_latest,
     delete_selected_tiles,
     undo_delete,
 )
@@ -135,11 +136,12 @@ class KeyActionDispatcher:
         return True
 
     def _do_undo(self) -> None:
+        """Take back the most recent of the last delete and the last recipe command."""
         view = self.view
-        if view.undo_manager.canUndo():
-            view.undo_manager.undo()
-        else:
+        if delete_is_latest(view):
             undo_delete(main_gui=view)
+        elif view.undo_manager.canUndo():
+            view.undo_manager.undo()
 
     def _open_command_palette(self) -> None:
         from Imervue.gui.command_palette import open_command_palette

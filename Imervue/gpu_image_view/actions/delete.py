@@ -47,6 +47,33 @@ class _UndoStackOwner(Protocol):
     undo_stack: list[dict]
 
 
+def record_delete_undo(view, action: dict) -> None:
+    """Append a soft-delete *action* to *view*'s delete undo list, stamped with its place in time.
+
+    Deletes and recipe edits (rotate, develop) sit on two stacks. The stamp is
+    how many recipe commands were done when the delete happened, so Ctrl+Z
+    can take back whichever came last (:func:`delete_is_latest`).
+    """
+    manager = getattr(view, "undo_manager", None)
+    action["undo_index"] = manager.index() if manager is not None else 0
+    view.undo_stack.append(action)
+
+
+def delete_is_latest(view) -> bool:
+    """Whether Ctrl+Z should restore the last delete before undoing a recipe command.
+
+    True when the last delete came after every recipe command still done; an
+    entry recorded without a stamp counts as older than every command.
+    """
+    stack = getattr(view, "undo_stack", None)
+    if not stack:
+        return False
+    manager = getattr(view, "undo_manager", None)
+    if manager is None or not manager.canUndo():
+        return True
+    return stack[-1].get("undo_index", -1) >= manager.index()
+
+
 def delete_current_image(main_gui: GPUImageView):
     from Imervue.gpu_image_view.tile_textures import free_tile_textures
 
@@ -62,7 +89,7 @@ def delete_current_image(main_gui: GPUImageView):
     images.pop(deleted_index)
 
     # ===== 存入 undo stack（統一格式）=====
-    main_gui.undo_stack.append({
+    record_delete_undo(main_gui, {
         "mode": "delete",
         "deleted_paths": [path_to_delete],
         "indices": [deleted_index],
@@ -104,7 +131,7 @@ def delete_selected_tiles(main_gui):
     deleted_paths = [path for _idx, path in removed]
     images[:] = [path for path in images if path not in doomed]
 
-    main_gui.undo_stack.append({
+    record_delete_undo(main_gui, {
         "mode": "delete",
         "deleted_paths": deleted_paths,
         "indices": deleted_indices,
