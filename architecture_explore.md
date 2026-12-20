@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 946 | 174,667 |
+| `tests/` | 946 | 174,687 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,622 |
-| `Imervue/gui/` | 259 | 41,081 |
+| `Imervue/gui/` | 259 | 41,098 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,519 |
-| `Imervue/multi_language/` | 9 | 17,017 |
+| `Imervue/multi_language/` | 9 | 17,022 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
 | `Imervue/menu/` | 25 | 4,113 |
@@ -83,13 +83,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 8 | 1,846 |
-| `plugins/`（19 個外掛） | 94 | 16,846 |
+| `Imervue/video_edit/` | 8 | 1,867 |
+| `plugins/`（19 個外掛） | 94 | 16,847 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,016** | **358,360** |
+| **總計** | **2,016** | **358,424** |
 
-其中 `Imervue/` 套件本身 962 檔 / 164,668 行。
+其中 `Imervue/` 套件本身 962 檔 / 164,711 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3348 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3304 | 繁體中文 |
-| `chinese.py` | 3304 | 簡體中文 |
-| `japanese.py` | 3320 | 日文 |
-| `korean.py` | 3323 | 韓文 |
+| `english.py` | 3349 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3305 | 繁體中文 |
+| `chinese.py` | 3305 | 簡體中文 |
+| `japanese.py` | 3321 | 日文 |
+| `korean.py` | 3324 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -645,7 +645,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-259 個檔、41,081 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+259 個檔、41,098 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -703,7 +703,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `main_window_workspaces.py` | 104 | `MainWindowWorkspacesMixin`：主分頁切換（Imervue／Modify／Paint；資料夾分頁快捷鍵只在 Imervue 分頁啟用）、`choose_paint_handoff` 經 `paint_handoff` 選原圖或顯影結果、把指定（預設目前）圖片解碼成新的 Paint 文件、Modify／Paint 主分頁列的左右鍵換圖（`eventFilter`），停在首尾時避免重開繪圖文件 |
 | `main_window_navigation.py` | 153 | `MainWindowNavigationMixin`（`open_and_focus_viewer`：樹中 Enter 開啟並把焦點交給檢視器；`open_parent_folder`：Alt+↑ 上一層）：檔案樹／breadcrumb 共用的 `navigate_to_path`（樹根一律經 `tree.set_root_path`）、啟動時開上次資料夾（含還原 deep zoom）、目錄載入後更新樹、整個視窗的拖放（只收資料夾與可檢視副檔名）；點資料夾／啟動資料夾改走 `_prime_metadata`（背景） |
 | `main_window_layout.py` | 362 | `MainWindowLayoutMixin`：主視窗建構子呼叫的 `_build_*`（檔案樹與其上方的搜尋／排序控制、檢視器欄（檔名列 `_filename_row` 兼放 deep zoom 面板切換鈕，`_build_deep_zoom_chrome`）、圖片分頁列、視圖堆疊、工作區分頁（Modify、Paint，再交給 `_build_feature_tabs`）、狀態列與常駐工作指示器 `job_indicator`） |
-| `main_window_feature_tabs.py` | 183 | `MainWindowFeatureTabsMixin`：隨選工作區分頁。固定的 Video Edit 分頁（`_video_page`，`video_edit_workspace` property 第一次用到才建 `VideoEditWorkspace`；切到分頁時若檢視器正顯示影片就載入，切走就暫停）；Puppet／Desktop Pet 啟動時不加分頁，`open_puppet_tab`／`open_desktop_pet_tab`（Extra Tools > Workspaces）才加分頁、建工作區並切過去，分頁右側的關閉鈕（`close_feature_tab`）只移除分頁、保留工作區；`_build_puppet_workspace`、`_build_pet_workspace`（另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建工作區、不加分頁）、`_on_rigora_installed`；`_build_optional_tab_on_open` 以分頁 widget（不是 index）判斷要建哪個工作區 |
+| `main_window_feature_tabs.py` | 200 | `MainWindowFeatureTabsMixin`：隨選工作區分頁（Video Edit 匯出進度顯示在分頁標題，`video_tab_title`）。固定的 Video Edit 分頁（`_video_page`，`video_edit_workspace` property 第一次用到才建 `VideoEditWorkspace`；切到分頁時若檢視器正顯示影片就載入，切走就暫停）；Puppet／Desktop Pet 啟動時不加分頁，`open_puppet_tab`／`open_desktop_pet_tab`（Extra Tools > Workspaces）才加分頁、建工作區並切過去，分頁右側的關閉鈕（`close_feature_tab`）只移除分頁、保留工作區；`_build_puppet_workspace`、`_build_pet_workspace`（另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建工作區、不加分頁）、`_on_rigora_installed`；`_build_optional_tab_on_open` 以分頁 widget（不是 index）判斷要建哪個工作區 |
 | `main_window_docks.py` | 214 | `MainWindowDocksMixin`（存版面時劇院模式與 deep zoom 暫時藏起的 dock 先還原、套用／重設版面後重新收合）：Imervue 與 Modify 分頁各是一個巢狀 `QMainWindow`（`make_dock_host()`），側邊面板都是 dock（`add_dock()`，以固定 objectName 供 `saveState`）；版面存回設定（`browse_dock_state`、`modify_dock_state`）、`reset_panel_layout()`、給工作區預設用的 `dock_layout_states()` / `apply_dock_layout_states()`；`CanvasHost`：Modify 中央的提示文字 ↔ 畫布堆疊；純函式 `encode_dock_state()` / `decode_dock_state()` |
 | `optional_tabs.py` | 95 | Puppet／Desktop Pet 工作區的 Rigora 閘門：`pet_shows_on_launch`；缺 Rigora 時 `prepare_workspace` 放提示與「安裝 Rigora」按鈕（開 `InstallDependenciesDialog`，裝好後回呼主視窗 `_on_rigora_installed` 拿掉提示、就地建工作區），`clear_install_notice` |
 | `main_window_browse.py` | 157 | `MainWindowBrowseMixin`：縮圖牆／清單切換、清單啟動、從 deep zoom 返回、縮圖尺寸與間距；`preview_search_result` 把檔案樹搜尋結果交給 `navigate_to_path`（檔案時切回檢視器）；`refetch_list_rows` 把磁碟上變了的路徑轉給清單檢視；`delete_list_selection` 走縮圖牆的 `delete_selected_tiles`（可復原、之後整批進回收筒），`undo_from_list` 執行檢視器的 undo 後重建清單；`escape_from_list`：清單裡的 Esc 先離開全螢幕，否則回縮圖牆；`mark_list_selection` 把選取列交給評分、最愛、挑片、色彩標籤的同一組函式（`targets=`） |
@@ -1146,7 +1146,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `timeline_widget.py` | 131 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 176 | `VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
 | `segment_history.py` | 50 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `(segments, pristine)` 狀態，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 717 | `VideoEditWorkspace`（Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
+| `workspace.py` | 738 | `VideoEditWorkspace`（`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
 
 ## 7. `plugins/` 外掛實作
 

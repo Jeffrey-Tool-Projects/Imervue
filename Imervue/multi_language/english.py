@@ -3345,4 +3345,5 @@ english_word_dict = {
     "video_edit_replace_title": "Replace the Cut List?",
     "video_edit_replace_text": "Opening another video discards the segments you made for {name}.",
     "tool_open_result": "Open",
+    "video_edit_export_done": "Video exported: {name}",
 }

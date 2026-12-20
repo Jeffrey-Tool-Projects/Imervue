@@ -3317,4 +3317,5 @@ japanese_word_dict = {
     "video_edit_replace_title": "カットリストを置き換えますか？",
     "video_edit_replace_text": "別の動画を開くと、{name} 用に作ったセグメントは破棄されます。",
     "tool_open_result": "開く",
+    "video_edit_export_done": "動画を書き出しました：{name}",
 }

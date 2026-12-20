@@ -936,7 +936,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
   écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
   réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;
-  ``Show in Folder`` affiche le résultat.
+  ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
   (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.
 

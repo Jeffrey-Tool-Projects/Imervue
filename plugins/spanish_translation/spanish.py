@@ -1975,4 +1975,5 @@ spanish_word_dict.update({
     "video_edit_replace_title": "¿Reemplazar la lista de cortes?",
     "video_edit_replace_text": "Abrir otro vídeo descarta los segmentos que hiciste para {name}.",
     "tool_open_result": "Abrir",
+    "video_edit_export_done": "Vídeo exportado: {name}",
 })

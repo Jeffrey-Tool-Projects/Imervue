@@ -3320,4 +3320,5 @@ korean_word_dict = {
     "video_edit_replace_title": "컷 목록을 바꿀까요?",
     "video_edit_replace_text": "다른 동영상을 열면 {name}에 만든 구간이 사라집니다.",
     "tool_open_result": "열기",
+    "video_edit_export_done": "동영상을 내보냈습니다: {name}",
 }

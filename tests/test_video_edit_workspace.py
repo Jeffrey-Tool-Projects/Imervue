@@ -437,3 +437,23 @@ def test_segment_history_limits_and_ignores_repeats():
     assert history.undo(((999,), False)) == ((MAX_STEPS + 4,), False)
     history.clear()
     assert history.undo(((0,), True)) is None and history.redo(((0,), True)) is None
+
+
+def test_a_finished_export_is_announced_with_a_show_in_folder_button(workspace, tmp_path, monkeypatch):
+    """The result went only into this tab's status line, unseen from any other tab."""
+    from types import SimpleNamespace
+    calls: list = []
+    toast = SimpleNamespace(success=lambda text, action=None: calls.append((text, action)))
+    monkeypatch.setattr(workspace, "window", lambda: SimpleNamespace(toast=toast))
+    progress: list = []
+    workspace.export_progress.connect(progress.append)
+    workspace._on_exported(True, str(tmp_path / "clip_edit.mp4"))   # noqa: SLF001
+    (text, (label, _reveal)), = calls
+    assert "clip_edit.mp4" in text and label == "Show in Folder"
+    assert progress == [-1]
+
+
+def test_the_video_tab_title_shows_the_export_percentage():
+    from Imervue.gui.main_window_feature_tabs import video_tab_title
+    assert video_tab_title("Video Edit", 42) == "Video Edit 42%"
+    assert video_tab_title("Video Edit", -1) == "Video Edit"

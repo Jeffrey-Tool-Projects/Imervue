@@ -3301,4 +3301,5 @@ traditional_chinese_word_dict = {
     "video_edit_replace_title": "取代剪輯清單？",
     "video_edit_replace_text": "開啟另一支影片會捨棄你為 {name} 建立的片段。",
     "tool_open_result": "開啟",
+    "video_edit_export_done": "影片已匯出：{name}",
 }

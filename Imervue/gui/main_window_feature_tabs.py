@@ -26,6 +26,12 @@ def _blank_page() -> QWidget:
     return page
 
 
+
+
+def video_tab_title(base: str, percent: int) -> str:
+    """The Video Edit tab text: "<base> 42%" while an export runs (``percent`` >= 0)."""
+    return f"{base} {percent}%" if percent >= 0 else base
+
 class MainWindowFeatureTabsMixin:
     """On-demand workspace tabs of the main window; see the module docstring."""
 
@@ -55,7 +61,18 @@ class MainWindowFeatureTabsMixin:
             self._video_edit = VideoEditWorkspace(
                 self._video_page, current_video=self._viewer_current_path)
             self._video_page.layout().addWidget(self._video_edit)
+            self._video_edit.export_progress.connect(self._show_video_export_progress)
         return self._video_edit
+
+    def _show_video_export_progress(self, percent: int) -> None:
+        """Show a running export's percentage on the Video Edit tab, so it is seen from any tab."""
+        index = self._main_tabs.indexOf(self._video_page)
+        if index < 0:
+            return
+        base = getattr(self, "_video_tab_title", None)
+        if base is None:
+            base = self._video_tab_title = self._main_tabs.tabText(index)
+        self._main_tabs.setTabText(index, video_tab_title(base, percent))
 
     def _viewer_current_path(self) -> str | None:
         """The file the viewer has open in Deep Zoom, or None on the thumbnail wall."""

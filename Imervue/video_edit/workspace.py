@@ -16,7 +16,7 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -102,6 +102,9 @@ def video_file_filter() -> str:
 
 class VideoEditWorkspace(QWidget):
     """The Video Edit tab body; see the module docstring."""
+
+    # Export progress 0-100 while one runs, -1 once it ends (the main window shows it on the tab).
+    export_progress = Signal(int)
 
     def __init__(self, parent: QWidget | None = None, *,
                  current_video: Callable[[], str | None] | None = None) -> None:
@@ -594,6 +597,7 @@ class VideoEditWorkspace(QWidget):
         self._player.pause()
         worker = ExportWorker(self._source, output, self._segments, self._settings, probe)
         worker.progress.connect(self._progress.setValue)
+        worker.progress.connect(self.export_progress)
         worker.done.connect(self._on_exported)
         self._export_worker = worker
         self._last_output = None
@@ -615,9 +619,11 @@ class VideoEditWorkspace(QWidget):
             worker.deleteLater()
             self._export_worker = None
         self._progress.setValue(100 if ok else 0)
+        self.export_progress.emit(-1)
         if ok:
             self._last_output = message
             self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
+            self._announce_export(message)
         elif message == CANCELLED:
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
         elif message == TARGET_LOCKED:
@@ -629,6 +635,21 @@ class VideoEditWorkspace(QWidget):
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))
         self._refresh()
+
+    def _announce_export(self, path: str) -> None:
+        """Tell the user an export finished, even from another tab, with a way to the file.
+
+        The result was only written into this tab's status line, so an export
+        that ended while the user browsed elsewhere went unnoticed.
+        """
+        toast = getattr(self.window(), "toast", None)
+        if toast is None:
+            return
+        from Imervue.system.file_manager import reveal_or_warn
+        toast.success(_tr("video_edit_export_done", "Video exported: {name}").format(
+                          name=Path(path).name),
+                      action=(_tr("video_edit_show_in_folder", "Show in Folder"),
+                              lambda: reveal_or_warn(path)))
 
     def _reveal_output(self) -> None:
         if self._last_output:
