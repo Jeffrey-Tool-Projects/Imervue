@@ -881,7 +881,7 @@ View Aids
 File I/O
 ^^^^^^^^
 
-- **New Canvas…** — a new tab of the size you pick: a paper, manga or screen preset (A4, B5 manga page, 1080p, 4K …), one you saved with **Save as Preset…**, or any width and height up to 16384 px, on a white or transparent background (**New Tab**, ``Ctrl + N``, keeps the 1024 × 1024 white default)
+- **New Canvas…** (``Ctrl + N``) — a new tab of the size you pick: a paper, manga or screen preset (A4, B5 manga page, 1080p, 4K …), one you saved with **Save as Preset…**, or any width and height up to 16384 px, on a white or transparent background (**New Tab** keeps the 1024 × 1024 white default)
 - **Open PSD…** / **Save as PSD…** — Reopening a document selects its existing tab. Paint reads supported PSD layers and blend modes. If a PSD would lose edits such as masks, save the document as .imervue or export a PSD copy. Exporting a copy leaves unsaved changes marked.
 - **Export image…** — flatten and save as PNG, JPEG, WebP, TIFF or BMP, by the file type you pick (JPEG and BMP, which have no transparency, on white).
 - **Export pages → CBZ** / **→ PDF** — export the pages of a comic project; **Save Comic Project…** keeps the whole comic, every page with its layers, in one ``.imervue-proj`` file, and **Open Comic Project…** brings it back

@@ -20,7 +20,8 @@ from Imervue.user_settings.user_setting_dict import (
 )
 
 _USER_SETTING_KEY = "paint_shortcuts"
-NEW_TAB_SHORTCUT = "Ctrl+N"
+# Ctrl+N asks for the size, as in other paint programs; New Tab opens the default size.
+NEW_CANVAS_SHORTCUT = "Ctrl+N"
 
 
 @dataclass(frozen=True)

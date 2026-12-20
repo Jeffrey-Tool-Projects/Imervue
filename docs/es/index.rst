@@ -894,7 +894,7 @@ Ayudas de visualización
 Entrada/Salida de archivos
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-- **New Canvas…** — una pestaña nueva del tamaño que elija: un preset de papel, manga o pantalla (A4, página de manga B5, 1080p, 4K …), uno que haya guardado con **Save as Preset…**, o cualquier ancho y alto de hasta 16384 px, sobre fondo blanco o transparente (**New Tab**, ``Ctrl + N``, mantiene el predeterminado blanco de 1024 × 1024)
+- **New Canvas…** (``Ctrl + N``) — una pestaña nueva del tamaño que elija: un preset de papel, manga o pantalla (A4, página de manga B5, 1080p, 4K …), uno que haya guardado con **Save as Preset…**, o cualquier ancho y alto de hasta 16384 px, sobre fondo blanco o transparente (**New Tab** mantiene el predeterminado blanco de 1024 × 1024)
 - **Open PSD…** / **Save as PSD…** — Al volver a abrir un documento se activa su pestaña. Paint lee las capas y los modos de fusión compatibles de PSD. Si se perderían máscaras u otros cambios, guarde en .imervue o exporte una copia PSD. La copia conserva el indicador de cambios pendientes.
 - **Export image…** — aplana y guarda como PNG, JPEG, WebP, TIFF o BMP, según el tipo de archivo elegido (JPEG y BMP, que no admiten transparencia, sobre fondo blanco).
 - **Export pages → CBZ** / **→ PDF** — exporta las páginas de un proyecto de cómic; **Save Comic Project…** guarda el cómic entero, cada página con sus capas, en un solo archivo ``.imervue-proj``, y **Open Comic Project…** lo recupera

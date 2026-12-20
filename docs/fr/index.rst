@@ -893,7 +893,7 @@ Aides à la visualisation
 E/S de fichiers
 ^^^^^^^^^^^^^^^
 
-- **Nouveau canevas…** — un nouvel onglet de la taille choisie : un préréglage papier, manga ou écran (A4, page manga B5, 1080p, 4K …), un préréglage enregistré avec **Enregistrer comme préréglage…**, ou n'importe quelles largeur et hauteur jusqu'à 16384 px, sur fond blanc ou transparent (**Nouvel onglet**, ``Ctrl + N``, conserve le format blanc par défaut de 1024 × 1024)
+- **Nouveau canevas…** (``Ctrl + N``) — un nouvel onglet de la taille choisie : un préréglage papier, manga ou écran (A4, page manga B5, 1080p, 4K …), un préréglage enregistré avec **Enregistrer comme préréglage…**, ou n'importe quelles largeur et hauteur jusqu'à 16384 px, sur fond blanc ou transparent (**Nouvel onglet** conserve le format blanc par défaut de 1024 × 1024)
 - **Ouvrir PSD…** / **Enregistrer sous PSD…** — Rouvrir un document active son onglet. Paint lit les calques et modes de fusion PSD pris en charge. Si des masques ou d’autres modifications risquent de disparaître, enregistrez au format .imervue ou exportez une copie PSD. Les modifications en attente restent signalées après cet export.
 - **Exporter l'image…** — aplatir et enregistrer en PNG, JPEG, WebP, TIFF ou BMP, selon le type de fichier choisi (JPEG et BMP, qui ne gèrent pas la transparence, sur fond blanc).
 - **Exporter les pages → CBZ** / **→ PDF** — exporter les pages d'un projet BD ; **Enregistrer le projet BD…** conserve la BD entière, chaque page avec ses calques, dans un seul fichier ``.imervue-proj``, et **Ouvrir un projet BD…** la rouvre

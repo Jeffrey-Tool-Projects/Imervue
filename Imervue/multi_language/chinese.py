@@ -672,7 +672,7 @@ chinese_word_dict = {
     "tags_invalid_path": '标签路径无效',
     "smart_albums_name_required": '请输入名称',
     # Paint 欢迎界面提示
-    "paint_welcome_new_tooltip": '在新标签中打开空白画布（{shortcut}）',
+    "paint_welcome_new_tooltip": "打开默认尺寸的空白画布；{shortcut} 会先询问尺寸",
     "paint_welcome_open_tooltip": '从磁盘挑一张图片或 .psd 加载到当前工作区',
     "puppet_placeholder_subtitle": '自制 2D 绑骨动画 — 即将推出。',
     "puppet_toolbar_title": '偶动画',
@@ -2628,7 +2628,7 @@ chinese_word_dict = {
     "paint_swatch_move_top": "移到最前",
     "paint_swatch_remove": "从历史中移除",
     "paint_swatch_set_bg": "设为背景色",
-    "paint_tab_new_tooltip": "新建标签页（{shortcut}）",
+    "paint_tab_new_tooltip": "以默认尺寸开新标签页；{shortcut} 会先询问尺寸",
     "paint_tab_tooltip_modified": "已修改 — 未保存",
     "paint_tab_tooltip_size": "{w}×{h}",
     "paint_text_bold_tooltip": "粗体",

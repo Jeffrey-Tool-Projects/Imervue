@@ -885,7 +885,7 @@ Anzeigehilfen
 Datei-I/O
 ^^^^^^^^^
 
-- **Neue Leinwand…** — ein neuer Tab in der gewählten Größe: ein Papier-, Manga- oder Bildschirm-Preset (A4, B5-Mangaseite, 1080p, 4K …), eines, das Sie mit **Als Preset speichern…** gespeichert haben, oder eine beliebige Breite und Höhe bis 16384 px, auf weißem oder transparentem Hintergrund (**Neuer Tab**, ``Ctrl + N``, behält den weißen Standard von 1024 × 1024 bei)
+- **Neue Leinwand…** (``Ctrl + N``) — ein neuer Tab in der gewählten Größe: ein Papier-, Manga- oder Bildschirm-Preset (A4, B5-Mangaseite, 1080p, 4K …), eines, das Sie mit **Als Preset speichern…** gespeichert haben, oder eine beliebige Breite und Höhe bis 16384 px, auf weißem oder transparentem Hintergrund (**Neuer Tab** behält den weißen Standard von 1024 × 1024 bei)
 - **PSD öffnen…** / **Als PSD speichern…** — Erneutes Öffnen aktiviert den vorhandenen Tab. Paint liest unterstützte PSD-Ebenen und Mischmodi. Wenn etwa Masken verloren gehen würden, speichern Sie als .imervue oder exportieren Sie eine PSD-Kopie. Ungespeicherte Änderungen bleiben beim Export markiert.
 - **Bild exportieren…** — flachlegen und als PNG, JPEG, WebP, TIFF oder BMP speichern, je nach gewähltem Dateityp (JPEG und BMP, die keine Transparenz kennen, auf Weiß).
 - **Seiten exportieren → CBZ** / **→ PDF** — die Seiten eines Comic-Projekts exportieren; **Comic-Projekt speichern…** speichert den ganzen Comic, jede Seite mit ihren Layern, in einer einzigen ``.imervue-proj``-Datei, und **Comic-Projekt öffnen…** holt ihn zurück

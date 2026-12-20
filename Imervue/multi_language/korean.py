@@ -688,7 +688,7 @@ korean_word_dict = {
     "tags_invalid_path": '태그 경로가 잘못되었습니다',
     "smart_albums_name_required": '이름을 입력하세요',
     # Paint 시작 화면 툴팁
-    "paint_welcome_new_tooltip": '새 탭에서 빈 캔버스 열기 ({shortcut})',
+    "paint_welcome_new_tooltip": "기본 크기의 빈 캔버스 열기 ({shortcut}는 크기를 묻습니다)",
     "paint_welcome_open_tooltip": '디스크에서 이미지 또는 .psd 를 골라 이 작업 공간에서 열기',
     "puppet_placeholder_subtitle": '직접 만든 2D 리깅 애니메이션 — 곧 출시.',
     "puppet_toolbar_title": '퍼펫',
@@ -2647,7 +2647,7 @@ korean_word_dict = {
     "paint_swatch_move_top": "맨 앞으로 이동",
     "paint_swatch_remove": "기록에서 제거",
     "paint_swatch_set_bg": "배경색으로 설정",
-    "paint_tab_new_tooltip": "새 탭 ({shortcut})",
+    "paint_tab_new_tooltip": "기본 크기로 새 탭 열기 ({shortcut}는 크기를 묻습니다)",
     "paint_tab_tooltip_modified": "수정됨 — 저장되지 않음",
     "paint_tab_tooltip_size": "{w}×{h}",
     "paint_text_bold_tooltip": "굵은 두께",

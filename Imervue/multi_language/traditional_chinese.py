@@ -672,7 +672,7 @@ traditional_chinese_word_dict = {
     "tags_invalid_path": '標籤路徑無效',
     "smart_albums_name_required": '請輸入名稱',
     # Paint 歡迎畫面提示
-    "paint_welcome_new_tooltip": '在新分頁中開啟空白畫布（{shortcut}）',
+    "paint_welcome_new_tooltip": "在新分頁開啟預設尺寸的空白畫布；{shortcut} 會先詢問尺寸",
     "paint_welcome_open_tooltip": '從磁碟挑一張圖片或 .psd 載入到目前工作區',
     "puppet_placeholder_subtitle": '自製 2D 綁骨動畫 — 即將推出。',
     "puppet_toolbar_title": '偶動畫',
@@ -2628,7 +2628,7 @@ traditional_chinese_word_dict = {
     "paint_swatch_move_top": "移到最前面",
     "paint_swatch_remove": "從歷史記錄移除",
     "paint_swatch_set_bg": "設為背景色",
-    "paint_tab_new_tooltip": "新分頁（{shortcut}）",
+    "paint_tab_new_tooltip": "以預設尺寸開新分頁；{shortcut} 會先詢問尺寸",
     "paint_tab_tooltip_modified": "已修改 — 尚未儲存",
     "paint_tab_tooltip_size": "{w}×{h}",
     "paint_text_bold_tooltip": "粗體",

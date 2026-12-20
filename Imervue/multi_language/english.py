@@ -776,7 +776,7 @@ english_word_dict = {
     "tags_invalid_path": 'Invalid tag path',
     "smart_albums_name_required": 'Name required',
     # Paint welcome-overlay tooltips
-    "paint_welcome_new_tooltip": 'Open an empty canvas in a new tab ({shortcut})',
+    "paint_welcome_new_tooltip": "Open an empty canvas of the default size; {shortcut} asks for the size",
     "paint_welcome_open_tooltip": 'Pick an image or .psd from disk to open in this workspace',
     "puppet_parameters_dock": 'Parameters',
     "puppet_parameters_empty": 'No parameters yet — load a puppet with parameters to see sliders here.',
@@ -2672,7 +2672,7 @@ english_word_dict = {
     "paint_swatch_move_top": "Move to Front",
     "paint_swatch_remove": "Remove from History",
     "paint_swatch_set_bg": "Set as Background",
-    "paint_tab_new_tooltip": "New tab ({shortcut})",
+    "paint_tab_new_tooltip": "New tab of the default size; {shortcut} asks for the size",
     "paint_tab_tooltip_modified": "Modified — unsaved",
     "paint_tab_tooltip_size": "{w}×{h}",
     "paint_text_bold_tooltip": "Bold weight",

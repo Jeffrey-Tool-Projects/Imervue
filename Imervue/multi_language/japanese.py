@@ -686,7 +686,7 @@ japanese_word_dict = {
     "tags_invalid_path": 'タグパスが無効です',
     "smart_albums_name_required": '名前を入力してください',
     # Paint ウェルカム画面のツールチップ
-    "paint_welcome_new_tooltip": '新しいタブで空のキャンバスを開く（{shortcut}）',
+    "paint_welcome_new_tooltip": "既定サイズの空のキャンバスを開く（{shortcut} はサイズを尋ねます）",
     "paint_welcome_open_tooltip": 'ディスクから画像または .psd を選んで現在のワークスペースで開く',
     "puppet_placeholder_subtitle": '自作 2D リグアニメーション — 近日公開。',
     "puppet_toolbar_title": 'パペット',
@@ -2644,7 +2644,7 @@ japanese_word_dict = {
     "paint_swatch_move_top": "先頭に移動",
     "paint_swatch_remove": "履歴から削除",
     "paint_swatch_set_bg": "背景色に設定",
-    "paint_tab_new_tooltip": "新しいタブ ({shortcut})",
+    "paint_tab_new_tooltip": "既定サイズで新しいタブを開く（{shortcut} はサイズを尋ねます）",
     "paint_tab_tooltip_modified": "変更あり — 未保存",
     "paint_tab_tooltip_size": "{w}×{h}",
     "paint_text_bold_tooltip": "太字",

@@ -891,7 +891,7 @@ Auxílios de Visualização
 I/O de Arquivos
 ^^^^^^^^^^^^^^^
 
-- **Nova Tela…** — uma nova aba do tamanho que você escolher: um preset de papel, mangá ou monitor (A4, página de mangá B5, 1080p, 4K …), um que você salvou com **Salvar como preset…**, ou qualquer largura e altura até 16384 px, com fundo branco ou transparente (**Nova Aba**, ``Ctrl + N``, mantém o padrão de 1024 × 1024 em branco)
+- **Nova Tela…** (``Ctrl + N``) — uma nova aba do tamanho que você escolher: um preset de papel, mangá ou monitor (A4, página de mangá B5, 1080p, 4K …), um que você salvou com **Salvar como preset…**, ou qualquer largura e altura até 16384 px, com fundo branco ou transparente (**Nova Aba** mantém o padrão de 1024 × 1024 em branco)
 - **Abrir PSD…** / **Salvar como PSD…** — Reabrir um documento ativa a aba existente. O Paint lê as camadas e os modos de mesclagem PSD compatíveis. Se houver risco de perder máscaras ou outras edições, salve como .imervue ou exporte uma cópia PSD. A cópia mantém a marca de alterações pendentes.
 - **Exportar imagem…** — achatar e salvar como PNG, JPEG, WebP, TIFF ou BMP, conforme o tipo de arquivo escolhido (JPEG e BMP, que não têm transparência, sobre fundo branco).
 - **Exportar páginas → CBZ** / **→ PDF** — exportar as páginas de um projeto de quadrinhos; **Salvar projeto de quadrinhos…** salva o quadrinho inteiro, cada página com suas camadas, em um único arquivo ``.imervue-proj``, e **Abrir projeto de quadrinhos…** o reabre

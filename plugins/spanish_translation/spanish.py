@@ -1994,4 +1994,6 @@ spanish_word_dict.update({
     "video_edit_job_title": "Exportar vídeo: {name}",
     "plugin_dl_update": "Actualización disponible",
     "plugin_dl_col_size": "Tamaño",
+    "paint_tab_new_tooltip": "Pestaña nueva del tamaño predeterminado; {shortcut} pregunta el tamaño",
+    "paint_welcome_new_tooltip": "Abrir un lienzo vacío del tamaño predeterminado; {shortcut} pregunta el tamaño",
 })
