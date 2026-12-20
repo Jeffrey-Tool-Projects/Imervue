@@ -67,7 +67,7 @@ In Paint, press ``Ctrl + O`` to open PNG, JPEG, WebP, TIFF, BMP, PSD or ``.imerv
 
 Batch conversion rescans edited source paths. Check the folders and count before confirming removal of originals. The CLI reports missing files and rejects outputs that overwrite other inputs. --dry-run also skips the result report.
 
-Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll.
+Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll. The shortcut editor has a search field for actions and keys, and a **Clear** button on each row leaves that action without a shortcut.
 
 Use ``Extra Tools`` > ``Workflow`` > ``Photo Workflow`` for search → compare → pick/reject → develop preset → batch export. Library Search can append highlighted results (all results if none are highlighted); reopening search retains its query and results. The per-window workflow keeps an ordered cross-folder cohort, checked choices, filter and preset names after closing or returning. Filters only change visibility: hidden checked photos remain bulk targets, shown in the count. Pick checks a photo; Reject unchecks it without deleting it. Compare highlighted photos at a maximum preview edge of 800 pixels. Develop uses existing named presets; Batch Export receives the same checked non-rejected sources and export preset. Pages show 500 rows; external cull changes are reconciled before apply/export. Clear workflow resets it explicitly.
 

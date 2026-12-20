@@ -67,7 +67,7 @@ No Paint, pressione ``Ctrl + O`` para abrir arquivos PNG, JPEG, WebP, TIFF, BMP,
 
 A conversão em lote verifica novamente os caminhos de origem alterados. Confira as pastas e a quantidade antes de confirmar a remoção dos originais. A CLI informa arquivos ausentes e impede sobrescrever outras entradas. --dry-run também omite o relatório.
 
-Confirme a reatribuição de atalhos. Os atalhos personalizados têm prioridade sobre as ações padrão de F1–F5 e F8. O editor de vídeo preserva o atraso do áudio, bloqueia cortes durante a exportação e mantém os controles de exportação visíveis durante a rolagem.
+Confirme a reatribuição de atalhos. Os atalhos personalizados têm prioridade sobre as ações padrão de F1–F5 e F8. O editor de vídeo preserva o atraso do áudio, bloqueia cortes durante a exportação e mantém os controles de exportação visíveis durante a rolagem. O editor de atalhos tem um campo de busca de ações e teclas, e um botão **Clear** em cada linha deixa a ação sem atalho.
 
 ``Extra Tools`` > ``Workflow`` > ``Photo Workflow`` conecta busca, comparação, seleção/rejeição, preset de revelação e exportação em lote. Library Search adiciona resultados destacados, ou todos sem destaque; consulta e resultados ficam ao reabrir. Cada janela mantém ordem entre pastas, caixas marcadas, filtro e presets após fechar ou voltar. Filtrar só muda a exibição: fotos marcadas ocultas continuam como alvos e são contadas. Selecionar marca; rejeitar desmarca sem excluir. Comparação com lado máximo de 800 pixels. Presets existentes e as mesmas fontes marcadas não rejeitadas passam ao Batch Export. Páginas mostram 500 linhas; alterações externas são sincronizadas antes de aplicar/exportar. Limpar reinicia explicitamente.
 

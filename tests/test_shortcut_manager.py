@@ -182,3 +182,37 @@ def test_conflicting_shortcut_requires_confirmation_and_survives_reload(qapp, mo
     else:
         assert saved.get_key("undo") == DEFAULT_SHORTCUTS["undo"]
     window.deleteLater()
+
+
+@pytest.mark.parametrize(("query", "texts", "expected"), [
+    ("", ("Undo", "Ctrl+Z"), True),
+    ("  ", ("Undo", "Ctrl+Z"), True),
+    ("undo", ("Undo", "Ctrl+Z"), True),
+    ("CTRL+z", ("Undo", "Ctrl+Z"), True),
+    ("redo", ("Undo", "Ctrl+Z"), False),
+])
+def test_shortcut_row_matches(query, texts, expected):
+    assert dialog.shortcut_row_matches(query, *texts) is expected
+
+
+def test_the_editor_searches_rows_and_clears_a_binding(qapp, monkeypatch):
+    monkeypatch.setattr(dialog, "user_setting_dict", {})
+    monkeypatch.setattr(dialog, "schedule_save", lambda: None)
+    monkeypatch.setattr(dialog, "shortcut_manager", ShortcutManager())
+    window = dialog.ShortcutSettingsDialog(None)
+    try:
+        table = window._table
+        window._search.setText("redo")
+        shown = [window._row_actions[row] for row in range(table.rowCount())
+                 if not table.isRowHidden(row)]
+        assert shown == ["redo", "redo_alt"]          # "Redo" and "Redo (Alt)"
+        window._search.setText("")
+        assert not any(table.isRowHidden(row) for row in range(table.rowCount()))
+        row = window._row_actions.index("undo")
+        table.cellWidget(row, 3).click()
+        assert window._edits["undo"].text() == ""
+        assert dialog.shortcut_manager.get_key("undo") == DEFAULT_SHORTCUTS["undo"]  # not yet saved
+        window._save_and_close()
+        assert dialog.shortcut_manager.get_key("undo") == (0, 0)
+    finally:
+        window.deleteLater()

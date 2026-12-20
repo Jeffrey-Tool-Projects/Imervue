@@ -827,7 +827,7 @@ Modify distinguishes overwriting the original from saving a copy and shows the d
 
 In Paint, press `Ctrl + O` to open PNG, JPEG, WebP, TIFF, BMP, PSD or `.imervue` files. Use `Ctrl + S` to save or `Ctrl + Shift + S` to choose a new name and format. Drop files to open separate tabs or add one centered layer per file. Large layers shrink to fit. Save as `.imervue` to keep every edit. Save All processes modified tabs without changing the active tab; cancellation or failure stops the sequence and leaves unsaved documents open. The window-close prompt offers Save All, while a tab-close save targets that tab. Undo/Redo after saving marks the document modified again. Flat image exports remain separate and do not clear modifications. Tab and status tooltips show source, document destination, flat export and recovery autosave state/time/error. Native open and drops preserve existing edits.
 
-Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll.
+Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll. The shortcut editor has a search field for actions and keys, and a **Clear** button on each row leaves that action without a shortcut.
 
 ### Plugins
 

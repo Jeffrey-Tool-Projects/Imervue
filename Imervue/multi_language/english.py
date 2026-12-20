@@ -3358,4 +3358,7 @@ english_word_dict = {
     "preferences_hover_delay": "Preview delay:",
     "video_edit_cut_list_restored": "Restored this video's cut list from last time; Whole Video starts over.",
     "right_click_edit_video": "Edit Video",
+    "shortcut_search": "Search actions or keys…",
+    "shortcut_clear": "Clear",
+    "shortcut_clear_tip": "Leave this action without a shortcut",
 }

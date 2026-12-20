@@ -323,6 +323,12 @@ class _KeyCaptureEdit(QLineEdit):
 # Settings dialog
 # ---------------------------------------------------------------------------
 
+def shortcut_row_matches(query: str, *texts: str) -> bool:
+    """Whether a shortcut row (its action name and key texts) matches a search, case-blind."""
+    needle = query.strip().casefold()
+    return not needle or any(needle in text.casefold() for text in texts)
+
+
 class ShortcutSettingsDialog(QDialog):
     """Table-based dialog for remapping keyboard shortcuts."""
 
@@ -344,18 +350,29 @@ class ShortcutSettingsDialog(QDialog):
         info.setWordWrap(True)
         layout.addWidget(info)
 
+        # Fifty-odd rows: find one by name or key instead of scrolling.
+        self._search = QLineEdit()
+        self._search.setPlaceholderText(self._lang.get(
+            "shortcut_search", "Search actions or keys…"))
+        self._search.setClearButtonEnabled(True)
+        self._search.textChanged.connect(self._filter_rows)
+        layout.addWidget(self._search)
+
         # Table
         actions = list(DEFAULT_SHORTCUTS.keys())
-        self._table = QTableWidget(len(actions), 3)
+        self._row_actions = actions
+        self._table = QTableWidget(len(actions), 4)
         self._table.setHorizontalHeaderLabels([
             self._lang.get("shortcut_col_action", "Action"),
             self._lang.get("shortcut_col_shortcut", "Shortcut"),
             self._lang.get("shortcut_col_default", "Default"),
+            "",
         ])
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
 
         for row, action_id in enumerate(actions):
             # Action name
@@ -381,6 +398,13 @@ class ShortcutSettingsDialog(QDialog):
             default_item.setFlags(
                 default_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             self._table.setItem(row, 2, default_item)
+
+            # A binding could only be replaced, never removed.
+            clear = QPushButton(self._lang.get("shortcut_clear", "Clear"))
+            clear.setToolTip(self._lang.get(
+                "shortcut_clear_tip", "Leave this action without a shortcut"))
+            clear.clicked.connect(partial(self._clear, action_id))
+            self._table.setCellWidget(row, 3, clear)
 
         layout.addWidget(self._table, 1)
 
@@ -420,6 +444,17 @@ class ShortcutSettingsDialog(QDialog):
             edit.set_key(0, 0)
             break
         self._edits[action_id].set_key(key, mods)
+
+    def _clear(self, action_id: str) -> None:
+        """Leave *action_id* without a shortcut (applied on Save)."""
+        self._edits[action_id].set_key(0, 0)
+
+    def _filter_rows(self, query: str) -> None:
+        """Show only the rows whose action name or shortcut contains *query*."""
+        for row, action_id in enumerate(self._row_actions):
+            name = self._table.item(row, 0).text()
+            keys = (self._edits[action_id].text(), self._table.item(row, 2).text())
+            self._table.setRowHidden(row, not shortcut_row_matches(query, name, *keys))
 
     def _reset_all(self):
         for action_id, edit in self._edits.items():

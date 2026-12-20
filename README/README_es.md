@@ -819,7 +819,7 @@ Modify distingue sobrescribir el original de guardar una copia y muestra el dest
 
 En Paint, pulsa `Ctrl + O` para abrir archivos PNG, JPEG, WebP, TIFF, BMP, PSD o `.imervue`. Usa `Ctrl + S` para guardar o `Ctrl + Shift + S` para elegir otro nombre y formato. Al arrastrar archivos, puedes abrirlos en pestañas separadas o añadir una capa centrada por archivo. Las imágenes grandes se reducen para caber en el lienzo. Guarda en `.imervue` para conservar todas las ediciones. Guardar todos procesa las pestañas modificadas sin cambiar la activa; cancelar o fallar detiene la secuencia y mantiene abiertos los documentos pendientes. Al cerrar la ventana se pueden guardar todos; al cerrar una pestaña se guarda esa pestaña. Undo/Redo tras guardar vuelve a marcar cambios. La exportación plana no borra ese estado. Las ayudas muestran origen, destino, exportación y estado/hora/error del autoguardado de recuperación. Abrir y arrastrar preservan ediciones.
 
-Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prioridad sobre las acciones predeterminadas de F1–F5 y F8. El editor de vídeo conserva el retardo de audio, bloquea los cortes durante la exportación y mantiene visibles los controles de exportación al desplazarse.
+Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prioridad sobre las acciones predeterminadas de F1–F5 y F8. El editor de vídeo conserva el retardo de audio, bloquea los cortes durante la exportación y mantiene visibles los controles de exportación al desplazarse. El editor de atajos tiene un campo de búsqueda de acciones y teclas, y un botón **Borrar** en cada fila deja esa acción sin atajo.
 
 ### Plugins
 

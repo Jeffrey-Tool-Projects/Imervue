@@ -771,7 +771,7 @@ Modify distingue l’écrasement de l’original de l’enregistrement d’une c
 
 Dans Paint, `Ctrl + O` ouvre les fichiers PNG, JPEG, WebP, TIFF, BMP, PSD ou `.imervue`. Utilisez `Ctrl + S` pour enregistrer ou `Ctrl + Shift + S` pour choisir le nom et le format. Déposez des fichiers pour les ouvrir dans des onglets séparés ou ajouter un calque centré par fichier. Les grandes images sont réduites aux dimensions de la toile. Enregistrez au format `.imervue` pour conserver toutes les modifications. Tout enregistrer traite les onglets modifiés sans changer l’onglet actif ; annulation ou erreur arrête la séquence et laisse les documents non enregistrés ouverts. Fermer la fenêtre permet de tout enregistrer ; fermer un onglet enregistre cet onglet. Undo/Redo après enregistrement signale à nouveau des modifications. L’export aplati ne les efface pas. Les infobulles indiquent source, destination, export et état/heure/erreur de récupération automatique. Ouverture et dépôt préservent les éditions.
 
-Confirmez la réaffectation des raccourcis. Les raccourcis personnalisés ont priorité sur les actions intégrées de F1–F5 et F8. Le montage vidéo conserve le décalage audio et bloque les coupes pendant l’exportation. Les commandes d’exportation restent visibles pendant le défilement.
+Confirmez la réaffectation des raccourcis. Les raccourcis personnalisés ont priorité sur les actions intégrées de F1–F5 et F8. Le montage vidéo conserve le décalage audio et bloque les coupes pendant l’exportation. Les commandes d’exportation restent visibles pendant le défilement. L'éditeur de raccourcis a un champ de recherche pour les actions et les touches, et un bouton **Clear** sur chaque ligne laisse l'action sans raccourci.
 
 ### Plugins
 

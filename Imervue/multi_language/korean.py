@@ -3333,4 +3333,7 @@ korean_word_dict = {
     "preferences_hover_delay": "미리 보기 지연:",
     "video_edit_cut_list_restored": "이 동영상의 지난번 컷 목록을 복원했습니다. 전체 동영상으로 다시 시작할 수 있습니다.",
     "right_click_edit_video": "동영상 편집",
+    "shortcut_search": "동작 또는 키 검색…",
+    "shortcut_clear": "지우기",
+    "shortcut_clear_tip": "이 동작의 단축키를 없앱니다",
 }

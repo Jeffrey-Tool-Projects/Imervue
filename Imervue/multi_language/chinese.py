@@ -3314,4 +3314,7 @@ chinese_word_dict = {
     "preferences_hover_delay": "预览延迟：",
     "video_edit_cut_list_restored": "已还原这部视频上次的剪辑清单；按“整段视频”可重新开始。",
     "right_click_edit_video": "编辑视频",
+    "shortcut_search": "搜索动作或按键…",
+    "shortcut_clear": "清除",
+    "shortcut_clear_tip": "让这个动作不设快捷键",
 }

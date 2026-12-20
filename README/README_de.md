@@ -818,7 +818,7 @@ Modify unterscheidet Original überschreiben und Kopie speichern und zeigt das Z
 
 In Paint öffnet `Ctrl + O` Dateien im Format PNG, JPEG, WebP, TIFF, BMP, PSD oder `.imervue`. Mit `Ctrl + S` speichern Sie die Datei, mit `Ctrl + Shift + S` wählen Sie Namen und Format. Ziehen Sie Dateien in Paint, um sie in eigenen Tabs oder als je eine zentrierte Ebene zu öffnen. Große Bilder werden an die Leinwand angepasst. Speichern Sie als `.imervue`, um alle Änderungen zu erhalten. Alle speichern verarbeitet geänderte Tabs ohne Tabwechsel; Abbruch oder Fehler beendet die Folge und lässt ungespeicherte Dokumente offen. Beim Fensterschließen können alle gespeichert werden, beim Tabschließen der betroffene Tab. Undo/Redo nach dem Speichern markiert Änderungen erneut. Flache Bildexporte löschen diesen Status nicht. Tab- und Statushinweise zeigen Quelle, Dokumentziel, Export und Wiederherstellungsstatus/Zeit/Fehler. Öffnen und Ablegen schützen vorhandene Bearbeitungen.
 
-Bestätigen Sie die Neubelegung von Tastenkürzeln. Eigene Belegungen haben Vorrang vor den Standardaktionen für F1–F5 und F8. Der Videoeditor erhält den Tonversatz, sperrt Schnitte beim Export und zeigt die Exportsteuerung auch beim Scrollen an.
+Bestätigen Sie die Neubelegung von Tastenkürzeln. Eigene Belegungen haben Vorrang vor den Standardaktionen für F1–F5 und F8. Der Videoeditor erhält den Tonversatz, sperrt Schnitte beim Export und zeigt die Exportsteuerung auch beim Scrollen an. Der Tastenkürzel-Editor hat ein Suchfeld für Aktionen und Tasten, und eine Schaltfläche **Clear** in jeder Zeile lässt die Aktion ohne Kürzel.
 
 ### Plugins
 

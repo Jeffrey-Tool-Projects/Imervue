@@ -3330,4 +3330,7 @@ japanese_word_dict = {
     "preferences_hover_delay": "プレビューの遅延：",
     "video_edit_cut_list_restored": "この動画の前回のカットリストを復元しました。「動画全体」でやり直せます。",
     "right_click_edit_video": "動画を編集",
+    "shortcut_search": "操作またはキーを検索…",
+    "shortcut_clear": "クリア",
+    "shortcut_clear_tip": "この操作のショートカットを外す",
 }
