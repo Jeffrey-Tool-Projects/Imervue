@@ -867,8 +867,8 @@ spanish_word_dict.update({
     "session_load": "Cargar sesión…",
     "session_saved": "Sesión guardada en {path}",
     "session_restored": "Restaurados {ok} elementos (omitidos {skip})",
-    "workspace_menu": "Espacios de trabajo…",
-    "workspace_title": "Espacios de trabajo",
+    "workspace_menu": "Diseños de ventana…",
+    "workspace_title": "Diseños de ventana",
     "workspace_explain": (
         "Guarda la disposición actual de la ventana como preajuste con nombre y "
         "alterna entre disposiciones sin reorganizar paneles."

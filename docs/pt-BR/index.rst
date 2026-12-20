@@ -2212,7 +2212,7 @@ Múltiplas Janelas
 Presets de Layout de Espaço de Trabalho
 ---------------------------------------
 
-``Arquivo`` > ``Espaços de Trabalho…`` captura a geometria atual da janela, o
+``Arquivo`` > ``Window Layouts…`` captura a geometria atual da janela, o
 arranjo de docks / barras de ferramentas, a divisão árvore / visualizador e
 pasta raiz ativa sob um nome — depois permite alternar entre layouts salvos.
 Os layouts de docks das abas Imervue e Modify também são guardados; a aba ativa não. A

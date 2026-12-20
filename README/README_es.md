@@ -966,7 +966,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — guardar / cargar / renombrar diseños de ventana con nombre
+- **Window Layouts…** — guardar / cargar / renombrar diseños de ventana con nombre
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (atajos personalizables)
 - Exit

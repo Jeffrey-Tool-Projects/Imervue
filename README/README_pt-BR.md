@@ -946,7 +946,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — salvar / carregar / renomear layouts de janela nomeados
+- **Window Layouts…** — salvar / carregar / renomear layouts de janela nomeados
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (vinculações customizáveis)
 - Exit

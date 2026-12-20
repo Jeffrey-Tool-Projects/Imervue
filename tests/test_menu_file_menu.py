@@ -82,7 +82,7 @@ def test_file_menu_entries_in_order(window):
         expected.append(_lang("file_assoc_menu", "File Association"))
     expected += [
         "",
-        _lang("session_menu", "Session"), _lang("workspace_menu", "Workspaces…"),
+        _lang("session_menu", "Session"), _lang("workspace_menu", "Window Layouts…"),
         _lang("ext_editor_menu", "External Editors…"),
         _lang("ext_editor_open_in", "Open in External Editor"), "",
         _lang("shortcut_title", "Keyboard Shortcuts"), _lang("preferences_title", "Preferences"),

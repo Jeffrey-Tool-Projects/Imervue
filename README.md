@@ -974,7 +974,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — save / load / rename named window layouts
+- **Window Layouts…** — save / load / rename named window layouts
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (customisable bindings)
 - Exit

@@ -1580,8 +1580,8 @@ english_word_dict = {
     "session_load": "Load Session\u2026",
     "session_saved": "Session saved to {path}",
     "session_restored": "Restored {ok} items (skipped {skip})",
-    "workspace_menu": "Workspaces\u2026",
-    "workspace_title": "Workspaces",
+    "workspace_menu": "Window Layouts…",
+    "workspace_title": "Window Layouts",
     "workspace_explain": (
         "Save the current window layout as a named preset and jump "
         "between layouts without rearranging panels."

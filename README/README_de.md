@@ -965,7 +965,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — benannte Fenster-Layouts speichern / laden / umbenennen
+- **Window Layouts…** — benannte Fenster-Layouts speichern / laden / umbenennen
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (anpassbare Bindings)
 - Exit

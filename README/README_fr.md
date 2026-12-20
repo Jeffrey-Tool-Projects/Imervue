@@ -918,7 +918,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — enregistrer / charger / renommer des mises en page de fenêtre nommées
+- **Window Layouts…** — enregistrer / charger / renommer des mises en page de fenêtre nommées
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (raccourcis personnalisables)
 - Exit

@@ -916,7 +916,7 @@ Modern Dark와 Modern Light는 더 명확한 탐색, 패널 구분 및 키보드
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — 명명된 창 레이아웃 저장 / 로드 / 이름 변경
+- **Window Layouts…** — 명명된 창 레이아웃 저장 / 로드 / 이름 변경
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (커스터마이즈 가능한 바인딩)
 - Exit

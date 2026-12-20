@@ -964,7 +964,7 @@ Modern Dark и Modern Light отличаются более ясной нави�
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — сохранение / загрузка / переименование именованных макетов окон
+- **Window Layouts…** — сохранение / загрузка / переименование именованных макетов окон
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (настраиваемые привязки)
 - Exit

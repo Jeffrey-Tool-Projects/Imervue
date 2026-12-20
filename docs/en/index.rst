@@ -2183,7 +2183,7 @@ Multi-Window
 Workspace Layout Presets
 ------------------------
 
-``File`` > ``Workspaces…`` captures the current window geometry, dock / toolbar
+``File`` > ``Window Layouts…`` captures the current window geometry, dock / toolbar
 arrangement, the tree / viewer split, and active root folder under a name — then lets
 you flip between saved layouts. The dock layouts of the Imervue and Modify tabs are stored too; the active tab is not. The dialog supports Save Current, Load, Rename, and Delete. Workspaces persist in
 ``user_setting.json`` (under the ``workspaces`` key) and survive across

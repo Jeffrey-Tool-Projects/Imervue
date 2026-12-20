@@ -915,7 +915,7 @@ Modern Dark と Modern Light は、わかりやすいナビゲーション、パ
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association(Windows)
 - **Session** — Save / Load
-- **Workspaces…** — 名前付きウィンドウレイアウトを保存 / 読み込み / リネーム
+- **Window Layouts…** — 名前付きウィンドウレイアウトを保存 / 読み込み / リネーム
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts(カスタマイズ可能なバインディング)
 - Exit

@@ -2250,7 +2250,7 @@ explorar una carpeta diferente.
 Presets de diseño de espacio de trabajo
 ---------------------------------------
 
-``File`` > ``Workspaces…`` captura la geometría actual de la ventana, la disposición de docks
+``File`` > ``Window Layouts…`` captura la geometría actual de la ventana, la disposición de docks
 / barras de herramientas, la división entre árbol y visor y la carpeta raíz activa bajo un nombre
 — después le permite alternar entre diseños guardados. Las disposiciones de docks de las pestañas Imervue y Modify también se guardan; la pestaña activa no. El diálogo admite Save Current, Load, Rename y Delete. Los
 espacios de trabajo persisten en ``user_setting.json`` (bajo la clave ``workspaces``) y

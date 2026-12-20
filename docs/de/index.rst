@@ -2280,7 +2280,7 @@ Mehrfenster
 Workspace-Layout-Presets
 ------------------------
 
-``Datei`` > ``Workspaces…`` erfasst die aktuelle Fenstergeometrie, Dock- / Toolbar-
+``Datei`` > ``Window Layouts…`` erfasst die aktuelle Fenstergeometrie, Dock- / Toolbar-
 Anordnung, die Aufteilung zwischen Baum und Betrachter und den aktiven Wurzelordner unter einem Namen — und
 lässt Sie dann zwischen gespeicherten Layouts wechseln. Die Dock-Layouts der Tabs Imervue und Modify
 werden ebenfalls gespeichert, der aktive Tab nicht. Der Dialog unterstützt Aktuelles speichern,

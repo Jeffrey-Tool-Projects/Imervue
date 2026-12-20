@@ -917,7 +917,7 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association（Windows）
 - **Session** — Save / Load
-- **Workspaces…** — 儲存 / 載入 / 重命名命名視窗佈局
+- **Window Layouts…** — 儲存 / 載入 / 重命名命名視窗佈局
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts（可自訂綁定）
 - Exit

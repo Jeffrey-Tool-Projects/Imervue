@@ -93,7 +93,7 @@ class WorkspaceDialog(QDialog):
         super().__init__(ui)
         self._ui = ui
         lang = language_wrapper.language_word_dict
-        self.setWindowTitle(lang.get("workspace_title", "Workspaces"))
+        self.setWindowTitle(lang.get("workspace_title", "Window Layouts"))
         self.setMinimumSize(420, 320)
 
         layout = QVBoxLayout(self)

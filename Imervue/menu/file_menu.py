@@ -193,7 +193,7 @@ def _add_session_and_editor_entries(
         lambda: _load_session(ui_we_want_to_set))
 
     workspace_action = file_menu.addAction(
-        lang.get("workspace_menu", "Workspaces…"))
+        lang.get("workspace_menu", "Window Layouts…"))
     workspace_action.triggered.connect(
         lambda: _open_workspaces(ui_we_want_to_set))
 

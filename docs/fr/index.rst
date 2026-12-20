@@ -2253,7 +2253,7 @@ Multi-fenêtres
 Préréglages de disposition d'espace de travail
 ----------------------------------------------
 
-``Fichier`` > ``Espaces de travail…`` capture la géométrie courante de la fenêtre, la disposition
+``Fichier`` > ``Window Layouts…`` capture la géométrie courante de la fenêtre, la disposition
 des docks / barres d'outils, la séparation arbre / visionneuse et le dossier racine actif sous un nom — puis
 vous laisse basculer entre les dispositions enregistrées. Les dispositions des docks des onglets Imervue et Modify sont enregistrées aussi ; l'onglet actif ne l'est
 pas. La boîte de dialogue prend en charge Enregistrer l'actuel, Charger, Renommer
