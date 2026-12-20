@@ -2385,7 +2385,7 @@ journal.
        ``Reload Plugins``
      - ``plugin_menu`` : le ``QMenu`` ``Plugins`` (pas la ``QMenuBar``). Les entrées qu'un
        plugin ajoute ici n'importe où dans la barre de menus sont retirées au rechargement.
-       Valeur de retour ignorée
+       Valeur de retour ignorée  ; avec ``menu_section = "develop"`` (ou une autre section d'Extra Tools) il reçoit ce sous-menu à la place
    * - ``on_build_context_menu(menu, viewer)``
      - À chaque construction du menu clic droit de la visionneuse, après les entrées
        intégrées et juste avant son ouverture

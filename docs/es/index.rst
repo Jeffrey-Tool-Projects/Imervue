@@ -2378,7 +2378,7 @@ la línea de estado; el cargador de plugins lo omite sin importarlo y deja el mo
      - Una vez tras construir el menú ``Plugins`` compartido, y de nuevo tras ``Reload Plugins``
      - ``plugin_menu``: el ``QMenu`` ``Plugins`` (no la ``QMenuBar``). Las entradas que un plugin
        añada aquí en cualquier parte de la barra de menús se eliminan al recargar. El valor de
-       retorno se ignora
+       retorno se ignora; con ``menu_section = "develop"`` (u otra sección de Extra Tools) recibe ese submenú
    * - ``on_build_context_menu(menu, viewer)``
      - Cada vez que se construye el menú del clic derecho del visor, tras las entradas integradas y
        justo antes de abrirse

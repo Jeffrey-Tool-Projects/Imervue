@@ -1912,7 +1912,7 @@ API バージョンを ``__init__.py`` と同じ場所に置いた ``plugin.json
    * - ``on_build_menu_bar(plugin_menu)``
      - 共有の ``Plugins`` メニューの構築後に 1 回、および ``Reload Plugins`` の後に再度
      - ``plugin_menu``：``Plugins`` の ``QMenu``\ （``QMenuBar`` ではありません）。ここでプラグインが
-       メニューバーのどこかに追加した項目は、再読み込み時に削除されます。戻り値は無視されます
+       メニューバーのどこかに追加した項目は、再読み込み時に削除されます。戻り値は無視されます。``menu_section = "develop"``\ （または他の Extra Tools セクション）を指定するとそのサブメニューを受け取ります
    * - ``on_build_context_menu(menu, viewer)``
      - ビューアーの右クリックメニューが構築されるたび、組み込み項目の後、開く直前
      - ``menu``：コンテキストの ``QMenu``。``viewer``：``GPUImageView``。戻り値は無視されます

@@ -961,7 +961,7 @@ Imervue prend en charge les plugins tiers. Voir [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 |------|---------|
 | `on_plugin_loaded()` | Après l'instanciation du plugin |
 | `on_plugin_unloaded()` | À la fermeture de sa fenêtre, et avant Reload Plugins |
-| `on_build_menu_bar(plugin_menu)` | Après construction du menu Plugins partagé |
+| `on_build_menu_bar(plugin_menu)` | Après construction du menu Plugins partagé ; avec `menu_section = "develop"` (ou une autre section d'Extra Tools) il reçoit ce sous-menu à la place |
 | `on_build_main_tabs(tabs)` | Après ajout des quatre onglets intégrés |
 | `on_build_context_menu(menu, viewer)` | À l'ouverture du menu clic droit |
 | `on_image_loaded(path, viewer)` | Après chargement d'une image en deep zoom |

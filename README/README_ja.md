@@ -958,7 +958,7 @@ Imervue はサードパーティプラグインをサポートします。完全
 |------|---------|
 | `on_plugin_loaded()` | プラグインがインスタンス化された後 |
 | `on_plugin_unloaded()` | ウィンドウが閉じる時、および Reload Plugins の前 |
-| `on_build_menu_bar(plugin_menu)` | 共有の Plugins メニュー構築後 |
+| `on_build_menu_bar(plugin_menu)` | 共有の Plugins メニュー構築後。`menu_section = "develop"`（または他の Extra Tools セクション）を指定するとそのサブメニューを受け取ります |
 | `on_build_main_tabs(tabs)` | 4 つの組み込みタブが追加された後 |
 | `on_build_context_menu(menu, viewer)` | 右クリックメニューを開いた時 |
 | `on_image_loaded(path, viewer)` | ディープズームで画像がロードされた後 |

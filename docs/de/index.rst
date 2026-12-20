@@ -2412,7 +2412,7 @@ ins Protokoll.
        Plugins``
      - ``plugin_menu``: das ``Plugins``-``QMenu`` (nicht die ``QMenuBar``). Einträge, die ein
        Plugin hier irgendwo in der Menüleiste hinzufügt, werden beim Neuladen entfernt.
-       Rückgabewert wird ignoriert
+       Rückgabewert wird ignoriert; mit ``menu_section = "develop"`` (oder einem anderen Extra-Tools-Abschnitt) erhält es stattdessen dieses Untermenü
    * - ``on_build_context_menu(menu, viewer)``
      - Jedes Mal, wenn das Rechtsklickmenü des Viewers gebaut wird, nach den eingebauten Einträgen
        und kurz bevor es sich öffnet

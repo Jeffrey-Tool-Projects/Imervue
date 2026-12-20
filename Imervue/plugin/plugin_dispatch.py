@@ -18,6 +18,20 @@ if TYPE_CHECKING:
 logger = logging.getLogger("Imervue.plugin")
 
 
+MENU_SECTIONS = ("develop", "retouch", "batch", "library", "views", "workflow", "export",
+                 "multi_image")
+
+
+def section_menu(window, section: str):
+    """The Extra Tools submenu for *section* on *window*, or ``None`` (unknown or not built)."""
+    if window is None or section not in MENU_SECTIONS:
+        return None
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.extra_tools_menu import submenu_object_name
+    return window.findChild(QMenu, submenu_object_name(f"{section}_submenu"))
+
+
 class PluginDispatchMixin:
     """The ``dispatch_*`` hooks and the Desktop Pet hook wiring of the plugin manager."""
 
@@ -28,9 +42,14 @@ class PluginDispatchMixin:
     def dispatch_build_menu_bar(self, plugin_menu) -> None:
         for plugin in self._plugins:
             try:
-                plugin.on_build_menu_bar(plugin_menu)
+                plugin.on_build_menu_bar(self._menu_for(plugin, plugin_menu))
             except Exception as e:
                 logger.exception(f"[{plugin.plugin_name}] on_build_menu_bar error: {e}")
+
+    def _menu_for(self, plugin, plugin_menu):
+        """The menu *plugin*'s entries go in: its ``menu_section`` of Extra Tools, else Plugins."""
+        return section_menu(getattr(self, "main_window", None),
+                            getattr(plugin, "menu_section", "")) or plugin_menu
 
     def dispatch_build_context_menu(self, menu: QMenu, viewer: GPUImageView) -> None:
         for plugin in self._plugins:

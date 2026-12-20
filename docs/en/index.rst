@@ -2306,7 +2306,7 @@ the status line; the plugin loader skips it with the reason in the log, without 
    * - ``on_build_menu_bar(plugin_menu)``
      - Once after the shared ``Plugins`` menu is built, and again after ``Reload Plugins``
      - ``plugin_menu``: the ``Plugins`` ``QMenu`` (not the ``QMenuBar``). Entries a plugin adds
-       anywhere in the menu bar here are removed on reload. Return value ignored
+       anywhere in the menu bar here are removed on reload. Return value ignored; with ``menu_section = "develop"`` (or another Extra Tools section) it receives that submenu instead
    * - ``on_build_context_menu(menu, viewer)``
      - Each time the viewer's right-click menu is built, after the built-in entries and just
        before it opens

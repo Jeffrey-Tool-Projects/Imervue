@@ -959,7 +959,7 @@ Imervue는 서드파티 플러그인을 지원합니다. 전체 참조는 [PLUGI
 |------|---------|
 | `on_plugin_loaded()` | 플러그인 인스턴스화 후 |
 | `on_plugin_unloaded()` | 플러그인의 창이 닫힐 때, 그리고 Reload Plugins 전 |
-| `on_build_menu_bar(plugin_menu)` | 공유 Plugins 메뉴가 빌드된 후 |
+| `on_build_menu_bar(plugin_menu)` | 공유 Plugins 메뉴가 빌드된 후; `menu_section = "develop"`(또는 다른 Extra Tools 섹션)을 지정하면 그 하위 메뉴를 받습니다 |
 | `on_build_main_tabs(tabs)` | 내장 4개 탭이 추가된 후 |
 | `on_build_context_menu(menu, viewer)` | 우클릭 메뉴 열릴 때 |
 | `on_image_loaded(path, viewer)` | 딥 줌에서 이미지 로드 후 |

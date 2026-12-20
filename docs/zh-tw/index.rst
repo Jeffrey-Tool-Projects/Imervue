@@ -1828,7 +1828,7 @@ Imervue 支援外掛擴充功能。
    * - ``on_build_menu_bar(plugin_menu)``
      - 共用的 ``Plugins`` 選單建好後呼叫一次，``Reload Plugins`` 之後再呼叫一次
      - ``plugin_menu``：``Plugins`` 的 ``QMenu``\ （不是 ``QMenuBar``）。外掛在此加到選單列任何位置
-       的項目，重新載入時都會被移除。回傳值會被忽略
+       的項目，重新載入時都會被移除。回傳值會被忽略；設定 ``menu_section = "develop"``\ （或其他 Extra Tools 分組）時改為收到該子選單
    * - ``on_build_context_menu(menu, viewer)``
      - 每次建立檢視器的右鍵選單時呼叫，在內建項目之後、選單開啟之前
      - ``menu``：右鍵選單的 ``QMenu``；``viewer``：``GPUImageView``。回傳值會被忽略

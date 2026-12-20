@@ -1994,7 +1994,7 @@ Imervue 停止运行。含示例的完整指南见
    * - ``on_build_menu_bar(plugin_menu)``
      - 共用的 ``Plugins`` 菜单建好后调用一次，``Reload Plugins`` 之后再次调用
      - ``plugin_menu``：``Plugins`` 菜单的 ``QMenu``\ （不是 ``QMenuBar``）。插件在此处添加到菜单栏
-       任何位置的项目，都会在重新加载时移除。返回值被忽略
+       任何位置的项目，都会在重新加载时移除。返回值被忽略；设置 ``menu_section = "develop"``\ （或其他 Extra Tools 分组）时改为收到该子菜单
    * - ``on_build_context_menu(menu, viewer)``
      - 每次建立查看器的右键菜单时调用，在内置项目之后、菜单打开之前
      - ``menu``：上下文 ``QMenu``；``viewer``：``GPUImageView``。返回值被忽略

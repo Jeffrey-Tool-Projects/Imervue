@@ -2084,7 +2084,7 @@ GPU 현상 플러그인이 그 예제입니다.
    * - ``on_build_menu_bar(plugin_menu)``
      - 공유 ``Plugins`` 메뉴를 만든 뒤 한 번, 그리고 ``Reload Plugins`` 뒤에 다시
      - ``plugin_menu``: ``Plugins`` ``QMenu``\ (``QMenuBar`` 가 아님). 여기서 플러그인이 메뉴
-       막대 어디에든 추가한 항목은 다시 로드할 때 제거됩니다. 반환값은 무시됨
+       막대 어디에든 추가한 항목은 다시 로드할 때 제거됩니다. 반환값은 무시됨; ``menu_section = "develop"``\ (또는 다른 Extra Tools 섹션)을 지정하면 그 하위 메뉴를 받습니다
    * - ``on_build_context_menu(menu, viewer)``
      - 뷰어의 우클릭 메뉴를 만들 때마다, 내장 항목 뒤이자 메뉴가 열리기 직전
      - ``menu``: 컨텍스트 ``QMenu``; ``viewer``: ``GPUImageView``. 반환값은 무시됨

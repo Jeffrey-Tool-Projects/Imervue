@@ -960,7 +960,7 @@ Imervue 支援第三方外掛。完整參考見 [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 |------|---------|
 | `on_plugin_loaded()` | 外掛實例化後 |
 | `on_plugin_unloaded()` | 所屬視窗關閉時，以及重新載入外掛（Reload Plugins）之前 |
-| `on_build_menu_bar(plugin_menu)` | 共用的 Plugins 選單建好後 |
+| `on_build_menu_bar(plugin_menu)` | 共用的 Plugins 選單建好後；設定 `menu_section = "develop"`（或其他 Extra Tools 分組）時改為收到該子選單 |
 | `on_build_main_tabs(tabs)` | 內建 4 個分頁加完之後 |
 | `on_build_context_menu(menu, viewer)` | 右鍵選單開啟時 |
 | `on_image_loaded(path, viewer)` | 影像在深度縮放載入後 |

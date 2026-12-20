@@ -2338,7 +2338,7 @@ ignora sem importá-lo e registra o motivo no log.
    * - ``on_build_menu_bar(plugin_menu)``
      - Uma vez depois de o menu ``Plugins`` compartilhado ser construído, e de novo depois de ``Reload Plugins``
      - ``plugin_menu``: o ``QMenu`` ``Plugins`` (não a ``QMenuBar``). As entradas que um plugin adiciona
-       em qualquer lugar da barra de menus aqui são removidas ao recarregar. Valor de retorno ignorado
+       em qualquer lugar da barra de menus aqui são removidas ao recarregar. Valor de retorno ignorado; com ``menu_section = "develop"`` (ou outra seção de Extra Tools) recebe esse submenu
    * - ``on_build_context_menu(menu, viewer)``
      - Cada vez que o menu de clique direito do visualizador é construído, depois das entradas embutidas e
        logo antes de abrir

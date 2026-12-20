@@ -1007,7 +1007,7 @@ Imervue поддерживает сторонние плагины. См. [PLUGI
 |------|---------|
 | `on_plugin_loaded()` | После инстанцирования плагина |
 | `on_plugin_unloaded()` | При закрытии своего окна и перед Reload Plugins |
-| `on_build_menu_bar(plugin_menu)` | После построения общего меню Plugins |
+| `on_build_menu_bar(plugin_menu)` | После построения общего меню Plugins; с `menu_section = "develop"` (или другим разделом Extra Tools) получает это подменю |
 | `on_build_main_tabs(tabs)` | После добавления четырёх встроенных вкладок |
 | `on_build_context_menu(menu, viewer)` | При открытии меню по правому клику |
 | `on_image_loaded(path, viewer)` | После загрузки изображения в глубоком зуме |
