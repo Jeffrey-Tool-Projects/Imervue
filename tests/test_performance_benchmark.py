@@ -171,10 +171,13 @@ def test_parent_records_partial_failure_and_continues(tmp_path, monkeypatch):
 
 def test_real_child_index_history_cache_report(tmp_path):
     report = tmp_path / "report.json"
-    subprocess.run([sys.executable, "-X", "utf8", str(benchmark.ROOT / "scripts"
-                    / "performance_benchmark.py"), "--fixtures", str(tmp_path / "fixture"),
-                    "--output", str(report), "--quick", "--only", "library-small", "paint", "cache"],
-                   check=True, capture_output=True, text=True, timeout=90)
+    done = subprocess.run([sys.executable, "-X", "utf8", str(benchmark.ROOT / "scripts"
+                           / "performance_benchmark.py"), "--fixtures", str(tmp_path / "fixture"),
+                           "--output", str(report), "--quick", "--only", "library-small", "paint",
+                           "cache"],
+                          capture_output=True, text=True, timeout=90, check=False)
+    # The child's own output, so a failure on CI says why (check=True showed only the exit code).
+    assert done.returncode == 0, f"{done.stdout[-2000:]}\n{done.stderr[-4000:]}"
     result = json.loads(report.read_text(encoding="utf-8"))
     assert result["failures"] == {}
     assert result["scenarios"]["library-small"]["count"] == 100

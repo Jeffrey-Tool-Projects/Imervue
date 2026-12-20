@@ -30,3 +30,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 - [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
   Next: in the EXE from the next release, open a video and confirm it plays with sound.
+
+- [UNVERIFIED] `tests/test_performance_benchmark.py::test_real_child_index_history_cache_report` failed once on CI (gui / Python 3.12, run 50674012362 at 8396fe0c) and passed on the five runs after it and locally; the child's error output was not captured then.
+  Next: the test now puts the child's stdout and stderr in its failure message; if it fails again, read them there.
