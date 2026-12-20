@@ -3333,4 +3333,5 @@ japanese_word_dict = {
     "shortcut_search": "操作またはキーを検索…",
     "shortcut_clear": "クリア",
     "shortcut_clear_tip": "この操作のショートカットを外す",
+    "video_edit_job_title": "動画を書き出し：{name}",
 }

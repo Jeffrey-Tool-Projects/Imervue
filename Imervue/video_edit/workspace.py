@@ -611,6 +611,9 @@ class VideoEditWorkspace(QWidget):
         worker.progress.connect(self.export_progress)
         worker.done.connect(self._on_exported)
         self._export_worker = worker
+        from Imervue.gui.background_jobs import job_registry
+        job_registry().add(worker, _tr("video_edit_job_title", "Export video: {name}")
+                           .format(name=Path(output).name))
         self._last_output = None
         self._progress.setValue(0)
         self._set_status(_tr("video_edit_exporting", "Exporting…"))

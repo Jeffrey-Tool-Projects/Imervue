@@ -1991,4 +1991,5 @@ spanish_word_dict.update({
     "shortcut_search": "Buscar acciones o teclas…",
     "shortcut_clear": "Borrar",
     "shortcut_clear_tip": "Dejar esta acción sin atajo",
+    "video_edit_job_title": "Exportar vídeo: {name}",
 })

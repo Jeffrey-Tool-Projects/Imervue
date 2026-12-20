@@ -923,7 +923,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   out. The settings are remembered, and the output length is shown.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
   temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
-  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab.
+  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. It is also listed in ``Background Jobs``, which shows its progress and can cancel it.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.
 

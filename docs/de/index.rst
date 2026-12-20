@@ -929,7 +929,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``. Es schreibt eine
   temporäre Datei neben das Ziel und ersetzt das Ziel erst, wenn ffmpeg erfolgreich war, sodass
   ein fehlgeschlagener oder abgebrochener Export nichts zurücklässt; ``Show in Folder`` zeigt
-  das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab.
+  das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. Er erscheint auch unter ``Background Jobs``, das seinen Fortschritt zeigt und ihn abbrechen kann.
 * ``Save Frame…`` — speichert das angezeigte Bild als PNG neben dem Video
   (``clip_frame_01-02-345.png``), ohne ein früheres zu überschreiben.
 

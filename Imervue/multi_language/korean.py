@@ -3336,4 +3336,5 @@ korean_word_dict = {
     "shortcut_search": "동작 또는 키 검색…",
     "shortcut_clear": "지우기",
     "shortcut_clear_tip": "이 동작의 단축키를 없앱니다",
+    "video_edit_job_title": "동영상 내보내기: {name}",
 }

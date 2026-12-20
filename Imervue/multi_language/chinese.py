@@ -3317,4 +3317,5 @@ chinese_word_dict = {
     "shortcut_search": "搜索动作或按键…",
     "shortcut_clear": "清除",
     "shortcut_clear_tip": "让这个动作不设快捷键",
+    "video_edit_job_title": "导出视频：{name}",
 }

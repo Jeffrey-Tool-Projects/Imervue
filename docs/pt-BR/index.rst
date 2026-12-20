@@ -934,7 +934,7 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
   temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
   exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o
-  resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba.
+  resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Também aparece em ``Background Jobs``, que mostra o progresso e pode cancelá-la.
 * ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo
   (``clip_frame_01-02-345.png``), nunca por cima de um anterior.
 

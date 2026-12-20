@@ -3361,4 +3361,5 @@ english_word_dict = {
     "shortcut_search": "Search actions or keys…",
     "shortcut_clear": "Clear",
     "shortcut_clear_tip": "Leave this action without a shortcut",
+    "video_edit_job_title": "Export video: {name}",
 }
