@@ -119,7 +119,7 @@ py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]
    │                只呼叫各外掛類別的 register_languages() 註冊語言）
    │                → 還原視窗幾何 → 建分頁（Paint、Video Edit 先是空頁，第一次打開才建；Puppet、Desktop Pet 啟動時不建分頁，
    │                  由「Extra Tools > Workspaces」開啟；寵物設定為啟動時顯示時只建 PetWorkspace、不加分頁）→ create_menu()
-   │                → QTimer(50ms) _finish_startup：視窗顯示後才 _init_plugin_system_example() 載入外掛，再開上次的資料夾
+   │                → QTimer(50ms) _finish_startup：視窗顯示後才 _init_plugin_system_example() 載入外掛，再開上次的資料夾，並提示 Paint 可還原的自動存檔（gui/paint_recovery_notice.py）
    │                → QTimer(800ms) 顯示 What's New / 首次導覽
    ├─ 7. InstanceServer 監聽之後的啟動，把它們的路徑交給 open_launch_paths
    └─ 8. 命令列帶檔案 → QTimer(100ms) open_launch_paths（每個檔案各開一個分頁）

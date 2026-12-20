@@ -195,7 +195,8 @@ folder-icon queries before enumeration to reduce competing disk work.
    (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
    at once without a tab; `create_menu()`) →
    a 50 ms timer (`_finish_startup`, so the window is on screen first) →
-   `_init_plugin_system_example()` (`Imervue/integration_guide.py`) → the last folder opens →
+   `_init_plugin_system_example()` (`Imervue/integration_guide.py`) → the last folder opens → a notice offers
+   Paint documents left by a crash (`gui/paint_recovery_notice.py`) →
    `PluginManager.discover_and_load()` → `InstanceServer` listens for later launches → optional
    `open_launch_paths()` for the files given on the command line (each in a tab). A launch while
    another Imervue runs (no `--new-window`) hands its paths to it over a per-user local socket and exits.
