@@ -1027,7 +1027,7 @@ Ein Dialog, der bei **OK** eine Bildtransformation ausführt, kann die Schaltfl�
 
 ### Plugin-Downloader
 
-**Plugins > Download Plugins** öffnet den Online-Downloader. Source-Repo: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Ein Plugin, das ein neueres Imervue braucht, wird nicht installiert: Die Statuszeile nennt die benötigte Plugin-API-Version, und eine bereits installierte Kopie bleibt unverändert. Aktualisieren Sie Imervue und laden Sie das Plugin dann erneut herunter.
+**Plugins > Download Plugins** öffnet den Online-Downloader. Source-Repo: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Ein Plugin, das ein neueres Imervue braucht, wird nicht installiert: Die Statuszeile nennt die benötigte Plugin-API-Version, und eine bereits installierte Kopie bleibt unverändert. Aktualisieren Sie Imervue und laden Sie das Plugin dann erneut herunter. Die Liste zeigt die Downloadgröße jedes Plugins und **Update available**, wenn eine installierte Kopie vom Repository abweicht; nach einem Download werden die Plugins (nach Bestätigung) neu geladen, ein Neustart ist nicht nötig.
 
 ---
 

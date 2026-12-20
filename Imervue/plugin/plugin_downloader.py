@@ -124,6 +124,9 @@ def parse_plugin_tree(tree: dict) -> list[PluginListing]:
                 "name": parts[2],
                 "path": path,
                 "download_url": f"{RAW_BASE_URL}/{quote(path)}",
+                # The git blob id and size: an installed copy that differs is out of date.
+                "sha": str(entry.get("sha") or ""),
+                "size": int(entry.get("size") or 0),
             })
     ordered = sorted(grouped, key=lambda k: (PLUGIN_CATEGORIES.index(k[0]), k[1]))
     return [

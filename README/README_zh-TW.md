@@ -979,7 +979,7 @@ Imervue 支援第三方外掛。完整參考見 [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 
 ### 外掛下載器
 
-**Plugins > Download Plugins** 開啟線上下載器。來源倉庫：[Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。需要較新版 Imervue 的外掛不會被安裝：狀態列會列出它所需的外掛 API 版本，已安裝的副本則維持原樣。請先更新 Imervue，再重新下載。
+**Plugins > Download Plugins** 開啟線上下載器。來源倉庫：[Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。需要較新版 Imervue 的外掛不會被安裝：狀態列會列出它所需的外掛 API 版本，已安裝的副本則維持原樣。請先更新 Imervue，再重新下載。清單會顯示每個外掛的下載大小，已安裝的副本與儲存庫不同時顯示 **有更新**；下載完成後（確認後）會重新載入外掛，不必重新啟動。
 
 ---
 

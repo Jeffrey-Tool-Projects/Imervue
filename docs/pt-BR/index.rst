@@ -2269,7 +2269,7 @@ O Imervue suporta plugins para funcionalidade estendida.
    * - Ver plugins instalados
      - ``Plugins`` > ``Gerenciar Plugins``
    * - Baixar novos plugins
-     - ``Plugins`` > ``Baixar Plugins``
+     - ``Plugins`` > ``Baixar Plugins`` — A lista mostra o tamanho de download de cada plugin e ``Update available`` quando uma cópia instalada difere do repositório; após um download os plugins recarregam (ao confirmar), sem precisar reiniciar.
    * - Abrir pasta de plugins
      - ``Plugins`` > ``Abrir Pasta de Plugins``
    * - Recarregar plugins

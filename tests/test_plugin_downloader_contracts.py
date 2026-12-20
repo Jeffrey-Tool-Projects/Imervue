@@ -364,12 +364,14 @@ def test_download_error_restores_the_controls(dialog):
         "plugin_dl_status_error", "Error: {error}").format(error="offline")
 
 
-def test_download_finished_informs_and_accepts(dialog, monkeypatch):
-    shown = []
-    monkeypatch.setattr(QMessageBox, "information", lambda *args: shown.append(args[2]))
+def test_download_finished_loads_the_plugin_and_accepts(dialog, monkeypatch):
+    """It said "restart Imervue to activate it"; the plugins are now reloaded at once."""
+    from Imervue.menu import plugin_menu
+    reloaded = []
+    monkeypatch.setattr(plugin_menu, "_reload_plugins", reloaded.append)
     dialog._on_list_fetched(list(_LISTING))
     dialog._on_download_finished("beta")
-    assert len(shown) == 1 and "beta" in shown[0]
+    assert reloaded == [dialog.main_window]
     assert dialog.result() == QDialog.DialogCode.Accepted
     assert dialog.status_label.text() == _word(
         "plugin_dl_status_done", "Downloaded {name} successfully!").format(name="beta")

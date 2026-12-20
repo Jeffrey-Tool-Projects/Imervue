@@ -1008,7 +1008,7 @@ Um diálogo que executa uma transformação de imagem ao clicar em **OK** pode o
 
 ### Downloader de plugins
 
-**Plugins > Download Plugins** abre o downloader online. Repositório-fonte: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Um plugin que precisa de um Imervue mais novo não é instalado: a linha de status mostra a versão da API de plugins de que ele precisa, e qualquer cópia já instalada fica como estava. Atualize o Imervue e baixe o plugin novamente.
+**Plugins > Download Plugins** abre o downloader online. Repositório-fonte: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Um plugin que precisa de um Imervue mais novo não é instalado: a linha de status mostra a versão da API de plugins de que ele precisa, e qualquer cópia já instalada fica como estava. Atualize o Imervue e baixe o plugin novamente. A lista mostra o tamanho de download de cada plugin e **Update available** quando uma cópia instalada difere do repositório; após um download os plugins recarregam (ao confirmar), sem precisar reiniciar.
 
 ---
 

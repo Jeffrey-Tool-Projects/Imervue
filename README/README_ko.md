@@ -978,7 +978,7 @@ Imervue는 서드파티 플러그인을 지원합니다. 전체 참조는 [PLUGI
 
 ### 플러그인 다운로더
 
-**Plugins > Download Plugins**가 온라인 다운로더를 엽니다. 소스 리포지토리: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). 더 새로운 Imervue가 필요한 플러그인은 설치되지 않습니다. 상태 줄에 그 플러그인에 필요한 플러그인 API 버전이 표시되고, 이미 설치된 사본은 그대로 유지됩니다. Imervue를 업데이트한 뒤 다시 다운로드하세요.
+**Plugins > Download Plugins**가 온라인 다운로더를 엽니다. 소스 리포지토리: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). 더 새로운 Imervue가 필요한 플러그인은 설치되지 않습니다. 상태 줄에 그 플러그인에 필요한 플러그인 API 버전이 표시되고, 이미 설치된 사본은 그대로 유지됩니다. Imervue를 업데이트한 뒤 다시 다운로드하세요. 목록에는 각 플러그인의 다운로드 크기가 표시되고, 설치된 사본이 저장소와 다르면 **업데이트 있음**이 표시됩니다. 다운로드 후에는 (확인하면) 플러그인을 다시 불러오므로 다시 시작할 필요가 없습니다.
 
 ---
 

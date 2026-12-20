@@ -2336,7 +2336,7 @@ Imervue unterstützt Plugins für erweiterte Funktionalität.
    * - Installierte Plugins anzeigen
      - ``Plugins`` > ``Plugins verwalten``
    * - Neue Plugins herunterladen
-     - ``Plugins`` > ``Plugins herunterladen``
+     - ``Plugins`` > ``Plugins herunterladen`` — Die Liste zeigt die Downloadgröße jedes Plugins und ``Update available``, wenn eine installierte Kopie vom Repository abweicht; nach einem Download werden die Plugins (nach Bestätigung) neu geladen, ein Neustart ist nicht nötig.
    * - Plugin-Ordner öffnen
      - ``Plugins`` > ``Plugin-Ordner öffnen``
    * - Plugins neu laden

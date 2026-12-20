@@ -2308,7 +2308,7 @@ Imervue prend en charge les plugins pour des fonctionnalités étendues.
    * - Voir les plugins installés
      - ``Plugins`` > ``Gérer les plugins``
    * - Télécharger de nouveaux plugins
-     - ``Plugins`` > ``Télécharger des plugins``
+     - ``Plugins`` > ``Télécharger des plugins`` — La liste affiche la taille de téléchargement de chaque plugin et ``Update available`` quand une copie installée diffère du dépôt ; après un téléchargement les plugins se rechargent (après confirmation), sans redémarrage.
    * - Ouvrir le dossier des plugins
      - ``Plugins`` > ``Ouvrir le dossier des plugins``
    * - Recharger les plugins

@@ -1036,7 +1036,7 @@ A dialog that runs one image transform on **OK** can take the button row, the op
 
 ### Plugin Downloader
 
-**Plugins > Download Plugins** opens the online downloader. Source repo: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). A plugin that needs a newer Imervue is not installed: the status line names the plugin API version it needs, and any installed copy stays as it was. Update Imervue, then download it again.
+**Plugins > Download Plugins** opens the online downloader. Source repo: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). A plugin that needs a newer Imervue is not installed: the status line names the plugin API version it needs, and any installed copy stays as it was. Update Imervue, then download it again. The list shows each plugin's download size, and **Update available** when an installed copy differs from the repository; after a download the plugins reload (once you confirm), so no restart is needed.
 
 ---
 

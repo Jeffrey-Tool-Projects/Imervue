@@ -976,7 +976,7 @@ Imervue 支持第三方插件。完整参考见 [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 
 ### 插件下载器
 
-**Plugins > Download Plugins** 打开在线下载器。源仓库：[Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。需要更新版本 Imervue 的插件不会被安装：状态栏会显示它所需的插件 API 版本，已安装的副本保持原样。请先更新 Imervue，再重新下载。
+**Plugins > Download Plugins** 打开在线下载器。源仓库：[Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。需要更新版本 Imervue 的插件不会被安装：状态栏会显示它所需的插件 API 版本，已安装的副本保持原样。请先更新 Imervue，再重新下载。列表会显示每个插件的下载大小，已安装的副本与仓库不同时显示 **有更新**；下载完成后（确认后）会重新加载插件，无需重新启动。
 
 ---
 

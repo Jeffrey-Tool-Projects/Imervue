@@ -6,10 +6,60 @@ read from :mod:`plugin_downloader` at call time.
 """
 from __future__ import annotations
 
+import hashlib
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+
+
+STATE_MISSING = "missing"
+STATE_INSTALLED = "installed"
+STATE_UPDATE = "update"
+
+
+def git_blob_sha(data: bytes) -> str:
+    """The git blob id of *data*, as the repository listing gives it (not a security hash)."""
+    header = b"blob %d\0" % len(data)
+    # Git names blobs by SHA-1; this compares files, it protects nothing.
+    digest = hashlib.sha1(header + data, usedforsecurity=False)  # NOSONAR
+    return digest.hexdigest()
+
+
+def plugin_state(folder: Path, files: list[dict]) -> str:
+    """Whether the plugin in *folder* is missing, up to date, or differs from *files*."""
+    if not (folder / "__init__.py").is_file():
+        return STATE_MISSING
+    for info in files:
+        sha = info.get("sha")
+        if not sha:
+            continue
+        local = folder / str(info.get("name", ""))
+        try:
+            if git_blob_sha(local.read_bytes()) != sha:
+                return STATE_UPDATE
+        except OSError:
+            return STATE_UPDATE
+    return STATE_INSTALLED
+
+
+def format_size(total: int) -> str:
+    """A download size for the list: KB below a megabyte, else MB with one decimal."""
+    if total >= 1024 * 1024:
+        return f"{total / (1024 * 1024):.1f} MB"
+    return f"{max(1, round(total / 1024))} KB" if total else ""
+
+
+def state_text(state: str) -> str:
+    """The Status column's words for a plugin state."""
+    lang = language_wrapper.language_word_dict
+    if state == STATE_UPDATE:
+        return lang.get("plugin_dl_update", "Update available")
+    if state == STATE_INSTALLED:
+        return lang.get("plugin_dl_installed", "Installed")
+    return lang.get("plugin_dl_not_installed", "Not Installed")
 
 
 def model_file_count(plugin_path) -> int:
@@ -146,10 +196,12 @@ class PluginDownloaderInstalledMixin:
             if p.is_dir() and (p / "__init__.py").exists()
         }
 
-    def _refresh_installed_status(self):
-        lang = language_wrapper.language_word_dict
-        installed = self._get_installed_plugins()
+    @staticmethod
+    def _plugin_state(plugin_name: str, files: list[dict]) -> str:
+        from Imervue.plugin import plugin_downloader as downloader
+        return plugin_state(downloader._get_plugin_dir() / plugin_name, files)
 
+    def _refresh_installed_status(self):
         root = self.tree.invisibleRootItem()
         for i in range(root.childCount()):
             cat_item = root.child(i)
@@ -157,13 +209,8 @@ class PluginDownloaderInstalledMixin:
                 child = cat_item.child(j)
                 data = child.data(0, Qt.ItemDataRole.UserRole)
                 if data:
-                    plugin_name, _ = data
-                    is_installed = plugin_name in installed
-                    child.setText(1,
-                        lang.get("plugin_dl_installed", "Installed")
-                        if is_installed
-                        else lang.get("plugin_dl_not_installed", "Not Installed")
-                    )
+                    plugin_name, files = data
+                    child.setText(1, state_text(self._plugin_state(plugin_name, files)))
 
         self._on_selection_changed()
 

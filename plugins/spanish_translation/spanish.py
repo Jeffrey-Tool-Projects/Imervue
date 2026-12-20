@@ -1992,4 +1992,6 @@ spanish_word_dict.update({
     "shortcut_clear": "Borrar",
     "shortcut_clear_tip": "Dejar esta acción sin atajo",
     "video_edit_job_title": "Exportar vídeo: {name}",
+    "plugin_dl_update": "Actualización disponible",
+    "plugin_dl_col_size": "Tamaño",
 })

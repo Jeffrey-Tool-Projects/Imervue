@@ -980,7 +980,7 @@ Une boîte de dialogue qui applique une transformation d'image sur **OK** peut s
 
 ### Téléchargeur de plugins
 
-**Plugins > Download Plugins** ouvre le téléchargeur en ligne. Dépôt source : [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Un plugin qui nécessite un Imervue plus récent n'est pas installé : la ligne d'état indique la version de l'API de plugins dont il a besoin, et toute copie déjà installée reste telle quelle. Mettez Imervue à jour, puis téléchargez-le à nouveau.
+**Plugins > Download Plugins** ouvre le téléchargeur en ligne. Dépôt source : [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Un plugin qui nécessite un Imervue plus récent n'est pas installé : la ligne d'état indique la version de l'API de plugins dont il a besoin, et toute copie déjà installée reste telle quelle. Mettez Imervue à jour, puis téléchargez-le à nouveau. La liste affiche la taille de téléchargement de chaque plugin et **Update available** quand une copie installée diffère du dépôt ; après un téléchargement les plugins se rechargent (après confirmation), sans redémarrage.
 
 ---
 

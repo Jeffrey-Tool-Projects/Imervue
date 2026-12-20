@@ -2304,7 +2304,7 @@ Imervue admite plugins para funcionalidad extendida.
    * - Ver plugins instalados
      - ``Plugins`` > ``Manage Plugins``
    * - Descargar nuevos plugins
-     - ``Plugins`` > ``Download Plugins``
+     - ``Plugins`` > ``Download Plugins`` — La lista muestra el tamaño de descarga de cada plugin y ``Update available`` cuando una copia instalada difiere del repositorio; tras una descarga los plugins se recargan (al confirmar), así que no hace falta reiniciar.
    * - Abrir la carpeta de plugins
      - ``Plugins`` > ``Open Plugin Folder``
    * - Recargar plugins

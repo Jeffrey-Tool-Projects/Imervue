@@ -977,7 +977,7 @@ Imervue はサードパーティプラグインをサポートします。完全
 
 ### プラグインダウンローダ
 
-**Plugins > Download Plugins** でオンラインダウンローダを開きます。ソースリポジトリ: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。より新しい Imervue を必要とするプラグインはインストールされません。ステータス行に必要なプラグイン API バージョンが表示され、インストール済みのコピーはそのまま残ります。Imervue を更新してから、もう一度ダウンロードしてください。
+**Plugins > Download Plugins** でオンラインダウンローダを開きます。ソースリポジトリ: [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins)。より新しい Imervue を必要とするプラグインはインストールされません。ステータス行に必要なプラグイン API バージョンが表示され、インストール済みのコピーはそのまま残ります。Imervue を更新してから、もう一度ダウンロードしてください。一覧には各プラグインのダウンロードサイズが表示され、インストール済みのものがリポジトリと異なる場合は **更新あり** と表示されます。ダウンロード後は（確認すると）プラグインが再読み込みされるので再起動は不要です。
 
 ---
 

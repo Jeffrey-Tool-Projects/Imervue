@@ -3318,4 +3318,6 @@ traditional_chinese_word_dict = {
     "shortcut_clear": "清除",
     "shortcut_clear_tip": "讓這個動作不設快捷鍵",
     "video_edit_job_title": "匯出影片：{name}",
+    "plugin_dl_update": "有更新",
+    "plugin_dl_col_size": "大小",
 }

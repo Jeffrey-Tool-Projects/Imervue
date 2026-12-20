@@ -3362,4 +3362,6 @@ english_word_dict = {
     "shortcut_clear": "Clear",
     "shortcut_clear_tip": "Leave this action without a shortcut",
     "video_edit_job_title": "Export video: {name}",
+    "plugin_dl_update": "Update available",
+    "plugin_dl_col_size": "Size",
 }
