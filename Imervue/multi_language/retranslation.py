@@ -10,6 +10,7 @@ Qt-free, so the mapping rules are tested without widgets.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 # Punctuation a label may carry after its translated text ("Size:", "Open…").
@@ -55,6 +56,15 @@ def mnemonic_safe(text: str) -> str:
     return text.replace("&", "&&")
 
 
+_MNEMONIC_SUFFIX = re.compile(r"\s*\(&[A-Za-z0-9]\)$")
+
+
+def without_mnemonic(text: str) -> str:
+    """*text* without a ``(&X)`` suffix or a single ``&`` marker (``&&`` is kept)."""
+    text = _MNEMONIC_SUFFIX.sub("", text)
+    return re.sub(r"&(?!&)", "", text.replace("&&", "\0")).replace("\0", "&&")
+
+
 def translate_text(text: str | None, lookup: Mapping[str, str]) -> str | None:
     """Return *text* in the new language, or ``None`` when it is not a known UI string.
 
@@ -68,6 +78,11 @@ def translate_text(text: str | None, lookup: Mapping[str, str]) -> str | None:
     exact = lookup.get(text)
     if exact is not None:
         return exact
+    stripped = without_mnemonic(text)
+    if stripped != text:
+        # A menu title with its Alt-key mnemonic: translated bare, the mnemonic
+        # is put back by the menu bar afterwards (Imervue.menu.menu_mnemonics).
+        return translate_text(stripped, lookup)
     if "&&" in text:
         # A label shown through mnemonic_safe: translate it as written, escape again.
         unescaped = translate_text(text.replace("&&", "&"), lookup)

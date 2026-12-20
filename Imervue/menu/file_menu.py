@@ -23,7 +23,7 @@ from Imervue.multi_language.retranslation import mnemonic_safe
 
 
 def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
-    """Add the File menu and the Tile Size (view) menu to the menu bar.
+    """Add the File, Edit and View menus to the menu bar.
 
     Returns the File menu. Side effect: stores the browse-mode actions on the
     window as ``_mode_action_grid`` / ``_mode_action_list``.
@@ -41,8 +41,12 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
     file_menu.addSeparator()
     _add_settings_and_exit_entries(ui_we_want_to_set, file_menu, lang)
 
-    # ===== Tile Size 選單 =====
-    view_menu = ui_we_want_to_set.menuBar().addMenu(lang.get("main_window_tile_size"))
+    # ===== 編輯 =====
+    from Imervue.menu.edit_menu import build_edit_menu
+    build_edit_menu(ui_we_want_to_set)
+
+    # ===== 檢視（縮圖大小、瀏覽模式、密度、面板）=====
+    view_menu = ui_we_want_to_set.menuBar().addMenu(lang.get("menu_view_title", "View"))
     _add_tile_size_entries(ui_we_want_to_set, view_menu)
     view_menu.addSeparator()
     _add_browse_mode_entries(ui_we_want_to_set, view_menu, lang)

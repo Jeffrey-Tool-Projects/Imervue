@@ -3514,4 +3514,6 @@ japanese_word_dict = {
     "batch_run_in_background": "バックグラウンドで実行",
     "command_palette_keyboard": "キーボード",
     "command_palette_browse_only": "Imervue タブで使えます",
+    "menu_edit_title": "編集",
+    "menu_view_title": "表示",
 }

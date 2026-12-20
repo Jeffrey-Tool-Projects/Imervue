@@ -112,7 +112,8 @@ When you open Imervue, you will see three areas:
 
 - **Left**: Folder tree. Click a folder to browse the images inside. A folder inside the tree's current top folder is selected there rather than becoming the top, so its parent and siblings stay in view.
 - **Center**: Image display area. Shows all images as a thumbnail grid.
-- **Right**: Image Info panel. It shows the shooting information, rating and notes of the picture that is open. The folder tree and this panel are docks: drag a title bar to move, float or tab one, show or hide them under ``Thumbnail Size`` > ``Panels``, and ``Reset Panel Layout`` there puts every panel back. The default look is the **Modern Dark** theme; ``File`` > ``Preferences`` offers **Modern Light**, the system look and four more.
+- **Right**: Image Info panel. It shows the shooting information, rating and notes of the picture that is open. The folder tree and this panel are docks: drag a title bar to move, float or tab one, show or hide them under ``View`` > ``Panels``, and ``Reset Panel Layout`` there puts every panel back. The default look is the **Modern Dark** theme; ``File`` > ``Preferences`` offers **Modern Light**, the system look and four more.
+- **Menu bar**: Alt with a menu's underlined letter opens it (Alt+F for ``File``; in Chinese, Japanese and Korean the letter follows the name, as in ``檔案(F)``). ``Edit`` lists Undo, Redo, Copy, Paste, Select All, Delete, Search and Go to Image with the keys they are bound to now, and runs them on the Imervue tab.
 
 Imervue writes a log of each session to ``imervue.log`` next to the program (in
 ``%LOCALAPPDATA%\Imervue``, or ``~/.cache/imervue`` outside Windows, when that folder is
@@ -173,9 +174,9 @@ After opening a folder, all images are displayed as thumbnails.
    * - Enter full-size view
      - Left-click any thumbnail
    * - Change thumbnail size
-     - Menu ``Thumbnail Size`` > choose 128 / 256 / 512 / 1024, or ``Ctrl`` + mouse wheel over the thumbnails
+     - Menu ``View`` > choose 128 / 256 / 512 / 1024, or ``Ctrl`` + mouse wheel over the thumbnails
    * - Thumbnail density
-     - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
+     - ``View`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Hover preview popup
      - Rest the cursor on a thumbnail for 500 ms to see a larger preview; turn it off or change the delay in ``Preferences``
    * - Select multiple images
@@ -418,7 +419,7 @@ Browse Mode (Grid / List)
 Switch the image browser between the tile grid and a sortable detail list:
 
 - ``Ctrl + L`` — toggle Grid ↔ List
-- Menu: ``Thumbnail Size`` > ``Browse Mode`` > Grid / List
+- Menu: ``View`` > ``Browse Mode`` > Grid / List
 - In List mode, any column (including Label) is sortable; double-click a row or press ``Enter`` to open Deep Zoom.
 
 ----

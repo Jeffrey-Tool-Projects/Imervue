@@ -114,7 +114,8 @@ Cuando abra Imervue, verá tres áreas:
 
 - **Izquierda**: Árbol de carpetas. Haga clic en una carpeta para examinar las imágenes que contiene. Una carpeta dentro de la carpeta superior actual del árbol se selecciona allí en lugar de convertirse en la superior, así su carpeta madre y sus hermanas siguen a la vista.
 - **Centro**: Área de visualización. Muestra todas las imágenes como una cuadrícula de miniaturas.
-- **Derecha**: Panel de información de la imagen. Muestra la información de captura, la valoración y las notas de la imagen abierta. El árbol de carpetas y este panel son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en ``Thumbnail Size`` > ``Panels``, y ``Reset Panel Layout`` allí devuelve cada panel a su sitio. El aspecto predeterminado es el tema **Modern Dark**; ``File`` > ``Preferences`` ofrece **Modern Light**, el aspecto del sistema y cuatro más.
+- **Derecha**: Panel de información de la imagen. Muestra la información de captura, la valoración y las notas de la imagen abierta. El árbol de carpetas y este panel son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en ``View`` > ``Panels``, y ``Reset Panel Layout`` allí devuelve cada panel a su sitio. El aspecto predeterminado es el tema **Modern Dark**; ``File`` > ``Preferences`` ofrece **Modern Light**, el aspecto del sistema y cuatro más.
+- **Barra de menús**: Alt con la letra subrayada de un menú lo abre (Alt+F para ``File``; en chino, japonés y coreano la letra va tras el nombre, como en ``檔案(F)``). ``Edit`` reúne Deshacer, Rehacer, Copiar, Pegar, Seleccionar todo, Eliminar, Buscar e Ir a imagen con las teclas asignadas ahora, y los ejecuta en la pestaña Imervue.
 
 Imervue escribe un registro de cada sesión en ``imervue.log`` junto al programa (en ``%LOCALAPPDATA%\Imervue``, o en ``~/.cache/imervue`` fuera de Windows, cuando esa carpeta es de solo lectura). El registro de la sesión anterior se conserva como ``imervue.previous.log``, así que tras una caída el registro que la explica sigue ahí cuando Imervue vuelve a ejecutarse — adjunte ambos al informar de un problema. ``Instructions`` > ``Generate Support Bundle…`` pregunta dónde guardar un zip con ambos registros, los datos del sistema y tus ajustes sin rutas personales ni credenciales.
 
@@ -171,9 +172,9 @@ Tras abrir una carpeta, todas las imágenes se muestran como miniaturas.
    * - Entrar en vista a tamaño completo
      - Clic izquierdo en cualquier miniatura
    * - Cambiar el tamaño de las miniaturas
-     - Menú ``Thumbnail Size`` > elija 128 / 256 / 512 / 1024, o ``Ctrl`` + rueda del ratón sobre las miniaturas
+     - Menú ``View`` > elija 128 / 256 / 512 / 1024, o ``Ctrl`` + rueda del ratón sobre las miniaturas
    * - Densidad de miniaturas
-     - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
+     - ``View`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Vista previa al pasar el cursor
      - Deje el cursor sobre una miniatura durante 500 ms para ver una vista previa ampliada; se desactiva o se cambia el retraso en ``Preferences``
    * - Seleccionar varias imágenes
@@ -424,7 +425,7 @@ Modo de navegación (Cuadrícula / Lista)
 Cambie el explorador de imágenes entre la cuadrícula de mosaicos y una lista de detalle ordenable:
 
 - ``Ctrl + L`` — alternar Cuadrícula ↔ Lista
-- Menú: ``Thumbnail Size`` > ``Browse Mode`` > Grid / List
+- Menú: ``View`` > ``Browse Mode`` > Grid / List
 - En el modo Lista, cualquier columna (incluida Label) es ordenable; doble clic en una fila o pulse ``Enter`` para abrir Deep Zoom.
 
 ----

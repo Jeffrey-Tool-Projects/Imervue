@@ -3542,4 +3542,6 @@ english_word_dict = {
     "batch_run_in_background": "Run in Background",
     "command_palette_keyboard": "Keyboard",
     "command_palette_browse_only": "Works on the Imervue tab",
+    "menu_edit_title": "Edit",
+    "menu_view_title": "View",
 }

@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-53 | 2026-12-21 | Menu bar: an Edit menu, View instead of Thumbnail Size, Alt-key mnemonics | #done #ux #menus #a11y | [2026-12](2026-12.md) |
 | U-20261221-52 | 2026-12-21 | Command Palette: keyboard-only commands, keys, English names, every tab | #done #ux #commands | [2026-12](2026-12.md) |
 | U-20261221-51 | 2026-12-21 | One shape for the batch dialogs: which photos, run in background, failures, output folder | #done #ux #batch | [2026-12](2026-12.md) |
 | U-20261221-50 | 2026-12-21 | Apply an effect to every selected photo | #done #ux #tools | [2026-12](2026-12.md) |
@@ -202,6 +203,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 116 |
+| [2026-12.md](2026-12.md) | 2026-12 | 117 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

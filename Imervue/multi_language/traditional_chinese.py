@@ -3498,4 +3498,6 @@ traditional_chinese_word_dict = {
     "batch_run_in_background": "轉到背景執行",
     "command_palette_keyboard": "鍵盤",
     "command_palette_browse_only": "在 Imervue 分頁才能使用",
+    "menu_edit_title": "編輯",
+    "menu_view_title": "檢視",
 }

@@ -59,7 +59,8 @@ def test_switching_retranslates_menus_tabs_and_labels(window):
     stale = sorted({text for text in _shown_texts(window) if text in english_only})
     assert stale == []
     language_title = traditional_chinese_word_dict["menu_bar_language"]
-    assert window.language_menu.title() == language_title
+    # The Alt-key mnemonic comes back after the switch (Imervue.menu.menu_mnemonics).
+    assert window.language_menu.title() == f"{language_title}(&L)"
 
 
 def test_the_language_menu_switches_without_a_dialog(window, monkeypatch):

@@ -276,6 +276,9 @@ class ImervueMainWindow(
         build_tip_menu(self)
         # 「修改」選單 — 建立時隱藏，deep zoom 進入時由 viewer 顯示。
         build_modify_menu(self)
+        # Alt+F, Alt+E … open the top-level menus.
+        from Imervue.menu.menu_mnemonics import apply_menu_mnemonics
+        apply_menu_mnemonics(self)
         # QMenu hides per-action tooltips by default; enable on every
         # top-level menu so any setToolTip() on its actions surfaces
         # on hover. Walks the bar once at construction time so future

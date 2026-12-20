@@ -59,7 +59,8 @@ def _lang(key, fallback=None):
 def test_returns_file_menu_and_adds_two_top_level_menus(window):
     menu = fm.build_file_menu(window)
     titles = [a.text() for a in window.menuBar().actions()]
-    assert titles == [_lang("main_window_current_file"), _lang("main_window_tile_size")]
+    assert titles == [_lang("main_window_current_file"), _lang("menu_edit_title"),
+                      _lang("menu_view_title")]
     assert menu.title() == titles[0]
 
 
@@ -131,7 +132,7 @@ def test_session_submenu_entries(window):
 
 def _view_menu(window):
     fm.build_file_menu(window)
-    return window.menuBar().actions()[1].menu()
+    return window.menuBar().actions()[2].menu()
 
 
 def test_view_menu_tile_sizes_then_submenus(window):
