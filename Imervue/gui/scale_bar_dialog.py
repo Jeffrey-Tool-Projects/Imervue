@@ -104,4 +104,5 @@ class ScaleBarDialog(WorkerHostMixin, QDialog):
 def open_scale_bar(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        ScaleBarDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, ScaleBarDialog)

@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-47 | 2026-12-21 | The apply-and-save tools open beside the window | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-46 | 2026-12-21 | Tool copies keep the photo's camera, capture date, GPS and DPI | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-45 | 2026-12-21 | Healing Brush and Clone Stamp share a zoomable, pannable canvas | #done #ux #retouch | [2026-12](2026-12.md) |
 | U-20261221-44 | 2026-12-21 | Modify: one Undo order for strokes and develop edits | #done #ux #modify | [2026-12](2026-12.md) |
@@ -196,6 +197,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 110 |
+| [2026-12.md](2026-12.md) | 2026-12 | 111 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

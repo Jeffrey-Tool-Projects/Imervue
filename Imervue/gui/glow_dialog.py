@@ -156,4 +156,5 @@ def _slider_row(slider: QSlider, label: QLabel) -> QWidget:
 def open_glow(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        GlowDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, GlowDialog)

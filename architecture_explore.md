@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 973 | 178,853 |
+| `tests/` | 973 | 178,884 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
-| `Imervue/gui/` | 270 | 42,758 |
+| `Imervue/gui/` | 270 | 42,806 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
 | `Imervue/multi_language/` | 9 | 17,912 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,028 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,068** | **367,620** |
+| **總計** | **2,068** | **367,699** |
 
-其中 `Imervue/` 套件本身 987 檔 / 169,530 行。
+其中 `Imervue/` 套件本身 987 檔 / 169,578 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -652,7 +652,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-270 個檔、42,758 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+270 個檔、42,806 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -668,7 +668,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `develop_save_controls.py` | 93 | `DevelopSaveControlsMixin`：共用覆寫／副本操作、目的路徑與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
 | `remembered_options.py` | 95 | 一次性工具記住上次執行的設定（滑桿、數值框、選項、勾選，依種類與順序、檢查範圍；`remember_options`／`restore_options`），由 `apply_save_buttons(remember=)` 與外掛 `ToolDialogMixin` 使用 |
-| `modeless.py` | 35 | 非強制回應面板：`show_modeless` 每個視窗每種面板一個，已開則帶到前面，關閉即刪除（Tags & Albums、Staging Tray、Auto-Tag） |
+| `modeless.py` | 49 | 非強制回應面板：`show_modeless` 每個視窗每種面板一個，已開則帶到前面，關閉即刪除；`show_tool_dialog` 讓 34 個套用後另存的工具依工具與照片各開一個（Tags & Albums、Staging Tray、Auto-Tag） |
 | `muted_text.py` | 60 | 提示文字顏色：把主題文字色往視窗背景淡化，但保持至少 4.5:1 對比（`faded_text`、`contrast_ratio`、`hint_style`）；取代各處寫死的 `#888` |
 | `paint_recovery_notice.py` | 60 | 啟動時由主視窗提示 Paint 有可還原的自動存檔（`offer_paint_recovery`，20 秒、附「還原」按鈕開 Paint 並 `restore_all_autosaves`）；工作區不再重複提示 |
 | `paint_menu_visibility.py` | 62 | Paint 分頁隱藏視窗選單列（`main_menu_visible`、`sync_main_menu_bar`；設定 `paint_shows_main_menu` 由 Paint「View > Show Imervue Menu Bar」切換），每個工作階段第一次開 Paint 以附「顯示」按鈕的 toast 說明怎麼叫回來 |
@@ -786,38 +786,38 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）
 
 `tone_curve_dialog.py`(286) · `levels_dialog.py`(167) · `channel_mixer_dialog.py`(146) ·
-`hsl_mixer_dialog.py`(131) · `split_toning_dialog.py`(111) · `gradient_map_dialog.py`(163) ·
-`colormap_dialog.py`(92) · `lut_dialog.py`(109) · `posterize_dialog.py`(155) ·
-`solarize_dialog.py`(140) · `velvia_dialog.py`(84) · `film_negative_dialog.py`(81) ·
-`filmic_tonemap_dialog.py`(106) · `tone_equalizer_dialog.py`(96) · `detail_equalizer_dialog.py`(91) ·
-`auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(121) · `clahe_dialog.py`(101) ·
-`defringe_dialog.py`(95) · `graduated_density_dialog.py`(113) · `soft_proof_dialog.py`(128) ·
+`hsl_mixer_dialog.py`(132) · `split_toning_dialog.py`(111) · `gradient_map_dialog.py`(163) ·
+`colormap_dialog.py`(93) · `lut_dialog.py`(109) · `posterize_dialog.py`(155) ·
+`solarize_dialog.py`(141) · `velvia_dialog.py`(85) · `film_negative_dialog.py`(82) ·
+`filmic_tonemap_dialog.py`(107) · `tone_equalizer_dialog.py`(97) · `detail_equalizer_dialog.py`(92) ·
+`auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(122) · `clahe_dialog.py`(102) ·
+`defringe_dialog.py`(96) · `graduated_density_dialog.py`(114) · `soft_proof_dialog.py`(128) ·
 `develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(174) 分割滑桿對照 ·
 `layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
 
-`glow_dialog.py`(159) · `emboss_dialog.py`(96) · `film_grain_dialog.py`(133) · `lens_flare_dialog.py`(132) ·
-`frosted_glass_dialog.py`(85) · `dither_dialog.py`(92) · `distort_dialog.py`(102) · `polar_dialog.py`(80) ·
-`kaleidoscope_dialog.py`(81) · `pixel_sort_dialog.py`(107) · `meme_dialog.py`(95) ·
-`photo_frame_dialog.py`(120) · `scale_bar_dialog.py`(107) · `anaglyph_dialog.py`(112) ·
-`frequency_separation_dialog.py`(144) 輸出兩個圖層檔 · `binarize_dialog.py`(101) · `otsu_dialog.py`(90) ·
-`flatten_field_dialog.py`(96) · `test_charts_dialog.py`(102) · `steganography_dialog.py`(126)
+`glow_dialog.py`(160) · `emboss_dialog.py`(97) · `film_grain_dialog.py`(133) · `lens_flare_dialog.py`(132) ·
+`frosted_glass_dialog.py`(86) · `dither_dialog.py`(93) · `distort_dialog.py`(103) · `polar_dialog.py`(81) ·
+`kaleidoscope_dialog.py`(82) · `pixel_sort_dialog.py`(108) · `meme_dialog.py`(96) ·
+`photo_frame_dialog.py`(121) · `scale_bar_dialog.py`(108) · `anaglyph_dialog.py`(113) ·
+`frequency_separation_dialog.py`(144) 輸出兩個圖層檔 · `binarize_dialog.py`(102) · `otsu_dialog.py`(91) ·
+`flatten_field_dialog.py`(97) · `test_charts_dialog.py`(102) · `steganography_dialog.py`(127)
 
 #### 幾何 / 修補 / 多圖
 
 `crop_straighten_dialog.py`(206) · `auto_straighten_dialog.py`(191) · `lens_correction_dialog.py`(152) ·
-`smart_crop_dialog.py`(123) 顯著性裁切建議 · `tiny_planet_dialog.py`(113) ·
+`smart_crop_dialog.py`(123) 顯著性裁切建議 · `tiny_planet_dialog.py`(114) ·
 `clone_stamp_dialog.py`(191) · `healing_brush_dialog.py`(225)（兩者的畫布繼承 `zoom_canvas.py`(178) `ZoomCanvas`：符合視窗、滾輪以游標為中心縮放、中鍵／空白鍵拖曳平移、雙擊回全圖；`ViewTransform` 純座標換算）· `sky_replace_dialog.py`(139) ·
 `portrait_retouch_dialog.py`(163) · `noise_sharpen_dialog.py`(151) · `face_detection_dialog.py`(237) ·
 `hdr_merge_dialog.py`(148) · `panorama_dialog.py`(160) · `focus_stack_dialog.py`(148) ·
 `stack_blend_dialog.py`(168) · `collage_dialog.py`(87) · `deflicker_dialog.py`(241) 縮時去閃（檢視器解碼；輸出到 `deflickered/`，可寫回的格式沿用並帶 EXIF，RAW 存 PNG） ·
-`id_photo_sheet_dialog.py`(107) · `print_layout_dialog.py`(222)
+`id_photo_sheet_dialog.py`(108) · `print_layout_dialog.py`(222)
 
 #### 批次 / 匯出 / 管理
 
 `batch_convert_dialog.py`(467) 批次格式轉換（來源編輯後重掃、移除原圖前確認清單、registered JobState／failed-only retry、unique atomic 輸出／來源另存，經 `upright_image` 解碼、帶回描述性 EXIF 與 sRGB ICC；「刪除原檔」只把單影格點陣靜態圖一次送進資源回收筒） · `batch_export_dialog.py`(456) 批次匯出（格式、品質、縮放、浮水印、metadata；有顯影後端時多一列「運算裝置」，預設選第一個後端，worker 在自己的執行緒開啟算繪器、結束時關閉，`result_ready` 一定從 `finally` 發出） · `export_dialog.py`(270) 單張匯出（預設檔名經 `free_names` 挑還沒被占用的；目標就是原圖本身時另外詢問，其他既有檔案經 `dialog_rows.may_replace`，預設不取代） · `export_source.py`(55) `recipe_base_image()`（recipe 套用的底圖：轉正，舊幾何 recipe 例外；智慧裁切、人臉偵測在它上面算座標）、`upright_image()`（`image_loader.decode_image` 的別名入口；AI 放大與批次轉換共用） · `shown_qimage.py`(33) `shown_qimage(path, *, max_edge)`：檢視器解碼成 QImage，讀不到回傳空 QImage（比較、雙圖、多螢幕、資料夾縮圖取代 `QPixmap(path)`）、`open_export_source(path, renderer=None)`：兩個匯出共用的來源（經 `decode_image_file`：RAW 全尺寸、SVG 點陣化、sRGB、依 EXIF 轉正，再經 `develop_backends.render` 套 recipe，批次匯出可傳入 GPU 算繪器；輸出不帶 ICC 與轉向標籤，所以都烘進像素）· `export_metadata_combo.py`(44) `metadata_row()`：兩個匯出對話框共用的「Metadata」下拉（全部／位置以外／無），選擇記在 user settings `export_metadata` ·
-`optimize_dialog.py`(112) 目標檔案大小 · `gif_video_dialog.py`(414) 多張圖做 GIF／MP4（ffmpeg 由 `video_frames.find_ffmpeg` 找）（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
+`optimize_dialog.py`(113) 目標檔案大小 · `gif_video_dialog.py`(414) 多張圖做 GIF／MP4（ffmpeg 由 `video_frames.find_ffmpeg` 找）（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
 `web_gallery_dialog.py`(160) · `slideshow_mp4_dialog.py`(194) · `image_organizer_dialog.py`(221) 圖片整理對話框：預覽計畫樹、開始／進度／結果、搬移後經 `follow_saved_data` 在 GUI 執行緒重新對應評分等資料（re-export 規劃與 worker 的名稱） · `image_organizer_plan.py`(106) 整理規劃純邏輯（不依賴 Qt）：掃描資料夾、依日期／解析度／類型／大小／固定張數分組（`plan_organization`） · `image_organizer_worker.py`(109) `_OrganizerWorker`（QThread：逐組複製或搬移、同名加 `_N`、帶上 sidecar，`result_ready` 一定發出） · `image_organizer_ui.py`(169) `OrganizerLayoutMixin`：來源、規則、各規則選項、輸出、複製／搬移、預覽樹與按鈕列 ·
 `duplicate_detection_dialog.py`(310) 重複圖片對話框：檔案雜湊 + pHash 掃描、結果樹與縮圖（re-export 掃描與分群名稱） · `duplicate_detection_scan.py`(148) `_ScanWorker`（QThread：MD5 精確比對或 dHash 感知比對，逐檔發出進度與重複群組） · `duplicate_detection_clusters.py`(42) 重複分群純邏輯（不依賴 Qt）：union-find 依漢明距離合併、依掃描順序輸出群組 · `duplicate_detection_actions.py`(122) `DuplicateActionsMixin`：「選取多餘」（保留最佳）與批次刪除（`FileDeleteWorker`、資源回收筒拒收時詢問永久刪除） · `image_sanitize_dialog.py`(390) 淨化重繪對話框（剝除所有隱藏資料；re-export 核心與 worker 的名稱） · `image_sanitize_core.py`(314) 淨化純邏輯（不依賴 Qt）：從原始像素重建、LSB 擾亂、可選放大（`UpscaleSpec`）、日期 + 亂數命名、`SanitizeSettings` · `image_sanitize_worker.py`(130) `_SanitizeWorker`（QThread：先備妥傳統縮放或 ONNX session，再逐檔淨化，遞迴時鏡像子資料夾）·
 `exif_strip_dialog.py`(321) EXIF 批次清除（覆寫原檔走 `replace_atomically`；另存的 `_clean` 副本經 `free_names` 挑名） · `token_rename_dialog.py`(125) · `culling_dialog.py`(293) 挑片（自動篩選三種方法、可帶選取範圍，`cull_plans` 在背景規劃；刪除 reject 後以 `sync_tile_grid_incremental` 只拿掉被刪的格子） ·
@@ -832,7 +832,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `gps_geotag_dialog.py`(90) · `gpx_geotag_dialog.py`(184) 用 GPX 軌跡對整批相片寫 GPS（時區、間隔上限、內插） · `capture_time_dialog.py`(193) 整批位移 EXIF 拍攝時間（輸入位移或第一張的正確時間） · `metadata_template_dialog.py`(179) 把記住的標題／描述／關鍵字範本（含 `{token}`）蓋到整批相片 · `map_view_dialog.py`(180) OSM 底圖 · `calendar_view_dialog.py`(108) ·
 `events_dialog.py`(50) · `metadata_export_dialog.py`(94) · `xmp_sidecar_dialog.py`(125) ·
 `bookmark_dialog.py`(345) · `staging_tray_dialog.py`(182) · `reference_panel_dialog.py`(299) ·
-`image_statistics_dialog.py`(90) · `quality_report_dialog.py`(61) · `image_inspector_dialog.py`(84) 波形/parade/false colour/focus peaking ·
+`image_statistics_dialog.py`(91) · `quality_report_dialog.py`(62) · `image_inspector_dialog.py`(84) 波形/parade/false colour/focus peaking ·
 `ocr_dialog.py`(118)
 
 #### 設定 / 系統

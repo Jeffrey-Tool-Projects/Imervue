@@ -109,4 +109,5 @@ class AnaglyphDialog(WorkerHostMixin, QDialog):
 def open_anaglyph(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        AnaglyphDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, AnaglyphDialog)

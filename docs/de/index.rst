@@ -352,7 +352,7 @@ Häufig verwendete Bilder als Lesezeichen für schnellen späteren Zugriff speic
 Tags und Alben
 ^^^^^^^^^^^^^^
 
-Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchischen Tags in der Bibliothek, sodass ein Tag überall in beiden, in den Filtern und im XMP-Export erscheint, und ein Name wie ``trip/day1`` ist ein Unter-Tag; Tags älterer Versionen werden beim ersten Gebrauch übernommen. Tags & Albums, das Staging Tray und Auto-Tag öffnen sich neben dem Fenster, sodass die Wand weiter durchsucht und ausgewählt werden kann; erneutes Öffnen holt sie nach vorn.
+Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchischen Tags in der Bibliothek, sodass ein Tag überall in beiden, in den Filtern und im XMP-Export erscheint, und ein Name wie ``trip/day1`` ist ein Unter-Tag; Tags älterer Versionen werden beim ersten Gebrauch übernommen. Tags & Albums, das Staging Tray und Auto-Tag öffnen sich neben dem Fenster, sodass die Wand weiter durchsucht und ausgewählt werden kann; erneutes Öffnen holt sie nach vorn. Die Anwenden-und-Speichern-Werkzeuge (Velvia, CLAHE, Emboss …) öffnen sich ebenfalls daneben, eines pro Werkzeug und Foto.
 
 .. list-table::
    :header-rows: 1

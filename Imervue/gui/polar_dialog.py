@@ -77,4 +77,5 @@ class PolarDialog(WorkerHostMixin, QDialog):
 def open_polar(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        PolarDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, PolarDialog)

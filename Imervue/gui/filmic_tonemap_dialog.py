@@ -103,4 +103,5 @@ class FilmicTonemapDialog(WorkerHostMixin, QDialog):
 def open_filmic_tonemap(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        FilmicTonemapDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, FilmicTonemapDialog)

@@ -357,7 +357,7 @@ Guarde las imágenes usadas con frecuencia como marcadores para acceder rápidam
 Etiquetas y álbumes
 ^^^^^^^^^^^^^^^^^^^
 
-Categorice sus imágenes con etiquetas y álbumes. Las etiquetas viven en la biblioteca junto con las etiquetas jerárquicas, así que una etiqueta puesta en cualquier sitio aparece en ambas, en los filtros y en la exportación XMP, y un nombre como ``trip/day1`` es una subetiqueta; las etiquetas de versiones anteriores se trasladan la primera vez que se usan. Tags & Albums, la Staging Tray y Auto-Tag se abren junto a la ventana, así que el muro se puede seguir recorriendo y seleccionando; abrir uno otra vez lo trae al frente.
+Categorice sus imágenes con etiquetas y álbumes. Las etiquetas viven en la biblioteca junto con las etiquetas jerárquicas, así que una etiqueta puesta en cualquier sitio aparece en ambas, en los filtros y en la exportación XMP, y un nombre como ``trip/day1`` es una subetiqueta; las etiquetas de versiones anteriores se trasladan la primera vez que se usan. Tags & Albums, la Staging Tray y Auto-Tag se abren junto a la ventana, así que el muro se puede seguir recorriendo y seleccionando; abrir uno otra vez lo trae al frente. Las herramientas de aplicar y guardar (Velvia, CLAHE, Emboss…) también se abren al lado, una por herramienta y foto.
 
 .. list-table::
    :header-rows: 1

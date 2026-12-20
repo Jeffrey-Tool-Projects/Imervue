@@ -104,4 +104,5 @@ class IdPhotoSheetDialog(WorkerHostMixin, QDialog):
 def open_id_photo_sheet(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        IdPhotoSheetDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, IdPhotoSheetDialog)

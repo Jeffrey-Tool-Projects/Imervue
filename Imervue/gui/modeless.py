@@ -33,3 +33,17 @@ def show_modeless(owner: QObject, key: str, factory: Callable[[], QDialog]) -> Q
     panel.destroyed.connect(lambda *_: panels.pop(key, None))
     panel.show()
     return panel
+
+
+def show_tool_dialog(viewer, path: str, dialog_cls) -> QDialog:
+    """Open an apply-and-save tool on *path* beside the window, one per tool and photo.
+
+    The tools opened modal, so the wall and the viewer were frozen while one
+    was up. Asking again for the same tool and photo brings its dialog forward;
+    another photo gets its own.
+    """
+    owner = getattr(viewer, "main_window", None)
+    if not isinstance(owner, QObject):
+        owner = viewer
+    return show_modeless(owner, f"{dialog_cls.__name__}:{path}", lambda: dialog_cls(viewer, path))
+

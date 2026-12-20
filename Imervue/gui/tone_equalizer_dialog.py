@@ -93,4 +93,5 @@ class ToneEqualizerDialog(WorkerHostMixin, QDialog):
 def open_tone_equalizer(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        ToneEqualizerDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, ToneEqualizerDialog)

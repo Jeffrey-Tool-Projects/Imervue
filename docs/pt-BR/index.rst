@@ -352,7 +352,7 @@ Salve imagens usadas com frequência como marcadores para acesso rápido posteri
 Tags e Álbuns
 ^^^^^^^^^^^^^
 
-Categorize suas imagens com tags e álbuns. As tags ficam na biblioteca junto com as tags hierárquicas, então uma tag aplicada em qualquer lugar aparece nos dois, nos filtros e na exportação XMP, e um nome como ``trip/day1`` é uma subtag; tags de versões anteriores são migradas no primeiro uso. Tags & Albums, a Staging Tray e o Auto-Tag abrem ao lado da janela, então o mural continua navegável e selecionável; abrir de novo os traz para frente.
+Categorize suas imagens com tags e álbuns. As tags ficam na biblioteca junto com as tags hierárquicas, então uma tag aplicada em qualquer lugar aparece nos dois, nos filtros e na exportação XMP, e um nome como ``trip/day1`` é uma subtag; tags de versões anteriores são migradas no primeiro uso. Tags & Albums, a Staging Tray e o Auto-Tag abrem ao lado da janela, então o mural continua navegável e selecionável; abrir de novo os traz para frente. As ferramentas de aplicar e salvar (Velvia, CLAHE, Emboss…) também abrem ao lado, uma por ferramenta e foto.
 
 .. list-table::
    :header-rows: 1

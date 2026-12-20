@@ -349,7 +349,7 @@ Enregistrez les images fréquemment utilisées comme signets pour un accès rapi
 Tags et albums
 ^^^^^^^^^^^^^^
 
-Classez vos images par tags et albums. Les tags vivent dans la bibliothèque avec les tags hiérarchiques : un tag posé n'importe où apparaît dans les deux, dans les filtres et dans l'export XMP, et un nom comme ``trip/day1`` est un sous-tag ; les tags des versions précédentes sont repris à la première utilisation. Tags & Albums, la Staging Tray et Auto-Tag s'ouvrent à côté de la fenêtre : le mur reste navigable et sélectionnable ; les rouvrir les ramène au premier plan.
+Classez vos images par tags et albums. Les tags vivent dans la bibliothèque avec les tags hiérarchiques : un tag posé n'importe où apparaît dans les deux, dans les filtres et dans l'export XMP, et un nom comme ``trip/day1`` est un sous-tag ; les tags des versions précédentes sont repris à la première utilisation. Tags & Albums, la Staging Tray et Auto-Tag s'ouvrent à côté de la fenêtre : le mur reste navigable et sélectionnable ; les rouvrir les ramène au premier plan. Les outils « appliquer et enregistrer » (Velvia, CLAHE, Emboss …) s'ouvrent aussi à côté, un par outil et par photo.
 
 .. list-table::
    :header-rows: 1
