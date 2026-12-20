@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 941 | 173,655 |
+| `tests/` | 941 | 173,740 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,448 |
-| `Imervue/gui/` | 258 | 40,745 |
+| `Imervue/gui/` | 258 | 40,753 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,201 |
-| `Imervue/multi_language/` | 9 | 16,919 |
+| `Imervue/multi_language/` | 9 | 16,929 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,292 |
 | `Imervue/menu/` | 25 | 4,090 |
-| `Imervue/` 根層 | 17 | 2,108 |
+| `Imervue/` 根層 | 17 | 2,113 |
 | `Imervue/plugin/` | 23 | 3,390 |
-| `Imervue/system/` | 35 | 3,718 |
+| `Imervue/system/` | 35 | 3,748 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 7 | 1,742 |
-| `plugins/`（19 個外掛） | 94 | 16,829 |
+| `plugins/`（19 個外掛） | 94 | 16,831 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,007** | **356,115** |
+| **總計** | **2,007** | **356,255** |
 
-其中 `Imervue/` 套件本身 958 檔 / 163,452 行。
+其中 `Imervue/` 套件本身 958 檔 / 163,505 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -226,7 +226,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__main__.py` | 131 | `main()`：先設定 logging 與 excepthook，再 import Qt；CLI 參數解析、凍結環境修補（僅 Windows 預設 nt backend）、QApplication 建立、主視窗啟動 |
-| `Imervue_main_window.py` | 516 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
+| `Imervue_main_window.py` | 521 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
 | `cli.py` | 199 | Headless CLI 入口、原生／MCP 命令分派與 list-ops；保留公開函式與共用命令表的匯入路徑。 |
 | `cli_paths.py` | 70 | 輸入影像集合、RAW 輸出副檔名、目的路徑與共用 parent-traversal 驗證；保留各參數診斷。 |
 | `cli_native.py` | 105 | 原生影像 writer adapters：保留 upright/sRGB/high-bit-depth 解碼及各編碼器選項。 |
@@ -255,9 +255,9 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `qimage_convert.py` | 33 | `pil_to_qimage()` / `qimage_to_pil()`：經 RGBA8888 並複製緩衝區的雙向轉換（標註與剪貼簿共用） |
 | `log_setup.py` | 100 | 集中式 logging 設定：`setup_logging()`（可重複呼叫；`app_dir()` 不可寫時退到使用者目錄；凍結時不掛 stderr handler）與 `install_exception_logging()` |
 | `macos_bundle.py` | 74 | macOS `.app` Info.plist 文件型別關聯；每種相機 RAW 對到 `public.camera-raw-image` |
-| `onboarding.py` | 81 | 首次啟動導覽步驟註冊表 |
+| `onboarding.py` | 92 | 首次啟動導覽步驟註冊表 |
 | `rigora_integration.py` | 84 | 選用 Rigora 套件的宿主橋接：初始化設定、一次匯入舊偏好、同步語言、連接背景工作登錄及關閉時儲存；缺少套件時提供安裝提示；`RIGORA_REQUIREMENT`／`RIGORA_INSTALL_ARGS` 固定 App 內安裝的來源（公開 GitHub 儲存庫 v0.1.1 commit 的原始碼壓縮檔，`--no-deps`，因為 Rigora 的相依都已是 Imervue 的相依；凍結版若讓 pip 解相依，會在 `lib/site-packages` 放第二份 PySide6 蓋過內建版）、`rigora_available()` 清 finder 快取後重試 import |
-| `release_notes.py` | 111 | What's-New 對話框的版本說明資料 |
+| `release_notes.py` | 130 | What's-New 對話框的版本說明資料 |
 | `themes.py` | 246 | 內建配色主題：`modern_dark`（預設）、`modern_light`、`default`（系統外觀）與四個只有 QSS 的舊主題；`apply_theme` 對 modern 主題套 Fusion + 調色盤 + QSS，回到系統外觀時還原啟動時的 style 與調色盤；`offer_modern_theme` 把仍在系統外觀的設定檔一次性換成預設主題；`theme_label` 取翻譯後的名稱 |
 | `modern_theme.py` | 237 | Modern Dark / Modern Light：`ThemeColours` 色票、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（只塑形外框：分頁、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；刻意不碰 QComboBox / QSpinBox 以保留箭頭） |
 | `best_effort.py` | 29 | `best_effort(step)`：不中斷呼叫端地執行一段收尾步驟，失敗時以 warning 帶 traceback 記錄（取代無聲的 `suppress(Exception)`） |
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3331 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3287 | 繁體中文 |
-| `chinese.py` | 3287 | 簡體中文 |
-| `japanese.py` | 3303 | 日文 |
-| `korean.py` | 3306 | 韓文 |
+| `english.py` | 3333 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3289 | 繁體中文 |
+| `chinese.py` | 3289 | 簡體中文 |
+| `japanese.py` | 3305 | 日文 |
+| `korean.py` | 3308 | 韓文 |
 | `retranslation.py` | 93 | 即時換語言的純邏輯：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -644,7 +644,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-258 個檔、40,745 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+258 個檔、40,753 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -824,7 +824,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `preferences_dialog.py`(306) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助、重問已略過的確認問題） · `shortcut_settings_dialog.py`(429) 改綁已使用的快捷鍵前先確認 · `profiles_dialog.py`(206) 多帳號 ·
 `workspace_dialog.py`(235) · `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
-`dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(136) 首次導覽 · `whats_new_dialog.py`(143)
+`dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
 
 ### 6.13 `Imervue/menu/`
 

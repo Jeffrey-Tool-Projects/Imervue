@@ -2238,13 +2238,13 @@ chinese_word_dict = {
     "onboarding_skip": "跳过导览",
     "onboarding_progress": "第 {current} 步，共 {total} 步",
     "onboarding_step_welcome_title": "欢迎使用 Imervue",
-    "onboarding_step_welcome_body": "五步快速导览介绍主要功能。按「下一步」继续，或「跳过导览」直接关闭。",
+    "onboarding_step_welcome_body": "快速介绍主要的入口。按“下一步”继续，或按“跳过导览”关闭；之后可从“使用说明 > 显示新手导览”再次打开。",
     "onboarding_step_open_title": _OPEN_FOLDER,
     "onboarding_step_open_body": "从「文件 > 打开文件夹」，或点击左侧树的任一文件夹。Imervue 会扫描图像并显示为缩略图墙。",
     "onboarding_step_view_title": "浏览与放大",
-    "onboarding_step_view_body": "双击缩略图（或 Enter 键）进入深度缩放，方向键切换照片，Esc 返回缩略图墙。",
+    "onboarding_step_view_body": "点一下缩略图（或按 Enter）打开图片。方向键切换图片，滚轮缩放，Esc 回到缩略图墙。",
     "onboarding_step_develop_title": "非破坏性修图",
-    "onboarding_step_develop_body": "切到「修改」选项卡调整曝光、对比度、曲线、遮罩等。所有编辑均为非破坏性，原始文件绝不被覆盖。",
+    "onboarding_step_develop_body": "切换到 Modify 标签页调整曝光、对比度、色调曲线、蒙版等。调整会另外保存在文件旁；只有“覆盖原文件”、“裁剪原文件”和保存注释会写回原文件，而且会先询问。",
     "onboarding_step_extra_title": "高级工具与插件",
     "onboarding_step_extra_body": "「高级工具」菜单放入了重量级功能：AI 超分辨率、全景拼接、印样、智能裁剪、降噪、上色等。插件可继续扩展菜单。",
     # 个人配置文件
@@ -3284,4 +3284,6 @@ chinese_word_dict = {
     "plugin_dl_deleted_still_loaded": "它的菜单项会保留到重新加载插件或重新启动为止。",
     "plugin_col_version": "版本",
     "plugin_col_author": "作者",
+    "onboarding_step_workspaces_title": "Paint 与 Video Edit",
+    "onboarding_step_workspaces_body": "Paint 标签页是绘图与漫画工作区，Video Edit 用来剪辑与导出视频。“文件 > 在 Paint 打开当前图片”会把正在看的图片送到 Paint。",
 }

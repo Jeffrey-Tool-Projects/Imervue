@@ -311,6 +311,11 @@ class ImervueMainWindow(
             from Imervue.gui.whats_new_dialog import show_whats_new_if_upgraded
         except ImportError:
             return
+        from Imervue.user_settings.user_setting_dict import unreadable_settings_file
+        if unreadable_settings_file() is not None:
+            # The "settings could not be read" warning shows instead: with the
+            # defaults loaded, the welcome tour would stack on top of it.
+            return
         with best_effort("show onboarding or What's New at startup", _logger):
             shown = show_onboarding_if_first_run(self)
             if not shown:

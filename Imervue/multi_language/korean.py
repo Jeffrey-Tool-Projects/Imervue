@@ -2257,13 +2257,13 @@ korean_word_dict = {
     "onboarding_skip": "투어 건너뛰기",
     "onboarding_progress": "{current}/{total} 단계",
     "onboarding_step_welcome_title": "Imervue에 오신 것을 환영합니다",
-    "onboarding_step_welcome_body": "5단계 빠른 투어로 주요 기능을 안내합니다. '다음'으로 진행하거나 '건너뛰기'로 닫으세요.",
+    "onboarding_step_welcome_body": "주요 진입점을 빠르게 소개합니다. '다음'으로 계속하거나 '투어 건너뛰기'로 닫으세요. '사용 설명 > 환영 투어 보기'에서 다시 열 수 있습니다.",
     "onboarding_step_open_title": _KOREAN_OPEN_FOLDER,
     "onboarding_step_open_body": "'파일 > 폴더 열기' 또는 왼쪽 트리에서 폴더를 클릭하면 Imervue가 이미지를 스캔하여 타일 그리드로 표시합니다.",
     "onboarding_step_view_title": "탐색과 확대",
-    "onboarding_step_view_body": "타일을 더블 클릭(또는 Enter)하여 딥 줌에 진입하고, 방향키로 사진을 전환하며, Esc로 그리드로 돌아갑니다.",
+    "onboarding_step_view_body": "타일을 클릭하거나 Enter를 누르면 이미지가 열립니다. 화살표 키로 이미지를 넘기고, 휠로 확대/축소하며, Esc로 그리드로 돌아갑니다.",
     "onboarding_step_develop_title": "비파괴 현상",
-    "onboarding_step_develop_body": "수정 탭에서 노출·대비·톤 커브·마스크 등을 조정할 수 있습니다. 모든 편집은 비파괴이므로 원본은 덮어쓰이지 않습니다.",
+    "onboarding_step_develop_body": "Modify 탭에서 노출, 대비, 톤 커브, 마스크 등을 조정합니다. 조정 내용은 파일 옆에 따로 저장되며, 원본에 쓰는 것은 '원본 덮어쓰기', '원본 자르기', 주석 저장뿐이고 그 전에 확인합니다.",
     "onboarding_step_extra_title": "Extra Tools와 플러그인",
     "onboarding_step_extra_body": "Extra Tools 메뉴에는 AI 업스케일, 파노라마 스티치, 컨택트 시트, 스마트 크롭, 노이즈 제거, 채색 같은 헤비웨이트 기능이 모여 있습니다. 플러그인으로 더 확장할 수 있습니다.",
     # 프로필
@@ -3303,4 +3303,6 @@ korean_word_dict = {
     "plugin_dl_deleted_still_loaded": "메뉴 항목은 플러그인을 다시 불러오거나 다시 시작할 때까지 남습니다.",
     "plugin_col_version": "버전",
     "plugin_col_author": "작성자",
+    "onboarding_step_workspaces_title": "Paint와 Video Edit",
+    "onboarding_step_workspaces_body": "Paint 탭은 그리기와 만화 작업 공간이고, Video Edit는 클립을 자르고 내보냅니다. '파일 > 현재 이미지를 Paint에서 열기'로 보고 있는 그림을 Paint로 보냅니다.",
 }

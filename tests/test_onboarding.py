@@ -91,12 +91,39 @@ def test_skip_marks_completed(qapp, monkeypatch):
     from Imervue.gui.onboarding_dialog import OnboardingDialog, _COMPLETED_KEY
     user_setting_dict.pop(_COMPLETED_KEY, None)
     dlg = OnboardingDialog()
-    rejected = {"value": False}
-    monkeypatch.setattr(dlg, "reject",
-                        lambda: rejected.update(value=True))
     dlg._skip()
-    assert rejected["value"] is True
+    assert dlg.result() == OnboardingDialog.DialogCode.Rejected
     assert user_setting_dict.get(_COMPLETED_KEY) is True
+    dlg.deleteLater()
+
+
+def test_closing_with_esc_or_the_title_bar_counts_as_seen(qapp):
+    """Only Skip marked the tour seen, so closing it any other way brought it back every launch."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+
+    from Imervue.gui.onboarding_dialog import OnboardingDialog, _COMPLETED_KEY
+    user_setting_dict.pop(_COMPLETED_KEY, None)
+    dlg = OnboardingDialog()
+    dlg.show()
+    QTest.keyClick(dlg, Qt.Key.Key_Escape)
+    assert user_setting_dict.get(_COMPLETED_KEY) is True
+    user_setting_dict.pop(_COMPLETED_KEY, None)
+    dlg.show()
+    dlg.close()
+    assert user_setting_dict.get(_COMPLETED_KEY) is True
+    dlg.deleteLater()
+
+
+def test_the_view_step_matches_how_a_tile_opens():
+    """It said "Double-click a tile"; a single click opens one."""
+    view = next(step for step in ONBOARDING_STEPS if step.body_key == "onboarding_step_view_body")
+    assert "Double-click" not in view.body_fallback
+
+
+def test_the_tour_mentions_paint_and_video_edit():
+    bodies = " ".join(step.body_fallback for step in ONBOARDING_STEPS)
+    assert "Paint" in bodies and "Video Edit" in bodies
 
 
 # ---------------------------------------------------------------------------
@@ -121,3 +148,21 @@ def test_show_onboarding_runs_first_time(qapp, monkeypatch):
     monkeypatch.setattr(mod.OnboardingDialog, "exec", lambda self: 1)
     shown = mod.show_onboarding_if_first_run()
     assert shown is True
+
+
+def test_no_startup_popup_after_the_settings_could_not_be_read(monkeypatch):
+    """The welcome tour stacked on top of the "settings could not be read" warning."""
+    from Imervue.Imervue_main_window import ImervueMainWindow
+    from Imervue.gui import onboarding_dialog, whats_new_dialog
+    from Imervue.user_settings import user_setting_dict as settings_mod
+    shown: list[str] = []
+    monkeypatch.setattr(onboarding_dialog, "show_onboarding_if_first_run",
+                        lambda _p: shown.append("tour") or True)
+    monkeypatch.setattr(whats_new_dialog, "show_whats_new_if_upgraded",
+                        lambda _p: shown.append("news"))
+    monkeypatch.setattr(settings_mod, "unreadable_settings_file", lambda: "settings.json")
+    ImervueMainWindow._maybe_show_whats_new(object())
+    assert shown == []
+    monkeypatch.setattr(settings_mod, "unreadable_settings_file", lambda: None)
+    ImervueMainWindow._maybe_show_whats_new(object())
+    assert shown == ["tour"]

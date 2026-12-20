@@ -2254,13 +2254,13 @@ japanese_word_dict = {
     "onboarding_skip": "ツアーをスキップ",
     "onboarding_progress": "ステップ {current} / {total}",
     "onboarding_step_welcome_title": "Imervue へようこそ",
-    "onboarding_step_welcome_body": "5 ステップで主要機能を案内します。「次へ」で進む、「スキップ」で閉じます。",
+    "onboarding_step_welcome_body": "主な入口を手短に紹介します。「次へ」で進み、「ツアーをスキップ」で閉じます。「使用説明 > ようこそツアーを表示」でいつでも再表示できます。",
     "onboarding_step_open_title": "フォルダを開く",
     "onboarding_step_open_body": "「ファイル > フォルダを開く」または左側ツリーのフォルダをクリックすると、Imervue が画像をスキャンしてサムネイルグリッドに表示します。",
     "onboarding_step_view_title": "閲覧とズーム",
-    "onboarding_step_view_body": "サムネイルをダブルクリック（または Enter）でディープズームに入り、方向キーで写真を切り替え、Esc でグリッドに戻ります。",
+    "onboarding_step_view_body": "サムネイルをクリック（または Enter）すると画像を開きます。矢印キーで画像を切り替え、ホイールでズーム、Esc でグリッドに戻ります。",
     "onboarding_step_develop_title": "非破壊的な現像",
-    "onboarding_step_develop_body": "「修正」タブで露出・コントラスト・トーンカーブ・マスクなどを調整できます。すべて非破壊なので元ファイルは上書きされません。",
+    "onboarding_step_develop_body": "「Modify」タブで露出・コントラスト・トーンカーブ・マスクなどを調整します。調整はファイルとは別に保存され、元ファイルに書き込むのは「元ファイルを上書き」「元ファイルを切り抜く」と注釈の保存だけで、その前に確認します。",
     "onboarding_step_extra_title": "Extra Tools とプラグイン",
     "onboarding_step_extra_body": "Extra Tools メニューには AI アップスケール、パノラマ合成、コンタクトシート、スマートクロップ、デノイズ、カラー化など重量級機能を集めています。プラグインでさらに拡張可能です。",
     # プロファイル
@@ -3300,4 +3300,6 @@ japanese_word_dict = {
     "plugin_dl_deleted_still_loaded": "メニュー項目はプラグインの再読み込みか再起動まで残ります。",
     "plugin_col_version": "バージョン",
     "plugin_col_author": "作者",
+    "onboarding_step_workspaces_title": "Paint と Video Edit",
+    "onboarding_step_workspaces_body": "Paint タブは描画とマンガ制作のワークスペース、Video Edit は動画のカットと書き出しを行います。「ファイル > 現在の画像を Paint で開く」で表示中の画像を Paint に送れます。",
 }

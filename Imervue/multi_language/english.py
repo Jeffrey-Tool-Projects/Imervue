@@ -2282,13 +2282,13 @@ english_word_dict = {
     "onboarding_skip": "Skip tour",
     "onboarding_progress": "Step {current} of {total}",
     "onboarding_step_welcome_title": "Welcome to Imervue",
-    "onboarding_step_welcome_body": "A quick five-step tour of the main entry points. Press Next to continue, or Skip to dismiss the tour.",
+    "onboarding_step_welcome_body": "A quick tour of the main entry points. Press Next to continue, or Skip to close it; Instructions > Show Welcome Tour opens it again.",
     "onboarding_step_open_title": "Open a folder",
     "onboarding_step_open_body": "File > Open Folder, or click any folder in the left tree. Imervue scans for images and shows them in the tile grid.",
     "onboarding_step_view_title": "Browse and zoom",
-    "onboarding_step_view_body": "Double-click a tile (or press Enter) to enter deep zoom. Arrow keys move between images. Esc returns to the grid.",
+    "onboarding_step_view_body": "Click a tile (or press Enter) to open the image. Arrow keys move between images, the wheel zooms, and Esc returns to the grid.",
     "onboarding_step_develop_title": "Develop without overwriting",
-    "onboarding_step_develop_body": "Switch to the Modify tab to adjust exposure, contrast, tone curves, masks, and more. Edits are non-destructive — your originals are never overwritten.",
+    "onboarding_step_develop_body": "Switch to the Modify tab to adjust exposure, contrast, tone curves, masks, and more. The adjustments are kept beside the file; only Overwrite original, Crop original and saving annotations write over the original, and they ask first.",
     "onboarding_step_extra_title": "Extra Tools and plugins",
     "onboarding_step_extra_body": "The Extra Tools menu hosts the heavyweight features: AI upscale, panorama stitch, contact sheets, smart crop, denoise, colorize. Plugins extend the menu further.",
     # Profiles dialog
@@ -3328,4 +3328,6 @@ english_word_dict = {
     "plugin_dl_deleted_still_loaded": "Its menu entries stay until Reload Plugins or a restart.",
     "plugin_col_version": "Version",
     "plugin_col_author": "Author",
+    "onboarding_step_workspaces_title": "Paint and Video Edit",
+    "onboarding_step_workspaces_body": "The Paint tab is a painting and comic workspace, and Video Edit cuts and exports clips. File > Open Current Image in Paint sends the picture you are viewing to Paint.",
 }

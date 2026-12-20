@@ -23,7 +23,7 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.release_notes import (
     RELEASE_HISTORY,
     ReleaseEntry,
-    current_app_version,
+    seen_marker,
     releases_since,
 )
 from Imervue.user_settings.user_setting_dict import (
@@ -130,7 +130,7 @@ def show_whats_new_if_upgraded(parent: ImervueMainWindow) -> bool:
         return False
     dlg = WhatsNewDialog(fresh, parent=parent)
     dlg.exec()
-    user_setting_dict[_LAST_SEEN_KEY] = current_app_version()
+    user_setting_dict[_LAST_SEEN_KEY] = seen_marker()
     schedule_save()
     return True
 
@@ -139,5 +139,5 @@ def open_whats_new_dialog(parent: ImervueMainWindow | None = None) -> None:
     """Manual entry point — always shows the full release history."""
     dlg = WhatsNewDialog(list(RELEASE_HISTORY), parent=parent)
     dlg.exec()
-    user_setting_dict[_LAST_SEEN_KEY] = current_app_version()
+    user_setting_dict[_LAST_SEEN_KEY] = seen_marker()
     schedule_save()

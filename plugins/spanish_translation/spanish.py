@@ -1813,13 +1813,13 @@ spanish_word_dict.update({
     "onboarding_skip": "Omitir tour",
     "onboarding_progress": "Paso {current} de {total}",
     "onboarding_step_welcome_title": "Bienvenido a Imervue",
-    "onboarding_step_welcome_body": "Un breve recorrido en cinco pasos por los puntos de entrada principales. Pulse Siguiente para continuar u Omitir para descartar el tour.",
+    "onboarding_step_welcome_body": "Un recorrido rápido por las funciones principales. Pulsa Siguiente para continuar u Omitir tour para cerrarlo; Instrucciones > Mostrar tour de bienvenida lo vuelve a abrir.",
     "onboarding_step_open_title": "Abrir una carpeta",
     "onboarding_step_open_body": "Archivo > Abrir carpeta, o haga clic en cualquier carpeta del árbol izquierdo. Imervue busca imágenes y las muestra en la cuadrícula.",
     "onboarding_step_view_title": "Explorar y ampliar",
-    "onboarding_step_view_body": "Doble clic en una miniatura (o pulse Intro) para entrar al zoom profundo. Las flechas mueven entre imágenes. Esc vuelve a la cuadrícula.",
+    "onboarding_step_view_body": "Haz clic en una miniatura (o pulsa Intro) para abrir la imagen. Las flechas pasan de imagen, la rueda hace zoom y Esc vuelve a la cuadrícula.",
     "onboarding_step_develop_title": "Revelar sin sobrescribir",
-    "onboarding_step_develop_body": "Cambie a la pestaña Modificar para ajustar exposición, contraste, curvas tonales, máscaras y más. Las ediciones son no destructivas: los originales no se sobrescriben nunca.",
+    "onboarding_step_develop_body": "Cambia a la pestaña Modify para ajustar exposición, contraste, curvas, máscaras y más. Los ajustes se guardan junto al archivo; solo Sobrescribir original, Recortar original y guardar anotaciones escriben sobre el original, y antes preguntan.",
     "onboarding_step_extra_title": "Herramientas adicionales y plugins",
     "onboarding_step_extra_body": "El menú Herramientas adicionales aloja las funciones pesadas: ampliación por IA, unión de panoramas, hojas de contactos, recorte inteligente, reducción de ruido, coloreado. Los plugins amplían aún más el menú.",
     # Profiles
@@ -1958,4 +1958,6 @@ spanish_word_dict.update({
     "plugin_dl_deleted_still_loaded": "Sus entradas de menú siguen hasta Recargar plugins o reiniciar.",
     "plugin_col_version": "Versión",
     "plugin_col_author": "Autor",
+    "onboarding_step_workspaces_title": "Paint y Video Edit",
+    "onboarding_step_workspaces_body": "La pestaña Paint es un espacio de dibujo y cómic, y Video Edit recorta y exporta clips. Archivo > Open Current Image in Paint envía a Paint la imagen que estás viendo.",
 })

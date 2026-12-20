@@ -97,8 +97,16 @@ class OnboardingDialog(QDialog):
         self._refresh()
 
     def _skip(self) -> None:
-        self._mark_completed()
         self.reject()
+
+    def reject(self) -> None:
+        """Skip, Esc and the title-bar close all count as seen.
+
+        Only Skip used to: closing the tour any other way brought it back on
+        every launch.
+        """
+        self._mark_completed()
+        super().reject()
 
     @staticmethod
     def _mark_completed() -> None:

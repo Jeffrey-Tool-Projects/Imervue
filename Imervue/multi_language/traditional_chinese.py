@@ -2238,13 +2238,13 @@ traditional_chinese_word_dict = {
     "onboarding_skip": "略過導覽",
     "onboarding_progress": "第 {current} 步，共 {total} 步",
     "onboarding_step_welcome_title": "歡迎使用 Imervue",
-    "onboarding_step_welcome_body": "五步快速導覽介紹主要功能。按「下一步」繼續，或「略過導覽」直接關閉。",
+    "onboarding_step_welcome_body": "快速介紹主要的入口。按「下一步」繼續，或按「略過導覽」關閉；之後可從「使用說明 > 顯示新手導覽」再次開啟。",
     "onboarding_step_open_title": _OPEN_FOLDER,
     "onboarding_step_open_body": "從「檔案 > 開啟資料夾」，或點擊左側樹的任一資料夾。Imervue 會掃描影像並顯示為縮圖牆。",
     "onboarding_step_view_title": "瀏覽與放大",
-    "onboarding_step_view_body": "雙擊縮圖（或 Enter 鍵）進入深度縮放，方向鍵切換相片，Esc 返回縮圖牆。",
+    "onboarding_step_view_body": "點一下縮圖（或按 Enter）開啟圖片。方向鍵切換圖片，滾輪縮放，Esc 回到縮圖牆。",
     "onboarding_step_develop_title": "非破壞性修圖",
-    "onboarding_step_develop_body": "切到「修改」分頁調整曝光、對比、曲線、遮罩等。所有編輯皆為非破壞性，原始檔絕不被覆寫。",
+    "onboarding_step_develop_body": "切換到 Modify 分頁調整曝光、對比、色調曲線、遮罩等。調整會另外保存在檔案旁；只有「覆寫原檔」、「裁切原檔」與儲存註解會寫回原檔，而且會先詢問。",
     "onboarding_step_extra_title": "進階工具與插件",
     "onboarding_step_extra_body": "「進階工具」選單放入了重量級功能：AI 升解析度、全景接圖、印樣、智慧裁切、降噪、上色等。插件可繼續擴充選單。",
     # 個人設定檔
@@ -3284,4 +3284,6 @@ traditional_chinese_word_dict = {
     "plugin_dl_deleted_still_loaded": "它的選單項目會保留到重新載入外掛或重新啟動為止。",
     "plugin_col_version": "版本",
     "plugin_col_author": "作者",
+    "onboarding_step_workspaces_title": "Paint 與 Video Edit",
+    "onboarding_step_workspaces_body": "Paint 分頁是繪圖與漫畫工作區，Video Edit 用來剪輯與匯出影片。「檔案 > 在 Paint 開啟目前圖片」會把正在看的圖片送到 Paint。",
 }
