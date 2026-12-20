@@ -3321,4 +3321,11 @@ english_word_dict = {
     "close_annotations_discard": "Discard and Quit",
     "exif_strip_beside_originals": "Next to the originals",
     "exif_strip_confirm_overwrite": "Rewrite {count} original file(s) without their metadata? The removed metadata can't be restored.",
+    "plugin_dl_delete_models": "The {count} model file(s) in its models folder go with it.",
+    "plugin_dl_delete_recycle": "The folder moves to the Recycle Bin.",
+    "plugin_dl_delete_failed": "Couldn't delete {name}: {reason}\nClose Imervue, then delete the folder:\n{path}",
+    "plugin_dl_delete_in_use": "a file in it is in use or can't be moved.",
+    "plugin_dl_deleted_still_loaded": "Its menu entries stay until Reload Plugins or a restart.",
+    "plugin_col_version": "Version",
+    "plugin_col_author": "Author",
 }

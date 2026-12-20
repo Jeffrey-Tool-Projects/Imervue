@@ -3293,4 +3293,11 @@ japanese_word_dict = {
     "close_annotations_discard": "破棄して終了",
     "exif_strip_beside_originals": "元ファイルと同じ場所",
     "exif_strip_confirm_overwrite": "{count} 件の元ファイルをメタデータなしで書き換えますか？削除したメタデータは元に戻せません。",
+    "plugin_dl_delete_models": "models フォルダー内の {count} 件のモデルファイルも一緒に削除されます。",
+    "plugin_dl_delete_recycle": "フォルダーはごみ箱に移動されます。",
+    "plugin_dl_delete_failed": "{name} を削除できませんでした：{reason}\nImervue を終了してから、このフォルダーを削除してください：\n{path}",
+    "plugin_dl_delete_in_use": "中のファイルが使用中か、移動できません。",
+    "plugin_dl_deleted_still_loaded": "メニュー項目はプラグインの再読み込みか再起動まで残ります。",
+    "plugin_col_version": "バージョン",
+    "plugin_col_author": "作者",
 }

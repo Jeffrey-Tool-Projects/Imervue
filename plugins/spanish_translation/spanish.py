@@ -1951,4 +1951,11 @@ spanish_word_dict.update({
     "close_annotations_discard": "Descartar y salir",
     "exif_strip_beside_originals": "Junto a los originales",
     "exif_strip_confirm_overwrite": "¿Reescribir {count} archivo(s) original(es) sin sus metadatos? Los metadatos eliminados no se pueden recuperar.",
+    "plugin_dl_delete_models": "Los {count} archivo(s) de modelo de su carpeta models se eliminan con él.",
+    "plugin_dl_delete_recycle": "La carpeta se mueve a la papelera.",
+    "plugin_dl_delete_failed": "No se pudo eliminar {name}: {reason}\nCierra Imervue y elimina la carpeta:\n{path}",
+    "plugin_dl_delete_in_use": "un archivo de la carpeta está en uso o no se puede mover.",
+    "plugin_dl_deleted_still_loaded": "Sus entradas de menú siguen hasta Recargar plugins o reiniciar.",
+    "plugin_col_version": "Versión",
+    "plugin_col_author": "Autor",
 })

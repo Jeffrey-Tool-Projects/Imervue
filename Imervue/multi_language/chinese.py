@@ -3277,4 +3277,11 @@ chinese_word_dict = {
     "close_annotations_discard": "丢弃并退出",
     "exif_strip_beside_originals": "放在原文件旁边",
     "exif_strip_confirm_overwrite": "要把 {count} 个原文件改写成不含元数据的版本吗？移除的元数据无法恢复。",
+    "plugin_dl_delete_models": "它 models 文件夹里的 {count} 个模型文件也会一起删除。",
+    "plugin_dl_delete_recycle": "文件夹会移到回收站。",
+    "plugin_dl_delete_failed": "无法删除 {name}：{reason}\n请关闭 Imervue 后再删除这个文件夹：\n{path}",
+    "plugin_dl_delete_in_use": "里面有文件正在使用中或无法移动。",
+    "plugin_dl_deleted_still_loaded": "它的菜单项会保留到重新加载插件或重新启动为止。",
+    "plugin_col_version": "版本",
+    "plugin_col_author": "作者",
 }

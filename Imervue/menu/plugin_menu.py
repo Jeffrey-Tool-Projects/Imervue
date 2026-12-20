@@ -187,8 +187,8 @@ class _PluginManageDialog(QDialog):
         self._tree = QTreeWidget()
         self._tree.setHeaderLabels([
             lang.get("plugin_dl_col_name", "Plugin"),
-            lang.get("plugin_info_version", "Version").split(":")[0].strip(),
-            lang.get("plugin_info_author", "Author").split(":")[0].strip(),
+            lang.get("plugin_col_version", "Version"),
+            lang.get("plugin_col_author", "Author"),
         ])
         self._tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)

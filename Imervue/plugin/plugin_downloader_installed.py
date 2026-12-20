@@ -12,6 +12,34 @@ from PySide6.QtWidgets import QMessageBox
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 
+def model_file_count(plugin_path) -> int:
+    """How many files the plugin keeps under its ``models`` folder (downloaded or dropped in)."""
+    models = plugin_path / "models"
+    if not models.is_dir():
+        return 0
+    return sum(1 for entry in models.rglob("*") if entry.is_file())
+
+
+def delete_plugin_folder(plugin_path) -> str:
+    """Send *plugin_path* to the Recycle Bin; return why it failed, or "" on success.
+
+    It used to be ``shutil.rmtree`` with no error handling: a loaded plugin's
+    ``.pyd`` or model file is locked on Windows, so the delete raised out of
+    the button's slot and left a half-deleted plugin behind.
+    """
+    if not plugin_path.is_dir():
+        return ""
+    from Imervue.system.trash_ops import trash_batch
+    try:
+        _trashed, failed = trash_batch([str(plugin_path)])
+    except OSError as exc:
+        return str(exc) or type(exc).__name__
+    if failed:
+        return language_wrapper.language_word_dict.get(
+            "plugin_dl_delete_in_use", "a file in it is in use or can't be moved.")
+    return ""
+
+
 class PluginDownloaderInstalledMixin:
     """Selection, delete and installed-status behaviour of ``PluginDownloaderDialog``."""
 
@@ -61,12 +89,22 @@ class PluginDownloaderInstalledMixin:
 
         plugin_name, _ = data
         lang = language_wrapper.language_word_dict
+        from Imervue.plugin import plugin_downloader as downloader
+        plugin_path = downloader._get_plugin_dir() / plugin_name
+        question = lang.get("plugin_dl_delete_confirm", "Delete plugin '{name}'?").format(
+            name=plugin_name)
+        models = model_file_count(plugin_path)
+        if models:
+            question += "\n" + lang.get(
+                "plugin_dl_delete_models",
+                "The {count} model file(s) in its models folder go with it.").format(count=models)
+        question += "\n" + lang.get("plugin_dl_delete_recycle",
+                                     "The folder moves to the Recycle Bin.")
 
         reply = QMessageBox.question(
             self,
             lang.get("plugin_dl_delete_confirm_title", "Delete Plugin"),
-            lang.get("plugin_dl_delete_confirm", "Delete plugin '{name}'?")
-                .format(name=plugin_name),
+            question,
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,
         )
@@ -74,14 +112,22 @@ class PluginDownloaderInstalledMixin:
         if reply != QMessageBox.StandardButton.Yes:
             return
 
-        import shutil
-        from Imervue.plugin import plugin_downloader as downloader
-        plugin_path = downloader._get_plugin_dir() / plugin_name
-        if plugin_path.is_dir():
-            shutil.rmtree(plugin_path)
+        failure = delete_plugin_folder(plugin_path)
+        if failure:
+            message = lang.get(
+                "plugin_dl_delete_failed",
+                "Couldn't delete {name}: {reason}\nClose Imervue, then delete the folder:\n{path}",
+            ).format(name=plugin_name, reason=failure, path=plugin_path)
+            self.status_label.setText(message.split("\n")[0])
+            QMessageBox.warning(self, lang.get("plugin_dl_delete_confirm_title", "Delete Plugin"),
+                                message)
+            self._refresh_installed_status()
+            return
 
         self.status_label.setText(
             lang.get("plugin_dl_status_deleted", "Deleted {name}.").format(name=plugin_name)
+            + " " + lang.get("plugin_dl_deleted_still_loaded",
+                             "Its menu entries stay until Reload Plugins or a restart.")
         )
         self._refresh_installed_status()
 

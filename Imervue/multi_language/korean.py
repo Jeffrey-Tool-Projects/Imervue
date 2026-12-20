@@ -3296,4 +3296,11 @@ korean_word_dict = {
     "close_annotations_discard": "버리고 종료",
     "exif_strip_beside_originals": "원본과 같은 위치",
     "exif_strip_confirm_overwrite": "원본 파일 {count}개를 메타데이터 없이 다시 쓸까요? 제거한 메타데이터는 복원할 수 없습니다.",
+    "plugin_dl_delete_models": "models 폴더의 모델 파일 {count}개도 함께 삭제됩니다.",
+    "plugin_dl_delete_recycle": "폴더는 휴지통으로 이동합니다.",
+    "plugin_dl_delete_failed": "{name}을(를) 삭제하지 못했습니다: {reason}\nImervue를 종료한 뒤 이 폴더를 삭제하세요:\n{path}",
+    "plugin_dl_delete_in_use": "안에 있는 파일이 사용 중이거나 옮길 수 없습니다.",
+    "plugin_dl_deleted_still_loaded": "메뉴 항목은 플러그인을 다시 불러오거나 다시 시작할 때까지 남습니다.",
+    "plugin_col_version": "버전",
+    "plugin_col_author": "작성자",
 }

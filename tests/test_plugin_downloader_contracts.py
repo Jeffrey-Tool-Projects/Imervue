@@ -291,14 +291,15 @@ def test_selection_drives_the_download_and_delete_buttons(dialog):
     assert not dialog.delete_btn.isEnabled()
 
 
-def test_delete_removes_the_plugin_after_confirmation(dialog, tmp_path, monkeypatch):
+def test_delete_removes_the_plugin_after_confirmation(dialog, tmp_path, monkeypatch, os_trash):
     dialog._on_list_fetched(list(_LISTING))
     _plugin_item(dialog, "alpha").setSelected(True)
     monkeypatch.setattr(QMessageBox, "question", lambda *_a: QMessageBox.StandardButton.Yes)
     dialog._delete_selected()
     assert not (tmp_path / "alpha").exists()
-    assert dialog.status_label.text() == _word(
-        "plugin_dl_status_deleted", "Deleted {name}.").format(name="alpha")
+    assert dialog.status_label.text().startswith(_word(
+        "plugin_dl_status_deleted", "Deleted {name}.").format(name="alpha"))
+    assert os_trash == [str(tmp_path / "alpha")]   # to the Recycle Bin, not rmtree
     assert _plugin_item(dialog, "alpha").text(1) == _word("plugin_dl_not_installed", "Not Installed")
     assert not dialog.delete_btn.isEnabled()
 
@@ -382,3 +383,36 @@ def test_stop_worker_with_only_idle_workers_needs_no_retirement(dialog):
 def test_cleanup_drops_workers_that_are_not_running(dialog):
     dialog._cleanup_finished_workers()
     assert dialog._workers == []
+
+
+def test_delete_names_the_model_files_that_go_with_the_plugin(dialog, tmp_path, monkeypatch):
+    (tmp_path / "alpha" / "models").mkdir()
+    (tmp_path / "alpha" / "models" / "weights.onnx").write_bytes(b"x")
+    dialog._on_list_fetched(list(_LISTING))
+    _plugin_item(dialog, "alpha").setSelected(True)
+    asked: list[str] = []
+    monkeypatch.setattr(QMessageBox, "question",
+                        lambda _p, _t, text, *_a: asked.append(text) or QMessageBox.StandardButton.No)
+    dialog._delete_selected()
+    assert "1" in asked[0] and "models" in asked[0]
+    assert (tmp_path / "alpha" / "models" / "weights.onnx").exists()
+
+
+def test_a_plugin_that_cannot_be_moved_is_reported_not_half_deleted(dialog, tmp_path, monkeypatch):
+    """rmtree raised out of the slot on a locked .pyd and left half a plugin behind."""
+    from Imervue.system import trash_ops
+    monkeypatch.setattr(trash_ops, "trash_batch", lambda paths: ([], list(paths)))
+    warned: list[str] = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *_a: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, "warning", lambda _p, _t, text: warned.append(text))
+    dialog._on_list_fetched(list(_LISTING))
+    _plugin_item(dialog, "alpha").setSelected(True)
+    dialog._delete_selected()
+    assert (tmp_path / "alpha" / "__init__.py").exists()
+    assert "alpha" in warned[0] and str(tmp_path / "alpha") in warned[0]
+    assert _plugin_item(dialog, "alpha").text(1) == _word("plugin_dl_installed", "Installed")
+
+
+def test_model_file_count_without_a_models_folder_is_zero(tmp_path):
+    from Imervue.plugin.plugin_downloader_installed import model_file_count
+    assert model_file_count(tmp_path) == 0
