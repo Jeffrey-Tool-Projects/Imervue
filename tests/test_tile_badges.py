@@ -111,12 +111,12 @@ def test_mtime_date_label(tmp_path):
 # Pick / reject badge and the lettered colour label
 # ---------------------------------------------------------------------------
 
-def test_no_cull_flag_paints_nothing():
+def test_no_cull_flag_paints_nothing(qapp):
     img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, None))
     assert img.pixelColor(_W // 2, 10) == _BG
 
 
-def test_a_pick_paints_a_green_badge_at_the_top_centre():
+def test_a_pick_paints_a_green_badge_at_the_top_centre(qapp):
     """P changed nothing on the wall; the pick showed only after filtering."""
     img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, "pick"))
     top = img.pixelColor(_W // 2 - 7, 6)
@@ -124,7 +124,7 @@ def test_a_pick_paints_a_green_badge_at_the_top_centre():
     assert img.pixelColor(5, _H - 5) == _BG          # the rest of the tile is untouched
 
 
-def test_a_reject_dims_the_tile_and_paints_a_red_badge():
+def test_a_reject_dims_the_tile_and_paints_a_red_badge(qapp):
     img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, "reject"))
     corner = img.pixelColor(5, _H - 5)
     assert corner.value() < _BG.value()              # dimmed
@@ -132,7 +132,7 @@ def test_a_reject_dims_the_tile_and_paints_a_red_badge():
     assert top.red() > top.green()
 
 
-def test_the_colour_label_carries_its_initial():
+def test_the_colour_label_carries_its_initial(qapp):
     assert tb.color_label_initial("red") == "R"
     assert tb.color_label_initial("purple") == "P"
     img = _paint(lambda p: tb.paint_color_strip(p, 0, 0, _H, "green"))
