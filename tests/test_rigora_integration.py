@@ -237,3 +237,24 @@ def test_after_install_a_tab_never_opened_is_skipped():
         _build_pet_workspace=lambda: pytest.fail("tab was never opened"),
     )
     MainWindowFeatureTabsMixin._on_rigora_installed(owner)
+
+
+def test_the_host_ui_scale_is_handed_to_rigora():
+    rigora = {"ui_scale_percent": 100}
+    assert integration.sync_host_ui_scale(rigora, {"ui_scale_percent": 150})
+    assert rigora["ui_scale_percent"] == 150
+    assert not integration.sync_host_ui_scale(rigora, {"ui_scale_percent": 150})
+    for unusable in ({}, {"ui_scale_percent": "big"}, {"ui_scale_percent": True}):
+        assert not integration.sync_host_ui_scale(rigora, unusable)
+    assert rigora["ui_scale_percent"] == 150
+
+
+def test_embedding_applies_the_host_ui_scale(qapp, monkeypatch):
+    pytest.importorskip("rigora", reason="optional Rigora integration")
+    from rigora.system import settings
+    from rigora.system.ui_scale import scale_factor
+
+    monkeypatch.setitem(user_setting_dict, "ui_scale_percent", 130)
+    assert integration.initialize_embedded_rigora()
+    assert settings.user_setting_dict["ui_scale_percent"] == 130
+    assert scale_factor() == pytest.approx(1.3)

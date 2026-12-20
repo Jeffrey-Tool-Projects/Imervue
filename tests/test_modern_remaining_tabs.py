@@ -13,11 +13,14 @@ from _qt_skip import pytestmark  # noqa: F401
 
 @pytest.fixture(params=[100, 150])
 def scale(qapp, monkeypatch, request):
+    from Imervue.system import rigora_integration
     from Imervue.system.ui_scale import apply_ui_scale
     from Imervue.user_settings.user_setting_dict import user_setting_dict
     font, palette, stylesheet = qapp.font(), qapp.palette(), qapp.styleSheet()
     monkeypatch.setitem(user_setting_dict, "ui_scale_percent", request.param)
     apply_ui_scale(qapp, request.param)
+    # Opening a Rigora tab hands it the host scale (rigora_integration); do the same here.
+    rigora_integration.initialize_embedded_rigora()
     yield request.param
     qapp.setFont(font)
     qapp.setPalette(palette)
@@ -96,7 +99,9 @@ def test_pet_categories_scroll_to_every_last_control_without_creating_overlay(qa
         for index, control in enumerate(last_controls):
             tabs.setCurrentIndex(index)
             scroll = tabs.widget(index)
-            assert isinstance(scroll, PanelScrollArea)
+            # Rigora's panels use Rigora's copy of the scroll area, same object name and role.
+            assert isinstance(scroll, QScrollArea)
+            assert scroll.objectName() == PanelScrollArea(QLabel()).objectName()
             scroll.ensureWidgetVisible(control)
             qapp.processEvents()
             centre = control.mapTo(scroll.viewport(), control.rect().center())
