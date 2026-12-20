@@ -15,9 +15,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - user_setting_dict.py now measures 45 locally after the profile changes moved to profiles.py (38); it scored 76 on hosted Codacy before. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: once the dev merge lands on main, confirm the hosted scores of both files are under 80.
 
-- C++ kernels, macOS x86_64 wheels: `native-wheels.yml` now loads each Python's x86_64 wheel on an Intel Mac runner (`intel-mac` job, `native_wheels.py load`).
-  Next: confirm the job passes on the first dev push that carries it, then delete this item.
-
 - C++ kernels, what is left (small): every measured develop stage, the layer-stack blend and all 12 brush blend modes run in C++. Not ported:
   - film grain's noise (NumPy's random generator, about 0.56 s of a 4K colour grain); a C++ generator would change the grain;
   - the 1D `.cube` path;
