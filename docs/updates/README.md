@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-13 | 2026-12-21 | Icon-only buttons get a spoken name | #done #ux #accessibility | [2026-12](2026-12.md) |
 | U-20261221-12 | 2026-12-21 | Filter > By Tag / By Album list what exists when opened | #done #ux #bug #browse | [2026-12](2026-12.md) |
 | U-20261221-11 | 2026-12-21 | Shortcut editor lists the viewer's built-in keys and refuses reserved ones | #done #ux #shortcuts | [2026-12](2026-12.md) |
 | U-20261221-10 | 2026-12-21 | Filter dates can be picked from a calendar | #done #ux #browse | [2026-12](2026-12.md) |
@@ -162,6 +163,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 76 |
+| [2026-12.md](2026-12.md) | 2026-12 | 77 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

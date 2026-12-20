@@ -6,7 +6,9 @@ from html import escape
 import shiboken6
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QApplication, QDialog, QMainWindow, QMenu, QTabBar, QWidget
+from PySide6.QtWidgets import (
+    QAbstractButton, QApplication, QDialog, QMainWindow, QMenu, QTabBar, QWidget,
+)
 
 from Imervue.gui.control_tooltips_actions import action_tip
 from Imervue.gui.control_tooltips_actions import live_call as _live_call
@@ -39,11 +41,25 @@ def _ensure_tooltip(target) -> None:
     if (current and current != previous
             and (not isinstance(target, QAction)
                  or plain_label(current) != plain_label(target.text()))):
+        _name_icon_button(target)
         return
     if isinstance(target, QAction):
         _store(target, action_tip(target))
     elif isinstance(target, QWidget):
         _store(target, _widget_tip(target))
+        _name_icon_button(target)
+
+
+def _name_icon_button(target) -> None:
+    """Give a button that shows only an icon (or a glyph) its tooltip as the spoken name.
+
+    Screen readers announced such buttons as an unnamed "button".
+    """
+    if (isinstance(target, QAbstractButton) and not target.accessibleName()
+            and len(target.text().replace("&", "").strip()) <= 1):
+        name = plain_label(target.toolTip())
+        if name:
+            target.setAccessibleName(name)
 
 
 def _tabs_and_menu(widget) -> None:

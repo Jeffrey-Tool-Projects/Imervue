@@ -372,3 +372,25 @@ def test_table_header_help_preserves_native_roles(qapp, monkeypatch):
         assert "File name" in show.call_args.args[1]
     finally:
         view.deleteLater()
+
+
+def test_icon_only_buttons_get_their_tooltip_as_a_spoken_name(qapp):
+    """Screen readers announced a glyph or icon button as an unnamed "button"."""
+    from PySide6.QtWidgets import QPushButton, QToolButton, QWidget
+
+    from Imervue.gui.control_tooltips import fill_missing_tooltips
+    root = QWidget()
+    glyph = QToolButton(root)
+    glyph.setText("+")
+    glyph.setToolTip("New tab of the default size")
+    worded = QPushButton("Save", root)
+    named = QToolButton(root)
+    named.setToolTip("Zoom in")
+    named.setAccessibleName("Magnify")
+    try:
+        fill_missing_tooltips(root)
+        assert glyph.accessibleName() == "New tab of the default size"
+        assert worded.accessibleName() == ""                # its text is read already
+        assert named.accessibleName() == "Magnify"          # an authored name stays
+    finally:
+        root.deleteLater()
