@@ -735,7 +735,7 @@ Paleta de herramientas (Banda izquierda)
      - Arrastre un recuadro para dibujar un bocadillo de cómic / manga (se dibuja sin cola)
    * - Rectángulo / Elipse / Línea / Polígono
      - ``Shift + R/E/I/P``
-     - Primitivas de forma vectorial con trazo + relleno
+     - Primitivas de forma vectorial con trazo + relleno; mantén ``Shift`` para un cuadrado / círculo o una línea en pasos de 45°, ``Esc`` descarta la forma que se está arrastrando
    * - Recortar
      - ``C``
      - Recorte libre — arrastre un rectángulo; el lienzo se recorta al soltar

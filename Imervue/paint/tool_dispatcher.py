@@ -357,6 +357,22 @@ class ToolDispatcher:
         self._commit_gesture()
         return True
 
+    def cancel_drag(self) -> bool:
+        """Esc: drop the shape, selection or crop being dragged; False for other tools.
+
+        These tools only preview until they are let go, so nothing has been
+        painted and no undo step is pending.
+        """
+        from Imervue.paint.drag_constraints import ESC_CANCELS
+        tool = self._state.tool
+        handler = self._handlers.get(tool)
+        cancel = getattr(handler, "cancel", None)
+        if tool not in ESC_CANCELS or not callable(cancel):
+            return False
+        cancel()
+        self._gesture_pending_commit = False
+        return True
+
     def discard_transform(self) -> bool:
         """Esc: drop the Transform tool's box; False when none is open."""
         handler = self._handlers.get("transform")

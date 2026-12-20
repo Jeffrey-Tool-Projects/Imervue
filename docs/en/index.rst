@@ -723,7 +723,7 @@ Tool Palette (Left Strip)
      - Drag a box to draw a comic / manga balloon (drawn without a tail)
    * - Rectangle / Ellipse / Line / Polygon
      - ``Shift + R/E/I/P``
-     - Vector shape primitives with stroke + fill
+     - Vector shape primitives with stroke + fill; hold ``Shift`` for a square / circle or a line at a 45° step, ``Esc`` drops the shape being dragged
    * - Crop
      - ``C``
      - Free crop — drag a rectangle; the canvas is cropped on release

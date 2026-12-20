@@ -727,7 +727,7 @@ Werkzeugpalette (linke Leiste)
      - Rahmen aufziehen, um einen Comic-/Manga-Ballon zu zeichnen (ohne Schwanz)
    * - Rechteck / Ellipse / Linie / Polygon
      - ``Shift + R/E/I/P``
-     - Vektorgrundformen mit Strich + Füllung
+     - Vektorgrundformen mit Strich + Füllung; mit gehaltener ``Shift``-Taste ein Quadrat / Kreis oder eine Linie in 45°-Schritten, ``Esc`` verwirft die gerade gezogene Form
    * - Zuschneiden
      - ``C``
      - Freies Zuschneiden — Rechteck aufziehen; beim Loslassen wird die Leinwand zugeschnitten

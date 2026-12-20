@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 
 from Imervue.paint.canvas import PointerEvent
+from Imervue.paint.drag_constraints import constrained
 
 if TYPE_CHECKING:
     from Imervue.paint.tool_state import ToolState
@@ -71,6 +72,7 @@ class _RectShapeTool:
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
             x0, y0 = self._press
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers)
             self._overlay_setter({
                 "kind": "rect",
                 "x0": x0, "y0": y0, "x1": sx, "y1": sy,
@@ -82,6 +84,7 @@ class _RectShapeTool:
                 self._state, self._workspace,
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers)
             self._press = None
             self._overlay_setter(None)
             return rasterise_rect(
@@ -132,6 +135,7 @@ class _EllipseShapeTool:
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
             x0, y0 = self._press
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers)
             self._overlay_setter({
                 "kind": "ellipse",
                 "cx": (x0 + sx) / 2.0, "cy": (y0 + sy) / 2.0,
@@ -144,6 +148,7 @@ class _EllipseShapeTool:
                 self._state, self._workspace,
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers)
             self._press = None
             self._overlay_setter(None)
             cx = (x0 + sx) / 2.0
@@ -197,6 +202,7 @@ class _LineShapeTool:
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
             x0, y0 = self._press
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers, line=True)
             self._overlay_setter({
                 "kind": "line",
                 "x0": x0, "y0": y0, "x1": sx, "y1": sy,
@@ -208,6 +214,7 @@ class _LineShapeTool:
                 self._state, self._workspace,
                 float(evt.x), float(evt.y), canvas.shape[:2],
             )
+            sx, sy = constrained((x0, y0), (sx, sy), evt.modifiers, line=True)
             self._press = None
             self._overlay_setter(None)
             return rasterise_line(

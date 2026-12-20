@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 961 | 176,762 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 239 | 46,088 |
+| `tests/` | 962 | 176,892 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 240 | 46,175 |
 | `Imervue/gui/` | 265 | 42,087 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,620 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,898 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,046** | **363,162** |
+| **總計** | **2,048** | **363,379** |
 
-其中 `Imervue/` 套件本身 977 檔 / 167,293 行。
+其中 `Imervue/` 套件本身 978 檔 / 167,380 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -872,7 +872,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-239 個檔、46,088 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+240 個檔、46,175 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -898,7 +898,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `canvas_gl.py` | 310 | `PaintCanvasGLMixin`：`initializeGL`／`resizeGL`／`paintGL`、顯示後與繪製時的適配補救、GL context 存活檢查、文件貼圖（整張或損壞矩形子區域）與棋盤格貼圖上傳 |
 | `canvas_overlays.py` | 575 | `PaintCanvasOverlaysMixin`：棋盤背景（`build_checker_pattern`）、行進螞蟻選取框、工具預覽、多邊形預覽、出血線、洋蔥皮、尺寸 HUD、拖放高亮、像素格線 VBO |
 | `pan_gesture.py` | 55 | `PanGesture`：哪個按鍵開始平移（中鍵、Hand 工具的左鍵、按住 Space 的左鍵），只有起始按鍵放開才結束；失焦重設；Alt 留給工具 |
-| `canvas_input.py` | 389 | `PaintCanvasInputMixin`：指標與繪圖板事件、平移縮放（`PanGesture`：中鍵、Hand 工具、按住 Space；由起始按鍵放開結束）、鋼筆與素材拖放。內部素材插入後建立 Undo 步驟，外部檔案交給工作區處理 |
+| `canvas_input.py` | 393 | `PaintCanvasInputMixin`：指標與繪圖板事件、平移縮放（`PanGesture`：中鍵、Hand 工具、按住 Space；由起始按鍵放開結束）、鋼筆與素材拖放。內部素材插入後建立 Undo 步驟，外部檔案交給工作區處理 |
 | `canvas_view.py` | 187 | `PaintCanvasViewMixin` + `ZOOM_MIN`/`ZOOM_MAX`、`clamp_zoom()`、`wrap_rotation()`：縮放、繞中心旋轉、適配、螢幕↔影像座標 |
 | `pointer_event.py` | 35 | `PointerEvent`（工具收到的指標快照）與 `ToolDispatcher` 型別；不依賴 Qt widget |
 | `compositing.py` | 147 | 純 NumPy 圖層合成公開入口：`composite_stack`（單圖層快速路徑 + 逐層合成）；再匯出 `LAYER_BLEND_MODES`、`composite_layer_pair`、`composite_region` |
@@ -936,7 +936,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `selection.py`(300)（套索多邊形填色先試 `native.polygon_mask`）· `selection_ops.py`(335) 選區精修（擴大／縮小／平滑都經 `_grow`／`_shrink`，先試 `native.dilate4`／`erode4`） · `selection_transform.py`(202) 仿射變換（雙線性取樣器公開給變形工具）·
 `marquee.py`(93) 選區邊界線段 · `quick_mask.py`(219) 快速遮罩 · `magnetic_lasso.py`(118) 磁性套索（Options bar 的 Magnetic，放開時把套索輪廓吸到 10 px 內最強邊緣）·
-`stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) 變形框幾何 · `transform_session.py`(137) 變形工具一次操作：起始框（選取 → 可見像素 → 整張）、`transform_box` 疊層、`warp_to_box`（Enter 套用、Esc 放棄）· `liquify.py`(262) + `liquify_dialog.py`(288) 液化 ·
+`stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) 變形框幾何 · `drag_constraints.py`(54) Shift 拖曳限制（正方、45°）與可用 Esc 放棄拖曳的工具集合 · `transform_session.py`(137) 變形工具一次操作：起始框（選取 → 可見像素 → 整張）、`transform_box` 疊層、`warp_to_box`（Enter 套用、Esc 放棄）· `liquify.py`(262) + `liquify_dialog.py`(288) 液化 ·
 `crop.py`(93) + `crop_tool.py`(90) · `canvas_transforms.py`(76) · `image_resize.py`(149)
 
 #### 填色 / 形狀 / 向量 / 文字
@@ -990,7 +990,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `paint_workspace.py` | 391 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
-| `tool_dispatcher.py` | 504 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
+| `tool_dispatcher.py` | 520 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
 | `tool_state.py` | 238 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
 | `tool_state_codec.py` | 116 | Encode whole tool state and recover defaults from persisted settings. |
@@ -1047,8 +1047,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### `paint/tools/`（7 檔 · 1,842 行）
 
-`painting.py`(448) 筆刷/橡皮/填色/滴管；橡皮逐 dab 回報 damage · `shapes.py`(444) 形狀與裁切 ·
-`special.py`(361) 鋼筆/仿製印章/變形控點/對話氣泡 · `select.py`(314) 矩形/套索/魔術棒/快速選取、選取區搬移 ·
+`painting.py`(448) 筆刷/橡皮/填色/滴管；橡皮逐 dab 回報 damage · `shapes.py`(451) 形狀與裁切（Shift 正方／正圓／45° 線，經 `drag_constraints`） ·
+`special.py`(361) 鋼筆/仿製印章/變形控點/對話氣泡 · `select.py`(320) 矩形/套索/魔術棒/快速選取、選取區搬移 ·
 `retouch.py`(127) 漸層（前景→背景或存下的多色標漸層）/塗抹；轉出模糊/加深減淡/海綿 ·
 `retouch_dab.py`(156) 模糊/加深減淡/海綿：共用 `_DabStrokeTool` 的按下/拖曳/放開 dab 筆觸協定與 damage，各工具只提供 `_dab`
 

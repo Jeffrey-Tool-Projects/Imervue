@@ -727,7 +727,7 @@ Paleta de Ferramentas (Tira Esquerda)
        (desenhado sem cauda)
    * - Retângulo / Elipse / Linha / Polígono
      - ``Shift + R/E/I/P``
-     - Primitivas vetoriais de forma com traço + preenchimento
+     - Primitivas vetoriais de forma com traço + preenchimento; segure ``Shift`` para um quadrado / círculo ou uma linha em passos de 45°, ``Esc`` descarta a forma sendo arrastada
    * - Recortar
      - ``C``
      - Recorte livre — arraste um retângulo; a tela é recortada ao soltar

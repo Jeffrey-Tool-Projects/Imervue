@@ -731,7 +731,7 @@ Palette d'outils (bande de gauche)
      - Faites glisser un cadre pour dessiner une bulle BD / manga (dessinée sans queue)
    * - Rectangle / Ellipse / Ligne / Polygone
      - ``Shift + R/E/I/P``
-     - Primitives de forme vectorielle avec contour + remplissage
+     - Primitives de forme vectorielle avec contour + remplissage ; maintenez ``Shift`` pour un carré / cercle ou une ligne par pas de 45°, ``Esc`` abandonne la forme en cours de tracé
    * - Recadrage
      - ``C``
      - Recadrage libre — faites glisser un rectangle ; le canevas est recadré au relâchement

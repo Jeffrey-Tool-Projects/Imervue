@@ -72,7 +72,7 @@ class PaintCanvasInputMixin:
         super().keyPressEvent(event)
 
     def _transform_key(self, key) -> bool:
-        """Enter applies the Transform tool's box and Esc drops it; True when one was open."""
+        """Enter applies the Transform tool's box; Esc drops it or the drag in progress."""
         from PySide6.QtCore import Qt as _Qt
         dispatcher = self._dispatcher
         if dispatcher is None or not hasattr(dispatcher, "commit_transform"):
@@ -85,7 +85,11 @@ class PaintCanvasInputMixin:
             self.update()
             return True
         if key == _Qt.Key.Key_Escape:
-            return dispatcher.discard_transform()
+            if dispatcher.discard_transform():
+                return True
+            if dispatcher.cancel_drag():
+                self.update()
+                return True
         return False
 
     def _workspace_for_pen_commit(self):
