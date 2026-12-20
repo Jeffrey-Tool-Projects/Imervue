@@ -8,9 +8,10 @@ that advances the playhead while playing.
 Signals
 -------
 
-* :attr:`frame_selected` — emitted when the user clicks a thumbnail
-  or playback advances. The workspace listens and pushes the frame
-  back onto the active canvas.
+* :attr:`frame_selected` — emitted when the user clicks a thumbnail.
+  The workspace listens and pushes the frame back onto the active canvas.
+* :attr:`playback_frame` / :attr:`playback_stopped` — playback shows each
+  frame over the canvas as a preview and leaves the layers alone.
 * :attr:`add_frame_requested` — fired on the Add button; the
   workspace responds by snapshotting the current canvas and adding
   it to the timeline.
@@ -50,9 +51,13 @@ ANIMATION_FILTERS = "GIF (*.gif);;WebP (*.webp);;APNG (*.png *.apng)"
 class AnimationDock(QDockWidget):
     """Frame strip with transport controls."""
 
-    frame_selected = Signal(int)         # index of newly active frame
+    frame_selected = Signal(int)         # index of newly active frame (a click)
     add_frame_requested = Signal()
     remove_frame_requested = Signal(int)
+    # Playback previews each frame over the canvas instead of writing it into
+    # the active layer, which it used to overwrite frame by frame.
+    playback_frame = Signal(int)
+    playback_stopped = Signal()
 
     def __init__(self, timeline: AnimationTimeline | None = None, parent=None):
         lang = language_wrapper.language_word_dict
@@ -180,6 +185,7 @@ class AnimationDock(QDockWidget):
         self._play_btn.setText(language_wrapper.language_word_dict.get(
             "paint_animation_play", "▶ Play",
         ))
+        self.playback_stopped.emit()
 
     def hideEvent(self, event):  # noqa: N802 - Qt naming
         # Stop playback when the dock is hidden (closed / tab switched away) so
@@ -225,7 +231,7 @@ class AnimationDock(QDockWidget):
             self.stop_playback()
             return
         new_idx = self._timeline.advance(loop=True)
-        self.frame_selected.emit(new_idx)
+        self.playback_frame.emit(new_idx)
         self._highlight_active()
 
     # ---- thumbnail strip rebuild ---------------------------------------

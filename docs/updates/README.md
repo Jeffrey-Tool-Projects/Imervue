@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-42 | 2026-12-21 | Paint: animation playback previews frames over the canvas instead of overwriting the layer | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-41 | 2026-12-21 | Paint: editable text layers (and text is now an undo step) | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-40 | 2026-12-21 | A tab-order check over 27 dialogs | #done #ux #a11y #tests | [2026-12](2026-12.md) |
 | U-20261221-39 | 2026-12-21 | Every Extra Tools entry says what it does on hover | #done #ux #menu | [2026-12](2026-12.md) |
@@ -191,6 +192,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 105 |
+| [2026-12.md](2026-12.md) | 2026-12 | 106 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

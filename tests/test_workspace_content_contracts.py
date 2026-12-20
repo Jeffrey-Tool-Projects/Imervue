@@ -329,3 +329,59 @@ def test_set_paint_project_none_refreshes_page_dock():
     host.set_paint_project(None)
     assert host._paint_project is None
     assert refreshed == [True]
+
+
+# ---------------------------------------------------------------------------
+# Playback previews frames over the canvas and leaves the layers alone
+# ---------------------------------------------------------------------------
+
+class _OnionCanvas:
+    def __init__(self, visible=False):
+        self._onion_skin_visible = visible
+        self.sources = []
+        self.document_reads = 0
+
+    def set_onion_skin_source(self, source):
+        self.sources.append(source)
+
+    def set_onion_skin_visible(self, visible):
+        self._onion_skin_visible = visible
+
+    def document(self):
+        self.document_reads += 1
+        raise AssertionError("playback must not touch the document")
+
+
+def _playback_host(frames, visible=False):
+    host = _Host()
+    host._canvas = _OnionCanvas(visible)
+    timeline = SimpleNamespace(frame_at=lambda i: frames[i] if 0 <= i < len(frames) else None,
+                               previous_frame=lambda: None)
+    host._animation_dock = SimpleNamespace(timeline=lambda: timeline)
+    return host
+
+
+def test_playback_shows_each_frame_over_the_canvas():
+    frames = [SimpleNamespace(image=np.full((2, 2, 4), v, dtype=np.uint8)) for v in (1, 2)]
+    host = _playback_host(frames)
+    host._on_animation_playback_frame(1)
+    assert host._canvas._onion_skin_visible is True
+    assert host._canvas.sources[-1]() is frames[1].image
+    host._on_animation_playback_frame(0)
+    assert host._canvas.sources[-1]() is frames[0].image
+
+
+def test_stopping_puts_the_onion_skin_back():
+    frames = [SimpleNamespace(image=np.zeros((2, 2, 4), dtype=np.uint8))]
+    host = _playback_host(frames, visible=False)
+    host._on_animation_playback_frame(0)
+    host._on_animation_playback_stopped()
+    assert host._canvas._onion_skin_visible is False
+    assert host._canvas.sources[-1] is None                     # previous-frame ghost: none
+    host._on_animation_playback_stopped()                       # a second stop is harmless
+
+
+def test_a_missing_frame_shows_nothing():
+    host = _playback_host([])
+    host._on_animation_playback_frame(3)
+    assert host._canvas.sources == []

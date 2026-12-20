@@ -128,6 +128,8 @@ class DockBuilder:
         ws._animation_dock.frame_selected.connect(
             ws._on_animation_frame_selected,
         )
+        ws._animation_dock.playback_frame.connect(ws._on_animation_playback_frame)
+        ws._animation_dock.playback_stopped.connect(ws._on_animation_playback_stopped)
         from Imervue.paint.page_dock import PageDock
         ws._page_dock = PageDock(ws, parent=ws)
         ws._page_dock.page_selected.connect(ws._on_page_selected)

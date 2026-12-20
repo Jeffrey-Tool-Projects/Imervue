@@ -832,7 +832,7 @@ Le **dock Animation** transforme le document en bande d'images :
 - ``+ Image`` capture le dessin aplati dans une nouvelle image.
 - Cliquez sur la vignette d'une image pour la charger dans le calque actif.
 - ``Pelure d'oignon`` (menu Affichage) superpose l'image précédente à faible alpha.
-- ``▶ Lecture`` fait défiler les images à la cadence (FPS) choisie.
+- ``▶ Lecture`` fait défiler les images à la cadence (FPS) choisie en aperçu par-dessus le canevas ; les calques restent tels quels, et cliquer sur une image la charge toujours dans le calque actif.
 - ``Exporter…`` enregistre les images en GIF animé, WebP ou PNG — le type de fichier
   choisi détermine le format, un nom sans extension devient un GIF — chaque image
   durant un tick de la cadence choisie. Le WebP est écrit sans perte ; le GIF réduit

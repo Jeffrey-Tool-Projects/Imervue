@@ -75,6 +75,27 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         self._canvas.update()
         self._refresh_onion_skin_source()
 
+    def _on_animation_playback_frame(self, index: int) -> None:
+        """Show frame *index* over the canvas while playing; the layers stay as they are."""
+        frame = self._animation_dock.timeline().frame_at(index)
+        canvas = self._canvas
+        if frame is None or not hasattr(canvas, "set_onion_skin_source"):
+            return
+        if getattr(self, "_playback_onion_visible", None) is None:
+            self._playback_onion_visible = bool(getattr(canvas, "_onion_skin_visible", False))
+        buffer = frame.image
+        canvas.set_onion_skin_source(lambda: buffer)
+        canvas.set_onion_skin_visible(True)
+
+    def _on_animation_playback_stopped(self) -> None:
+        """Playback ended: put the onion skin back as it was before."""
+        was_visible = getattr(self, "_playback_onion_visible", None)
+        self._playback_onion_visible = None
+        if was_visible is None or not hasattr(self._canvas, "set_onion_skin_visible"):
+            return
+        self._canvas.set_onion_skin_visible(was_visible)
+        self._refresh_onion_skin_source()
+
     def _refresh_onion_skin_source(self) -> None:
         """Point the canvas onion-skin overlay at the previous frame."""
         if not hasattr(self._canvas, "set_onion_skin_source"):

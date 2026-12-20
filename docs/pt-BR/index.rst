@@ -829,7 +829,7 @@ O **dock Animação** transforma o documento em uma tira de quadros:
 - ``+ Quadro`` captura a imagem achatada em um novo quadro.
 - Clique na miniatura de um quadro para carregá-lo na camada ativa.
 - ``Onion Skin`` (menu Visualizar) sobrepõe o quadro anterior com baixa opacidade.
-- ``▶ Reproduzir`` percorre os quadros no FPS escolhido.
+- ``▶ Reproduzir`` percorre os quadros no FPS escolhido como prévia sobre a tela; as camadas ficam como estão, e clicar num quadro ainda o carrega na camada ativa.
 - ``Exportar…`` salva os quadros como GIF animado, WebP ou PNG — o tipo de
   arquivo escolhido define o formato, e um nome sem tipo vira GIF —, cada
   quadro durando um tique do FPS escolhido. O WebP é gravado sem perdas; o

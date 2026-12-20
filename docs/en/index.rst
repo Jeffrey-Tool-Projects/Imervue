@@ -821,7 +821,7 @@ The **Animation dock** turns the document into a frame strip:
 - ``+ Frame`` snapshots the flattened picture into a new frame.
 - Click a frame thumbnail to load it into the active layer.
 - ``Onion Skin`` (View menu) overlays the previous frame at low alpha.
-- ``▶ Play`` cycles the frames at the chosen FPS.
+- ``▶ Play`` cycles the frames at the chosen FPS as a preview over the canvas; the layers are left as they are, and clicking a frame still loads it into the active layer.
 - ``Export…`` saves the frames as an animated GIF, WebP or PNG — the file
   type you pick sets the format, a name without one becomes a GIF — each
   frame lasting one tick of the chosen FPS. WebP is written without loss;
