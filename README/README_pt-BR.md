@@ -397,7 +397,7 @@ Modify mantém os controles responsivos com uma prévia de menor resolução em 
 
 ### Retoque e transformação
 
-- **Pincel de cura** — manchas circulares, inpainting OpenCV (Telea ou Navier-Stokes)
+- **Pincel de cura** — manchas circulares, inpainting OpenCV (Telea ou Navier-Stokes); a prévia aproxima com a roda e move arrastando com o botão do meio ou Espaço, como a do Clone Stamp
 - **Carimbo de clonagem** — Shift+clique na fonte, blit com feathering no destino
 - **Recorte / Endireitar** — retângulo de recorte normalizado mais endireitamento de até ±15° com auto-recorte para o maior retângulo interno
 - **Auto-endireitar** — detecção de horizonte / vertical por linha de Hough

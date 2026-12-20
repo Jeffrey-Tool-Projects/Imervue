@@ -2898,8 +2898,9 @@ alinhamento ECC fica ligado por padrão para pequenos offsets ao segurar a câme
 Pincel de Cura
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` mostra a imagem atual em até
-720 px no lado maior. Clique com o botão esquerdo para adicionar uma mancha circular;
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` mostra a imagem atual ajustada
+à janela: a roda aproxima em volta do cursor, arrastar com o botão do meio ou Espaço
+move a vista e um clique duplo a reajusta (o Clone Stamp funciona igual). Clique com o botão esquerdo para adicionar uma mancha circular;
 clique com o botão direito em uma mancha existente para removê-la; o slider de raio
 define o tamanho da nova mancha. Ao aplicar, o inpainting do OpenCV (Telea para velocidade,
 Navier-Stokes para mistura mais suave) preenche cada região mascarada a partir dos pixels

@@ -2610,8 +2610,9 @@ ECC 정렬이 기본으로 활성화되어 약간의 핸드헬드 오프셋을 �
 복원 브러시
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 는 현재 이미지를 최대 720px 길이의
-미리보기로 보여 줍니다. 좌클릭으로 원형 스팟 추가, 우클릭으로 제거,
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 는 현재 이미지를 창에 맞춰
+보여 줍니다. 휠은 커서 위치를 중심으로 확대하고, 가운데 버튼 또는 Space + 드래그로 이동하며, 두 번 클릭하면
+다시 창에 맞춥니다(Clone Stamp도 같습니다). 좌클릭으로 원형 스팟 추가, 우클릭으로 제거,
 반경 슬라이더로 새 스팟 크기를 조정합니다. 적용 시 OpenCV inpainting
 (Telea / Navier-Stokes)으로 영역을 채우고 새 파일로 저장합니다.
 

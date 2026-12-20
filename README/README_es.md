@@ -393,7 +393,7 @@ Modify mantiene los controles ágiles con una vista previa de menor resolución 
 
 ### Retoque y transformación
 
-- **Pincel de saneamiento** — puntos circulares, inpainting de OpenCV (Telea o Navier-Stokes)
+- **Pincel de saneamiento** — puntos circulares, inpainting de OpenCV (Telea o Navier-Stokes); la vista previa se acerca con la rueda y se desplaza arrastrando con el botón central o con Espacio, como la de Clone Stamp
 - **Tampón de clonar** — Shift+clic en la fuente, blit con difuminado al destino
 - **Recortar / Enderezar** — rectángulo de recorte normalizado más enderezamiento de hasta ±15° que recorta automáticamente al rectángulo interno más grande
 - **Auto-enderezar** — detección de horizonte / vertical mediante líneas de Hough

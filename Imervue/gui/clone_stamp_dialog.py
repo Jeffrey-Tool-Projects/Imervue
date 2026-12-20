@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 from PIL import Image
-from PySide6.QtCore import Qt, QThread, Signal
+from PySide6.QtCore import QRectF, Qt, QThread, Signal
 from PySide6.QtGui import QImage, QMouseEvent, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QDialog,
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
+from Imervue.gui.zoom_canvas import ZoomCanvas
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.clone_stamp import CloneStamp, apply_clone_stamp
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -31,23 +32,20 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger("Imervue.clone_stamp_dialog")
 
-_PREVIEW_MAX = 720
+_PREVIEW_MAX = 2048  # longest side of the preview the canvas zooms into
 _SLIDER_STEPS = 100
 
 
-class _StampCanvas(QWidget):
-    """Preview widget — shift+click to set source, click to add a stamp."""
+class _StampCanvas(ZoomCanvas):
+    """Shift+click sets the source, a click adds a stamp; zoom and pan like :class:`ZoomCanvas`."""
 
     stamp_added = Signal(object)
 
-    def __init__(self, pixmap: QPixmap, scale: float, parent: QWidget):
-        super().__init__(parent)
-        self._pixmap = pixmap
-        self._scale = scale
+    def __init__(self, pixmap: QPixmap, image_size: tuple[int, int], parent: QWidget):
+        super().__init__(pixmap, image_size, parent)
         self._source: tuple[int, int] | None = None
         self._stamps: list[CloneStamp] = []
         self._radius = 20
-        self.setFixedSize(pixmap.width(), pixmap.height())
 
     def set_radius(self, value: int) -> None:
         self._radius = max(1, int(value))
@@ -56,42 +54,30 @@ class _StampCanvas(QWidget):
     def stamps(self) -> list[CloneStamp]:
         return list(self._stamps)
 
-    def mousePressEvent(self, event: QMouseEvent) -> None:  # noqa: N802
-        px = int(event.position().x() / self._scale)
-        py = int(event.position().y() / self._scale)
+    def image_press(self, x: int, y: int, event: QMouseEvent) -> None:
         if event.modifiers() & Qt.KeyboardModifier.ShiftModifier:
-            self._source = (px, py)
+            self._source = (x, y)
         elif event.button() == Qt.MouseButton.RightButton and self._stamps:
             self._stamps.pop()
         elif self._source is not None:
             sx, sy = self._source
-            stamp = CloneStamp(
-                sx=sx, sy=sy, dx=px, dy=py,
-                radius=self._radius, feather=0.5,
-            )
+            stamp = CloneStamp(sx=sx, sy=sy, dx=x, dy=y, radius=self._radius, feather=0.5)
             self._stamps.append(stamp)
             self.stamp_added.emit(stamp)
         self.update()
 
-    def paintEvent(self, event) -> None:  # noqa: N802
-        _ = event
-        p = QPainter(self)
-        p.drawPixmap(0, 0, self._pixmap)
+    def paint_overlay(self, painter: QPainter) -> None:
         if self._source is not None:
-            pen = QPen(Qt.GlobalColor.cyan, 2)
-            p.setPen(pen)
-            sx, sy = self._source
-            r = int(self._radius * self._scale)
-            p.drawEllipse(int(sx * self._scale) - r, int(sy * self._scale) - r,
-                          2 * r, 2 * r)
-        pen = QPen(Qt.GlobalColor.red, 2)
-        p.setPen(pen)
+            painter.setPen(QPen(Qt.GlobalColor.cyan, 2))
+            self._ring(painter, *self._source, self._radius)
+        painter.setPen(QPen(Qt.GlobalColor.red, 2))
         for stamp in self._stamps:
-            r = int(stamp.radius * self._scale)
-            p.drawEllipse(int(stamp.dx * self._scale) - r,
-                          int(stamp.dy * self._scale) - r,
-                          2 * r, 2 * r)
-        p.end()
+            self._ring(painter, stamp.dx, stamp.dy, stamp.radius)
+
+    def _ring(self, painter: QPainter, x: float, y: float, radius: float) -> None:
+        centre = self.view_point(x, y)
+        r = self.view_length(radius)
+        painter.drawEllipse(QRectF(centre.x() - r, centre.y() - r, 2 * r, 2 * r))
 
 
 class _StampWorker(QThread):
@@ -130,7 +116,7 @@ class CloneStampDialog(WorkerHostMixin, QDialog):
         arr = np.asarray(preview).copy()
         qimg = QImage(arr.data, arr.shape[1], arr.shape[0],
                       arr.shape[1] * 4, QImage.Format.Format_RGBA8888).copy()
-        self._canvas = _StampCanvas(QPixmap.fromImage(qimg), scale, self)
+        self._canvas = _StampCanvas(QPixmap.fromImage(qimg), (iw, ih), self)
 
         self._radius = QSlider(Qt.Orientation.Horizontal)
         self._radius.setRange(2, 100)
@@ -164,7 +150,7 @@ class CloneStampDialog(WorkerHostMixin, QDialog):
         buttons.rejected.connect(self.reject)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(self._canvas, 1, Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self._canvas, 1)
         layout.addWidget(hint)
         layout.addLayout(form)
         layout.addLayout(out_row)

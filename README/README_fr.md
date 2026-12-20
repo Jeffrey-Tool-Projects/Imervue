@@ -390,7 +390,7 @@ Modify garde les commandes réactives grâce à un aperçu de moindre résolutio
 
 ### Retouche et transformation
 
-- **Pinceau correcteur** — points circulaires, inpainting OpenCV (Telea ou Navier-Stokes)
+- **Pinceau correcteur** — points circulaires, inpainting OpenCV (Telea ou Navier-Stokes) ; l'aperçu zoome à la molette et se déplace en glissant avec le bouton du milieu ou Espace, comme celui du Clone Stamp
 - **Tampon de clonage** — Shift+clic pour la source, application avec feather à la destination
 - **Recadrage / Redressement** — rectangle de recadrage normalisé plus redressement jusqu'à ±15° qui recadre automatiquement au plus grand rectangle interne
 - **Redressement automatique** — détection d'horizon / verticale par lignes de Hough

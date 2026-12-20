@@ -2336,7 +2336,8 @@ HDR 合成
 修復筆刷
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 以長邊最大 720 px 的預覽顯示影像。
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 以符合視窗的大小顯示影像：
+滾輪以游標為中心放大，中鍵或空白鍵 + 拖曳可平移，雙擊回到全圖（Clone Stamp 相同）。
 左鍵新增圓形斑點，右鍵移除既有斑點，半徑滑桿控制新斑點大小。
 套用時使用 OpenCV inpainting（Telea 速度快，Navier-Stokes 較平滑）
 修補區域，輸出為新檔。

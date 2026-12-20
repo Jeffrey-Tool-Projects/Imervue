@@ -401,7 +401,7 @@ Modify keeps controls responsive with a background preview at a lower resolution
 
 ### Retouch & transform
 
-- **Healing Brush** — circular spots, OpenCV inpainting (Telea or Navier-Stokes)
+- **Healing Brush** — circular spots, OpenCV inpainting (Telea or Navier-Stokes); the preview zooms with the wheel and pans with middle-drag or Space + drag, like the Clone Stamp's
 - **Clone Stamp** — Shift+click source, feathered blit to destination
 - **Crop / Straighten** — normalised crop rectangle plus a straighten of up to ±15° that auto-crops to the largest inner rect
 - **Auto-Straighten** — Hough-line horizon / vertical detection

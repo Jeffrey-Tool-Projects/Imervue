@@ -2502,8 +2502,8 @@ HDR 合成
 修复画笔
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 在最大 720 px 长边的预览中显示当前
-图像。左键添加圆形修复区，右键移除，半径滑块控制新区域大小。应用
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 以适合窗口的大小显示当前
+图像：滚轮以光标为中心放大，中键或空格 + 拖动可平移，双击恢复全图（Clone Stamp 相同）。左键添加圆形修复区，右键移除，半径滑块控制新区域大小。应用
 时使用 OpenCV inpainting（Telea 快 / Navier-Stokes 平滑），输出为
 新文件。
 

@@ -2980,7 +2980,8 @@ Healing-Brush
 ^^^^^^^^^^^^^
 
 ``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` zeigt das aktuelle
-Bild mit bis zu 720 px Langseite. Linksklick fügt einen runden Spot hinzu;
+Bild an das Fenster angepasst: das Mausrad zoomt um den Zeiger, Mitteltaste- oder
+Leertaste-Ziehen verschiebt, ein Doppelklick passt es wieder ein (der Clone Stamp ebenso). Linksklick fügt einen runden Spot hinzu;
 Rechtsklick auf einen existierenden Spot entfernt ihn; der Radius-Schieberegler
 setzt die Größe neuer Spots. Beim Anwenden füllt OpenCV-Inpainting (Telea für
 Geschwindigkeit, Navier-Stokes für weicheres Verblenden) jede maskierte Region

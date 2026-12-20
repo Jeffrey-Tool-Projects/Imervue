@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 972 | 178,635 |
+| `tests/` | 973 | 178,774 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
-| `Imervue/gui/` | 269 | 42,601 |
+| `Imervue/gui/` | 270 | 42,748 |
 | `Imervue/image/` | 154 | 16,379 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
 | `Imervue/multi_language/` | 9 | 17,912 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,028 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,066** | **367,243** |
+| **總計** | **2,068** | **367,529** |
 
-其中 `Imervue/` 套件本身 986 檔 / 169,371 行。
+其中 `Imervue/` 套件本身 987 檔 / 169,518 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -652,7 +652,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-269 個檔、42,601 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+270 個檔、42,748 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -808,7 +808,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `crop_straighten_dialog.py`(206) · `auto_straighten_dialog.py`(191) · `lens_correction_dialog.py`(152) ·
 `smart_crop_dialog.py`(123) 顯著性裁切建議 · `tiny_planet_dialog.py`(113) ·
-`clone_stamp_dialog.py`(205) · `healing_brush_dialog.py`(242) · `sky_replace_dialog.py`(139) ·
+`clone_stamp_dialog.py`(191) · `healing_brush_dialog.py`(225)（兩者的畫布繼承 `zoom_canvas.py`(178) `ZoomCanvas`：符合視窗、滾輪以游標為中心縮放、中鍵／空白鍵拖曳平移、雙擊回全圖；`ViewTransform` 純座標換算）· `sky_replace_dialog.py`(139) ·
 `portrait_retouch_dialog.py`(163) · `noise_sharpen_dialog.py`(151) · `face_detection_dialog.py`(237) ·
 `hdr_merge_dialog.py`(148) · `panorama_dialog.py`(160) · `focus_stack_dialog.py`(148) ·
 `stack_blend_dialog.py`(168) · `collage_dialog.py`(87) · `deflicker_dialog.py`(241) 縮時去閃（檢視器解碼；輸出到 `deflickered/`，可寫回的格式沿用並帶 EXIF，RAW 存 PNG） ·

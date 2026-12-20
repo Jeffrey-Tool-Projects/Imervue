@@ -2938,8 +2938,9 @@ defecto para pequeños desplazamientos en mano.
 Pincel corrector
 ^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` muestra la imagen actual a un
-lado largo de hasta 720 px. Clic izquierdo añade un punto circular; clic derecho sobre un
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` muestra la imagen actual ajustada
+a la ventana: la rueda acerca alrededor del cursor, arrastrar con el botón central o con
+Espacio desplaza y un doble clic la vuelve a ajustar (Clone Stamp funciona igual). Clic izquierdo añade un punto circular; clic derecho sobre un
 punto existente lo quita; el deslizador de radio establece el tamaño del nuevo punto. Al
 aplicar, el inpainting de OpenCV (Telea por velocidad, Navier-Stokes por mezcla más suave)
 rellena cada región enmascarada desde los píxeles circundantes y el resultado se guarda en

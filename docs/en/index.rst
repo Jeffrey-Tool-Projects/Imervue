@@ -2861,8 +2861,9 @@ alignment is on by default for slight hand-held offsets.
 Healing Brush
 ^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` shows the current image at up to
-720 px longest side. Left-click adds a circular spot; right-click on an
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` shows the current image fitted to the
+window: the wheel zooms in around the cursor, middle-drag or Space + drag pans and a
+double-click fits it again (the Clone Stamp works the same). Left-click adds a circular spot; right-click on an
 existing spot removes it; the radius slider sets new-spot size. On apply,
 OpenCV inpainting (Telea for speed, Navier-Stokes for smoother blending)
 fills each masked region from surrounding pixels and the result is saved

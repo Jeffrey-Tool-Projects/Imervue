@@ -392,7 +392,7 @@ Modify 以較低解析度的背景預覽保持調整時的操作回應，停止�
 
 ### 修圖與變形
 
-- **修復筆刷** — 圓形點，OpenCV inpainting（Telea 或 Navier-Stokes）
+- **修復筆刷** — 圓形點，OpenCV inpainting（Telea 或 Navier-Stokes）；預覽可用滾輪縮放，中鍵或空白鍵 + 拖曳平移，Clone Stamp 相同
 - **仿製圖章** — Shift+點擊來源、羽化貼至目標
 - **裁切 / 拉直** — 標準化裁切矩形 + 最多 ±15° 的拉直，自動裁到最大內接矩形
 - **自動拉直** — Hough-line 地平線 / 垂直線偵測

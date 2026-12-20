@@ -2949,8 +2949,9 @@ décalages à main levée.
 Pinceau de correction
 ^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` affiche l'image courante jusqu'à
-720 px sur le côté le plus long. Clic gauche pour ajouter un spot circulaire ; clic droit sur un
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` affiche l'image courante ajustée
+à la fenêtre : la molette zoome autour du curseur, glisser avec le bouton du milieu ou Espace
+déplace la vue et un double-clic la réajuste (Clone Stamp fonctionne de même). Clic gauche pour ajouter un spot circulaire ; clic droit sur un
 spot existant pour le retirer ; le curseur de rayon règle la taille des nouveaux spots. À l'application,
 l'inpainting d'OpenCV (Telea pour la vitesse, Navier-Stokes pour un mélange plus doux)
 remplit chaque région masquée à partir des pixels environnants et le résultat est enregistré

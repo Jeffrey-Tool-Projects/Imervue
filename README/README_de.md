@@ -390,7 +390,7 @@ Modify zeigt während der Anpassung eine Vorschau mit geringerer Auflösung im H
 
 ### Retusche & Transformation
 
-- **Healing Brush** — kreisförmige Spots, OpenCV-Inpainting (Telea oder Navier-Stokes)
+- **Healing Brush** — kreisförmige Spots, OpenCV-Inpainting (Telea oder Navier-Stokes); die Vorschau zoomt mit dem Mausrad und verschiebt sich mit Mitteltaste- oder Leertaste-Ziehen, wie beim Clone Stamp
 - **Clone Stamp** — Shift+Klick auf Quelle, gefeatherter Blit zum Ziel
 - **Crop / Straighten** — normalisiertes Crop-Rechteck plus Straighten um bis zu ±15°, das automatisch auf das größte innere Rechteck zuschneidet
 - **Auto-Straighten** — Hough-Line-Horizont- / Vertikal-Detektion

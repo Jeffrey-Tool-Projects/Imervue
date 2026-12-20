@@ -2441,8 +2441,9 @@ HDR マージ
 ヒーリングブラシ
 ^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` は現在画像を長辺最大 720px で
-プレビュー表示します。左クリックで円形スポットを追加、右クリックで
+``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` は現在画像をウィンドウに合わせて
+表示します。ホイールでカーソル位置を中心に拡大、中ボタンまたは Space + ドラッグで移動、ダブルクリックで
+全体表示に戻ります（Clone Stamp も同じです）。左クリックで円形スポットを追加、右クリックで
 削除、半径スライダーで新規スポットのサイズを決めます。適用時に
 OpenCV inpainting（Telea / Navier-Stokes）で修復し、新規ファイルに
 保存します。

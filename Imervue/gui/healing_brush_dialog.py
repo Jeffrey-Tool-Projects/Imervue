@@ -26,11 +26,11 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QSlider,
     QVBoxLayout,
-    QWidget,
 )
 
 from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
+from Imervue.gui.zoom_canvas import ZoomCanvas
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.healing import HealingSpot, apply_healing
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -42,19 +42,16 @@ if TYPE_CHECKING:
 logger = logging.getLogger("Imervue.healing_brush_dialog")
 
 _HIT_SLACK = 4       # extra pixels around a spot that count as a hit
-_PREVIEW_MAX = 720   # longest side for the interactive canvas preview
+_PREVIEW_MAX = 2048  # longest side of the preview the canvas zooms into
 
 
-class _SpotCanvas(QWidget):
-    """Click-to-add / right-click-to-remove canvas over a preview image."""
+class _SpotCanvas(ZoomCanvas):
+    """Click to add a spot, right-click to remove one; zoom and pan like :class:`ZoomCanvas`."""
 
     changed = Signal()
 
     def __init__(self, pixmap: QPixmap, image_size: tuple[int, int], parent=None):
-        super().__init__(parent)
-        self._pixmap = pixmap
-        self._image_size = image_size  # (w, h) of the source image
-        self.setFixedSize(pixmap.size())
+        super().__init__(pixmap, image_size, parent)
         self._spots: list[HealingSpot] = []
         self._radius = 12
         self._method = "telea"
@@ -68,36 +65,22 @@ class _SpotCanvas(QWidget):
     def spots(self) -> list[HealingSpot]:
         return list(self._spots)
 
-    def _scale(self) -> tuple[float, float]:
-        iw, ih = self._image_size
-        return self.width() / max(1, iw), self.height() / max(1, ih)
-
-    def paintEvent(self, event):  # noqa: N802 - Qt override
-        _ = event
-        painter = QPainter(self)
-        painter.drawPixmap(0, 0, self._pixmap)
-        sx, sy = self._scale()
-        pen = QPen(QColor(255, 50, 50), 2)
-        painter.setPen(pen)
+    def paint_overlay(self, painter: QPainter) -> None:
+        painter.setPen(QPen(QColor(255, 50, 50), 2))
         for s in self._spots:
-            cx, cy = s.x * sx, s.y * sy
-            rx, ry = s.radius * sx, s.radius * sy
-            painter.drawEllipse(QRectF(cx - rx, cy - ry, rx * 2, ry * 2))
+            centre = self.view_point(s.x, s.y)
+            r = self.view_length(s.radius)
+            painter.drawEllipse(QRectF(centre.x() - r, centre.y() - r, r * 2, r * 2))
 
-    def mousePressEvent(self, event):  # noqa: N802 - Qt override
-        sx, sy = self._scale()
-        x_img = int(event.position().x() / sx)
-        y_img = int(event.position().y() / sy)
+    def image_press(self, x: int, y: int, event) -> None:
         if event.button() == Qt.MouseButton.RightButton:
-            hit = self._find_hit(x_img, y_img)
+            hit = self._find_hit(x, y)
             if hit is not None:
                 self._spots.pop(hit)
                 self.update()
                 self.changed.emit()
             return
-        self._spots.append(HealingSpot(
-            x=x_img, y=y_img, radius=self._radius, method=self._method,
-        ))
+        self._spots.append(HealingSpot(x=x, y=y, radius=self._radius, method=self._method))
         self.update()
         self.changed.emit()
 
@@ -184,7 +167,7 @@ class HealingBrushDialog(WorkerHostMixin, QDialog):
             "heal_hint",
             "Left-click to add a spot; right-click to remove. Radius slider sets new spot size.",
         )))
-        layout.addWidget(self._canvas, 1, Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self._canvas, 1)
         layout.addLayout(opts_row)
         layout.addWidget(self._count_label)
         layout.addLayout(out_row)
