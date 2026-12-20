@@ -3526,4 +3526,6 @@ english_word_dict = {
     "paint_layer_not_text": "The active layer is not a text layer.",
     "live_preview_loading": "Preview…",
     "live_preview_unavailable": "No preview",
+    "output_save_to": "Save to:",
+    "output_save_as": "Save the copy as",
 }

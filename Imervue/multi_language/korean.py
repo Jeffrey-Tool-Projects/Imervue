@@ -3501,4 +3501,6 @@ korean_word_dict = {
     "paint_layer_not_text": "활성 레이어가 텍스트 레이어가 아닙니다.",
     "live_preview_loading": "미리 보기…",
     "live_preview_unavailable": "미리 보기 없음",
+    "output_save_to": "저장 위치:",
+    "output_save_as": "사본 저장 위치",
 }

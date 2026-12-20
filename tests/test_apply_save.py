@@ -391,3 +391,44 @@ def test_the_retouch_workers_pass_their_source(tmp_path, monkeypatch, module, wo
     instance = cls(str(source), str(tmp_path / "out.png"), *args)
     instance.run()
     assert seen.get("metadata_from") == str(source)
+
+
+# ---------------------------------------------------------------------------
+# The output row shows where the copy goes, and can change it
+# ---------------------------------------------------------------------------
+
+def test_the_output_row_shows_the_copys_name(qapp, tmp_path):
+    from PySide6.QtWidgets import QWidget
+
+    from Imervue.gui._apply_save import chosen_output, output_row
+    source = tmp_path / "photo.jpg"
+    source.write_bytes(b"x")
+    host = QWidget()
+    try:
+        row, edit = output_row(host, str(source), "velvia")
+        assert edit.text() == str(tmp_path / "photo_velvia.png")
+        assert chosen_output(edit, str(source), "velvia") == edit.text()
+        edit.setText(str(tmp_path / "elsewhere.jpg"))
+        assert chosen_output(edit, str(source), "velvia") == str(tmp_path / "elsewhere.jpg")
+        edit.setText("  ")
+        assert chosen_output(edit, str(source), "velvia") == str(tmp_path / "photo_velvia.png")
+        assert chosen_output(None, str(source), "velvia") == str(tmp_path / "photo_velvia.png")
+    finally:
+        host.deleteLater()
+
+
+def test_an_effect_saves_where_its_output_row_says(qapp, tmp_path, monkeypatch):
+    from Imervue.gui import velvia_dialog
+    source = tmp_path / "photo.png"
+    from PIL import Image
+    Image.new("RGB", (4, 4)).save(source)
+    dialog = velvia_dialog.VelviaDialog(None, str(source))
+    started = []
+    monkeypatch.setattr(velvia_dialog.EffectWorker, "start", lambda self: started.append(self._out))
+    try:
+        dialog._out_edit.setText(str(tmp_path / "chosen.png"))
+        dialog._commit()
+        assert started == [str(tmp_path / "chosen.png")]
+    finally:
+        dialog._worker = None
+        dialog.deleteLater()

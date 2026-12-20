@@ -248,6 +248,33 @@ def apply_save_buttons(reject: Callable[[], None], apply_: Callable[[], None], *
     return row
 
 
+def output_row(parent: QWidget, source: str, suffix: str):
+    """``Save to: [path] Browse…`` for an effect's copy, filled with the name it will get.
+
+    The effects named their copy themselves (``photo_velvia.png``) and never
+    said so before Apply; the row shows it and lets another place or name be
+    picked. Returns the row and its edit.
+    """
+    from Imervue.gui.dialog_rows import folder_picker_row, image_save_filter, save_path_into
+    lang = language_wrapper.language_word_dict
+    holder: dict = {}
+
+    def browse() -> None:  # pragma: no cover - opens a file dialog
+        save_path_into(parent, holder["edit"], lang.get("output_save_as", "Save the copy as"),
+                       image_save_filter())
+
+    row, edit = folder_picker_row(lang.get("output_save_to", "Save to:"), browse)
+    holder["edit"] = edit
+    edit.setText(output_path(source, suffix))
+    return row, edit
+
+
+def chosen_output(edit, source: str, suffix: str) -> str:
+    """The path in the output row, or the usual free name beside *source* when it is empty."""
+    text = edit.text().strip() if edit is not None else ""
+    return text or output_path(source, suffix)
+
+
 def finish_save(dialog, ok: bool, message: str, failed_key: str, failed_fallback: str) -> None:
     """End a one-shot save: hide the progress bar, re-arm Run, toast the outcome, close on success.
 

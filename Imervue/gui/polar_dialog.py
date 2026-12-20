@@ -18,12 +18,13 @@ from PySide6.QtWidgets import (
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
+    chosen_output,
+    output_row,
     finalize_worker,
     EffectWorker,
     apply_save_buttons,
     current_image_path,
     notify_saved,
-    output_path,
 )
 from Imervue.image.polar import polar_distort
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -55,6 +56,8 @@ class PolarDialog(WorkerHostMixin, QDialog):
         self._live = LivePreview(self._path, self._transform, self)
         layout.addWidget(self._live)
         layout.addLayout(form)
+        out_row, self._out_edit = output_row(self, self._path, "polar")
+        layout.addLayout(out_row)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
         self._live.watch(self)
 
@@ -70,7 +73,7 @@ class PolarDialog(WorkerHostMixin, QDialog):
         self._worker = EffectWorker(
             self._path,
             self._transform(),
-            output_path(self._path, "polar"),
+            chosen_output(self._out_edit, self._path, "polar"),
         )
         self._worker.done.connect(self._on_done)
         self._worker.start()

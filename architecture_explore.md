@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 974 | 179,015 |
+| `tests/` | 974 | 179,056 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
-| `Imervue/gui/` | 271 | 43,078 |
+| `Imervue/gui/` | 271 | 43,138 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
-| `Imervue/multi_language/` | 9 | 17,922 |
+| `Imervue/multi_language/` | 9 | 17,932 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
 | `Imervue/menu/` | 25 | 4,215 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 17,030 |
+| `plugins/`（19 個外掛） | 94 | 17,032 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,070** | **368,114** |
+| **總計** | **2,070** | **368,227** |
 
-其中 `Imervue/` 套件本身 988 檔 / 169,860 行。
+其中 `Imervue/` 套件本身 988 檔 / 169,930 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -306,11 +306,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3529 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3485 | 繁體中文 |
-| `chinese.py` | 3485 | 簡體中文 |
-| `japanese.py` | 3501 | 日文 |
-| `korean.py` | 3504 | 韓文 |
+| `english.py` | 3531 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3487 | 繁體中文 |
+| `chinese.py` | 3487 | 簡體中文 |
+| `japanese.py` | 3503 | 日文 |
+| `korean.py` | 3506 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -652,7 +652,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-271 個檔、43,078 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+271 個檔、43,138 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -782,25 +782,25 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `error_notifier.py` | 81 | `ErrorNotifier`：未處理例外經 queued signal 帶回 GUI 執行緒，顯示一則錯誤 toast（附「開啟記錄資料夾」），5 秒內只顯示一次；主視窗建立、關閉時解除 |
 | `close_guard.py` | 80 | 關閉視窗前的確認：`busy_reasons()` 列出執行中的背景工作（只在最後一個視窗）與 Video Edit 匯出，`confirm_close_work()` 先問「仍有工作在執行」（預設繼續工作），再列出 Modify 未存註解的圖片（預設取消）；`_ask_*` 兩個問題函式供測試替換 |
 | `live_preview.py` | 184 | `LivePreview`：效果對話框頂端的即時預覽（執行緒池讀入並縮到 360 px、`watch` 監看滑桿／數值框／下拉／勾選後延遲重繪、舊結果丟棄）；11 個 `EffectWorker` 對話框把轉換拆成 `_transform()`，套用與預覽共用 |
-| `_apply_save.py` | 306 | **共用的「載入 → 套用 → 另存副本」骨架**（`EffectWorker(QThread)`；副本經 `save_rgba(..., metadata_from=來源)` 保留相機／日期／GPS／DPI），約 30 個單圖工具對話框與外掛的 `ToolDialogMixin` 共用；`load_rgba()` 回傳檢視器看到的陣列（RAW 全尺寸顯像、sRGB、依 EXIF 轉正）；`copy_suffix()` 讓副本沿用 Pillow 寫得出的來源副檔名（否則 `.png`）、`save_rgba()` 依副檔名存檔（JPEG／BMP 去 alpha、品質 95、一步取代）；`output_path(s)` 給出原圖旁不存在的檔名（`photo_clahe.png` → `_1` …，一組共用編號，由 `system/free_names` 挑名），工具再跑一次不會蓋掉上次結果；`finalize_worker()` 在 custom done 提前送達時 passive 背景退場，保留 owner／actual worker lifetime；`show_toast()`（可帶動作按鈕）/ `notify_saved()`（成功字串可換鍵，toast 附「開啟」按鈕，`open_result()` 讓檢視器顯示副本）回報結果（外掛也 import，見 architecture.md §6） |
+| `_apply_save.py` | 333 | **共用的「載入 → 套用 → 另存副本」骨架**（`EffectWorker(QThread)`；副本經 `save_rgba(..., metadata_from=來源)` 保留相機／日期／GPS／DPI；`output_row`／`chosen_output` 顯示並可改副本的存放位置），約 30 個單圖工具對話框與外掛的 `ToolDialogMixin` 共用；`load_rgba()` 回傳檢視器看到的陣列（RAW 全尺寸顯像、sRGB、依 EXIF 轉正）；`copy_suffix()` 讓副本沿用 Pillow 寫得出的來源副檔名（否則 `.png`）、`save_rgba()` 依副檔名存檔（JPEG／BMP 去 alpha、品質 95、一步取代）；`output_path(s)` 給出原圖旁不存在的檔名（`photo_clahe.png` → `_1` …，一組共用編號，由 `system/free_names` 挑名），工具再跑一次不會蓋掉上次結果；`finalize_worker()` 在 custom done 提前送達時 passive 背景退場，保留 owner／actual worker lifetime；`show_toast()`（可帶動作按鈕）/ `notify_saved()`（成功字串可換鍵，toast 附「開啟」按鈕，`open_result()` 讓檢視器顯示副本）回報結果（外掛也 import，見 architecture.md §6） |
 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）
 
 `tone_curve_dialog.py`(286) · `levels_dialog.py`(167) · `channel_mixer_dialog.py`(146) ·
 `hsl_mixer_dialog.py`(132) · `split_toning_dialog.py`(111) · `gradient_map_dialog.py`(163) ·
 `colormap_dialog.py`(93) · `lut_dialog.py`(109) · `posterize_dialog.py`(155) ·
-`solarize_dialog.py`(141) · `velvia_dialog.py`(93) · `film_negative_dialog.py`(90) ·
-`filmic_tonemap_dialog.py`(115) · `tone_equalizer_dialog.py`(105) · `detail_equalizer_dialog.py`(100) ·
+`solarize_dialog.py`(141) · `velvia_dialog.py`(96) · `film_negative_dialog.py`(93) ·
+`filmic_tonemap_dialog.py`(118) · `tone_equalizer_dialog.py`(108) · `detail_equalizer_dialog.py`(103) ·
 `auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(122) · `clahe_dialog.py`(102) ·
-`defringe_dialog.py`(104) · `graduated_density_dialog.py`(122) · `soft_proof_dialog.py`(128) ·
+`defringe_dialog.py`(107) · `graduated_density_dialog.py`(125) · `soft_proof_dialog.py`(128) ·
 `develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(174) 分割滑桿對照 ·
 `layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
 
-`glow_dialog.py`(160) · `emboss_dialog.py`(105) · `film_grain_dialog.py`(133) · `lens_flare_dialog.py`(132) ·
-`frosted_glass_dialog.py`(94) · `dither_dialog.py`(93) · `distort_dialog.py`(103) · `polar_dialog.py`(89) ·
-`kaleidoscope_dialog.py`(90) · `pixel_sort_dialog.py`(108) · `meme_dialog.py`(96) ·
+`glow_dialog.py`(160) · `emboss_dialog.py`(108) · `film_grain_dialog.py`(133) · `lens_flare_dialog.py`(132) ·
+`frosted_glass_dialog.py`(97) · `dither_dialog.py`(93) · `distort_dialog.py`(103) · `polar_dialog.py`(92) ·
+`kaleidoscope_dialog.py`(93) · `pixel_sort_dialog.py`(108) · `meme_dialog.py`(96) ·
 `photo_frame_dialog.py`(121) · `scale_bar_dialog.py`(108) · `anaglyph_dialog.py`(113) ·
 `frequency_separation_dialog.py`(144) 輸出兩個圖層檔 · `binarize_dialog.py`(102) · `otsu_dialog.py`(91) ·
 `flatten_field_dialog.py`(97) · `test_charts_dialog.py`(102) · `steganography_dialog.py`(127)

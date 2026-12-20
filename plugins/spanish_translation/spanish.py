@@ -2159,4 +2159,6 @@ spanish_word_dict.update({
     "paint_layer_not_text": "La capa activa no es una capa de texto.",
     "live_preview_loading": "Vista previa…",
     "live_preview_unavailable": "Sin vista previa",
+    "output_save_to": "Guardar en:",
+    "output_save_as": "Guardar la copia como",
 })

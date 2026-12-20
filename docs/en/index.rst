@@ -2977,7 +2977,7 @@ Tonal & Creative Effects
 apply-and-save effects, each a thin slider dialog over a pure-NumPy transform
 (Frame & Caption draws with Pillow; the same logic is also exposed as an MCP tool):
 
-``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` and ``Detail Equalizer`` show a live preview of the photo at the top of their dialog, redrawn a moment after a setting changes with the same effect Apply & Save runs.
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` and ``Detail Equalizer`` show a live preview of the photo at the top of their dialog, redrawn a moment after a setting changes with the same effect Apply & Save runs. Their **Save to** row shows the name the copy will get and lets you pick another place or name.
 
 - **Graduated Density** — a linear neutral-density gradient defined by angle,
   hardness and offset, optionally tinted; darkens a sky or foreground without a

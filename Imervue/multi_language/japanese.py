@@ -3498,4 +3498,6 @@ japanese_word_dict = {
     "paint_layer_not_text": "アクティブなレイヤーはテキストレイヤーではありません。",
     "live_preview_loading": "プレビュー…",
     "live_preview_unavailable": "プレビューなし",
+    "output_save_to": "保存先：",
+    "output_save_as": "コピーの保存先",
 }

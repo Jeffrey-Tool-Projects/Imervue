@@ -3067,7 +3067,7 @@ ponctuels de type appliquer-et-enregistrer, chacun étant une fine boîte de
 dialogue à curseurs au-dessus d'une transformation pure-NumPy (Frame & Caption
 dessine avec Pillow ; la même logique est aussi exposée comme outil MCP) :
 
-``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` et ``Detail Equalizer`` affichent en haut de leur boîte de dialogue un aperçu en direct de la photo, redessiné peu après chaque réglage avec le même effet que celui d'Apply & Save.
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` et ``Detail Equalizer`` affichent en haut de leur boîte de dialogue un aperçu en direct de la photo, redessiné peu après chaque réglage avec le même effet que celui d'Apply & Save. Leur ligne **Save to** affiche le nom de la copie et permet d'en choisir un autre emplacement ou nom.
 
 - **Graduated Density** — un dégradé de densité neutre linéaire défini par angle,
   dureté et décalage, éventuellement teinté ; assombrit un ciel ou un premier plan

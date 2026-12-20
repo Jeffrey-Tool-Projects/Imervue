@@ -3482,4 +3482,6 @@ traditional_chinese_word_dict = {
     "paint_layer_not_text": "目前的圖層不是文字圖層。",
     "live_preview_loading": "預覽中…",
     "live_preview_unavailable": "無法預覽",
+    "output_save_to": "儲存到：",
+    "output_save_as": "副本另存為",
 }

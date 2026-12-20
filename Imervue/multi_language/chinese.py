@@ -3482,4 +3482,6 @@ chinese_word_dict = {
     "paint_layer_not_text": "当前图层不是文字图层。",
     "live_preview_loading": "预览中…",
     "live_preview_unavailable": "无法预览",
+    "output_save_to": "保存到：",
+    "output_save_as": "副本另存为",
 }
