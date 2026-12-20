@@ -61,6 +61,8 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_screen_adapt_timer': ('QTimer', 300, True),
  '_screen_signal_connected': ('bool', False),
  '_sort_menu': ('QMenu',),
+ '_startup_finished': ('bool', True),
+ '_startup_folder': ('str', ''),
  '_status_bar': ('QStatusBar',),
  '_status_fields': ('ViewerStatusFields',),
  '_status_info_cursor': ('QLabel',),
@@ -129,6 +131,7 @@ def window(qapp, monkeypatch):
     from Imervue.Imervue_main_window import ImervueMainWindow
     monkeypatch.setattr(ImervueMainWindow, "_maybe_show_whats_new", lambda self: None)
     win = ImervueMainWindow()
+    win._finish_startup()  # noqa: SLF001 - plugins load just after the window shows
     yield win
     win._release_for_close()  # noqa: SLF001 - stops the watchdog and tree workers
     ImervueMainWindow._live_windows.discard(win)  # noqa: SLF001

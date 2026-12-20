@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 953 | 175,786 |
+| `tests/` | 953 | 175,805 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,527 |
 | `Imervue/image/` | 154 | 16,330 |
@@ -77,7 +77,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 52 | 5,443 |
 | `Imervue/menu/` | 25 | 4,213 |
-| `Imervue/` 根層 | 17 | 2,187 |
+| `Imervue/` 根層 | 17 | 2,199 |
 | `Imervue/plugin/` | 24 | 3,444 |
 | `Imervue/system/` | 37 | 3,963 |
 | `Imervue/export/` | 8 | 1,036 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,863 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,029** | **360,809** |
+| **總計** | **2,029** | **360,840** |
 
-其中 `Imervue/` 套件本身 968 檔 / 165,951 行。
+其中 `Imervue/` 套件本身 968 檔 / 165,963 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -119,7 +119,7 @@ py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]
    │                只呼叫各外掛類別的 register_languages() 註冊語言）
    │                → 還原視窗幾何 → 建分頁（Paint、Video Edit 先是空頁，第一次打開才建；Puppet、Desktop Pet 啟動時不建分頁，
    │                  由「Extra Tools > Workspaces」開啟；寵物設定為啟動時顯示時只建 PetWorkspace、不加分頁）→ create_menu()
-   │                → _init_plugin_system_example() 載入外掛
+   │                → QTimer(50ms) _finish_startup：視窗顯示後才 _init_plugin_system_example() 載入外掛，再開上次的資料夾
    │                → QTimer(800ms) 顯示 What's New / 首次導覽
    ├─ 7. InstanceServer 監聽之後的啟動，把它們的路徑交給 open_launch_paths
    └─ 8. 命令列帶檔案 → QTimer(100ms) open_launch_paths（每個檔案各開一個分頁）
@@ -228,7 +228,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__main__.py` | 168 | `main()`：先設定 logging 與 excepthook，再 import Qt；CLI 參數解析（多個檔案、`--new-window`）、凍結環境修補（僅 Windows 預設 nt backend）、QApplication 建立、已有執行個體就交出路徑後結束、主視窗啟動與監聽之後的啟動 |
-| `Imervue_main_window.py` | 527 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
+| `Imervue_main_window.py` | 539 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
 | `cli.py` | 199 | Headless CLI 入口、原生／MCP 命令分派與 list-ops；保留公開函式與共用命令表的匯入路徑。 |
 | `cli_paths.py` | 70 | 輸入影像集合、RAW 輸出副檔名、目的路徑與共用 parent-traversal 驗證；保留各參數診斷。 |
 | `cli_native.py` | 105 | 原生影像 writer adapters：保留 upright/sRGB/high-bit-depth 解碼及各編碼器選項。 |

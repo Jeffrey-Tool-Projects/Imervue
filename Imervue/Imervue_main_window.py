@@ -53,6 +53,8 @@ from Imervue.gui.main_window_workspaces import MainWindowWorkspacesMixin
 
 # 拖曳視窗時 moveEvent 連續觸發；停止移動這麼久後才檢查螢幕是否改變。
 _SCREEN_ADAPT_DEBOUNCE_MS = 300
+# Long enough for the first paint of the window, short enough not to be noticed.
+STARTUP_PLUGIN_DELAY_MS = 50
 
 
 _logger = logging.getLogger("Imervue.main_window")
@@ -91,9 +93,8 @@ class ImervueMainWindow(
 
         read_user_setting()
         last_folder = user_setting_dict.get("user_last_folder", "")
-
-        if last_folder and Path(last_folder).is_dir():
-            call_later(0, self, lambda: self._open_startup_folder(last_folder))
+        # Opened by _finish_startup, once the window shows and the plugins are in.
+        self._startup_folder = last_folder if last_folder and Path(last_folder).is_dir() else ""
 
         self._init_language_and_icon()
 
@@ -142,6 +143,15 @@ class ImervueMainWindow(
             self.debug_timer.timeout.connect(self.debug_close)
             self.debug_timer.start()
 
+    def _finish_startup(self) -> None:
+        """Load the plugins, then open the last folder (so plugins see that first load). Once."""
+        if getattr(self, "_startup_finished", False):
+            return
+        self._startup_finished = True
+        _init_plugin_system_example(self)
+        if self._startup_folder:
+            self._open_startup_folder(self._startup_folder)
+
     def _init_language_and_icon(self) -> None:
         """Language, per-folder state stores and the window / application icon."""
         # 語言支援
@@ -182,7 +192,9 @@ class ImervueMainWindow(
         # ===== 選單列 =====
         self.create_menu()
 
-        _init_plugin_system_example(self)
+        # Plugins load once the window is on screen: an ML plugin importing its
+        # runtime kept the window from appearing at all until it was done.
+        call_later(STARTUP_PLUGIN_DELAY_MS, self, self._finish_startup)
 
         # ===== What's New 自動彈出（升級後第一次啟動）=====
         # 延遲到主視窗顯示後再跑,避免遮住啟動畫面

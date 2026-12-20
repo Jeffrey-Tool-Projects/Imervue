@@ -461,3 +461,19 @@ def test_dropped_file_failure_toast_names_the_file(qapp, tmp_path, monkeypatch):
     ImervueMainWindow._open_dropped_path(window, str(img))
     assert window.toast.calls[0][0] == "error"
     assert "a.png" in window.toast.calls[0][1]
+
+
+def test_startup_loads_plugins_then_the_last_folder_once(monkeypatch):
+    """The window shows first; plugins load after it, before the last folder opens."""
+    import Imervue.Imervue_main_window as main_module
+    calls: list = []
+    monkeypatch.setattr(main_module, "_init_plugin_system_example",
+                        lambda window: calls.append("plugins"))
+    host = SimpleNamespace(_startup_folder="C:/photos",
+                           _open_startup_folder=lambda folder: calls.append(("open", folder)))
+    ImervueMainWindow._finish_startup(host)
+    ImervueMainWindow._finish_startup(host)          # the timer firing after a manual call
+    assert calls == ["plugins", ("open", "C:/photos")]
+    bare = SimpleNamespace(_startup_folder="", _open_startup_folder=lambda f: calls.append(f))
+    ImervueMainWindow._finish_startup(bare)
+    assert calls[-1] == "plugins"

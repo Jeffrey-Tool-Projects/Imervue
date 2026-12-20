@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-43 | 2026-12-20 | The window shows before the plugins load | #done #ux #startup #plugin | [2026-12](2026-12.md) |
 | U-20261220-42 | 2026-12-20 | Video exports appear in Background Jobs and can be cancelled there | #done #ux #video #jobs | [2026-12](2026-12.md) |
 | U-20261220-41 | 2026-12-20 | One tag store: Tags & Albums tags live in the library with the hierarchical tags | #done #ux #library #tags | [2026-12](2026-12.md) |
 | U-20261220-40 | 2026-12-20 | Modify: hold the backslash key to compare with the unadjusted photo | #done #ux #modify | [2026-12](2026-12.md) |
@@ -149,6 +150,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 63 |
+| [2026-12.md](2026-12.md) | 2026-12 | 64 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
