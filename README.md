@@ -1148,7 +1148,7 @@ earlier settings back.
 Each session's log, `imervue.log`, is written to the same folder (to `%LOCALAPPDATA%\Imervue`, or
 `~/.cache/imervue` outside Windows, when that folder is read-only). The previous session's log is
 kept beside it as `imervue.previous.log`, so after a crash the log that explains it is still there
-once Imervue is running again — attach both when reporting a problem.
+once Imervue is running again — attach both when reporting a problem. **Instructions > Generate Support Bundle…** asks where to save a zip holding both logs, system details and your settings with personal paths and credentials removed.
 
 Key entries in the active profile:
 

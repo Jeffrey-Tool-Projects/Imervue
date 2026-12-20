@@ -101,7 +101,7 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 - **中間**：圖片顯示區，會以縮圖網格展示所有圖片
 - **右邊**：圖片資訊面板，顯示目前開啟圖片的拍攝資訊、星等與備註。資料夾樹與這個面板都是可停靠的 dock：拖曳標題列即可移動、浮動或疊成分頁，在 ``縮圖大小`` > ``面板`` 顯示或隱藏，同一個選單的 ``重設面板配置`` 會把所有面板放回原位。預設外觀是 **Modern Dark** 主題；``檔案`` > ``偏好設定`` 另有 **Modern Light**、系統外觀與另外四種主題
 
-Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``\ （程式所在的資料夾為唯讀時改寫到 ``%LOCALAPPDATA%\Imervue``，Windows 以外為 ``~/.cache/imervue``）。上一個工作階段的記錄會保留為 ``imervue.previous.log``，因此程式異常結束後再次啟動 Imervue，能說明原因的記錄依然還在。回報問題時請把兩個檔案一起附上。
+Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``\ （程式所在的資料夾為唯讀時改寫到 ``%LOCALAPPDATA%\Imervue``，Windows 以外為 ``~/.cache/imervue``）。上一個工作階段的記錄會保留為 ``imervue.previous.log``，因此程式異常結束後再次啟動 Imervue，能說明原因的記錄依然還在。回報問題時請把兩個檔案一起附上。``Instructions`` > ``Generate Support Bundle…`` 會詢問要把 zip 存到哪裡，其中包含兩份記錄檔、系統資訊，以及去掉個人路徑與憑證的設定。
 
 ----
 

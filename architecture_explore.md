@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 953 | 175,560 |
+| `tests/` | 953 | 175,615 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,454 |
 | `Imervue/image/` | 154 | 16,330 |
@@ -76,10 +76,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/multi_language/` | 9 | 17,097 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
-| `Imervue/menu/` | 25 | 4,200 |
+| `Imervue/menu/` | 25 | 4,212 |
 | `Imervue/` 根層 | 17 | 2,187 |
 | `Imervue/plugin/` | 24 | 3,444 |
-| `Imervue/system/` | 37 | 3,941 |
+| `Imervue/system/` | 37 | 3,959 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,862 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,028** | **360,293** |
+| **總計** | **2,028** | **360,378** |
 
-其中 `Imervue/` 套件本身 967 檔 / 165,662 行。
+其中 `Imervue/` 套件本身 967 檔 / 165,692 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -251,7 +251,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | --- | ---: | --- |
 | `app_paths.py` | 109 | 凍結環境安全的路徑解析（icon / plugins / 設定檔），PyInstaller & Nuitka 都適用 |
 | `clipboard_monitor.py` | 136 | ShareX 式剪貼簿監聽：PrintScreen 截圖 → 自動開啟註解視窗 |
-| `error_report.py` | 177 | 一鍵支援包產生器（日誌 + 環境資訊打包） |
+| `error_report.py` | 195 | 一鍵支援包產生器（本次與上次執行的日誌 `log_files()` + 環境資訊 + 去除個資的設定打包；選單先問存放位置） |
 | `file_association.py` | 252 | 跨平台檔案關聯「用 Imervue 開啟」註冊 / 取消；副檔名即 `formats.STILL_IMAGE_EXTENSIONS`（排序），MIME 用 freedesktop shared-mime-info 的名稱 |
 | `folder_poll.py` | 70 | `FolderPoller`：約每秒讀一次開啟資料夾的修改時間（`folder_signature`），變了就發 `directoryChanged`；取代 `QFileSystemWatcher`，因為任何變更通知 handle 都讓 Windows 不能改名或搬移上層資料夾 |
 | `qimage_convert.py` | 33 | `pil_to_qimage()` / `qimage_to_pil()`：經 RGBA8888 並複製緩衝區的雙向轉換（標註與剪貼簿共用） |
@@ -856,7 +856,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
 | `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
 | `file_menu.py` | 598 | 開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
-| `tip_menu.py` | 292 | 操作說明選單 + 快捷鍵速查對話框 |
+| `tip_menu.py` | 304 | 操作說明選單 + 快捷鍵速查對話框 |
 | `filter_menu.py` | 286 | Filter 選單：依副檔名 / 色彩標籤 / 星等 / 標籤 / 相簿 / 分揀狀態過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
 | `plugin_menu.py` | 407 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |

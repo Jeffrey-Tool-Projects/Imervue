@@ -115,7 +115,7 @@ Wenn Sie Imervue öffnen, sehen Sie drei Bereiche:
 - **Mitte**: Bildanzeigebereich. Zeigt alle Bilder als Miniaturansicht-Raster an.
 - **Rechts**: Bildinfo-Panel. Es zeigt Aufnahmeinformationen, Bewertung und Notizen des geöffneten Bildes an. Der Ordnerbaum und dieses Panel sind Docks: Ziehen Sie eine Titelleiste, um ein Panel zu verschieben, abzulösen oder als Tab zu stapeln, blenden Sie sie unter ``Thumbnail Size`` > ``Panels`` ein oder aus, und ``Reset Panel Layout`` dort setzt jedes Panel zurück. Das Standard-Erscheinungsbild ist das Theme **Modern Dark**; ``Datei`` > ``Preferences`` bietet **Modern Light**, das Systemaussehen und vier weitere.
 
-Imervue schreibt das Protokoll jeder Sitzung in ``imervue.log`` neben dem Programm (in ``%LOCALAPPDATA%\Imervue`` bzw. außerhalb von Windows in ``~/.cache/imervue``, wenn dieser Ordner schreibgeschützt ist). Das Protokoll der vorherigen Sitzung bleibt als ``imervue.previous.log`` erhalten, sodass nach einem Absturz das Protokoll, das ihn erklärt, noch vorhanden ist, sobald Imervue wieder läuft — hängen Sie beim Melden eines Problems beide an.
+Imervue schreibt das Protokoll jeder Sitzung in ``imervue.log`` neben dem Programm (in ``%LOCALAPPDATA%\Imervue`` bzw. außerhalb von Windows in ``~/.cache/imervue``, wenn dieser Ordner schreibgeschützt ist). Das Protokoll der vorherigen Sitzung bleibt als ``imervue.previous.log`` erhalten, sodass nach einem Absturz das Protokoll, das ihn erklärt, noch vorhanden ist, sobald Imervue wieder läuft — hängen Sie beim Melden eines Problems beide an. ``Instructions`` > ``Generate Support Bundle…`` fragt nach einem Speicherort für eine ZIP-Datei mit beiden Logs, Systemangaben und Ihren Einstellungen ohne persönliche Pfade und Zugangsdaten.
 
 ----
 

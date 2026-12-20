@@ -4,6 +4,7 @@ Instructions menu with a shortcut cheat-sheet dialog.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
@@ -241,11 +242,20 @@ def _show_onboarding(ui: ImervueMainWindow) -> None:
 
 
 def _generate_error_report(ui: ImervueMainWindow) -> None:
-    from Imervue.system.error_report import build_report
+    """Ask where to save the bundle (it used to land silently in the app folder), then build it."""
+    from PySide6.QtWidgets import QFileDialog
+
+    from Imervue.system.error_report import build_report, default_report_path
+    from Imervue.system.file_manager import reveal_or_warn
 
     lang = language_wrapper.language_word_dict
+    chosen, _ = QFileDialog.getSaveFileName(
+        ui, lang.get("error_report_action", "Generate Support Bundle…"),
+        str(Path.home() / default_report_path().name), "ZIP (*.zip)")
+    if not chosen:
+        return
     try:
-        path = build_report()
+        path = build_report(chosen)
     except (OSError, ValueError) as exc:
         if hasattr(ui, "toast"):
             ui.toast.error(
@@ -253,11 +263,13 @@ def _generate_error_report(ui: ImervueMainWindow) -> None:
             )
         return
     if hasattr(ui, "toast"):
-        ui.toast.info(
+        ui.toast.success(
             lang.get(
                 "error_report_done",
                 "Support bundle saved to {path}",
             ).format(path=path),
+            action=(lang.get("video_edit_show_in_folder", "Show in Folder"),
+                    lambda: reveal_or_warn(str(path))),
         )
 
 

@@ -114,7 +114,7 @@ Ao abrir o Imervue, você verá três áreas:
 - **Centro**: Área de exibição de imagens. Mostra todas as imagens em uma grade de miniaturas.
 - **Direita**: Painel de informações da imagem. Mostra as informações de captura, a classificação e as notas da imagem aberta. A árvore de pastas e este painel são docks: arraste uma barra de título para mover, destacar ou empilhar um em abas, mostre-os ou oculte-os em ``Thumbnail Size`` > ``Panels``, e ``Reset Panel Layout`` ali recoloca cada painel no lugar. A aparência padrão é o tema **Modern Dark**; ``File`` > ``Preferences`` oferece **Modern Light**, a aparência do sistema e mais quatro.
 
-O Imervue grava um log de cada sessão em ``imervue.log`` ao lado do programa (em ``%LOCALAPPDATA%\Imervue``, ou em ``~/.cache/imervue`` fora do Windows, quando essa pasta é somente leitura). O log da sessão anterior é mantido como ``imervue.previous.log``, então, depois de um travamento, o log que o explica continua lá quando o Imervue volta a rodar — anexe os dois ao relatar um problema.
+O Imervue grava um log de cada sessão em ``imervue.log`` ao lado do programa (em ``%LOCALAPPDATA%\Imervue``, ou em ``~/.cache/imervue`` fora do Windows, quando essa pasta é somente leitura). O log da sessão anterior é mantido como ``imervue.previous.log``, então, depois de um travamento, o log que o explica continua lá quando o Imervue volta a rodar — anexe os dois ao relatar um problema. ``Instructions`` > ``Generate Support Bundle…`` pergunta onde salvar um zip com os dois logs, os dados do sistema e suas configurações sem caminhos pessoais nem credenciais.
 
 ----
 

@@ -101,7 +101,7 @@ Modern Dark 与 Modern Light 采用更清晰的导航、面板层次与键盘焦
 - **中间**：图片显示区，会以缩略图网格展示所有图片
 - **右边**：图片信息面板，显示当前打开的图片的拍摄信息、星级与备注。文件夹树与这个面板都是可停靠的 dock：拖动标题栏即可移动、浮动或叠成标签页，在 ``缩略图大小`` > ``面板`` 显示或隐藏，同一个菜单的 ``重置面板布局`` 会把所有面板放回原位。默认外观是 **Modern Dark** 主题；``文件`` > ``偏好设置`` 另有 **Modern Light**、系统外观与另外四种主题
 
-Imervue 会把每次会话的日志写到程序旁边的 ``imervue.log``\ （程序所在的文件夹为只读时改写到 ``%LOCALAPPDATA%\Imervue``，Windows 以外为 ``~/.cache/imervue``）。上一次会话的日志会保留为 ``imervue.previous.log``，因此程序异常退出后再次启动 Imervue，能说明原因的日志依然还在。报告问题时请把两个文件一起附上。
+Imervue 会把每次会话的日志写到程序旁边的 ``imervue.log``\ （程序所在的文件夹为只读时改写到 ``%LOCALAPPDATA%\Imervue``，Windows 以外为 ``~/.cache/imervue``）。上一次会话的日志会保留为 ``imervue.previous.log``，因此程序异常退出后再次启动 Imervue，能说明原因的日志依然还在。报告问题时请把两个文件一起附上。``Instructions`` > ``Generate Support Bundle…`` 会询问要把 zip 存到哪里，其中包含两份日志、系统信息以及去掉个人路径与凭据的设置。
 
 ----
 

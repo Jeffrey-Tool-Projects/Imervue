@@ -12,9 +12,14 @@ from Imervue.menu import tip_menu
 class _Toast:
     def __init__(self):
         self.calls: list[tuple[str, str]] = []
+        self.actions: list = []
 
     def info(self, text):
         self.calls.append(("info", text))
+
+    def success(self, text, action=None):
+        self.calls.append(("success", text))
+        self.actions.append(action)
 
     def error(self, text):
         self.calls.append(("error", text))
@@ -70,20 +75,25 @@ def test_cheat_sheet_unexpected_error_propagates(qapp, ui, monkeypatch, tmp_path
 
 
 def _report_outcome(monkeypatch, outcome):
+    from PySide6.QtWidgets import QFileDialog
+
     from Imervue.system import error_report
 
-    def fake_build():
+    def fake_build(_chosen):
         if isinstance(outcome, Exception):
             raise outcome
         return outcome
 
     monkeypatch.setattr(error_report, "build_report", fake_build)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName",
+                        lambda *_a, **_k: ("C:/reports/r.zip", "ZIP (*.zip)"))
 
 
 def test_error_report_saved(ui, monkeypatch):
     _report_outcome(monkeypatch, "C:/reports/r.zip")
     tip_menu._generate_error_report(ui)  # noqa: SLF001
-    assert ui.toast.calls == [("info", "Support bundle saved to C:/reports/r.zip")]
+    assert ui.toast.calls == [("success", "Support bundle saved to C:/reports/r.zip")]
+    assert ui.toast.actions[-1][0] == "Show in Folder"
 
 
 @pytest.mark.parametrize("exc", [OSError("disk full"), ValueError("bad settings")])
