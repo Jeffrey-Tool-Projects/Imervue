@@ -946,7 +946,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | I / O | Mark In / Mark Out en el cabezal de reproducción |
 | A | Añadir el rango In–Out como segmento |
 | S | Dividir el segmento que está bajo el cabezal |
-| Delete | Eliminar el segmento seleccionado |
+| Delete | Eliminar el segmento seleccionado (Ctrl+Z / Ctrl+Y deshacen y rehacen cualquier cambio de la lista de cortes) |
 | ← / → | Fotograma anterior / siguiente |
 | Shift+← / Shift+→ | Retroceder / avanzar 5 segundos |
 

@@ -2695,7 +2695,7 @@ Video Edit
    * - ``S``
      - Das Segment unter dem Abspielkopf teilen
    * - ``Delete``
-     - Das ausgewählte Segment entfernen
+     - Das ausgewählte Segment entfernen; ``Ctrl + Z`` / ``Ctrl + Y`` machen jede Änderung der Schnittliste rückgängig bzw. wiederholen sie, und ein anderes Video zu öffnen fragt, bevor die erstellten Segmente verworfen werden
    * - ``Left`` / ``Right``
      - Vorheriger / nächster Frame
    * - ``Shift + Left`` / ``Shift + Right``

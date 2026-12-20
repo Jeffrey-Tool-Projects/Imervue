@@ -945,7 +945,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | I / O | Mark In / Mark Out am Abspielkopf |
 | A | Den In–Out-Bereich als Segment hinzufügen |
 | S | Das Segment unter dem Abspielkopf teilen |
-| Delete | Das ausgewählte Segment entfernen |
+| Delete | Das ausgewählte Segment entfernen (Ctrl+Z / Ctrl+Y machen jede Änderung der Schnittliste rückgängig bzw. wiederholen sie) |
 | Links / Rechts | Vorheriger / nächster Frame |
 | Shift+Links / Shift+Rechts | 5 Sekunden zurück / vor |
 

@@ -926,7 +926,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | I / O | Mark In / Mark Out no cursor de reprodução |
 | A | Adicionar o intervalo In–Out como segmento |
 | S | Dividir o segmento sob o cursor de reprodução |
-| Delete | Remover o segmento selecionado |
+| Delete | Remover o segmento selecionado (Ctrl+Z / Ctrl+Y desfazem e refazem qualquer edição da lista de cortes) |
 | Esquerda / Direita | Quadro anterior / seguinte |
 | Shift+Esquerda / Shift+Direita | Voltar / avançar 5 segundos |
 

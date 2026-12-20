@@ -2672,7 +2672,7 @@ Video Edit
    * - ``S``
      - Couper le segment sous la tête de lecture
    * - ``Delete``
-     - Supprimer le segment sélectionné
+     - Supprimer le segment sélectionné ; ``Ctrl + Z`` / ``Ctrl + Y`` annulent et rétablissent toute modification de la liste de coupes, et ouvrir une autre vidéo demande confirmation avant d'abandonner les segments créés
    * - ``Left`` / ``Right``
      - Image précédente / suivante
    * - ``Shift + Left`` / ``Shift + Right``

@@ -894,7 +894,7 @@ Modern Dark 与 Modern Light 采用更清晰的导航、面板层次与键盘焦
 | I / O | 在播放头处标记入点 / 出点 |
 | A | 将入点–出点范围添加为片段 |
 | S | 分割播放头所在的片段 |
-| Delete | 移除选中的片段 |
+| Delete | 移除选中的片段（Ctrl+Z / Ctrl+Y 撤销与重做剪辑清单的任何编辑） |
 | Left / Right | 上一帧 / 下一帧 |
 | Shift+Left / Shift+Right | 后退 / 前进 5 秒 |
 

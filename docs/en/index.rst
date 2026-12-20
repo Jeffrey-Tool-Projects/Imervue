@@ -2585,7 +2585,7 @@ Video Edit
    * - ``S``
      - Split the segment under the playhead
    * - ``Delete``
-     - Remove the selected segment
+     - Remove the selected segment; ``Ctrl + Z`` / ``Ctrl + Y`` undo and redo any cut-list edit, and opening another video asks before it drops the segments you made
    * - ``Left`` / ``Right``
      - Previous / next frame
    * - ``Shift + Left`` / ``Shift + Right``

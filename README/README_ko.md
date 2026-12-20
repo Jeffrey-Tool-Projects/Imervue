@@ -896,7 +896,7 @@ Modern Dark와 Modern Light는 더 명확한 탐색, 패널 구분 및 키보드
 | I / O | 재생 위치에 인 / 아웃 지점 표시 |
 | A | 인–아웃 범위를 구간으로 추가 |
 | S | 재생 위치의 구간 분할 |
-| Delete | 선택한 구간 제거 |
+| Delete | 선택한 구간 제거 (Ctrl+Z / Ctrl+Y로 컷 목록 편집 실행 취소/다시 실행) |
 | Left / Right | 이전 / 다음 프레임 |
 | Shift+Left / Shift+Right | 5초 뒤로 / 앞으로 |
 

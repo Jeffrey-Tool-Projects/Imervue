@@ -1972,4 +1972,6 @@ spanish_word_dict.update({
     "shortcut_action_parent_folder": "Abrir carpeta superior",
     "paint_history_opened": "Abierto",
     "paint_history_edit": "Edición",
+    "video_edit_replace_title": "¿Reemplazar la lista de cortes?",
+    "video_edit_replace_text": "Abrir otro vídeo descarta los segmentos que hiciste para {name}.",
 })

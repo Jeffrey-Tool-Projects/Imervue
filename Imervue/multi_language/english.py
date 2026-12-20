@@ -3342,4 +3342,6 @@ english_word_dict = {
     "shortcut_action_parent_folder": "Open Parent Folder",
     "paint_history_opened": "Opened",
     "paint_history_edit": "Edit",
+    "video_edit_replace_title": "Replace the Cut List?",
+    "video_edit_replace_text": "Opening another video discards the segments you made for {name}.",
 }

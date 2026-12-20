@@ -2618,7 +2618,7 @@ Video Edit
    * - ``S``
      - Dividir o segmento sob o cursor de reprodução
    * - ``Delete``
-     - Remover o segmento selecionado
+     - Remover o segmento selecionado; ``Ctrl + Z`` / ``Ctrl + Y`` desfazem e refazem qualquer edição da lista de cortes, e abrir outro vídeo pergunta antes de descartar os segmentos criados
    * - ``Left`` / ``Right``
      - Quadro anterior / seguinte
    * - ``Shift + Left`` / ``Shift + Right``

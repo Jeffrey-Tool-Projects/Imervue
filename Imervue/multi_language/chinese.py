@@ -3298,4 +3298,6 @@ chinese_word_dict = {
     "shortcut_action_parent_folder": "打开上一层文件夹",
     "paint_history_opened": "打开",
     "paint_history_edit": "编辑",
+    "video_edit_replace_title": "替换剪辑清单？",
+    "video_edit_replace_text": "打开另一个视频会丢弃你为 {name} 建立的片段。",
 }

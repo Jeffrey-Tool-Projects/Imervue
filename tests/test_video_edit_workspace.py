@@ -387,3 +387,53 @@ def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
     assert "open in another program" in workspace._status.text()   # noqa: SLF001
     workspace._on_exported(False, "disk full")                 # noqa: SLF001
     assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001
+
+
+# ---------------------------------------------------------------------------
+# Cut-list undo / redo and the replace question
+# ---------------------------------------------------------------------------
+
+def test_every_cut_list_edit_can_be_undone_and_redone(workspace, tmp_path, monkeypatch):
+    """A stray Delete or "Whole Video" lost the cut list for good."""
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    workspace.split_at_playhead()
+    split = workspace.segments
+    workspace._segment_list.setCurrentRow(0)                  # noqa: SLF001
+    workspace.remove_selected()
+    workspace.reset_segments()
+    assert workspace.segments == (Segment(0, 3000),)
+    assert workspace.undo() and workspace.segments == (Segment(1000, 3000),)
+    assert workspace.undo() and workspace.segments == split
+    assert workspace.undo() and workspace.segments == (Segment(0, 3000),)
+    assert workspace.undo() is False
+    assert workspace.redo() and workspace.segments == split
+    keys = {s.key().toString() for s in workspace._shortcuts}   # noqa: SLF001
+    assert {"Ctrl+Z", "Ctrl+Y", "Ctrl+Shift+Z"} <= keys
+
+
+def test_opening_another_video_asks_before_dropping_a_cut_list(workspace, tmp_path, monkeypatch):
+    asked: list = []
+    monkeypatch.setattr(vw, "_ask_replace_cut_list",
+                        lambda _parent, name: asked.append(name) or False)
+    workspace.load(str(tmp_path / "a.mp4"))
+    workspace.load(str(tmp_path / "b.mp4"))                   # nothing edited: no question
+    assert asked == []
+    _seek(workspace, 1000, monkeypatch)
+    workspace.split_at_playhead()
+    workspace.load(str(tmp_path / "c.mp4"))
+    assert asked == ["b.mp4"]
+    assert workspace.source == str(tmp_path / "b.mp4")       # kept after No
+    assert len(workspace.segments) == 2
+
+
+def test_segment_history_limits_and_ignores_repeats():
+    from Imervue.video_edit.segment_history import MAX_STEPS, SegmentHistory
+    history = SegmentHistory()
+    for i in range(MAX_STEPS + 5):
+        history.record(((i,), False))
+        history.record(((i,), False))
+    assert len(history.undo_states) == MAX_STEPS
+    assert history.undo(((999,), False)) == ((MAX_STEPS + 4,), False)
+    history.clear()
+    assert history.undo(((0,), True)) is None and history.redo(((0,), True)) is None

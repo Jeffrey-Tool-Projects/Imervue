@@ -898,7 +898,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | I / O | Mark In / Mark Out à la tête de lecture |
 | A | Ajouter la plage In–Out comme segment |
 | S | Couper le segment sous la tête de lecture |
-| Delete | Supprimer le segment sélectionné |
+| Delete | Supprimer le segment sélectionné (Ctrl+Z / Ctrl+Y annulent et rétablissent toute modification de la liste de coupes) |
 | Left / Right | Image précédente / suivante |
 | Shift+Left / Shift+Right | Reculer / avancer de 5 secondes |
 

@@ -954,7 +954,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | I / O | Mark In / Mark Out at the playhead |
 | A | Add the In–Out range as a segment |
 | S | Split the segment under the playhead |
-| Delete | Remove the selected segment |
+| Delete | Remove the selected segment (Ctrl+Z / Ctrl+Y undo and redo any cut-list edit) |
 | Left / Right | Previous / next frame |
 | Shift+Left / Shift+Right | Back / forward 5 seconds |
 
