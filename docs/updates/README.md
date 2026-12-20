@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-35 | 2026-12-20 | Language menu names each language in its own script and ticks the one in use | #done #ux #i18n | [2026-12](2026-12.md) |
 | U-20261220-34 | 2026-12-20 | Edit Video in the context menu; drops open on the tab they land on | #done #ux #video #browse | [2026-12](2026-12.md) |
 | U-20261220-33 | 2026-12-20 | VRAM probe no longer overruns its buffer (Mesa / AMD heap corruption) | #done #bug #gl #ci | [2026-12](2026-12.md) |
 | U-20261220-32 | 2026-12-20 | Video Edit keeps each video's cut list between sessions | #done #ux #video | [2026-12](2026-12.md) |
@@ -141,6 +142,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 55 |
+| [2026-12.md](2026-12.md) | 2026-12 | 56 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

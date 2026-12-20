@@ -2479,7 +2479,7 @@ Die Oberflächensprache lässt sich über das ``Sprache``-Menü umschalten:
 - Japanese (日本語)
 
 Die neue Sprache gilt sofort für alle offenen Fenster, Menüs und Dialoge; ein
-Neustart ist nicht nötig.
+Neustart ist nicht nötig. Jeder Eintrag ist in seiner eigenen Sprache benannt (in Klammern der Name in der aktuellen Sprache), und die verwendete Sprache ist abgehakt.
 
 Plugins können eigene Sprachen hinzufügen. **Español** wird genau so bereitgestellt:
 Installiere das Plugin ``spanish_translation`` über den Plugin-Downloader, und es erscheint im

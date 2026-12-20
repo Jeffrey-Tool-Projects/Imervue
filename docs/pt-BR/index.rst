@@ -2402,7 +2402,7 @@ Mude o idioma da interface a partir do menu ``Idioma``:
 - Japonês (日本語)
 
 O novo idioma vale na hora para todas as janelas, menus e diálogos abertos; não é
-preciso reiniciar.
+preciso reiniciar. Cada item aparece no próprio idioma (com o nome no idioma atual entre parênteses), e o idioma em uso fica marcado.
 
 Plugins podem adicionar idiomas próprios. **Español** é distribuído exatamente assim:
 instale o plugin ``spanish_translation`` pelo downloader de plugins e ele aparece no menu

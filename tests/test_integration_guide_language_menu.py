@@ -44,6 +44,12 @@ def test_append_plugin_languages_appends_when_menu_is_live(qapp, monkeypatch):
         assert len(actions) == before + 3
         assert actions[-2].text() == "Español"
         assert actions[-1].text() == "Français"
+        # Plugin languages carry their code, so the open menu ticks them too.
+        assert actions[-2].data() == "Spanish" and actions[-2].isCheckable()
+        from Imervue.menu.language_menu import sync_language_menu
+        monkeypatch.setattr(language_wrapper, "language", "French")
+        sync_language_menu(win.language_menu)
+        assert actions[-1].isChecked() and not actions[-2].isChecked()
     finally:
         win.deleteLater()
 

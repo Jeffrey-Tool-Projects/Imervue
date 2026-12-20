@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 949 | 175,284 |
+| `tests/` | 950 | 175,338 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,372 |
 | `Imervue/image/` | 154 | 16,330 |
@@ -76,8 +76,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/multi_language/` | 9 | 17,082 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
-| `Imervue/menu/` | 25 | 4,163 |
-| `Imervue/` 根層 | 17 | 2,147 |
+| `Imervue/menu/` | 25 | 4,200 |
+| `Imervue/` 根層 | 17 | 2,150 |
 | `Imervue/plugin/` | 24 | 3,444 |
 | `Imervue/system/` | 35 | 3,800 |
 | `Imervue/export/` | 8 | 1,036 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,859 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,022** | **359,699** |
+| **總計** | **2,023** | **359,793** |
 
-其中 `Imervue/` 套件本身 965 檔 / 165,347 行。
+其中 `Imervue/` 套件本身 965 檔 / 165,387 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -239,7 +239,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `cli_presets.py` | 33 | Develop preset 延後載入、查找與批次套用；保留 Namespace recipe 賦值時機。 |
 | `cli_parser.py` | 170 | 原生命令宣告與 argparse 組裝；原生列、MCP bridge、list-ops 的順序及選項不變。 |
 | `cli_tools.py` | 273 | 由 MCP 工具定義產生 CLI 子指令：`COVERED_BY`（10 個已有手寫子指令的工具）＋ `BRIDGED`（其餘 48 個的 CLI 名稱）；依 JSON schema 分三類（`source`+`destination` → 批次 writer、`path` → 每檔 reporter、其他 → 執行一次印 JSON），每個 schema 屬性變成 `--kebab-case` 選項（型別、預設、`enum` 照抄，布林用 `--x/--no-x`，定長陣列取 N 個值），直接呼叫 MCP 處理器；影片／OCR 後端的 `RuntimeError` 轉成 `ToolError`（`ValueError`）算單檔錯誤；`add_argument_as_written` 加選項後把 help 設回原文（Python 3.10 會替 `--x/--no-x` 的 help 補上 ` (default: …)`，之後的版本不會），`cli.py` 的手寫子指令也經它加選項 |
-| `integration_guide.py` | 174 | 外掛系統初始化（載入後 `report_plugin_failures()` 以警告 toast 列出本視窗載入失敗的外掛，「詳細資訊」開啟管理外掛）：建立 `PluginManager`、dispatch 主分頁 hook、把外掛語言掛進語言選單（按 object name 找選單） |
+| `integration_guide.py` | 177 | 外掛系統初始化（載入後 `report_plugin_failures()` 以警告 toast 列出本視窗載入失敗的外掛，「詳細資訊」開啟管理外掛）：建立 `PluginManager`、dispatch 主分頁 hook、把外掛語言掛進語言選單（按 object name 找選單） |
 
 ### 6.2 `Imervue/system/`
 
@@ -857,7 +857,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `plugin_menu.py` | 407 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
 | `sort_menu.py` | 185 | 依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
-| `language_menu.py` | 56 | 語言選單；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
+| `language_menu.py` | 93 | 語言選單；各語言以自身名稱（括號附目前語言的名稱）顯示，開啟時勾選使用中的語言（`sync_language_menu`，外掛語言亦同）；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
 | `modify_menu.py` | 29 | Deep-Zoom 專用的「修改」選單動作 |
 
 ### 6.14 `Imervue/paint/`

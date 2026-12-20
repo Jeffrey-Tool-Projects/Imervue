@@ -126,6 +126,9 @@ def _append_plugin_languages(main_window: ImervueMainWindow) -> None:
         return
     for lang_code, display_name in language_wrapper.plugin_languages.items():
         action = QAction(display_name, menu)
+        action.setData(lang_code)
+        action.setCheckable(True)
+        action.setChecked(lang_code == language_wrapper.language)
         action.triggered.connect(
             lambda _, code=lang_code: set_language(code, main_window)
         )

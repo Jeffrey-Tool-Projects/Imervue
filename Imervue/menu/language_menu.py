@@ -15,6 +15,49 @@ if TYPE_CHECKING:
 # than through a cached wrapper (see Imervue/gui/menu_tree.py).
 LANGUAGE_MENU_OBJECT_NAME = "language_menu"
 
+# Built-in languages: (code, label key) in menu order, and each one's own name.
+BUILTIN_LANGUAGES = (
+    ("English", "language_menu_bar_english"),
+    ("Traditional_Chinese", "language_menu_bar_traditional_chinese"),
+    ("Chinese", "language_menu_bar_chinese"),
+    ("Korean", "language_menu_bar_koren"),
+    ("Japanese", "language_menu_bar_japanese"),
+)
+NATIVE_LANGUAGE_NAMES = {
+    "English": "English",
+    "Traditional_Chinese": "繁體中文",
+    "Chinese": "简体中文",
+    "Korean": "한국어",
+    "Japanese": "日本語",
+}
+
+
+def language_label(code: str, translated: str | None) -> str:
+    """A language's menu text: its own name, then the UI language's name for it.
+
+    The entries were named only in the current UI language, so someone who
+    switched to a language they cannot read could not find their way back.
+    """
+    native = NATIVE_LANGUAGE_NAMES.get(code)
+    if native is None:
+        return translated or code
+    if not translated or translated == native:
+        return native
+    return f"{native} ({translated})"
+
+
+def sync_language_menu(menu) -> None:
+    """Relabel the built-in entries and tick the language in use (run as the menu opens)."""
+    words = language_wrapper.language_word_dict
+    keys = dict(BUILTIN_LANGUAGES)
+    for action in menu.actions():
+        code = action.data()
+        if not isinstance(code, str) or not code:
+            continue
+        if code in keys:
+            action.setText(language_label(code, words.get(keys[code])))
+        action.setChecked(code == language_wrapper.language)
+
 
 def build_language_menu(ui_we_want_to_set: ImervueMainWindow):
     """
@@ -27,20 +70,14 @@ def build_language_menu(ui_we_want_to_set: ImervueMainWindow):
     language_menu.setObjectName(LANGUAGE_MENU_OBJECT_NAME)
     ui_we_want_to_set.language_menu = language_menu
 
-    # 內建語言清單 (label_key, 語言代碼)
-    builtin_languages = [
-        ("language_menu_bar_english", "English"),
-        ("language_menu_bar_traditional_chinese", "Traditional_Chinese"),
-        ("language_menu_bar_chinese", "Chinese"),
-        ("language_menu_bar_koren", "Korean"),
-        ("language_menu_bar_japanese", "Japanese"),
-    ]
-
-    # 動態建立內建語言 QAction
-    for label_key, lang_code in builtin_languages:
-        action = QAction(language_wrapper.language_word_dict.get(label_key), language_menu)
+    for lang_code, _label_key in BUILTIN_LANGUAGES:
+        action = QAction(lang_code, language_menu)
+        action.setData(lang_code)
+        action.setCheckable(True)
         action.triggered.connect(lambda _, code=lang_code: set_language(code, ui_we_want_to_set))
         language_menu.addAction(action)
+    sync_language_menu(language_menu)
+    language_menu.aboutToShow.connect(lambda: sync_language_menu(language_menu))
 
     return language_menu
 
