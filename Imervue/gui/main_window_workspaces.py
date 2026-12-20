@@ -24,6 +24,9 @@ class MainWindowWorkspacesMixin:
         sync_main_menu_bar(self)
         for shortcut in self._folder_tab_shortcuts:
             shortcut.setEnabled(idx == 0)
+        palette = getattr(self, "_palette_shortcut", None)
+        if palette is not None:
+            palette.setEnabled(idx != 2)
         if idx == 1:
             # 切到修改分頁 → 綁定圖片，canvas 會放進中央的 CanvasHost
             images = self.viewer.model.images

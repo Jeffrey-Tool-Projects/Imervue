@@ -520,5 +520,8 @@ class ShortcutSettingsDialog(QDialog):
 
 
 def open_shortcut_settings(parent):
+    """Edit the shortcuts; the window's palette key follows a change made here."""
     dlg = ShortcutSettingsDialog(parent)
     dlg.exec()
+    from Imervue.gui.commands import refresh_palette_shortcut
+    refresh_palette_shortcut(getattr(parent, "_palette_shortcut", None))

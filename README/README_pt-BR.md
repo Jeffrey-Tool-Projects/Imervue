@@ -277,7 +277,7 @@ A pré-carga de imagens vizinhas soma os bytes reais das pirâmides e as reserva
 - Navegação entre pastas (`Ctrl+Shift+←/→`)
 - Ir para imagem por índice (`Ctrl+G`)
 - Busca fuzzy (`Ctrl+F` / `/`)
-- **Paleta de Comandos** (`Ctrl+Shift+P`) — busca fuzzy de todas as ações de menu
+- **Paleta de Comandos** (`Ctrl+Shift+P`) — busca fuzzy de todas as ações de menu e dos comandos só de teclado, cada um com sua tecla; nomes em inglês funcionam em todos os idiomas; em todas as abas exceto Paint
 - Auto-loop no fim da pasta
 - Pinch-zoom no touchpad + deslizar horizontal para navegar
 

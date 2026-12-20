@@ -217,6 +217,12 @@ class ImervueMainWindow(
             QShortcut(QKeySequence("Ctrl+Shift+Tab"), self, activated=self._prev_tab),
         ]
         QShortcut(QKeySequence("Ctrl+L"), self, activated=self.toggle_browse_mode)
+        # The Command Palette key works on every tab but Paint, whose Panel Cutter
+        # uses Ctrl+Shift+P (two window shortcuts on one key both stay silent).
+        from Imervue.gui.command_palette import open_command_palette
+        from Imervue.gui.commands import install_palette_shortcut
+        self._palette_shortcut = install_palette_shortcut(
+            self, lambda: open_command_palette(self))
 
         # ===== 資料夾監控 =====
         # Polled, not watched: a change-notification handle on the open folder

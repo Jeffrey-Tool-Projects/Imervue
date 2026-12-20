@@ -2628,7 +2628,7 @@ Werkzeuge und Overlays
    * - ``S``
      - Diashow
    * - ``Ctrl + Shift + P``
-     - Command Palette
+     - Command Palette — alle Menüaktionen und die reinen Tastaturbefehle (**Keyboard > …**), jeweils mit Taste; ein englischer Name findet einen Befehl in jeder Sprache; auf allen Tabs außer Paint
    * - ``Alt + M``
      - Letztes Macro auf der Auswahl wiederholen
 

@@ -2594,7 +2594,7 @@ Herramientas y superposiciones
    * - ``S``
      - Presentación
    * - ``Ctrl + Shift + P``
-     - Paleta de comandos
+     - Paleta de comandos — todas las acciones de menú y los comandos solo de teclado (**Keyboard > …**), cada uno con su tecla; un nombre en inglés encuentra un comando en cualquier idioma; en todas las pestañas salvo Paint
    * - ``Alt + M``
      - Reproducir la última macro sobre la selección
 

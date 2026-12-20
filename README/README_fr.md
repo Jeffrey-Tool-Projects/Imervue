@@ -270,7 +270,7 @@ Le préchargement des images voisines comptabilise les octets réels des pyramid
 - Navigation inter-dossiers (`Ctrl+Shift+←/→`)
 - Aller à l'image par index (`Ctrl+G`)
 - Recherche floue (`Ctrl+F` / `/`)
-- **Palette de commandes** (`Ctrl+Shift+P`) — recherche floue de toutes les actions de menu
+- **Palette de commandes** (`Ctrl+Shift+P`) — recherche floue de toutes les actions de menu et des commandes clavier seules, chacune avec sa touche ; les noms anglais marchent dans toutes les langues ; sur tous les onglets sauf Paint
 - Bouclage automatique en fin de dossier
 - Zoom par pincement sur trackpad + balayage horizontal pour naviguer
 

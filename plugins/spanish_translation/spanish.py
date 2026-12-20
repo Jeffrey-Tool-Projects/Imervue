@@ -2173,4 +2173,6 @@ spanish_word_dict.update({
     "batch_open_output": "Abrir carpeta de salida",
     "batch_show_failures": "Ver fallos ({count})",
     "batch_run_in_background": "Ejecutar en segundo plano",
+    "command_palette_keyboard": "Teclado",
+    "command_palette_browse_only": "Funciona en la pestaña Imervue",
 })

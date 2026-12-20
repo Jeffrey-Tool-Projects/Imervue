@@ -2604,7 +2604,7 @@ Outils et superpositions
    * - ``S``
      - Diaporama
    * - ``Ctrl + Shift + P``
-     - Palette de commandes
+     - Palette de commandes — toutes les actions de menu et les commandes clavier seules (**Keyboard > …**), chacune avec sa touche ; un nom anglais trouve une commande dans toute langue ; sur tous les onglets sauf Paint
    * - ``Alt + M``
      - Rejouer la dernière macro sur la sélection
 

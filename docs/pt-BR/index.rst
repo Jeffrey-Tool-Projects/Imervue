@@ -2551,7 +2551,7 @@ Ferramentas e Sobreposições
    * - ``S``
      - Slideshow
    * - ``Ctrl + Shift + P``
-     - Paleta de Comandos
+     - Paleta de Comandos — todas as ações de menu e os comandos só de teclado (**Keyboard > …**), cada um com sua tecla; um nome em inglês encontra um comando em qualquer idioma; em todas as abas exceto Paint
    * - ``Alt + M``
      - Reproduzir o último macro na seleção
 

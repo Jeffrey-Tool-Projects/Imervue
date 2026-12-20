@@ -3515,4 +3515,6 @@ korean_word_dict = {
     "batch_open_output": "출력 폴더 열기",
     "batch_show_failures": "실패 항목 보기 ({count})",
     "batch_run_in_background": "백그라운드에서 실행",
+    "command_palette_keyboard": "키보드",
+    "command_palette_browse_only": "Imervue 탭에서 사용할 수 있습니다",
 }

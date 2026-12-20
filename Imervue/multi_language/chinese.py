@@ -3496,4 +3496,6 @@ chinese_word_dict = {
     "batch_open_output": "打开输出文件夹",
     "batch_show_failures": "显示失败项目（{count}）",
     "batch_run_in_background": "转到后台运行",
+    "command_palette_keyboard": "键盘",
+    "command_palette_browse_only": "在 Imervue 标签页才能使用",
 }

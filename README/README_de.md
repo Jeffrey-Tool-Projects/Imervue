@@ -270,7 +270,7 @@ Das Vorladen benachbarter Bilder berücksichtigt tatsächliche Pyramidenbytes un
 - Cross-Folder-Navigation (`Ctrl+Shift+←/→`)
 - Go-to-Image-by-Index (`Ctrl+G`)
 - Fuzzy-Suche (`Ctrl+F` / `/`)
-- **Command Palette** (`Ctrl+Shift+P`) — Fuzzy-Suche über alle Menüaktionen
+- **Command Palette** (`Ctrl+Shift+P`) — Fuzzy-Suche über alle Menüaktionen und reine Tastaturbefehle, jeweils mit Taste; englische Namen funktionieren in jeder Sprache; auf allen Tabs außer Paint
 - Auto-Loop am Ende von Ordnern
 - Touchpad-Pinch-Zoom + Horizontal-Swipe zum Navigieren
 

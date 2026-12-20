@@ -2518,7 +2518,7 @@ Tools & Overlays
    * - ``S``
      - Slideshow
    * - ``Ctrl + Shift + P``
-     - Command Palette
+     - Command Palette — every menu action plus the keyboard-only commands (**Keyboard > …**), each with its key; an English name finds a command in any language; works on every tab but Paint
    * - ``Alt + M``
      - Replay the last macro on the selection
 

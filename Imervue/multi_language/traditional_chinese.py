@@ -3496,4 +3496,6 @@ traditional_chinese_word_dict = {
     "batch_open_output": "開啟輸出資料夾",
     "batch_show_failures": "顯示失敗項目（{count}）",
     "batch_run_in_background": "轉到背景執行",
+    "command_palette_keyboard": "鍵盤",
+    "command_palette_browse_only": "在 Imervue 分頁才能使用",
 }

@@ -272,7 +272,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 - 跨資料夾導航（`Ctrl+Shift+←/→`）
 - 跳到第 N 張（`Ctrl+G`）
 - 模糊搜尋（`Ctrl+F` / `/`）
-- **指令面板**（`Ctrl+Shift+P`）— 模糊搜尋所有選單動作
+- **指令面板**（`Ctrl+Shift+P`）— 模糊搜尋所有選單動作與僅限鍵盤的指令，並顯示按鍵；英文名稱在任何語言下都能用；除 Paint 外的所有分頁都能使用
 - 資料夾末端自動循環
 - 觸控板捏合縮放 + 水平滑動切換影像
 

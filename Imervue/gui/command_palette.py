@@ -2,10 +2,13 @@
 Command Palette — VS Code-style fuzzy action launcher (Ctrl+Shift+P).
 
 Walks the application's ``menuBar()`` at invocation time and flattens every
-``QAction`` into a searchable list (``[menu path] / action text``). A
-subsequence-based fuzzy matcher ranks results; ``Enter`` triggers the chosen
-action. Designed to stay in sync automatically — any menu entry added
-elsewhere in the project becomes instantly discoverable without registration.
+``QAction`` into a searchable list (``[menu path] / action text``), then adds
+the Shortcut Settings commands that have no menu entry (``Keyboard > …``,
+:mod:`Imervue.gui.commands`). Each row shows its key, and a search matches the
+English name too. A subsequence-based fuzzy matcher ranks results; ``Enter``
+triggers the chosen action. Designed to stay in sync automatically — any menu
+entry added elsewhere in the project becomes instantly discoverable without
+registration.
 """
 from __future__ import annotations
 
@@ -20,6 +23,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QLabel,
 )
 
+from Imervue.gui.commands import action_shortcut_text, english_label, keyboard_actions
 from Imervue.gui.menu_tree import iter_menu_actions, shown_text, submenu_index
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.user_settings import user_setting_dict as settings
@@ -37,6 +41,8 @@ class _Entry:
     display: str   # "File > Open File"
     search: str    # lowercased display for matching
     identity: str
+    english: str = ""    # lowercased English display, for a search in English
+    shortcut: str = ""   # its key, as shown
 
 
 def _command_identity(action: QAction, path: tuple[str, ...], keys: dict[str, str]) -> str:
@@ -78,8 +84,11 @@ def _unavailable_reason(action: QAction) -> str:
         "command_palette_unavailable", "Unavailable in the current context"))
 
 
-def _collect_all_entries(ui: ImervueMainWindow) -> list[_Entry]:
+def _collect_all_entries(ui: ImervueMainWindow, owner: QDialog | None = None) -> list[_Entry]:
     """Flatten every menu action of ``ui`` into palette entries, in menu order.
+
+    With an *owner* (the palette), the Shortcut Settings commands follow,
+    their actions parented to it.
 
     Plain actions sitting directly on the menu bar (the Modify toggle) and
     actions without text are left out. The walk goes through
@@ -99,9 +108,24 @@ def _collect_all_entries(ui: ImervueMainWindow) -> list[_Entry]:
         if not action.objectName():
             occurrences[identity] = occurrences.get(identity, 0) + 1
             identity = f"{identity}#{occurrences[identity]}"
+        english = english_label((*path, text), keys)
         entries.append(_Entry(action=action, display=label, search=label.lower(),
-                              identity=identity))
+                              identity=identity, english=english.lower(),
+                              shortcut=action_shortcut_text(action)))
+    if owner is not None:
+        for path, action, english in keyboard_actions(ui, owner):
+            label = " > ".join((*path, action.text()))
+            entries.append(_Entry(action=action, display=label, search=label.lower(),
+                                  identity=action.objectName(), english=english.lower(),
+                                  shortcut=action_shortcut_text(action)))
     return entries
+
+
+def entry_score(query: str, entry: _Entry) -> int:
+    """How well *query* matches *entry*, by its shown name or its English one; -1 for no match."""
+    shown = fuzzy_score(query, entry.search)
+    english = fuzzy_score(query, entry.english) if entry.english else -1
+    return max(shown, english)
 
 
 def fuzzy_score(query: str, candidate: str) -> int:
@@ -141,7 +165,7 @@ class CommandPaletteDialog(QDialog):
     def __init__(self, ui: ImervueMainWindow):
         super().__init__(ui)
         self._ui = ui
-        self._entries = _collect_all_entries(ui)
+        self._entries = _collect_all_entries(ui, self)
         lang = language_wrapper.language_word_dict
         self.setWindowTitle(lang.get("command_palette_title", "Command Palette"))
         self.setModal(True)
@@ -197,7 +221,7 @@ class CommandPaletteDialog(QDialog):
         query = text.strip()
         scored: list[tuple[int, _Entry]] = []
         for entry in self._entries:
-            s = fuzzy_score(query, entry.search)
+            s = entry_score(query, entry)
             if s < 0:
                 continue
             scored.append((s, entry))
@@ -206,12 +230,13 @@ class CommandPaletteDialog(QDialog):
         scored.sort(key=lambda x: (-x[0], -_usage_score(history.get(x[1].identity, (0, 0)), now),
                                   -history.get(x[1].identity, (0, 0))[1], x[1].display))
         for _, entry in scored[:self._MAX_VISIBLE]:
-            item = QListWidgetItem(entry.display)
+            shown = f"{entry.display}    {entry.shortcut}" if entry.shortcut else entry.display
+            item = QListWidgetItem(shown)
             item.setData(Qt.ItemDataRole.UserRole, entry.action)
             item.setData(Qt.ItemDataRole.UserRole + 1, entry.identity)
             if not entry.action.isEnabled():
                 reason = _unavailable_reason(entry.action)
-                item.setText(f"{entry.display}\n{reason}")
+                item.setText(f"{shown}\n{reason}")
                 item.setToolTip(reason)
                 item.setForeground(self.palette().brush(
                     QPalette.ColorGroup.Disabled, QPalette.ColorRole.Text))

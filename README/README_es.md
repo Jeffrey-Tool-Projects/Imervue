@@ -273,7 +273,7 @@ La precarga de imágenes vecinas suma los bytes reales de las pirámides y las r
 - Navegación entre carpetas (`Ctrl+Shift+←/→`)
 - Ir a imagen por índice (`Ctrl+G`)
 - Búsqueda difusa (`Ctrl+F` / `/`)
-- **Paleta de comandos** (`Ctrl+Shift+P`) — búsqueda difusa de todas las acciones de menú
+- **Paleta de comandos** (`Ctrl+Shift+P`) — búsqueda difusa de todas las acciones de menú y de los comandos solo de teclado, cada uno con su tecla; los nombres en inglés funcionan en todos los idiomas; en todas las pestañas salvo Paint
 - Bucle automático al final de la carpeta
 - Pinch-zoom en trackpad + deslizamiento horizontal para navegar
 

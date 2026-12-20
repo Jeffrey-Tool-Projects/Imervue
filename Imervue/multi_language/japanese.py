@@ -3512,4 +3512,6 @@ japanese_word_dict = {
     "batch_open_output": "出力フォルダーを開く",
     "batch_show_failures": "失敗を表示（{count}）",
     "batch_run_in_background": "バックグラウンドで実行",
+    "command_palette_keyboard": "キーボード",
+    "command_palette_browse_only": "Imervue タブで使えます",
 }

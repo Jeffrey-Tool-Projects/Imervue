@@ -281,7 +281,7 @@ Neighbor prefetch budgets actual pyramid bytes together with in-flight decode re
 - Cross-folder navigation (`Ctrl+Shift+←/→`)
 - Go-to-image-by-index (`Ctrl+G`)
 - Fuzzy search (`Ctrl+F` / `/`)
-- **Command Palette** (`Ctrl+Shift+P`) — fuzzy-search every menu action
+- **Command Palette** (`Ctrl+Shift+P`) — fuzzy-search every menu action, the keyboard-only commands too, each with its key; English names work in every language; on every tab but Paint
 - Auto-loop at folder ends
 - Touchpad pinch-zoom + horizontal-swipe-to-navigate
 
