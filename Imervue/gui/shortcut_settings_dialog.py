@@ -375,36 +375,7 @@ class ShortcutSettingsDialog(QDialog):
         header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
 
         for row, action_id in enumerate(actions):
-            # Action name
-            display_key = ACTION_DISPLAY_KEYS.get(action_id, action_id)
-            name = self._lang.get(display_key,
-                                  ACTION_FALLBACKS.get(action_id, action_id))
-            name_item = QTableWidgetItem(name)
-            name_item.setFlags(name_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            self._table.setItem(row, 0, name_item)
-
-            # Current shortcut (editable capture widget)
-            key, mods = shortcut_manager.get_key(action_id)
-            edit = _KeyCaptureEdit()
-            edit.set_key(key, mods)
-            edit.key_captured.connect(partial(self._assign, action_id))
-            self._edits[action_id] = edit
-            self._table.setCellWidget(row, 1, edit)
-
-            # Default (read-only)
-            dk, dm = DEFAULT_SHORTCUTS[action_id]
-            default_item = QTableWidgetItem(
-                ShortcutManager.key_to_string(dk, dm))
-            default_item.setFlags(
-                default_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            self._table.setItem(row, 2, default_item)
-
-            # A binding could only be replaced, never removed.
-            clear = QPushButton(self._lang.get("shortcut_clear", "Clear"))
-            clear.setToolTip(self._lang.get(
-                "shortcut_clear_tip", "Leave this action without a shortcut"))
-            clear.clicked.connect(partial(self._clear, action_id))
-            self._table.setCellWidget(row, 3, clear)
+            self._fill_row(row, action_id)
 
         layout.addWidget(self._table, 1)
 
@@ -444,6 +415,39 @@ class ShortcutSettingsDialog(QDialog):
             edit.set_key(0, 0)
             break
         self._edits[action_id].set_key(key, mods)
+
+    def _fill_row(self, row: int, action_id: str) -> None:
+        """One row: the action's name, its key capture field, its default and Clear."""
+        # Action name
+        display_key = ACTION_DISPLAY_KEYS.get(action_id, action_id)
+        name = self._lang.get(display_key,
+                              ACTION_FALLBACKS.get(action_id, action_id))
+        name_item = QTableWidgetItem(name)
+        name_item.setFlags(name_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self._table.setItem(row, 0, name_item)
+
+        # Current shortcut (editable capture widget)
+        key, mods = shortcut_manager.get_key(action_id)
+        edit = _KeyCaptureEdit()
+        edit.set_key(key, mods)
+        edit.key_captured.connect(partial(self._assign, action_id))
+        self._edits[action_id] = edit
+        self._table.setCellWidget(row, 1, edit)
+
+        # Default (read-only)
+        dk, dm = DEFAULT_SHORTCUTS[action_id]
+        default_item = QTableWidgetItem(
+            ShortcutManager.key_to_string(dk, dm))
+        default_item.setFlags(
+            default_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self._table.setItem(row, 2, default_item)
+
+        # A binding could only be replaced, never removed.
+        clear = QPushButton(self._lang.get("shortcut_clear", "Clear"))
+        clear.setToolTip(self._lang.get(
+            "shortcut_clear_tip", "Leave this action without a shortcut"))
+        clear.clicked.connect(partial(self._clear, action_id))
+        self._table.setCellWidget(row, 3, clear)
 
     def _clear(self, action_id: str) -> None:
         """Leave *action_id* without a shortcut (applied on Save)."""
