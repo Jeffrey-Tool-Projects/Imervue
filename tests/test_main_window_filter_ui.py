@@ -221,3 +221,46 @@ def test_missing_is_offered_only_when_files_are_gone(host, tmp_path):
     assert not bar.missing.isHidden() and bar.missing.text().endswith("(2)")
     bar.show_missing(None)                  # too many to check: offered without a count
     assert not bar.missing.isHidden() and "(" not in bar.missing.text()
+
+
+# ---------------------------------------------------------------------------
+# The Filter menu's conditions share the filter row's state
+# ---------------------------------------------------------------------------
+
+def test_menu_conditions_combine_with_the_row_and_show_as_chips(host):
+    host.image_filter.setText("cat")
+    host.set_filter_condition("color", "red")
+    host.set_filter_condition("kind", "raw")
+    host.set_filter_condition("cull", "pick")
+    spec = host.applied[-1]
+    assert (spec.filename, spec.color, spec.kind, spec.cull) == ("cat", "red", "raw", "pick")
+    assert {"filename", "color", "kind", "cull"} <= set(host.bar.condition_buttons)
+    assert host.bar.condition_buttons["kind"].text().endswith("raw \u00d7")
+
+
+def test_a_menu_chip_removes_only_its_condition(host):
+    host.set_filter_condition("color", "red")
+    host.set_filter_condition("cull", "reject")
+    host.bar.condition_buttons["color"].click()
+    spec = host.applied[-1]
+    assert spec.color == "" and spec.cull == "reject"
+
+
+def test_menu_conditions_survive_a_session_and_reset_clears_them(host):
+    host.set_filter_condition("kind", "png")
+    state = host._filter_state()
+    assert state["kind"] == "png"
+    host._restore_filter_state({})
+    assert host._current_filter_spec().kind == ""
+    host._restore_filter_state(state)
+    assert host._current_filter_spec().kind == "png"
+    host._reset_image_filters()
+    assert host._filter_state()["kind"] == ""
+
+
+def test_the_rating_chip_reads_as_its_list_entry(host):
+    host.set_filter_condition("rating", "fav")
+    assert host.rating_filter.currentData() == "fav"
+    assert "Favorited" in host.bar.condition_buttons["rating"].text()
+    host.set_filter_condition("rating", ">=3")
+    assert "\u2265 3" in host.bar.condition_buttons["rating"].text()

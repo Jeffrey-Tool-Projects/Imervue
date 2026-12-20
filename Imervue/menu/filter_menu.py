@@ -1,6 +1,8 @@
 """
 篩選選單
-Filter menu — filter displayed images by file extension or rating.
+Filter menu — its rating, tag, colour label, file type and cull entries set
+conditions of the browse filter (``set_filter_condition``), so they combine
+with the filter row and show there as removable chips.
 """
 from __future__ import annotations
 
@@ -8,7 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 
-from Imervue.image.formats import JPEG_EXTENSIONS, RAW_EXTENSIONS
+from Imervue.image.browser_state_filter import KIND_EXTENSIONS
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.user_settings.user_setting_dict import user_setting_dict
@@ -16,16 +18,8 @@ from Imervue.user_settings.user_setting_dict import user_setting_dict
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
 
-# 支援的分類
-_EXT_GROUPS = {
-    "all": None,
-    "jpg": set(JPEG_EXTENSIONS),
-    "png": {".png"},
-    "bmp": {".bmp"},
-    "tiff": {".tiff", ".tif"},
-    "svg": {".svg"},
-    "raw": RAW_EXTENSIONS,
-}
+# The file types of By Extension, shared with the filter spec.
+_EXT_GROUPS = KIND_EXTENSIONS
 
 
 def build_filter_menu(ui: ImervueMainWindow):
@@ -135,74 +129,25 @@ def _add_cull_menu(ui: ImervueMainWindow, filter_menu, lang: dict) -> None:
 
 
 def _apply_color_filter(ui: ImervueMainWindow, color: str | None):
-    """Filter the tile grid to images matching ``color`` (or clear if None)."""
-    from Imervue.user_settings.color_labels import filter_by_color
-    viewer = ui.viewer
-    all_images = _get_full_image_list(viewer)
-    if not all_images:
-        return
-    filtered = filter_by_color(all_images, color)
-    if not filtered:
-        return
-    viewer.clear_tile_grid()
-    viewer.load_tile_grid_async(filtered)
+    """Keep images flagged ``color`` ("any", "none" or a colour; None clears it)."""
+    ui.set_filter_condition("color", color or "")
 
 
 def _apply_ext_filter(ui: ImervueMainWindow, ext_key: str):
-    viewer = ui.viewer
-    all_images = _get_full_image_list(viewer)
-    if not all_images:
-        return
-
-    exts = _EXT_GROUPS.get(ext_key)
-    if exts is None:
-        filtered = all_images
-    else:
-        filtered = [p for p in all_images if Path(p).suffix.lower() in exts]
-
-    if not filtered:
-        return
-
-    viewer.clear_tile_grid()
-    viewer.load_tile_grid_async(filtered)
+    """Keep one file type (a ``KIND_EXTENSIONS`` key; "all" clears it)."""
+    ui.set_filter_condition("kind", "" if ext_key == "all" else ext_key)
 
 
 def _apply_rating_filter(ui: ImervueMainWindow, min_rating: int):
-    viewer = ui.viewer
-    all_images = _get_full_image_list(viewer)
-    if not all_images:
-        return
-
-    ratings = user_setting_dict.get("image_ratings", {})
-    favorites = user_setting_dict.get("image_favorites", set())
-
-    if min_rating == 0:
-        filtered = all_images
-    elif min_rating == -1:
-        # Favorited only
-        filtered = [p for p in all_images if p in favorites or ratings.get(p, 0) > 0]
-    else:
-        filtered = [p for p in all_images if ratings.get(p, 0) >= min_rating]
-
-    if not filtered:
-        return
-
-    viewer.clear_tile_grid()
-    viewer.load_tile_grid_async(filtered)
+    """Keep ``min_rating`` stars or more; -1 keeps favourites, 0 clears it."""
+    from Imervue.image.browser_state_query import FAVOURITES
+    value = {0: "", -1: FAVOURITES}.get(min_rating, f">={min_rating}")
+    ui.set_filter_condition("rating", value)
 
 
 def _apply_cull_filter(ui: ImervueMainWindow, state: str | None):
-    from Imervue.library import image_index
-    viewer = ui.viewer
-    all_images = _get_full_image_list(viewer)
-    if not all_images:
-        return
-    filtered = image_index.filter_by_cull(all_images, state) if state else all_images
-    if not filtered:
-        return
-    viewer._unfiltered_images = list(all_images)
-    viewer.clear_tile_grid()
-    viewer.load_tile_grid_async(filtered)
+    """Keep picks, rejects or unflagged images (None clears it)."""
+    ui.set_filter_condition("cull", state or "")
 
 
 def _open_advanced(ui: ImervueMainWindow):
@@ -216,11 +161,8 @@ def _open_multi_tag(ui: ImervueMainWindow):
 
 
 def _clear_filter(ui: ImervueMainWindow):
-    viewer = ui.viewer
-    all_images = _get_full_image_list(viewer)
-    if all_images:
-        viewer.clear_tile_grid()
-        viewer.load_tile_grid_async(all_images)
+    """Drop every condition, the filter row's and the menu's alike."""
+    ui._reset_image_filters()  # noqa: SLF001
 
 
 def _toggle_stack_mode(ui: ImervueMainWindow, enabled: bool) -> None:
@@ -232,13 +174,6 @@ def _toggle_stack_mode(ui: ImervueMainWindow, enabled: bool) -> None:
     if folder and Path(folder).is_dir():
         from Imervue.gpu_image_view.images.image_loader import open_path
         open_path(main_gui=ui.viewer, path=str(folder))
-
-
-def _get_full_image_list(viewer) -> list[str]:
-    """取得完整的圖片列表（未篩選前的）"""
-    if hasattr(viewer, '_unfiltered_images') and viewer._unfiltered_images:
-        return list(viewer._unfiltered_images)
-    return list(viewer.model.images)
 
 
 def _build_tag_filter(ui: ImervueMainWindow, menu):
@@ -259,15 +194,8 @@ def _build_tag_filter(ui: ImervueMainWindow, menu):
 
 
 def _apply_tag_filter(ui: ImervueMainWindow, tag_name: str):
-    from Imervue.user_settings.tags import get_all_tags
-    from pathlib import Path
-    tags = get_all_tags()
-    images = [p for p in tags.get(tag_name, []) if Path(p).is_file()]
-    if not images:
-        return
-    viewer = ui.viewer
-    viewer.clear_tile_grid()
-    viewer.load_tile_grid_async(images)
+    """Keep images tagged ``tag_name``: the filter row's tag condition."""
+    ui.set_filter_condition("tag", tag_name)
 
 
 def _build_album_filter(ui: ImervueMainWindow, menu):

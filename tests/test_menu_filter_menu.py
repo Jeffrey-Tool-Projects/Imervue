@@ -128,3 +128,45 @@ def test_stack_toggle_starts_from_the_setting(qapp, monkeypatch, saved):
 def test_the_jpg_filter_takes_every_jpeg_name():
     from Imervue.menu.filter_menu import _EXT_GROUPS
     assert {".jpg", ".jpeg", ".jpe", ".jfif", ".jif"} <= _EXT_GROUPS["jpg"]
+
+
+# ---------------------------------------------------------------------------
+# Each entry sets one condition of the shared browse filter
+# ---------------------------------------------------------------------------
+
+class _FilterWindow:
+    def __init__(self):
+        self.conditions = []
+        self.resets = 0
+
+    def set_filter_condition(self, key, value):
+        self.conditions.append((key, value))
+
+    def _reset_image_filters(self):
+        self.resets += 1
+
+
+@pytest.mark.parametrize(("call", "expected"), [
+    (lambda m, ui: m._apply_rating_filter(ui, 3), ("rating", ">=3")),
+    (lambda m, ui: m._apply_rating_filter(ui, -1), ("rating", "fav")),
+    (lambda m, ui: m._apply_rating_filter(ui, 0), ("rating", "")),
+    (lambda m, ui: m._apply_color_filter(ui, "red"), ("color", "red")),
+    (lambda m, ui: m._apply_color_filter(ui, None), ("color", "")),
+    (lambda m, ui: m._apply_ext_filter(ui, "raw"), ("kind", "raw")),
+    (lambda m, ui: m._apply_ext_filter(ui, "all"), ("kind", "")),
+    (lambda m, ui: m._apply_cull_filter(ui, "pick"), ("cull", "pick")),
+    (lambda m, ui: m._apply_cull_filter(ui, None), ("cull", "")),
+    (lambda m, ui: m._apply_tag_filter(ui, "beach"), ("tag", "beach")),
+])
+def test_entries_set_one_condition(call, expected):
+    from Imervue.menu import filter_menu as mod
+    ui = _FilterWindow()
+    call(mod, ui)
+    assert ui.conditions == [expected]
+
+
+def test_clear_resets_every_condition():
+    from Imervue.menu import filter_menu as mod
+    ui = _FilterWindow()
+    mod._clear_filter(ui)
+    assert ui.resets == 1

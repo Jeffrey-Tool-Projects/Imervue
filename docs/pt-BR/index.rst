@@ -410,7 +410,7 @@ Os controles acima da árvore ordenam por nome, modificação, criação, tamanh
    * - Filtro avançado
      - ``Filtrar`` > ``Filtro Avançado…`` — faixa de resolução, faixa de tamanho de arquivo, orientação (paisagem / retrato / quadrada), faixa de data de modificação
    * - Limpar filtros
-     - ``Filtrar`` > ``Limpar Filtro``
+     - ``Filtrar`` > ``Limpar Filtro`` — remove todas as condições. As entradas de extensão, classificação, rótulo de cor, seleção e tag entram na linha de filtros acima das miniaturas como condições removíveis, então se combinam entre si e com uma busca por nome
 
 Modo de Navegação (Grade / Lista)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

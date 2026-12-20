@@ -408,7 +408,7 @@ Les commandes au-dessus de l’arborescence trient par nom, modification, créat
    * - Filtre avancé
      - ``Filtre`` > ``Filtre avancé…`` — plage de résolution, plage de taille de fichier, orientation (paysage / portrait / carré), plage de dates de modification
    * - Effacer les filtres
-     - ``Filtre`` > ``Effacer le filtre``
+     - ``Filtre`` > ``Effacer le filtre`` — retire toutes les conditions. Les entrées extension, note, étiquette de couleur, tri et mot-clé rejoignent la ligne de filtres au-dessus des vignettes comme conditions amovibles, donc elles se combinent entre elles et avec une recherche par nom
 
 Mode de navigation (Grille / Liste)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

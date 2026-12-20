@@ -416,7 +416,7 @@ Los controles sobre el árbol permiten ordenar por nombre, modificación, creaci
    * - Filtro avanzado
      - ``Filter`` > ``Advanced Filter…`` — rango de resolución, rango de tamaño de archivo, orientación (horizontal / vertical / cuadrada), rango de fecha de modificación
    * - Limpiar filtros
-     - ``Filter`` > ``Clear Filter``
+     - ``Filter`` > ``Clear Filter`` — quita todas las condiciones. Las entradas de extensión, valoración, etiqueta de color, selección y etiqueta se suman a la fila de filtros sobre las miniaturas como condiciones que se pueden quitar, así que se combinan entre sí y con una búsqueda por nombre
 
 Modo de navegación (Cuadrícula / Lista)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

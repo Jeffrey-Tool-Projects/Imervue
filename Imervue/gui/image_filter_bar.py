@@ -73,6 +73,7 @@ class ImageFilterBar(QWidget):
         self.rating.addItem(lang["image_filter_any_rating"], "")
         for rating in range(1, 6):
             self.rating.addItem(f"≥ {rating} ★", f">={rating}")
+        self.rating.addItem(lang.get("filter_rating_favorited", "Favorited"), "fav")
         self.rating.currentIndexChanged.connect(self.changed)
         self._field(self.rating, "list_col_rating", 2, 1)
         self.date_from = self._text_field("image_filter_date_from", 4, 0, is_date=True)
@@ -129,7 +130,10 @@ class ImageFilterBar(QWidget):
         labels = {"filename": self.filename.accessibleName(), "tag": self.tag.accessibleName(),
                   "rating": self.rating.accessibleName(),
                   "date_from": self.date_from.accessibleName(),
-                  "date_to": self.date_to.accessibleName()}
+                  "date_to": self.date_to.accessibleName(),
+                  "color": self._lang.get("filter_by_color", "Color Label"),
+                  "kind": self._lang.get("filter_by_extension", "File Type"),
+                  "cull": self._lang.get("filter_by_cull", "Cull")}
         for button in self.condition_buttons.values():
             self._conditions.removeWidget(button)
             button.deleteLater()
@@ -137,7 +141,7 @@ class ImageFilterBar(QWidget):
         for key, value in state.items():
             if not value:
                 continue
-            label = f"{labels[key]}: {value}"
+            label = f"{labels.get(key, key)}: {self._value_text(key, value)}"
             button = QPushButton(f"{label} ×")
             button.setObjectName(f"filterRemove_{key}")
             button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
@@ -148,6 +152,14 @@ class ImageFilterBar(QWidget):
             position = len(self.condition_buttons)
             self._conditions.addWidget(button, position // 2, position % 2)
             self.condition_buttons[key] = button
+
+    def _value_text(self, key: str, value: str) -> str:
+        """How a condition's value reads on its chip: the rating as its list entry."""
+        if key == "rating":
+            index = self.rating.findData(value)
+            if index > 0:
+                return self.rating.itemText(index)
+        return value
 
     def show_missing(self, count: int | None) -> None:
         """Offer Missing only when files are gone (or when there were too many to check)."""

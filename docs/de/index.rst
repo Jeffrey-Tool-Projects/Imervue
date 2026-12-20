@@ -411,7 +411,7 @@ Sortieren und Filtern
    * - Erweiterter Filter
      - ``Filter`` > ``Erweiterter Filter…`` — Auflösungsbereich, Dateigrößenbereich, Ausrichtung (Querformat / Hochformat / Quadrat), Änderungsdatumbereich
    * - Filter zurücksetzen
-     - ``Filter`` > ``Filter zurücksetzen``
+     - ``Filter`` > ``Filter zurücksetzen`` — entfernt alle Bedingungen. Die Einträge für Endung, Bewertung, Farbmarkierung, Auswahlstatus und Tag landen als entfernbare Bedingungen in der Filterzeile über den Vorschaubildern und kombinieren sich miteinander und mit einer Namenssuche
 
 Anzeigemodus (Raster / Liste)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

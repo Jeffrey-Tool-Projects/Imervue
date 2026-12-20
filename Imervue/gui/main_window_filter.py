@@ -18,6 +18,10 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.best_effort import best_effort
 
 
+# Conditions only the Filter menu sets; the filter row shows them as chips.
+MENU_ONLY_CONDITIONS = ("color", "kind", "cull")
+
+
 def _any_tag_label() -> str:
     return language_wrapper.language_word_dict.get("image_filter_any_tag", "Any tag")
 
@@ -38,6 +42,18 @@ class MainWindowFilterMixin:
         self._filter_bar.reset.clicked.connect(self._reset_image_filters)
         self.missing_batch_button.clicked.connect(self._show_missing_batch_menu)
         return self._filter_bar
+
+    def set_filter_condition(self, key: str, value: str) -> None:
+        """Set one condition of the browse filter (``""`` clears it) and apply the filter.
+
+        The Filter menu goes through here, so its rating, tag, colour label,
+        file type and cull state join the filter row's conditions instead of
+        replacing the list on their own.
+        """
+        state = self._filter_state()
+        state[key] = value or ""
+        self._restore_filter_state(state)
+        self._on_image_filter_changed()
 
     def _reset_image_filters(self) -> None:
         self._restore_filter_state({})
@@ -178,12 +194,16 @@ class MainWindowFilterMixin:
             self.date_to_filter.text() if hasattr(self, "date_to_filter") else "")
         if start and end and start > end:
             start = end = None
+        menu = getattr(self, "_menu_filter_conditions", {})
         return ImageFilterSpec(
             filename=self.image_filter.text() if hasattr(self, "image_filter") else "",
             tag=str(tag or ""),
             rating=str(rating or ""),
             date_from=start,
             date_to=end,
+            color=menu.get("color", ""),
+            kind=menu.get("kind", ""),
+            cull=menu.get("cull", ""),
         )
 
     def _current_filter_tag(self) -> str:
@@ -198,17 +218,21 @@ class MainWindowFilterMixin:
         return filter_date(value or "")
 
     def _filter_state(self) -> dict:
+        menu = getattr(self, "_menu_filter_conditions", {})
         return {
             "filename": self.image_filter.text() if hasattr(self, "image_filter") else "",
             "tag": self._current_filter_tag(),
             "rating": self.rating_filter.currentData() if hasattr(self, "rating_filter") else "",
             "date_from": self.date_from_filter.text() if hasattr(self, "date_from_filter") else "",
             "date_to": self.date_to_filter.text() if hasattr(self, "date_to_filter") else "",
+            **{key: menu.get(key, "") for key in MENU_ONLY_CONDITIONS},
         }
 
     def _restore_filter_state(self, state: dict | None) -> None:
         if not state:
             state = {}
+        self._menu_filter_conditions = {
+            key: str(state.get(key) or "") for key in MENU_ONLY_CONDITIONS}
         self._restoring_filter_controls = True
         try:
             if hasattr(self, "image_filter"):

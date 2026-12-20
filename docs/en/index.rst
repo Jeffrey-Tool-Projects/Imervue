@@ -410,7 +410,7 @@ Use the controls above the file tree to sort by name, modified time, creation ti
    * - Advanced filter
      - ``Filter`` > ``Advanced Filter…`` — resolution range, file size range, orientation (landscape / portrait / square), modified-date range
    * - Clear filters
-     - ``Filter`` > ``Clear Filter``
+     - ``Filter`` > ``Clear Filter`` — clears every condition. The extension, rating, colour-label, cull and tag entries join the filter row above the thumbnails as removable conditions, so they combine with each other and with a name search
 
 Browse Mode (Grid / List)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
