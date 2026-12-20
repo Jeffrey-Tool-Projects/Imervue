@@ -3415,4 +3415,6 @@ english_word_dict = {
     "paint_layer_ungroup": "Ungroup Layer",
     "paint_layer_toggle_group": "Show / Hide Group",
     "paint_layer_group_base": "Group",
+    "collections_menu": "Collections",
+    "collections_favourites": "Show Favourites",
 }

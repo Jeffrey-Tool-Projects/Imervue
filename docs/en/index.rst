@@ -347,7 +347,7 @@ Save frequently used images as bookmarks for quick access later.
    * - Add / remove bookmark
      - Press ``B`` in Deep Zoom mode
    * - Manage bookmarks
-     - ``File`` > ``Bookmarks``
+     - ``File`` > ``Collections`` > ``Bookmarks``
 
 Tags & Albums
 ^^^^^^^^^^^^^
@@ -361,7 +361,7 @@ Categorise your images with tags and albums. Tags live in the library together w
    * - Action
      - Method
    * - Open manager
-     - Press ``T`` or ``File`` > ``Tags & Albums``
+     - Press ``T`` or ``File`` > ``Collections`` > ``Tags & Albums``
    * - Tag an image
      - In Deep Zoom, right-click > ``Tags``; for selected thumbnails, right-click >
        ``Batch Operations`` > ``Add to Tag``

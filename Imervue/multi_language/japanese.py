@@ -3387,4 +3387,6 @@ japanese_word_dict = {
     "paint_layer_ungroup": "グループから外す",
     "paint_layer_toggle_group": "グループの表示 / 非表示",
     "paint_layer_group_base": "グループ",
+    "collections_menu": "コレクション",
+    "collections_favourites": "お気に入りを表示",
 }

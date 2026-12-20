@@ -961,7 +961,7 @@ Modern Dark и Modern Light отличаются более ясной нави�
 - New Window
 - Open File / Open Folder
 - Recent (папки + изображения)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)

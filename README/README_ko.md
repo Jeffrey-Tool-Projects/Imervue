@@ -913,7 +913,7 @@ Modern Dark와 Modern Light는 더 명확한 탐색, 패널 구분 및 키보드
 - New Window
 - Open File / Open Folder
 - Recent (폴더 + 이미지)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)

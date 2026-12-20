@@ -3371,4 +3371,6 @@ traditional_chinese_word_dict = {
     "paint_layer_ungroup": "移出群組",
     "paint_layer_toggle_group": "顯示／隱藏群組",
     "paint_layer_group_base": "群組",
+    "collections_menu": "收藏集",
+    "collections_favourites": "顯示最愛",
 }

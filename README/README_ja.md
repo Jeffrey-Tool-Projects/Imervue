@@ -912,7 +912,7 @@ Modern Dark と Modern Light は、わかりやすいナビゲーション、パ
 - New Window
 - Open File / Open Folder
 - Recent(フォルダ + 画像)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association(Windows)

@@ -352,7 +352,7 @@ Guarde las imágenes usadas con frecuencia como marcadores para acceder rápidam
    * - Añadir / quitar marcador
      - Pulse ``B`` en el modo Deep Zoom
    * - Gestionar marcadores
-     - ``File`` > ``Bookmarks``
+     - ``File`` > ``Collections`` > ``Bookmarks``
 
 Etiquetas y álbumes
 ^^^^^^^^^^^^^^^^^^^
@@ -366,7 +366,7 @@ Categorice sus imágenes con etiquetas y álbumes. Las etiquetas viven en la bib
    * - Acción
      - Método
    * - Abrir el gestor
-     - Pulse ``T`` o ``File`` > ``Tags & Albums``
+     - Pulse ``T`` o ``File`` > ``Collections`` > ``Tags & Albums``
    * - Etiquetar una imagen
      - En Deep Zoom, clic derecho > ``Tags``; para las miniaturas seleccionadas, clic derecho >
        ``Batch Operations`` > ``Add to Tag``

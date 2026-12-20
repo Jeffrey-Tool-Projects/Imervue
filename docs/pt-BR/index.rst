@@ -347,7 +347,7 @@ Salve imagens usadas com frequência como marcadores para acesso rápido posteri
    * - Adicionar / remover marcador
      - Pressione ``B`` no modo Deep Zoom
    * - Gerenciar marcadores
-     - ``Arquivo`` > ``Marcadores``
+     - ``Arquivo`` > ``Coleções`` > ``Marcadores``
 
 Tags e Álbuns
 ^^^^^^^^^^^^^
@@ -361,7 +361,7 @@ Categorize suas imagens com tags e álbuns. As tags ficam na biblioteca junto co
    * - Ação
      - Método
    * - Abrir gerenciador
-     - Pressione ``T`` ou ``Arquivo`` > ``Tags e Álbuns``
+     - Pressione ``T`` ou ``Arquivo`` > ``Coleções`` > ``Tags e Álbuns``
    * - Marcar uma imagem com tag
      - No Deep Zoom, clique com o botão direito > ``Tags``; para miniaturas selecionadas, clique
        com o botão direito > ``Operações em Lote`` > ``Adicionar à Tag``

@@ -70,8 +70,7 @@ def test_file_menu_entries_in_order(window):
         _lang("main_window_open_image"), _lang("main_window_open_folder"),
         _lang("file_open_in_paint", "Open Current Image in Paint"),
         _lang("recent_menu_title", "Recent"),
-        _lang("bookmark_title", "Bookmarks"),
-        _lang("tag_album_title", "Tags & Albums").replace("&", "&&"), "",
+        _lang("collections_menu", "Collections"), "",
         _lang("recycle_bin_title", "Recycle Bin"),
         _lang("file_menu_commit_pending", "Empty Pending Deletions to Recycle Bin ({count})…").format(
             count=0), "",
@@ -114,7 +113,9 @@ def test_file_entries_trigger_their_handlers(window, monkeypatch):
     by_text = {a.text(): a for a in menu.actions()}
     for key in ("main_window_open_image", "main_window_open_folder"):
         by_text[_lang(key)].trigger()
-    by_text[_lang("bookmark_title", "Bookmarks")].trigger()
+    collections = next(a.menu() for a in menu.actions()
+                       if a.text() == _lang("collections_menu", "Collections"))
+    {a.text(): a for a in collections.actions()}[_lang("bookmark_title", "Bookmarks")].trigger()
     by_text[_lang("preferences_title", "Preferences")].trigger()
     assert seen == [("open_image", window), ("open_folder", window),
                     ("_open_bookmarks", window), ("_open_preferences", window)]
@@ -231,3 +232,27 @@ def test_commit_pending_with_nothing_pending_asks_nothing(window, monkeypatch):
     monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: pytest.fail("asked"))
     window.viewer.undo_stack = []
     assert fm.confirm_commit_pending(window) is False
+
+
+def test_collections_gather_bookmarks_albums_tray_and_favourites(window, monkeypatch):
+    seen = []
+    for name in ("_open_bookmarks", "_open_tag_album", "_open_staging_tray", "_show_favourites"):
+        monkeypatch.setattr(fm, name, lambda ui, n=name: seen.append(n))
+    menu = fm.build_file_menu(window)
+    collections = next(a.menu() for a in menu.actions()
+                       if a.text() == _lang("collections_menu", "Collections"))
+    actions = collections.actions()
+    assert [a.text() for a in actions] == [
+        _lang("collections_favourites", "Show Favourites"), _lang("bookmark_title", "Bookmarks"),
+        _lang("tag_album_title", "Tags & Albums").replace("&", "&&"),
+        _lang("staging_tray_title", "Staging Tray")]
+    for action in actions:
+        action.trigger()
+    assert seen == ["_show_favourites", "_open_bookmarks", "_open_tag_album", "_open_staging_tray"]
+
+
+def test_show_favourites_sets_the_favourite_rating_condition():
+    calls = []
+    ui = type("UI", (), {"set_filter_condition": lambda self, k, v: calls.append((k, v))})()
+    fm._show_favourites(ui)
+    assert calls == [("rating", "fav")]

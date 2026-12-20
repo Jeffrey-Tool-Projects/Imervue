@@ -344,7 +344,7 @@ Enregistrez les images fréquemment utilisées comme signets pour un accès rapi
    * - Ajouter / supprimer un signet
      - Appuyez sur ``B`` en mode Deep Zoom
    * - Gérer les signets
-     - ``Fichier`` > ``Signets``
+     - ``Fichier`` > ``Collections`` > ``Signets``
 
 Tags et albums
 ^^^^^^^^^^^^^^
@@ -358,7 +358,7 @@ Classez vos images par tags et albums. Les tags vivent dans la bibliothèque ave
    * - Action
      - Méthode
    * - Ouvrir le gestionnaire
-     - Appuyez sur ``T`` ou ``Fichier`` > ``Tags et albums``
+     - Appuyez sur ``T`` ou ``Fichier`` > ``Collections`` > ``Tags et albums``
    * - Marquer une image
      - En Deep Zoom, clic droit > ``Tags`` ; pour les vignettes sélectionnées, clic droit >
        ``Opérations par lots`` > ``Ajouter au tag``

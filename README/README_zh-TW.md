@@ -914,7 +914,7 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 - New Window
 - Open File / Open Folder
 - Recent（資料夾 + 影像）
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association（Windows）

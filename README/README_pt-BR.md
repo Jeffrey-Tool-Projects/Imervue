@@ -943,7 +943,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 - New Window
 - Open File / Open Folder
 - Recent (pastas + imagens)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)

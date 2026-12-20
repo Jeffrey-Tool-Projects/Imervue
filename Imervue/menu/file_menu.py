@@ -55,7 +55,7 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
 
 
 def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, lang) -> None:
-    """New window, open image/folder, Recent, bookmarks, tags & albums."""
+    """New window, open image/folder, Recent, and the Collections submenu."""
     # 新視窗
     new_window_action = file_menu.addAction(lang.get("menu_new_window", "New Window"))
     new_window_action.triggered.connect(lambda: _open_new_window(ui_we_want_to_set))
@@ -80,14 +80,36 @@ def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, la
 
     build_recent_menu(ui_we_want_to_set=ui_we_want_to_set, menu=file_menu)
 
-    # 書籤管理
-    bookmark_action = file_menu.addAction(lang.get("bookmark_title", "Bookmarks"))
-    bookmark_action.triggered.connect(lambda: _open_bookmarks(ui_we_want_to_set))
+    _add_collections_menu(ui_we_want_to_set, file_menu, lang)
 
-    # 標籤與相簿管理
-    tag_album_action = file_menu.addAction(
-        mnemonic_safe(lang.get("tag_album_title", "Tags & Albums")))
-    tag_album_action.triggered.connect(lambda: _open_tag_album(ui_we_want_to_set))
+
+def _add_collections_menu(ui: ImervueMainWindow, file_menu: QMenu, lang) -> None:
+    """File > Collections: the places photos are gathered by hand, in one submenu.
+
+    Bookmarks, Tags & Albums, the Staging Tray and the favourites used to sit
+    in three different menus.
+    """
+    collections = file_menu.addMenu(lang.get("collections_menu", "Collections"))
+    collections.setObjectName("file.collections")
+    for key, fallback, slot in (
+        ("collections_favourites", "Show Favourites", lambda: _show_favourites(ui)),
+        ("bookmark_title", "Bookmarks", lambda: _open_bookmarks(ui)),
+        ("tag_album_title", "Tags & Albums", lambda: _open_tag_album(ui)),
+        ("staging_tray_title", "Staging Tray", lambda: _open_staging_tray(ui)),
+    ):
+        action = collections.addAction(mnemonic_safe(lang.get(key, fallback)))
+        action.triggered.connect(slot)
+
+
+def _show_favourites(ui: ImervueMainWindow) -> None:
+    """Narrow the thumbnails to favourites: the filter row's Favorited rating."""
+    from Imervue.image.browser_state_query import FAVOURITES
+    ui.set_filter_condition("rating", FAVOURITES)
+
+
+def _open_staging_tray(ui: ImervueMainWindow) -> None:
+    from Imervue.menu.extra_tools_open_views import _open_staging_tray as open_tray
+    open_tray(ui)
 
 
 def _pending_count(window) -> int:

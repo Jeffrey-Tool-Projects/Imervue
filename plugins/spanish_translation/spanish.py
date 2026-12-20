@@ -2048,4 +2048,6 @@ spanish_word_dict.update({
     "paint_layer_ungroup": "Desagrupar capa",
     "paint_layer_toggle_group": "Mostrar / ocultar grupo",
     "paint_layer_group_base": "Grupo",
+    "collections_menu": "Colecciones",
+    "collections_favourites": "Mostrar favoritas",
 })

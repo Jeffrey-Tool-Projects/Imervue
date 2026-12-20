@@ -347,7 +347,7 @@ Häufig verwendete Bilder als Lesezeichen für schnellen späteren Zugriff speic
    * - Lesezeichen hinzufügen / entfernen
      - ``B`` im Deep-Zoom-Modus drücken
    * - Lesezeichen verwalten
-     - ``Datei`` > ``Lesezeichen``
+     - ``Datei`` > ``Sammlungen`` > ``Lesezeichen``
 
 Tags und Alben
 ^^^^^^^^^^^^^^
@@ -361,7 +361,7 @@ Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchi
    * - Aktion
      - Methode
    * - Manager öffnen
-     - ``T`` drücken oder ``Datei`` > ``Tags und Alben``
+     - ``T`` drücken oder ``Datei`` > ``Sammlungen`` > ``Tags und Alben``
    * - Bild taggen
      - In Deep Zoom Rechtsklick > ``Tags``; für ausgewählte Miniaturansichten Rechtsklick >
        ``Stapeloperationen`` > ``Zu Tag hinzufügen``

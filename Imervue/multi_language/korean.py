@@ -3390,4 +3390,6 @@ korean_word_dict = {
     "paint_layer_ungroup": "그룹에서 빼기",
     "paint_layer_toggle_group": "그룹 표시 / 숨기기",
     "paint_layer_group_base": "그룹",
+    "collections_menu": "컬렉션",
+    "collections_favourites": "즐겨찾기 보기",
 }

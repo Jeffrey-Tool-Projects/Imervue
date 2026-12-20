@@ -971,7 +971,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 - New Window
 - Open File / Open Folder
 - Recent (folders + images)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)

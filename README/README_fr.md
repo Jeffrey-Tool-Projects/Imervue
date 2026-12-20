@@ -915,7 +915,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 - New Window
 - Open File / Open Folder
 - Recent (dossiers + images)
-- Bookmarks / Tags & Albums
+- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
