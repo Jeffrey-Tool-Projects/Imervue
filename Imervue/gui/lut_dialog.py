@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.dialog_rows import folder_picker_row, open_path_into
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -97,10 +98,7 @@ class LutDialog(QDialog):
         new = Recipe(**{f.name: getattr(old, f.name) for f in old.__dataclass_fields__.values()})
         new.lut_path = self._path_edit.text().strip()
         new.lut_intensity = self._intensity.value() / _SLIDER_STEPS
-        recipe_store.set_for_path(self._path, new)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, new, "LUT")
         self.accept()
 
 

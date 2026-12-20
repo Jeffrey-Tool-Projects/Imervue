@@ -189,3 +189,22 @@ def test_reload_with_recipe_saves_view_before_clearing():
     )
     GPUImageView.reload_current_image_with_recipe(fake, "a")
     assert events == [("discard", "a"), "save", "cancel", "clear", ("load", "a")]
+
+
+def test_reload_with_recipe_hands_the_stored_recipe_to_a_hidden_modify_panel():
+    # The Modify panel keeps its own copy of the recipe even while its tab is
+    # hidden; a dialog's edit must reach it, or its next slider tick commits
+    # the stale copy over the edit.
+    adopted: list = []
+    fake = SimpleNamespace(
+        model=SimpleNamespace(images=["a"]),
+        current_index=0,
+        _prefetch=SimpleNamespace(discard=lambda p: None),
+        _save_view_state=lambda: None,
+        _cancel_deep_zoom_worker=lambda: None,
+        _clear_deep_zoom=lambda: None,
+        load_deep_zoom_image=lambda p: None,
+        _develop_panel=SimpleNamespace(reload_from_store=adopted.append),
+    )
+    GPUImageView.reload_current_image_with_recipe(fake, "a")
+    assert adopted == ["a"]

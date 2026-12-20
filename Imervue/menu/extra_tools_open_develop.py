@@ -106,6 +106,7 @@ def _open_flatten_field(ui: ImervueMainWindow) -> None:
 
 
 def _open_layers(ui: ImervueMainWindow) -> None:
+    from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
     from Imervue.gui.layers_dialog import open_layers_dialog
     from Imervue.image.recipe import Recipe
     from Imervue.image.recipe_store import recipe_store
@@ -119,15 +120,9 @@ def _open_layers(ui: ImervueMainWindow) -> None:
     new_layers = open_layers_dialog(recipe, parent=ui)
     if new_layers is None:
         return
-    new_recipe = Recipe(
-        **{f.name: getattr(recipe, f.name) for f in recipe.__dataclass_fields__.values()}
-    )
-    new_recipe.extra = dict(recipe.extra)
+    new_recipe = working_recipe(path)
     new_recipe.extra["layers"] = new_layers
-    recipe_store.set_for_path(path, new_recipe)
-    hook = getattr(viewer, "reload_current_image_with_recipe", None)
-    if callable(hook):
-        hook(path)
+    commit_recipe(viewer, path, new_recipe, "Layers")
 
 
 def _open_masks(ui: ImervueMainWindow):

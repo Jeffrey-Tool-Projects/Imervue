@@ -35,6 +35,7 @@ from Imervue.image.face_detection import (
     face_tags_from_dict_list,
     face_tags_to_dict_list,
 )
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -225,7 +226,7 @@ class FaceDetectionDialog(QDialog):
         })
         new.extra = dict(old.extra)
         new.extra["face_tags"] = face_tags_to_dict_list(self._tags)
-        recipe_store.set_for_path(self._path, new)
+        commit_recipe(self._viewer, self._path, new, "Face tags")
         self.accept()
 
 

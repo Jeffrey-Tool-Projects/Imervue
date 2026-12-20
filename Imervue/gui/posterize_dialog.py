@@ -31,6 +31,7 @@ from Imervue.image.posterize import (
     PosterizeOptions,
     ThresholdOptions,
 )
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -121,7 +122,7 @@ class PosterizeDialog(QDialog):
         return buttons
 
     def _commit(self) -> None:
-        recipe = recipe_store.get_for_path(self._path) or Recipe()
+        recipe = working_recipe(self._path)
         recipe.extra["threshold"] = ThresholdOptions(
             enabled=self._threshold_check.isChecked(),
             level=int(self._threshold_slider.value()),
@@ -130,10 +131,7 @@ class PosterizeDialog(QDialog):
             enabled=self._posterize_check.isChecked(),
             levels=int(self._posterize_slider.value()),
         ).to_dict()
-        recipe_store.set_for_path(self._path, recipe)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, recipe, "Posterize")
         self.accept()
 
 

@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -272,10 +273,7 @@ class ToneCurveDialog(QDialog):
         })
         for field_name in self._curves:
             setattr(new, field_name, list(self._curves[field_name]))
-        recipe_store.set_for_path(self._path, new)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, new, "Tone Curve")
         self.accept()
 
 

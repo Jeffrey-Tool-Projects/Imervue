@@ -1105,3 +1105,30 @@ def test_another_pictures_edit_on_top_is_left_alone(viewer_stack, sample_file, t
     p._btn_undo.click()  # noqa: SLF001
     assert stack.index() == 1
     assert store.get_for_path(other).exposure == pytest.approx(1.0)
+
+
+def test_an_outside_edit_is_adopted_and_survives_the_next_slider_tick(viewer_stack, sample_file):
+    """A dialog's edit was wiped: the panel committed its stale copy on the next slider move."""
+    from Imervue.image.recipe import Recipe
+    p, store, _stack = viewer_stack
+    path = str(sample_file)
+    p.bind_to_path(path)
+    store.set_for_path(path, Recipe(exposure=0.3, extra={"levels": {"enabled": True}}))
+    p.reload_from_store(path)
+    assert p._exposure.value() == 30  # noqa: SLF001
+    p._contrast.setValue(20)  # noqa: SLF001
+    p._debounce.timeout.emit()  # noqa: SLF001 - commit the slider edit now
+    stored = store.get_for_path(path)
+    assert stored.exposure == pytest.approx(0.3)
+    assert stored.contrast == pytest.approx(0.2)
+    assert stored.extra["levels"] == {"enabled": True}
+
+
+def test_reload_from_store_ignores_another_picture(panel, sample_file, tmp_path):
+    from Imervue.image.recipe import Recipe
+    p, store = panel
+    p.bind_to_path(str(sample_file))
+    other = str(tmp_path / "other.png")
+    store.set_for_path(other, Recipe(exposure=0.8))
+    p.reload_from_store(other)
+    assert p._exposure.value() == 0  # noqa: SLF001

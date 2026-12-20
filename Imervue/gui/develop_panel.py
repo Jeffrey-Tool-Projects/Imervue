@@ -202,6 +202,26 @@ class DevelopPanel(
 
         self._sync_save_controls()
 
+    def reload_from_store(self, path: str) -> None:
+        """Adopt *path*'s stored recipe after something outside the panel changed it.
+
+        A dialog (Levels, Tone Curve, …) or an undo step can rewrite the
+        recipe while this panel holds its own copy; without this the next
+        slider tick would commit that stale copy over the dialog's edit. A
+        no-op for another picture, or when the store already matches what the
+        panel shows (the panel's own commit coming back).
+        """
+        if self._path is None or path != self._path:
+            return
+        stored = recipe_store.get_for_path(path) or Recipe()
+        if stored == self._current:
+            return
+        self._debounce.stop()
+        self._current = stored
+        self._committed = Recipe.from_dict(stored.to_dict())
+        self._sync_sliders()
+        self._refresh_canvas_base()
+
     def current_recipe(self) -> Recipe:
         return Recipe.from_dict(self._current.to_dict())
 

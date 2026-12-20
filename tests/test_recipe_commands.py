@@ -94,3 +94,45 @@ class TestEditRecipeCommand:
         cmd.redo()
         # The stored recipe must reflect the snapshot, not the later mutation.
         assert store.get_for_path(image_path).brightness == pytest.approx(0.5)
+
+
+class TestCommitRecipe:
+    """Dialogs commit their recipe edits through ``commit_recipe``."""
+
+    def test_pushes_one_undoable_step(self, store, image_path, qapp):
+        from PySide6.QtGui import QUndoStack
+        gui = _FakeGui()
+        gui.undo_manager = QUndoStack()
+        try:
+            assert recipe_commands.commit_recipe(gui, image_path, Recipe(brightness=0.4), "Levels")
+            assert store.get_for_path(image_path).brightness == pytest.approx(0.4)
+            assert gui.undo_manager.count() == 1
+            assert gui.undo_manager.undoText() == "Levels"
+            gui.undo_manager.undo()
+            assert (store.get_for_path(image_path) or Recipe()).brightness == pytest.approx(0.0)
+            assert gui.reloads == [image_path, image_path]
+        finally:
+            gui.undo_manager.deleteLater()
+
+    def test_unchanged_recipe_adds_no_step(self, store, image_path):
+        gui = _FakeGui()
+        assert recipe_commands.commit_recipe(gui, image_path, Recipe(), "Levels") is False
+        assert gui.reloads == []
+
+    def test_without_an_undo_stack_it_still_stores_and_reloads(self, store, image_path):
+        gui = _FakeGui()
+        assert recipe_commands.commit_recipe(gui, image_path, Recipe(contrast=0.2), "Curve")
+        assert store.get_for_path(image_path).contrast == pytest.approx(0.2)
+        assert gui.reloads == [image_path]
+
+    def test_working_recipe_is_an_independent_copy(self, store, image_path):
+        store.set_for_path(image_path, Recipe(brightness=0.1))
+        copy = recipe_commands.working_recipe(image_path)
+        copy.brightness = 0.9
+        copy.extra["levels"] = {"enabled": True}
+        stored = store.get_for_path(image_path)
+        assert stored.brightness == pytest.approx(0.1)
+        assert "levels" not in stored.extra
+
+    def test_working_recipe_without_a_stored_one_is_blank(self, store, image_path):
+        assert recipe_commands.working_recipe(image_path) == Recipe()

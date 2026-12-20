@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-13 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `fix/paint-file-workflows-and-ui` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-20 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `ux-overhaul` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 939 | 172,732 |
+| `tests/` | 940 | 172,897 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,468 |
-| `Imervue/gui/` | 256 | 40,337 |
+| `Imervue/gui/` | 256 | 40,331 |
 | `Imervue/image/` | 154 | 16,330 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,136 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,172 |
 | `Imervue/multi_language/` | 9 | 16,774 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,274 |
-| `Imervue/menu/` | 25 | 4,056 |
+| `Imervue/menu/` | 25 | 4,051 |
 | `Imervue/` 根層 | 17 | 2,099 |
 | `Imervue/plugin/` | 23 | 3,344 |
 | `Imervue/system/` | 35 | 3,718 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,800 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,003** | **354,458** |
+| **總計** | **2,004** | **354,648** |
 
-其中 `Imervue/` 套件本身 956 檔 / 162,747 行。
+其中 `Imervue/` 套件本身 956 檔 / 162,772 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -353,7 +353,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `output_policy.py` | 110 | process-wide 目的地預約、rename/skip/replace、來源取代同意與取消前 atomic commit |
 
 
-130 個模組、15,593 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+154 個模組、16,330 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -474,7 +474,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `gpu_image_view.py` | 358 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
-| `view_recipe.py` | 83 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom） |
+| `view_recipe.py` | 87 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
 | `view_browse_actions.py` | 100 | `ViewBrowseActionsMixin`：當前路徑、狀態列同步、書籤切換、剪貼簿貼上、快捷鍵動作、瀏覽歷史、色標／cull、隨機跳圖、縮放位置記憶與本地化 toast |
 | `view_resources.py` | 216 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 123 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
@@ -580,7 +580,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `keyboard_actions.py` | 343 | 鍵盤快捷動作實作（Ctrl+C 複製檢視器顯示的金字塔底層，沒有時才解碼檔案；評分 `rate_current_image` 與我的最愛 `toggle_favorite` 作用在 `resolve_cull_targets` 的照片上，全都已是那個狀態時清除；兩者都可用 `targets=` 指定照片） |
 | `lossless_rotate.py` | 115 | 90° 旋轉檔案：JPEG 只改 EXIF 轉向標籤（`jpeg_orientation`，不需 piexif、其餘位元組不變）；其他格式從檢視器看到的影像轉後原子重存，以 `in_place_save.carried_save_kwargs` 帶回 metadata 與壓縮設定；RAW、多影格等無法完整寫回的檔案拒絕處理；經 `recipe_store.carry_recipe` 讓 Modify recipe 跟著轉（`recipe.turned_with_file`） |
 | `drag_out.py` | 75 | 從圖磚拖出檔案 URI 到 Explorer / Chrome / Discord |
-| `recipe_commands.py` | 65 | `EditRecipeCommand`：顯影編輯的 undo/redo（存新舊 recipe dict） |
+| `recipe_commands.py` | 97 | `EditRecipeCommand`：顯影編輯的 undo/redo（存新舊 recipe dict）；`commit_recipe()` 讓所有 recipe 對話框推入同一個 undo stack，`working_recipe()` 給可編輯的獨立副本 |
 
 ### 6.11 `Imervue/library/`
 
@@ -644,13 +644,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-252 個檔、39,157 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+256 個檔、40,331 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `develop_panel.py` | 372 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
+| `develop_panel.py` | 392 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
 | `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
 | `develop_canvas_lifecycle.py` | 205 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
 | `develop_canvas_save.py` | 131 | `DevelopCanvasSaveMixin`：套用裁切、註解烘焙存回原檔（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
@@ -767,19 +767,19 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）
 
-`tone_curve_dialog.py`(288) · `levels_dialog.py`(169) · `channel_mixer_dialog.py`(148) ·
-`hsl_mixer_dialog.py`(131) · `split_toning_dialog.py`(114) · `gradient_map_dialog.py`(165) ·
-`colormap_dialog.py`(92) · `lut_dialog.py`(111) · `posterize_dialog.py`(157) ·
+`tone_curve_dialog.py`(286) · `levels_dialog.py`(167) · `channel_mixer_dialog.py`(146) ·
+`hsl_mixer_dialog.py`(131) · `split_toning_dialog.py`(111) · `gradient_map_dialog.py`(163) ·
+`colormap_dialog.py`(92) · `lut_dialog.py`(109) · `posterize_dialog.py`(155) ·
 `solarize_dialog.py`(140) · `velvia_dialog.py`(84) · `film_negative_dialog.py`(81) ·
 `filmic_tonemap_dialog.py`(106) · `tone_equalizer_dialog.py`(96) · `detail_equalizer_dialog.py`(91) ·
 `auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(121) · `clahe_dialog.py`(101) ·
 `defringe_dialog.py`(95) · `graduated_density_dialog.py`(113) · `soft_proof_dialog.py`(128) ·
-`develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(159) · `before_after_dialog.py`(174) 分割滑桿對照 ·
-`layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(223) 局部調整遮罩
+`develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(174) 分割滑桿對照 ·
+`layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
 
-`glow_dialog.py`(159) · `emboss_dialog.py`(96) · `film_grain_dialog.py`(135) · `lens_flare_dialog.py`(134) ·
+`glow_dialog.py`(159) · `emboss_dialog.py`(96) · `film_grain_dialog.py`(133) · `lens_flare_dialog.py`(132) ·
 `frosted_glass_dialog.py`(85) · `dither_dialog.py`(92) · `distort_dialog.py`(102) · `polar_dialog.py`(80) ·
 `kaleidoscope_dialog.py`(81) · `pixel_sort_dialog.py`(107) · `meme_dialog.py`(95) ·
 `photo_frame_dialog.py`(120) · `scale_bar_dialog.py`(107) · `anaglyph_dialog.py`(112) ·
@@ -789,9 +789,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 幾何 / 修補 / 多圖
 
 `crop_straighten_dialog.py`(207) · `auto_straighten_dialog.py`(192) · `lens_correction_dialog.py`(153) ·
-`smart_crop_dialog.py`(126) 顯著性裁切建議 · `tiny_planet_dialog.py`(113) ·
+`smart_crop_dialog.py`(123) 顯著性裁切建議 · `tiny_planet_dialog.py`(113) ·
 `clone_stamp_dialog.py`(205) · `healing_brush_dialog.py`(241) · `sky_replace_dialog.py`(139) ·
-`portrait_retouch_dialog.py`(163) · `noise_sharpen_dialog.py`(152) · `face_detection_dialog.py`(236) ·
+`portrait_retouch_dialog.py`(163) · `noise_sharpen_dialog.py`(152) · `face_detection_dialog.py`(237) ·
 `hdr_merge_dialog.py`(148) · `panorama_dialog.py`(160) · `focus_stack_dialog.py`(148) ·
 `stack_blend_dialog.py`(168) · `collage_dialog.py`(87) · `deflicker_dialog.py`(241) 縮時去閃（檢視器解碼；輸出到 `deflickered/`，可寫回的格式沿用並帶 EXIF，RAW 存 PNG） ·
 `id_photo_sheet_dialog.py`(107) · `print_layout_dialog.py`(222)
@@ -833,7 +833,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `extra_tools_menu.py` | 441 | **最大的選單**：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop / Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
-| `extra_tools_open_develop.py` | 146 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果寫回 recipe 副本並重新載入） |
+| `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
 | `extra_tools_open_effects.py` | 174 | Develop 的創意特效、Retouch & Transform、Multi-Image 子選單的 `_open_*` 進入點 |
 | `right_click_menu.py` | 180 | Compose the ordered context menu and preserve action entry points. |
 | `right_click_current.py` | 100 | Build current-image clipboard, reveal, export, wallpaper and OCR actions. |
@@ -857,7 +857,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-235 個檔、44,967 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+235 個檔、45,468 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 

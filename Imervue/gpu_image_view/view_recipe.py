@@ -78,6 +78,10 @@ class ViewRecipeMixin:
             self._cancel_deep_zoom_worker()
             self._clear_deep_zoom()
             self.load_deep_zoom_image(path)
-            # Re-bind the develop panel so slider labels reflect the new recipe.
-            if self._develop_panel is not None and self._develop_panel.isVisible():
-                self._develop_panel.bind_to_path(path)
+        # The Modify panel keeps a working copy of the recipe even while its
+        # tab is hidden; give it the stored one so it neither shows stale
+        # sliders nor commits them over this edit.
+        panel = self._develop_panel
+        reload_from_store = getattr(panel, "reload_from_store", None)
+        if callable(reload_from_store):
+            reload_from_store(path)

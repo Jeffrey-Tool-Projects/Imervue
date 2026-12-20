@@ -28,6 +28,7 @@ from Imervue.image.masks import (
     masks_from_dict_list,
     masks_to_dict_list,
 )
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -207,12 +208,9 @@ class MasksDialog(QDialog):
         m.feather = self._feather.value()
 
     def _save(self) -> None:
-        recipe = recipe_store.get_for_path(self._path) or Recipe()
+        recipe = working_recipe(self._path)
         recipe.extra["masks"] = masks_to_dict_list(self._masks)
-        recipe_store.set_for_path(self._path, recipe)
-        reload_fn = getattr(self._viewer, "reload_current_image", None)
-        if callable(reload_fn):
-            reload_fn()
+        commit_recipe(self._viewer, self._path, recipe, "Masks")
         self.accept()
 
 
