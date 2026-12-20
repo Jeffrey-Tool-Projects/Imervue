@@ -108,6 +108,9 @@ class DevelopCanvasLifecycleMixin:
         # Ctrl+S overwrites (after the one-time confirmation), matching the
         # Overwrite button; Ctrl+Shift+S saves a copy, like everywhere else.
         self._canvas.save_requested.connect(self._save_annotation)
+        # Ctrl+Z / Ctrl+Y take back strokes and develop edits in one order.
+        self._canvas.undo_handler = self.undo_last_edit
+        self._canvas.redo_handler = self.redo_last_edit
         self._canvas.save_copy_requested.connect(self._save_copy)
         # Hold the backslash key to see the photo without its adjustments.
         self._canvas.compare_requested.connect(self._hold_to_compare)

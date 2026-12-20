@@ -569,7 +569,7 @@ Ajustements d'image (panneau de droite, partie basse)
 Ces ajustements sont **non destructifs**. Chaque curseur écrit dans une recette d'édition stockée
 par image ; appuyez sur ``Réinitialiser`` à tout moment pour restaurer l'original, ou sur ``Annuler`` / ``Rétablir``
 sous les curseurs pour parcourir les modifications une à une. Les recettes survivent aux redémarrages et peuvent être exportées / synchronisées
-via le flux de fichiers annexes XMP décrit dans la section Métadonnées. Maintenez ``\`` sur le canevas pour voir la photo sans ses réglages (même rotation et même recadrage) ; relâchez pour revenir.
+via le flux de fichiers annexes XMP décrit dans la section Métadonnées. Maintenez ``\`` sur le canevas pour voir la photo sans ses réglages (même rotation et même recadrage) ; relâchez pour revenir. ``Ctrl + Z`` / ``Ctrl + Y`` sur le canevas annulent traits et retouches de développement (curseurs, recadrage, préréglages) dans l'ordre où vous les avez faits.
 
 Le fichier sur disque ne change que si vous le demandez. **Apply Crop** ne fait que régler le recadrage de la recette (un deuxième recadrage resserre le premier ; Ctrl+Z ou Réinitialiser rend le reste), il fonctionne donc aussi sur un RAW d'appareil ou un HEIC. Le **Save** des annotations réécrit le résultat dans le fichier en conservant ses EXIF (appareil, date de prise de vue, GPS), son XMP et sa résolution (DPI), et demande un nouveau fichier pour un RAW d'appareil, un HEIC ou un fichier animé / multipage. Les outils à usage unique (CLAHE, mélangeur TSL, cadre photo, redressement
 automatique…) enregistrent leur résultat à côté de l'original sous

@@ -579,7 +579,7 @@ Estos ajustes son **no destructivos**. Cada deslizador escribe en una receta de 
 almacenada por imagen; pulse ``Reset`` en cualquier momento para restaurar el original, o
 ``Undo`` / ``Redo`` bajo los deslizadores para avanzar o retroceder por los cambios individuales.
 Las recetas sobreviven a los reinicios y se pueden exportar / sincronizar mediante el flujo de
-archivos secundarios XMP descrito en la sección Metadatos. Mantén ``\`` sobre el lienzo para ver la foto sin sus ajustes (misma rotación y recorte); al soltar vuelve.
+archivos secundarios XMP descrito en la sección Metadatos. Mantén ``\`` sobre el lienzo para ver la foto sin sus ajustes (misma rotación y recorte); al soltar vuelve. ``Ctrl + Z`` / ``Ctrl + Y`` sobre el lienzo deshacen trazos y ediciones de revelado (deslizadores, recorte, ajustes) en el orden en que se hicieron.
 
 El archivo en disco solo cambia cuando lo pides. **Apply Crop** solo fija el recorte de la receta (un segundo recorte estrecha el primero; Ctrl+Z o Restablecer devuelven el resto), así que también funciona con un RAW de cámara o un HEIC. El **Save** de anotaciones escribe el resultado sobre el archivo, conserva su EXIF (cámara, fecha de captura, GPS), XMP y DPI, y pide un archivo nuevo para un RAW de cámara, un HEIC o un archivo animado / de varias páginas. Las herramientas de un solo paso (CLAHE, mezclador HSL, marco de foto, enderezado
 automático…) guardan el resultado junto al original como ``photo_clahe.png``;

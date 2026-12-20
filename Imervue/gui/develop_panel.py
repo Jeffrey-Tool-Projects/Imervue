@@ -37,6 +37,7 @@ from Imervue.gui.develop_canvas_save import DevelopCanvasSaveMixin
 from Imervue.gui.develop_drawing_tools import DevelopDrawingToolsMixin
 from Imervue.gui.develop_preview_panel import DevelopPreviewMixin
 from Imervue.gui.develop_right_panel import DevelopRightPanelMixin
+from Imervue.gui.develop_unified_undo import UnifiedUndoMixin
 from Imervue.image.in_place_save import can_rewrite_in_place
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
@@ -70,6 +71,7 @@ class DevelopPanel(
     DevelopCanvasSaveMixin,
     DevelopAdjustmentsMixin,
     DevelopAnnotationDraftsMixin,
+    UnifiedUndoMixin,
     QWidget,
 ):
     """Controller that builds the left/right panels for the Modify tab.
@@ -147,6 +149,7 @@ class DevelopPanel(
         # Inline annotation canvas — created lazily when an image is bound.
         self._canvas: AnnotationCanvas | None = None
         self._canvas_undo_stack = QUndoStack(self)
+        self._init_unified_undo()
         self._canvas_source_path: str | None = None
         self._init_annotation_drafts()
         # Save-feedback toast, parented to (and freed with) the current canvas.
@@ -193,6 +196,7 @@ class DevelopPanel(
             return
 
         if self._canvas_source_path != path:
+            self._reset_edit_history()
             # New image — load the saved recipe from the store.
             self._current = recipe_store.get_for_path(path) or Recipe()
             self._committed = Recipe.from_dict(self._current.to_dict())
@@ -395,3 +399,4 @@ class DevelopPanel(
             self.recipe_committed.emit(self._path, old_recipe, new_recipe)
         finally:
             self._committing = False
+        self._note_recipe_commit()

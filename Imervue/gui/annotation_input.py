@@ -76,13 +76,17 @@ class AnnotationInputMixin:
         standalone dialog the Save/Undo/Redo QActions claim the chords first,
         so this only takes effect where nothing else does.
         """
+        # The Modify tab hands in its own Undo / Redo (strokes and develop
+        # edits in one order); the standalone editor keeps the stroke stack.
+        undo = getattr(self, "undo_handler", None) or self._undo_stack.undo
+        redo = getattr(self, "redo_handler", None) or self._undo_stack.redo
         actions = {
             (Qt.Key.Key_S, False): self.save_requested.emit,
             (Qt.Key.Key_S, True): self.save_copy_requested.emit,
-            (Qt.Key.Key_Z, False): self._undo_stack.undo,
-            (Qt.Key.Key_Z, True): self._undo_stack.redo,
-            (Qt.Key.Key_Y, False): self._undo_stack.redo,
-            (Qt.Key.Key_Y, True): self._undo_stack.redo,
+            (Qt.Key.Key_Z, False): undo,
+            (Qt.Key.Key_Z, True): redo,
+            (Qt.Key.Key_Y, False): redo,
+            (Qt.Key.Key_Y, True): redo,
         }
         action = actions.get((key, shift))
         if action is None:

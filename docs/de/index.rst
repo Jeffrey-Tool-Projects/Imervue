@@ -573,7 +573,7 @@ Diese Anpassungen sind **nicht-destruktiv**. Jeder Schieberegler schreibt in ein
 Edit-Recipe; mit ``Zurücksetzen`` jederzeit den Originalzustand wiederherstellen oder mit
 ``Rückgängig`` / ``Wiederholen`` unter den Schiebereglern einzelne Änderungen schrittweise
 durchgehen. Recipes überleben Neustarts und können über den im Metadaten-Abschnitt
-beschriebenen XMP-Sidecar-Workflow exportiert / synchronisiert werden. Halten Sie ``\`` auf der Leinwand gedrückt, um das Foto ohne seine Anpassungen zu sehen (gleiche Drehung und gleicher Zuschnitt); loslassen kehrt zurück.
+beschriebenen XMP-Sidecar-Workflow exportiert / synchronisiert werden. Halten Sie ``\`` auf der Leinwand gedrückt, um das Foto ohne seine Anpassungen zu sehen (gleiche Drehung und gleicher Zuschnitt); loslassen kehrt zurück. ``Ctrl + Z`` / ``Ctrl + Y`` auf der Leinwand nehmen Striche und Entwicklungsänderungen (Regler, Zuschnitt, Vorgaben) in der Reihenfolge zurück, in der sie gemacht wurden.
 
 Die Datei auf der Festplatte ändert sich nur auf Ihre Anweisung. **Apply Crop** setzt nur den Zuschnitt des Rezepts (ein zweiter Zuschnitt verengt den ersten; Strg+Z oder Zurücksetzen holt den Rest zurück) und funktioniert daher auch bei Kamera-RAW und HEIC. Das **Speichern** von Anmerkungen schreibt das Ergebnis zurück in die Datei, behält ihre EXIF-Daten (Kamera, Aufnahmedatum, GPS), XMP und DPI und fragt bei einer Kamera-RAW-, HEIC- oder animierten / mehrseitigen Datei nach einer neuen Datei. Die Einmal-Werkzeuge (CLAHE, HSL-Mixer, Fotorahmen, Auto-Begradigen …) speichern
 ihr Ergebnis neben dem Original als ``photo_clahe.png``; ein erneuter Lauf speichert
