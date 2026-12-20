@@ -13,8 +13,8 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
-    QCheckBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton, QSlider,
-    QWidget,
+    QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
 from Imervue.gui.file_filters import image_filter
@@ -151,6 +151,50 @@ def confirm_once(parent: QWidget | None, key: str, title: str, text: str) -> boo
     if answer and ticked:
         _remember_skip(key)
     return answer
+
+
+class PathListConfirmation(QDialog):
+    """A question that shows every file it is about to act on, with Cancel as the default.
+
+    For actions that can't be undone on many files (a permanent delete): a
+    count alone hid which files they were, and a picked photo could go with them.
+    """
+
+    def __init__(self, parent: QWidget | None, title: str, text: str,
+                 paths: list[str], confirm_label: str):
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        layout = QVBoxLayout(self)
+        message = QLabel(text)
+        message.setWordWrap(True)
+        layout.addWidget(message)
+        self.file_list = QListWidget()
+        for path in paths:
+            item = QListWidgetItem(Path(path).name)
+            item.setToolTip(str(path))
+            self.file_list.addItem(item)
+        layout.addWidget(self.file_list)
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self.confirm_button = self.buttons.addButton(
+            confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
+        self.confirm_button.setAutoDefault(False)
+        cancel = self.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        cancel.setDefault(True)
+        cancel.setFocus()
+        self.confirm_button.clicked.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+        self.resize(460, 360)
+
+
+def confirm_paths(parent: QWidget | None, title: str, text: str, paths: list[str],
+                  confirm_label: str) -> bool:
+    """Show :class:`PathListConfirmation`; True only when the user pressed *confirm_label*."""
+    dialog = PathListConfirmation(parent, title, text, paths, confirm_label)
+    try:
+        return dialog.exec() == QDialog.DialogCode.Accepted
+    finally:
+        dialog.deleteLater()
 
 
 def ask_to_replace(parent: QWidget | None, text: str) -> bool:

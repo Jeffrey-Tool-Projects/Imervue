@@ -366,3 +366,25 @@ def test_the_real_question_defaults_to_no_and_offers_the_box(qapp, monkeypatch):
     monkeypatch.setattr(QMessageBox, "exec", fake_exec)
     assert dialog_rows.show_dont_ask_again_question(None, "T", "text") == (True, True)
     assert seen == {"default": True, "box": "Don't ask again"}
+
+
+def test_path_list_confirmation_lists_files_and_defaults_to_cancel(qapp):
+    from PySide6.QtWidgets import QDialogButtonBox
+    dialog = dialog_rows.PathListConfirmation(
+        None, "T", "Delete?", ["C:/a/one.png", "C:/b/two.jpg"], "Delete permanently")
+    try:
+        assert [dialog.file_list.item(i).text() for i in range(2)] == ["one.png", "two.jpg"]
+        assert dialog.file_list.item(0).toolTip() == "C:/a/one.png"
+        cancel = dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        assert cancel.isDefault()
+        assert not dialog.confirm_button.isDefault()
+        assert dialog.confirm_button.text() == "Delete permanently"
+    finally:
+        dialog.deleteLater()
+
+
+def test_confirm_paths_is_true_only_for_the_confirm_button(qapp, monkeypatch):
+    from PySide6.QtWidgets import QDialog
+    for code, expected in ((QDialog.DialogCode.Accepted, True), (QDialog.DialogCode.Rejected, False)):
+        monkeypatch.setattr(dialog_rows.PathListConfirmation, "exec", lambda _d, c=code: c)
+        assert dialog_rows.confirm_paths(None, "T", "x", ["a"], "Go") is expected

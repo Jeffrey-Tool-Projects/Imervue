@@ -3261,4 +3261,7 @@ chinese_word_dict = {
     "preferences_reset_confirmations": "重新询问（已跳过 {count} 项）",
     "preferences_confirmations_hint": "用“不再询问”关掉的确认问题会重新出现。",
     "preferences_confirmations_label": "确认问题：",
+    "culling_confirm_delete_hint": "这些文件不会进入回收站，删除后无法恢复。",
+    "culling_delete_confirm_button": "永久删除",
+    "culling_delete_failed": "有 {n} 个文件无法删除，仍标记为 reject：{names}",
 }

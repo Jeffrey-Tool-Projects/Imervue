@@ -7,6 +7,7 @@ opens this dialog to isolate one group or trash all rejects in a single step.
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QThread, Signal
@@ -19,7 +20,7 @@ from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.gui._apply_save import finalize_worker
 from Imervue.library import image_index
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.gui.dialog_rows import confirm
+from Imervue.gui.dialog_rows import confirm_paths
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -28,6 +29,7 @@ logger = logging.getLogger("Imervue.culling_dialog")
 
 _FILTER_VALUES = ("all", "pick", "reject", "unflagged")
 _SIMILAR_THRESHOLD = 5  # max Hamming distance for grouping near-duplicates
+_LISTED_FAILURES = 5  # file names a failed-delete warning spells out
 
 
 class _AutoCullWorker(QThread):
@@ -162,10 +164,9 @@ class CullingDialog(WorkerHostMixin, QDialog):
     def _on_auto_cull_done(self, picks: list, rejects: list) -> None:  # pragma: no cover
         finalize_worker(self)
         self._auto_btn.setEnabled(True)
-        for path in picks:
-            image_index.set_cull_state(path, "pick")
-        for path in rejects:
-            image_index.set_cull_state(path, "reject")
+        # Only unflagged photos: a pick or reject made by hand stays as it is.
+        picks = image_index.flag_unflagged(picks, image_index.CULL_PICK)
+        rejects = image_index.flag_unflagged(rejects, image_index.CULL_REJECT)
         if picks or rejects:
             self._toast("culling_auto_done", "Picked {p}, rejected {r}",
                         p=len(picks), r=len(rejects))
@@ -186,10 +187,15 @@ class CullingDialog(WorkerHostMixin, QDialog):
                 )
             )
             return
-        if not confirm(self, "", language_wrapper.language_word_dict.get(
-                "culling_confirm_delete",
-                "Permanently delete {n} rejected image(s) from disk?"
-        ).format(n=len(rejects))):
+        lang = language_wrapper.language_word_dict
+        if not confirm_paths(
+                self, lang.get("culling_delete_rejects", "Delete all rejects"),
+                lang.get("culling_confirm_delete",
+                         "Permanently delete {n} rejected image(s) from disk?").format(
+                             n=len(rejects)) + "\n" + lang.get(
+                    "culling_confirm_delete_hint",
+                    "They skip the Recycle Bin and can't be restored."),
+                rejects, lang.get("culling_delete_confirm_button", "Delete permanently")):
             return
         self._start_reject_delete(rejects, base)
 
@@ -229,12 +235,20 @@ class CullingDialog(WorkerHostMixin, QDialog):
         with image_index.write_batch():
             for path in gone:
                 image_index.set_cull_state(path, "unflagged")
-        if hasattr(self._ui, "toast"):
-            self._ui.toast.success(
-                language_wrapper.language_word_dict.get(
-                    "culling_deleted_toast", "Deleted {n} reject(s)"
-                ).format(n=len(gone))
-            )
+        toast = getattr(self._ui, "toast", None)
+        if toast is not None:
+            lang = language_wrapper.language_word_dict
+            toast.success(lang.get("culling_deleted_toast", "Deleted {n} reject(s)").format(
+                n=len(gone)))
+            if failed:
+                # Say which ones: they keep their reject flag and their tile.
+                names = ", ".join(Path(path).name for path in failed[:_LISTED_FAILURES])
+                if len(failed) > _LISTED_FAILURES:
+                    names += ", …"
+                toast.warning(lang.get(
+                    "culling_delete_failed",
+                    "Couldn't delete {n} file(s); they stay rejected: {names}").format(
+                        n=len(failed), names=names))
         gone_set = set(gone)
         viewer = self._ui.viewer
         viewer._unfiltered_images = None

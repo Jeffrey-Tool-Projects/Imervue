@@ -49,10 +49,9 @@ def auto_cull_low_quality(
     *,
     loader: Callable[[str], np.ndarray] | None = None,
 ) -> int:
-    """Flag the worst *fraction* of images as cull reject. Returns the count."""
+    """Flag the unflagged ones among the worst *fraction* as cull reject; return the count."""
     from Imervue.library import image_index
     scores = score_paths_quality(paths, loader or _load_for_scoring)
     low = select_low_quality(scores, fraction)
-    for path in low:
-        image_index.set_cull_state(path, image_index.CULL_REJECT)
-    return len(low)
+    # Only unflagged photos: a pick or reject made by hand stays as it is.
+    return len(image_index.flag_unflagged(low, image_index.CULL_REJECT))

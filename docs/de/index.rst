@@ -3375,7 +3375,7 @@ Workflow — Arbeitsablauf
    * - ``Culling``
      - Filtert den aktuellen Ordner auf Picks, Rejects oder unmarkierte Bilder, sortiert
        automatisch aus, indem es in jeder Gruppe ähnlicher Bilder das schärfste auswählt und die
-       übrigen verwirft, und kann jedes Reject endgültig löschen.
+       übrigen verwirft, und kann jedes Reject endgültig löschen. Auto-Cull ändert nie ein von Hand gesetztes Pick oder Reject, und das endgültige Löschen listet vorher jedes Reject auf.
    * - ``Staging Tray``
      - Ein dauerhafter, ordnerübergreifender Korb: Fügen Sie die ausgewählten Kacheln oder das
        aktuelle Bild aus beliebigen Ordnern hinzu und verschieben oder kopieren Sie dann alle in

@@ -3272,7 +3272,7 @@ Fluxo de Trabalho (Workflow)
    * - ``Culling``
      - Filtra a pasta atual para imagens escolhidas, rejeitadas ou sem marca, faz a triagem automática
        escolhendo a imagem mais nítida de cada grupo de imagens parecidas e rejeitando as demais, e pode
-       excluir permanentemente todas as rejeitadas.
+       excluir permanentemente todas as rejeitadas. A triagem automática nunca altera uma escolha ou rejeição feita à mão, e a exclusão permanente lista antes cada rejeitada.
    * - ``Staging Tray``
      - Uma cesta persistente entre pastas: adicione os tiles selecionados ou a imagem atual de qualquer
        pasta, depois mova ou copie todos para uma pasta, ou mostre a bandeja como um álbum.

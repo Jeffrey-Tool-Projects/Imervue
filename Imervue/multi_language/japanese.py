@@ -3277,4 +3277,7 @@ japanese_word_dict = {
     "preferences_reset_confirmations": "再び確認する（{count} 件を省略中）",
     "preferences_confirmations_hint": "「今後は確認しない」でオフにした確認が再び表示されます。",
     "preferences_confirmations_label": "確認：",
+    "culling_confirm_delete_hint": "ごみ箱を経由せず、元に戻せません。",
+    "culling_delete_confirm_button": "完全に削除",
+    "culling_delete_failed": "{n} 件のファイルを削除できませんでした（reject のまま）：{names}",
 }

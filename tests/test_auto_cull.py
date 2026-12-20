@@ -89,3 +89,16 @@ def test_the_default_loader_turns_a_photo_upright(tmp_path):
     path = tmp_path / "portrait.jpg"
     Image.new("RGB", (40, 20), "white").save(path, exif=exif)
     assert mod._load_for_scoring(str(path)).shape[:2] == (40, 20)
+
+
+def test_auto_cull_never_overrules_a_hand_made_flag(tmp_path):
+    """A photo picked by hand was turned into a reject and then deleted with the rejects."""
+    from Imervue.library import image_index
+    from Imervue.library.auto_cull import auto_cull_blurry
+    picked, blurry = str(tmp_path / "picked.png"), str(tmp_path / "blurry.png")
+    image_index.set_cull_state(picked, image_index.CULL_PICK)
+    flat = np.zeros((32, 32), dtype=np.float64)
+    count = auto_cull_blurry([picked, blurry], threshold=10.0, loader=lambda _p: flat)
+    assert count == 1
+    assert image_index.get_cull_state(picked) == image_index.CULL_PICK
+    assert image_index.get_cull_state(blurry) == image_index.CULL_REJECT

@@ -3323,7 +3323,7 @@ Flujo de trabajo (Workflow)
    * - ``Culling``
      - Filtra la carpeta actual por imágenes elegidas, rechazadas o sin marcar, hace un descarte
        automático eligiendo la imagen más nítida de cada grupo de imágenes parecidas y rechazando el
-       resto, y puede eliminar permanentemente todas las rechazadas.
+       resto, y puede eliminar permanentemente todas las rechazadas. El culling automático nunca cambia una selección o un rechazo marcado a mano, y el borrado permanente enumera antes cada rechazada.
    * - ``Staging Tray``
      - Una cesta persistente entre carpetas: añada los mosaicos seleccionados o la imagen actual
        desde cualquier carpeta, y luego muévalos o cópielos todos a una carpeta, o muestre la

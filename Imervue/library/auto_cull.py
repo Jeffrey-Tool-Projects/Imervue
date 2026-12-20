@@ -52,10 +52,9 @@ def auto_cull_blurry(
     *,
     loader: Callable[[str], np.ndarray] | None = None,
 ) -> int:
-    """Flag images below *threshold* sharpness as cull reject. Returns the count."""
+    """Flag unflagged images below *threshold* sharpness as cull reject; return the count."""
     from Imervue.library import image_index
     scores = score_paths(paths, loader or _load_for_scoring)
     blurry = select_blurry(scores, threshold)
-    for path in blurry:
-        image_index.set_cull_state(path, image_index.CULL_REJECT)
-    return len(blurry)
+    # Only unflagged photos: a pick or reject made by hand stays as it is.
+    return len(image_index.flag_unflagged(blurry, image_index.CULL_REJECT))

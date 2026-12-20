@@ -87,3 +87,13 @@ def test_the_default_loader_turns_a_photo_upright(tmp_path):
     path = tmp_path / "portrait.jpg"
     Image.new("RGB", (40, 20), "white").save(path, exif=exif)
     assert mod._load_for_scoring(str(path)).shape[:2] == (40, 20)
+
+
+def test_low_quality_cull_never_overrules_a_hand_made_flag(tmp_path):
+    from Imervue.library import image_index
+    from Imervue.library.quality_cull import auto_cull_low_quality
+    kept = str(tmp_path / "kept.png")
+    image_index.set_cull_state(kept, image_index.CULL_PICK)
+    flat = np.zeros((32, 32, 3), dtype=np.uint8)
+    auto_cull_low_quality([kept], fraction=1.0, loader=lambda _p: flat)
+    assert image_index.get_cull_state(kept) == image_index.CULL_PICK

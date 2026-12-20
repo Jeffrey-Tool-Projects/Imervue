@@ -1935,4 +1935,7 @@ spanish_word_dict.update({
     "preferences_reset_confirmations": "Volver a preguntar ({count} omitidas)",
     "preferences_confirmations_hint": "Las preguntas desactivadas con «No volver a preguntar» se vuelven a mostrar.",
     "preferences_confirmations_label": "Confirmaciones:",
+    "culling_confirm_delete_hint": "No pasan por la papelera y no se pueden recuperar.",
+    "culling_delete_confirm_button": "Eliminar definitivamente",
+    "culling_delete_failed": "No se pudieron eliminar {n} archivo(s); siguen rechazados: {names}",
 })

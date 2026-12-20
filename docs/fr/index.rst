@@ -3347,7 +3347,7 @@ Sous-menu Workflow
    * - ``Culling``
      - Filtre le dossier courant sur les images retenues, rejetées ou non marquées, effectue un
        tri automatique en retenant l'image la plus nette de chaque groupe d'images semblables et
-       en rejetant les autres, et peut supprimer définitivement tous les rejets.
+       en rejetant les autres, et peut supprimer définitivement tous les rejets. Le tri automatique ne modifie jamais un choix ou un rejet posé à la main, et la suppression définitive liste d'abord chaque rejet.
    * - ``Staging Tray``
      - Un panier persistant inter-dossiers : ajoutez-y les vignettes sélectionnées ou l'image
        courante depuis n'importe quel dossier, puis déplacez-les ou copiez-les toutes vers un

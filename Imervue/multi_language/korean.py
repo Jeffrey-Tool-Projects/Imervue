@@ -3280,4 +3280,7 @@ korean_word_dict = {
     "preferences_reset_confirmations": "다시 묻기 ({count}개 건너뜀)",
     "preferences_confirmations_hint": "'다시 묻지 않기'로 끈 확인 질문을 다시 표시합니다.",
     "preferences_confirmations_label": "확인 질문:",
+    "culling_confirm_delete_hint": "휴지통을 거치지 않으며 복원할 수 없습니다.",
+    "culling_delete_confirm_button": "영구 삭제",
+    "culling_delete_failed": "{n}개 파일을 삭제하지 못했습니다(거부 상태 유지): {names}",
 }

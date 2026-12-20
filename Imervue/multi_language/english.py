@@ -3305,4 +3305,7 @@ english_word_dict = {
     "preferences_reset_confirmations": "Ask again ({count} skipped)",
     "preferences_confirmations_hint": "Questions you turned off with \"Don't ask again\" are asked again.",
     "preferences_confirmations_label": "Confirmations:",
+    "culling_confirm_delete_hint": "They skip the Recycle Bin and can't be restored.",
+    "culling_delete_confirm_button": "Delete permanently",
+    "culling_delete_failed": "Couldn't delete {n} file(s); they stay rejected: {names}",
 }

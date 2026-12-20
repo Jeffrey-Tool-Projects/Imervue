@@ -3228,7 +3228,7 @@ Workflow
    * - ``Culling``
      - Filters the current folder to picks, rejects or unflagged images, auto-culls by picking the
        sharpest image of each look-alike group and rejecting the rest, and can permanently delete
-       every reject.
+       every reject. Auto-cull never changes a pick or reject set by hand, and the permanent delete lists every reject first.
    * - ``Staging Tray``
      - A persistent cross-folder basket: add the selected tiles or the current image from any
        folder, then move or copy them all to one folder, or show the tray as an album.
