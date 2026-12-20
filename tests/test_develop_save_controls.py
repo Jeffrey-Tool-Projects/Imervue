@@ -110,14 +110,6 @@ def test_destination_comparison_for_new_path(tmp_path):
     assert not is_source_destination(str(tmp_path / "copy.png"), str(tmp_path / "a.png"))
 
 
-def test_crop_success_reports_path(panel, real_image):
-    p, _ = panel
-    p.bind_to_path(str(real_image))
-    p._canvas._crop_rect = (0, 0, 20, 20)
-    p._apply_crop()
-    assert str(real_image) in p._save_result.text()
-
-
 def test_cancelled_copy_keeps_result_hidden(panel, real_image, monkeypatch):
     p, _ = panel
     p.bind_to_path(str(real_image))

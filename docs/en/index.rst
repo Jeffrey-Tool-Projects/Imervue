@@ -573,7 +573,7 @@ per-image; press ``Reset`` at any time to restore the original, or ``Undo`` / ``
 sliders to step through individual changes. Recipes survive restarts and can be exported / synced
 via the XMP sidecar flow described in the Metadata section. Hold ``\`` on the canvas to see the photo without its adjustments (same rotation and crop); let go to return.
 
-The file on disk changes only when you ask for it. **Apply Crop** and the annotation **Save** write the result back over the file, keeping its EXIF (camera, capture date, GPS), XMP and DPI. A camera RAW, HEIC or animated / multi-page file is never overwritten: the crop asks you to export instead, and the annotation save asks for a new file. The one-shot tools (CLAHE, HSL Mixer, Photo Frame, Auto Straighten …) save their
+The file on disk changes only when you ask for it. **Apply Crop** only sets the recipe's crop (a second crop narrows the first; Ctrl+Z or Reset brings the rest back), so it works on a camera RAW or HEIC too. The annotation **Save** writes the result back over the file, keeping its EXIF (camera, capture date, GPS), XMP and DPI, and asks for a new file for a camera RAW, HEIC or animated / multi-page file. The one-shot tools (CLAHE, HSL Mixer, Photo Frame, Auto Straighten …) save their
 result beside the original as ``photo_clahe.png``; running one again saves
 ``photo_clahe_1.png`` rather than replacing the last result. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
 rotates it losslessly (the crop turns with the photo) or rewrites its EXIF (GPS

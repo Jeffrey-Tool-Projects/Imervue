@@ -3027,7 +3027,6 @@ english_word_dict = {
     "file_filter_imervue_brush": "Imervue brush",
     "file_filter_other_brush": "Brush from other paint apps",
     "file_filter_other_palette": "Palette from other image editors",
-    "modify_crop_cannot_overwrite": "This file can't be overwritten in place (camera RAW, HEIC, animated or multi-page). Export the crop instead.",
     "export_metadata": "Metadata:",
     "export_replace_title": "Replace File?",
     "export_replace": "“{name}” already exists. Replace it?",
@@ -3386,4 +3385,5 @@ english_word_dict = {
     "shortcut_fixed_kept": "Built in (always)",
     "shortcut_reserved": "{key} is kept by the viewer and cannot be assigned. Add Ctrl, Shift or Alt.",
     "effects_submenu": "Effects (Save a Copy)",
+    "modify_crop_in_recipe": "Cropped without touching the file — Ctrl+Z or Reset brings it back",
 }

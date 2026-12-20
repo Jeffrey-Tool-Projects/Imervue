@@ -2983,7 +2983,6 @@ traditional_chinese_word_dict = {
     "file_filter_imervue_brush": "Imervue 筆刷",
     "file_filter_other_brush": "其他繪圖軟體的筆刷",
     "file_filter_other_palette": "其他影像編輯器的色票",
-    "modify_crop_cannot_overwrite": "這個檔案無法直接覆寫（相機 RAW、HEIC、動畫或多頁檔）。請改用匯出儲存裁切結果。",
     "export_metadata": "中繼資料：",
     "export_replace_title": "取代檔案？",
     "export_replace": "「{name}」已經存在，要取代它嗎？",
@@ -3342,4 +3341,5 @@ traditional_chinese_word_dict = {
     "shortcut_fixed_kept": "內建（固定）",
     "shortcut_reserved": "{key} 由檢視器保留，無法指派。請加上 Ctrl、Shift 或 Alt。",
     "effects_submenu": "效果（另存副本）",
+    "modify_crop_in_recipe": "已裁切，檔案沒有改動——Ctrl+Z 或「重設」可以復原",
 }

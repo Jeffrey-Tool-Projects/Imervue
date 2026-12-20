@@ -581,7 +581,7 @@ almacenada por imagen; pulse ``Reset`` en cualquier momento para restaurar el or
 Las recetas sobreviven a los reinicios y se pueden exportar / sincronizar mediante el flujo de
 archivos secundarios XMP descrito en la sección Metadatos. Mantén ``\`` sobre el lienzo para ver la foto sin sus ajustes (misma rotación y recorte); al soltar vuelve.
 
-El archivo en disco solo cambia cuando lo pides. **Apply Crop** y el **Save** de anotaciones escriben el resultado sobre el archivo y conservan su EXIF (cámara, fecha de captura, GPS), XMP y DPI. Un RAW de cámara, un HEIC o un archivo animado / de varias páginas nunca se sobrescribe: el recorte te pide exportar y el guardado de anotaciones te pide un archivo nuevo. Las herramientas de un solo paso (CLAHE, mezclador HSL, marco de foto, enderezado
+El archivo en disco solo cambia cuando lo pides. **Apply Crop** solo fija el recorte de la receta (un segundo recorte estrecha el primero; Ctrl+Z o Restablecer devuelven el resto), así que también funciona con un RAW de cámara o un HEIC. El **Save** de anotaciones escribe el resultado sobre el archivo, conserva su EXIF (cámara, fecha de captura, GPS), XMP y DPI, y pide un archivo nuevo para un RAW de cámara, un HEIC o un archivo animado / de varias páginas. Las herramientas de un solo paso (CLAHE, mezclador HSL, marco de foto, enderezado
 automático…) guardan el resultado junto al original como ``photo_clahe.png``;
 volver a ejecutarlas guarda ``photo_clahe_1.png`` en vez de reemplazar el último
 resultado. **Auto-Rotate by EXIF**, las copias de **Batch EXIF Strip** y **Split Pages…** numeran sus archivos de la misma manera. La receta y las copias virtuales de una foto la acompañan cuando Imervue la gira

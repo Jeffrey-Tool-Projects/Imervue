@@ -2018,4 +2018,5 @@ spanish_word_dict.update({
     "shortcut_fixed_kept": "Integrado (siempre)",
     "shortcut_reserved": "{key} lo reserva el visor y no se puede asignar. Añade Ctrl, Shift o Alt.",
     "effects_submenu": "Efectos (guardar una copia)",
+    "modify_crop_in_recipe": "Recortado sin tocar el archivo: Ctrl+Z o Restablecer lo deshacen",
 })

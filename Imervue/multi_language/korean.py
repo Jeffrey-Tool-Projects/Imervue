@@ -3002,7 +3002,6 @@ korean_word_dict = {
     "file_filter_imervue_brush": "Imervue 브러시",
     "file_filter_other_brush": "다른 페인트 앱의 브러시",
     "file_filter_other_palette": "다른 이미지 편집기의 팔레트",
-    "modify_crop_cannot_overwrite": "이 파일은 덮어쓸 수 없습니다(카메라 RAW, HEIC, 애니메이션 또는 여러 페이지). 자르기 결과는 내보내기로 저장하세요.",
     "export_metadata": "메타데이터:",
     "export_replace_title": "파일을 바꿀까요?",
     "export_replace": "“{name}” 파일이 이미 있습니다. 바꿀까요?",
@@ -3361,4 +3360,5 @@ korean_word_dict = {
     "shortcut_fixed_kept": "기본 제공 (고정)",
     "shortcut_reserved": "{key}는 뷰어가 사용하므로 지정할 수 없습니다. Ctrl, Shift 또는 Alt를 함께 누르세요.",
     "effects_submenu": "효과 (사본 저장)",
+    "modify_crop_in_recipe": "파일을 바꾸지 않고 잘랐습니다 — Ctrl+Z 또는 재설정으로 되돌릴 수 있습니다",
 }

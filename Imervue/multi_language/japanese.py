@@ -2999,7 +2999,6 @@ japanese_word_dict = {
     "file_filter_imervue_brush": "Imervue ブラシ",
     "file_filter_other_brush": "他のペイントアプリのブラシ",
     "file_filter_other_palette": "他の画像エディタのパレット",
-    "modify_crop_cannot_overwrite": "このファイルは上書きできません（カメラ RAW、HEIC、アニメーション、複数ページ）。トリミング結果はエクスポートで保存してください。",
     "export_metadata": "メタデータ：",
     "export_replace_title": "ファイルを置き換えますか？",
     "export_replace": "「{name}」は既に存在します。置き換えますか？",
@@ -3358,4 +3357,5 @@ japanese_word_dict = {
     "shortcut_fixed_kept": "組み込み（固定）",
     "shortcut_reserved": "{key} はビューアーが使うため割り当てられません。Ctrl・Shift・Alt を組み合わせてください。",
     "effects_submenu": "エフェクト（コピーを保存）",
+    "modify_crop_in_recipe": "ファイルを変更せずにトリミングしました — Ctrl+Z または「リセット」で元に戻せます",
 }

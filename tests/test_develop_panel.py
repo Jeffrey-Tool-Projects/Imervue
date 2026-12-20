@@ -566,27 +566,32 @@ class TestExifOrientedSource:
 
 
 class TestCropSave:
-    """``_apply_crop`` writes the cropped image atomically and resets state."""
+    """``_apply_crop`` crops through the recipe and leaves the file alone."""
 
-    def test_apply_crop_writes_file_and_cleans_tmp(self, panel, real_image):
-        from PIL import Image
-
-        p, store = panel
+    def test_apply_crop_sets_the_recipe_crop_and_keeps_the_file(self, panel, real_image):
+        p, _store = panel
+        before = real_image.read_bytes()
         p.bind_to_path(str(real_image))
-        # Select a 40x30 crop region.
+        p._current = Recipe(brightness=0.4)
         p._canvas._crop_rect = (10, 5, 40, 30)
-
         p._apply_crop()
+        assert real_image.read_bytes() == before
+        assert p._current.crop == (10, 5, 40, 30)
+        assert p._current.brightness == 0.4                   # the rest of the recipe stays
+        assert p._canvas.get_crop_rect() is None
 
-        saved = Image.open(str(real_image))
-        assert saved.size == (40, 30)
-        # The atomic .tmp sibling must be gone.
-        assert not (real_image.parent / (real_image.name + ".tmp")).exists()
-        # Recipe is reset because the edit is now baked into the pixels.
-        assert p._current.is_identity()
+    def test_a_second_crop_is_offset_by_the_first(self, panel, real_image):
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._current = Recipe(crop=(10, 5, 40, 30))
+        assert p._ensure_full_canvas()                        # the canvas shows the first crop
+        assert p._canvas.get_base_pil().size == (40, 30)
+        p._canvas._crop_rect = (4, 3, 20, 10)
+        p._apply_crop()
+        assert p._current.crop == (14, 8, 20, 10)
 
-    def test_apply_crop_refuses_to_overwrite_a_raw(self, panel, tmp_path, monkeypatch):
-        """With the full RAW now in Modify, a crop would have written PNG bytes into the .cr2."""
+    def test_a_raw_is_cropped_through_the_recipe_too(self, panel, tmp_path, monkeypatch):
+        """A RAW could not be cropped at all: writing over it was refused."""
         import numpy as np
 
         from Imervue.gpu_image_view.images import image_loader
@@ -595,58 +600,19 @@ class TestCropSave:
         raw = tmp_path / "shot.cr2"
         raw.write_bytes(b"RAW-DATA-THAT-MUST-SURVIVE")
         p, _ = panel
-        shown = []
-        from types import SimpleNamespace
-        monkeypatch.setattr(p._main_gui.main_window, "toast",
-                            SimpleNamespace(info=shown.append), raising=False)
         p.bind_to_path(str(raw))
         p._canvas._crop_rect = (0, 0, 30, 20)
         p._apply_crop()
         assert raw.read_bytes() == b"RAW-DATA-THAT-MUST-SURVIVE"
-        assert shown and "overwritten" in shown[0]
+        assert p._current.crop == (0, 0, 30, 20)
 
-    def test_apply_crop_jpeg_converts_rgba_to_rgb(self, panel, tmp_path):
-        from PIL import Image
-
-        from Imervue.image.recipe import clear_identity_cache
-
-        # A .jpg source is loaded into the canvas as RGBA, so the crop save
-        # must take the RGBA->RGB branch before re-encoding as JPEG.
-        rgb = Image.new("RGB", (60, 50), (120, 30, 200))
-        jpg_path = tmp_path / "shot.jpg"
-        rgb.save(str(jpg_path), format="JPEG")
-        clear_identity_cache()
-
-        p, _ = panel
-        p.bind_to_path(str(jpg_path))
-        assert p._canvas.get_base_pil().mode == "RGBA"
-        p._canvas._crop_rect = (0, 0, 30, 20)
-
-        p._apply_crop()
-
-        saved = Image.open(str(jpg_path))
-        assert saved.mode == "RGB"
-        assert saved.size == (30, 20)
-
-    def test_apply_crop_rolls_back_on_write_failure(self, panel, real_image, monkeypatch):
+    def test_a_tiny_or_missing_crop_does_nothing(self, panel, real_image):
         p, _ = panel
         p.bind_to_path(str(real_image))
-        # A non-identity recipe so we can prove it is NOT reset on failure.
-        p._current = Recipe(brightness=0.4)
-        p._canvas._crop_rect = (0, 0, 40, 30)
-
-        import Imervue.system.atomic_write as mod_save
-
-        def _boom(_src, _dst):
-            raise OSError("disk full")
-
-        monkeypatch.setattr(mod_save.os, "replace", _boom)
-
         p._apply_crop()
-
-        # No leftover .tmp, and the recipe survived (no reset on failure).
-        assert not (real_image.parent / (real_image.name + ".tmp")).exists()
-        assert p._current.brightness == pytest.approx(0.4)
+        p._canvas._crop_rect = (0, 0, 1, 40)
+        p._apply_crop()
+        assert p._current.crop is None
 
     def test_apply_crop_ignores_tiny_region(self, panel, real_image):
         from PIL import Image
@@ -796,16 +762,6 @@ class TestSavesKeepMetadata:
             assert exif.get_ifd(0x8825)[1] == "N"
             assert 0x0112 not in exif           # the saved pixels are upright
             return img.size
-
-    def test_crop_keeps_exif_and_drops_the_orientation(self, panel, tmp_path):
-        from Imervue.image.recipe import clear_identity_cache
-        path = self._photo(tmp_path, orientation=6)     # shown 40x60
-        clear_identity_cache()
-        p, _ = panel
-        p.bind_to_path(str(path))
-        p._canvas._crop_rect = (0, 0, 30, 50)
-        p._apply_crop()
-        assert self._assert_kept(path) == (30, 50)
 
     def test_annotation_save_keeps_exif(self, panel, tmp_path):
         from Imervue.gui.annotation_models import Annotation
@@ -1228,3 +1184,14 @@ class TestAnnotationDrafts:
         p.flush_pending_recipe()
         assert store.get_for_path(str(real_image)).exposure == pytest.approx(0.4)
         assert not p._debounce.isActive()
+
+
+
+@pytest.mark.parametrize(("current", "rect", "expected"), [
+    (None, (1, 2, 3, 4), (1, 2, 3, 4)),
+    ((10, 20, 100, 80), (5, 5, 30, 30), (15, 25, 30, 30)),
+    ((0, 0, 50, 50), (0.4, 1.6, 10.2, 9.9), (0, 1, 10, 9)),
+])
+def test_composed_crop(current, rect, expected):
+    from Imervue.gui.develop_canvas_save import composed_crop
+    assert composed_crop(current, rect) == expected
