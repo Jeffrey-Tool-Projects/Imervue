@@ -578,7 +578,7 @@ result beside the original as ``photo_clahe.png``; running one again saves
 ``photo_clahe_1.png`` rather than replacing the last result. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
 rotates it losslessly (the crop turns with the photo) or rewrites its EXIF (GPS
 Geotag, the EXIF editor); a recipe with local masks, layers, a lens flare or face
-tags stays with the unrotated version until it is turned back. The toast announcing a tool's copy has an **Open** button that shows it in the viewer.
+tags stays with the unrotated version until it is turned back. The toast announcing a tool's copy has an **Open** button that shows it in the viewer. One-shot tools (Velvia, Emboss, Kaleidoscope, the plugins' AI tools …) open with the settings they were last run with.
 
 Save & Undo
 ^^^^^^^^^^^^

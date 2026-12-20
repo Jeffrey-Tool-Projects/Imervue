@@ -52,7 +52,7 @@ class KaleidoscopeDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("kaleidoscope_angle", "Rotation (°):"), angle_row)
         layout = QVBoxLayout(self)
         layout.addLayout(form)
-        layout.addLayout(apply_save_buttons(self.reject, self._commit))
+        layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:

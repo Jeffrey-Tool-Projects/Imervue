@@ -209,8 +209,23 @@ def current_image_path(viewer) -> str | None:
     return None
 
 
-def apply_save_buttons(reject: Callable[[], None], apply_: Callable[[], None]) -> QHBoxLayout:
-    """Build the standard right-aligned Cancel / Apply & Save button row."""
+def apply_save_buttons(reject: Callable[[], None], apply_: Callable[[], None], *,
+                       remember: QWidget | None = None) -> QHBoxLayout:
+    """Build the standard right-aligned Cancel / Apply & Save button row.
+
+    With *remember* (the dialog, once its inputs exist) the dialog opens with
+    the settings it was last run with, and Apply keeps the new ones
+    (``gui/remembered_options``).
+    """
+    if remember is not None:
+        from Imervue.gui.remembered_options import remember_options, restore_options
+        key = type(remember).__name__
+        restore_options(remember, key)
+        run = apply_
+
+        def apply_() -> None:     # no parameter: clicked() would pass `checked` into it
+            remember_options(remember, key)
+            run()
     lang = language_wrapper.language_word_dict
     row = QHBoxLayout()
     row.addStretch(1)

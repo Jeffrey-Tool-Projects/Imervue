@@ -579,7 +579,7 @@ executá-las de novo salva ``photo_clahe_1.png`` em vez de substituir o último
 resultado. **Auto-Rotate by EXIF**, as cópias do **Batch EXIF Strip** e **Split Pages…** numeram seus arquivos da mesma forma. A receita e as cópias virtuais de uma foto a acompanham quando o Imervue a gira
 sem perda (o recorte gira junto) ou reescreve o EXIF (geotag GPS, editor EXIF); uma
 receita com máscaras locais, camadas, reflexo de lente ou tags de rostos fica com a
-versão sem giro até que seja girada de volta. O aviso da cópia de uma ferramenta tem um botão **Open** que a mostra no visualizador.
+versão sem giro até que seja girada de volta. O aviso da cópia de uma ferramenta tem um botão **Open** que a mostra no visualizador. Ferramentas de uso único (Velvia, Emboss, Kaleidoscope, as ferramentas de IA dos plugins …) abrem com as configurações da última execução.
 
 Salvar e Desfazer
 ^^^^^^^^^^^^^^^^^

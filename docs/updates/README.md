@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-15 | 2026-12-21 | One-shot tools open with the settings they last ran with | #done #ux #tools | [2026-12](2026-12.md) |
 | U-20261221-14 | 2026-12-21 | Viewer overlays and canvas labels follow the UI scale | #done #ux #accessibility | [2026-12](2026-12.md) |
 | U-20261221-13 | 2026-12-21 | Icon-only buttons get a spoken name | #done #ux #accessibility | [2026-12](2026-12.md) |
 | U-20261221-12 | 2026-12-21 | Filter > By Tag / By Album list what exists when opened | #done #ux #bug #browse | [2026-12](2026-12.md) |
@@ -164,6 +165,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 78 |
+| [2026-12.md](2026-12.md) | 2026-12 | 79 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
