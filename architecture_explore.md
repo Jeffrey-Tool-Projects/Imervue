@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 948 | 174,997 |
+| `tests/` | 948 | 175,035 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,292 |
 | `Imervue/image/` | 154 | 16,330 |
@@ -85,9 +85,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 8 | 1,867 |
 | `plugins/`（19 個外掛） | 94 | 16,857 |
-| `scripts/`（開發與發佈工具） | 14 | 2,179 |
+| `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,020** | **359,166** |
+| **總計** | **2,020** | **359,234** |
 
 其中 `Imervue/` 套件本身 964 檔 / 165,133 行。
 
@@ -1236,7 +1236,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 
 驗證：`CI=true py -m pytest <file> -q` — 檔內每個測試都必須是 `s`。
 
-`.github/workflows/test.yml` 的獨立 `real-gl` job 在 Ubuntu 24.04／Mesa software GL／Xvfb 使用 `CI=false`、`QT_QPA_PLATFORM=xcb`，不改 Windows guard。實際 shader／FBO／像素與 GL handles 驗證、完整工作區切頁／多文件復原／異常與 multiwindow close 選取十個案例；JUnit 必須至少十個通過、零 skipped／failed／error 且有 actual renderer property。`scripts/verify_gl_report.py` 拒絕未執行／只有 skip 的假成功，artifact 保留七天；此 job 也是 dev 發佈必要條件。GL CI 是實際 API correctness，不是硬體 GPU throughput。詳見 `docs/testing-real-gl.md`。
+`.github/workflows/test.yml` 的獨立 `real-gl` job 在 Ubuntu 24.04／Mesa software GL／Xvfb 使用 `CI=false`、`QT_QPA_PLATFORM=xcb`，不改 Windows guard。實際 shader／FBO／像素與 GL handles 驗證、完整工作區切頁／多文件復原／異常與 multiwindow close 選取十個案例，每個案例各用一個行程執行（同一行程建第二個主視窗時 llvmpipe 會在 `QOpenGLWidget` 建構子當掉，原因未明，見 `progress.md`）；各案例的 JUnit 報告合計必須至少十個通過、零 skipped／failed／error 且有 actual renderer property。`scripts/verify_gl_report.py` 拒絕未執行／只有 skip 的假成功，artifact 保留七天；此 job 也是 dev 發佈必要條件。GL CI 是實際 API correctness，不是硬體 GPU throughput。詳見 `docs/testing-real-gl.md`。
 
 一般 suite 的 `test_autosave_crash_integration.py` 以 fresh child／isolated profile 實跑兩份背景 autosave，再於第三份 bundle 與 metadata commit 之間 os._exit(23)；新的復原子程序只還原兩份 coherent versions 到 dirty tabs、忽略 orphan 且不可重複復原。`test_workspace_lifecycle_gl.py` 的 five cases 在實際 windows／workers 驗證切頁、Undo／Redo／mask、關閉取消、寫入中關閉、磁碟滿／permission、damaged image handoff、多視窗 GL release；所有 GL 模組仍保留 shared skip marker。
 

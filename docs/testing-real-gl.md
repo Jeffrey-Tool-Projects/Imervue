@@ -20,10 +20,16 @@ closing during a write, damaged image handoff, disk-full and permission errors.
 Failure injection uses real workers/native snapshots and preserves the previous
 valid snapshot and live dirty document.
 
-`scripts/verify_gl_report.py` requires at least ten executed successful cases,
-no skipped/failed/error cases, and a recorded actual GL renderer. The job keeps
-its JUnit report in `real-gl-linux-python312` for seven days and gates dev
-publication. Missing GL support is a failure, not a successful skip. Mesa CI
+The job runs each case in its own process (one `real-gl-<n>.xml` report per
+case): Mesa's llvmpipe segfaulted inside the `QOpenGLWidget` constructor of the
+second main window built in one process, after the first had been torn down,
+while the first case of every process passed. That crash is not explained yet
+and is tracked in `progress.md`.
+
+`scripts/verify_gl_report.py` takes every report and requires at least ten
+executed successful cases in all, no skipped/failed/error case in any, and a
+recorded actual GL renderer. The job keeps its JUnit reports in
+`real-gl-linux-python312` for seven days and gates dev publication. Missing GL support is a failure, not a successful skip. Mesa CI
 does not substitute for testing a vendor driver's behavior on a local desktop.
 
 Run the same selection locally with a real desktop GL context:
