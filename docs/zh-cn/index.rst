@@ -2702,26 +2702,6 @@ GPS 地理标记
    * - ``Token Batch Rename``
      - 以令牌模板（如 ``{name}_{counter:04}`` 或 ``{date}_{camera}``）重命名选中的图片（或整个
        文件夹），实时预览并标出冲突；边车文件、评分与标签会跟着文件走。
-   * - ``Deflicker (Time-lapse)``
-     - 均衡当前文件夹中延时摄影各帧之间的亮度（以滚动平均或全局平均为目标），把校正后的副本写到
-       ``deflickered/`` 子文件夹，原图保持不变。
-   * - ``Document Binarize``
-     - 用 Sauvola 自适应阈值（窗口大小与 k 滑块）把页面的照片或扫描件转成干净的白底黑字，在源文件
-       旁保存 ``<name>_bw.png``。
-   * - ``Otsu Threshold``
-     - 以自动选出的 Otsu 全局阈值把当前图片转为黑白，可选择反相，保存为 ``<name>_otsu.png``。
-   * - ``Edit Animation``
-     - 对当前的 GIF、APNG 或动态 WebP 进行倒放、来回播放（boomerang）、调整时间（0.25x 至 4x）或
-       优化（合并重复帧），保存为 ``<name>_edited.gif``。
-   * - ``Optimize to Target Size``
-     - 以符合 KB 大小预算的最高质量，把当前图片重新编码为 JPEG 或 WebP，保存为 ``<name>_opt.jpg``
-       或 ``<name>_opt.webp``。
-   * - ``Meme Caption``
-     - 为当前图片加上经典的上下梗图字幕（带黑色描边、自动换行的大写白字），保存为
-       ``<name>_meme.png``。
-   * - ``Steganography``
-     - 把文字消息藏进当前图片的最低有效位，保存为无损的 ``<name>_stego.png``；或读出以这种方式
-       隐藏的消息。
 
 图库与元数据（Library & Metadata）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -2778,6 +2758,9 @@ GPS 地理标记
        ``XMP Sidecars`` 与 ``Export Metadata`` 会把结果写出。
    * - ``Thumbnail Cache``
      - 显示缩略图缓存占用的磁盘空间，并可清除缓存。
+   * - ``Steganography``
+     - 把文字消息藏进当前图片的最低有效位，保存为无损的 ``<name>_stego.png``；或读出以这种方式
+       隐藏的消息。
 
 视图（Views）
 ^^^^^^^^^^^^^^
@@ -2881,6 +2864,9 @@ GPS 地理标记
    * - ``ID Photo Sheet``
      - 把当前人像按证件照尺寸（35 x 45 mm、2 x 2 in、33 x 48 mm 或 50 x 70 mm）以 300 DPI 平铺在
        4x6、5x7、A4 或 Letter 相纸上，保存为 ``<name>_idsheet.png``。
+   * - ``Optimize to Target Size``
+     - 以符合 KB 大小预算的最高质量，把当前图片重新编码为 JPEG 或 WebP，保存为 ``<name>_opt.jpg``
+       或 ``<name>_opt.webp``。
 
 非破坏性调整（Develop (Non-Destructive)）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -2992,6 +2978,14 @@ GPS 地理标记
        ``<name>_toneeq.png``。
    * - ``Detail Equalizer``
      - 分别在细、中、粗与大范围细节频段增强或减弱对比度，保存为 ``<name>_detaileq.png``。
+   * - ``Document Binarize``
+     - 用 Sauvola 自适应阈值（窗口大小与 k 滑块）把页面的照片或扫描件转成干净的白底黑字，在源文件
+       旁保存 ``<name>_bw.png``。
+   * - ``Otsu Threshold``
+     - 以自动选出的 Otsu 全局阈值把当前图片转为黑白，可选择反相，保存为 ``<name>_otsu.png``。
+   * - ``Meme Caption``
+     - 为当前图片加上经典的上下梗图字幕（带黑色描边、自动换行的大写白字），保存为
+       ``<name>_meme.png``。
 
 修复与变形（Retouch & Transform）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3060,6 +3054,12 @@ GPS 地理标记
    * - ``Anaglyph 3D``
      - 把当前图片（左眼）与选定的右眼图片合成为红青立体图（Dubois、彩色、灰阶或 true 方法），保存为
        ``<name>_anaglyph.png``。
+   * - ``Deflicker (Time-lapse)``
+     - 均衡当前文件夹中延时摄影各帧之间的亮度（以滚动平均或全局平均为目标），把校正后的副本写到
+       ``deflickered/`` 子文件夹，原图保持不变。
+   * - ``Edit Animation``
+     - 对当前的 GIF、APNG 或动态 WebP 进行倒放、来回播放（boomerang）、调整时间（0.25x 至 4x）或
+       优化（合并重复帧），保存为 ``<name>_edited.gif``。
 
 ----
 

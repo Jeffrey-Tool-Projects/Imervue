@@ -3192,30 +3192,6 @@ Sous-menu Batch
      - Renomme les images sélectionnées (ou tout le dossier) à partir d'un modèle à jetons comme
        ``{name}_{counter:04}`` ou ``{date}_{camera}``, avec un aperçu en direct qui signale les
        conflits ; les fichiers annexes, les notes et les étiquettes suivent les fichiers.
-   * - ``Deflicker (Time-lapse)``
-     - Égalise la luminosité d'une image à l'autre sur les images de time-lapse du dossier
-       courant (cible par moyenne glissante ou moyenne globale) et écrit les copies corrigées
-       dans un sous-dossier ``deflickered/``, sans toucher aux originaux.
-   * - ``Document Binarize``
-     - Transforme une photo ou un scan de page en noir sur blanc net grâce au seuillage adaptatif
-       de Sauvola (curseurs de taille de fenêtre et de k), en enregistrant ``<name>_bw.png`` à
-       côté de la source.
-   * - ``Otsu Threshold``
-     - Convertit l'image courante en noir et blanc à son seuil global d'Otsu choisi
-       automatiquement, avec une option d'inversion, en enregistrant ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Inverse, passe en boomerang, re-cadence (0,25x à 4x) ou optimise (fusionne les images
-       répétées) le GIF, l'APNG ou le WebP animé courant, en enregistrant ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Réencode l'image courante en JPEG ou WebP à la qualité la plus élevée qui tient dans un
-       budget de taille en Ko, en enregistrant ``<name>_opt.jpg`` ou ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Ajoute des légendes de mème classiques en haut et en bas (texte blanc en majuscules avec un
-       contour noir, retour à la ligne automatique) à l'image courante, en enregistrant
-       ``<name>_meme.png``.
-   * - ``Steganography``
-     - Cache un message texte dans les bits de poids faible de l'image courante, enregistrée sans
-       perte sous ``<name>_stego.png``, ou révèle un message caché de cette façon.
 
 Sous-menu Library & Metadata
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3291,6 +3267,9 @@ Sous-menu Library & Metadata
        ``Export Metadata`` écrivent le résultat.
    * - ``Thumbnail Cache``
      - Affiche l'espace disque utilisé par le cache de vignettes et permet de le vider.
+   * - ``Steganography``
+     - Cache un message texte dans les bits de poids faible de l'image courante, enregistrée sans
+       perte sous ``<name>_stego.png``, ou révèle un message caché de cette façon.
 
 Sous-menu Views
 ^^^^^^^^^^^^^^^
@@ -3423,6 +3402,9 @@ Sous-menu Export
      - Répète le portrait courant à un format d'identité (35 x 45 mm, 2 x 2 in, 33 x 48 mm ou
        50 x 70 mm) sur du papier 4x6, 5x7, A4 ou Letter à 300 DPI, en enregistrant
        ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Réencode l'image courante en JPEG ou WebP à la qualité la plus élevée qui tient dans un
+       budget de taille en Ko, en enregistrant ``<name>_opt.jpg`` ou ``<name>_opt.webp``.
 
 Sous-menu Develop (Non-Destructive)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3566,6 +3548,17 @@ Effets (enregistrer une copie)
    * - ``Detail Equalizer``
      - Renforce ou réduit le contraste séparément dans les bandes de détails fins, moyens,
        grossiers et larges, en enregistrant ``<name>_detaileq.png``.
+   * - ``Document Binarize``
+     - Transforme une photo ou un scan de page en noir sur blanc net grâce au seuillage adaptatif
+       de Sauvola (curseurs de taille de fenêtre et de k), en enregistrant ``<name>_bw.png`` à
+       côté de la source.
+   * - ``Otsu Threshold``
+     - Convertit l'image courante en noir et blanc à son seuil global d'Otsu choisi
+       automatiquement, avec une option d'inversion, en enregistrant ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Ajoute des légendes de mème classiques en haut et en bas (texte blanc en majuscules avec un
+       contour noir, retour à la ligne automatique) à l'image courante, en enregistrant
+       ``<name>_meme.png``.
 
 Sous-menu Retouch & Transform
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3656,6 +3649,13 @@ Sous-menu Multi-Image
      - Combine l'image courante (œil gauche) avec une image œil droit choisie en un anaglyphe
        rouge-cyan (méthode Dubois, couleur, gris ou vraie), en enregistrant
        ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Égalise la luminosité d'une image à l'autre sur les images de time-lapse du dossier
+       courant (cible par moyenne glissante ou moyenne globale) et écrit les copies corrigées
+       dans un sous-dossier ``deflickered/``, sans toucher aux originaux.
+   * - ``Edit Animation``
+     - Inverse, passe en boomerang, re-cadence (0,25x à 4x) ou optimise (fusionne les images
+       répétées) le GIF, l'APNG ou le WebP animé courant, en enregistrant ``<name>_edited.gif``.
 
 ----
 

@@ -160,7 +160,7 @@ def test_the_inventories_are_not_empty():
 
 def test_the_menu_labels_are_the_english_ones():
     entries = extra_tools_entries()
-    assert ("Extra Tools", "Batch", "Deflicker (Time-lapse)") in entries
+    assert ("Extra Tools", "Multi-Image", "Deflicker (Time-lapse)") in entries
     assert ("Extra Tools", "Views", "Color blindness preview", "Off") in entries
     assert ("Extra Tools", "Views", "Timeline View", "By day") in entries
 

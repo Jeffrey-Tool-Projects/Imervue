@@ -3091,28 +3091,6 @@ Batch
      - Renames the selected images (or the whole folder) from a token template such as
        ``{name}_{counter:04}`` or ``{date}_{camera}``, with a live preview that flags conflicts;
        sidecars, ratings and tags follow the files.
-   * - ``Deflicker (Time-lapse)``
-     - Evens out frame-to-frame brightness across the current folder's time-lapse frames
-       (rolling-mean or global-mean target) and writes the corrected copies to a ``deflickered/``
-       subfolder, leaving the originals untouched.
-   * - ``Document Binarize``
-     - Turns a photo or scan of a page into clean black-on-white with Sauvola adaptive thresholding
-       (window size and k sliders), saving ``<name>_bw.png`` next to the source.
-   * - ``Otsu Threshold``
-     - Converts the current image to black and white at its automatically chosen Otsu global
-       threshold, with an invert option, saving ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Reverses, boomerangs, re-times (0.25x to 4x) or optimizes (merges repeated frames of) the
-       current GIF, APNG or animated WebP, saving ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Re-encodes the current image as JPEG or WebP at the highest quality that fits a size budget
-       in KB, saving ``<name>_opt.jpg`` or ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Adds classic top and bottom meme captions (upper-case white text with a black outline,
-       word-wrapped) to the current image, saving ``<name>_meme.png``.
-   * - ``Steganography``
-     - Hides a text message in the least-significant bits of the current image, saved as a lossless
-       ``<name>_stego.png``, or reveals a message hidden that way.
 
 Library & Metadata
 ^^^^^^^^^^^^^^^^^^
@@ -3178,6 +3156,9 @@ Library & Metadata
        ``Export Metadata`` write the result out.
    * - ``Thumbnail Cache``
      - Shows how much disk space the thumbnail cache uses and clears it.
+   * - ``Steganography``
+     - Hides a text message in the least-significant bits of the current image, saved as a lossless
+       ``<name>_stego.png``, or reveals a message hidden that way.
 
 Views
 ^^^^^
@@ -3296,6 +3277,9 @@ Export
    * - ``ID Photo Sheet``
      - Tiles the current portrait at an ID size (35 x 45 mm, 2 x 2 in, 33 x 48 mm or 50 x 70 mm) on
        4x6, 5x7, A4 or Letter paper at 300 DPI, saving ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Re-encodes the current image as JPEG or WebP at the highest quality that fits a size budget
+       in KB, saving ``<name>_opt.jpg`` or ``<name>_opt.webp``.
 
 Develop (Non-Destructive)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3426,6 +3410,15 @@ Effects (Save a Copy)
    * - ``Detail Equalizer``
      - Boosts or cuts contrast separately in the fine, medium, coarse and broad detail bands, saving
        ``<name>_detaileq.png``.
+   * - ``Document Binarize``
+     - Turns a photo or scan of a page into clean black-on-white with Sauvola adaptive thresholding
+       (window size and k sliders), saving ``<name>_bw.png`` next to the source.
+   * - ``Otsu Threshold``
+     - Converts the current image to black and white at its automatically chosen Otsu global
+       threshold, with an invert option, saving ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Adds classic top and bottom meme captions (upper-case white text with a black outline,
+       word-wrapped) to the current image, saving ``<name>_meme.png``.
 
 Retouch & Transform
 ^^^^^^^^^^^^^^^^^^^
@@ -3502,6 +3495,13 @@ Multi-Image
    * - ``Anaglyph 3D``
      - Combines the current image (left eye) with a chosen right-eye image into a red-cyan anaglyph
        (Dubois, colour, grey or true method), saving ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Evens out frame-to-frame brightness across the current folder's time-lapse frames
+       (rolling-mean or global-mean target) and writes the corrected copies to a ``deflickered/``
+       subfolder, leaving the originals untouched.
+   * - ``Edit Animation``
+     - Reverses, boomerangs, re-times (0.25x to 4x) or optimizes (merges repeated frames of) the
+       current GIF, APNG or animated WebP, saving ``<name>_edited.gif``.
 
 ----
 

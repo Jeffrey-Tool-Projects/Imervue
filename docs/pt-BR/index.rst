@@ -3132,29 +3132,6 @@ Lote (Batch)
      - Renomeia as imagens selecionadas (ou a pasta inteira) a partir de um template de tokens como
        ``{name}_{counter:04}`` ou ``{date}_{camera}``, com prévia ao vivo que sinaliza conflitos;
        sidecars, avaliações e tags acompanham os arquivos.
-   * - ``Deflicker (Time-lapse)``
-     - Uniformiza o brilho de quadro a quadro nos quadros de time-lapse da pasta atual (alvo por média
-       móvel ou média global) e grava as cópias corrigidas em uma subpasta ``deflickered/``, sem tocar
-       nos originais.
-   * - ``Document Binarize``
-     - Transforma a foto ou o escaneamento de uma página em preto sobre branco limpo com limiarização
-       adaptativa de Sauvola (sliders de tamanho da janela e k), salvando ``<name>_bw.png`` ao lado da
-       origem.
-   * - ``Otsu Threshold``
-     - Converte a imagem atual para preto e branco no limiar global de Otsu escolhido automaticamente,
-       com opção de inverter, salvando ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Inverte, faz bumerangue, altera o tempo (0,25x a 4x) ou otimiza (mescla quadros repetidos de)
-       o GIF, APNG ou WebP animado atual, salvando ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Recodifica a imagem atual como JPEG ou WebP na maior qualidade que cabe em um orçamento de
-       tamanho em KB, salvando ``<name>_opt.jpg`` ou ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Adiciona as legendas clássicas de meme em cima e embaixo (texto branco em maiúsculas com contorno
-       preto e quebra de linha) à imagem atual, salvando ``<name>_meme.png``.
-   * - ``Steganography``
-     - Esconde uma mensagem de texto nos bits menos significativos da imagem atual, salva como um
-       ``<name>_stego.png`` sem perdas, ou revela uma mensagem escondida dessa forma.
 
 Biblioteca e Metadados (Library & Metadata)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3222,6 +3199,9 @@ Biblioteca e Metadados (Library & Metadata)
        ``XMP Sidecars`` e ``Export Metadata`` gravam o resultado.
    * - ``Thumbnail Cache``
      - Mostra quanto espaço em disco o cache de miniaturas usa e o limpa.
+   * - ``Steganography``
+     - Esconde uma mensagem de texto nos bits menos significativos da imagem atual, salva como um
+       ``<name>_stego.png`` sem perdas, ou revela uma mensagem escondida dessa forma.
 
 Visualizações (Views)
 ^^^^^^^^^^^^^^^^^^^^^
@@ -3342,6 +3322,9 @@ Exportação (Export)
    * - ``ID Photo Sheet``
      - Repete o retrato atual em um tamanho de documento (35 x 45 mm, 2 x 2 pol, 33 x 48 mm ou
        50 x 70 mm) em papel 4x6, 5x7, A4 ou Letter a 300 DPI, salvando ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Recodifica a imagem atual como JPEG ou WebP na maior qualidade que cabe em um orçamento de
+       tamanho em KB, salvando ``<name>_opt.jpg`` ou ``<name>_opt.webp``.
 
 Revelação Não Destrutiva (Develop)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3474,6 +3457,16 @@ Efeitos (salvar uma cópia)
    * - ``Detail Equalizer``
      - Aumenta ou reduz o contraste separadamente nas faixas de detalhe fino, médio, grosso e amplo,
        salvando ``<name>_detaileq.png``.
+   * - ``Document Binarize``
+     - Transforma a foto ou o escaneamento de uma página em preto sobre branco limpo com limiarização
+       adaptativa de Sauvola (sliders de tamanho da janela e k), salvando ``<name>_bw.png`` ao lado da
+       origem.
+   * - ``Otsu Threshold``
+     - Converte a imagem atual para preto e branco no limiar global de Otsu escolhido automaticamente,
+       com opção de inverter, salvando ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Adiciona as legendas clássicas de meme em cima e embaixo (texto branco em maiúsculas com contorno
+       preto e quebra de linha) à imagem atual, salvando ``<name>_meme.png``.
 
 Retoque e Transformação (Retouch & Transform)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3552,6 +3545,13 @@ Multi-Imagem (Multi-Image)
    * - ``Anaglyph 3D``
      - Combina a imagem atual (olho esquerdo) com uma imagem de olho direito escolhida em um anáglifo
        vermelho-ciano (método Dubois, colorido, cinza ou verdadeiro), salvando ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Uniformiza o brilho de quadro a quadro nos quadros de time-lapse da pasta atual (alvo por média
+       móvel ou média global) e grava as cópias corrigidas em uma subpasta ``deflickered/``, sem tocar
+       nos originais.
+   * - ``Edit Animation``
+     - Inverte, faz bumerangue, altera o tempo (0,25x a 4x) ou otimiza (mescla quadros repetidos de)
+       o GIF, APNG ou WebP animado atual, salvando ``<name>_edited.gif``.
 
 ----
 

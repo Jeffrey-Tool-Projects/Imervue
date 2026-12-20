@@ -193,20 +193,6 @@ def _build_batch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_image_organizer(ui))
     _add_action(sub, lang, "token_rename_title", "Token Batch Rename",
                 lambda: _open_token_rename(ui))
-    _add_action(sub, lang, "deflicker_title", "Deflicker (Time-lapse)",
-                lambda: _open_deflicker(ui))
-    _add_action(sub, lang, "binarize_title", "Document Binarize",
-                lambda: _open_binarize(ui))
-    _add_action(sub, lang, "otsu_title", "Otsu Threshold",
-                lambda: _open_otsu(ui))
-    _add_action(sub, lang, "animedit_title", "Edit Animation (GIF)",
-                lambda: _open_animation_edit(ui))
-    _add_action(sub, lang, "optimize_title", "Optimize to Target Size",
-                lambda: _open_optimize(ui))
-    _add_action(sub, lang, "meme_title", "Meme Caption",
-                lambda: _open_meme(ui))
-    _add_action(sub, lang, "stego_title", "Steganography",
-                lambda: _open_steganography(ui))
 
 
 def _build_library_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -240,6 +226,8 @@ def _build_library_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_metadata_template(ui))
     _add_action(sub, lang, "cache_maintenance_title", "Thumbnail Cache",
                 lambda: _open_cache_maintenance(ui))
+    _add_action(sub, lang, "stego_title", "Steganography",
+                lambda: _open_steganography(ui))
 
 
 def _build_views_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -330,6 +318,8 @@ def _build_export_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_collage(ui))
     _add_action(sub, lang, "idsheet_title", "ID Photo Sheet",
                 lambda: _open_id_photo_sheet(ui))
+    _add_action(sub, lang, "optimize_title", "Optimize to Target Size",
+                lambda: _open_optimize(ui))
 
 
 def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -418,6 +408,13 @@ def _build_effects_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_tone_equalizer(ui))
     _add_action(sub, lang, "detail_eq_title", "Detail Equalizer",
                 lambda: _open_detail_equalizer(ui))
+    sub.addSeparator()
+    _add_action(sub, lang, "binarize_title", "Document Binarize",
+                lambda: _open_binarize(ui))
+    _add_action(sub, lang, "otsu_title", "Otsu Threshold",
+                lambda: _open_otsu(ui))
+    _add_action(sub, lang, "meme_title", "Meme Caption",
+                lambda: _open_meme(ui))
 
 
 def _build_retouch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -463,4 +460,9 @@ def _build_multi_image_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_stack_blend(ui))
     _add_action(sub, lang, "anaglyph_title", "Anaglyph 3D",
                 lambda: _open_anaglyph(ui))
+    sub.addSeparator()
+    _add_action(sub, lang, "deflicker_title", "Deflicker (Time-lapse)",
+                lambda: _open_deflicker(ui))
+    _add_action(sub, lang, "animedit_title", "Edit Animation (GIF)",
+                lambda: _open_animation_edit(ui))
 

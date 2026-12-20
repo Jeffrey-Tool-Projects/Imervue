@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 978 | 179,817 |
+| `tests/` | 978 | 179,819 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
 | `Imervue/gui/` | 274 | 43,814 |
 | `Imervue/image/` | 154 | 16,381 |
@@ -76,7 +76,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/multi_language/` | 9 | 18,027 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
-| `Imervue/menu/` | 27 | 4,399 |
+| `Imervue/menu/` | 27 | 4,401 |
 | `Imervue/` 根層 | 17 | 2,212 |
 | `Imervue/plugin/` | 24 | 3,521 |
 | `Imervue/system/` | 38 | 4,126 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,048 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,079** | **369,970** |
+| **總計** | **2,079** | **369,974** |
 
-其中 `Imervue/` 套件本身 993 檔 / 170,896 行。
+其中 `Imervue/` 套件本身 993 檔 / 170,898 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -852,7 +852,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `extra_tools_menu.py` | 466 | **最大的選單**（每個項目懸停時顯示 `extra_tip_<key>` 用途說明，取自文件參考表的第一句；`tool_description`）：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop（配方調整）/ Effects（另存副本的一次性效果）/ Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
+| `extra_tools_menu.py` | 468 | **最大的選單**（每個項目懸停時顯示 `extra_tip_<key>` 用途說明，取自文件參考表的第一句；`tool_description`）：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch（只放對整批檔案的工具：轉檔、EXIF 清除、清洗、整理、批次改名）/ Library（含 Steganography）/ Views / CVD / Workflow / Export（含 Optimize to Target Size）/ Develop（配方調整）/ Effects（另存副本的一次性效果，含 Binarize／Otsu／Meme）/ Retouch / Multi-image（含 Deflicker、Edit Animation）子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |

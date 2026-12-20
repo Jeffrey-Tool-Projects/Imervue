@@ -3177,30 +3177,6 @@ Lote (Batch)
      - Renombra las imágenes seleccionadas (o toda la carpeta) a partir de una plantilla de tokens
        como ``{name}_{counter:04}`` o ``{date}_{camera}``, con una vista previa en vivo que señala
        los conflictos; los sidecars, las valoraciones y las etiquetas acompañan a los archivos.
-   * - ``Deflicker (Time-lapse)``
-     - Iguala el brillo de un fotograma a otro en los fotogramas de time-lapse de la carpeta actual
-       (objetivo de media móvil o de media global) y escribe las copias corregidas en una subcarpeta
-       ``deflickered/``, sin tocar los originales.
-   * - ``Document Binarize``
-     - Convierte una foto o un escaneo de una página en negro sobre blanco limpio con umbralización
-       adaptativa de Sauvola (controles de tamaño de ventana y k), guardando ``<name>_bw.png`` junto
-       al original.
-   * - ``Otsu Threshold``
-     - Convierte la imagen actual a blanco y negro con su umbral global de Otsu elegido
-       automáticamente, con opción de invertir, guardando ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Invierte, hace un boomerang, cambia el ritmo (de 0,25x a 4x) u optimiza (fusiona los
-       fotogramas repetidos de) el GIF, APNG o WebP animado actual, guardando
-       ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Vuelve a codificar la imagen actual como JPEG o WebP con la calidad más alta que cabe en un
-       presupuesto de tamaño en KB, guardando ``<name>_opt.jpg`` o ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Añade a la imagen actual las clásicas leyendas de meme arriba y abajo (texto blanco en
-       mayúsculas con contorno negro, con ajuste de línea), guardando ``<name>_meme.png``.
-   * - ``Steganography``
-     - Oculta un mensaje de texto en los bits menos significativos de la imagen actual, guardada
-       como un ``<name>_stego.png`` sin pérdida, o revela un mensaje oculto de ese modo.
 
 Biblioteca y metadatos (Library & Metadata)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3271,6 +3247,9 @@ Biblioteca y metadatos (Library & Metadata)
        resultado.
    * - ``Thumbnail Cache``
      - Muestra cuánto espacio en disco ocupa la caché de miniaturas y la vacía.
+   * - ``Steganography``
+     - Oculta un mensaje de texto en los bits menos significativos de la imagen actual, guardada
+       como un ``<name>_stego.png`` sin pérdida, o revela un mensaje oculto de ese modo.
 
 Vistas (Views)
 ^^^^^^^^^^^^^^
@@ -3399,6 +3378,9 @@ Exportar (Export)
      - Repite el retrato actual a un tamaño de documento de identidad (35 x 45 mm, 2 x 2 in,
        33 x 48 mm o 50 x 70 mm) en papel 4x6, 5x7, A4 o Letter a 300 DPI, guardando
        ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Vuelve a codificar la imagen actual como JPEG o WebP con la calidad más alta que cabe en un
+       presupuesto de tamaño en KB, guardando ``<name>_opt.jpg`` o ``<name>_opt.webp``.
 
 Revelado no destructivo (Develop, Non-Destructive)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3538,6 +3520,16 @@ Efectos (guardar una copia)
    * - ``Detail Equalizer``
      - Refuerza o reduce el contraste por separado en las bandas de detalle fina, media, gruesa y
        amplia, guardando ``<name>_detaileq.png``.
+   * - ``Document Binarize``
+     - Convierte una foto o un escaneo de una página en negro sobre blanco limpio con umbralización
+       adaptativa de Sauvola (controles de tamaño de ventana y k), guardando ``<name>_bw.png`` junto
+       al original.
+   * - ``Otsu Threshold``
+     - Convierte la imagen actual a blanco y negro con su umbral global de Otsu elegido
+       automáticamente, con opción de invertir, guardando ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Añade a la imagen actual las clásicas leyendas de meme arriba y abajo (texto blanco en
+       mayúsculas con contorno negro, con ajuste de línea), guardando ``<name>_meme.png``.
 
 Retoque y transformación (Retouch & Transform)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3623,6 +3615,14 @@ Multi-imagen (Multi-Image)
      - Combina la imagen actual (ojo izquierdo) con una imagen elegida para el ojo derecho en un
        anaglifo rojo-cian (método Dubois, color, gris o verdadero), guardando
        ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Iguala el brillo de un fotograma a otro en los fotogramas de time-lapse de la carpeta actual
+       (objetivo de media móvil o de media global) y escribe las copias corregidas en una subcarpeta
+       ``deflickered/``, sin tocar los originales.
+   * - ``Edit Animation``
+     - Invierte, hace un boomerang, cambia el ritmo (de 0,25x a 4x) u optimiza (fusiona los
+       fotogramas repetidos de) el GIF, APNG o WebP animado actual, guardando
+       ``<name>_edited.gif``.
 
 ----
 

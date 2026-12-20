@@ -3227,31 +3227,6 @@ Batch — Stapelverarbeitung
      - Benennt die ausgewählten Bilder (oder den ganzen Ordner) nach einer Token-Vorlage wie
        ``{name}_{counter:04}`` oder ``{date}_{camera}`` um, mit einer Live-Vorschau, die Konflikte
        markiert; Sidecars, Bewertungen und Tags wandern mit den Dateien.
-   * - ``Deflicker (Time-lapse)``
-     - Gleicht die Helligkeit von Frame zu Frame über die Zeitraffer-Frames des aktuellen Ordners
-       aus (Ziel: gleitender oder globaler Mittelwert) und schreibt die korrigierten Kopien in
-       einen Unterordner ``deflickered/``; die Originale bleiben unberührt.
-   * - ``Document Binarize``
-     - Macht aus einem Foto oder Scan einer Seite sauberes Schwarz auf Weiß per adaptiver
-       Sauvola-Schwellwertbildung (Regler für Fenstergröße und k) und speichert ``<name>_bw.png``
-       neben der Quelle.
-   * - ``Otsu Threshold``
-     - Wandelt das aktuelle Bild an seinem automatisch gewählten globalen Otsu-Schwellwert in
-       Schwarzweiß um, mit einer Option zum Invertieren, und speichert ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Kehrt das aktuelle GIF, APNG oder animierte WebP um, macht daraus einen Boomerang, ändert
-       sein Tempo (0,25x bis 4x) oder optimiert es (fasst wiederholte Frames zusammen) und
-       speichert ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Kodiert das aktuelle Bild als JPEG oder WebP mit der höchsten Qualität neu, die in ein
-       Größenbudget in KB passt, und speichert ``<name>_opt.jpg`` oder ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Versieht das aktuelle Bild mit klassischen Meme-Beschriftungen oben und unten (weißer Text
-       in Großbuchstaben mit schwarzer Kontur, mit Zeilenumbruch) und speichert
-       ``<name>_meme.png``.
-   * - ``Steganography``
-     - Versteckt eine Textnachricht in den niederwertigsten Bits des aktuellen Bildes, gespeichert
-       als verlustfreies ``<name>_stego.png``, oder deckt eine so versteckte Nachricht auf.
 
 Library & Metadata — Bibliothek und Metadaten
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3323,6 +3298,9 @@ Library & Metadata — Bibliothek und Metadaten
        ``Export Metadata`` schreiben das Ergebnis heraus.
    * - ``Thumbnail Cache``
      - Zeigt, wie viel Speicherplatz der Miniaturansicht-Cache belegt, und leert ihn.
+   * - ``Steganography``
+     - Versteckt eine Textnachricht in den niederwertigsten Bits des aktuellen Bildes, gespeichert
+       als verlustfreies ``<name>_stego.png``, oder deckt eine so versteckte Nachricht auf.
 
 Views — Ansichten
 ^^^^^^^^^^^^^^^^^
@@ -3449,6 +3427,9 @@ Export
      - Kachelt das aktuelle Porträt in einer Passbildgröße (35 x 45 mm, 2 x 2 in, 33 x 48 mm oder
        50 x 70 mm) auf 4x6-, 5x7-, A4- oder Letter-Papier bei 300 DPI und speichert
        ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Kodiert das aktuelle Bild als JPEG oder WebP mit der höchsten Qualität neu, die in ein
+       Größenbudget in KB passt, und speichert ``<name>_opt.jpg`` oder ``<name>_opt.webp``.
 
 Develop (Non-Destructive) — nicht-destruktives Entwickeln
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3586,6 +3567,17 @@ Effekte (als Kopie speichern)
    * - ``Detail Equalizer``
      - Verstärkt oder senkt den Kontrast getrennt in den feinen, mittleren, groben und breiten
        Detailbändern und speichert ``<name>_detaileq.png``.
+   * - ``Document Binarize``
+     - Macht aus einem Foto oder Scan einer Seite sauberes Schwarz auf Weiß per adaptiver
+       Sauvola-Schwellwertbildung (Regler für Fenstergröße und k) und speichert ``<name>_bw.png``
+       neben der Quelle.
+   * - ``Otsu Threshold``
+     - Wandelt das aktuelle Bild an seinem automatisch gewählten globalen Otsu-Schwellwert in
+       Schwarzweiß um, mit einer Option zum Invertieren, und speichert ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Versieht das aktuelle Bild mit klassischen Meme-Beschriftungen oben und unten (weißer Text
+       in Großbuchstaben mit schwarzer Kontur, mit Zeilenumbruch) und speichert
+       ``<name>_meme.png``.
 
 Retouch & Transform — Retusche und Transformation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3674,6 +3666,14 @@ Multi-Image — Mehrbildverarbeitung
      - Kombiniert das aktuelle Bild (linkes Auge) mit einem gewählten Bild für das rechte Auge zu
        einem Rot-Cyan-Anaglyphen (Methode Dubois, Farbe, Grau oder echt) und speichert
        ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Gleicht die Helligkeit von Frame zu Frame über die Zeitraffer-Frames des aktuellen Ordners
+       aus (Ziel: gleitender oder globaler Mittelwert) und schreibt die korrigierten Kopien in
+       einen Unterordner ``deflickered/``; die Originale bleiben unberührt.
+   * - ``Edit Animation``
+     - Kehrt das aktuelle GIF, APNG oder animierte WebP um, macht daraus einen Boomerang, ändert
+       sein Tempo (0,25x bis 4x) oder optimiert es (fasst wiederholte Frames zusammen) und
+       speichert ``<name>_edited.gif``.
 
 ----
 

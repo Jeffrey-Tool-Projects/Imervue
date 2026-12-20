@@ -30,12 +30,3 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 - [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
   Next: in the EXE from the next release, open a video and confirm it plays with sound.
-
-
-
-### UX overhaul (planned 2026-12-20, branch `ux-overhaul`, worktree `D:\Codes\Imervue_ux`)
-
-Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask again"); "Delete rejects" stays permanent but lists the files first; left-drag pans in deep zoom by default (rubber-band zoom moves to Ctrl+drag); merge flat and hierarchical tags and regroup collections; the main menu bar may hide on the Paint tab as long as the way back is shown.
-
-- UX-7 information architecture and accessibility (Paint hides the Imervue menu bar with a way back, native language names, shortcut search and clear, searchable Preferences with a live theme, readable hint text, the built-in keys in the shortcut editor, live Filter submenus, spoken names for icon buttons and scaled overlay text, the Window Layouts name, theme colours in the image editor and the menu settings gathered into Preferences, Extra Tools descriptions and a tab-order check are done, -27, -35, -36, U-20261221-05, -06, -11 … -14, -27, -30, -38, -39, -40, the Edit menu, the View menu name and Alt-key mnemonics are done, U-20261221-53): Extra Tools regrouped (keep `extra_tools.<key>` object names).
-  Next: regroup Extra Tools' submenus by task.
