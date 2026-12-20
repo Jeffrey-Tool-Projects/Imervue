@@ -2570,7 +2570,7 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Next / previous Paint tab
 
-Tool keys are listed under *Tool Palette*; holding one (say ``E`` while drawing) borrows that tool until the key goes up, and a quick tap switches as usual. ``Settings`` > ``Shortcuts…`` in the Paint tab remaps
+Tool keys are listed under *Tool Palette*; holding one (say ``E`` while drawing) borrows that tool until the key goes up, and a quick tap switches as usual. Brush, Eraser, Blur, Smudge, Dodge, Burn, Sponge and Clone Stamp each keep their own size and opacity. ``Settings`` > ``Shortcuts…`` in the Paint tab remaps
 the tool, brush-size, layer, undo / redo, clipboard, select-all, deselect, view and colour keys (``Ctrl + Y`` stays as a
 second Redo key).
 

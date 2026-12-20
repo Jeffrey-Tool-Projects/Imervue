@@ -2656,7 +2656,7 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Onglet Paint suivant / précédent
 
-Les touches des outils sont listées sous *Palette d'outils (bande de gauche)* ; maintenir l'une d'elles (par exemple ``E`` en dessinant) emprunte l'outil jusqu'au relâchement, et un appui bref change d'outil comme d'habitude. ``Settings`` >
+Les touches des outils sont listées sous *Palette d'outils (bande de gauche)* ; maintenir l'une d'elles (par exemple ``E`` en dessinant) emprunte l'outil jusqu'au relâchement, et un appui bref change d'outil comme d'habitude. Pinceau, Gomme, Flou, Doigt, Densité −, Densité +, Éponge et Tampon de duplication gardent chacun leur taille et leur opacité. ``Settings`` >
 ``Shortcuts…`` dans l'onglet Paint réassigne les touches des outils, de la taille du pinceau,
 des calques, d'annulation / rétablissement, du presse-papiers, de sélection totale, de désélection, d'affichage et des couleurs
 (``Ctrl + Y`` reste une seconde touche Rétablir).

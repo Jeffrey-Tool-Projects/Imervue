@@ -447,7 +447,7 @@ O botão **Base colours on a new layer** do dock **Balde** dá a cada região fe
 
 A ferramenta **Gradiente** pinta da cor de primeiro plano → cor de fundo, ou com um gradiente seu: escolha-o em **Colours** na barra de opções, e **Edit…** ali abre o editor de gradientes, onde cada gradiente tem um nome e paradas de cor (cada uma com uma posição e uma cor com opacidade) que você adiciona, move, recolore e remove. Seus gradientes são mantidos entre sessões.
 
-Atalhos de tecla única: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` para variantes de forma. Segure `Shift` ao arrastar um retângulo, uma elipse ou uma seleção retangular para deixá-los quadrados / redondos, ou uma linha para mantê-la em passos de 45°; `Esc` descarta a forma, a seleção ou o recorte sendo arrastado. Segure a tecla de uma ferramenta (por exemplo `E` enquanto desenha) para usá-la emprestada; ao soltar, volta a anterior, e um toque rápido troca como sempre.
+Atalhos de tecla única: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` para variantes de forma. Segure `Shift` ao arrastar um retângulo, uma elipse ou uma seleção retangular para deixá-los quadrados / redondos, ou uma linha para mantê-la em passos de 45°; `Esc` descarta a forma, a seleção ou o recorte sendo arrastado. Segure a tecla de uma ferramenta (por exemplo `E` enquanto desenha) para usá-la emprestada; ao soltar, volta a anterior, e um toque rápido troca como sempre. Pincel, Borracha, Desfoque, Borrar, Subexpor, Superexpor, Esponja e Carimbo guardam cada um seu próprio tamanho e opacidade.
 
 ### Pincéis
 

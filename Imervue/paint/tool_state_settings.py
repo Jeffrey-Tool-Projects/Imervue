@@ -34,6 +34,10 @@ TOOLS = (
 )
 DEFAULT_TOOL = "brush"
 
+# Tools that paint with the brush size and opacity. Each keeps its own pair, so
+# a wide eraser does not leave the brush wide when you switch back.
+SIZED_TOOLS = ("brush", "eraser", "blur", "smudge", "dodge", "burn", "sponge", "clone_stamp")
+
 # Brush sub-types — the brush tool dispatches by this identifier so a single
 # tool entry covers pencil / pen / marker / airbrush / watercolour without
 # multiplying the toolbar.

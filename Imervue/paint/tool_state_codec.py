@@ -13,6 +13,7 @@ from Imervue.paint.tool_state_history import _history_from_list
 from Imervue.paint.tool_state_settings_codec import (
     _brush_from_dict, _fill_from_dict, brush_to_dict, fill_to_dict,
 )
+from Imervue.paint.tool_state_options import tool_brush_from_dict
 from Imervue.paint.tool_state_subtool_codec import _sub_tool_to_dict, _sub_tools_from_dict
 
 if TYPE_CHECKING:
@@ -51,6 +52,7 @@ def state_to_dict(self) -> dict:
             tool: [_sub_tool_to_dict(st) for st in entries]
             for tool, entries in self.sub_tools.items()
         },
+        "tool_brush": {tool: [size, opacity] for tool, (size, opacity) in self.tool_brush.items()},
     }
 
 
@@ -103,6 +105,7 @@ def state_from_dict(cls, raw: dict | None) -> ToolState:
         ),
         pressure_curve=_pressure_curve_from_dict(raw.get("pressure_curve")),
         sub_tools=sub_tools,
+        tool_brush=tool_brush_from_dict(raw.get("tool_brush")),
     )
 
 

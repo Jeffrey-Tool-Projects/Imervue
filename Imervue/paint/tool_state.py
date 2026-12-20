@@ -158,6 +158,8 @@ class ToolState(
     # brush size and opacity (Settings > Pressure Curve…). Identity by default.
     pressure_curve: PressureCurve = field(default_factory=PressureCurve)
     sub_tools: dict[str, list[SubTool]] = field(default_factory=dict)
+    # Size and opacity each sized tool was last used with (see ``set_tool``).
+    tool_brush: dict[str, tuple[int, float]] = field(default_factory=dict)
     _listeners: list[Callable[[str], None]] = field(
         default_factory=list, repr=False, compare=False,
     )

@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 968 | 177,576 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 241 | 46,360 |
+| `tests/` | 968 | 177,631 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 241 | 46,400 |
 | `Imervue/gui/` | 267 | 42,356 |
 | `Imervue/image/` | 154 | 16,335 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,622 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,915 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,058** | **364,817** |
+| **總計** | **2,058** | **364,912** |
 
-其中 `Imervue/` 套件本身 982 檔 / 168,117 行。
+其中 `Imervue/` 套件本身 982 檔 / 168,157 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -873,7 +873,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-241 個檔、46,360 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+241 個檔、46,400 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -992,17 +992,17 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | --- | ---: | --- |
 | `paint_workspace.py` | 391 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
 | `tool_dispatcher.py` | 520 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
-| `tool_state.py` | 238 | Paint tool state, public settings exports, persistence, and listeners. |
+| `tool_state.py` | 240 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
-| `tool_state_codec.py` | 116 | Encode whole tool state and recover defaults from persisted settings. |
+| `tool_state_codec.py` | 119 | Encode whole tool state and recover defaults from persisted settings. |
 | `tool_state_color_values.py` | 50 | Validate RGB input and decode stored colors and recent history. |
 | `tool_state_colors.py` | 65 | Edit foreground/background colors and publish recent-color history. |
 | `tool_state_gradient.py` | 33 | Update gradient fields in their observable mutation order. |
 | `tool_state_history.py` | 50 | Maintain recent-color order and decode its persisted representation. |
 | `tool_state_normalize.py` | 65 | Normalize live brush and fill field values without changing snapshot identity. |
-| `tool_state_options.py` | 57 | Select tools, modes, and ordinary per-tool options. |
+| `tool_state_options.py` | 88 | Select tools, modes, and ordinary per-tool options; `set_tool` keeps each `SIZED_TOOLS` tool's own size and opacity (`tool_brush`, `tool_brush_from_dict`). |
 | `tool_state_ruler.py` | 30 | Validate whole-ruler replacements and keyword ruler updates. |
-| `tool_state_settings.py` | 189 | Immutable tool snapshots, supported choices, defaults, and event channels. |
+| `tool_state_settings.py` | 193 | Immutable tool snapshots, supported choices, defaults, and event channels. |
 | `tool_state_settings_codec.py` | 64 | Encode and recover brush/fill snapshots with their stored field sets. |
 | `tool_state_subtool_codec.py` | 42 | Encode named sub-tools and discard malformed stored presets. |
 | `tool_state_subtools.py` | 69 | Manage named preset buckets and apply snapshots in event order. |
