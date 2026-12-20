@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
+
+from PySide6.QtWidgets import QMenu
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -125,25 +128,52 @@ EXTRA_TOOLS_OBJECT_NAME = "extra_tools"
 
 
 def submenu_object_name(key: str) -> str:
-    """Return the Qt object name of the Extra Tools submenu titled by ``key``."""
+    """Return the Qt object name of the tool submenu titled by ``key`` (kept from Extra Tools)."""
     return f"{EXTRA_TOOLS_OBJECT_NAME}.{key}"
 
 
-def build_extra_tools_menu(ui: ImervueMainWindow):
-    lang = language_wrapper.language_word_dict
-    menu = ui.menuBar().addMenu(lang.get("extra_tools_menu", "Extra Tools"))
-    menu.setObjectName(EXTRA_TOOLS_OBJECT_NAME)
+IMAGE_MENU_OBJECT_NAME = "menu.image"
+LIBRARY_MENU_OBJECT_NAME = "menu.library"
 
-    _build_workspaces_submenu(menu, ui, lang)
-    _build_batch_submenu(menu, ui, lang)
-    _build_library_submenu(menu, ui, lang)
-    _build_views_submenu(menu, ui, lang)
-    _build_workflow_submenu(menu, ui, lang)
-    _build_export_submenu(menu, ui, lang)
-    _build_develop_submenu(menu, ui, lang)
-    _build_effects_submenu(menu, ui, lang)
-    _build_retouch_submenu(menu, ui, lang)
-    _build_multi_image_submenu(menu, ui, lang)
+
+def build_extra_tools_menu(ui: ImervueMainWindow, *,
+                           library_head: Callable[[QMenu], None] | None = None,
+                           ) -> tuple[QMenu, QMenu, QMenu]:
+    """Add the **Image**, **Library** and **Tools** menus; return them in that order.
+
+    The tools sat in one Extra Tools menu of ten submenus. They are split by
+    what they work on: Image holds what changes a picture (Develop, Effects,
+    Retouch & Transform, Multi-Image), Library what finds and organises
+    pictures (Library & Metadata, Workflow), Tools the rest (Workspaces,
+    Batch, Views, Export). *library_head* fills the top of Library first (the
+    window puts Collections, Sort and Filter there). The submenus keep their
+    ``extra_tools.<key>`` object names, which plugins look up.
+    """
+    lang = language_wrapper.language_word_dict
+    bar = ui.menuBar()
+    image = bar.addMenu(lang.get("menu_image_title", "Image"))
+    image.setObjectName(IMAGE_MENU_OBJECT_NAME)
+    library = bar.addMenu(lang.get("menu_library_title", "Library"))
+    library.setObjectName(LIBRARY_MENU_OBJECT_NAME)
+    tools = bar.addMenu(lang.get("menu_tools_title", "Tools"))
+    tools.setObjectName(EXTRA_TOOLS_OBJECT_NAME)
+
+    _build_develop_submenu(image, ui, lang)
+    _build_effects_submenu(image, ui, lang)
+    _build_retouch_submenu(image, ui, lang)
+    _build_multi_image_submenu(image, ui, lang)
+
+    if library_head is not None:
+        library_head(library)
+        library.addSeparator()
+    _build_library_submenu(library, ui, lang)
+    _build_workflow_submenu(library, ui, lang)
+
+    _build_workspaces_submenu(tools, ui, lang)
+    _build_batch_submenu(tools, ui, lang)
+    _build_views_submenu(tools, ui, lang)
+    _build_export_submenu(tools, ui, lang)
+    return image, library, tools
 
 
 def _add_submenu(menu, lang: dict, key: str, fallback: str):
@@ -158,7 +188,7 @@ def _add_submenu(menu, lang: dict, key: str, fallback: str):
 
 
 def tool_description(lang: dict, key: str) -> str:
-    """What the Extra Tools entry *key* does, in one sentence; ``""`` when undescribed."""
+    """What the tool entry *key* does, in one sentence; ``""`` when undescribed."""
     return str(lang.get(f"extra_tip_{key}", "") or "")
 
 

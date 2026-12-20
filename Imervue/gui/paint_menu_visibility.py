@@ -1,7 +1,7 @@
 """The Imervue menu bar on the Paint tab.
 
 Paint has its own menu bar inside its tab, so the window showed two menu bars
-stacked, and the browse menus (Filter, Sort, Extra Tools) acted on the
+stacked, and the browse menus (Library, Image, Tools) acted on the
 viewer, not on the painting. On the Paint tab the window's menu bar is now
 hidden unless the user asks for it with Paint's View > Show Imervue Menu Bar;
 the first visit of a session says so in a notice with a button that brings it

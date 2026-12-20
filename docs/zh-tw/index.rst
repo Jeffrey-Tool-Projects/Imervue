@@ -1,7 +1,7 @@
 Imervue 使用手冊
 ================
 
-Puppet 與 Desktop Pet 使用外部 Rigora 套件。Imervue 從 ``Extra Tools`` > ``Workspaces`` 將它們開成分頁，並保留既有 CLI/MCP 指令，但不內建第二份動畫執行環境。Rigora 由其公開儲存庫（https://github.com/Jeffrey-Tool-Projects/Rigora）發布，沒有 PyPI 版本。未安裝時，Puppet 與 Desktop Pet 分頁會顯示附有 **安裝 Rigora** 按鈕的提示：按鈕會下載固定在發行 commit 的 Rigora 0.1.1，以 ``--no-deps`` 安裝（Rigora 需要的套件都已是 Imervue 的相依套件），完成後立即開啟分頁。原始碼安裝與封裝執行檔都能使用，執行檔會把 Rigora 安裝到程式旁的 ``lib/site-packages``。有 checkout 時，也可以在同一個 Python 環境執行 ``python -m pip install "../Rigora[gui]"`` 後重新啟動 Imervue。沒有 Rigora 時，Imervue 其餘功能仍可使用。Rigora 自行管理設定與模型快取；第一次嵌入啟動時會匯入相關的既有偏好設定，但不共用設定檔。
+Puppet 與 Desktop Pet 使用外部 Rigora 套件。Imervue 從 ``工具`` > ``Workspaces`` 將它們開成分頁，並保留既有 CLI/MCP 指令，但不內建第二份動畫執行環境。Rigora 由其公開儲存庫（https://github.com/Jeffrey-Tool-Projects/Rigora）發布，沒有 PyPI 版本。未安裝時，Puppet 與 Desktop Pet 分頁會顯示附有 **安裝 Rigora** 按鈕的提示：按鈕會下載固定在發行 commit 的 Rigora 0.1.1，以 ``--no-deps`` 安裝（Rigora 需要的套件都已是 Imervue 的相依套件），完成後立即開啟分頁。原始碼安裝與封裝執行檔都能使用，執行檔會把 Rigora 安裝到程式旁的 ``lib/site-packages``。有 checkout 時，也可以在同一個 Python 環境執行 ``python -m pip install "../Rigora[gui]"`` 後重新啟動 Imervue。沒有 Rigora 時，Imervue 其餘功能仍可使用。Rigora 自行管理設定與模型快取；第一次嵌入啟動時會匯入相關的既有偏好設定，但不共用設定檔。
 
 選用的 C++ 核心可加快 Paint 與多項工具的逐像素運算：筆刷筆觸、油漆桶、「自動填滿封閉區域」與底色、套索選取、影像描圖、選取範圍擴大 / 縮小 / 調整與圖層描邊、複製移動偵測、擴散修補（移除物件、外擴繪製）與接縫裁切，以及 Modify 的沖印滑桿：白平衡、曝光、亮部 / 暗部、白色 / 黑色、亮度 / 對比、細節飽和度 / 飽和度、色調曲線、分割色調、3D LUT、局部遮罩、色階、色版混合器、漸層對應、臨界值 / 色調分離、鏡頭光暈、底片顆粒與圖層堆疊（大圖上快 3 到 300 倍；4K 沖印配方約快 20 倍）。PyPI 的 wheel（Windows x64、Linux x86_64、macOS（Apple 晶片與 Intel），Python 3.11–3.14）與 Windows 執行檔已內含這些核心，其他平台會安裝純 Python 的 wheel。從原始碼使用時，以 C++17 編譯器（Windows 上為 Visual Studio Build Tools）就地建置：``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``。未建置時 Imervue 使用同樣的 Python / NumPy 程式碼，結果完全相同；設定 ``IMERVUE_NATIVE=0`` 可強制如此。
 
@@ -13,7 +13,7 @@ Modify 明確區分覆寫原檔與另存副本，並顯示目的位置。裁切�
 
 Paint 與 MCP 圖片匯出失敗時會保留原有目標檔案。Puppet 批次匯出會區分碰撞的動作檔名，並回報錄影失敗。圖庫維護只清除可讀取圖庫根目錄內確認遺失的項目。背景儲存不會覆蓋同時進行的設定檔變更。取消安裝或 Auto-Tag 會要求停止背景工作；關閉視窗也會停止其 Puppet 與 Pet 服務。網頁相簿與 WebDAV 會正確編碼檔名。無效文件、工作階段與 VTS 請求會回傳錯誤；MCP 邊框輸出採用與其他受限圖片工具相同的一億像素上限。打包版本保留作業系統原生 OpenGL 平台。
 
-GPU 加速影像工作站，提供 **四個頂層分頁**，另有兩個從 ``Extra Tools`` > ``Workspaces`` 開啟的工作區。本手冊大部分內容圍繞這六個部分組織。
+GPU 加速影像工作站，提供 **四個頂層分頁**，另有兩個從 ``工具`` > ``Workspaces`` 開啟的工作區。本手冊大部分內容圍繞這六個部分組織。
 
 .. list-table::
    :header-rows: 1
@@ -30,13 +30,13 @@ GPU 加速影像工作站，提供 **四個頂層分頁**，另有兩個從 ``Ex
    * - **Video Edit**
      - 將影片剪成多個片段，並匯出為 MP4、WebM、GIF 或音訊 — 速度、旋轉、尺寸、淡入淡出與音量。見「影片編輯工作區（影片編輯分頁）」。
    * - **Puppet**
-     - 從零打造的 2D 綁骨偶動畫器 — 網格、變形器、參數、動作、物理；從 ``Extra Tools`` > ``Workspaces`` 開啟。見「Puppet 工作區（Puppet 分頁）」。
+     - 從零打造的 2D 綁骨偶動畫器 — 網格、變形器、參數、動作、物理；從 ``工具`` > ``Workspaces`` 開啟。見「Puppet 工作區（Puppet 分頁）」。
    * - **Desktop Pet**
-     - 無邊框、透明、永遠置頂的浮層，在桌面上跑同樣的 ``.puppet`` rig，帶即時驅動（idle / blink / mic / webcam / drag-track）；從 ``Extra Tools`` > ``Workspaces`` 開啟。見「桌寵工作區（Desktop Pet 分頁）」。
+     - 無邊框、透明、永遠置頂的浮層，在桌面上跑同樣的 ``.puppet`` rig，帶即時驅動（idle / blink / mic / webcam / drag-track）；從 ``工具`` > ``Workspaces`` 開啟。見「桌寵工作區（Desktop Pet 分頁）」。
 
-「快速開始」、「所有快捷鍵一覽」、「額外工具選單參考」、「外掛系統」、「命令列啟動」與「MCP 伺服器」屬於跨分頁的章節，上述全部都適用。
+「快速開始」、「所有快捷鍵一覽」、「影像、圖庫與工具選單參考」、「外掛系統」、「命令列啟動」與「MCP 伺服器」屬於跨分頁的章節，上述全部都適用。
 
-**Puppet** 與 **Desktop Pet** 不會在啟動時成為分頁：``Extra Tools`` > ``Workspaces`` 可將其中任一個開成分頁，第一次開啟時才建立。分頁上的關閉按鈕只會移除分頁 — 工作區、尚未儲存的 puppet 與執行中的桌面寵物都會保留，從選單即可帶回同一個分頁。兩者在開啟前都不會載入，因此 Imervue 啟動更快、占用的記憶體更少；設定為啟動時顯示的桌面寵物仍會在啟動時出現。原本的 ``File`` > ``Preferences`` > **Optional tabs** 設定已移除。
+**Puppet** 與 **Desktop Pet** 不會在啟動時成為分頁：``工具`` > ``Workspaces`` 可將其中任一個開成分頁，第一次開啟時才建立。分頁上的關閉按鈕只會移除分頁 — 工作區、尚未儲存的 puppet 與執行中的桌面寵物都會保留，從選單即可帶回同一個分頁。兩者在開啟前都不會載入，因此 Imervue 啟動更快、占用的記憶體更少；設定為啟動時顯示的桌面寵物仍會在啟動時出現。原本的 ``File`` > ``Preferences`` > **Optional tabs** 設定已移除。
 
 縮圖牆載入新的 GPU 貼圖前，會先淘汰畫面外貼圖，保留可見縮圖並遵守記憶體預算。只有邊緣接觸畫面、實際可見面積為零的貼圖不會占住容量。
 
@@ -48,7 +48,7 @@ Modify 以較低解析度的背景預覽保持調整時的操作回應，停止�
 
 取消或關閉執行中的背景工具時，請求會立即返回；對話框顯示「正在取消」並暫停操作，等目前無法立即中斷的工作與清理完成後，再依原本結果關閉。正常完成時可能短暫顯示「正在完成」。重新開啟不會收到舊工作的結果。程式最終結束前仍會等待剩餘工作安全退出。
 
-在 ``Extra Tools`` > ``Workflow`` > ``Background Jobs`` 查看跨視窗的批次匯出、圖庫掃描、AI 放大／共用外掛轉換及外掛下載。原始對話框關閉後，已完成輸出與失敗原因仍會保留。取消採合作式處理，目前工作會存活到實際結束。重試會建立新工作，只處理失敗項目並保留成功輸出；每次外掛下載視為一個完整安裝項目。面板最多顯示 500 筆明細，優先列出失敗；「儲存完整報告」可將全部結果存成 JSON。「清除已完成」會釋放已結束工作的紀錄。
+在 ``圖庫`` > ``Workflow`` > ``Background Jobs`` 查看跨視窗的批次匯出、圖庫掃描、AI 放大／共用外掛轉換及外掛下載。原始對話框關閉後，已完成輸出與失敗原因仍會保留。取消採合作式處理，目前工作會存活到實際結束。重試會建立新工作，只處理失敗項目並保留成功輸出；每次外掛下載視為一個完整安裝項目。面板最多顯示 500 筆明細，優先列出失敗；「儲存完整報告」可將全部結果存成 JSON。「清除已完成」會釋放已結束工作的紀錄。
 
 在繪圖工作區按 ``Ctrl + O`` 可開啟 PNG、JPEG、WebP、TIFF、BMP、PSD 或 ``.imervue``。按 ``Ctrl + S`` 儲存，或按 ``Ctrl + Shift + S`` 另選檔名與格式。拖入檔案時，可選擇各自開為新分頁，或將每個檔案合成一個置中圖層。過大的圖片會等比例縮小。要保留所有編輯，請儲存為 ``.imervue``。「儲存全部」依序處理已修改分頁，不切換作用中的分頁；取消或失敗即停止，未儲存文件保持開啟。關閉視窗可儲存全部，關閉分頁則儲存該分頁。儲存後 Undo／Redo 會重新標記修改。扁平圖片匯出為獨立輸出，不清除修改狀態。分頁及狀態列提示顯示來源、文件保存位置、扁平輸出及復原用自動儲存狀態／時間／錯誤。開啟原生文件與拖放會保留既有編輯。存檔對話框會從文件上次儲存的位置開始，或從來源相片旁並在名稱加上 ``_edit``，因此直接確認也不會覆蓋那張相片。
 
@@ -56,7 +56,7 @@ Modify 以較低解析度的背景預覽保持調整時的操作回應，停止�
 
 重新指派快捷鍵前需確認。自訂按鍵優先於 F1–F5 和 F8 的內建功能。影片編輯會保留音訊延遲，匯出期間鎖定剪輯，捲動設定時仍可看到匯出控制項。快捷鍵編輯器有搜尋動作與按鍵的欄位，每一列的 **清除** 按鈕可讓該動作不設快捷鍵。它也會列出檢視器自己處理的按鍵：F1–F5 與 F8 會讓位給自訂綁定，單獨的 Esc、Enter 或方向鍵則無法指派。
 
-使用 ``Extra Tools`` > ``Workflow`` > ``Photo Workflow`` 串接搜尋 → 比較 → 保留／拒絕 → 顯影預設 → 批次匯出。Library Search 可加入反白結果，未反白時加入全部結果；重新開啟搜尋會保留查詢與結果。每個視窗的流程在關閉或返回後保留跨資料夾的排序集合、勾選、過濾及預設名稱。過濾只改變顯示：隱藏但勾選的照片仍是批次目標，數量會明示。保留會勾選，拒絕會取消勾選而不刪檔。比較反白照片的預覽長邊最多 800 像素。顯影沿用具名預設；Batch Export 接收相同的已勾選、非拒絕來源與匯出預設。每頁顯示 500 筆，套用／匯出前同步外部挑片狀態；清除流程才會明確重設。
+使用 ``圖庫`` > ``Workflow`` > ``Photo Workflow`` 串接搜尋 → 比較 → 保留／拒絕 → 顯影預設 → 批次匯出。Library Search 可加入反白結果，未反白時加入全部結果；重新開啟搜尋會保留查詢與結果。每個視窗的流程在關閉或返回後保留跨資料夾的排序集合、勾選、過濾及預設名稱。過濾只改變顯示：隱藏但勾選的照片仍是批次目標，數量會明示。保留會勾選，拒絕會取消勾選而不刪檔。比較反白照片的預覽長邊最多 800 像素。顯影沿用具名預設；Batch Export 接收相同的已勾選、非拒絕來源與匯出預設。每頁顯示 500 筆，套用／匯出前同步外部挑片狀態；清除流程才會明確重設。
 
 單張匯出、批次匯出與批次轉換共用原子影像寫入，已完成路徑與錯誤保留在 ``Background Jobs``。批次遇同名自動改名，相同格式轉換也另存；單張取代須確認。GUI 保留 metadata 時附上正確的 sRGB ICC；轉換保留描述資訊，匯出預設移除位置。CLI 逐張輸出支援 ``--output-conflict``（``rename``、``skip``、``replace``）、``--export-metadata``（``all``、``no_location``、``none``）及含輸出連結的 JSON ``--result-report``。預設沿用跳過／``--overwrite`` 與編碼行為；指定 metadata 可能重新編碼。``strip`` 一律移除 metadata。Ctrl+C 保留已完成輸出並回報取消。PDF、MP4 與圖庫檔案完成後才原子替換；圖庫原檔副本保留 metadata。Batch Convert 與 Batch Export 會在視窗旁開啟，從選取的照片開始（未選取時為目前檢視的全部照片；Batch Convert 也可選資料夾）；**Run in Background** 可在工作繼續時隱藏對話框，結束後 **Open Output Folder** 與 **Show Failures** 會顯示副本位置及失敗的檔案。兩者都會記住設定。
 
@@ -70,7 +70,7 @@ GPU 顯影維持可選的批次加速。新的批次匯出對話框預設 CPU，
 
 瀏覽篩選列以兩排具標籤的欄位呈現，並提供「清除篩選」按鈕。日期使用 YYYY-MM-DD 格式；無效日期與顛倒的日期範圍會顯示說明並略過。手動輸入的標籤會在返回資料夾時保留。開始下一次掃描時，進度列會持續顯示。 拖曳繪圖頁左側工具列頂端的把手，即可移動、停靠到其他邊緣或浮動。位置會保存；「重設工作區版面」會將工具列放回左側。預設只顯示名稱搜尋：**更多篩選** 會展開標籤、評分與日期欄位（選擇會被記住），生效中的篩選無論如何都會以可移除的標籤顯示。每個日期欄位都有日曆按鈕，可以直接選日期而不必輸入。**Missing** 按鈕只會在清單中有相片已不存在時出現，並顯示數量。
 
-Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦點。繪圖工具改為可捲動的雙欄圖示工具盤；停留可看工具名稱與快捷鍵，水平停靠時改排為兩列。右側全高度檢查器優先排列顏色、筆刷、圖層與素材；展開「色彩通道」可調整 RGB／HSV。瀏覽頁的空白狀態提供開啟資料夾或清除篩選按鈕。已保存的版面會保留；Window > Reset Workspace Layout 可套用新的檢查器版面。偏好設定分成多個區塊並附搜尋欄，主題選擇後立即套用（按取消會恢復）。控制項下方的提示文字會依主題的文字顏色調整，並與視窗保持至少 4.5:1 的對比，在淺色主題上也容易閱讀。圖片編輯器的工具箱與側邊面板也會跟隨主題顏色，只有圖片周圍的灰色保持固定。Preferences > Browsing 也收納了 Stack RAW+JPEG pairs 與 Auto-annotate Clipboard Images，Filter 與 File 選單中仍保留它們。只有圖示或符號的按鈕會以其工具提示提供給螢幕閱讀器朗讀。
+Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦點。繪圖工具改為可捲動的雙欄圖示工具盤；停留可看工具名稱與快捷鍵，水平停靠時改排為兩列。右側全高度檢查器優先排列顏色、筆刷、圖層與素材；展開「色彩通道」可調整 RGB／HSV。瀏覽頁的空白狀態提供開啟資料夾或清除篩選按鈕。已保存的版面會保留；Window > Reset Workspace Layout 可套用新的檢查器版面。偏好設定分成多個區塊並附搜尋欄，主題選擇後立即套用（按取消會恢復）。控制項下方的提示文字會依主題的文字顏色調整，並與視窗保持至少 4.5:1 的對比，在淺色主題上也容易閱讀。圖片編輯器的工具箱與側邊面板也會跟隨主題顏色，只有圖片周圍的灰色保持固定。Preferences > Browsing 也收納了 Stack RAW+JPEG pairs 與 Auto-annotate Clipboard Images，Library > Filter 與 File 選單中仍保留它們。只有圖示或符號的按鈕會以其工具提示提供給螢幕閱讀器朗讀。
 
 四個分頁與兩個工作區皆採用現代化工作區設計。修改頁提供精簡圖示工具盤、分開的顯影／註解區與可展開的進階調整。偶動畫頁提供可直接操作的起始卡片、集中式即時控制與清楚的參數檢查器，載入角色後才顯示動作播放面板。桌面寵物頁將角色選擇固定於上方，下方分為可捲動的視窗、即時驅動、寵物腳本與全域熱鍵四類設定；僅開啟設定頁不會建立桌面懸浮視窗。
 
@@ -100,9 +100,9 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 - **左邊**：資料夾目錄，點選資料夾就能瀏覽裡面的圖片位於樹狀圖目前頂層資料夾之內的資料夾會在原處被選取，而不會變成頂層，因此上層與同層資料夾仍然看得到。
 - **中間**：圖片顯示區，會以縮圖網格展示所有圖片
 - **右邊**：圖片資訊面板，顯示目前開啟圖片的拍攝資訊、星等與備註。資料夾樹與這個面板都是可停靠的 dock：拖曳標題列即可移動、浮動或疊成分頁，在 ``檢視`` > ``面板`` 顯示或隱藏，同一個選單的 ``重設面板配置`` 會把所有面板放回原位。預設外觀是 **Modern Dark** 主題；``檔案`` > ``偏好設定`` 另有 **Modern Light**、系統外觀與另外四種主題
-- **選單列**：按 Alt 加選單名稱中有底線的字母即可開啟（``檔案(F)`` 為 Alt+F；中文、日文與韓文的字母附在名稱之後）。``編輯`` 列出復原、重做、複製、貼上、全選、刪除、搜尋與跳到圖片，並顯示目前綁定的按鍵，在 Imervue 分頁執行。
+- **選單列**：依序為 ``檔案``、``編輯``、``檢視``、``影像``、``圖庫``、``工具``、``插件`` 與 ``說明``。按 Alt 加選單名稱中有底線的字母即可開啟（``檔案(F)`` 為 Alt+F；中文、日文與韓文的字母附在名稱之後）。``編輯`` 列出復原、重做、複製、貼上、全選、刪除、搜尋與跳到圖片，並顯示目前綁定的按鍵，在 Imervue 分頁執行。
 
-Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``\ （程式所在的資料夾為唯讀時改寫到 ``%LOCALAPPDATA%\Imervue``，Windows 以外為 ``~/.cache/imervue``）。上一個工作階段的記錄會保留為 ``imervue.previous.log``，因此程式異常結束後再次啟動 Imervue，能說明原因的記錄依然還在。回報問題時請把兩個檔案一起附上。``Instructions`` > ``Generate Support Bundle…`` 會詢問要把 zip 存到哪裡，其中包含兩份記錄檔、系統資訊，以及去掉個人路徑與憑證的設定。
+Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``\ （程式所在的資料夾為唯讀時改寫到 ``%LOCALAPPDATA%\Imervue``，Windows 以外為 ``~/.cache/imervue``）。上一個工作階段的記錄會保留為 ``imervue.previous.log``，因此程式異常結束後再次啟動 Imervue，能說明原因的記錄依然還在。回報問題時請把兩個檔案一起附上。``Help`` > ``Generate Support Bundle…`` 會詢問要把 zip 存到哪裡，其中包含兩份記錄檔、系統資訊，以及去掉個人路徑與憑證的設定。
 
 ----
 
@@ -305,7 +305,7 @@ Windows 標為隱藏的檔案（在檔案總管與資料夾樹中也不顯示）
    * - 批次套用到選取
      - 框選多張縮圖後按對應 F 鍵
    * - 依色彩篩選
-     - ``篩選`` > ``依色彩標籤`` > 選擇顏色／任一色／無標籤
+     - ``圖庫`` > ``篩選`` > ``依色彩標籤`` > 選擇顏色／任一色／無標籤
 
 狀態列會顯示目前圖片的色彩 chip；縮圖左邊緣顯示對應色條；**清單模式**\ 有獨立的「標籤」與「評分」欄可排序，點擊評分欄的任一格即可直接設定星等，不必離開清單。
 
@@ -323,7 +323,7 @@ Windows 標為隱藏的檔案（在檔案總管與資料夾樹中也不顯示）
    * - 加入／取消書籤
      - 大圖模式下按 ``B``
    * - 管理書籤
-     - ``檔案`` > ``收藏集`` > ``書籤``
+     - ``圖庫`` > ``收藏集`` > ``書籤``
 
 標籤與相簿
 ^^^^^^^^^^
@@ -337,15 +337,15 @@ Windows 標為隱藏的檔案（在檔案總管與資料夾樹中也不顯示）
    * - 操作
      - 方法
    * - 開啟管理介面
-     - 按 ``T`` 或 ``檔案`` > ``收藏集`` > ``標籤與相簿``
+     - 按 ``T`` 或 ``圖庫`` > ``收藏集`` > ``標籤與相簿``
    * - 幫圖片加標籤
      - 大圖模式下右鍵 > ``標籤``\ ；選取縮圖時右鍵 > ``批次操作`` > ``加入標籤``
    * - 加入相簿
      - 大圖模式下右鍵 > ``相簿``\ ；選取縮圖時右鍵 > ``批次操作`` > ``加入相簿``
    * - 依單一標籤／相簿篩選
-     - ``篩選`` > ``依標籤`` / ``依相簿``
+     - ``圖庫`` > ``篩選`` > ``依標籤`` / ``依相簿``
    * - 多標籤過濾 (AND / OR)
-     - ``篩選`` > ``多標籤過濾…`` — 勾選多個標籤或相簿，選擇「任一 (OR)」或「全部 (AND)」
+     - ``圖庫`` > ``篩選`` > ``多標籤過濾…`` — 勾選多個標籤或相簿，選擇「任一 (OR)」或「全部 (AND)」
    * - 清理
      - 管理介面中的 **清理…** 會在你確認數量後，移除已不存在檔案的紀錄，並合併只差大小寫的名稱（圖片較多的那個保留它的寫法）。新增或重新命名標籤、相簿時，與另一個名稱只差大小寫或空白的名稱會被拒絕，含 Tab 或換行的名稱也一樣
 
@@ -361,27 +361,27 @@ Windows 標為隱藏的檔案（在檔案總管與資料夾樹中也不顯示）
    * - 功能
      - 選單位置
    * - 依名稱排序（自然順序：``img2`` 在 ``img10`` 之前）
-     - ``排序`` > ``依名稱``
+     - ``圖庫`` > ``排序`` > ``依名稱``
    * - 依修改日期排序
-     - ``排序`` > ``依修改日期``
+     - ``圖庫`` > ``排序`` > ``依修改日期``
    * - 依拍攝日期排序（相機的 EXIF 時間；沒有時用修改日期）
-     - ``排序`` > ``依拍攝日期``
+     - ``圖庫`` > ``排序`` > ``依拍攝日期``
    * - 依檔案大小排序
-     - ``排序`` > ``依檔案大小``
+     - ``圖庫`` > ``排序`` > ``依檔案大小``
    * - 依解析度排序
-     - ``排序`` > ``依解析度``
+     - ``圖庫`` > ``排序`` > ``依解析度``
    * - 升冪／降冪
-     - ``排序`` > ``升冪`` / ``降冪``
+     - ``圖庫`` > ``排序`` > ``升冪`` / ``降冪``
    * - 依副檔名篩選
-     - ``篩選`` > ``依副檔名`` > ``JPEG`` / ``PNG`` / ``RAW`` 等
+     - ``圖庫`` > ``篩選`` > ``依副檔名`` > ``JPEG`` / ``PNG`` / ``RAW`` 等
    * - 依評分篩選
-     - ``篩選`` > ``依評分``
+     - ``圖庫`` > ``篩選`` > ``依評分``
    * - 依色彩標籤篩選
-     - ``篩選`` > ``依色彩標籤``\ （全部／任一色／無標籤／紅／黃／綠／藍／紫）
+     - ``圖庫`` > ``篩選`` > ``依色彩標籤``\ （全部／任一色／無標籤／紅／黃／綠／藍／紫）
    * - 進階過濾
-     - ``篩選`` > ``進階過濾…`` — 解析度範圍、檔案大小範圍、方向（橫／直／正方）、修改日期區間
+     - ``圖庫`` > ``篩選`` > ``進階過濾…`` — 解析度範圍、檔案大小範圍、方向（橫／直／正方）、修改日期區間
    * - 清除篩選
-     - ``篩選`` > ``清除篩選`` — 清除所有條件。副檔名、評分、顏色標籤、篩選狀態與標籤的選項會作為可移除的條件加入縮圖上方的篩選列，因此彼此之間以及與名稱搜尋都能疊加
+     - ``圖庫`` > ``篩選`` > ``清除篩選`` — 清除所有條件。副檔名、評分、顏色標籤、篩選狀態與標籤的選項會作為可移除的條件加入縮圖上方的篩選列，因此彼此之間以及與名稱搜尋都能疊加
 
 瀏覽模式（縮圖格 / 清單）
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -854,7 +854,7 @@ Crayon、Highlight 與 Sumi calligraphy 是以這些類型為基礎的筆刷預�
 Puppet 工作區（Puppet 分頁）
 ----------------------------
 
-**Puppet** 分頁從 ``Extra Tools`` > ``Workspaces`` > ``Puppet`` 開啟，是從零打造的 2D 綁骨偶動畫系統：網格變形綁骨、參數、動作、物理、表情、姿勢群組、對嘴與攝影機追蹤，\ **不依賴任何專有 SDK**、**不使用** ``live2d-py``，採用完全開放的 ``.puppet`` 檔案格式。
+**Puppet** 分頁從 ``工具`` > ``Workspaces`` > ``Puppet`` 開啟，是從零打造的 2D 綁骨偶動畫系統：網格變形綁骨、參數、動作、物理、表情、姿勢群組、對嘴與攝影機追蹤，\ **不依賴任何專有 SDK**、**不使用** ``live2d-py``，採用完全開放的 ``.puppet`` 檔案格式。
 
 .. note::
 
@@ -895,7 +895,7 @@ Puppet 工作區（Puppet 分頁）
 **執行內附範例 — 逐步走讀：**
 
 1. **啟動 Imervue**。原始碼跑：``python -m Imervue``；裝好的版本：直接執行 ``Imervue`` 執行檔 / app bundle。``examples/`` 資料夾有打包進 Nuitka 與 PyInstaller 版本；pip / wheel 安裝則不含（從原始碼 checkout 執行時，rig 在 ``../Rigora/examples/puppet/``）。
-2. 選擇 ``Extra Tools`` > ``Workspaces`` > ``Puppet``。
+2. 選擇 ``工具`` > ``Workspaces`` > ``Puppet``。
 3. **File > Examples > Imeru**\ （或工具列上的 **Examples ▾** 下拉）。rig 居中載入，參數欄會填滿它的滑桿。
 4. 在底部 **Motions** 擺放欄單擊任一個動作條目（``idle_look``、``wave``、``tap_head`` …）。立即開始播放；再點一次會重新播放，擺放欄的 **Stop** 按鈕停止播放，選別的動作則交叉淡入。
 5. 切換工具列上的即時輸入 toggle 讓 rig 跟著你動 — **Drag-track head**\ （游標在畫布上移動時，頭與眼睛轉向游標）、**Auto-blink**\ （自動眨眼）、**Auto idle** + **Idle motions**\ （呼吸 + 隨機 idle 動作）、**Mic lip-sync**\ （麥克風 RMS 帶動嘴型）、**Webcam tracking**\ （MediaPipe FaceLandmarker 驅動頭 / 眼 / 嘴）。
@@ -1055,7 +1055,7 @@ DirectShow / AVFoundation / v4l2loopback 都\ **只有 RGB、沒有 alpha 通道
 桌寵工作區（Desktop Pet 分頁）
 ------------------------------
 
-從 ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet`` 開啟的 **Desktop Pet** 會把任何 ``.puppet`` 角色當成無邊框、透明背景的桌面浮層放到你的桌面上。分頁本身是控制面板；真正的角色是另外一個獨立的最上層視窗，與整個 Puppet runtime 共用一切（動作、表情、物理、idle driver、麥克風 / 攝影機輸入）。桌寵可以對點擊有反應、跑計時器驅動的動畫、追隨你的游標、其他 App 全螢幕時自動藏起來，還能用你寫在 JSON 檔裡的台詞說話。
+從 ``工具`` > ``Workspaces`` > ``Desktop Pet`` 開啟的 **Desktop Pet** 會把任何 ``.puppet`` 角色當成無邊框、透明背景的桌面浮層放到你的桌面上。分頁本身是控制面板；真正的角色是另外一個獨立的最上層視窗，與整個 Puppet runtime 共用一切（動作、表情、物理、idle driver、麥克風 / 攝影機輸入）。桌寵可以對點擊有反應、跑計時器驅動的動畫、追隨你的游標、其他 App 全螢幕時自動藏起來，還能用你寫在 JSON 檔裡的台詞說話。
 
 本章是這個分頁的完整參考手冊，章節安排如下：
 
@@ -1072,7 +1072,7 @@ DirectShow / AVFoundation / v4l2loopback 都\ **只有 RGB、沒有 alpha 通道
 快速上手
 ^^^^^^^^
 
-1. 選擇 ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``。
+1. 選擇 ``工具`` > ``Workspaces`` > ``Desktop Pet``。
 2. 點 **Load bundled Imeru** 用內附的角色，或 **Open Puppet…** 選自己的 ``.puppet`` 檔。
 3. 浮層出現在桌面上，**Show pet on desktop** 勾選框會自動勾起來。（要在不關閉 Imervue 的情況下把桌寵藏起來，把勾選框取消、或用系統匣圖示。）
 4. 把角色拖到想要的位置，放開時靠近螢幕邊緣會吸附貼齊。
@@ -1833,7 +1833,7 @@ Imervue 支援外掛擴充功能。
    * - ``on_build_menu_bar(plugin_menu)``
      - 共用的 ``Plugins`` 選單建好後呼叫一次，``Reload Plugins`` 之後再呼叫一次
      - ``plugin_menu``：``Plugins`` 的 ``QMenu``\ （不是 ``QMenuBar``）。外掛在此加到選單列任何位置
-       的項目，重新載入時都會被移除。回傳值會被忽略；設定 ``menu_section = "develop"``\ （或其他 Extra Tools 分組）時改為收到該子選單
+       的項目，重新載入時都會被移除。回傳值會被忽略；設定 ``menu_section = "develop"``\ （或 ``影像``、``圖庫``、``工具`` 選單的其他分組）時改為收到該子選單
    * - ``on_build_context_menu(menu, viewer)``
      - 每次建立檢視器的右鍵選單時呼叫，在內建項目之後、選單開啟之前
      - ``menu``：右鍵選單的 ``QMenu``；``viewer``：``GPUImageView``。回傳值會被忽略
@@ -1880,7 +1880,7 @@ Imervue 支援外掛擴充功能。
 語言切換
 --------
 
-``語言`` 選單可以切換介面語言：
+``檢視`` > ``語言`` 可以切換介面語言：
 
 - English
 - 繁體中文
@@ -1891,8 +1891,8 @@ Imervue 支援外掛擴充功能。
 新語言會立即套用到所有開著的視窗、選單與對話框，不必重新啟動。每個項目都以該語言本身的名稱顯示（括號內為目前語言的名稱），正在使用的語言會打勾。第一次啟動時，若系統語言是內建的五種之一就使用該語言，否則使用英文。
 
 外掛可以自行新增語言。**Español** 就是這樣提供的 —— 從外掛下載器安裝
-``spanish_translation`` 外掛後,它就會與五個內建語言一起出現在 ``Language``
-選單中。外掛也可以為既有語言補充翻譯;已存在的鍵永遠不會被覆寫,因此外掛
+``spanish_translation`` 外掛後,它就會與五個內建語言一起出現在 ``View`` >
+``Language`` 中。外掛也可以為既有語言補充翻譯;已存在的鍵永遠不會被覆寫,因此外掛
 不可能弄壞內建字串。
 
 ----
@@ -1900,7 +1900,7 @@ Imervue 支援外掛擴充功能。
 所有快捷鍵一覽
 --------------
 
-**Instructions > Keyboard** 會依你在 **File > Keyboard Shortcuts** 中的設定列出按鍵，重新指定的按鍵會顯示新的組合。
+**Help > Keyboard** 會依你在 **File > Keyboard Shortcuts** 中的設定列出按鍵，重新指定的按鍵會顯示新的組合。
 
 瀏覽
 ^^^^
@@ -2120,18 +2120,19 @@ Imervue 支援外掛擴充功能。
 
 Imervue 會在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 ``~/.cache/imervue/library.db``\ （POSIX）維護一個 SQLite 索引，用於跨資料夾
-搜尋、階層式標籤、智慧相簿、感知雜湊、筆記與分揀旗標。下列功能多半位於
-``Extra Tools``\ （額外功能）選單下。為了方便尋找，該選單依功能分為九個子選
-單：``Batch``\ （批次）、``Library & Metadata``\ （圖庫與中繼資料）、
-``Views``\ （檢視）、``Workflow``\ （工作流程）、``Export``\ （匯出）、
-``Develop (Non-Destructive)``\ （調整）、 ``Effects (Save a Copy)``\ （效果）、``Retouch & Transform``\ （修復與變形）、
-``Multi-Image``\ （多張合成），下列路徑皆以
-``Extra Tools`` > ``<子選單>`` > ``<工具>`` 的形式呈現。
+搜尋、階層式標籤、智慧相簿、感知雜湊、筆記與分揀旗標。下列功能除非另有註明，
+都位於 ``影像``、``圖庫`` 與 ``工具`` 選單下，並依功能分成子選單 ——
+``影像``：``Develop (Non-Destructive)``\ （調整）、``Effects (Save a Copy)``\ （效果）、
+``Retouch & Transform``\ （修復與變形）與 ``Multi-Image``\ （多張合成）；
+``圖庫``：``收藏集``、``排序`` 與 ``篩選``，接著是 ``Library & Metadata``\ （圖庫與中繼資料）
+與 ``Workflow``\ （工作流程）；``工具``：``Workspaces``\ （工作區）、``Batch``\ （批次）、
+``Views``\ （檢視）與 ``Export``\ （匯出）—— 因此下列路徑皆以
+``<選單>`` > ``<子選單>`` > ``<工具>`` 的形式呈現。
 
 圖庫搜尋
 ^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Library Search`` 允許新增多個\ **根目錄**\ 並在背景建立索引，
+``圖庫`` > ``Library & Metadata`` > ``Library Search`` 允許新增多個\ **根目錄**\ 並在背景建立索引，
 之後可依檔名、最小寬高與檔案大小搜尋（最多 2000 筆結果）；按兩下結果即可開啟。重新掃描只讀取上次之後新增或修改的檔案，勾選 **Compute perceptual hash** 時還會讀取之前沒有雜湊值的檔案；
 讀取的檔案會在多個執行緒上同時解碼。
 
@@ -2142,21 +2143,21 @@ Imervue 會在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 智慧相簿
 ^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Smart Albums`` 以友善名稱儲存一組過濾規則（副檔名、最小
+``圖庫`` > ``Library & Metadata`` > ``Smart Albums`` 以友善名稱儲存一組過濾規則（副檔名、最小
 尺寸、色彩標籤、評分、最愛、分揀狀態、階層式標籤、檔名片段）。再次套用時，
 會依規則篩選目前資料夾。
 
 相似圖片搜尋
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Find Similar Images`` 會對當前深度縮放的圖片（或第一張選
+``圖庫`` > ``Library & Metadata`` > ``Find Similar Images`` 會對當前深度縮放的圖片（或第一張選
 取圖）計算 64 位元 DCT pHash，並依 Hamming 距離遞增列出索引中的近似圖。
 可藉由 ``最大漢明距離`` 調整寬鬆度。
 
 語意搜尋（CLIP）
 ^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Semantic Search`` 讓你輸入自然語言片語（例如
+``圖庫`` > ``Library & Metadata`` > ``Semantic Search`` 讓你輸入自然語言片語（例如
 *"golden retriever in snow"* 或 *"neon street at night"*），從目前開啟的資料夾
 回傳排序後的圖片。每張圖片會以 CLIP 視覺／語言編碼器嵌入並與其路徑一併儲
 存；文字查詢則嵌入同一向量空間，再以 cosine 相似度比對。
@@ -2173,7 +2174,7 @@ Imervue 會在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 自動標記
 ^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Auto-Tag Images`` 會將經驗式標籤套用於 ``auto/...``
+``圖庫`` > ``Library & Metadata`` > ``Auto-Tag Images`` 會將經驗式標籤套用於 ``auto/...``
 （``photo`` / ``document`` / ``screenshot`` / ``graphic`` / ``landscape`` /
 ``portrait``），依據檢視器所顯示畫面的色彩飽和度、邊緣與形狀來判斷。執行時以工作執行緒處理，具即時進度列。
 
@@ -2185,7 +2186,7 @@ Imervue 會在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 階層式標籤
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Hierarchical Tags`` 管理樹狀結構標籤（如
+``圖庫`` > ``Library & Metadata`` > ``Hierarchical Tags`` 管理樹狀結構標籤（如
 ``animal/cat/british``）。選取節點即可列出該節點與所有子節點下的圖片；可
 一鍵為目前選取的圖片加上或移除標籤。此系統與右鍵選單的扁平標籤並行。
 
@@ -2197,7 +2198,7 @@ Lightroom 或 darktable 寫的關鍵字階層（``lr:hierarchicalSubject``，如
 Token 批次重新命名
 ^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Batch`` > ``Token Batch Rename`` 提供即時預覽，輸入如
+``工具`` > ``Batch`` > ``Token Batch Rename`` 提供即時預覽，輸入如
 ``{date:yyyymmdd}_{camera}_{counter:04}{ext}`` 的樣板，即可看到每個檔案的新
 名稱；衝突會被標示。支援 tokens：``{name} {ext} {counter[:NN]} {date[:fmt]}
 {width} {height} {wxh} {size_kb} {camera} {year} {month} {day} {hour}
@@ -2208,7 +2209,7 @@ Rename 也一樣。
 中繼資料匯出
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` 會為目前檢視的每張圖片
+``圖庫`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` 會為目前檢視的每張圖片
 輸出一列，包含 EXIF、尺寸、色彩標籤、評分、最愛、階層式標籤、分揀狀態與
 筆記。適合用於試算表或外部流程。
 
@@ -2235,7 +2236,7 @@ sidecar 裡。
 TIFF、CR3、RW2、RWL、ORF、RAF），再讀 EXIF 的 ``Rating``／``RatingPercent``。Lightroom 把 JPEG 的評等與關鍵字
 存在這裡，Windows 檔案總管與部分相機的星等也在這裡。有 sidecar 時以 sidecar 為準。
 
-``Extra Tools`` > ``Library & Metadata`` > ``XMP Sidecars`` 有兩個按鈕，作用於目前檢視的每張圖片：
+``圖庫`` > ``Library & Metadata`` > ``XMP Sidecars`` 有兩個按鈕，作用於目前檢視的每張圖片：
 
 - **Export sidecars** — 將每張圖片的星等 / 標題 / 描述 / 關鍵字 / 色彩標籤寫入它的 sidecar。
 - **Import sidecars** — 把 sidecar 的內容讀回 Imervue 自己的紀錄。
@@ -2248,27 +2249,27 @@ XML 解析透過 ``defusedxml`` 進行，避免 XXE / billion-laughs 等攻擊�
 ^^^^^^^^^^^^^^^^^^^^^
 
 三態分揀旗標。``P`` 將目前圖片或所有選取 tile 標為 Pick；
-``Shift + X`` 標為 Reject；``U`` 取消旗標。``Filter`` > ``By Cull State`` 可
-只顯示某一種狀態；``Extra Tools`` > ``Workflow`` > ``Culling`` 提供對話框介面並附有
+``Shift + X`` 標為 Reject；``U`` 取消旗標。``圖庫`` > ``Filter`` > ``By Cull State`` 可
+只顯示某一種狀態；``圖庫`` > ``Workflow`` > ``Culling`` 提供對話框介面並附有
 **Delete all rejects** 按鈕，可從磁碟永久刪除被淘汰的檔案。Culling 對話框的自動篩選提供三種方法（每組相似相片保留最清楚的、模糊相片、低品質相片），並在背景執行；右鍵選單的 ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` 會針對選取的相片開啟它。
 
 暫存籃
 ^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Staging Tray`` 是跨資料夾的暫存籃。可將任意 tile 加入
+``圖庫`` > ``Workflow`` > ``Staging Tray`` 是跨資料夾的暫存籃。可將任意 tile 加入
 籃中（重啟後保留），再一鍵把整個籃移動或複製至目的資料夾。適合從多次
 拍攝中彙整出精選再匯出。
 
 雙窗格檔案管理
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Dual-Pane File Manager`` 提供雙窗格的雙樹
+``圖庫`` > ``Workflow`` > ``Dual-Pane File Manager`` 提供雙窗格的雙樹
 檢視，可在兩個資料夾之間直接移動或複製選取項目。
 
 時間軸檢視
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Timeline View`` 以「日／月／年」方式分組目前圖片集
+``工具`` > ``Views`` > ``Timeline View`` 以「日／月／年」方式分組目前圖片集
 （依日期分組）。日期依序使用 EXIF ``DateTimeOriginal``、
 ``DateTimeDigitized``、``DateTime``，都沒有時退回檔案修改時間。雙擊圖片即可進入深度縮放。
 
@@ -2292,14 +2293,14 @@ EXIF 側邊欄包含自由文字 **Notes** 區塊，輸入內容會經短暫去�
 色調曲線（Tone Curve）
 ^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` 開啟可拖曳控制點的曲線編輯器，提供 RGB、
+``影像`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` 開啟可拖曳控制點的曲線編輯器，提供 RGB、
 R、G、B 四條通道。點擊空白處新增控制點、拖曳移動、右鍵刪除。點之間
 以 monotone cubic 插值，曲線儲存在 recipe 中，顯示時非破壞性套用。
 
 套用 .cube LUT
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` 可選擇任意 Adobe ``.cube`` 檔案
+``影像`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` 可選擇任意 Adobe ``.cube`` 檔案
 （3D 最大 65³，1D 最多 65,536 點）。DaVinci Resolve 的 ``LUT_1D_INPUT_RANGE`` /
 ``LUT_3D_INPUT_RANGE`` 會像 ``DOMAIN_MIN`` / ``DOMAIN_MAX`` 一樣設定輸入範圍，帶 BOM
 的檔案也能讀取。LUT 以 ``lru_cache`` 依路徑 + mtime 快取，使用
@@ -2309,35 +2310,35 @@ recipe。
 虛擬副本（Virtual Copies）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Virtual Copies`` 為同一張圖建立多組命名的 recipe
+``圖庫`` > ``Workflow`` > ``Virtual Copies`` 為同一張圖建立多組命名的 recipe
 快照。儲存目前編輯後可繼續實驗，之後再切回任一版本。副本與主
 recipe 一起保存，即使把主 recipe 重設為 identity 也不會消失。
 
 HDR 合成
 ^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``HDR Merge`` 以 OpenCV Mertens 曝光融合合併多張
+``影像`` > ``Multi-Image`` > ``HDR Merge`` 以 OpenCV Mertens 曝光融合合併多張
 不同曝光的照片。可勾選 Align 先以 ``cv2.AlignMTB`` 對齊手持晃動，
 輸出寫到使用者指定路徑，不影響來源檔。
 
 全景接圖
 ^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``Panorama Stitch`` 以 OpenCV ``Stitcher`` 接合重疊
+``影像`` > ``Multi-Image`` > ``Panorama Stitch`` 以 OpenCV ``Stitcher`` 接合重疊
 影像。風景 / 城市用 **Panorama** 模式；平面文件或畫作用 **Scans**
 模式。可自動裁掉拼接產生的黑邊。
 
 景深合成（Focus Stacking）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``Focus Stacking`` 融合不同對焦距離的多張影像。
+``影像`` > ``Multi-Image`` > ``Focus Stacking`` 融合不同對焦距離的多張影像。
 演算法以 Laplacian 變異數計算每像素清晰度，挑出該處最清楚的來源，
 再用高斯平滑避免接縫。預設啟用 ECC 對齊以補手持輕微位移。
 
 修復筆刷
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` 以符合視窗的大小顯示影像：
+``影像`` > ``Retouch & Transform`` > ``Healing Brush`` 以符合視窗的大小顯示影像：
 滾輪以游標為中心放大，中鍵或空白鍵 + 拖曳可平移，雙擊回到全圖（Clone Stamp 相同）。
 左鍵新增圓形斑點，右鍵移除既有斑點，半徑滑桿控制新斑點大小。
 套用時使用 OpenCV inpainting（Telea 速度快，Navier-Stokes 較平滑）
@@ -2346,14 +2347,14 @@ HDR 合成
 鏡頭校正
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Lens Correction`` 提供四個純 numpy 滑桿：
+``影像`` > ``Retouch & Transform`` > ``Lens Correction`` 提供四個純 numpy 滑桿：
 徑向失真 ``k1``\ （桶型 / 枕型）、暗角補光，以及紅 / 藍通道的色差
 徑向縮放。校正後的影像與原圖尺寸相同，輸出為新檔。
 
 地圖檢視
 ^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Map View`` 透過 Leaflet + OpenStreetMap 互動式地圖（需
+``工具`` > ``Views`` > ``Map View`` 透過 Leaflet + OpenStreetMap 互動式地圖（需
 ``PySide6.QtWebEngineWidgets``）顯示目前開啟的資料夾中有 GPS 的照片，每個最近的城市
 一個標記，並標出那裡的照片數。未安裝 WebEngine 時降級為這些地點的列表，附照片數與
 座標，在最精簡的安裝下也能使用。
@@ -2361,14 +2362,14 @@ HDR 合成
 行事曆檢視
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Calendar View`` 以 ``QCalendarWidget`` 標示有
+``工具`` > ``Views`` > ``Calendar View`` 以 ``QCalendarWidget`` 標示有
 照片的日期（依序嘗試 EXIF ``DateTimeOriginal`` → ``DateTimeDigitized``
 → ``DateTime`` → 檔案 mtime）。點選日期列出當日照片，雙擊於主視窗開啟。
 
 人臉偵測
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Face Detection`` 以 OpenCV Haar 正面臉部分類器
+``影像`` > ``Retouch & Transform`` > ``Face Detection`` 以 OpenCV Haar 正面臉部分類器
 偵測臉部並以矩形標示。在清單雙擊輸入人名，儲存後寫入 recipe 的
 ``extra['face_tags']``。此為經典技術，適合「找出臉的位置」，但非
 現代 CNN 辨識的替代品。
@@ -2378,7 +2379,7 @@ HDR 合成
 局部調整遮罩
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` 讓使用者堆疊筆刷 / 放射
+``影像`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` 讓使用者堆疊筆刷 / 放射
 / 線性漸層遮罩。每個遮罩有各自的曝光、亮度、對比、飽和度、色溫、
 色調 delta 與羽化滑桿，儲存在 ``recipe.extra['masks']`` 並以非破壞
 方式於載入時混入原圖。
@@ -2386,55 +2387,55 @@ HDR 合成
 色調分離
 ^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Split Toning`` 對陰影與高光分別套用不同色相與
+``影像`` > ``Develop (Non-Destructive)`` > ``Split Toning`` 對陰影與高光分別套用不同色相與
 飽和度，並以平衡樞紐決定交界位置。儲存於 ``recipe.extra`` 並在
 develop pipeline 的 tone curve 之後套用。
 
 複製印章
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Clone Stamp`` 以羽化方式複製來源區塊到目的地，
+``影像`` > ``Retouch & Transform`` > ``Clone Stamp`` 以羽化方式複製來源區塊到目的地，
 為硬邊版本的修復筆刷。Shift+點擊設定來源，一般點擊蓋章，右鍵復原。
 結果輸出為新檔，不會動到原圖。
 
 裁切 / 拉直
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Crop / Straighten`` 結合 0..1 正規化裁切矩形與
+``影像`` > ``Retouch & Transform`` > ``Crop / Straighten`` 結合 0..1 正規化裁切矩形與
 最大 ±15° 的拉直角度。輸出會自動裁切到最大內接矩形，旋轉後的照片不會有
 黑邊。
 
 自動拉直
 ^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Auto-Straighten`` 以 Hough line 偵測主要的地平
+``影像`` > ``Retouch & Transform`` > ``Auto-Straighten`` 以 Hough line 偵測主要的地平
 線或垂直線，提出建議的旋轉角度。可以在套用前微調角度。
 
 降噪 / 銳化
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` 先以邊緣保留的
+``影像`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` 先以邊緣保留的
 bilateral 降噪，再以 unsharp mask 銳化。「僅亮度通道」會保留色噪，
 但能壓平明度雜訊而不糊掉色彩邊緣。
 
 天空 / 背景
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Sky / Background`` 將偵測到的天空以漸層取代，
+``影像`` > ``Retouch & Transform`` > ``Sky / Background`` 將偵測到的天空以漸層取代，
 或直接把背景做成透明 / 白底。安裝 ``rembg`` (U²-Net) 時會自動啟用
 神經網路前景分割。
 
 螢幕校樣
 ^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` 載入 ICC 描述檔，將圖片轉進目的色
+``影像`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` 載入 ICC 描述檔，將圖片轉進目的色
 域再轉回，並以洋紅顯示往返過程中被裁切的像素 — 列印前快速檢查
 色域的工具。
 
 色調與創意效果
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Effects (Save a Copy)`` 匯集了一組一次性、套用即存檔的
+``影像`` > ``Effects (Save a Copy)`` 匯集了一組一次性、套用即存檔的
 效果，每個都是薄薄一層滑桿對話框、底層是純 NumPy 轉換（外框與說明文字用 Pillow
 繪製；同樣的邏輯也以 MCP 工具形式對外提供）：
 
@@ -2464,7 +2465,7 @@ bilateral 降噪，再以 unsharp mask 銳化。「僅亮度通道」會保留�
 GPS 地理標記
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``GPS Geotag`` 讀取現有 EXIF GPS 座標並允許編輯
+``圖庫`` > ``Library & Metadata`` > ``GPS Geotag`` 讀取現有 EXIF GPS 座標並允許編輯
 或設定新的十進位度數。JPEG 不需額外套件即可直接寫入：只替換其 EXIF 區塊，
 像素、其他標籤與縮圖都保持不變。WebP 也以相同方式處理；其他格式無法標記。
 
@@ -2473,7 +2474,7 @@ GPS 地理標記
 網頁相簿
 ^^^^^^^^
 
-``Extra Tools`` > ``Export`` > ``Web Gallery`` 把選取的圖片（或整個資料夾）輸出成可獨立運作的
+``工具`` > ``Export`` > ``Web Gallery`` 把選取的圖片（或整個資料夾）輸出成可獨立運作的
 網站：附燈箱的 ``index.html``、JPEG 縮圖，以及原始檔案的副本（取消勾選
 **複製原始檔案（可攜式）** 就不複製原始檔案）。頁面標題與縮圖的尺寸和品質都可以設定。有複製
 原始檔案時，頁面不需要伺服器，直接從磁碟開啟或放到任何靜態網站主機上都可以；沒有複製時，
@@ -2485,18 +2486,18 @@ GPS 地理標記
 列印排版
 ^^^^^^^^
 
-``Extra Tools`` > ``Export`` > ``Print Layout`` 把多張圖片排版成多頁 PDF，可設
+``工具`` > ``Export`` > ``Print Layout`` 把多張圖片排版成多頁 PDF，可設
 定頁面大小、方向、格線、邊界、內距與裁切標記。需要安裝
 ``reportlab``。
 
 ----
 
-額外工具選單參考
-----------------
+影像、圖庫與工具選單參考
+--------------------------
 
 游標停在選單項目上會顯示它的用途，也就是下表該列的第一句。
 
-以下依子選單、照選單順序列出 ``Extra Tools`` 選單的每個項目。許多項目在前面有更完整的章節；這份
+以下依子選單、照選單順序列出 ``影像``、``圖庫`` 與 ``工具`` 選單的每個項目。許多項目在前面有更完整的章節；這份
 清單是完整的總覽。會另存新檔的項目把檔案寫在來源旁，名稱已被占用時加上 ``_1``、``_2`` …；標示
 「存入配方」的項目是對圖片顯影設定（配方，recipe）的非破壞編輯。外掛也可以在這些子選單中加入自己
 的項目。

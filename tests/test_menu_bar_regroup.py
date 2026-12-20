@@ -175,3 +175,70 @@ def test_the_edit_menu_without_a_viewer_does_nothing(qapp):
         assert menu.actions()[0].isEnabled()
     finally:
         window.deleteLater()
+
+
+# ---------------------------------------------------------------------------
+# File / Edit / View / Image / Library / Tools / Plugins / Help
+# ---------------------------------------------------------------------------
+
+def test_plugins_goes_before_help(qapp):
+    from Imervue.menu.plugin_menu import build_plugin_menu
+    window = QMainWindow()
+    try:
+        window.menuBar().addMenu("Tools")
+        window._help_menu = window.menuBar().addMenu("Help")
+        build_plugin_menu(window)
+        assert [a.text() for a in window.menuBar().actions()] == ["Tools", "Plugins", "Help"]
+    finally:
+        window.deleteLater()
+
+
+def test_plugins_is_appended_without_a_help_menu(qapp):
+    from Imervue.menu.plugin_menu import build_plugin_menu
+    window = QMainWindow()
+    try:
+        window.menuBar().addMenu("Tools")
+        build_plugin_menu(window)
+        assert [a.text() for a in window.menuBar().actions()] == ["Tools", "Plugins"]
+    finally:
+        window.deleteLater()
+
+
+def test_sort_filter_and_language_build_inside_a_parent(qapp):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.filter_menu import build_filter_menu
+    from Imervue.menu.language_menu import build_language_menu
+    from Imervue.menu.sort_menu import build_sort_menu
+    window = QMainWindow()
+    window.set_filter_condition = lambda *_a: None
+    parent = QMenu("Library")
+    try:
+        build_sort_menu(window, parent)
+        build_filter_menu(window, parent)
+        build_language_menu(window, parent)
+        assert window.menuBar().actions() == []
+        assert [a.menu() is not None for a in parent.actions()] == [True, True, True]
+        assert window.language_menu.menuAction() is parent.actions()[-1]
+    finally:
+        window.deleteLater()
+
+
+def test_modify_goes_first_in_its_parent(qapp):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.modify_menu import build_modify_menu
+    window = QMainWindow()
+    image = QMenu("Image")
+    image.addMenu("Develop")
+    try:
+        build_modify_menu(window, image)
+        assert image.actions()[0] is window._modify_menu_action
+        assert not window._modify_menu_action.isVisible()
+        empty = QMenu("Empty")
+        build_modify_menu(window, empty)
+        assert empty.actions() == [window._modify_menu_action]
+        build_modify_menu(window)
+        assert window.menuBar().actions() == [window._modify_menu_action]
+    finally:
+        window.deleteLater()

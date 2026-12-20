@@ -127,10 +127,12 @@ def apply_sort(main_window: ImervueMainWindow, sort_by: str, ascending: bool):
 # 建立選單
 # ===========================
 
-def build_sort_menu(ui: ImervueMainWindow):
+def build_sort_menu(ui: ImervueMainWindow, parent=None):
+    """The Sort menu: on the menu bar, or inside *parent* (the window puts it in Library)."""
     lang = language_wrapper.language_word_dict
 
-    sort_menu = ui.menuBar().addMenu(lang.get("sort_menu_title", "Sort"))
+    owner = parent if parent is not None else ui.menuBar()
+    sort_menu = owner.addMenu(lang.get("sort_menu_title", "Sort"))
 
     sort_group = QActionGroup(ui)
     sort_group.setExclusive(True)

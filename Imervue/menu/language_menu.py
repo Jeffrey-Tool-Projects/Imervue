@@ -59,12 +59,13 @@ def sync_language_menu(menu) -> None:
         action.setChecked(code == language_wrapper.language)
 
 
-def build_language_menu(ui_we_want_to_set: ImervueMainWindow):
+def build_language_menu(ui_we_want_to_set: ImervueMainWindow, parent=None):
     """
     建立語言選單
-    Build the language menu for the main UI
+    Build the language menu: on the menu bar, or inside *parent* (the window puts it in View)
     """
-    language_menu = ui_we_want_to_set.menuBar().addMenu(
+    owner = parent if parent is not None else ui_we_want_to_set.menuBar()
+    language_menu = owner.addMenu(
         language_wrapper.language_word_dict.get("menu_bar_language")
     )
     language_menu.setObjectName(LANGUAGE_MENU_OBJECT_NAME)

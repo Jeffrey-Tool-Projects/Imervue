@@ -10,7 +10,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QMainWindow, QMenu
 
 from Imervue.menu import file_menu as fm
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -70,8 +70,7 @@ def test_file_menu_entries_in_order(window):
         _lang("menu_new_window", "New Window"), "",
         _lang("main_window_open_image"), _lang("main_window_open_folder"),
         _lang("file_open_in_paint", "Open Current Image in Paint"),
-        _lang("recent_menu_title", "Recent"),
-        _lang("collections_menu", "Collections"), "",
+        _lang("recent_menu_title", "Recent"), "",
         _lang("recycle_bin_title", "Recycle Bin"),
         _lang("file_menu_commit_pending", "Empty Pending Deletions to Recycle Bin ({count})…").format(
             count=0), "",
@@ -114,12 +113,10 @@ def test_file_entries_trigger_their_handlers(window, monkeypatch):
     by_text = {a.text(): a for a in menu.actions()}
     for key in ("main_window_open_image", "main_window_open_folder"):
         by_text[_lang(key)].trigger()
-    collections = next(a.menu() for a in menu.actions()
-                       if a.text() == _lang("collections_menu", "Collections"))
-    {a.text(): a for a in collections.actions()}[_lang("bookmark_title", "Bookmarks")].trigger()
+    assert _lang("collections_menu", "Collections") not in by_text   # it is in Library now
     by_text[_lang("preferences_title", "Preferences")].trigger()
     assert seen == [("open_image", window), ("open_folder", window),
-                    ("_open_bookmarks", window), ("_open_preferences", window)]
+                    ("_open_preferences", window)]
 
 
 def test_session_submenu_entries(window):
@@ -239,9 +236,10 @@ def test_collections_gather_bookmarks_albums_tray_and_favourites(window, monkeyp
     seen = []
     for name in ("_open_bookmarks", "_open_tag_album", "_open_staging_tray", "_show_favourites"):
         monkeypatch.setattr(fm, name, lambda ui, n=name: seen.append(n))
-    menu = fm.build_file_menu(window)
-    collections = next(a.menu() for a in menu.actions()
-                       if a.text() == _lang("collections_menu", "Collections"))
+    library = QMenu("Library")
+    collections = fm.add_collections_menu(window, library)
+    assert library.actions()[0].menu() is collections
+    assert collections.title() == _lang("collections_menu", "Collections")
     actions = collections.actions()
     assert [a.text() for a in actions] == [
         _lang("collections_favourites", "Show Favourites"), _lang("bookmark_title", "Bookmarks"),

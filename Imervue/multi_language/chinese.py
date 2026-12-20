@@ -1401,7 +1401,7 @@ chinese_word_dict = {
     "keyboard_pixel_view_tip": "Shift+P 启用像素查看，在 \u2265400% 缩放下显示像素网格与光标下的 RGB 值",
     "keyboard_color_mode_tip": "Shift+M 循环 正常 / 灰阶 / 反相 / 怀旧 色彩渲染（非破坏性）",
     "keyboard_cull_pick_tip": "P 将当前图片（或所有选中的 tile）标为 Pick — 要保留的照片",
-    "keyboard_cull_reject_tip": "Shift+X 将当前图片（或所有选中的 tile）标为 Reject；之后在 Extra Tools > Culling 可一键删除所有 Reject",
+    "keyboard_cull_reject_tip": "Shift+X 将当前图片（或所有选中的 tile）标为 Reject；之后在 图库 > Workflow > Culling 可一键删除所有 Reject",
     "keyboard_cull_unflag_tip": "U 清除当前图片或选中项的 Pick / Reject 分拣旗标",
     "keyboard_command_palette_tip": "Ctrl+Shift+P 打开命令面板 — 在单一对话框中模糊搜索并执行任何菜单操作",
     "keyboard_macro_replay_tip": "Alt+M 对当前选中项重播上次录制的宏（评分 / 收藏 / 颜色 / 标签）",
@@ -2245,8 +2245,8 @@ chinese_word_dict = {
     "onboarding_step_view_body": "点一下缩略图（或按 Enter）打开图片。方向键切换图片，滚轮缩放，Esc 回到缩略图墙。",
     "onboarding_step_develop_title": "非破坏性修图",
     "onboarding_step_develop_body": "切换到 Modify 标签页调整曝光、对比度、色调曲线、蒙版等。调整会另外保存在文件旁；只有“覆盖原文件”、“裁剪原文件”和保存注释会写回原文件，而且会先询问。",
-    "onboarding_step_extra_title": "高级工具与插件",
-    "onboarding_step_extra_body": "「高级工具」菜单放入了重量级功能：AI 超分辨率、全景拼接、印样、智能裁剪、降噪、上色等。插件可继续扩展菜单。",
+    "onboarding_step_extra_title": "图像、图库、工具与插件",
+    "onboarding_step_extra_body": "「图像」「图库」与「工具」菜单放入了重量级功能：AI 超分辨率、全景拼接、印样、智能裁剪、降噪、上色等。插件可继续扩展这些菜单。",
     # 个人配置文件
     "profiles_title": "个人配置文件",
     "profiles_active_marker": "（使用中）",
@@ -3195,7 +3195,7 @@ chinese_word_dict = {
     "command_no_editors": "请先在“文件 > 外部编辑器”中设置编辑器。",
     "command_no_recent": "目前没有可用的最近使用项目。",
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "关闭此标签页（可从“额外功能 > 工作区”重新打开）",
+    "feature_tab_close": "关闭此标签页（可从“工具 > 工作区”重新打开）",
     "workspaces_submenu": "工作区",
     "video_edit_tab_title": "视频编辑",
     "video_edit_add_segment": "添加入点–出点",
@@ -3500,4 +3500,8 @@ chinese_word_dict = {
     "command_palette_browse_only": "在 Imervue 标签页才能使用",
     "menu_edit_title": "编辑",
     "menu_view_title": "视图",
+    "menu_image_title": "图像",
+    "menu_library_title": "图库",
+    "menu_tools_title": "工具",
+    "menu_help_title": "帮助",
 }

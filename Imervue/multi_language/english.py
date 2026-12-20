@@ -1436,7 +1436,7 @@ english_word_dict = {
     "keyboard_pixel_view_tip": "Shift+P enables pixel view \u2014 at \u2265400% zoom, shows a grid and the RGB value of each pixel under the cursor",
     "keyboard_color_mode_tip": "Shift+M cycles Normal / Grayscale / Invert / Sepia color rendering (non-destructive)",
     "keyboard_cull_pick_tip": "P flags the current image (or all selected tiles) as a Pick \u2014 a keeper",
-    "keyboard_cull_reject_tip": "Shift+X flags the current image (or all selected tiles) as Reject \u2014 then Extra Tools > Culling can delete every reject at once",
+    "keyboard_cull_reject_tip": "Shift+X flags the current image (or all selected tiles) as Reject — then Library > Workflow > Culling can delete every reject at once",
     "keyboard_cull_unflag_tip": "U clears any Pick / Reject cull flag from the current image or selection",
     "keyboard_command_palette_tip": "Ctrl+Shift+P opens the Command Palette \u2014 fuzzy-search every menu action in one dialog",
     "keyboard_macro_replay_tip": "Alt+M replays the last recorded macro (rating / favorite / color / tag actions) on the current selection",
@@ -2289,8 +2289,8 @@ english_word_dict = {
     "onboarding_step_view_body": "Click a tile (or press Enter) to open the image. Arrow keys move between images, the wheel zooms, and Esc returns to the grid.",
     "onboarding_step_develop_title": "Develop without overwriting",
     "onboarding_step_develop_body": "Switch to the Modify tab to adjust exposure, contrast, tone curves, masks, and more. The adjustments are kept beside the file; only Overwrite original, Crop original and saving annotations write over the original, and they ask first.",
-    "onboarding_step_extra_title": "Extra Tools and plugins",
-    "onboarding_step_extra_body": "The Extra Tools menu hosts the heavyweight features: AI upscale, panorama stitch, contact sheets, smart crop, denoise, colorize. Plugins extend the menu further.",
+    "onboarding_step_extra_title": "Image, Library, Tools and plugins",
+    "onboarding_step_extra_body": "The Image, Library and Tools menus host the heavyweight features: AI upscale, panorama stitch, contact sheets, smart crop, denoise, colorize. Plugins extend them further.",
     # Profiles dialog
     "profiles_title": "Profiles",
     "profiles_active_marker": "(active)",
@@ -3239,7 +3239,7 @@ english_word_dict = {
     "command_no_editors": "Configure an editor under File > External Editors first.",
     "command_no_recent": "No recent items are available yet.",
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "Close this tab (reopen it from Extra Tools > Workspaces)",
+    "feature_tab_close": "Close this tab (reopen it from Tools > Workspaces)",
     "workspaces_submenu": "Workspaces",
     "video_edit_tab_title": "Video Edit",
     "video_edit_add_segment": "Add In–Out",
@@ -3544,4 +3544,8 @@ english_word_dict = {
     "command_palette_browse_only": "Works on the Imervue tab",
     "menu_edit_title": "Edit",
     "menu_view_title": "View",
+    "menu_image_title": "Image",
+    "menu_library_title": "Library",
+    "menu_tools_title": "Tools",
+    "menu_help_title": "Help",
 }

@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-21 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `ux-overhaul` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-21 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `ux-menus` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 978 | 179,819 |
+| `tests/` | 978 | 179,978 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
 | `Imervue/gui/` | 274 | 43,814 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
-| `Imervue/multi_language/` | 9 | 18,027 |
+| `Imervue/multi_language/` | 9 | 18,047 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
-| `Imervue/menu/` | 27 | 4,401 |
-| `Imervue/` 根層 | 17 | 2,212 |
-| `Imervue/plugin/` | 24 | 3,521 |
-| `Imervue/system/` | 38 | 4,126 |
+| `Imervue/menu/` | 27 | 4,453 |
+| `Imervue/` 根層 | 17 | 2,221 |
+| `Imervue/plugin/` | 24 | 3,526 |
+| `Imervue/system/` | 38 | 4,145 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 17,048 |
+| `plugins/`（19 個外掛） | 94 | 17,052 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,079** | **369,974** |
+| **總計** | **2,079** | **370,242** |
 
-其中 `Imervue/` 套件本身 993 檔 / 170,898 行。
+其中 `Imervue/` 套件本身 993 檔 / 171,003 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -118,7 +118,7 @@ py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]
    │      └─ 內部：apply_saved_language()（存下的不是內建語言時，先匯入外掛、
    │                只呼叫各外掛類別的 register_languages() 註冊語言）
    │                → 還原視窗幾何 → 建分頁（Paint、Video Edit 先是空頁，第一次打開才建；Puppet、Desktop Pet 啟動時不建分頁，
-   │                  由「Extra Tools > Workspaces」開啟；寵物設定為啟動時顯示時只建 PetWorkspace、不加分頁）→ create_menu()
+   │                  由「Tools > Workspaces」開啟；寵物設定為啟動時顯示時只建 PetWorkspace、不加分頁）→ create_menu()（選單列：File / Edit / View（含 Language）/ Image（Modify 在最上方）/ Library（Collections、Sort、Filter 在最上方）/ Tools /（外掛載入後插入 Plugins）/ Help）
    │                → QTimer(50ms) _finish_startup：視窗顯示後才 _init_plugin_system_example() 載入外掛，再開上次的資料夾，並提示 Paint 可還原的自動存檔（gui/paint_recovery_notice.py）
    │                → QTimer(800ms) 顯示 What's New / 首次導覽
    ├─ 7. InstanceServer 監聽之後的啟動，把它們的路徑交給 open_launch_paths
@@ -160,7 +160,7 @@ ImervueMainWindow
 │   ├── Tab 3  "Video Edit"    ← `_video_page`；VideoEditWorkspace（`Imervue/video_edit/`）第一次打開才建（`video_edit_workspace` property）；
 │   │                             打開時若檢視器正顯示影片且分頁尚未載入，自動載入；右欄底部固定匯出控制項，切到其他分頁時暫停預覽
 │   ├── （外掛 `on_build_main_tabs` 加的分頁）
-│   ├── "Puppet"      ← 隨選：「Extra Tools > Workspaces > Puppet」才建 `_puppet_page` 與分頁並建 PuppetWorkspace；
+│   ├── "Puppet"      ← 隨選：「Tools > Workspaces > Puppet」才建 `_puppet_page` 與分頁並建 PuppetWorkspace；
 │   │                    分頁右側有關閉鈕，只移除分頁、保留工作區（未存的 puppet 不會遺失），再選選單回到同一頁
 │   └── "Desktop Pet" ← 隨選，同上；寵物設定為啟動時顯示時啟動就建 `_pet_page` + PetWorkspace 但不加分頁（角色在另一個 top-level PetWindow）
 ├── QStatusBar  ← 訊息 + 色標籤 chip + index/解析度/大小/縮放/游標 + MemoryPressureIndicator + 進度條
@@ -228,7 +228,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__main__.py` | 168 | `main()`：先設定 logging 與 excepthook，再 import Qt；CLI 參數解析（多個檔案、`--new-window`）、凍結環境修補（僅 Windows 預設 nt backend）、QApplication 建立、已有執行個體就交出路徑後結束、主視窗啟動與監聽之後的啟動 |
-| `Imervue_main_window.py` | 550 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
+| `Imervue_main_window.py` | 559 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
 | `cli.py` | 199 | Headless CLI 入口、原生／MCP 命令分派與 list-ops；保留公開函式與共用命令表的匯入路徑。 |
 | `cli_paths.py` | 70 | 輸入影像集合、RAW 輸出副檔名、目的路徑與共用 parent-traversal 驗證；保留各參數診斷。 |
 | `cli_native.py` | 105 | 原生影像 writer adapters：保留 upright/sRGB/high-bit-depth 解碼及各編碼器選項。 |
@@ -258,7 +258,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `log_setup.py` | 152 | 集中式 logging 設定（`add_exception_listener()` 讓視窗得知未處理例外，`install_exception_logging()` 也涵蓋 Python 執行緒；`current_log_file()`）：`setup_logging()`（可重複呼叫；`app_dir()` 不可寫時退到使用者目錄；凍結時不掛 stderr handler）與 `install_exception_logging()` |
 | `macos_bundle.py` | 74 | macOS `.app` Info.plist 文件型別關聯；每種相機 RAW 對到 `public.camera-raw-image` |
 | `onboarding.py` | 92 | 首次啟動導覽步驟註冊表（含 Paint 與 Video Edit 一步；文字用介面上的實際標籤） |
-| `rigora_integration.py` | 84 | 選用 Rigora 套件的宿主橋接：初始化設定、一次匯入舊偏好、同步語言、連接背景工作登錄及關閉時儲存；缺少套件時提供安裝提示；`RIGORA_REQUIREMENT`／`RIGORA_INSTALL_ARGS` 固定 App 內安裝的來源（公開 GitHub 儲存庫 v0.1.1 commit 的原始碼壓縮檔，`--no-deps`，因為 Rigora 的相依都已是 Imervue 的相依；凍結版若讓 pip 解相依，會在 `lib/site-packages` 放第二份 PySide6 蓋過內建版）、`rigora_available()` 清 finder 快取後重試 import |
+| `rigora_integration.py` | 103 | 選用 Rigora 套件的宿主橋接：初始化設定、一次匯入舊偏好、同步語言、連接背景工作登錄及關閉時儲存；缺少套件時提供安裝提示；`RIGORA_REQUIREMENT`／`RIGORA_INSTALL_ARGS` 固定 App 內安裝的來源（公開 GitHub 儲存庫 v0.1.1 commit 的原始碼壓縮檔，`--no-deps`，因為 Rigora 的相依都已是 Imervue 的相依；凍結版若讓 pip 解相依，會在 `lib/site-packages` 放第二份 PySide6 蓋過內建版）、`rigora_available()` 清 finder 快取後重試 import；開啟 Rigora 分頁時一併套用主程式語言與 UI 縮放（`sync_host_ui_scale`） |
 | `release_notes.py` | 130 | What's-New 對話框的版本說明資料；`current_app_version()` 也查 `Imervue_dev`，`seen_marker()`（執行中版本與最新說明取較新者）存為已看過，原始碼執行或 dev 版不會每次啟動都跳出 |
 | `themes.py` | 246 | 內建配色主題：`modern_dark`（預設）、`modern_light`、`default`（系統外觀）與四個只有 QSS 的舊主題；`apply_theme` 對 modern 主題套 Fusion + 調色盤 + QSS，回到系統外觀時還原啟動時的 style 與調色盤；`offer_modern_theme` 把仍在系統外觀的設定檔一次性換成預設主題；`theme_label` 取翻譯後的名稱 |
 | `modern_theme.py` | 237 | Modern Dark / Modern Light：`ThemeColours` 色票、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（只塑形外框：分頁、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；刻意不碰 QComboBox / QSpinBox 以保留箭頭） |
@@ -306,11 +306,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3547 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3503 | 繁體中文 |
-| `chinese.py` | 3503 | 簡體中文 |
-| `japanese.py` | 3519 | 日文 |
-| `korean.py` | 3522 | 韓文 |
+| `english.py` | 3551 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3507 | 繁體中文 |
+| `chinese.py` | 3507 | 簡體中文 |
+| `japanese.py` | 3523 | 日文 |
+| `korean.py` | 3526 | 韓文 |
 | `retranslation.py` | 121 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -852,7 +852,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `extra_tools_menu.py` | 468 | **最大的選單**（每個項目懸停時顯示 `extra_tip_<key>` 用途說明，取自文件參考表的第一句；`tool_description`）：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch（只放對整批檔案的工具：轉檔、EXIF 清除、清洗、整理、批次改名）/ Library（含 Steganography）/ Views / CVD / Workflow / Export（含 Optimize to Target Size）/ Develop（配方調整）/ Effects（另存副本的一次性效果，含 Binarize／Otsu／Meme）/ Retouch / Multi-image（含 Deflicker、Edit Animation）子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
+| `extra_tools_menu.py` | 498 | `build_extra_tools_menu` 建三個頂層選單 **Image**（Develop、Effects、Retouch、Multi-Image）／**Library**（`library_head` 先放 Collections、Sort、Filter，再放 Library & Metadata、Workflow）／**Tools**（Workspaces、Batch、Views、Export，object name 仍為 `extra_tools`）；以下是各子選單：原 Extra Tools 樹（每個項目懸停時顯示 `extra_tip_<key>` 用途說明，取自文件參考表的第一句；`tool_description`）：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch（只放對整批檔案的工具：轉檔、EXIF 清除、清洗、整理、批次改名）/ Library（含 Steganography）/ Views / CVD / Workflow / Export（含 Optimize to Target Size）/ Develop（配方調整）/ Effects（另存副本的一次性效果，含 Binarize／Otsu／Meme）/ Retouch / Multi-image（含 Deflicker、Edit Animation）子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
@@ -869,15 +869,15 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
 | `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
 | `edit_menu.py` | 76 | 主視窗「編輯」選單：復原／重做／複製／貼上／全選／選取切換／刪除／搜尋／跳到圖片，經 `viewer.run_shortcut_action` 執行；按鍵只顯示（`WidgetShortcut`，不與 Modify／Paint 同鍵衝突），開啟時依 Shortcut Settings 更新，離開 Imervue 分頁時停用並說明 |
-| `file_menu.py` | 633 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板）。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
-| `menu_mnemonics.py` | 104 | 頂層選單 Alt 助記鍵：`assign_mnemonics`（慣用字母→標題中其他字母→CJK 標題後綴 `(&X)`，不重複）、`apply_menu_mnemonics`／`refresh_menu_mnemonics`（建選單後、外掛選單加入後、即時切換語言後重套；`retranslation.without_mnemonic` 先剝除） |
-| `tip_menu.py` | 327 | 操作說明選單 + 快捷鍵速查對話框（Keyboard 分頁依 `KEYBOARD_ROWS` 讀 `shortcut_manager` 目前的綁定） |
-| `filter_menu.py` | 226 | Filter 選單：副檔名 / 色彩標籤 / 星等 / 標籤 / 分揀狀態經 `set_filter_condition` 成為篩選列的條件（可疊加、顯示為 chip），相簿另行過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
-| `plugin_menu.py` | 407 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
+| `file_menu.py` | 636 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板，主視窗再加 Language；`_view_menu`）。`add_collections_menu` 供主視窗放進 Library。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
+| `menu_mnemonics.py` | 103 | 頂層選單 Alt 助記鍵：`assign_mnemonics`（慣用字母→標題中其他字母→CJK 標題後綴 `(&X)`，不重複）、`apply_menu_mnemonics`／`refresh_menu_mnemonics`（建選單後、外掛選單加入後、即時切換語言後重套；`retranslation.without_mnemonic` 先剝除） |
+| `tip_menu.py` | 330 | Help 選單（`menu_help_title`，`_help_menu`，留在選單列最後）：快捷鍵速查對話框（Keyboard 分頁依 `KEYBOARD_ROWS` 讀 `shortcut_manager` 目前的綁定） |
+| `filter_menu.py` | 228 | Filter（主視窗放在 Library 內，`parent` 參數）：副檔名 / 色彩標籤 / 星等 / 標籤 / 分揀狀態經 `set_filter_condition` 成為篩選列的條件（可疊加、顯示為 chip），相簿另行過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
+| `plugin_menu.py` | 412 | Plugins 選單插在 Help 前（`_help_menu`），父物件為選單列；外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
-| `sort_menu.py` | 185 | 依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
-| `language_menu.py` | 93 | 語言選單；各語言以自身名稱（括號附目前語言的名稱）顯示，開啟時勾選使用中的語言（`sync_language_menu`，外掛語言亦同）；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
-| `modify_menu.py` | 29 | Deep-Zoom 專用的「修改」選單動作 |
+| `sort_menu.py` | 187 | Sort（主視窗放在 Library 內，`parent` 參數）：依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
+| `language_menu.py` | 94 | Language（主視窗放在 View 最後，`parent` 參數）：各語言以自身名稱（括號附目前語言的名稱）顯示，開啟時勾選使用中的語言（`sync_language_menu`，外掛語言亦同）；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
+| `modify_menu.py` | 36 | Deep-Zoom 專用的「修改」動作，主視窗放在 Image 選單最上方（`parent` 參數），看圖時才顯示 |
 
 ### 6.14 `Imervue/paint/`
 
@@ -1087,11 +1087,11 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `plugin_base.py` | 275 | `ImervuePlugin` 基底類別，13 個 hook 加上類別方法 `register_languages()`（主視窗建立前註冊外掛語言）：`on_plugin_loaded/unloaded`、`on_build_menu_bar`、`on_build_context_menu`、`on_build_main_tabs`、`on_image_loaded/folder_opened/image_switched/image_deleted`、`on_key_press`、`get_translations`、`on_pet_created`（寵物視窗建立時，或外掛載入時寵物已存在）、`on_app_closing` |
+| `plugin_base.py` | 276 | `ImervuePlugin` 基底類別，13 個 hook 加上類別方法 `register_languages()`（主視窗建立前註冊外掛語言）：`on_plugin_loaded/unloaded`、`on_build_menu_bar`、`on_build_context_menu`、`on_build_main_tabs`、`on_image_loaded/folder_opened/image_switched/image_deleted`、`on_key_press`、`get_translations`、`on_pet_created`（寵物視窗建立時，或外掛載入時寵物已存在）、`on_app_closing` |
 | `plugin_manager.py` | 158 | `PluginManager`（混入 `PluginDispatchMixin`）：discover/load，instantiate failures 報狀態、partial-load cleanup 與 explicit fresh module reload；`unload_all` 反向順序；各視窗 instance 獨立；`register_plugin_languages`／`apply_saved_language` 啟動前註冊外掛語言（預設目錄經 `_plugins_dir`，測試 patch 此名稱） |
 | `plugin_switches.py` | 37 | 外掛開關：`user_setting_dict["disabled_plugins"]` 的讀寫（`disabled_plugins`、`is_plugin_enabled`、`set_plugin_enabled`），探索時略過關掉的外掛 |
 | `plugin_discovery.py` | 165 | 外掛探索管線：依目錄再依名稱列候選（目錄 prepend 到 `sys.path`）、`plugin.json` API gate、import package／單檔外掛、找 `plugin_class` 或第一個 `ImervuePlugin` 子類；每步失敗都記 log、發 `failed` 狀態並跳過 |
-| `plugin_dispatch.py` | 132 | `PluginDispatchMixin`：`dispatch_*` hook 依載入順序送給各外掛（選單 hook 依外掛的 `menu_section` 改給對應的 Extra Tools 子選單，`section_menu`），單一外掛 hook 例外記 log 後繼續下一個；`dispatch_key_press` 第一個吃下事件即停；`connect_pet_hooks` 只連一次 Desktop Pet 訊號 |
+| `plugin_dispatch.py` | 135 | `PluginDispatchMixin`：`dispatch_*` hook 依載入順序送給各外掛（選單 hook 依外掛的 `menu_section` 改給對應的工具子選單（在 Image／Library／Tools 之下），`section_menu`），單一外掛 hook 例外記 log 後繼續下一個；`dispatch_key_press` 第一個吃下事件即停；`connect_pet_hooks` 只連一次 Desktop Pet 訊號 |
 | `plugin_downloader.py` | 135 | 外掛下載的公開入口與發佈 repo 契約：`REPO_BRANCH`（`main`）／`REPO_TREE_URL`／`RAW_BASE_URL`／`PLUGIN_CATEGORIES`、一次遞迴 git-tree 呼叫的純函式 `parse_plugin_tree`（只收 `plugins`/`languages` 類別、只收外掛目錄下的扁平檔，跳過 dot／dunder 目錄）、`is_safe_path_component` 路徑檢查、`_github_get`、`_get_plugin_dir`，以及 `_https_urlopen` 守衛（拒絕非 https scheme）；以 `__all__` 轉出 workers 與 dialog（`plugin_menu`、測試仍從這裡 import，並 patch 這裡的網路 helper） |
 | `plugin_downloader_workers.py` | 140 | `FetchPluginListWorker`（列清單）與 `DownloadPluginWorker`（檔案走 raw.githubusercontent，先下載到暫存目錄，換上前用 `plugin_api.check_compatible` 拒絕需要較新 Imervue 的外掛並保留已安裝版本，狀態列顯示 `needs_newer_text`；one atomic plugin job／failure retry `_retry_download` 與 cooperative cancellation）；`_https_urlopen`／`_github_get`／`_get_plugin_dir` 在呼叫時經 `plugin_downloader` 讀取 |
 | `plugin_downloader_dialog.py` | 249 | `PluginDownloaderDialog`（混入 `PluginDownloaderInstalledMixin`）：開啟即抓清單、依類別建樹、下載（登記 background job）與進度／完成／錯誤回報；關閉時以非阻塞 WorkerHost retirement，已完成安裝保留 |
@@ -1103,7 +1103,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `python_finder.py` | 245 | 找有 pip 的 Python 直譯器：非凍結用 `sys.executable`，凍結時依序查 PATH、registry／安裝資料夾（或 Unix 路徑）、內嵌 Python；`_verify_python` 以 `pip --version` 驗證（Windows 上以 thread error mode 讓載入錯誤直接回傳，不跳錯誤對話框） |
 | `pip_constraints.py` | 50 | 外掛相依安裝的 pip 約束（純函式）：所有 OpenCV 發行版鎖在 5 以下（共用同一個 `cv2` 目錄；OpenCV 5 移除了 Haar 分類器），組 `pip install -c` 指令 |
 | `model_dir.py` | 50 | 外掛模型目錄的共用解析 |
-| `plugin_api.py` | 79 | **外掛 API 版本**（純函式）：`PLUGIN_API_VERSION`（4：`menu_section`）、讀外掛目錄的 `plugin.json`（`min_api_version`，沒有檔案視為 1）、`check_compatible` 對需要較新版本的外掛丟 `IncompatiblePluginError`；docstring 列出每一版新增的主程式介面 |
+| `plugin_api.py` | 80 | **外掛 API 版本**（純函式）：`PLUGIN_API_VERSION`（4：`menu_section`）、讀外掛目錄的 `plugin.json`（`min_api_version`，沒有檔案視為 1）、`check_compatible` 對需要較新版本的外掛丟 `IncompatiblePluginError`；docstring 列出每一版新增的主程式介面 |
 | `tool_dialog.py` | 139 | **`ToolDialogMixin`**（外掛 API 2）：外掛單次影像工具對話框的共用流程，OK → `_required_packages` 的套件安裝詢問 → `EffectWorker` 跑 `_transform()` → 存 `<stem>_<output_suffix>.png` → toast 結果並在成功時關閉；含 `WorkerHostMixin`。並轉出 `make_slider`、`slider_row`、`output_path`、`show_toast` 給外掛用；shared transform jobs／settings-only retry factory，原生 cross-project constructors 不變 |
 | `subprocess_util.py` | 36 | 外掛 worker 呼叫子 Python 的共用 helper |
 | `worker_host.py` | 112 | **`WorkerHostMixin`**：QDialog 共用非阻塞拆卸；中斷／斷開輸出，標題取消狀態與 disabled controls，背景退場完成後才完成原始結果；non-Qt adapter 保留同步契約 |
@@ -1553,7 +1553,7 @@ PSD 無法保留遮罩等編輯。存檔前由 `psd_loses_edits` 判斷，若有
 
 9. **不要用 `QAction.menu()` 走訪選單**（§10.10）。它讓外掛語言從語言選單消失、讓命令面板用過之後
    「重新載入外掛」拿到失效的 Plugins 選單。外掛的 `on_build_menu_bar` 拿到的是 Plugins `QMenu`
-   不是 `QMenuBar`，要放進 Extra Tools 子選單請 `findChild(QMenu, "extra_tools.<key>")`。
+   不是 `QMenuBar`，要放進工具子選單（Image／Library／Tools 之下）請 `findChild(QMenu, "extra_tools.<key>")`。
 
 10. **`QPdfWriter` 寫不進目標時不丟例外。** 只會讓 `QPainter.begin` 回傳 `False`，之後的繪製全是
     no-op，呼叫端照常回報「已儲存」。PDF 輸出一律用 `export/pdf_output.py:begin_pdf_painter`，

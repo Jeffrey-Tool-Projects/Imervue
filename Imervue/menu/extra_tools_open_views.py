@@ -1,4 +1,4 @@
-"""Openers for the Extra Tools Views, Workflow and Export submenus.
+"""Openers for Tools > Views, Library > Workflow and Tools > Export.
 
 Each opener imports its dialog lazily, so building the menu loads none of them.
 """

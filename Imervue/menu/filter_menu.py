@@ -22,10 +22,12 @@ if TYPE_CHECKING:
 _EXT_GROUPS = KIND_EXTENSIONS
 
 
-def build_filter_menu(ui: ImervueMainWindow):
+def build_filter_menu(ui: ImervueMainWindow, parent=None):
+    """The Filter menu: on the menu bar, or inside *parent* (the window puts it in Library)."""
     lang = language_wrapper.language_word_dict
 
-    filter_menu = ui.menuBar().addMenu(lang.get("filter_menu_title", "Filter"))
+    owner = parent if parent is not None else ui.menuBar()
+    filter_menu = owner.addMenu(lang.get("filter_menu_title", "Filter"))
 
     _add_extension_menu(ui, filter_menu, lang)
     _add_color_menu(ui, filter_menu, lang)

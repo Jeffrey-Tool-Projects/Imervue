@@ -294,7 +294,7 @@ class MainWindowLayoutMixin:
 
         # --------------------------------------------------------
         # Tab 3: Video Edit, built on first use. Puppet and Desktop Pet are
-        # opened from Extra Tools > Workspaces (see ``main_window_feature_tabs``).
+        # opened from Tools > Workspaces (see ``main_window_feature_tabs``).
         # --------------------------------------------------------
         self._build_feature_tabs()
 

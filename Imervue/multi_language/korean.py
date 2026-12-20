@@ -1420,7 +1420,7 @@ korean_word_dict = {
     "keyboard_pixel_view_tip": "Shift+P 픽셀 뷰 \u2014 \u2265400% 줌 시 격자 및 커서 아래 RGB 값 표시",
     "keyboard_color_mode_tip": "Shift+M 일반 / 그레이스케일 / 반전 / 세피아 색상 순환 (비파괴)",
     "keyboard_cull_pick_tip": "P 현재 이미지 (또는 선택된 모든 타일)를 Pick 으로 표시 — 남길 사진 표시",
-    "keyboard_cull_reject_tip": "Shift+X 현재 이미지 (또는 선택된 모든 타일)를 Reject 로 표시; 이후 Extra Tools > Culling 에서 모든 Reject 를 한 번에 삭제할 수 있습니다",
+    "keyboard_cull_reject_tip": "Shift+X 현재 이미지 (또는 선택된 모든 타일)를 Reject 로 표시; 이후 라이브러리 > Workflow > Culling 에서 모든 Reject 를 한 번에 삭제할 수 있습니다",
     "keyboard_cull_unflag_tip": "U 현재 이미지 또는 선택 항목에서 Pick / Reject 컬링 플래그를 해제",
     "keyboard_command_palette_tip": "Ctrl+Shift+P 커맨드 팔레트 열기 — 모든 메뉴 동작을 단일 대화상자에서 퍼지 검색",
     "keyboard_macro_replay_tip": "Alt+M 마지막 녹화된 매크로 (평점 / 즐겨찾기 / 색상 / 태그) 를 현재 선택에 재생",
@@ -2264,8 +2264,8 @@ korean_word_dict = {
     "onboarding_step_view_body": "타일을 클릭하거나 Enter를 누르면 이미지가 열립니다. 화살표 키로 이미지를 넘기고, 휠로 확대/축소하며, Esc로 그리드로 돌아갑니다.",
     "onboarding_step_develop_title": "비파괴 현상",
     "onboarding_step_develop_body": "Modify 탭에서 노출, 대비, 톤 커브, 마스크 등을 조정합니다. 조정 내용은 파일 옆에 따로 저장되며, 원본에 쓰는 것은 '원본 덮어쓰기', '원본 자르기', 주석 저장뿐이고 그 전에 확인합니다.",
-    "onboarding_step_extra_title": "Extra Tools와 플러그인",
-    "onboarding_step_extra_body": "Extra Tools 메뉴에는 AI 업스케일, 파노라마 스티치, 컨택트 시트, 스마트 크롭, 노이즈 제거, 채색 같은 헤비웨이트 기능이 모여 있습니다. 플러그인으로 더 확장할 수 있습니다.",
+    "onboarding_step_extra_title": "이미지, 라이브러리, 도구와 플러그인",
+    "onboarding_step_extra_body": "이미지·라이브러리·도구 메뉴에는 AI 업스케일, 파노라마 스티치, 컨택트 시트, 스마트 크롭, 노이즈 제거, 채색 같은 무거운 기능이 있습니다. 플러그인으로 더 확장할 수 있습니다.",
     # 프로필
     "profiles_title": "프로필",
     "profiles_active_marker": "(사용 중)",
@@ -3214,7 +3214,7 @@ korean_word_dict = {
     "command_no_editors": "먼저 파일 > 외부 편집기에서 편집기를 설정하세요.",
     "command_no_recent": "아직 사용 가능한 최근 항목이 없습니다.",
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "이 탭 닫기 (\"추가 도구 > 작업 공간\"에서 다시 열 수 있음)",
+    "feature_tab_close": "이 탭 닫기 (\"도구 > 작업 공간\"에서 다시 열 수 있음)",
     "workspaces_submenu": "작업 공간",
     "video_edit_tab_title": "동영상 편집",
     "video_edit_add_segment": "인–아웃 추가",
@@ -3519,4 +3519,8 @@ korean_word_dict = {
     "command_palette_browse_only": "Imervue 탭에서 사용할 수 있습니다",
     "menu_edit_title": "편집",
     "menu_view_title": "보기",
+    "menu_image_title": "이미지",
+    "menu_library_title": "라이브러리",
+    "menu_tools_title": "도구",
+    "menu_help_title": "도움말",
 }

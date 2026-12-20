@@ -1417,7 +1417,7 @@ japanese_word_dict = {
     "keyboard_pixel_view_tip": "Shift+P でピクセル表示 \u2014 400% 以上でグリッドとカーソル下の RGB 値を表示",
     "keyboard_color_mode_tip": "Shift+M で ノーマル / グレースケール / 反転 / セピア を循環（非破壊）",
     "keyboard_cull_pick_tip": "P で現在の画像（または選択中の全タイル）を Pick に — 残す写真の印",
-    "keyboard_cull_reject_tip": "Shift+X で現在の画像（または選択中の全タイル）を Reject に；その後 Extra Tools > Culling からまとめて削除できます",
+    "keyboard_cull_reject_tip": "Shift+X で現在の画像（または選択中の全タイル）を Reject に；その後 ライブラリ > Workflow > Culling からまとめて削除できます",
     "keyboard_cull_unflag_tip": "U で現在の画像または選択の Pick / Reject セレクトフラグを解除",
     "keyboard_command_palette_tip": "Ctrl+Shift+P でコマンドパレットを開き、あらゆるメニュー操作を 1 つのダイアログで曖昧検索",
     "keyboard_macro_replay_tip": "Alt+M で最後に記録したマクロ（評価 / お気に入り / カラー / タグ）を現在の選択に再生",
@@ -2261,8 +2261,8 @@ japanese_word_dict = {
     "onboarding_step_view_body": "サムネイルをクリック（または Enter）すると画像を開きます。矢印キーで画像を切り替え、ホイールでズーム、Esc でグリッドに戻ります。",
     "onboarding_step_develop_title": "非破壊的な現像",
     "onboarding_step_develop_body": "「Modify」タブで露出・コントラスト・トーンカーブ・マスクなどを調整します。調整はファイルとは別に保存され、元ファイルに書き込むのは「元ファイルを上書き」「元ファイルを切り抜く」と注釈の保存だけで、その前に確認します。",
-    "onboarding_step_extra_title": "Extra Tools とプラグイン",
-    "onboarding_step_extra_body": "Extra Tools メニューには AI アップスケール、パノラマ合成、コンタクトシート、スマートクロップ、デノイズ、カラー化など重量級機能を集めています。プラグインでさらに拡張可能です。",
+    "onboarding_step_extra_title": "画像・ライブラリ・ツールとプラグイン",
+    "onboarding_step_extra_body": "画像・ライブラリ・ツールの各メニューには AI アップスケール、パノラマ合成、コンタクトシート、スマートクロップ、デノイズ、カラー化などの重い機能があります。プラグインでさらに拡張できます。",
     # プロファイル
     "profiles_title": "プロファイル",
     "profiles_active_marker": "（使用中）",
@@ -3211,7 +3211,7 @@ japanese_word_dict = {
     "command_no_editors": "先に「ファイル > 外部エディター」でエディターを設定してください。",
     "command_no_recent": "利用できる最近の項目がまだありません。",
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "このタブを閉じる（「追加ツール > ワークスペース」から再び開けます）",
+    "feature_tab_close": "このタブを閉じる（「ツール > ワークスペース」から再び開けます）",
     "workspaces_submenu": "ワークスペース",
     "video_edit_tab_title": "動画編集",
     "video_edit_add_segment": "イン–アウトを追加",
@@ -3516,4 +3516,8 @@ japanese_word_dict = {
     "command_palette_browse_only": "Imervue タブで使えます",
     "menu_edit_title": "編集",
     "menu_view_title": "表示",
+    "menu_image_title": "画像",
+    "menu_library_title": "ライブラリ",
+    "menu_tools_title": "ツール",
+    "menu_help_title": "ヘルプ",
 }

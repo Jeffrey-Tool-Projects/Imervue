@@ -50,9 +50,14 @@ def _get_plugin_dir() -> Path:
 def build_plugin_menu(ui: ImervueMainWindow):
     lang = language_wrapper.language_word_dict
 
-    plugin_menu = ui.menuBar().addMenu(
-        lang.get("plugin_menu_title", "Plugins")
-    )
+    # A child of the bar, like addMenu's: the plugin-entry bookkeeping searches the bar.
+    plugin_menu = QMenu(lang.get("plugin_menu_title", "Plugins"), ui.menuBar())
+    # Before Help, which is built first and stays last on the menu bar.
+    help_menu = getattr(ui, "_help_menu", None)
+    if isinstance(help_menu, QMenu) and help_menu.menuAction() in ui.menuBar().actions():
+        ui.menuBar().insertMenu(help_menu.menuAction(), plugin_menu)
+    else:
+        ui.menuBar().addMenu(plugin_menu)
     plugin_menu.setObjectName(PLUGIN_MENU_OBJECT_NAME)
 
     # ===== 插件管理對話框 =====
@@ -107,7 +112,7 @@ def _menu_entries(ui: ImervueMainWindow) -> list[tuple[QMenu, QAction]]:
 def dispatch_plugin_menus(ui: ImervueMainWindow, manager: PluginManager, plugin_menu) -> None:
     """Run every plugin's menu hook and remember the entries it added.
 
-    Plugins may add to the Plugins menu, to an Extra Tools submenu or to the
+    Plugins may add to the Plugins menu, to a submenu of Image, Library or Tools or to the
     bar itself; the entries that were not there before the hooks ran are
     stored on ``ui`` so :func:`remove_plugin_menu_entries` can take exactly
     those out again on reload.

@@ -7,7 +7,7 @@ between two trackpoints are linearly interpolated; gaps wider than a threshold
 return nothing rather than a guess.
 
 Parsing goes through :mod:`defusedxml` (untrusted XML). The result feeds the
-existing ``image.gps_geotag`` writer — **Extra Tools > Library & Metadata >
+existing ``image.gps_geotag`` writer — **Library > Library & Metadata >
 Geotag from GPX Track** matches a selection with :func:`match_photos`. Pure
 stdlib + defusedxml — ships in main.
 """

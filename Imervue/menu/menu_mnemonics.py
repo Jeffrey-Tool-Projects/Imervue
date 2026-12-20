@@ -2,7 +2,8 @@
 
 The menu bar had none, so Alt+F (and the rest) opened nothing and the menus
 could not be reached from the keyboard. :func:`assign_mnemonics` picks one
-letter per menu — the usual one (File F, Edit E, View V …) where the title has
+letter per menu — the usual one (File F, Edit E, View V, Image I, Library L,
+Tools T, Plugins P, Help H) where the title has
 it, else another letter of the title, else ``(&X)`` after a title without Latin
 letters, as Chinese, Japanese and Korean menus show it — never the same letter
 twice. :func:`apply_menu_mnemonics` puts them on a window's menu bar; it runs
@@ -21,13 +22,11 @@ PREFERRED = {
     "main_window_current_file": "F",
     "menu_edit_title": "E",
     "menu_view_title": "V",
-    "sort_menu_title": "S",
-    "filter_menu_title": "I",
-    "extra_tools_menu": "T",
-    "menu_bar_language": "L",
+    "menu_image_title": "I",
+    "menu_library_title": "L",
+    "menu_tools_title": "T",
     "plugin_menu_title": "P",
-    "main_window_tip_menu": "H",
-    "modify_menu_title": "M",
+    "menu_help_title": "H",
 }
 _MARKED = "_menu_mnemonics"
 _LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

@@ -21,7 +21,8 @@ Versions:
 3. ``Imervue.plugin.status`` observed resource states and provider-specific
    ``develop_backends.unregister(key, provider=...)`` for reload across windows.
 
-4. ``ImervuePlugin.menu_section``: the Extra Tools section the host puts a
+4. ``ImervuePlugin.menu_section``: the tool section (a submenu of Image, Library or
+   Tools) the host puts a
    plugin's menu entries in (``MENU_SECTIONS``).
 
 Raise :data:`PLUGIN_API_VERSION` when the main program gains something plugins

@@ -1401,7 +1401,7 @@ traditional_chinese_word_dict = {
     "keyboard_pixel_view_tip": "Shift+P 啟用像素檢視，在 \u2265400% 縮放下顯示像素網格與游標下的 RGB 值",
     "keyboard_color_mode_tip": "Shift+M 循環 正常 / 灰階 / 反相 / 懷舊 色彩渲染（非破壞性）",
     "keyboard_cull_pick_tip": "P 將目前圖片（或所有已選取的 tile）標為 Pick — 要保留的照片",
-    "keyboard_cull_reject_tip": "Shift+X 將目前圖片（或所有已選取的 tile）標為 Reject；之後在 Extra Tools > Culling 可一鍵刪除所有 Reject",
+    "keyboard_cull_reject_tip": "Shift+X 將目前圖片（或所有已選取的 tile）標為 Reject；之後在 圖庫 > Workflow > Culling 可一鍵刪除所有 Reject",
     "keyboard_cull_unflag_tip": "U 清除目前圖片或選取項目的 Pick / Reject 分揀旗標",
     "keyboard_command_palette_tip": "Ctrl+Shift+P 開啟命令面板 — 在單一對話框中模糊搜尋並執行任何選單動作",
     "keyboard_macro_replay_tip": "Alt+M 對目前選取項目重播上次錄製的巨集（評分 / 最愛 / 色彩 / 標籤）",
@@ -2245,8 +2245,8 @@ traditional_chinese_word_dict = {
     "onboarding_step_view_body": "點一下縮圖（或按 Enter）開啟圖片。方向鍵切換圖片，滾輪縮放，Esc 回到縮圖牆。",
     "onboarding_step_develop_title": "非破壞性修圖",
     "onboarding_step_develop_body": "切換到 Modify 分頁調整曝光、對比、色調曲線、遮罩等。調整會另外保存在檔案旁；只有「覆寫原檔」、「裁切原檔」與儲存註解會寫回原檔，而且會先詢問。",
-    "onboarding_step_extra_title": "進階工具與插件",
-    "onboarding_step_extra_body": "「進階工具」選單放入了重量級功能：AI 升解析度、全景接圖、印樣、智慧裁切、降噪、上色等。插件可繼續擴充選單。",
+    "onboarding_step_extra_title": "影像、圖庫、工具與插件",
+    "onboarding_step_extra_body": "「影像」、「圖庫」與「工具」選單放入了重量級功能：AI 升解析度、全景接圖、印樣、智慧裁切、降噪、上色等。插件可繼續擴充這些選單。",
     # 個人設定檔
     "profiles_title": "個人設定檔",
     "profiles_active_marker": "（使用中）",
@@ -3195,7 +3195,7 @@ traditional_chinese_word_dict = {
     "command_no_editors": "請先在「檔案 > 外部編輯器」設定編輯器。",
     "command_no_recent": "目前沒有可用的最近使用項目。",
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "關閉此分頁（可從「額外功能 > 工作區」重新開啟）",
+    "feature_tab_close": "關閉此分頁（可從「工具 > 工作區」重新開啟）",
     "workspaces_submenu": "工作區",
     "video_edit_tab_title": "影片編輯",
     "video_edit_add_segment": "加入入點–出點",
@@ -3500,4 +3500,8 @@ traditional_chinese_word_dict = {
     "command_palette_browse_only": "在 Imervue 分頁才能使用",
     "menu_edit_title": "編輯",
     "menu_view_title": "檢視",
+    "menu_image_title": "影像",
+    "menu_library_title": "圖庫",
+    "menu_tools_title": "工具",
+    "menu_help_title": "說明",
 }

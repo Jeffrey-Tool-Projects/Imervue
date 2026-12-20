@@ -7,7 +7,7 @@ token-expanded from each photo's metadata; scalar fields can either fill only
 the blanks or overwrite, and keyword lists merge instead of clobbering.
 
 Pure dict transformation reusing the ``code_replacements`` variable expander —
-no I/O, no optional deps. **Extra Tools > Library & Metadata > Metadata
+no I/O, no optional deps. **Library > Library & Metadata > Metadata
 Template** applies it to a selection's title, description and keywords (which
 the XMP sidecar export then writes), with :func:`photo_tokens` for the tokens.
 """

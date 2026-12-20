@@ -143,7 +143,7 @@ class MainWindowFeatureTabsMixin:
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setIcon(button.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
         button.setToolTip(language_wrapper.language_word_dict.get(
-            "feature_tab_close", "Close this tab (reopen it from Extra Tools > Workspaces)"))
+            "feature_tab_close", "Close this tab (reopen it from Tools > Workspaces)"))
         button.clicked.connect(lambda: self.close_feature_tab(page))
         return button
 

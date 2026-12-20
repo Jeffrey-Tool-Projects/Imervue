@@ -18,12 +18,19 @@ if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
 
 
-def build_modify_menu(ui_we_want_to_set: ImervueMainWindow):
-    """Build a single Modify action on the menu bar that opens the panel."""
+def build_modify_menu(ui_we_want_to_set: ImervueMainWindow, parent=None):
+    """Build the Modify action that opens the panel: on the menu bar, or first in *parent*.
+
+    The window puts it at the top of the Image menu; it shows while an image is open.
+    """
     lang = language_wrapper.language_word_dict
 
     action = QAction(lang.get("modify_menu_title", "Modify"), ui_we_want_to_set)
     action.triggered.connect(lambda: ui_we_want_to_set.viewer.open_develop_panel())
     action.setVisible(False)
-    ui_we_want_to_set.menuBar().addAction(action)
+    if parent is None:
+        ui_we_want_to_set.menuBar().addAction(action)
+    else:
+        first = parent.actions()[0] if parent.actions() else None
+        parent.insertAction(first, action)
     ui_we_want_to_set._modify_menu_action = action

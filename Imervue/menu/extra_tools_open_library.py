@@ -1,4 +1,4 @@
-"""Openers for the Extra Tools Batch and Library & Metadata submenus.
+"""Openers for Tools > Batch and Library > Library & Metadata.
 
 Each opener imports its dialog lazily, so building the menu loads none of them.
 """

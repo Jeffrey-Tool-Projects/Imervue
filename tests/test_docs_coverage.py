@@ -91,7 +91,7 @@ class _RecordingMenu:
 
 
 def extra_tools_entries() -> list[tuple[str, ...]]:
-    """``(Extra Tools, submenu, …, label)`` for every entry, with the English labels."""
+    """``(Image | Library | Tools, submenu, …, label)`` for every tool entry, in English."""
     from Imervue.menu import extra_tools_menu
     from Imervue.multi_language.english import english_word_dict
     from Imervue.multi_language.language_wrapper import language_wrapper
@@ -160,9 +160,10 @@ def test_the_inventories_are_not_empty():
 
 def test_the_menu_labels_are_the_english_ones():
     entries = extra_tools_entries()
-    assert ("Extra Tools", "Multi-Image", "Deflicker (Time-lapse)") in entries
-    assert ("Extra Tools", "Views", "Color blindness preview", "Off") in entries
-    assert ("Extra Tools", "Views", "Timeline View", "By day") in entries
+    assert ("Image", "Multi-Image", "Deflicker (Time-lapse)") in entries
+    assert ("Tools", "Views", "Color blindness preview", "Off") in entries
+    assert ("Tools", "Views", "Timeline View", "By day") in entries
+    assert ("Library", "Workflow", "Background Jobs") in entries
 
 
 # --- the Sphinx guide, every language -------------------------------------------

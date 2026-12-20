@@ -23,7 +23,10 @@ MENU_SECTIONS = ("develop", "effects", "retouch", "batch", "library", "views", "
 
 
 def section_menu(window, section: str):
-    """The Extra Tools submenu for *section* on *window*, or ``None`` (unknown or not built)."""
+    """The tool submenu (in Image, Library or Tools) for *section* on *window*.
+
+    ``None`` when the section is unknown or not built.
+    """
     if window is None or section not in MENU_SECTIONS:
         return None
     from PySide6.QtWidgets import QMenu
@@ -47,7 +50,7 @@ class PluginDispatchMixin:
                 logger.exception(f"[{plugin.plugin_name}] on_build_menu_bar error: {e}")
 
     def _menu_for(self, plugin, plugin_menu):
-        """The menu *plugin*'s entries go in: its ``menu_section`` of Extra Tools, else Plugins."""
+        """The menu *plugin*'s entries go in: its ``menu_section`` submenu, else Plugins."""
         return section_menu(getattr(self, "main_window", None),
                             getattr(plugin, "menu_section", "")) or plugin_menu
 

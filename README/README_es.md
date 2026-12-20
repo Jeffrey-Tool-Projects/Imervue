@@ -57,7 +57,7 @@
 
 ## Resumen
 
-Imervue es una estación de trabajo de imágenes acelerada por GPU que ofrece **cuatro pestañas de nivel superior**, además de dos espacios de trabajo que se abren desde **Extra Tools > Workspaces**:
+Imervue es una estación de trabajo de imágenes acelerada por GPU que ofrece **cuatro pestañas de nivel superior**, además de dos espacios de trabajo que se abren desde **Tools > Workspaces**:
 
 | Pestaña | Función |
 |---|---|
@@ -65,10 +65,10 @@ Imervue es una estación de trabajo de imágenes acelerada por GPU que ofrece **
 | **Modify** | Cadena de revelado no destructiva — controles deslizantes, curvas, LUT, máscaras, retoque, multi-imagen |
 | **Paint** | Estudio de pintura rasterizada con todas las funciones, con pinceles, capas, animación, herramientas de manga, E/S de PSD |
 | **Video Edit** | Cortar un vídeo en segmentos y exportarlo como MP4, WebM, GIF o audio — velocidad, rotación, tamaño, fundidos y volumen |
-| **Puppet** (Extra Tools > Workspaces) | Animador 2D con esqueleto construido desde cero — mallas, deformadores, parámetros, animaciones, física |
-| **Desktop Pet** (Extra Tools > Workspaces) | Panel de control para ejecutar cualquier rig `.puppet` como una superposición de escritorio sin marco, transparente y siempre encima |
+| **Puppet** (Tools > Workspaces) | Animador 2D con esqueleto construido desde cero — mallas, deformadores, parámetros, animaciones, física |
+| **Desktop Pet** (Tools > Workspaces) | Panel de control para ejecutar cualquier rig `.puppet` como una superposición de escritorio sin marco, transparente y siempre encima |
 
-**Puppet** y **Desktop Pet** no son pestañas al iniciar: **Extra Tools > Workspaces** abre cualquiera de los dos como pestaña, que se construye la primera vez. El botón de cierre de su pestaña solo quita la pestaña: el espacio de trabajo, una marioneta sin guardar y una mascota de escritorio en ejecución se mantienen, y el menú vuelve a mostrar la misma pestaña. Ninguno se carga hasta que lo abres, así que Imervue arranca más rápido y usa menos memoria; una mascota configurada para mostrarse al arrancar sigue apareciendo al iniciar. El antiguo ajuste **File > Preferences > Optional tabs** ya no existe.
+**Puppet** y **Desktop Pet** no son pestañas al iniciar: **Tools > Workspaces** abre cualquiera de los dos como pestaña, que se construye la primera vez. El botón de cierre de su pestaña solo quita la pestaña: el espacio de trabajo, una marioneta sin guardar y una mascota de escritorio en ejecución se mantienen, y el menú vuelve a mostrar la misma pestaña. Ninguno se carga hasta que lo abres, así que Imervue arranca más rápido y usa menos memoria; una mascota configurada para mostrarse al arrancar sigue apareciendo al iniciar. El antiguo ajuste **File > Preferences > Optional tabs** ya no existe.
 
 Principios de diseño:
 
@@ -114,7 +114,7 @@ pip install .
 
 ### Puppet y Desktop Pet (Rigora)
 
-Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como pestañas desde **Extra Tools > Workspaces** y conserva sus comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
+Puppet y Desktop Pet utilizan el paquete externo Rigora. Imervue las abre como pestañas desde **Tools > Workspaces** y conserva sus comandos CLI/MCP existentes, pero no incluye un segundo motor de animación. Rigora se publica desde su repositorio público (https://github.com/Jeffrey-Tool-Projects/Rigora), sin versión en PyPI. Si falta, las pestañas Puppet y Desktop Pet muestran un aviso con el botón **Instalar Rigora**: descarga Rigora 0.1.1, fijado al commit de su versión, lo instala con `--no-deps` (Imervue ya depende de todos los paquetes que Rigora necesita) y abre las pestañas en cuanto termina. El botón funciona en una instalación desde el código fuente y en el ejecutable empaquetado, donde Rigora se instala en `lib/site-packages` junto al programa. Desde un checkout también puede ejecutar `python -m pip install "../Rigora[gui]"` en el mismo entorno de Python y reiniciar Imervue. Sin Rigora, el resto de Imervue sigue disponible. Rigora gestiona sus propios ajustes y su caché de modelos; el primer inicio integrado importa las preferencias existentes pertinentes sin compartir el archivo de ajustes.
 
 ### Dependencias
 
@@ -221,7 +221,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ## Imervue — Visor y biblioteca de imágenes
 
-La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina el visor de imágenes con el árbol de carpetas, el panel de información de la imagen y las herramientas de biblioteca/organización. El árbol de carpetas, el panel de información y los paneles Tools y Adjustments de la pestaña Modify son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en **View > Panels**, y **Reset Panel Layout** los devuelve a su sitio. El aspecto predeterminado es el tema **Modern Dark**; **File > Preferences** ofrece **Modern Light**, el aspecto del sistema y cuatro más. Abrir una carpeta dentro de la carpeta superior actual del árbol la selecciona allí en lugar de convertirla en la superior, así su carpeta madre y sus hermanas siguen a la vista. Alt con la letra subrayada abre un menú (Alt+F para **File**), y **Edit** reúne Deshacer, Rehacer, Copiar, Pegar, Seleccionar todo, Eliminar, Buscar e Ir a imagen con sus teclas actuales.
+La pestaña **Imervue** es la superficie de aterrizaje predeterminada. Combina el visor de imágenes con el árbol de carpetas, el panel de información de la imagen y las herramientas de biblioteca/organización. El árbol de carpetas, el panel de información y los paneles Tools y Adjustments de la pestaña Modify son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en **View > Panels**, y **Reset Panel Layout** los devuelve a su sitio. El aspecto predeterminado es el tema **Modern Dark**; **File > Preferences** ofrece **Modern Light**, el aspecto del sistema y cuatro más. Abrir una carpeta dentro de la carpeta superior actual del árbol la selecciona allí en lugar de convertirla en la superior, así su carpeta madre y sus hermanas siguen a la vista. La barra de menús muestra File, Edit, View, Image, Library, Tools, Plugins y Help; Alt con la letra subrayada abre un menú (Alt+F para **File**), y **Edit** reúne Deshacer, Rehacer, Copiar, Pegar, Seleccionar todo, Eliminar, Buscar e Ir a imagen con sus teclas actuales.
 
 La cuadrícula de miniaturas libera espacio para nuevas texturas GPU eliminando primero las que están fuera de la vista, preservando las visibles y respetando el presupuesto de memoria. Las que solo tocan el borde no reservan capacidad.
 
@@ -329,9 +329,9 @@ Los controles sobre el árbol permiten ordenar por nombre, modificación, creaci
 - **Renombrado por lotes con tokens** — plantillas con vista previa en vivo como `{date:yyyymmdd}_{camera}_{counter:04}{ext}`
 - **Exportar metadatos a CSV / JSON** — una fila por imagen incluyendo culling / calificación / etiquetas / notas
 
-### Herramientas adicionales (pestaña Imervue — procesamiento por lotes)
+### Menús Image, Library y Tools (pestaña Imervue)
 
-Se accede desde el menú **Tools**; organizadas en submenús agrupados por función:
+Se accede desde los menús **Image**, **Library** y **Tools**; organizadas en submenús agrupados por función:
 
 - **Lote** — Conversión de formato · Eliminación EXIF · Saneador de imágenes (re-renderiza para quitar datos ocultos) · Organizador de imágenes (ordena en subcarpetas por fecha / resolución / tipo / tamaño) · Renombrado por lotes con tokens
 - **Retoque y transformación** — Escalado de imágenes por IA (Real-ESRGAN x2 / x4 + ONNX Runtime CUDA/DML/CPU) · Detección de rostros (cascada Haar) · saneamiento, clonado, recorte / enderezado y corrección de lente
@@ -516,7 +516,7 @@ La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y ex
 
 ## Puppet — Animación 2D con esqueleto
 
-La pestaña **Puppet**, que se abre desde **Extra Tools > Workspaces > Puppet**, es un sistema de animación 2D con esqueleto construido desde cero: rigs de deformación de malla, parámetros, animaciones, física, expresiones, pose, sincronización labial y seguimiento facial por webcam, **sin SDK propietario**, **sin `live2d-py`**, y con un formato de archivo `.puppet` completamente abierto y documentado en [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
+La pestaña **Puppet**, que se abre desde **Tools > Workspaces > Puppet**, es un sistema de animación 2D con esqueleto construido desde cero: rigs de deformación de malla, parámetros, animaciones, física, expresiones, pose, sincronización labial y seguimiento facial por webcam, **sin SDK propietario**, **sin `live2d-py`**, y con un formato de archivo `.puppet` completamente abierto y documentado en [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
 
 > **Tutorial completo**: [`puppet_guide.md`](../puppet_guide.md) cubre el
 > flujo de extremo a extremo tanto para streaming en vivo (OBS / NDI / cámara
@@ -694,7 +694,7 @@ máquinas bloqueadas donde no puedes instalar drivers.
 
 ## Desktop Pet — superposición sin marco
 
-Abierta desde **Extra Tools > Workspaces > Desktop Pet**, la **Desktop Pet** coloca cualquier personaje `.puppet` sobre tu escritorio como una superposición sin marco y transparente. La pestaña en sí es el panel de control; el personaje real flota encima (o detrás) de tus otras ventanas. Todo lo que puedes hacer con un rig en la pestaña Puppet — motions, expresiones, física, drivers de idle, entrada por webcam / micrófono — funciona también aquí.
+Abierta desde **Tools > Workspaces > Desktop Pet**, la **Desktop Pet** coloca cualquier personaje `.puppet` sobre tu escritorio como una superposición sin marco y transparente. La pestaña en sí es el panel de control; el personaje real flota encima (o detrás) de tus otras ventanas. Todo lo que puedes hacer con un rig en la pestaña Puppet — motions, expresiones, física, drivers de idle, entrada por webcam / micrófono — funciona también aquí.
 
 ### Qué puedes hacer
 
@@ -733,7 +733,7 @@ Elige cualquier combinación desde la pestaña o el menú del clic derecho. Auto
 
 ### Cómo empezar
 
-1. Elige **Extra Tools > Workspaces > Desktop Pet**.
+1. Elige **Tools > Workspaces > Desktop Pet**.
 2. Haz clic en **Load bundled Imeru** para usar el personaje incluido, o en **Open Puppet…** para elegir tu propio archivo `.puppet`.
 3. Marca **Show pet on desktop**.
 4. Arrastra el personaje a donde quieras; elige los drivers que quieras; ajusta opacidad / tamaño.
@@ -788,13 +788,13 @@ Cómo se comporta Imervue con el trabajo de larga duración, al guardar y export
 
 ### Tareas en segundo plano y flujos de trabajo
 
-Abra `Extra Tools` > `Workflow` > `Background Jobs` para ver exportaciones por lotes, escaneos de biblioteca, ampliación IA/transformaciones compartidas de plugins y descargas de plugins de todas las ventanas. Los resultados conservan salidas guardadas y motivos de fallo al cerrar el diálogo original. La cancelación es cooperativa; las operaciones siguen vivas hasta terminar. Reintentar crea otro intento solo para elementos fallidos y conserva las salidas correctas. Una descarga de plugin es una instalación atómica. El panel muestra hasta 500 detalles, primero los fallos; guardar el informe completo escribe todos los resultados en JSON. Limpiar finalizados libera su historial.
+Abra `Library` > `Workflow` > `Background Jobs` para ver exportaciones por lotes, escaneos de biblioteca, ampliación IA/transformaciones compartidas de plugins y descargas de plugins de todas las ventanas. Los resultados conservan salidas guardadas y motivos de fallo al cerrar el diálogo original. La cancelación es cooperativa; las operaciones siguen vivas hasta terminar. Reintentar crea otro intento solo para elementos fallidos y conserva las salidas correctas. Una descarga de plugin es una instalación atómica. El panel muestra hasta 500 detalles, primero los fallos; guardar el informe completo escribe todos los resultados en JSON. Limpiar finalizados libera su historial.
 
 La barra de estado abre Background Jobs y muestra los trabajos activos y fallidos. Las capturas y grabaciones de Puppet conservan allí las rutas de salida o los detalles del fallo; después se puede abrir el resultado o su carpeta. Las grabaciones no ofrecen un reintento inaplicable. La cámara muestra los estados reales de inicio, ejecución, detención y error, con selección de dispositivo, reintento y diagnóstico; se ofrece instalación cuando faltan dependencias. La paleta explica los comandos no disponibles y prioriza los usados recientemente o con frecuencia.
 
 Cancelar o cerrar una herramienta en segundo plano vuelve de inmediato. El diálogo indica la cancelación y desactiva sus controles hasta que terminen el trabajo actual que no puede interrumpirse y la limpieza; después se cierra con el resultado original. Al completar normalmente puede mostrar brevemente la finalización. Al volver a abrirlo no recibe resultados antiguos. Al salir definitivamente, la aplicación espera a que termine de forma segura el trabajo pendiente.
 
-`Extra Tools` > `Workflow` > `Photo Workflow` conecta búsqueda, comparación, selección/rechazo, preset de revelado y exportación por lotes. Library Search añade resultados resaltados o todos si no hay resaltados; conserva consulta y resultados al reabrir. Cada ventana retiene orden entre carpetas, casillas, filtro y presets. Filtrar solo cambia la vista: fotos marcadas ocultas siguen siendo destinos y se cuentan. Seleccionar marca; rechazar desmarca sin borrar. Comparación con lado máximo de 800 píxeles. Se reutilizan presets existentes y las mismas fuentes marcadas no rechazadas en Batch Export. Hay 500 filas por página; se sincronizan cambios externos antes de aplicar/exportar. Limpiar reinicia el flujo explícitamente.
+`Library` > `Workflow` > `Photo Workflow` conecta búsqueda, comparación, selección/rechazo, preset de revelado y exportación por lotes. Library Search añade resultados resaltados o todos si no hay resaltados; conserva consulta y resultados al reabrir. Cada ventana retiene orden entre carpetas, casillas, filtro y presets. Filtrar solo cambia la vista: fotos marcadas ocultas siguen siendo destinos y se cuentan. Seleccionar marca; rechazar desmarca sin borrar. Comparación con lado máximo de 800 píxeles. Se reutilizan presets existentes y las mismas fuentes marcadas no rechazadas en Batch Export. Hay 500 filas por página; se sincronizan cambios externos antes de aplicar/exportar. Limpiar reinicia el flujo explícitamente.
 
 Exportación individual, por lotes y conversión escriben atómicamente; `Background Jobs` conserva rutas/errores. Los lotes renombran conflictos, incluso mismo formato; reemplazo individual requiere confirmación. GUI incluye ICC sRGB al conservar metadata; conversión conserva descripciones, exportación omite ubicación por defecto. CLI por imagen: `--output-conflict` (`rename`, `skip`, `replace`), `--export-metadata` (`all`, `no_location`, `none`), JSON `--result-report` con enlaces. Se mantienen omitir/`--overwrite` y codificador por defecto; metadata explícita puede recodificar. `strip` siempre elimina metadata. Ctrl+C conserva salidas completas y informa cancelación. PDF, MP4 y archivos de galería se publican atómicamente; copias originales conservan metadata. Batch Convert y Batch Export se abren junto a la ventana y empiezan con las fotos seleccionadas, o con todas las fotos de la vista si no hay selección (Batch Convert también acepta una carpeta); **Run in Background** oculta el diálogo mientras el trabajo sigue, y después **Open Output Folder** y **Show Failures** muestran dónde quedaron las copias y qué archivos fallaron. Ambos recuerdan sus ajustes.
 
@@ -806,7 +806,7 @@ Los fallos al exportar imágenes desde Paint o MCP conservan el archivo de desti
 
 Los resultados de búsqueda del árbol se abren con Intro o doble clic; localizar sigue siendo una acción independiente. Se distinguen nombres y rutas relativas, y los resultados se pueden contraer sin borrar la consulta. Los controles superiores indican si el orden es global o de esta carpeta, con direcciones claras para fechas y tamaños y un restablecimiento visible. La búsqueda muestra la carpeta y el alcance de subcarpetas; los filtros de imágenes independientes muestran condiciones eliminables, recuentos de coincidencias y cuándo se conserva una imagen abierta explícitamente aunque no coincida.
 
-Los filtros de navegación tienen campos con etiquetas en dos filas y un botón para borrarlos. Las fechas usan YYYY-MM-DD; se explican e ignoran las fechas no válidas y los intervalos invertidos. Las etiquetas escritas se conservan al volver a una carpeta. Al iniciar otro análisis, su indicador de progreso permanece visible. Arrastra el asa superior de la barra de herramientas izquierda de Paint para moverla, acoplarla a otro borde o dejarla flotante. Su posición se guarda; Reset Workspace Layout la devuelve a la izquierda. Por defecto solo se ve la búsqueda por nombre: **Más filtros** abre los campos de etiqueta, valoración y fechas (la elección se recuerda), y los filtros activos siguen visibles como chips que se pueden quitar. Cada campo de fecha tiene un botón de calendario para elegir el día en lugar de escribirlo. El botón **Missing** solo aparece cuando hay fotos de la lista que ya no existen, con su número. Las opciones del menú Filter (extensión, valoración, etiqueta de color, selección, etiqueta) se suman a la fila de filtros sobre las miniaturas como condiciones que se pueden quitar y se combinan con una búsqueda por nombre; Filter > Clear Filter las quita todas.
+Los filtros de navegación tienen campos con etiquetas en dos filas y un botón para borrarlos. Las fechas usan YYYY-MM-DD; se explican e ignoran las fechas no válidas y los intervalos invertidos. Las etiquetas escritas se conservan al volver a una carpeta. Al iniciar otro análisis, su indicador de progreso permanece visible. Arrastra el asa superior de la barra de herramientas izquierda de Paint para moverla, acoplarla a otro borde o dejarla flotante. Su posición se guarda; Reset Workspace Layout la devuelve a la izquierda. Por defecto solo se ve la búsqueda por nombre: **Más filtros** abre los campos de etiqueta, valoración y fechas (la elección se recuerda), y los filtros activos siguen visibles como chips que se pueden quitar. Cada campo de fecha tiene un botón de calendario para elegir el día en lugar de escribirlo. El botón **Missing** solo aparece cuando hay fotos de la lista que ya no existen, con su número. Las opciones del menú Filter (extensión, valoración, etiqueta de color, selección, etiqueta) se suman a la fila de filtros sobre las miniaturas como condiciones que se pueden quitar y se combinan con una búsqueda por nombre; Library > Filter > Clear Filter las quita todas.
 
 Al abrir carpetas se agrupan los resultados consecutivos del análisis, evitando reconstruir la vista por cada lote. Las comparaciones usan búsquedas indexadas, los metadatos iniciales solo leen atributos sin abrir las cabeceras de imagen y la lista oculta se llena al seleccionarla. Los primeros resultados siguen apareciendo progresivamente, se conserva el orden final y el indicador de actividad se detiene al terminar una carpeta vacía. Las vistas previas del árbol eligen la primera imagen sin ordenar toda la lista, usan como máximo dos trabajadores y omiten las consultas de iconos de carpeta personalizados del sistema para reducir la competencia por el disco.
 
@@ -828,7 +828,7 @@ Confirme la reasignación de atajos. Las asignaciones personalizadas tienen prio
 
 ### Aspecto y manejo
 
-Modern Dark y Modern Light ofrecen navegación, superficies de panel y foco de teclado más claros. Paint usa una paleta de iconos desplazable de dos columnas; al pasar el cursor muestra nombres traducidos y atajos, y al acoplarla horizontalmente se reorganiza en dos filas. El inspector de altura completa presenta primero Color, Pincel, Capas y Materiales; Color channels despliega los controles RGB/HSV. Las vistas vacías ofrecen abrir carpeta o borrar filtros. Se conservan los diseños guardados; Window > Reset Workspace Layout aplica el nuevo inspector. Las preferencias se agrupan en secciones con un campo de búsqueda, y un tema se aplica al elegirlo (Cancelar vuelve atrás). El texto de ayuda bajo los controles sigue el color de texto del tema y mantiene un contraste de al menos 4,5:1 con la ventana, así que se lee bien también en los temas claros. La caja de herramientas y los paneles laterales del editor de imágenes también toman los colores del tema; solo el gris alrededor de la imagen queda fijo. Preferences > Browsing también reúne Stack RAW+JPEG pairs y Auto-annotate Clipboard Images, que siguen además en los menús Filter y File. Los botones que solo muestran un icono o un símbolo se anuncian a los lectores de pantalla con su descripción emergente.
+Modern Dark y Modern Light ofrecen navegación, superficies de panel y foco de teclado más claros. Paint usa una paleta de iconos desplazable de dos columnas; al pasar el cursor muestra nombres traducidos y atajos, y al acoplarla horizontalmente se reorganiza en dos filas. El inspector de altura completa presenta primero Color, Pincel, Capas y Materiales; Color channels despliega los controles RGB/HSV. Las vistas vacías ofrecen abrir carpeta o borrar filtros. Se conservan los diseños guardados; Window > Reset Workspace Layout aplica el nuevo inspector. Las preferencias se agrupan en secciones con un campo de búsqueda, y un tema se aplica al elegirlo (Cancelar vuelve atrás). El texto de ayuda bajo los controles sigue el color de texto del tema y mantiene un contraste de al menos 4,5:1 con la ventana, así que se lee bien también en los temas claros. La caja de herramientas y los paneles laterales del editor de imágenes también toman los colores del tema; solo el gris alrededor de la imagen queda fijo. Preferences > Browsing también reúne Stack RAW+JPEG pairs y Auto-annotate Clipboard Images, que siguen además en Library > Filter y en el menú File. Los botones que solo muestran un icono o un símbolo se anuncian a los lectores de pantalla con su descripción emergente.
 
 Las cuatro pestañas y los dos espacios de trabajo usan el diseño moderno del espacio de trabajo. Modify ofrece una paleta compacta de iconos, secciones separadas de revelado y anotación y ajustes avanzados desplegables. Puppet incluye una tarjeta inicial con acciones, controles en vivo agrupados y parámetros legibles; la reproducción de movimientos aparece al cargar un rig. Desktop Pet mantiene la selección del rig arriba y divide los ajustes en cuatro categorías desplazables: ventana, controladores en vivo, guion y atajos globales. Abrir los ajustes por sí solo no crea la superposición del escritorio.
 
@@ -838,7 +838,7 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 
 ## Atajos de teclado y ratón
 
-**Instructions > Keyboard** muestra las teclas tal como las asignaste en **File > Keyboard Shortcuts**, así que una tecla reasignada aparece con su nueva combinación.
+**Help > Keyboard** muestra las teclas tal como las asignaste en **File > Keyboard Shortcuts**, así que una tecla reasignada aparece con su nueva combinación.
 
 ### Navegación (todos los modos)
 
@@ -963,7 +963,6 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 - New Window
 - Open File / Open Folder
 - Recent (carpetas + imágenes)
-- **Collections** — Show Favourites / Bookmarks / Tags & Albums / Staging Tray
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
@@ -974,24 +973,32 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 - Keyboard Shortcuts (atajos personalizables)
 - Exit
 
-### Tools (herramientas adicionales — organizadas en 10 submenús agrupados)
+### Edit y View
+
+- **Edit** — Deshacer · Rehacer · Copiar · Pegar · Seleccionar todo · Seleccionar / deseleccionar imagen · Eliminar · Buscar · Ir a imagen, cada uno con la tecla que tiene asignada ahora
+- **View** — Tamaño de miniaturas · Modo de exploración · Densidad de miniaturas · Paneles · Idioma
+
+### Image, Library y Tools (10 submenús agrupados)
 
 Al pasar el cursor sobre una entrada se muestra lo que hace.
 
-- **Espacios de trabajo** — Puppet · Desktop Pet (cada uno se abre como pestaña)
-- **Lote** — Conversión de formato · Eliminación EXIF · Saneador de imágenes · Organizador de imágenes · Renombrado por lotes con tokens
-- **Biblioteca y metadatos** — Búsqueda en biblioteca · Álbumes inteligentes · Encontrar imágenes similares · Búsqueda semántica · Encontrar imágenes duplicadas · Auto-etiquetar imágenes · Etiquetas jerárquicas · Exportar metadatos (CSV / JSON) · Sidecars XMP · Geoetiqueta GPS · Geoetiquetar desde traza GPX · Editar hora de captura · Plantilla de metadatos · Caché de miniaturas · Esteganografía
-- **Vistas** — Vista Timeline (por día / mes / año) · Vista Calendar · Vista Map · Scopes e inspector · Tiny Planet (360°) · Estadísticas de imagen · Informe de calidad · Carta de prueba · Vista previa de daltonismo (protanopía / deuteranopía / tritanopía / acromatopsia)
-- **Flujo de trabajo** — Culling · Bandeja de preparación · Panel de referencias · Copias virtuales · Gestor de archivos de doble panel · Macros · Carpeta vigilada
-- **Exportar** — PDF de hoja de contactos · Galería web · Vídeo de presentación (MP4) · Diseño de impresión · Collage · Hoja de fotos de carné · Optimizar a un tamaño objetivo
-- **Revelado (no destructivo)** — Comparar antes / después · Predefinidos de revelado · Curva tonal · LUT .cube · Split Toning · Máscaras de ajuste local · Capas · Niveles · Mezclador de canales · Gradient Map · Grano de película · Destello de lente · Umbral / Posterizar · Soft Proof
-- **Efectos (guardar una copia)** — Balance de color automático · Claridad / Eliminación de neblina · HSL / Mezclador de color · CLAHE · Aplanar fondo · Marco y leyenda · Ordered Dither · Mapa de color · Distorsionar · Coordenadas polares · Caleidoscopio · Vidrio esmerilado · Ordenación de píxeles · Solarize · Diffuse Glow · Densidad graduada · Velvia · Relieve · Defringe · Negativo de película · Mapeo tonal fílmico · Ecualizador de tono / detalle · Binarizar documento · Umbral de Otsu · Leyenda de meme. La mayoría muestra una vista previa en vivo que sigue a sus deslizadores. Una fila **Save to** muestra el nombre de la copia y permite elegir otro. Con varias miniaturas seleccionadas pueden aplicarse a todas.
-- **Retoque y transformación** — Escalado de imágenes por IA · Reducción de ruido / enfoque · Pincel de saneamiento · Tampón de clonar · Separación de frecuencias · Recorte inteligente · Retoque automático de retratos · Detección de rostros · Cielo / Fondo · Recortar / Enderezar · Auto-enderezar · Corrección de lente · Barra de escala
-- **Multi-imagen** — Fusión HDR · Costura panorámica · Apilamiento de foco · Pila de imágenes · Anaglifo 3D · Antiparpadeo (time-lapse) · Editar animación
+- **Image** — Modify (con una imagen abierta) y las herramientas que cambian una imagen:
+- **Image > Develop (Non-Destructive)** — Comparar antes / después · Predefinidos de revelado · Curva tonal · LUT .cube · Split Toning · Máscaras de ajuste local · Capas · Niveles · Mezclador de canales · Gradient Map · Grano de película · Destello de lente · Umbral / Posterizar · Soft Proof
+- **Image > Effects (Save a Copy)** — Balance de color automático · Claridad / Eliminación de neblina · HSL / Mezclador de color · CLAHE · Aplanar fondo · Marco y leyenda · Ordered Dither · Mapa de color · Distorsionar · Coordenadas polares · Caleidoscopio · Vidrio esmerilado · Ordenación de píxeles · Solarize · Diffuse Glow · Densidad graduada · Velvia · Relieve · Defringe · Negativo de película · Mapeo tonal fílmico · Ecualizador de tono / detalle · Binarizar documento · Umbral de Otsu · Leyenda de meme. La mayoría muestra una vista previa en vivo que sigue a sus deslizadores. Una fila **Save to** muestra el nombre de la copia y permite elegir otro. Con varias miniaturas seleccionadas pueden aplicarse a todas.
+- **Image > Retouch & Transform** — Escalado de imágenes por IA · Reducción de ruido / enfoque · Pincel de saneamiento · Tampón de clonar · Separación de frecuencias · Recorte inteligente · Retoque automático de retratos · Detección de rostros · Cielo / Fondo · Recortar / Enderezar · Auto-enderezar · Corrección de lente · Barra de escala
+- **Image > Multi-Image** — Fusión HDR · Costura panorámica · Apilamiento de foco · Pila de imágenes · Anaglifo 3D · Antiparpadeo (time-lapse) · Editar animación
+- **Library** — Collections (Show Favourites / Bookmarks / Tags & Albums / Staging Tray) · Sort · Filter, y después:
+- **Library > Library & Metadata** — Búsqueda en biblioteca · Álbumes inteligentes · Encontrar imágenes similares · Búsqueda semántica · Encontrar imágenes duplicadas · Auto-etiquetar imágenes · Etiquetas jerárquicas · Exportar metadatos (CSV / JSON) · Sidecars XMP · Geoetiqueta GPS · Geoetiquetar desde traza GPX · Editar hora de captura · Plantilla de metadatos · Caché de miniaturas · Esteganografía
+- **Library > Workflow** — Culling · Bandeja de preparación · Panel de referencias · Copias virtuales · Gestor de archivos de doble panel · Macros · Carpeta vigilada
+- **Tools > Workspaces** — Puppet · Desktop Pet (cada uno se abre como pestaña)
+- **Tools > Batch** — Conversión de formato · Eliminación EXIF · Saneador de imágenes · Organizador de imágenes · Renombrado por lotes con tokens
+- **Tools > Views** — Vista Timeline (por día / mes / año) · Vista Calendar · Vista Map · Scopes e inspector · Tiny Planet (360°) · Estadísticas de imagen · Informe de calidad · Carta de prueba · Vista previa de daltonismo (protanopía / deuteranopía / tritanopía / acromatopsia)
+- **Tools > Export** — PDF de hoja de contactos · Galería web · Vídeo de presentación (MP4) · Diseño de impresión · Collage · Hoja de fotos de carné · Optimizar a un tamaño objetivo
 
-### View / Sort / Filter / Language / Plugins / Instructions
+### Plugins y Help
 
-(Menús estándar — consulta la aplicación para todas las opciones.)
+- **Plugins** — gestionar, descargar y recargar plugins, y las entradas que añaden los plugins
+- **Help** — consejos, teclas del teclado, novedades (What's New) y Generate Support Bundle
 
 ### Menú contextual del clic derecho
 
@@ -1016,7 +1023,7 @@ Imervue soporta plugins de terceros. Consulta [PLUGIN_DEV_GUIDE.md](../PLUGIN_DE
 |------|---------|
 | `on_plugin_loaded()` | Tras instanciar el plugin |
 | `on_plugin_unloaded()` | Al cerrarse su ventana, y antes de Reload Plugins |
-| `on_build_menu_bar(plugin_menu)` | Tras construir el menú Plugins compartido; con `menu_section = "develop"` (u otra sección de Extra Tools) recibe ese submenú |
+| `on_build_menu_bar(plugin_menu)` | Tras construir el menú Plugins compartido; con `menu_section = "develop"` (u otra sección de los menús Image, Library o Tools) recibe ese submenú |
 | `on_build_main_tabs(tabs)` | Tras añadir las cuatro pestañas integradas |
 | `on_build_context_menu(menu, viewer)` | Al abrirse el menú del clic derecho |
 | `on_image_loaded(path, viewer)` | Tras cargar imagen en deep zoom |
@@ -1122,9 +1129,9 @@ Superficie completa del protocolo en la sección MCP de [docs/en/index.rst](../d
 | 한국어 (Coreano) | `Korean` |
 | 日本語 (Japonés) | `Japanese` |
 
-Cambia desde el menú **Language**. El nuevo idioma se aplica de inmediato a todas las ventanas, menús y diálogos abiertos; no hace falta reiniciar. Cada entrada aparece en su propio idioma (con su nombre en el idioma actual entre paréntesis) y el idioma en uso está marcado. La primera ejecución arranca en el idioma del sistema si es uno de los cinco integrados; si no, en inglés.
+Cambia desde **View > Language**. El nuevo idioma se aplica de inmediato a todas las ventanas, menús y diálogos abiertos; no hace falta reiniciar. Cada entrada aparece en su propio idioma (con su nombre en el idioma actual entre paréntesis) y el idioma en uso está marcado. La primera ejecución arranca en el idioma del sistema si es uno de los cinco integrados; si no, en inglés.
 
-Los plugins pueden registrar idiomas completamente nuevos con `language_wrapper.register_language()`, o aportar traducciones a los integrados con `get_translations()` (las claves existentes nunca se sobrescriben, así que un plugin no puede romper una cadena de fábrica). Una cadena de un plugin que esté vacía, o cuyos `{placeholders}` difieran de los de la cadena en inglés, se descarta y se registra en el log, de modo que se muestra el texto integrado en lugar de un hueco en blanco o un error. **Español** está disponible exactamente así: instala el plugin `spanish_translation` desde el descargador y aparecerá en el menú Language junto a los cinco idiomas integrados. Consulta [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n).
+Los plugins pueden registrar idiomas completamente nuevos con `language_wrapper.register_language()`, o aportar traducciones a los integrados con `get_translations()` (las claves existentes nunca se sobrescriben, así que un plugin no puede romper una cadena de fábrica). Una cadena de un plugin que esté vacía, o cuyos `{placeholders}` difieran de los de la cadena en inglés, se descarta y se registra en el log, de modo que se muestra el texto integrado en lugar de un hueco en blanco o un error. **Español** está disponible exactamente así: instala el plugin `spanish_translation` desde el descargador y aparecerá en View > Language junto a los cinco idiomas integrados. Consulta [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n).
 
 ---
 
@@ -1134,7 +1141,7 @@ Se guarda en `user_setting.json` junto a la aplicación: la raíz del proyecto e
 
 El archivo es un **contenedor multiperfil**: cada perfil guarda un diccionario de ajustes independiente, así que una sola instalación puede llevar configuraciones separadas (por ejemplo *Work* y *Personal*). Cambia, crea, renombra y elimina perfiles en **File > Profiles…**. Un archivo v1 de perfil único heredado de una versión anterior se migra automáticamente al perfil `default` en la primera lectura. Las escrituras se agrupan unos segundos después del último cambio y se aplican de forma atómica (archivo `.tmp` hermano + `os.replace`), de modo que un guardado interrumpido nunca trunca el archivo. Si el archivo no se puede leer al iniciar (JSON dañado u otro programa lo tiene abierto), Imervue arranca con la configuración predeterminada y, antes del primer guardado, conserva una copia junto a él como `user_setting.json.unreadable-<fecha>-<hora>`; sin esa copia nunca guarda encima. Un aviso al iniciar indica el archivo y cómo recuperar la configuración anterior.
 
-El registro de cada sesión, `imervue.log`, se escribe en la misma carpeta (en `%LOCALAPPDATA%\Imervue`, o en `~/.cache/imervue` fuera de Windows, cuando esa carpeta es de solo lectura). El registro de la sesión anterior se conserva junto a él como `imervue.previous.log`, así que tras una caída el registro que la explica sigue ahí cuando Imervue vuelve a ejecutarse — adjunta ambos al informar de un problema. **Instructions > Generate Support Bundle…** pregunta dónde guardar un zip con ambos registros, los datos del sistema y tus ajustes sin rutas personales ni credenciales.
+El registro de cada sesión, `imervue.log`, se escribe en la misma carpeta (en `%LOCALAPPDATA%\Imervue`, o en `~/.cache/imervue` fuera de Windows, cuando esa carpeta es de solo lectura). El registro de la sesión anterior se conserva junto a él como `imervue.previous.log`, así que tras una caída el registro que la explica sigue ahí cuando Imervue vuelve a ejecutarse — adjunta ambos al informar de un problema. **Help > Generate Support Bundle…** pregunta dónde guardar un zip con ambos registros, los datos del sistema y tus ajustes sin rutas personales ni credenciales.
 
 Entradas clave del perfil activo:
 

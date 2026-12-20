@@ -208,8 +208,11 @@ class ShortcutDialog(QDialog):
 
 def build_tip_menu(ui_we_want_to_set: ImervueMainWindow):
     tip_menu = ui_we_want_to_set.menuBar().addMenu(
-        language_wrapper.language_word_dict.get("main_window_tip_menu", "Instructions")
+        language_wrapper.language_word_dict.get("menu_help_title", "Help")
     )
+    tip_menu.setObjectName("menu.help")
+    # Plugins goes before Help when it is built later (plugin_menu.build_plugin_menu).
+    ui_we_want_to_set._help_menu = tip_menu
 
     action = tip_menu.addAction(mnemonic_safe(
         language_wrapper.language_word_dict.get("tip_show_shortcuts", "Keyboard & Mouse Shortcuts")

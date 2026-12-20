@@ -76,12 +76,12 @@ ONBOARDING_STEPS: list[OnboardingStep] = [
     ),
     OnboardingStep(
         title_key="onboarding_step_extra_title",
-        title_fallback="Extra Tools and plugins",
+        title_fallback="Image, Library, Tools and plugins",
         body_key="onboarding_step_extra_body",
         body_fallback=(
-            "The Extra Tools menu hosts the heavyweight features: AI "
-            "upscale, panorama stitch, contact sheets, smart crop, "
-            "denoise, colorize. Plugins extend the menu further."
+            "The Image, Library and Tools menus host the heavyweight "
+            "features: AI upscale, panorama stitch, contact sheets, smart "
+            "crop, denoise, colorize. Plugins extend them further."
         ),
     ),
 ]

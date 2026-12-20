@@ -748,7 +748,7 @@ spanish_word_dict.update({
     "keyboard_pixel_view_tip": "Mayús+P activa la vista de píxeles — con zoom ≥400% muestra rejilla y RGB de cada píxel",
     "keyboard_color_mode_tip": "Mayús+M cicla entre Normal / Escala de grises / Invertir / Sepia (no destructivo)",
     "keyboard_cull_pick_tip": "P marca la imagen (o las miniaturas seleccionadas) como Selección — estilo Lightroom",
-    "keyboard_cull_reject_tip": "Mayús+X marca la imagen como Rechazo — después Herramientas > Selección puede borrar todos los rechazos a la vez",
+    "keyboard_cull_reject_tip": "Mayús+X marca la imagen como Rechazo — después Biblioteca > Flujo de trabajo > Selección puede borrar todos los rechazos a la vez",
     "keyboard_cull_unflag_tip": "U borra cualquier marca de Selección/Rechazo de la imagen o selección",
     "keyboard_command_palette_tip": "Ctrl+Mayús+P abre la Paleta de comandos — búsqueda difusa de cualquier acción del menú",
     "keyboard_macro_replay_tip": "Alt+M repite la última macro grabada (puntuación / favorito / color / etiqueta) sobre la selección",
@@ -1820,8 +1820,8 @@ spanish_word_dict.update({
     "onboarding_step_view_body": "Haz clic en una miniatura (o pulsa Intro) para abrir la imagen. Las flechas pasan de imagen, la rueda hace zoom y Esc vuelve a la cuadrícula.",
     "onboarding_step_develop_title": "Revelar sin sobrescribir",
     "onboarding_step_develop_body": "Cambia a la pestaña Modify para ajustar exposición, contraste, curvas, máscaras y más. Los ajustes se guardan junto al archivo; solo Sobrescribir original, Recortar original y guardar anotaciones escriben sobre el original, y antes preguntan.",
-    "onboarding_step_extra_title": "Herramientas adicionales y plugins",
-    "onboarding_step_extra_body": "El menú Herramientas adicionales aloja las funciones pesadas: ampliación por IA, unión de panoramas, hojas de contactos, recorte inteligente, reducción de ruido, coloreado. Los plugins amplían aún más el menú.",
+    "onboarding_step_extra_title": "Imagen, Biblioteca, Herramientas y plugins",
+    "onboarding_step_extra_body": "Los menús Imagen, Biblioteca y Herramientas alojan las funciones pesadas: ampliación por IA, unión de panoramas, hojas de contactos, recorte inteligente, reducción de ruido y coloreado. Los plugins los amplían aún más.",
     # Profiles
     "profiles_title": "Perfiles",
     "profiles_active_marker": "(activo)",
@@ -1870,7 +1870,7 @@ spanish_word_dict.update({
 
 spanish_word_dict.update({
     # Video Edit tab and Extra Tools > Workspaces
-    "feature_tab_close": "Cerrar esta pestaña (se vuelve a abrir desde Herramientas adicionales > Espacios de trabajo)",
+    "feature_tab_close": "Cerrar esta pestaña (se vuelve a abrir desde Herramientas > Espacios de trabajo)",
     "workspaces_submenu": "Espacios de trabajo",
     "video_edit_tab_title": "Edición de vídeo",
     "video_edit_add_segment": "Añadir entrada–salida",
@@ -2177,4 +2177,8 @@ spanish_word_dict.update({
     "command_palette_browse_only": "Funciona en la pestaña Imervue",
     "menu_edit_title": "Editar",
     "menu_view_title": "Ver",
+    "menu_image_title": "Imagen",
+    "menu_library_title": "Biblioteca",
+    "menu_tools_title": "Herramientas",
+    "menu_help_title": "Ayuda",
 })

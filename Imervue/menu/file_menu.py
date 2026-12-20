@@ -47,6 +47,9 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
 
     # ===== 檢視（縮圖大小、瀏覽模式、密度、面板）=====
     view_menu = ui_we_want_to_set.menuBar().addMenu(lang.get("menu_view_title", "View"))
+    view_menu.setObjectName("menu.view")
+    # The window adds Language at the end of View (Imervue_main_window.create_menu).
+    ui_we_want_to_set._view_menu = view_menu
     _add_tile_size_entries(ui_we_want_to_set, view_menu)
     view_menu.addSeparator()
     _add_browse_mode_entries(ui_we_want_to_set, view_menu, lang)
@@ -59,7 +62,7 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
 
 
 def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, lang) -> None:
-    """New window, open image/folder, Recent, and the Collections submenu."""
+    """New window, open image/folder, open in Paint, and Recent."""
     # 新視窗
     new_window_action = file_menu.addAction(lang.get("menu_new_window", "New Window"))
     new_window_action.triggered.connect(lambda: _open_new_window(ui_we_want_to_set))
@@ -84,16 +87,15 @@ def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, la
 
     build_recent_menu(ui_we_want_to_set=ui_we_want_to_set, menu=file_menu)
 
-    _add_collections_menu(ui_we_want_to_set, file_menu, lang)
 
-
-def _add_collections_menu(ui: ImervueMainWindow, file_menu: QMenu, lang) -> None:
-    """File > Collections: the places photos are gathered by hand, in one submenu.
+def add_collections_menu(ui: ImervueMainWindow, parent: QMenu) -> QMenu:
+    """Library > Collections: the places photos are gathered by hand, in one submenu.
 
     Bookmarks, Tags & Albums, the Staging Tray and the favourites used to sit
     in three different menus.
     """
-    collections = file_menu.addMenu(lang.get("collections_menu", "Collections"))
+    lang = language_wrapper.language_word_dict
+    collections = parent.addMenu(lang.get("collections_menu", "Collections"))
     collections.setObjectName("file.collections")
     for key, fallback, slot in (
         ("collections_favourites", "Show Favourites", lambda: _show_favourites(ui)),
@@ -103,6 +105,7 @@ def _add_collections_menu(ui: ImervueMainWindow, file_menu: QMenu, lang) -> None
     ):
         action = collections.addAction(mnemonic_safe(lang.get(key, fallback)))
         action.triggered.connect(slot)
+    return collections
 
 
 def _show_favourites(ui: ImervueMainWindow) -> None:

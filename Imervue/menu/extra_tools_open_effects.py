@@ -1,5 +1,5 @@
 """Openers for the creative effects of the Develop submenu and the Retouch & Transform
-and Multi-Image submenus of Extra Tools.
+and Multi-Image submenus of the Image menu.
 
 Each opener imports its dialog lazily, so building the menu loads none of them.
 """

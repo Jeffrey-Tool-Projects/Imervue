@@ -92,10 +92,17 @@ def _target(window, log: list, cvd_log: list, before: int):
     return (module.removeprefix(_DIALOG_PREFIX), func, *kinds)
 
 
-def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
+_TOP_NAMES = (extra_tools_menu.IMAGE_MENU_OBJECT_NAME, extra_tools_menu.LIBRARY_MENU_OBJECT_NAME,
+              extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
+
+
+def _tops(window):
     from PySide6.QtWidgets import QMenu
-    top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
-    rows: list[tuple] = [("menu", top.title(), top.objectName())]
+    return [window.findChild(QMenu, name) for name in _TOP_NAMES]
+
+
+def _rows(top, window, log: list, cvd_log: list) -> list[tuple]:
+    rows: list[tuple] = []
     for path, action, kind in _walk(top):
         where = " > ".join(path)
         assert action.isEnabled()
@@ -112,79 +119,18 @@ def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
     return rows
 
 
+def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
+    rows: list[tuple] = []
+    for top in _tops(window):
+        rows.append(("menu", top.title(), top.objectName()))
+        rows.extend(_rows(top, window, log, cvd_log))
+    return rows
+
+
 _V, _U = "viewer", "ui"
 
 EXPECTED_TREE = [
-    ('menu', 'Extra Tools', 'extra_tools'),
-    ('', 'menu', 'Workspaces', 'extra_tools.workspaces_submenu'),
-    ('Workspaces', 'Puppet', 'tab', 'puppet'),
-    ('Workspaces', 'Desktop Pet', 'tab', 'desktop_pet'),
-    ('', 'menu', 'Batch', 'extra_tools.batch_submenu'),
-    ('Batch', 'Batch Format Conversion', 'batch_convert_dialog', 'open_batch_convert', _V),
-    ('Batch', 'Batch EXIF Strip', 'exif_strip_dialog', 'open_exif_strip', _V),
-    ('Batch', 'Image Sanitizer', 'image_sanitize_dialog', 'open_image_sanitize', _V),
-    ('Batch', 'Image Organizer', 'image_organizer_dialog', 'open_image_organizer', _V),
-    ('Batch', 'Token Batch Rename', 'token_rename_dialog', 'open_token_rename', _U),
-    ('', 'menu', 'Library && Metadata', 'extra_tools.library_submenu'),
-    ('Library && Metadata', 'Library Search', 'library_search_dialog', 'open_library_search', _U),
-    ('Library && Metadata', 'Smart Albums', 'smart_albums_dialog', 'open_smart_albums', _U),
-    ('Library && Metadata',
-     'Find Similar Images', 'similar_search_dialog', 'open_similar_search', _U),
-    ('Library && Metadata',
-     'Semantic Search', 'semantic_search_dialog', 'open_semantic_search_dialog', _V),
-    ('Library && Metadata',
-     'Find Duplicate Images', 'duplicate_detection_dialog', 'open_duplicate_detection', _V),
-    ('Library && Metadata', 'Auto-Tag Images', 'auto_tag_dialog', 'open_auto_tag', _U),
-    ('Library && Metadata',
-     'Hierarchical Tags', 'hierarchical_tags_dialog', 'open_hierarchical_tags', _U),
-    ('Library && Metadata', '---'),
-    ('Library && Metadata',
-     'Export Metadata (CSV / JSON)', 'metadata_export_dialog', 'open_metadata_export', _U),
-    ('Library && Metadata', 'XMP Sidecars', 'xmp_sidecar_dialog', 'open_xmp_sidecar', _U),
-    ('Library && Metadata', 'GPS Geotag', 'gps_geotag_dialog', 'open_gps_geotag', _V),
-    ('Library && Metadata', 'Geotag from GPX Track', 'gpx_geotag_dialog', 'open_gpx_geotag', _U),
-    ('Library && Metadata', 'Edit Capture Time', 'capture_time_dialog', 'open_capture_time', _U),
-    ('Library && Metadata',
-     'Metadata Template', 'metadata_template_dialog', 'open_metadata_template', _U),
-    ('Library && Metadata',
-     'Thumbnail Cache', 'cache_maintenance_dialog', 'open_cache_maintenance', _U),
-    ('Library && Metadata', 'Steganography', 'steganography_dialog', 'open_steganography', _V),
-    ('', 'menu', 'Views', 'extra_tools.views_submenu'),
-    ('Views', 'menu', 'Timeline View', ''),
-    ('Views > Timeline View', 'By day', 'timeline_view', 'open_timeline', _U, 'day'),
-    ('Views > Timeline View', 'By month', 'timeline_view', 'open_timeline', _U, 'month'),
-    ('Views > Timeline View', 'By year', 'timeline_view', 'open_timeline', _U, 'year'),
-    ('Views', 'Calendar View', 'calendar_view_dialog', 'open_calendar_view', _U),
-    ('Views', 'Map View', 'map_view_dialog', 'open_map_view', _U),
-    ('Views', 'Scopes && Inspector', 'image_inspector_dialog', 'open_image_inspector', _V),
-    ('Views', 'Tiny Planet (360°)', 'tiny_planet_dialog', 'open_tiny_planet', _V),
-    ('Views', 'Image Statistics', 'image_statistics_dialog', 'open_image_statistics', _V),
-    ('Views', 'Quality Report', 'quality_report_dialog', 'open_quality_report', _V),
-    ('Views', 'Test Chart', 'test_charts_dialog', 'open_test_charts', _V),
-    ('Views', 'menu', 'Color blindness preview', ''),
-    ('Views > Color blindness preview', 'Off', 'cvd', None),
-    ('Views > Color blindness preview', 'Protanopia (red-blind)', 'cvd', 'protanopia'),
-    ('Views > Color blindness preview', 'Deuteranopia (green-blind)', 'cvd', 'deuteranopia'),
-    ('Views > Color blindness preview', 'Tritanopia (blue-blind)', 'cvd', 'tritanopia'),
-    ('Views > Color blindness preview', 'Achromatopsia (greyscale)', 'cvd', 'achromatopsia'),
-    ('', 'menu', 'Workflow', 'extra_tools.workflow_submenu'),
-    ('Workflow', 'Background Jobs', 'background_jobs', 'open_background_jobs', _U),
-    ('Workflow', 'Photo Workflow', 'photo_workflow_dialog', 'open_photo_workflow', _U),
-    ('Workflow', 'Culling', 'culling_dialog', 'open_culling', _U),
-    ('Workflow', 'Staging Tray', 'staging_tray_dialog', 'open_staging_tray', _U),
-    ('Workflow', 'Reference Panel', 'reference_panel_dialog', 'open_reference_panel', _U),
-    ('Workflow', 'Virtual Copies', 'virtual_copies_dialog', 'open_virtual_copies', _V),
-    ('Workflow', 'Dual-Pane File Manager', 'dual_pane_dialog', 'open_dual_pane', _U),
-    ('Workflow', 'Macros', 'macro_manager_dialog', 'open_macro_manager_dialog', _U),
-    ('Workflow', 'Watched Folder', 'watch_folder_dialog', 'open_watch_folder', _V),
-    ('', 'menu', 'Export', 'extra_tools.export_submenu'),
-    ('Export', 'Contact Sheet PDF', 'contact_sheet_dialog', 'open_contact_sheet_dialog', _U),
-    ('Export', 'Web Gallery', 'web_gallery_dialog', 'open_web_gallery_dialog', _U),
-    ('Export', 'Slideshow Video', 'slideshow_mp4_dialog', 'open_slideshow_mp4_dialog', _U),
-    ('Export', 'Print Layout', 'print_layout_dialog', 'open_print_layout', _U),
-    ('Export', 'Collage', 'collage_dialog', 'open_collage', _V),
-    ('Export', 'ID Photo Sheet', 'id_photo_sheet_dialog', 'open_id_photo_sheet', _V),
-    ('Export', 'Optimize to Target Size', 'optimize_dialog', 'open_optimize', _V),
+    ('menu', 'Image', 'menu.image'),
     ('', 'menu', 'Develop (Non-Destructive)', 'extra_tools.develop_submenu'),
     ('Develop (Non-Destructive)',
      'Before / After Compare', 'before_after_dialog', 'open_before_after_dialog', _V),
@@ -272,6 +218,77 @@ EXPECTED_TREE = [
     ('Multi-Image', '---'),
     ('Multi-Image', 'Deflicker (Time-lapse)', 'deflicker_dialog', 'open_deflicker_dialog', _V),
     ('Multi-Image', 'Edit Animation', 'animation_edit_dialog', 'open_animation_edit', _V),
+    ('menu', 'Library', 'menu.library'),
+    ('', 'menu', 'Library && Metadata', 'extra_tools.library_submenu'),
+    ('Library && Metadata', 'Library Search', 'library_search_dialog', 'open_library_search', _U),
+    ('Library && Metadata', 'Smart Albums', 'smart_albums_dialog', 'open_smart_albums', _U),
+    ('Library && Metadata',
+     'Find Similar Images', 'similar_search_dialog', 'open_similar_search', _U),
+    ('Library && Metadata',
+     'Semantic Search', 'semantic_search_dialog', 'open_semantic_search_dialog', _V),
+    ('Library && Metadata',
+     'Find Duplicate Images', 'duplicate_detection_dialog', 'open_duplicate_detection', _V),
+    ('Library && Metadata', 'Auto-Tag Images', 'auto_tag_dialog', 'open_auto_tag', _U),
+    ('Library && Metadata',
+     'Hierarchical Tags', 'hierarchical_tags_dialog', 'open_hierarchical_tags', _U),
+    ('Library && Metadata', '---'),
+    ('Library && Metadata',
+     'Export Metadata (CSV / JSON)', 'metadata_export_dialog', 'open_metadata_export', _U),
+    ('Library && Metadata', 'XMP Sidecars', 'xmp_sidecar_dialog', 'open_xmp_sidecar', _U),
+    ('Library && Metadata', 'GPS Geotag', 'gps_geotag_dialog', 'open_gps_geotag', _V),
+    ('Library && Metadata', 'Geotag from GPX Track', 'gpx_geotag_dialog', 'open_gpx_geotag', _U),
+    ('Library && Metadata', 'Edit Capture Time', 'capture_time_dialog', 'open_capture_time', _U),
+    ('Library && Metadata',
+     'Metadata Template', 'metadata_template_dialog', 'open_metadata_template', _U),
+    ('Library && Metadata',
+     'Thumbnail Cache', 'cache_maintenance_dialog', 'open_cache_maintenance', _U),
+    ('Library && Metadata', 'Steganography', 'steganography_dialog', 'open_steganography', _V),
+    ('', 'menu', 'Workflow', 'extra_tools.workflow_submenu'),
+    ('Workflow', 'Background Jobs', 'background_jobs', 'open_background_jobs', _U),
+    ('Workflow', 'Photo Workflow', 'photo_workflow_dialog', 'open_photo_workflow', _U),
+    ('Workflow', 'Culling', 'culling_dialog', 'open_culling', _U),
+    ('Workflow', 'Staging Tray', 'staging_tray_dialog', 'open_staging_tray', _U),
+    ('Workflow', 'Reference Panel', 'reference_panel_dialog', 'open_reference_panel', _U),
+    ('Workflow', 'Virtual Copies', 'virtual_copies_dialog', 'open_virtual_copies', _V),
+    ('Workflow', 'Dual-Pane File Manager', 'dual_pane_dialog', 'open_dual_pane', _U),
+    ('Workflow', 'Macros', 'macro_manager_dialog', 'open_macro_manager_dialog', _U),
+    ('Workflow', 'Watched Folder', 'watch_folder_dialog', 'open_watch_folder', _V),
+    ('menu', 'Tools', 'extra_tools'),
+    ('', 'menu', 'Workspaces', 'extra_tools.workspaces_submenu'),
+    ('Workspaces', 'Puppet', 'tab', 'puppet'),
+    ('Workspaces', 'Desktop Pet', 'tab', 'desktop_pet'),
+    ('', 'menu', 'Batch', 'extra_tools.batch_submenu'),
+    ('Batch', 'Batch Format Conversion', 'batch_convert_dialog', 'open_batch_convert', _V),
+    ('Batch', 'Batch EXIF Strip', 'exif_strip_dialog', 'open_exif_strip', _V),
+    ('Batch', 'Image Sanitizer', 'image_sanitize_dialog', 'open_image_sanitize', _V),
+    ('Batch', 'Image Organizer', 'image_organizer_dialog', 'open_image_organizer', _V),
+    ('Batch', 'Token Batch Rename', 'token_rename_dialog', 'open_token_rename', _U),
+    ('', 'menu', 'Views', 'extra_tools.views_submenu'),
+    ('Views', 'menu', 'Timeline View', ''),
+    ('Views > Timeline View', 'By day', 'timeline_view', 'open_timeline', _U, 'day'),
+    ('Views > Timeline View', 'By month', 'timeline_view', 'open_timeline', _U, 'month'),
+    ('Views > Timeline View', 'By year', 'timeline_view', 'open_timeline', _U, 'year'),
+    ('Views', 'Calendar View', 'calendar_view_dialog', 'open_calendar_view', _U),
+    ('Views', 'Map View', 'map_view_dialog', 'open_map_view', _U),
+    ('Views', 'Scopes && Inspector', 'image_inspector_dialog', 'open_image_inspector', _V),
+    ('Views', 'Tiny Planet (360°)', 'tiny_planet_dialog', 'open_tiny_planet', _V),
+    ('Views', 'Image Statistics', 'image_statistics_dialog', 'open_image_statistics', _V),
+    ('Views', 'Quality Report', 'quality_report_dialog', 'open_quality_report', _V),
+    ('Views', 'Test Chart', 'test_charts_dialog', 'open_test_charts', _V),
+    ('Views', 'menu', 'Color blindness preview', ''),
+    ('Views > Color blindness preview', 'Off', 'cvd', None),
+    ('Views > Color blindness preview', 'Protanopia (red-blind)', 'cvd', 'protanopia'),
+    ('Views > Color blindness preview', 'Deuteranopia (green-blind)', 'cvd', 'deuteranopia'),
+    ('Views > Color blindness preview', 'Tritanopia (blue-blind)', 'cvd', 'tritanopia'),
+    ('Views > Color blindness preview', 'Achromatopsia (greyscale)', 'cvd', 'achromatopsia'),
+    ('', 'menu', 'Export', 'extra_tools.export_submenu'),
+    ('Export', 'Contact Sheet PDF', 'contact_sheet_dialog', 'open_contact_sheet_dialog', _U),
+    ('Export', 'Web Gallery', 'web_gallery_dialog', 'open_web_gallery_dialog', _U),
+    ('Export', 'Slideshow Video', 'slideshow_mp4_dialog', 'open_slideshow_mp4_dialog', _U),
+    ('Export', 'Print Layout', 'print_layout_dialog', 'open_print_layout', _U),
+    ('Export', 'Collage', 'collage_dialog', 'open_collage', _V),
+    ('Export', 'ID Photo Sheet', 'id_photo_sheet_dialog', 'open_id_photo_sheet', _V),
+    ('Export', 'Optimize to Target Size', 'optimize_dialog', 'open_optimize', _V),
 ]
 
 
@@ -306,9 +323,8 @@ def test_dialog_modules_are_imported_only_when_triggered(qapp, english, dialog_c
 
 
 def _find_action(window, text):
-    from PySide6.QtWidgets import QMenu
-    top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
-    return next(a for _p, a, k in _walk(top) if k is None and a.text() == text)
+    return next(a for top in _tops(window) for _p, a, k in _walk(top)
+                if k is None and a.text() == text)
 
 
 class _RecipeStoreSpy:

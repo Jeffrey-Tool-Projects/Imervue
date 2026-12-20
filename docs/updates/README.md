@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-56 | 2026-12-21 | Menu bar: File, Edit, View, Image, Library, Tools, Plugins, Help | #done #ux #menus | [2026-12](2026-12.md) |
 | U-20261221-55 | 2026-12-21 | Puppet and Desktop Pet follow Imervue's UI scale | #done #bug #rigora #a11y | [2026-12](2026-12.md) |
 | U-20261221-54 | 2026-12-21 | Extra Tools regrouped by task: Batch holds only batch tools | #done #ux #menus | [2026-12](2026-12.md) |
 | U-20261221-53 | 2026-12-21 | Menu bar: an Edit menu, View instead of Thumbnail Size, Alt-key mnemonics | #done #ux #menus #a11y | [2026-12](2026-12.md) |
@@ -205,6 +206,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 119 |
+| [2026-12.md](2026-12.md) | 2026-12 | 120 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

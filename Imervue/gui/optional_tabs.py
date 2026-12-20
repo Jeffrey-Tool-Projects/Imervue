@@ -1,7 +1,7 @@
 """The Puppet and Desktop Pet workspaces' Rigora gate, and whether the pet starts with the app.
 
 Both workspaces come from the optional external Rigora package and are opened
-from **Extra Tools > Workspaces** (``main_window_feature_tabs``). When Rigora
+from **Tools > Workspaces** (``main_window_feature_tabs``). When Rigora
 is missing their tab shows one notice with an **Install Rigora** button; after
 the install the workspace is built in place. The Desktop Pet workspace is built
 at startup, without a tab, when its pet is set to show on launch.

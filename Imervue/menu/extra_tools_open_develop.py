@@ -1,4 +1,4 @@
-"""Openers for the tone and colour entries of the Extra Tools Develop submenu.
+"""Openers for the tone and colour entries of the Image > Develop submenu.
 
 Each opener imports its dialog lazily, so building the menu loads none of them.
 """

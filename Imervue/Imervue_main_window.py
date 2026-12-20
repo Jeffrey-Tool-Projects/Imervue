@@ -267,15 +267,17 @@ class ImervueMainWindow(
     # 選單
     # ==========================
     def create_menu(self):
+        # File, Edit, View, Image, Library, Tools, (Plugins), Help.
         build_file_menu(self)
-        build_extra_tools_menu(self)
-        build_sort_menu(self)
-        build_filter_menu(self)
-        build_language_menu(self)
-        # Plugin menu is built after plugin system init (in integration_guide.py)
+        self._view_menu.addSeparator()
+        build_language_menu(self, self._view_menu)
+        image_menu, _library, _tools = build_extra_tools_menu(
+            self, library_head=self._fill_library_head)
+        # Plugin menu is built after plugin system init (in integration_guide.py),
+        # and goes before Help.
         build_tip_menu(self)
-        # 「修改」選單 — 建立時隱藏，deep zoom 進入時由 viewer 顯示。
-        build_modify_menu(self)
+        # 「修改」— 建立時隱藏，deep zoom 進入時由 viewer 顯示；放在 Image 選單最上方。
+        build_modify_menu(self, image_menu)
         # Alt+F, Alt+E … open the top-level menus.
         from Imervue.menu.menu_mnemonics import apply_menu_mnemonics
         apply_menu_mnemonics(self)
@@ -284,6 +286,13 @@ class ImervueMainWindow(
         # on hover. Walks the bar once at construction time so future
         # builders don't have to remember the flag.
         self._enable_tooltips_on_all_menus()
+
+    def _fill_library_head(self, library) -> None:
+        """Collections, Sort and Filter, at the top of the Library menu."""
+        from Imervue.menu.file_menu import add_collections_menu
+        add_collections_menu(self, library)
+        build_sort_menu(self, library)
+        build_filter_menu(self, library)
 
     def _enable_tooltips_on_all_menus(self) -> None:
         """Enable per-action tooltips on every menu of the window.

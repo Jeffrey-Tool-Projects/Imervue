@@ -1,4 +1,4 @@
-"""Extra Tools > Library & Metadata > Metadata Template: stamp title, description and keywords.
+"""Library > Library & Metadata > Metadata Template: stamp title, description and keywords.
 
 A stationery pad: type the title, description and keywords once — with
 ``{filename}``, ``{name}``, ``{folder}``, ``{date}`` and ``{year}`` filled in

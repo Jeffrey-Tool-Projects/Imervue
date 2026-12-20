@@ -30,6 +30,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_folder_view_sessions': ('dict',),
  '_folder_watcher': ('FolderPoller',),
  '_follows_app_state': ('bool', True),
+ '_help_menu': ('QMenu',),
  '_image_issue_dock': ('QDockWidget',),
  '_image_metadata_index': ('ImageMetadataIndex',),
  '_image_tabs': ('list',),
@@ -80,6 +81,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_tree_panel': ('QWidget',),
  '_video_edit': ('NoneType', None),
  '_video_page': ('QWidget',),
+ '_view_menu': ('QMenu',),
  '_view_stack': ('QStackedWidget',),
  '_workspace_tab_bar': ('QTabBar',),
  'breadcrumb': ('BreadcrumbBar',),
@@ -633,3 +635,25 @@ def test_closing_in_deep_zoom_saves_the_unfolded_panels(window, qapp, sample_png
         assert not window._info_dock.isHidden()  # noqa: SLF001
     finally:
         window.hide()
+
+
+def test_the_menu_bar_reads_file_edit_view_image_library_tools_plugins_help(window):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.menu_mnemonics import strip_mnemonic
+    from Imervue.menu.plugin_menu import PLUGIN_MENU_OBJECT_NAME, build_plugin_menu
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    lang = language_wrapper.language_word_dict
+    if window.findChild(QMenu, PLUGIN_MENU_OBJECT_NAME) is None:
+        build_plugin_menu(window)      # built after the plugins load; it goes before Help
+    titles = [strip_mnemonic(a.text()) for a in window.menuBar().actions() if a.menu()]
+    keys = ["main_window_current_file", "menu_edit_title", "menu_view_title", "menu_image_title",
+            "menu_library_title", "menu_tools_title", "plugin_menu_title", "menu_help_title"]
+    assert titles == [lang[key] for key in keys]
+    # Language closes View; Modify opens Image; Collections, Sort and Filter open Library.
+    assert window.language_menu.menuAction() is window._view_menu.actions()[-1]
+    image = window.findChild(QMenu, "menu.image")
+    assert image.actions()[0] is window._modify_menu_action  # noqa: SLF001
+    library = window.findChild(QMenu, "menu.library")
+    heads = [a.menu().title() for a in library.actions()[:3]]
+    assert heads == [lang["collections_menu"], lang["sort_menu_title"], lang["filter_menu_title"]]
