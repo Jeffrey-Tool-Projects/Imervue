@@ -344,6 +344,26 @@ class ToolDispatcher:
         if evt.phase in ("press", "move") and handled:
             self._gesture_pending_commit = True
 
+    def commit_transform(self) -> bool:
+        """Enter: apply the Transform tool's box as one undo step; False when none is open."""
+        canvas = self._image_provider()
+        handler = self._handlers.get("transform")
+        if canvas is None or self._state.tool != "transform" or handler is None:
+            return False
+        if not handler.commit(canvas):
+            return False
+        self._last_damage = _EMPTY_DAMAGE
+        self._history_regional = False
+        self._commit_gesture()
+        return True
+
+    def discard_transform(self) -> bool:
+        """Esc: drop the Transform tool's box; False when none is open."""
+        handler = self._handlers.get("transform")
+        if self._state.tool != "transform" or handler is None:
+            return False
+        return handler.discard()
+
     def commit_external_edit(self) -> None:
         """Commit an explicit canvas edit, such as inserting a dropped material."""
         self._commit_undo()
@@ -450,7 +470,9 @@ class ToolDispatcher:
             "sponge": _SpongeTool(self._state, self._selection_provider),
             "bezier_pen": _BezierPenTool(self._state, self._overlay_setter),
             "clone_stamp": _CloneStampTool(self._state, self._overlay_setter),
-            "transform": _TransformHandleTool(self._state),
+            "transform": _TransformHandleTool(
+                self._state, self._overlay_setter, self._selection_provider, self._set_selection,
+            ),
             "speech_bubble": _SpeechBubbleTool(self._state),
             "shape_rect": _RectShapeTool(self._state, self._overlay_setter),
             "shape_ellipse": _EllipseShapeTool(self._state, self._overlay_setter),

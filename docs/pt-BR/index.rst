@@ -733,7 +733,7 @@ Paleta de Ferramentas (Tira Esquerda)
      - Recorte livre — arraste um retângulo; a tela é recortada ao soltar
    * - Transformar
      - ``Ctrl + T``
-     - Oito alças de escala e uma alça de rotação
+     - Uma caixa em volta da seleção (ou dos pixels visíveis da camada) com oito alças de escala, uma de rotação e um interior arrastável; ``Enter`` aplica como um só passo de desfazer e ``Esc`` descarta
    * - Mão
      - ``H``
      - Deslocar a tela arrastando com o cursor ; segure ``Space`` para uma mão temporária com qualquer ferramenta, e arrastar com o botão do meio também desloca

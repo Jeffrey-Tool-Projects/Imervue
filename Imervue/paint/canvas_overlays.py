@@ -89,6 +89,9 @@ def build_checker_pattern(
     return tile
 
 
+# A Transform handle is a white square with a dark border: fill, then outline.
+_HANDLE_PASSES = (((1.0, 1.0, 1.0, 1.0), GL_QUADS), ((0.0, 0.0, 0.0, 0.9), GL_LINE_LOOP))
+
 class PaintCanvasOverlaysMixin:
     """Overlay drawing of the paint canvas."""
 
@@ -263,7 +266,41 @@ class PaintCanvasOverlaysMixin:
                 glEnd()
         elif kind == "polygon_preview":
             self._draw_polygon_preview(overlay)
+        elif kind == "transform_box":
+            self._draw_transform_box(overlay)
         glEnable(GL_TEXTURE_2D)
+
+    def _draw_transform_box(self, overlay: dict) -> None:  # pragma: no cover - GL needs display
+        """The Transform tool's box: outline, a stalk to the rotation handle, square handles.
+
+        Each handle is a white square with a dark border, a fixed size on
+        screen whatever the zoom, so it reads on light and dark pixels alike.
+        """
+        corners = overlay.get("corners", ())
+        glColor4f(0.0, 0.0, 0.0, 0.8)
+        glBegin(GL_LINE_LOOP)
+        for x, y in corners:
+            glVertex2f(float(x), float(y))
+        glEnd()
+        top, rotate = overlay.get("top"), overlay.get("rotate")
+        if top is not None and rotate is not None:
+            glBegin(GL_LINES)
+            glVertex2f(float(top[0]), float(top[1]))
+            glVertex2f(float(rotate[0]), float(rotate[1]))
+            glEnd()
+        half = 4.0 / max(self._zoom, 1e-3)
+        squares = list(overlay.get("handles", ()))
+        if rotate is not None:
+            squares.append(rotate)
+        for x, y in squares:
+            for colour, mode in _HANDLE_PASSES:
+                glColor4f(*colour)
+                glBegin(mode)
+                glVertex2f(float(x) - half, float(y) - half)
+                glVertex2f(float(x) + half, float(y) - half)
+                glVertex2f(float(x) + half, float(y) + half)
+                glVertex2f(float(x) - half, float(y) + half)
+                glEnd()
 
     def _draw_polygon_preview(self, overlay: dict) -> None:  # pragma: no cover - GL needs display
         """Stroke the in-progress polygon outline so the user sees a

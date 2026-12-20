@@ -56,6 +56,8 @@ class PaintCanvasInputMixin:
                 if not self._panning:
                     self.setCursor(QCursor(_Qt.CursorShape.OpenHandCursor))
             return
+        if self._transform_key(key):
+            return
         if key in (_Qt.Key.Key_Return, _Qt.Key.Key_Enter):
             workspace = self._workspace_for_pen_commit()
             if workspace is None:
@@ -68,6 +70,23 @@ class PaintCanvasInputMixin:
                 self.update()
             return
         super().keyPressEvent(event)
+
+    def _transform_key(self, key) -> bool:
+        """Enter applies the Transform tool's box and Esc drops it; True when one was open."""
+        from PySide6.QtCore import Qt as _Qt
+        dispatcher = self._dispatcher
+        if dispatcher is None or not hasattr(dispatcher, "commit_transform"):
+            return False
+        if key in (_Qt.Key.Key_Return, _Qt.Key.Key_Enter):
+            if not dispatcher.commit_transform():
+                return False
+            self._needs_upload = True
+            self.document_changed.emit()
+            self.update()
+            return True
+        if key == _Qt.Key.Key_Escape:
+            return dispatcher.discard_transform()
+        return False
 
     def _workspace_for_pen_commit(self):
         """Return the workspace if it owns a bezier pen path.

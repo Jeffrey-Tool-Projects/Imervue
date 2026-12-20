@@ -733,7 +733,7 @@ Werkzeugpalette (linke Leiste)
      - Freies Zuschneiden — Rechteck aufziehen; beim Loslassen wird die Leinwand zugeschnitten
    * - Transformieren
      - ``Ctrl + T``
-     - Acht Skalier-Griffe und ein Dreh-Griff
+     - Ein Rahmen um die Auswahl (oder die sichtbaren Pixel der Ebene) mit acht Skalier-Griffen, einem Dreh-Griff und verschiebbarem Inneren; ``Enter`` wendet ihn als ein Rückgängig-Schritt an, ``Esc`` verwirft ihn
    * - Hand
      - ``H``
      - Leinwand mit Cursor schwenken ; ``Space`` gedrückt halten ergibt mit jedem Werkzeug eine vorübergehende Hand, Ziehen mit der mittleren Taste schwenkt ebenfalls

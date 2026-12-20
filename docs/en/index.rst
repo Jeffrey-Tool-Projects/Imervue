@@ -729,7 +729,7 @@ Tool Palette (Left Strip)
      - Free crop — drag a rectangle; the canvas is cropped on release
    * - Transform
      - ``Ctrl + T``
-     - Eight scale handles and one rotate handle
+     - A box around the selection (or the layer's visible pixels) with eight scale handles, a rotate handle and a draggable inside; ``Enter`` applies it as one undo step, ``Esc`` drops it
    * - Hand
      - ``H``
      - Pan the canvas with cursor drag ; hold ``Space`` for a temporary hand with any tool, and middle-drag also pans

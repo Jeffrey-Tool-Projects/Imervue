@@ -741,7 +741,7 @@ Paleta de herramientas (Banda izquierda)
      - Recorte libre — arrastre un rectángulo; el lienzo se recorta al soltar
    * - Transformar
      - ``Ctrl + T``
-     - Ocho manejadores de escala y un manejador de rotación
+     - Un cuadro alrededor de la selección (o de los píxeles visibles de la capa) con ocho manejadores de escala, uno de rotación y un interior arrastrable; ``Enter`` lo aplica como un solo paso de deshacer y ``Esc`` lo descarta
    * - Mano
      - ``H``
      - Encuadre del lienzo arrastrando con el cursor ; mantén ``Space`` para una mano temporal con cualquier herramienta, y arrastrar con el botón central también desplaza

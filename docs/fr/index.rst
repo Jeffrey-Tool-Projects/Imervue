@@ -737,7 +737,7 @@ Palette d'outils (bande de gauche)
      - Recadrage libre — faites glisser un rectangle ; le canevas est recadré au relâchement
    * - Transformation
      - ``Ctrl + T``
-     - Huit poignées de mise à l'échelle et une poignée de rotation
+     - Un cadre autour de la sélection (ou des pixels visibles du calque) avec huit poignées de mise à l'échelle, une poignée de rotation et un intérieur déplaçable ; ``Enter`` l'applique en une seule étape d'annulation, ``Esc`` l'abandonne
    * - Main
      - ``H``
      - Panoramique du canevas par glissement du curseur ; maintenir ``Space`` donne une main temporaire avec n'importe quel outil, et glisser avec le bouton du milieu déplace aussi

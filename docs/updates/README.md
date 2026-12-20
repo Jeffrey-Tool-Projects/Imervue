@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-21 | 2026-12-21 | Paint: the Transform tool draws its box and handles; Enter applies, Esc drops | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-20 | 2026-12-21 | Modify: Apply Crop sets the recipe's crop instead of overwriting the photo | #done #ux #modify | [2026-12](2026-12.md) |
 | U-20261221-19 | 2026-12-21 | Extra Tools: Develop keeps recipe adjustments, Effects holds the save-a-copy tools | #done #ux #menu | [2026-12](2026-12.md) |
 | U-20261221-18 | 2026-12-21 | The host places a plugin's menu entries by its menu_section | #done #ux #plugin #api | [2026-12](2026-12.md) |
@@ -170,6 +171,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 84 |
+| [2026-12.md](2026-12.md) | 2026-12 | 85 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

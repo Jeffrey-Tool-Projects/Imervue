@@ -94,10 +94,10 @@ def transform_selection(
 
     cut = np.zeros_like(layer_image)
     cut[selection_mask] = layer_image[selection_mask]
-    sampled = _bilinear_sample_rgba(cut, xs_src, ys_src)
+    sampled = bilinear_sample_rgba(cut, xs_src, ys_src)
 
     sel_f = selection_mask.astype(np.float32)
-    sel_sampled = _bilinear_sample_scalar(sel_f, xs_src, ys_src)
+    sel_sampled = bilinear_sample_scalar(sel_f, xs_src, ys_src)
     new_selection = sel_sampled > 0.5
 
     new_image = layer_image.copy()
@@ -111,7 +111,7 @@ def transform_selection(
 # ---------------------------------------------------------------------------
 
 
-def _bilinear_sample_rgba(
+def bilinear_sample_rgba(
     image: np.ndarray, xs: np.ndarray, ys: np.ndarray,
 ) -> np.ndarray:
     """Bilinearly sample an HxWx4 uint8 RGBA at fractional (xs, ys).
@@ -147,7 +147,7 @@ def _bilinear_sample_rgba(
     return np.clip(blended, 0.0, 255.0).astype(np.uint8)
 
 
-def _bilinear_sample_scalar(
+def bilinear_sample_scalar(
     arr: np.ndarray, xs: np.ndarray, ys: np.ndarray,
 ) -> np.ndarray:
     """Bilinearly sample an HxW scalar field. Out-of-bounds → 0.0."""
