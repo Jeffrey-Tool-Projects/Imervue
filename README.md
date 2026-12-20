@@ -459,7 +459,7 @@ Six brush kinds — Pencil / Pen / Marker / Airbrush / Watercolour / Sumi — pl
 
 ### Layers
 
-Full layer panel with thumbnails, visibility toggles, ↑ / ↓ reorder buttons (or `Ctrl+[` / `Ctrl+]`, or drag a row), blend modes, opacity, search, vector layers, 1-bit layers, **layer masks** (add / from selection / invert / apply), **clipping masks**, **layer effects** (drop shadow / outer glow / stroke). Divide-layer-by-colour, gradient-map presets. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group manage layer groups; a grouped row reads `▸ Group 1 / name`.
+Full layer panel with thumbnails, visibility toggles, ↑ / ↓ reorder buttons (or `Ctrl+[` / `Ctrl+]`, or drag a row), blend modes, opacity, search, vector layers, 1-bit layers, **layer masks** (add / from selection / invert / apply), **clipping masks**, **layer effects** (drop shadow / outer glow / stroke). Divide-layer-by-colour, gradient-map presets. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group manage layer groups; a grouped row reads `▸ Group 1 / name`. The Text tool puts its words on their own layer; Layer > Edit Text… reopens them, and painting on the layer makes it plain pixels.
 
 ### Selection
 

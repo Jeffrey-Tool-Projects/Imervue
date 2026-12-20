@@ -95,6 +95,8 @@ def _layer_meta(layer) -> dict:
             if layer.vector_data is not None else None
         ),
         "color_label": layer.color_label,
+        # The words of a text layer, so Layer > Edit Text… still works after a reload.
+        "text": layer.text_data.to_dict() if layer.text_data is not None else None,
     }
 
 

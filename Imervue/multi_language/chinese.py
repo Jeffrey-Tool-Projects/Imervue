@@ -3478,4 +3478,6 @@ chinese_word_dict = {
     "extra_tip_anaglyph_title": "把当前图片（左眼）与选定的右眼图片合成为红青立体图（Dubois、彩色、灰阶或 true 方法），保存为<name>_anaglyph.png。",
     "extra_tip_background_jobs": "列出在后台运行的长时间任务（导出、扫描、批量任务）及其进度，并可取消。",
     "extra_tip_photo_workflow": "在一个引导窗口中完成搜索、比较、挑选或淘汰、套用显影预设与批量导出。",
+    "paint_layer_edit_text": "编辑文字…",
+    "paint_layer_not_text": "当前图层不是文字图层。",
 }

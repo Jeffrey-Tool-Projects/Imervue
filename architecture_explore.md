@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 970 | 178,128 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 242 | 46,519 |
+| `tests/` | 971 | 178,310 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,704 |
 | `Imervue/gui/` | 267 | 42,440 |
 | `Imervue/image/` | 154 | 16,379 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
-| `Imervue/multi_language/` | 9 | 17,902 |
+| `Imervue/multi_language/` | 9 | 17,912 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
 | `Imervue/menu/` | 25 | 4,215 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 17,026 |
+| `plugins/`（19 個外掛） | 94 | 17,028 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,061** | **366,291** |
+| **總計** | **2,063** | **366,670** |
 
-其中 `Imervue/` 套件本身 983 檔 / 168,928 行。
+其中 `Imervue/` 套件本身 984 檔 / 169,123 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -306,11 +306,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3525 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3481 | 繁體中文 |
-| `chinese.py` | 3481 | 簡體中文 |
-| `japanese.py` | 3497 | 日文 |
-| `korean.py` | 3500 | 韓文 |
+| `english.py` | 3527 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3483 | 繁體中文 |
+| `chinese.py` | 3483 | 簡體中文 |
+| `japanese.py` | 3499 | 日文 |
+| `korean.py` | 3502 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -873,7 +873,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-242 個檔、46,519 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+243 個檔、46,704 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -882,7 +882,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `document.py` | 152 | `PaintDocument` 的內容所有權與領域操作組合；deepcopy 排除 listener 與快取，adopt_content 保留文件身分；共用 listener 快照通知，避免回呼中訂閱／退訂改動本次通知 |
 | `document_layer_access.py` | 57 | 圖層與 active layer 查找、索引驗證及名稱 AND-token 搜尋 |
 | `document_layer_creation.py` | 87 | 建立 raster／adjustment／vector 圖層，共用插入與 active／reference 索引更新後的一次通知 |
-| `document_layer_order.py` | 94 | 移除、獨立複製與排序圖層（`reorder_layers` 依排列重排、`stack_order_from_rows` 由 dock 列序換算），保持 mask／vector 可變資料所有權及 reference 指向 |
+| `document_layer_order.py` | 95 | 移除、獨立複製與排序圖層（`reorder_layers` 依排列重排、`stack_order_from_rows` 由 dock 列序換算），保持 mask／vector 可變資料所有權及 reference 指向 |
 | `document_layer_properties.py` | 108 | 圖層效果、鎖定、tone／binary、標籤與一般屬性；解析圖層後才轉換輸入，只在值改變時通知 |
 | `document_reference.py` | 68 | Bucket reference 指向與插入／移除／交換時的索引追蹤 |
 | `document_layer_visibility.py` | 15 | 圖層與所屬群組的有效可見性純判斷 |
@@ -906,11 +906,11 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `compositing_pair.py` | 102 | `composite_layer_pair`：兩張 RGBA 依混色模式、不透明度與遮罩做 straight-alpha 合成，輸入形狀／dtype 驗證；`LAYER_BLEND_MODES` 擁有者 |
 | `compositing_layer.py` | 108 | 逐層前處理（全圖與區域合成共用）：群組可見／不透明度、向量快取重繪、tone / binary 渲染、剪裁遮罩、blend-if 遮罩、調整圖層 |
 | `compositing_region.py` | 145 | `composite_region`：只重合成髒矩形；含效果或調整圖層、矩形越界、圖層尺寸不符時回傳 `None` 讓呼叫端改用全圖合成 |
-| `layer_model.py` | 116 | 圖層與圖層群組資料模型 |
+| `layer_model.py` | 117 | 圖層與圖層群組資料模型 |
 | `layer_ops.py` | 171 | 向下合併 / 合併可見 / 平面化的純函式 |
 | `document_io.py` | 237 | 原生 .imervue NPZ 文件公開讀寫入口（檔案／記憶體、原子保存、`allow_pickle=False`）；file／buffer 共用 metadata 型別驗證，格式錯誤統一 `ValueError`；metadata／群組／具名選取／選取解碼；再匯出 `FORMAT_VERSION`、`_document_to_arrays` |
-| `document_io_write.py` | 110 | .imervue 編碼端：擁有 `FORMAT_VERSION`，把 PaintDocument 轉成 NPZ 陣列與 metadata JSON（圖層／群組／具名選取／PanelLayout／reference） |
-| `document_io_layers.py` | 146 | .imervue 圖層解碼：圖片／遮罩形狀與 dtype 驗證，blend／調整／效果／tone／binary／blend-if／向量／色標容錯還原 |
+| `document_io_write.py` | 112 | .imervue 編碼端：擁有 `FORMAT_VERSION`，把 PaintDocument 轉成 NPZ 陣列與 metadata JSON（圖層／群組／具名選取／PanelLayout／reference） |
+| `document_io_layers.py` | 153 | .imervue 圖層解碼：圖片／遮罩形狀與 dtype 驗證，blend／調整／效果／tone／binary／blend-if／向量／色標容錯還原 |
 | `psd_io.py` | 258 | Photoshop `.psd` 匯入 / 匯出（互通子集）公開入口：`save_psd`（原子取代寫入）/ `load_psd` 與檔頭驗證；再匯出 `psd_io_*` 所有名稱，`_pack_layer_and_mask_section` 等步驟經本模組 globals 解析故 patch 仍有效 |
 | `psd_io_format.py` | 171 | PSD 格式常數（檔頭、通道、混合模式鍵、圖層旗標、壓縮、區段分隔）、有界 `_Cursor`、PackBits RLE 解碼、Pascal 字串讀寫、通道 ID → RGBA 平面 |
 | `psd_io_write.py` | 292 | 偵測無法保留的編輯，PSD 寫入各區段：檔頭、圖層 + 遮罩區段（`lsct` 群組分隔、`luni` Unicode 名稱）、原始未壓縮通道與合成影像，位元組完全決定性 |
@@ -948,7 +948,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `bezier_path.py`(217) + `pen_commit.py`(130) 鋼筆工具 ·
 `vector_layer.py`(311) 非破壞性向量線條 · `binary_layer.py`(139) 1-bit 墨線圖層 ·
 `image_trace.py`(223) 遮罩 → 輪廓向量化（`find_contours` 先試 `native.contours`；樣式表 13／14 曾對調，洞的輪廓不會閉合，2026-12-04 修正） ·
-`text_render.py`(225) · `text_tool.py`(209) · `text_on_path.py`(173) 沿折線排字 ·
+`text_render.py`(225) · `text_tool.py`(233) 文字工具（有工作區時放到可編輯的文字圖層） · `text_on_path.py`(173) 沿折線排字 ·
 `text_on_selection.py`(92) 沿選區輪廓排字（Manga > Text Along Selection…，新「Text」圖層）
 
 #### 顏色
@@ -1018,7 +1018,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_materials.py` | 128 | MaterialDropMixin：素材依類別分派（姿勢貼成圖層、紋理／網點／圖樣平鋪並遵守選取、筆刷筆尖綁定）；透過 workspace_history 提交 Undo 與髒狀態 |
 | `workspace_secondary_views.py` | 69 | SecondaryViewMixin：總覽／鏡像／平鋪預覽副視窗的開啟、關閉追蹤與合成影像推送 |
 | `workspace_history.py` | 21 | 圖層選單、漫畫圖層、素材插入、濾鏡、Image 選單變形／尺寸、描邊選取、姿勢／貼章與自動填色共用的完整編輯提交邊界（一個 undo 快照並標記分頁已修改） |
-| `workspace_undo.py` | 197 | 每畫布一個 Undo 堆疊（文件物件替換時重建；手勢以目前工具命名，`_refresh_history_dock` 填 History dock、`jump_to_history_state` 點擊跳步）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
+| `workspace_undo.py` | 218 | 每畫布一個 Undo 堆疊（文件物件替換時重建；手勢以目前工具命名，`_refresh_history_dock` 填 History dock、`jump_to_history_state` 點擊跳步）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
 | `workspace_drop.py` | 187 | 外部拖放每批選擇開為新分頁或加入目前文件為圖層。每個檔案合成一層，超出畫布時等比縮小，整批一次復原 |
 | `workspace_canvas_events.py` | 141 | 工具狀態事件、筆刷環游標、依工具顯示面板（畫筆帶出調色盤，Tab 隱藏期間保留配置）、hover／載入狀態訊息；導覽器預覽與直方圖以 160 ms 計時器合併並推送副視窗 |
 | `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo、剪下／複製／貼上／全選／取消選取（`edit_menu.CLIPBOARD_ACTIONS`）、符合視窗／100 %）與選取輔助 |
@@ -1036,7 +1036,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `recent_files.py` | 72 | 最近開啟清單 |
 | `export_presets.py` | 278 | 批次匯出設定檔 |
 | `canvas_presets.py` | 184 + `new_canvas_dialog.py`(136) | File > New Canvas… 的尺寸預設（紙張／漫畫／螢幕 + 自訂，存在設定）與對話框（尺寸、白或透明背景）|
-| 選單 | — | `layer_grouping.py`(58) Layer 選單的編入／移出群組與顯示／隱藏群組（純邏輯）、`paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(353)、`clipboard_ops.py`(87) 剪貼簿純邏輯（複製／剪下選取像素、貼上位置）、`edit_clipboard.py`(92) 經系統剪貼簿的剪下／複製／貼上為新圖層（Edit 選單的 `CLIPBOARD_ACTIONS`，Ctrl+D 也在此）、`spring_tool.py`(53) 按住工具鍵暫借工具、放開回到前一個（`tools_menu` 的 `_KeyReleaseFilter` 餵入放開事件）、`image_menu.py`(251)、`layer_menu.py`(358)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(222)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
+| 選單 | — | `text_layer.py`(97) 可編輯文字圖層（`TextLayerData` 存文字與設定、`add_text_layer`／`edit_text_layer` 重新繪製；在上面繪圖時 `workspace_undo._rasterise_painted_text` 清掉）、`layer_grouping.py`(58) Layer 選單的編入／移出群組與顯示／隱藏群組（純邏輯）、`paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(353)、`clipboard_ops.py`(87) 剪貼簿純邏輯（複製／剪下選取像素、貼上位置）、`edit_clipboard.py`(92) 經系統剪貼簿的剪下／複製／貼上為新圖層（Edit 選單的 `CLIPBOARD_ACTIONS`，Ctrl+D 也在此）、`spring_tool.py`(53) 按住工具鍵暫借工具、放開回到前一個（`tools_menu` 的 `_KeyReleaseFilter` 餵入放開事件）、`image_menu.py`(251)、`layer_menu.py`(390)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(222)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 

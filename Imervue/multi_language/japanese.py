@@ -3494,4 +3494,6 @@ japanese_word_dict = {
     "extra_tip_anaglyph_title": "現在の画像（左目）と指定した右目用の画像を赤シアンのアナグリフ（Dubois、カラー、グレー、トゥルーの方式）に合成し、<name>_anaglyph.png を保存します。",
     "extra_tip_background_jobs": "バックグラウンドで実行中の長い処理（書き出し、スキャン、一括処理）と進行状況を一覧し、取り消せます。",
     "extra_tip_photo_workflow": "検索、比較、採用 / 不採用、現像プリセットの適用、一括書き出しを 1 つのガイド付きウィンドウで行います。",
+    "paint_layer_edit_text": "テキストを編集…",
+    "paint_layer_not_text": "アクティブなレイヤーはテキストレイヤーではありません。",
 }

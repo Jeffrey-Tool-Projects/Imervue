@@ -701,7 +701,8 @@ Palette d'outils (bande de gauche)
    * - Texte
      - ``T``
      - Un clic ouvre la boîte de dialogue **Ajouter du texte** (police / taille / couleur /
-       gras / italique) ; le texte est dessiné dans les pixels du calque
+       gras / italique) ; le texte va sur son propre calque, que Layer > Edit Text… rouvre pour en
+       changer les mots ou l'aspect (peindre dessus le rend en simples pixels)
    * - Dégradé
      - ``U``
      - Remplissage par dégradé Linéaire / Radial / Angulaire / Diamant, de la

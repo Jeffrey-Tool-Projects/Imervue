@@ -2155,4 +2155,6 @@ spanish_word_dict.update({
     "extra_tip_anaglyph_title": "Combina la imagen actual (ojo izquierdo) con una imagen elegida para el ojo derecho en un anaglifo rojo-cian (método Dubois, color, gris o verdadero), guardando <name>_anaglyph.png.",
     "extra_tip_background_jobs": "Muestra las tareas largas que se ejecutan en segundo plano (exportaciones, escaneos, lotes) con su progreso, y cancela una.",
     "extra_tip_photo_workflow": "Busca, compara, elige o descarta, aplica un ajuste de revelado y exporta por lotes en una sola ventana guiada.",
+    "paint_layer_edit_text": "Editar texto…",
+    "paint_layer_not_text": "La capa activa no es una capa de texto.",
 })

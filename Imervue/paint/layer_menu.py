@@ -58,6 +58,8 @@ def populate_layer_menu(workspace: PaintWorkspace) -> None:
          bridge.ungroup_layer, "Ctrl+Shift+G"),
         ("paint_layer_toggle_group", "Show / Hide Group",
          bridge.toggle_group, ""),
+        ("paint_layer_edit_text", "Edit Text…",
+         bridge.edit_text, ""),
         (None, None, None, None),
         ("paint_layer_add_mask", "Add Mask",
          bridge.add_mask, "Ctrl+Shift+M"),
@@ -340,6 +342,36 @@ class _LayerMenuBridge:
         from Imervue.paint.layer_grouping import toggle_active_group
         return self._commit_if(toggle_active_group(self._document()) is not None,
                                "paint_layer_toggle_group", "Show / Hide Group")
+
+    def edit_text(self) -> bool:  # pragma: no cover - opens the text dialog
+        """Reopen the active text layer's words and settings; render it again on OK."""
+        from dataclasses import replace
+
+        from PySide6.QtWidgets import QDialog
+
+        from Imervue.paint.text_tool import TextToolDialog
+        document = self._document()
+        layer = document.active_layer()
+        data = getattr(layer, "text_data", None)
+        if data is None:
+            toast = getattr(self._workspace, "toast", None)
+            if toast is not None:
+                toast.info(language_wrapper.language_word_dict.get(
+                    "paint_layer_not_text", "The active layer is not a text layer."))
+            return False
+        dialog = TextToolDialog(initial_color=data.options.color, parent=self._workspace)
+        dialog.set_options(data.options)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        options = replace(dialog.options(), line_spacing=data.options.line_spacing)
+        return self.apply_text_edit(replace(data, options=options))
+
+    def apply_text_edit(self, data) -> bool:
+        """Render the active text layer from *data*, as one undo step."""
+        from Imervue.paint.text_layer import edit_text_layer
+        document = self._document()
+        return self._commit_if(edit_text_layer(document, document.active_layer_index(), data),
+                               "paint_layer_edit_text", "Edit Text…")
 
     def _document(self):
         return self._workspace.canvas().document()

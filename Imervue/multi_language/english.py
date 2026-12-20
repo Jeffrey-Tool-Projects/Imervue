@@ -3522,4 +3522,6 @@ english_word_dict = {
     "extra_tip_anaglyph_title": "Combines the current image (left eye) with a chosen right-eye image into a red-cyan anaglyph (Dubois, colour, grey or true method), saving <name>_anaglyph.png.",
     "extra_tip_background_jobs": "Lists the long tasks running in the background (exports, scans, batch jobs) with their progress, and cancels one.",
     "extra_tip_photo_workflow": "Search, compare, pick or reject, apply a develop preset and batch-export in one guided window.",
+    "paint_layer_edit_text": "Edit Text…",
+    "paint_layer_not_text": "The active layer is not a text layer.",
 }

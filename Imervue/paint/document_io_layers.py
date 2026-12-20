@@ -61,7 +61,14 @@ def _read_layer(
         blend_if=_read_layer_blend_if(lmeta.get("blend_if")),
         vector_data=_read_layer_vector_data(lmeta.get("vector_strokes")),
         color_label=_read_layer_color_label(lmeta.get("color_label")),
+        text_data=_read_layer_text(lmeta.get("text")),
     )
+
+
+def _read_layer_text(raw: object):
+    """The editable text of a text layer; ``None`` for a plain layer or a damaged entry."""
+    from Imervue.paint.text_layer import TextLayerData
+    return TextLayerData.from_dict(raw)
 
 
 def _read_layer_blend_if(raw: object):

@@ -694,7 +694,8 @@ Tool Palette (Left Strip)
    * - Text
      - ``T``
      - Click opens the **Add Text** dialog (font / size / colour / bold /
-       italic); the text is drawn into the layer's pixels
+       italic); the text goes on its own layer, which Layer > Edit Text… reopens to change
+       the words or their look (painting on it makes it plain pixels)
    * - Gradient
      - ``U``
      - Linear / Radial / Angle / Diamond gradient fill, from the foreground to

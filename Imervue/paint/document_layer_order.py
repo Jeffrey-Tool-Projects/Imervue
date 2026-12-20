@@ -56,6 +56,7 @@ class DocumentLayerOrderMixin:
             blend_if=copy.deepcopy(layer.blend_if),
             vector_data=copy.deepcopy(layer.vector_data),
             color_label=layer.color_label,
+            text_data=layer.text_data,       # frozen, so the copy can share it
         )
         insert_at = self._active_index + 1
         self._layers.insert(insert_at, duplicate)

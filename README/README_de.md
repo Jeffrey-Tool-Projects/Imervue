@@ -448,7 +448,7 @@ Sechs Brush-Arten — Pencil / Pen / Marker / Airbrush / Watercolour / Sumi — 
 
 ### Layers
 
-Vollwertiges Layer-Panel mit Thumbnails, Sichtbarkeits-Toggles, ↑ / ↓-Buttons zum Umsortieren (oder `Ctrl+[` / `Ctrl+]`, oder eine Zeile ziehen), Blend-Modes, Opazität, Suche, Vektor-Layern, 1-bit-Layern, **Layer-Masken** (hinzufügen / aus Auswahl / invertieren / anwenden), **Clipping-Masken**, **Layer-Effekten** (Schlagschatten / Outer Glow / Stroke). Layer-nach-Farbe-Aufteilen, Gradient-Map-Presets. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group verwalten Ebenengruppen; eine gruppierte Zeile lautet `▸ Group 1 / Name`.
+Vollwertiges Layer-Panel mit Thumbnails, Sichtbarkeits-Toggles, ↑ / ↓-Buttons zum Umsortieren (oder `Ctrl+[` / `Ctrl+]`, oder eine Zeile ziehen), Blend-Modes, Opazität, Suche, Vektor-Layern, 1-bit-Layern, **Layer-Masken** (hinzufügen / aus Auswahl / invertieren / anwenden), **Clipping-Masken**, **Layer-Effekten** (Schlagschatten / Outer Glow / Stroke). Layer-nach-Farbe-Aufteilen, Gradient-Map-Presets. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group verwalten Ebenengruppen; eine gruppierte Zeile lautet `▸ Group 1 / Name`. Das Text-Werkzeug legt seine Wörter auf eine eigene Ebene; Layer > Edit Text… öffnet sie wieder, und Malen auf der Ebene macht sie zu reinen Pixeln.
 
 ### Auswahl
 

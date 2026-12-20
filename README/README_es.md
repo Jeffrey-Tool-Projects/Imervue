@@ -451,7 +451,7 @@ Seis tipos de pincel — Lápiz / Pluma / Marcador / Aerógrafo / Acuarela / Sum
 
 ### Capas
 
-Panel de capas completo con miniaturas, alternadores de visibilidad, botones ↑ / ↓ para reordenar (o `Ctrl+[` / `Ctrl+]`, o arrastra una fila), modos de mezcla, opacidad, búsqueda, capas vectoriales, capas de 1 bit, **máscaras de capa** (añadir / desde selección / invertir / aplicar), **máscaras de recorte**, **efectos de capa** (sombra paralela / resplandor externo / trazo). Dividir capa por color, predefinidos de mapa de gradiente. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gestionan grupos de capas; una fila agrupada se lee `▸ Grupo 1 / nombre`.
+Panel de capas completo con miniaturas, alternadores de visibilidad, botones ↑ / ↓ para reordenar (o `Ctrl+[` / `Ctrl+]`, o arrastra una fila), modos de mezcla, opacidad, búsqueda, capas vectoriales, capas de 1 bit, **máscaras de capa** (añadir / desde selección / invertir / aplicar), **máscaras de recorte**, **efectos de capa** (sombra paralela / resplandor externo / trazo). Dividir capa por color, predefinidos de mapa de gradiente. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gestionan grupos de capas; una fila agrupada se lee `▸ Grupo 1 / nombre`. La herramienta Texto pone sus palabras en su propia capa; Layer > Edit Text… las vuelve a abrir, y pintar sobre la capa la convierte en píxeles.
 
 ### Selección
 

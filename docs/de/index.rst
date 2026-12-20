@@ -698,7 +698,8 @@ Werkzeugpalette (linke Leiste)
    * - Text
      - ``T``
      - Klick öffnet den Dialog **Text hinzufügen** (Schrift / Größe / Farbe / Fett /
-       Kursiv); der Text wird in die Pixel des Layers gezeichnet
+       Kursiv); der Text kommt auf eine eigene Ebene, die Layer > Edit Text… wieder öffnet, um
+       Wörter oder Aussehen zu ändern (Malen darauf macht sie zu reinen Pixeln)
    * - Gradient
      - ``U``
      - Linear- / Radial- / Winkel- / Diamantgradientfüllung, von der Vordergrund-

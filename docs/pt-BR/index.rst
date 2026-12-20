@@ -697,7 +697,8 @@ Paleta de Ferramentas (Tira Esquerda)
    * - Texto
      - ``T``
      - Clique abre o diálogo **Adicionar Texto** (fonte / tamanho / cor /
-       negrito / itálico); o texto é desenhado nos pixels da camada
+       negrito / itálico); o texto vai para uma camada própria, que Layer > Edit Text… reabre para
+       mudar as palavras ou a aparência (pintar sobre ela a torna pixels comuns)
    * - Gradiente
      - ``U``
      - Preenchimento por gradiente Linear / Radial / Angular / Diamante, da cor

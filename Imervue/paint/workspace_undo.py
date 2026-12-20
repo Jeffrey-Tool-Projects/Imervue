@@ -27,6 +27,25 @@ def _pointer_button_held(buttons) -> bool:
     return bool(buttons & Qt.MouseButton.LeftButton)
 
 
+# Tools that change the active layer's pixels; painting on a text layer makes
+# its pixels the truth, so it stops being editable text.
+_TEXT_BREAKING_TOOLS = frozenset({
+    "brush", "eraser", "fill", "smudge", "blur", "gradient", "dodge", "burn", "sponge",
+    "shape_rect", "shape_ellipse", "shape_line", "shape_polygon", "speech_bubble",
+    "clone_stamp", "move", "transform",
+})
+
+
+def _rasterise_painted_text(workspace) -> None:
+    """A pixel tool just changed the active layer: a text layer becomes plain pixels."""
+    state = getattr(workspace, "_state", None)
+    if state is None or state.tool not in _TEXT_BREAKING_TOOLS:
+        return
+    layer = workspace.canvas().document().active_layer()
+    if layer is not None and getattr(layer, "text_data", None) is not None:
+        layer.text_data = None
+
+
 def _tool_step_label(host) -> str:
     """The active tool's name, for a gesture's History entry ("" without a tool state)."""
     from Imervue.paint.tools_menu import tool_display_name
@@ -77,6 +96,8 @@ class UndoHistoryMixin:
         dab. Also flips the active tab to "modified". The step is named
         *label*, or after the active tool when none is given.
         """
+        if label is None:
+            _rasterise_painted_text(self)
         name = label if label is not None else _tool_step_label(self)
         regions = getattr(getattr(self, "_dispatcher", None), "history_regions", None)
         if regions is None:

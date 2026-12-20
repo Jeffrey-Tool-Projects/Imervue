@@ -706,7 +706,8 @@ Paleta de herramientas (Banda izquierda)
    * - Texto
      - ``T``
      - El clic abre el diálogo **Add Text** (fuente / tamaño / color / negrita /
-       cursiva); el texto se dibuja en los píxeles de la capa
+       cursiva); el texto va en su propia capa, que Layer > Edit Text… vuelve a abrir para cambiar
+       las palabras o su aspecto (pintar encima la convierte en píxeles)
    * - Degradado
      - ``U``
      - Relleno con degradado lineal / radial / angular / diamante, del color de

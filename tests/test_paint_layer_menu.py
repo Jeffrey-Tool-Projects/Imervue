@@ -31,12 +31,12 @@ def test_layer_menu_has_documented_actions(qapp):
     ws = PaintWorkspace()
     try:
         layer_menu = menu_for(ws, "layer")
-        # 4 layer-stack actions + sep + 3 group actions + sep
+        # 4 layer-stack actions + sep + 3 group actions + Edit Text + sep
         # + 5 mask actions + sep + clipping toggle + sep
         # + 4 effect actions + sep + 2 reference-layer actions + sep
         # + 1-bit toggle + divide-layer + sep + delete + sep
-        # + gradient-map submenu = 31 entries.
-        assert len(layer_menu.actions()) == 31
+        # + gradient-map submenu = 32 entries.
+        assert len(layer_menu.actions()) == 32
     finally:
         ws.deleteLater()
 
@@ -427,5 +427,24 @@ def test_the_layer_menu_groups_as_one_undo_step(qapp):
         assert bridge.ungroup_layer() is True
         assert bridge.ungroup_layer() is False
         assert len(ws._undo_stack._undo) == depth + 3  # noqa: SLF001
+    finally:
+        ws.deleteLater()
+
+
+def test_edit_text_renders_the_text_layer_again_as_one_undo_step(qapp):
+    from Imervue.paint.text_layer import TextLayerData, add_text_layer
+    from Imervue.paint.text_render import TextRenderOptions
+    ws = PaintWorkspace()
+    try:
+        bridge = ws._layer_menu_bridge  # noqa: SLF001
+        document = ws.canvas().document()
+        old = TextLayerData(options=TextRenderOptions(text="Old", size=20), x=2, y=2)
+        assert bridge.apply_text_edit(old) is False            # not a text layer yet
+        add_text_layer(document, old)
+        depth = len(ws._undo_stack._undo)  # noqa: SLF001
+        new = TextLayerData(options=TextRenderOptions(text="New", size=20), x=2, y=2)
+        assert bridge.apply_text_edit(new) is True
+        assert document.active_layer().name == "New"
+        assert len(ws._undo_stack._undo) == depth + 1  # noqa: SLF001
     finally:
         ws.deleteLater()

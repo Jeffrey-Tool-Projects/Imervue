@@ -299,7 +299,7 @@ class ToolDispatcher:
     # Tools whose press alone commits the gesture (no follow-up
     # release expected to mutate). Single-shot mutations.
     _SINGLE_SHOT_TOOLS = frozenset({
-        "fill", "select_wand",
+        "fill", "select_wand", "text",
     })
     # Tools that mutate canvas pixels — used to gate undo snapshots
     # so a hover / hand / eyedropper interaction never burns a slot.
@@ -309,7 +309,7 @@ class ToolDispatcher:
         "shape_rect", "shape_ellipse", "shape_line", "shape_polygon",
         "speech_bubble", "clone_stamp",
         "select_rect", "select_lasso", "select_wand", "select_quick",
-        "move",
+        "move", "text",
     })
 
     def _maybe_commit_undo(

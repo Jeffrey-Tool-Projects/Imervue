@@ -455,7 +455,7 @@ Seis tipos de pincel — Lápis / Caneta / Marcador / Aerógrafo / Aquarela / Su
 
 ### Camadas
 
-Painel completo de camadas com miniaturas, alternância de visibilidade, botões ↑ / ↓ para reordenar (ou `Ctrl+[` / `Ctrl+]`, ou arraste uma linha), modos de mesclagem, opacidade, busca, camadas vetoriais, camadas 1-bit, **máscaras de camada** (adicionar / a partir da seleção / inverter / aplicar), **clipping masks**, **efeitos de camada** (sombra projetada / brilho externo / contorno). Dividir camada por cor, presets de mapeamento de gradiente. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gerenciam grupos de camadas; uma linha agrupada aparece como `▸ Grupo 1 / nome`.
+Painel completo de camadas com miniaturas, alternância de visibilidade, botões ↑ / ↓ para reordenar (ou `Ctrl+[` / `Ctrl+]`, ou arraste uma linha), modos de mesclagem, opacidade, busca, camadas vetoriais, camadas 1-bit, **máscaras de camada** (adicionar / a partir da seleção / inverter / aplicar), **clipping masks**, **efeitos de camada** (sombra projetada / brilho externo / contorno). Dividir camada por cor, presets de mapeamento de gradiente. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gerenciam grupos de camadas; uma linha agrupada aparece como `▸ Grupo 1 / nome`. A ferramenta Texto coloca as palavras numa camada própria; Layer > Edit Text… as reabre, e pintar sobre a camada a torna pixels comuns.
 
 ### Seleção
 

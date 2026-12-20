@@ -3497,4 +3497,6 @@ korean_word_dict = {
     "extra_tip_anaglyph_title": "현재 이미지(왼쪽 눈)와 지정한 오른쪽 눈 이미지를 적청 애너글리프(Dubois, 컬러, 회색 또는 true 방식)로 합쳐 <name>_anaglyph.png 로 저장합니다.",
     "extra_tip_background_jobs": "백그라운드에서 실행 중인 긴 작업(내보내기, 스캔, 일괄 작업)과 진행 상황을 보여 주고 취소할 수 있습니다.",
     "extra_tip_photo_workflow": "검색, 비교, 채택 또는 거부, 현상 프리셋 적용, 일괄 내보내기를 하나의 안내 창에서 합니다.",
+    "paint_layer_edit_text": "텍스트 편집…",
+    "paint_layer_not_text": "활성 레이어가 텍스트 레이어가 아닙니다.",
 }
