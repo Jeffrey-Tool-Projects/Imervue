@@ -42,7 +42,7 @@ Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask 
   Next: the filter bar, together with UX-1 D.
 - UX-3 Modify (hold-to-compare and recipe dialogs through `EditRecipeCommand` are done, -01, -40): split "Develop" into recipe adjustments vs effects that write a copy; crop into the recipe; zoomable canvas shared by masks / heal / clone; one undo; Annotate dialog into the Modify tab.
   Next: after UX-1 E.
-- UX-4 library (one tag store and one auto-cull are done, -41, U-20261221-07; favourites were already apart from ratings): collections (favourites / bookmarks / albums / staging tray); modeless tag / staging / auto-tag panels; confirmations and an operation journal for in-place writes; thumbnail result lists.
+- UX-4 library (one tag store, one auto-cull and modeless tag / staging / auto-tag panels are done, -41, U-20261221-07, -08; favourites were already apart from ratings): collections (favourites / bookmarks / albums / staging tray); confirmations and an operation journal for in-place writes; thumbnail result lists.
   Next: design the tag migration first.
 - UX-5 Paint (pan / Space hand / History dock, the Ctrl+N size dialog, Save As beside the source and the start-up recovery notice are done, -20, -22, U-20261221-02 … -04): the Transform tool (Ctrl+T) has no visible handles and no commit — draw them, Enter applies, Esc cancels; hold-to-use tools, Shift constraints, Esc cancel; clipboard and Select All; lean default dock layout; animation playback as overlay with saved frames; Layers drag/drop and groups; editable text layers; per-tool options.
   Next: after UX-1 H.
