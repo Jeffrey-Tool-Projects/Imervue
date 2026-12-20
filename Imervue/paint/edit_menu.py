@@ -322,6 +322,6 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
     except ValueError:
         return False
     if ok:
-        document.invalidate_composite()
-        workspace.canvas().update()
+        from Imervue.paint.workspace_history import commit_document_edit
+        commit_document_edit(workspace)
     return ok

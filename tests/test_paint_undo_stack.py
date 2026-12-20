@@ -85,41 +85,54 @@ def test_undo_survives_a_dimension_change_after_snapshot():
     assert tuple(document.active_layer().image[0, 0]) == (0, 0, 0, 0)
 
 
-def test_reset_undo_stack_clears_and_is_guarded():
-    from types import SimpleNamespace
+class _CommitWorkspace:
+    """A Paint workspace stand-in: one document, its real undo stack, a dirty flag."""
 
-    from Imervue.paint.image_menu import _reset_undo_stack
+    def __init__(self, document):
+        self._document = document
+        self.stack = UndoStack(document)
+        self.dirty = False
+        self.updates = 0
 
-    cleared: list = []
-    ws = SimpleNamespace(
-        _undo_stack=SimpleNamespace(clear=lambda: cleared.append(True)))
-    _reset_undo_stack(ws)
-    assert cleared == [True]
-    # A workspace with no undo stack (or mid-teardown) is a safe no-op.
-    _reset_undo_stack(SimpleNamespace())
+    def canvas(self):
+        return self
 
+    def document(self):
+        return self._document
 
-def test_reset_undo_stack_tolerates_a_deleted_canvas():
-    from Imervue.paint.image_menu import _reset_undo_stack
+    def update(self):
+        self.updates += 1
 
-    class _Dead:
-        @property
-        def _undo_stack(self):
-            raise RuntimeError("Internal C++ object already deleted")
-
-    _reset_undo_stack(_Dead())   # canvas gone mid-teardown -> no-op
+    def _on_dispatcher_commit(self):
+        self.stack.commit()
+        self.dirty = True
 
 
-def test_reset_undo_stack_propagates_an_unexpected_error():
-    from types import SimpleNamespace
+@pytest.mark.parametrize("verb", ["flip_horizontal", "flip_vertical", "rotate_90_cw",
+                                  "rotate_90_ccw", "rotate_180"])
+def test_image_menu_transforms_are_one_undoable_modified_step(verb):
+    """They cleared the history and left the tab clean, so closing lost them silently."""
+    from Imervue.paint.image_menu import _ImageMenuBridge
+    document = _doc(4, 6)
+    document.active_layer().image[0, 0] = (255, 0, 0, 255)
+    workspace = _CommitWorkspace(document)
+    getattr(_ImageMenuBridge(workspace), verb)()
+    assert workspace.dirty
+    assert workspace.updates == 1
+    assert workspace.stack.undo() is True
+    assert document.shape == (4, 6)
+    assert tuple(document.active_layer().image[0, 0]) == (255, 0, 0, 255)
 
-    from Imervue.paint.image_menu import _reset_undo_stack
 
-    def broken():
-        raise ValueError("history bug")
-
-    with pytest.raises(ValueError, match="history bug"):
-        _reset_undo_stack(SimpleNamespace(_undo_stack=SimpleNamespace(clear=broken)))
+def test_image_resize_is_one_undoable_modified_step():
+    from Imervue.paint.image_menu import commit_image_resize
+    document = _doc(4, 6)
+    workspace = _CommitWorkspace(document)
+    assert commit_image_resize(workspace, {"width": 12, "height": 8}) is True
+    assert document.shape == (8, 12)
+    assert workspace.dirty
+    assert workspace.stack.undo() is True
+    assert document.shape == (4, 6)
 
 
 def test_undo_returns_false_when_stack_empty():

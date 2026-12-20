@@ -13,6 +13,7 @@ from __future__ import annotations
 import numpy as np
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.paint.workspace_history import commit_document_edit
 from Imervue.paint.workspace_materials import MaterialDropMixin
 from Imervue.paint.workspace_quick_mask import QuickMaskMixin
 from Imervue.paint.workspace_secondary_views import SecondaryViewMixin
@@ -103,9 +104,8 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         rendered = render_skeleton(skeleton, height=h, width=w)
         layer = document.add_layer(name=POSE_LAYER_NAME)
         np.copyto(layer.image, rendered)
-        document.invalidate_composite()
-        self._undo_stack.commit()
-        self._canvas.update()
+        # One undo step, and the tab marked modified so closing asks first.
+        commit_document_edit(self)
 
     def _on_stamp_chosen(self, key: str) -> None:
         """User clicked a stamp thumbnail. Render it at ~1/3 of the
@@ -129,9 +129,8 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         x1 = min(w, x0 + sw)
         y1 = min(h, y0 + sh)
         layer.image[y0:y1, x0:x1] = stamp[: y1 - y0, : x1 - x0]
-        document.invalidate_composite()
-        self._undo_stack.commit()
-        self._canvas.update()
+        # One undo step, and the tab marked modified so closing asks first.
+        commit_document_edit(self)
 
     # ---- auto-region fill ----------------------------------------------
 
@@ -159,9 +158,8 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         )
         if result.is_empty:
             return
-        document.invalidate_composite()
-        self._undo_stack.commit()
-        self._canvas.update()
+        # One undo step, and the tab marked modified so closing asks first.
+        commit_document_edit(self)
 
     def _auto_base_colours(self) -> int:
         """Flat-colour every closed region of the line art on a new layer just under it.
@@ -192,9 +190,8 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         layer = document.add_layer(name=lang.get("paint_fill_base_colours_layer", "Base colours"))
         layer.image[...] = image
         document.move_active_layer(up=False)       # under the line art
-        document.invalidate_composite()
-        self._undo_stack.commit()
-        self._canvas.update()
+        # One undo step, and the tab marked modified so closing asks first.
+        commit_document_edit(self)
         return count
 
     # ---- comic-project page browser ------------------------------------

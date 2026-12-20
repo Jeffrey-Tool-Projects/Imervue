@@ -536,7 +536,9 @@ def _run_filter(workspace: PaintWorkspace, spec: FilterSpec) -> None:  # pragma:
         )
         _notify_filter_failed(workspace, spec, exc)
         return
-    document.invalidate_composite()
+    from Imervue.paint.workspace_history import commit_document_edit
+    # One undo step, and the tab marked modified so closing asks first.
+    commit_document_edit(workspace)
 
 
 def _notify_filter_failed(

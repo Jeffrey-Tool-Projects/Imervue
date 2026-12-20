@@ -142,9 +142,16 @@ class _Host(ContentOpsMixin):
         self._canvas = SimpleNamespace(document=lambda: document, update=lambda: None)
         self._state = ts.load_tool_state()
         self._undo_stack = SimpleNamespace(commits=0)
-        self._undo_stack.commit = lambda: setattr(self._undo_stack, "commits",
-                                                  self._undo_stack.commits + 1)
+        self.dirty = False
         self.toast = ToastSpy()
+
+    def canvas(self):
+        return self._canvas
+
+    def _on_dispatcher_commit(self):
+        """The workspace's commit: one undo snapshot, and the tab marked modified."""
+        self._undo_stack.commits += 1
+        self.dirty = True
 
 
 def _document(lineart: np.ndarray) -> PaintDocument:
@@ -163,6 +170,7 @@ def test_the_verb_adds_the_layer_right_under_the_line_art():
     assert names[-1] == "Lines" and names[-2] == "Base colours"
     assert doc.layers()[-2].image[10, 10, 3] == 255
     assert host._undo_stack.commits == 1
+    assert host.dirty   # closing the tab asks before throwing the layer away
 
 
 def test_the_verb_uses_the_swatches_shown():
