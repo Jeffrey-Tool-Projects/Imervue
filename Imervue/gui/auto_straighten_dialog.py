@@ -63,7 +63,7 @@ class _ApplyWorker(QThread):
         try:
             arr = load_rgba(self._src)
             out = straighten(arr, self._angle)
-            save_rgba(out, self._out)
+            save_rgba(out, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # See the detect worker above — cv2's ImportError/cv2.error must not

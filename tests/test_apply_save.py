@@ -326,3 +326,68 @@ def test_open_result_refuses_a_missing_file(tmp_path):
     from Imervue.gui._apply_save import open_result
     viewer = SimpleNamespace(main_window=SimpleNamespace(navigate_to_path=lambda _p: None))
     assert open_result(viewer, str(tmp_path / "gone.png")) is False
+
+
+# ---------------------------------------------------------------------------
+# A tool's copy keeps the photo's descriptive metadata
+# ---------------------------------------------------------------------------
+
+def _tagged_jpeg(path):
+    import numpy as np
+    from PIL import Image
+    exif = Image.Exif()
+    exif[0x010F] = "MakerCo"                 # Make
+    exif[0x0112] = 6                         # Orientation: turned
+    Image.fromarray(np.full((8, 12, 3), 120, dtype=np.uint8)).save(path, exif=exif)
+
+
+@pytest.mark.parametrize("ext", [".jpg", ".png", ".webp"])
+def test_metadata_from_keeps_the_camera_and_drops_the_orientation(tmp_path, ext):
+    import numpy as np
+    from PIL import Image
+
+    from Imervue.gui._apply_save import save_rgba
+    source = tmp_path / "photo.jpg"
+    _tagged_jpeg(source)
+    out = tmp_path / f"copy{ext}"
+    save_rgba(np.zeros((8, 12, 4), dtype=np.uint8), str(out), metadata_from=str(source))
+    with Image.open(out) as img:
+        exif = img.getexif()
+        assert exif.get(0x010F) == "MakerCo"
+        assert exif.get(0x0112) in (None, 1)
+
+
+def test_without_metadata_from_the_copy_is_plain(tmp_path):
+    import numpy as np
+    from PIL import Image
+
+    from Imervue.gui._apply_save import save_rgba
+    out = tmp_path / "plain.jpg"
+    save_rgba(np.zeros((8, 12, 4), dtype=np.uint8), str(out))
+    with Image.open(out) as img:
+        assert not img.getexif().get(0x010F)
+
+
+@pytest.mark.parametrize(("module", "worker", "args"), [
+    ("auto_straighten_dialog", "_ApplyWorker", (0.0,)),
+    ("clone_stamp_dialog", "_StampWorker", ([],)),
+    ("healing_brush_dialog", "_HealWorker", ([],)),
+    ("crop_straighten_dialog", "_Worker", (0.0, None)),
+    ("noise_sharpen_dialog", "_Worker", (0.0, True, 0.0, 1.0)),
+    ("lens_correction_dialog", "_LensWorker", ("options",)),
+])
+def test_the_retouch_workers_pass_their_source(tmp_path, monkeypatch, module, worker, args):
+    import importlib
+    mod = importlib.import_module(f"Imervue.gui.{module}")
+    source = tmp_path / "photo.jpg"
+    _tagged_jpeg(source)
+    seen = {}
+    monkeypatch.setattr(mod, "save_rgba",
+                        lambda arr, out, **kw: seen.update(out=out, **kw))
+    cls = getattr(mod, worker)
+    if args == ("options",):
+        from Imervue.image.lens_correction import LensCorrectionOptions
+        args = (LensCorrectionOptions(),)
+    instance = cls(str(source), str(tmp_path / "out.png"), *args)
+    instance.run()
+    assert seen.get("metadata_from") == str(source)

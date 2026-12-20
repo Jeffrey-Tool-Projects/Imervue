@@ -574,7 +574,7 @@ via le flux de fichiers annexes XMP décrit dans la section Métadonnées. Maint
 Le fichier sur disque ne change que si vous le demandez. **Apply Crop** ne fait que régler le recadrage de la recette (un deuxième recadrage resserre le premier ; Ctrl+Z ou Réinitialiser rend le reste), il fonctionne donc aussi sur un RAW d'appareil ou un HEIC. Le **Save** des annotations réécrit le résultat dans le fichier en conservant ses EXIF (appareil, date de prise de vue, GPS), son XMP et sa résolution (DPI), et demande un nouveau fichier pour un RAW d'appareil, un HEIC ou un fichier animé / multipage. Les outils à usage unique (CLAHE, mélangeur TSL, cadre photo, redressement
 automatique…) enregistrent leur résultat à côté de l'original sous
 ``photo_clahe.png`` ; une nouvelle exécution enregistre ``photo_clahe_1.png`` au
-lieu de remplacer le dernier résultat. **Auto-Rotate by EXIF**, les copies de **Batch EXIF Strip** et **Split Pages…** numérotent leurs fichiers de la même façon. La recette et les copies virtuelles d'une photo la suivent quand Imervue la fait
+lieu de remplacer le dernier résultat. La copie garde l'appareil, la date de prise de vue, le GPS et la résolution de la photo. **Auto-Rotate by EXIF**, les copies de **Batch EXIF Strip** et **Split Pages…** numérotent leurs fichiers de la même façon. La recette et les copies virtuelles d'une photo la suivent quand Imervue la fait
 pivoter sans perte (le recadrage pivote avec elle) ou réécrit son EXIF (géomarquage
 GPS, éditeur EXIF) ; une recette avec des masques locaux, des calques, un reflet
 d'objectif ou des étiquettes de visages reste avec la version non pivotée jusqu'à ce

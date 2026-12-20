@@ -575,7 +575,7 @@ via the XMP sidecar flow described in the Metadata section. Hold ``\`` on the ca
 
 The file on disk changes only when you ask for it. **Apply Crop** only sets the recipe's crop (a second crop narrows the first; Ctrl+Z or Reset brings the rest back), so it works on a camera RAW or HEIC too. The annotation **Save** writes the result back over the file, keeping its EXIF (camera, capture date, GPS), XMP and DPI, and asks for a new file for a camera RAW, HEIC or animated / multi-page file. The one-shot tools (CLAHE, HSL Mixer, Photo Frame, Auto Straighten …) save their
 result beside the original as ``photo_clahe.png``; running one again saves
-``photo_clahe_1.png`` rather than replacing the last result. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
+``photo_clahe_1.png`` rather than replacing the last result. The copy keeps the photo's camera, capture date, GPS and DPI. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
 rotates it losslessly (the crop turns with the photo) or rewrites its EXIF (GPS
 Geotag, the EXIF editor); a recipe with local masks, layers, a lens flare or face
 tags stays with the unrotated version until it is turned back. The toast announcing a tool's copy has an **Open** button that shows it in the viewer. One-shot tools (Velvia, Emboss, Kaleidoscope, the plugins' AI tools …) open with the settings they were last run with.

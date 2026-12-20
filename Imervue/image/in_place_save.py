@@ -212,7 +212,8 @@ def save_over_source(path: str | Path, edited: Image.Image) -> None:
     save_edited_copy(path, edited, path)
 
 
-def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str | Path) -> None:
+def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str | Path,
+                     *, format_from: str | Path | None = None) -> None:
     """Write *edited*, made from *source_path*, to *target* with the source's metadata.
 
     The format follows *target*'s extension. A target in the source's own
@@ -220,11 +221,12 @@ def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str |
     gets the descriptive EXIF and DPI, which every writable format can hold.
     An unreadable source just contributes nothing. Written in one step.
     Raises ``ValueError`` for a *target* extension Imervue can't write, and
-    what Pillow raises when the save fails.
+    what Pillow raises when the save fails. *format_from* names the real
+    target when *target* is a staging file.
     """
-    fmt = in_place_format(target)
+    fmt = in_place_format(format_from or target)
     if fmt is None:
-        raise ValueError(f"can't write {target}: unsupported extension")
+        raise ValueError(f"can't write {format_from or target}: unsupported extension")
     kwargs = _edited_save_kwargs(source_path, fmt)
     out = edited
     if fmt == "JPEG":

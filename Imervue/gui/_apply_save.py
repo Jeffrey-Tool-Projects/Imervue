@@ -60,7 +60,8 @@ class EffectWorker(QThread):
                 return
             output = write_output(
                 self._path, self._out,
-                lambda stage: save_rgba(result, stage, format_from=self._out),
+                lambda stage: save_rgba(result, stage, format_from=self._out,
+                                        metadata_from=self._path),
                 OutputPolicy("rename"),
                 cancelled=lambda: self.isInterruptionRequested() or self.job_state.cancelled,
             )
@@ -164,13 +165,17 @@ def copy_suffix(source: str) -> str:
     return Path(source).suffix.lower() if in_place_format(source) else ".png"
 
 
-def save_rgba(array: np.ndarray, path: str, *, format_from: str | None = None) -> None:
+def save_rgba(array: np.ndarray, path: str, *, format_from: str | None = None,
+              metadata_from: str | None = None) -> None:
     """Save an RGB(A) array in the format *path*'s extension names, replacing it in one step.
 
     JPEG and BMP cannot hold alpha, so it is dropped there; saving RGBA as JPEG
     used to raise ``cannot write mode RGBA as JPEG``. *format_from* names the
-    real target when *path* is a staging file. An extension Pillow cannot
-    write raises ``ValueError`` with a message for the user.
+    real target when *path* is a staging file. With *metadata_from* the copy
+    keeps that photo's descriptive EXIF (camera, capture date, GPS) and DPI —
+    a tool's copy used to lose them, so it sorted as a photo without a date;
+    the orientation tag is left off, as the pixels are already upright. An
+    extension Pillow cannot write raises ``ValueError`` with a message for the user.
     """
     target = format_from or path
     pil_format = in_place_format(target)
@@ -179,6 +184,10 @@ def save_rgba(array: np.ndarray, path: str, *, format_from: str | None = None) -
         raise ValueError(f"Cannot save {suffix} files: choose PNG, JPEG, TIFF or WebP.")
     format_name = "WebP" if pil_format == "WEBP" else pil_format
     image = Image.fromarray(np.ascontiguousarray(array))
+    if metadata_from:
+        from Imervue.image.in_place_save import save_edited_copy
+        save_edited_copy(metadata_from, image, path, format_from=target)
+        return
     save_image(image, path, format_name, quality=_COPY_QUALITY)
 
 
@@ -193,8 +202,9 @@ def load_rgba(path: str) -> np.ndarray:
     The pixels are as the viewer shows them: camera RAW developed at full size,
     converted from an embedded colour profile to sRGB and turned upright by
     the EXIF orientation. The tools save
-    their result without EXIF or ICC, so anything else would be saved wrong for
-    good. Plugins in Imervue_Plugins import this (``architecture.md`` §6).
+    their result in sRGB without an orientation tag (``save_rgba``), so anything
+    else would be saved wrong for good. Plugins in Imervue_Plugins import this
+    (``architecture.md`` §6).
     """
     from Imervue.gpu_image_view.images.image_loader import decode_image_file
     return decode_image_file(path)   # RAW developed at full size, SVG rasterised

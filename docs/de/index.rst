@@ -577,7 +577,7 @@ beschriebenen XMP-Sidecar-Workflow exportiert / synchronisiert werden. Halten Si
 
 Die Datei auf der Festplatte ändert sich nur auf Ihre Anweisung. **Apply Crop** setzt nur den Zuschnitt des Rezepts (ein zweiter Zuschnitt verengt den ersten; Strg+Z oder Zurücksetzen holt den Rest zurück) und funktioniert daher auch bei Kamera-RAW und HEIC. Das **Speichern** von Anmerkungen schreibt das Ergebnis zurück in die Datei, behält ihre EXIF-Daten (Kamera, Aufnahmedatum, GPS), XMP und DPI und fragt bei einer Kamera-RAW-, HEIC- oder animierten / mehrseitigen Datei nach einer neuen Datei. Die Einmal-Werkzeuge (CLAHE, HSL-Mixer, Fotorahmen, Auto-Begradigen …) speichern
 ihr Ergebnis neben dem Original als ``photo_clahe.png``; ein erneuter Lauf speichert
-``photo_clahe_1.png``, statt das letzte Ergebnis zu ersetzen. **Auto-Rotate by EXIF**, die Kopien von **Batch EXIF Strip** und **Split Pages…** nummerieren ihre Dateien genauso. Rezept und virtuelle Kopien eines Fotos bleiben bei ihm, wenn
+``photo_clahe_1.png``, statt das letzte Ergebnis zu ersetzen. Die Kopie behält Kamera, Aufnahmedatum, GPS und DPI des Fotos. **Auto-Rotate by EXIF**, die Kopien von **Batch EXIF Strip** und **Split Pages…** nummerieren ihre Dateien genauso. Rezept und virtuelle Kopien eines Fotos bleiben bei ihm, wenn
 Imervue es verlustfrei dreht (der Zuschnitt dreht mit) oder sein EXIF neu schreibt
 (GPS-Geotag, EXIF-Editor); ein Rezept mit lokalen Masken, Ebenen, Linsenreflex oder
 Gesichtstags bleibt bei der ungedrehten Fassung, bis sie zurückgedreht wird. Die Meldung zur Kopie eines Werkzeugs hat eine Schaltfläche **Open**, die sie im Viewer zeigt. Einmal-Werkzeuge (Velvia, Emboss, Kaleidoscope, die KI-Werkzeuge der Plugins …) öffnen sich mit den Einstellungen ihres letzten Laufs.

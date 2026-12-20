@@ -130,3 +130,17 @@ def test_finalize_worker_waits_for_a_real_thread_before_clearing(qapp, pump_unti
     assert cleared                      # reference cleared via finalize_worker
     assert dlg._worker is None
     assert worker.isFinished()          # and only after the thread truly stopped
+
+
+def test_the_copy_keeps_the_photos_camera_and_date(tmp_path, qapp):
+    source = tmp_path / "photo.jpg"
+    exif = Image.Exif()
+    exif[0x010F] = "MakerCo"                      # Make
+    exif[0x0132] = "2026:12:21 10:00:00"          # DateTime
+    Image.fromarray(np.full((6, 6, 3), 90, dtype=np.uint8)).save(source, exif=exif)
+    out = tmp_path / "photo_effect.jpg"
+    worker = EffectWorker(str(source), lambda arr: arr, str(out))
+    worker.run()
+    with Image.open(out) as img:
+        kept = img.getexif()
+    assert kept.get(0x010F) == "MakerCo" and kept.get(0x0132) == "2026:12:21 10:00:00"

@@ -576,7 +576,7 @@ e podem ser exportadas / sincronizadas via o fluxo de sidecar XMP descrito na se
 O arquivo em disco só muda quando você pede. **Apply Crop** só define o recorte da receita (um segundo recorte estreita o primeiro; Ctrl+Z ou Redefinir trazem o resto de volta), então funciona também com um RAW de câmera ou um HEIC. O **Save** de anotações grava o resultado sobre o arquivo, mantém seu EXIF (câmera, data de captura, GPS), XMP e DPI, e pede um arquivo novo para um RAW de câmera, um HEIC ou um arquivo animado / de várias páginas. As ferramentas de uso único (CLAHE, mixer HSL, moldura, endireitamento
 automático…) salvam o resultado ao lado do original como ``photo_clahe.png``;
 executá-las de novo salva ``photo_clahe_1.png`` em vez de substituir o último
-resultado. **Auto-Rotate by EXIF**, as cópias do **Batch EXIF Strip** e **Split Pages…** numeram seus arquivos da mesma forma. A receita e as cópias virtuais de uma foto a acompanham quando o Imervue a gira
+resultado. A cópia mantém a câmera, a data de captura, o GPS e o DPI da foto. **Auto-Rotate by EXIF**, as cópias do **Batch EXIF Strip** e **Split Pages…** numeram seus arquivos da mesma forma. A receita e as cópias virtuais de uma foto a acompanham quando o Imervue a gira
 sem perda (o recorte gira junto) ou reescreve o EXIF (geotag GPS, editor EXIF); uma
 receita com máscaras locais, camadas, reflexo de lente ou tags de rostos fica com a
 versão sem giro até que seja girada de volta. O aviso da cópia de uma ferramenta tem um botão **Open** que a mostra no visualizador. Ferramentas de uso único (Velvia, Emboss, Kaleidoscope, as ferramentas de IA dos plugins …) abrem com as configurações da última execução.

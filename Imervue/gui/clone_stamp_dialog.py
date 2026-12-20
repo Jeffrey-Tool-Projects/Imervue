@@ -93,7 +93,7 @@ class _StampWorker(QThread):
         try:
             arr = load_rgba(self._src)
             result = apply_clone_stamp(arr, self._stamps)
-            save_rgba(result, self._out)
+            save_rgba(result, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # a worker must always report
             logger.exception("Clone stamp failed: %s", exc)

@@ -62,7 +62,7 @@ class _Worker(QThread):
                 arr = straighten(arr, self._angle)
             if self._rect is not None:
                 arr = apply_crop(arr, self._rect)
-            save_rgba(arr, self._out)
+            save_rgba(arr, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # A cv2-backed straighten raises ImportError (opencv is optional) or

@@ -51,7 +51,7 @@ class _LensWorker(QThread):
         try:
             arr = load_rgba(self._src)
             result = apply_lens_correction(arr, self._opts)
-            save_rgba(result, self._out)
+            save_rgba(result, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:
             logger.exception("Lens correction failed: %s", exc)

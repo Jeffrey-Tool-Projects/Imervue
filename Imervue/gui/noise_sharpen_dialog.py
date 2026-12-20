@@ -52,7 +52,7 @@ class _Worker(QThread):
                 )
             if self._sharp_amount > 1e-4:
                 arr = sharpen(arr, self._sharp_amount, self._sharp_radius)
-            save_rgba(arr, self._out)
+            save_rgba(arr, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # A cv2-backed transform raises ImportError (opencv is optional) or
