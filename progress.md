@@ -35,8 +35,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask again"); "Delete rejects" stays permanent but lists the files first; left-drag pans in deep zoom by default (rubber-band zoom moves to Ctrl+drag); merge flat and hierarchical tags and regroup collections; the main menu bar may hide on the Paint tab as long as the way back is shown.
 
-- UX-0 data safety and broken behaviour, still open: EXIF Strip overwrite default; plugin delete rmtree; onboarding Esc; plugin header split on "："; lone "&" in menu labels; Paint `[ ]` path, View ▸ Quick Mask, hidden Transform tool, stuck pan / Alt conflict; What's New version. (Done so far: U-20261220-01 … -08.)
-  Next: one commit per item with a regression test.
 - UX-1 shared infrastructure: A notification centre (main-window overlay, queue, actions, accessible), B command registry feeding menus / palette / shortcut editor / cheat sheet, C one target resolver + standard multi-select on the wall, D one filter model shown as chips, E tool-dialog shell v2 (source choice, live preview, EffectWorker, output row, metadata, remembered options, modeless), F batch-dialog shell (source widget, preview, background, per-file failures), G busy/dirty protocol on close and image switch, H Paint `commit_document_edit` for every edit + History dock.
   Next: A, G, C first.
 - UX-2 browse tab: left-drag pan / Space pan / touchpad pan; folder tree Enter, focus, stable root, Up; cull badges, non-colour labels, Ctrl+wheel thumbnail size; compact filter bar; Esc leaves theater; keyboard context menu; hover preview off the GUI thread; slideshow settings; window title.
@@ -45,7 +43,7 @@ Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask 
   Next: after UX-1 E.
 - UX-4 library: one tag store (flat → top-level hierarchical, migrated), collections (favourites / bookmarks / albums / staging tray), favourite separate from rating; modeless tag / staging / auto-tag panels; one auto-cull dialog; confirmations and an operation journal for in-place writes; thumbnail result lists.
   Next: design the tag migration first.
-- UX-5 Paint: hold-to-use tools, Shift constraints, Esc cancel; clipboard and Select All; lean default dock layout; animation playback as overlay with saved frames; Layers drag/drop and groups; editable text layers; per-tool options; save back beside the source; Ctrl+N dialog; recovery prompt in the main window.
+- UX-5 Paint: the Transform tool (Ctrl+T) has no visible handles and no commit — draw them, Enter applies, Esc cancels; hold-to-use tools, Shift constraints, Esc cancel; clipboard and Select All; lean default dock layout; animation playback as overlay with saved frames; Layers drag/drop and groups; editable text layers; per-tool options; save back beside the source; Ctrl+N dialog; recovery prompt in the main window.
   Next: after UX-1 H.
 - UX-6 video, plugins, startup: Video undo / confirm / persistence / job registration / context action / drop routing; plugin enable-disable, downloader details, host-decided menu placement, load-failure chip; window first then plugins; single instance; OS-locale first run; support bundle with the previous log.
   Next: after UX-1 A and G.
