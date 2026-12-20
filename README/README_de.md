@@ -898,19 +898,19 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 |----------|--------|
 | Ctrl+L | Grid ↔ Liste umschalten |
 | Hover (500 ms) | Hover-Preview-Popup |
-| Delete | Ausgewählte Tiles löschen |
-| Escape | Alle abwählen |
+| Delete | Ausgewählte Tiles löschen (oder, wenn keine ausgewählt sind, das Tile unter dem Zeiger bzw. dem Fokusrahmen) |
+| Escape | Alle abwählen (Ctrl+A wählt alle aus; Ctrl+Space wählt das fokussierte Tile aus oder ab) |
 
 ### Maus / Touchpad
 
 | Aktion | Verhalten |
 |--------|----------|
-| Linksklick | Tile auswählen oder Bild öffnen |
+| Linksklick | Tile auswählen oder Bild öffnen (Ctrl+Klick fügt ein Tile zur Auswahl hinzu oder entfernt es, Shift+Klick wählt die Reihe ab dem zuletzt angeklickten aus) |
 | Linksdrag | Rechteck-Mehrfachauswahl im Grid |
 | Long Press (500 ms) | Tile-Selektionsmodus betreten |
 | Mitteldrag | Pan in Deep Zoom |
 | Scrollrad | Zoomen oder Scrollen |
-| Rechtsklick | Kontextmenü |
+| Rechtsklick | Kontextmenü für das Bild oder das Tile unter dem Zeiger |
 | Pinch | Zoomen in Deep Zoom |
 | Horizontaler Swipe | Voriges / nächstes Bild |
 

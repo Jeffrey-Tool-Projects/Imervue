@@ -3292,4 +3292,7 @@ traditional_chinese_word_dict = {
     "error_toast_open_log": "開啟記錄資料夾",
     "plugin_failed_toast": "有 {count} 個外掛載入失敗：{names}",
     "plugin_failed_details": "詳細資訊",
+    "shortcut_action_select_all": "全選圖片",
+    "shortcut_action_toggle_selection": "選取／取消選取圖片",
+    "status_selected_count": "已選 {count} / {total}",
 }

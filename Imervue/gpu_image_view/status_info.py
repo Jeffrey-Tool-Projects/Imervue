@@ -57,10 +57,16 @@ def _update_no_image(view: GPUImageView, mw, images: list[str], idx: int) -> Non
     if not images:
         mw.clear_status_info()
         return
-    index_text = (
-        f"{idx + 1}/{len(images)}" if view.deep_zoom
-        else f"— / {len(images)}"
-    )
+    selected = len(getattr(view, "selected_tiles", ()) or ())
+    if view.deep_zoom:
+        index_text = f"{idx + 1}/{len(images)}"
+    elif selected:
+        from Imervue.multi_language.language_wrapper import language_wrapper
+        index_text = language_wrapper.language_word_dict.get(
+            "status_selected_count", "{count} selected / {total}").format(
+                count=selected, total=len(images))
+    else:
+        index_text = f"— / {len(images)}"
     mw.update_status_info(
         index=index_text,
         resolution="", size="", zoom="", cursor="",

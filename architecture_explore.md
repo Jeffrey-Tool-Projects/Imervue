@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 944 | 174,183 |
+| `tests/` | 945 | 174,283 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,529 |
-| `Imervue/gui/` | 259 | 41,005 |
+| `Imervue/gui/` | 259 | 41,011 |
 | `Imervue/image/` | 154 | 16,330 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,228 |
-| `Imervue/multi_language/` | 9 | 16,972 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,334 |
+| `Imervue/multi_language/` | 9 | 16,987 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,292 |
-| `Imervue/menu/` | 25 | 4,096 |
+| `Imervue/menu/` | 25 | 4,103 |
 | `Imervue/` 根層 | 17 | 2,147 |
 | `Imervue/plugin/` | 23 | 3,390 |
 | `Imervue/system/` | 35 | 3,800 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 7 | 1,742 |
-| `plugins/`（19 個外掛） | 94 | 16,837 |
+| `plugins/`（19 個外掛） | 94 | 16,840 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,012** | **357,199** |
+| **總計** | **2,014** | **357,436** |
 
-其中 `Imervue/` 套件本身 960 檔 / 164,000 行。
+其中 `Imervue/` 套件本身 961 檔 / 164,134 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3339 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3295 | 繁體中文 |
-| `chinese.py` | 3295 | 簡體中文 |
-| `japanese.py` | 3311 | 日文 |
-| `korean.py` | 3314 | 韓文 |
+| `english.py` | 3342 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3298 | 繁體中文 |
+| `chinese.py` | 3298 | 簡體中文 |
+| `japanese.py` | 3314 | 日文 |
+| `korean.py` | 3317 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -517,16 +517,17 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | --- | ---: | --- |
 | `input_controller.py` | 119 | `InputController` 外殼：組合縮放與 tile 兩個 mixin，持有觸控板 pinch／swipe 手勢；re-export 縮放上下限與步進常數 |
 | `input_controller_zoom.py` | 219 | `InputZoomMixin`：滾輪／鍵盤縮放與縮放極限 toast、雙擊 fit↔100%、minimap 點擊導航、框選放大；擁有 `ZOOM_MIN`/`ZOOM_MAX` 與步進常數 |
-| `input_controller_tiles.py` | 161 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
+| `tile_selection.py` | 49 | 縮圖牆標準多選的純邏輯：`select_range`（錨點到目標的範圍）、`click_selection`（Ctrl 切換並移動錨點、Shift 選範圍、Ctrl+Shift 加入範圍） |
+| `input_controller_tiles.py` | 177 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、Ctrl／Shift 點選多選（`click_select`）、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
 | `key_input_handler.py` | 305 | 鍵盤事件路由，自訂 F1–F5、F8 優先；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
-| `key_action_dispatcher.py` | 401 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
+| `key_action_dispatcher.py` | 437 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
 | `browse_features.py` | 195 | Deep-zoom 瀏覽行為：filmstrip 導航、閱讀模式捲動、平移夾限 |
 | `history_controller.py` | 119 | Alt+←/→ 瀏覽歷史堆疊 |
 | `drop_handler.py` | 73 | 拖放檔案/資料夾開啟 |
 | `clipboard_paste.py` | 109 | 剪貼簿貼上圖片並插入模型 |
 | `hover_preview_binding.py` | 55 | 縮圖懸停預覽彈窗綁定 |
 | `cull_actions.py` | 128 | 色標籤與 pick/reject 挑片狀態套用；`resolve_cull_targets` 決定按鍵作用的照片：多選的格子 → deep zoom 的圖 → 方向鍵焦點（焦點框顯示時）→ 滑鼠下的格子，評分與我的最愛也用它；`apply_color_label`／`apply_cull_state` 可用 `targets=` 指定照片（清單檢視的選取列） |
-| `status_info.py` | 76 | 狀態列欄位組裝 |
+| `status_info.py` | 82 | 狀態列欄位組裝（縮圖牆有選取時顯示「已選 N / 總數」） |
 
 #### 資源管理與效能
 
@@ -644,7 +645,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-259 個檔、41,005 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+259 個檔、41,011 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -822,7 +823,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 設定 / 系統
 
-`preferences_dialog.py`(306) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助、重問已略過的確認問題） · `shortcut_settings_dialog.py`(429) 改綁已使用的快捷鍵前先確認 · `profiles_dialog.py`(206) 多帳號 ·
+`preferences_dialog.py`(306) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助、重問已略過的確認問題） · `shortcut_settings_dialog.py`(435) 改綁已使用的快捷鍵前先確認 · `profiles_dialog.py`(206) 多帳號 ·
 `workspace_dialog.py`(235) · `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
@@ -839,7 +840,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
 | `extra_tools_open_effects.py` | 174 | Develop 的創意特效、Retouch & Transform、Multi-Image 子選單的 `_open_*` 進入點 |
 | `right_click_menu.py` | 180 | Compose the ordered context menu and preserve action entry points. |
-| `right_click_current.py` | 100 | Build current-image clipboard, reveal, export, wallpaper and OCR actions. |
+| `right_click_current.py` | 107 | Build current-image clipboard, reveal, export, wallpaper and OCR actions; on the wall the current image is the pointed / focused tile when nothing is selected. |
 | `right_click_recovery.py` | 79 | Relocate missing images and retry failed deep-zoom or thumbnail loads. |
 | `right_click_navigation.py` | 78 | Build image navigation, parent-folder, comparison and slideshow actions. |
 | `right_click_library.py` | 74 | Build query, event, image-info, bookmark, tag and album actions. |

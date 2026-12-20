@@ -179,7 +179,7 @@ After opening a folder, all images are displayed as thumbnails.
    * - Hover preview popup
      - Rest the cursor on a thumbnail for 500 ms to see a larger preview
    * - Select multiple images
-     - Left-click and drag to draw a selection rectangle
+     - Left-click and drag to draw a selection rectangle ; ``Ctrl``-click adds or removes one thumbnail, ``Shift``-click selects the run from the last one clicked, ``Ctrl + A`` selects all and ``Ctrl + Space`` the focused one. ``Delete`` deletes the selection, or the thumbnail under the pointer when none is selected, and right-clicking a thumbnail opens its own menu
    * - Move between thumbnails with the keyboard
      - Arrow keys move a focus ring and scroll it into view; ``Enter`` opens the picture
 

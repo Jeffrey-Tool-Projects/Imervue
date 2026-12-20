@@ -129,6 +129,8 @@ class KeyActionDispatcher:
             "favorite": lambda: toggle_favorite(view),
             "history_back": self._history_back_toast,
             "history_forward": self._history_forward_toast,
+            "select_all": self._select_all_tiles,
+            "toggle_selection": self._toggle_focused_selection,
         }.get(action)
         if handler is None:
             return False
@@ -346,11 +348,45 @@ class KeyActionDispatcher:
             view._toggle_bookmark()
 
     def _delete_current(self) -> None:
+        """Delete the selection, the open image, or the tile the keys or pointer are on.
+
+        On the wall Delete needed selection mode; the focused or hovered tile
+        (the same target the rating and label keys use) is deleted now.
+        """
         view = self.view
-        if view.tile_grid_mode and view.tile_selection_mode:
+        if view.tile_grid_mode and view.tile_selection_mode and view.selected_tiles:
             delete_selected_tiles(view)
         elif view.deep_zoom:
             delete_current_image(view)
+        elif view.tile_grid_mode:
+            from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+            targets = resolve_cull_targets(view)
+            if targets:
+                view.selected_tiles = set(targets)
+                delete_selected_tiles(view)
+
+    def _select_all_tiles(self) -> None:
+        """Ctrl+A on the wall: select every image."""
+        view = self.view
+        if not view.tile_grid_mode:
+            return
+        view.selected_tiles = set(view.model.images)
+        view.tile_selection_mode = bool(view.selected_tiles)
+        view.update()
+
+    def _toggle_focused_selection(self) -> None:
+        """Ctrl+Space on the wall: add or remove the focused (or hovered) tile."""
+        view = self.view
+        if not view.tile_grid_mode:
+            return
+        from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+        selection = set(view.selected_tiles)
+        view.selected_tiles = set()   # resolve the focused / hovered tile itself
+        targets = resolve_cull_targets(view)
+        view.selected_tiles = selection
+        if not targets:
+            return
+        view._input.click_select(targets[0], ctrl=True, shift=False)
 
     # ------------------------------------------------------------------
     # Animation

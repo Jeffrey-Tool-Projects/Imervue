@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-17 | 2026-12-20 | Thumbnail wall: Ctrl/Shift multi-select, Ctrl+A, Delete and menu on the pointed tile | #done #ux #viewer | [2026-12](2026-12.md) |
 | U-20261220-16 | 2026-12-20 | Deletes offer Undo; unexpected errors and plugin failures are shown | #done #ux #feedback | [2026-12](2026-12.md) |
 | U-20261220-15 | 2026-12-20 | Toasts stack, carry an action and show on every tab | #done #ux #feedback | [2026-12](2026-12.md) |
 | U-20261220-14 | 2026-12-20 | Paint pan ends reliably, Space is a temporary hand, [ ] show the size | #done #fix #ux #paint | [2026-12](2026-12.md) |
@@ -123,6 +124,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 37 |
+| [2026-12.md](2026-12.md) | 2026-12 | 38 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

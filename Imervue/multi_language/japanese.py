@@ -3308,4 +3308,7 @@ japanese_word_dict = {
     "error_toast_open_log": "ログフォルダーを開く",
     "plugin_failed_toast": "{count} 件のプラグインを読み込めませんでした：{names}",
     "plugin_failed_details": "詳細",
+    "shortcut_action_select_all": "すべての画像を選択",
+    "shortcut_action_toggle_selection": "画像の選択／選択解除",
+    "status_selected_count": "{count} 件選択 / {total}",
 }

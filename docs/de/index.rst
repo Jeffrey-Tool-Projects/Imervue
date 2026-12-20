@@ -176,7 +176,7 @@ Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeig
    * - Hover-Vorschau-Popup
      - Cursor 500 ms auf einer Miniaturansicht ruhen lassen für eine größere Vorschau
    * - Mehrere Bilder auswählen
-     - Linksklicken und ziehen, um ein Auswahlrechteck aufzuziehen
+     - Linksklicken und ziehen, um ein Auswahlrechteck aufzuziehen ; ``Ctrl``-Klick fügt ein Vorschaubild hinzu oder entfernt es, ``Shift``-Klick wählt die Reihe ab dem zuletzt angeklickten, ``Ctrl + A`` alle und ``Ctrl + Space`` das fokussierte. ``Delete`` löscht die Auswahl oder, ohne Auswahl, das Vorschaubild unter dem Zeiger, und ein Rechtsklick auf ein Vorschaubild öffnet dessen eigenes Menü
    * - Mit der Tastatur zwischen Miniaturansichten wechseln
      - Pfeiltasten bewegen einen Fokusrahmen und scrollen ihn in den sichtbaren Bereich; ``Enter`` öffnet das Bild
 

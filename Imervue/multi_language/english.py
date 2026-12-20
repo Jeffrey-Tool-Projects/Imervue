@@ -3336,4 +3336,7 @@ english_word_dict = {
     "error_toast_open_log": "Open Log Folder",
     "plugin_failed_toast": "{count} plugin(s) failed to load: {names}",
     "plugin_failed_details": "Details",
+    "shortcut_action_select_all": "Select All Images",
+    "shortcut_action_toggle_selection": "Select / Deselect Image",
+    "status_selected_count": "{count} selected / {total}",
 }

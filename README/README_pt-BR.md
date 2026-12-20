@@ -879,19 +879,19 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 |----------|--------|
 | Ctrl+L | Alternar Grade ↔ Lista |
 | Hover (500 ms) | Popup de pré-visualização ao passar o mouse |
-| Delete | Excluir tiles selecionados |
-| Escape | Desmarcar todos |
+| Delete | Excluir tiles selecionados (ou, sem seleção, o tile sob o ponteiro ou o anel de foco) |
+| Escape | Desmarcar todos (Ctrl+A seleciona todos; Ctrl+Space marca ou desmarca o tile em foco) |
 
 ### Mouse / touchpad
 
 | Ação | Comportamento |
 |--------|----------|
-| Clique esquerdo | Selecionar tile ou abrir imagem |
+| Clique esquerdo | Selecionar tile ou abrir imagem (Ctrl+clique adiciona ou remove um tile da seleção, Shift+clique seleciona a sequência a partir do último clicado) |
 | Arrasto esquerdo | Multi-seleção retangular na grade |
 | Pressionar e segurar (500 ms) | Entrar no modo de seleção de tiles |
 | Arrasto do meio | Pan em deep zoom |
 | Roda de rolagem | Zoom in/out ou rolagem |
-| Clique direito | Menu de contexto |
+| Clique direito | Menu de contexto da imagem ou do tile sob o ponteiro |
 | Pinça | Zoom in/out em deep zoom |
 | Deslizar horizontal | Imagem anterior / próxima |
 

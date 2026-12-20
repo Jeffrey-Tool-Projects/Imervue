@@ -175,7 +175,7 @@ Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas.
    * - Pop-up de pré-visualização ao passar o mouse
      - Mantenha o cursor sobre uma miniatura por 500 ms para ver uma pré-visualização ampliada
    * - Selecionar várias imagens
-     - Clique com o botão esquerdo e arraste para desenhar um retângulo de seleção
+     - Clique com o botão esquerdo e arraste para desenhar um retângulo de seleção ; ``Ctrl``-clique adiciona ou remove uma miniatura, ``Shift``-clique seleciona a sequência a partir da última clicada, ``Ctrl + A`` todas e ``Ctrl + Space`` a que está em foco. ``Delete`` exclui a seleção ou, sem seleção, a miniatura sob o ponteiro, e o clique direito numa miniatura abre o menu dela
    * - Mover entre miniaturas com o teclado
      - As teclas de seta movem um anel de foco e rolam até ele; ``Enter`` abre a imagem
 

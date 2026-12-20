@@ -907,19 +907,19 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 |----------|--------|
 | Ctrl+L | Toggle Grid ↔ List |
 | Hover (500 ms) | Hover preview popup |
-| Delete | Delete selected tiles |
-| Escape | Deselect all |
+| Delete | Delete selected tiles (or, with none selected, the tile under the pointer or the focus ring) |
+| Escape | Deselect all (Ctrl+A selects all; Ctrl+Space selects or deselects the focused tile) |
 
 ### Mouse / touchpad
 
 | Action | Behavior |
 |--------|----------|
-| Left Click | Select tile or open image |
+| Left Click | Select tile or open image (Ctrl+click adds or removes a tile from the selection, Shift+click selects the run from the last one clicked) |
 | Left Drag | Rectangle multi-select in grid |
 | Long Press (500 ms) | Enter tile selection mode |
 | Middle Drag | Pan in deep zoom |
 | Scroll Wheel | Zoom in/out or scroll |
-| Right Click | Context menu |
+| Right Click | Context menu for the image or the tile under the pointer |
 | Pinch | Zoom in/out in deep zoom |
 | Horizontal Swipe | Previous / next image |
 

@@ -100,6 +100,8 @@ DEFAULT_SHORTCUTS: dict[str, tuple[int, int]] = {
     "macro_replay":     (_k(Qt.Key.Key_M), _ALT),
     "loupe":            (_k(Qt.Key.Key_L), _NONE),
     "reading_mode":     (_k(Qt.Key.Key_V), _NONE),
+    "select_all":       (_k(Qt.Key.Key_A), _CTRL),
+    "toggle_selection": (_k(Qt.Key.Key_Space), _CTRL),
 }
 
 # Translation key for each action (displayed in the dialog)
@@ -155,6 +157,8 @@ ACTION_DISPLAY_KEYS: dict[str, str] = {
     "macro_replay":     "shortcut_action_macro_replay",
     "loupe":            "shortcut_action_loupe",
     "reading_mode":     "shortcut_action_reading_mode",
+    "select_all":       "shortcut_action_select_all",
+    "toggle_selection": "shortcut_action_toggle_selection",
 }
 
 # English fallback names
@@ -194,6 +198,8 @@ ACTION_FALLBACKS: dict[str, str] = {
     "macro_replay": "Replay Last Macro",
     "loupe": "Loupe Magnifier",
     "reading_mode": "Reading Mode",
+    "select_all": "Select All Images",
+    "toggle_selection": "Select / Deselect Image",
 }
 
 

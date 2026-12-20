@@ -3292,4 +3292,7 @@ chinese_word_dict = {
     "error_toast_open_log": "打开日志文件夹",
     "plugin_failed_toast": "有 {count} 个插件加载失败：{names}",
     "plugin_failed_details": "详细信息",
+    "shortcut_action_select_all": "全选图片",
+    "shortcut_action_toggle_selection": "选择／取消选择图片",
+    "status_selected_count": "已选 {count} / {total}",
 }

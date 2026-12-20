@@ -851,19 +851,19 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 |----------|--------|
 | Ctrl+L | Basculer Grille ↔ Liste |
 | Survol (500 ms) | Aperçu au survol |
-| Delete | Supprimer les tuiles sélectionnées |
-| Escape | Tout désélectionner |
+| Delete | Supprimer les tuiles sélectionnées (ou, sans sélection, la tuile sous le pointeur ou le cadre de focus) |
+| Escape | Tout désélectionner (Ctrl+A sélectionne tout ; Ctrl+Space sélectionne ou désélectionne la tuile active) |
 
 ### Souris / trackpad
 
 | Action | Comportement |
 |--------|----------|
-| Clic gauche | Sélectionner la tuile ou ouvrir l'image |
+| Clic gauche | Sélectionner la tuile ou ouvrir l'image (Ctrl+clic ajoute ou retire une tuile de la sélection, Shift+clic sélectionne la série depuis la dernière cliquée) |
 | Glisser gauche | Multi-sélection rectangulaire dans la grille |
 | Appui long (500 ms) | Entrer en mode sélection de tuiles |
 | Glisser milieu | Panoramique en deep zoom |
 | Molette | Zoom avant/arrière ou défilement |
-| Clic droit | Menu contextuel |
+| Clic droit | Menu contextuel de l'image ou de la tuile sous le pointeur |
 | Pincement | Zoom avant/arrière en deep zoom |
 | Balayage horizontal | Image précédente / suivante |
 

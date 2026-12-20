@@ -899,19 +899,19 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 |----------|--------|
 | Ctrl+L | Alternar Cuadrícula ↔ Lista |
 | Pasar el cursor (500 ms) | Popup de vista previa al pasar |
-| Delete | Eliminar mosaicos seleccionados |
-| Escape | Deseleccionar todo |
+| Delete | Eliminar mosaicos seleccionados (o, si no hay ninguno seleccionado, el mosaico bajo el puntero o el anillo de foco) |
+| Escape | Deseleccionar todo (Ctrl+A selecciona todo; Ctrl+Space selecciona o deselecciona el mosaico con foco) |
 
 ### Ratón / trackpad
 
 | Acción | Comportamiento |
 |--------|----------|
-| Clic izquierdo | Seleccionar mosaico o abrir imagen |
+| Clic izquierdo | Seleccionar mosaico o abrir imagen (Ctrl+clic añade o quita un mosaico de la selección, Shift+clic selecciona la serie desde el último pulsado) |
 | Arrastre izquierdo | Selección rectangular múltiple en cuadrícula |
 | Pulsación larga (500 ms) | Entrar en modo de selección de mosaicos |
 | Arrastre del botón medio | Paneo en deep zoom |
 | Rueda de desplazamiento | Acercar/alejar o desplazar |
-| Clic derecho | Menú contextual |
+| Clic derecho | Menú contextual de la imagen o del mosaico bajo el puntero |
 | Pellizco | Acercar/alejar en deep zoom |
 | Deslizamiento horizontal | Imagen anterior / siguiente |
 

@@ -25,6 +25,13 @@ def _current_image_path(main_gui: GPUImageView) -> str | None:
         return main_gui._deep_zoom_error[0]
     if main_gui.deep_zoom and 0 <= main_gui.current_index < len(images):
         return images[main_gui.current_index]
+    if getattr(main_gui, "tile_grid_mode", False) and not getattr(main_gui, "selected_tiles", None):
+        # On the wall: the tile under the pointer (or the keyboard focus), the
+        # one the rating keys act on. Show in Explorer, Copy Path, Export and
+        # the rest used to be missing from a tile's menu.
+        from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+        targets = resolve_cull_targets(main_gui)
+        return targets[0] if len(targets) == 1 else None
     return None
 
 

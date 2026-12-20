@@ -147,6 +147,10 @@ class _Event:
     def globalPosition(self):  # noqa: N802 - Qt's name
         return SimpleNamespace(toPoint=lambda: (0, 0))
 
+    def modifiers(self):
+        from PySide6.QtCore import Qt
+        return Qt.KeyboardModifier.NoModifier
+
 
 def _wall(selection_mode=False):
     view = _tile_view(["/p/a.png", "/p/b.png"])

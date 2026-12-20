@@ -1966,4 +1966,7 @@ spanish_word_dict.update({
     "error_toast_open_log": "Abrir carpeta de registro",
     "plugin_failed_toast": "No se pudieron cargar {count} plugin(s): {names}",
     "plugin_failed_details": "Detalles",
+    "shortcut_action_select_all": "Seleccionar todas las imágenes",
+    "shortcut_action_toggle_selection": "Seleccionar / deseleccionar imagen",
+    "status_selected_count": "{count} seleccionadas / {total}",
 })

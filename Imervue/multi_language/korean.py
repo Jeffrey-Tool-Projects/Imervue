@@ -3311,4 +3311,7 @@ korean_word_dict = {
     "error_toast_open_log": "로그 폴더 열기",
     "plugin_failed_toast": "플러그인 {count}개를 불러오지 못했습니다: {names}",
     "plugin_failed_details": "자세히",
+    "shortcut_action_select_all": "모든 이미지 선택",
+    "shortcut_action_toggle_selection": "이미지 선택 / 선택 해제",
+    "status_selected_count": "{count}개 선택 / {total}",
 }
