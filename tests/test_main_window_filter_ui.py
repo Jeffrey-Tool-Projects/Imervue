@@ -202,3 +202,22 @@ def test_a_date_can_be_picked_from_a_calendar(host):
     again = host.bar.pick_date(field)                 # opens on the date already set
     assert again.selectedDate() == QDate(2024, 5, 17)
     again.parent().close()
+
+
+def test_missing_is_offered_only_when_files_are_gone(host, tmp_path):
+    """The Missing button stood in the bar for every folder, which seldom has missing files."""
+    from Imervue.gui.image_filter_bar import missing_count
+    here = tmp_path / "a.png"
+    here.write_bytes(b"x")
+    gone = str(tmp_path / "gone.png")
+    assert missing_count([str(here)]) == 0
+    assert missing_count([str(here), gone]) == 1
+    assert missing_count([gone] * 5, limit=3) is None
+    bar = host.bar
+    assert bar.missing.isHidden()
+    bar.show_missing(0)
+    assert bar.missing.isHidden()
+    bar.show_missing(2)
+    assert not bar.missing.isHidden() and bar.missing.text().endswith("(2)")
+    bar.show_missing(None)                  # too many to check: offered without a count
+    assert not bar.missing.isHidden() and "(" not in bar.missing.text()

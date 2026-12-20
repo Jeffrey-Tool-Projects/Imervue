@@ -67,6 +67,8 @@ class MainWindowFilterMixin:
         retained = bool(current and current in base and current not in matches)
         self._retained_filter_path = current if retained else ""
         bar.update_results(folder, len(matches), len(base), retained=retained)
+        from Imervue.gui.image_filter_bar import missing_count
+        bar.show_missing(missing_count(base))
 
     def _on_viewer_filename_changed(self, name) -> None:
         if hasattr(self, "_filter_bar"):

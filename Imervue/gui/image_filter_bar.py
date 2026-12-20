@@ -23,6 +23,16 @@ def filter_date(value: str) -> date | None:
 
 
 EXPANDED_KEY = "image_filter_expanded"
+# Above this many photos the files are not checked one by one; Missing then stays offered.
+MISSING_CHECK_LIMIT = 3000
+
+
+def missing_count(paths: list[str], *, limit: int = MISSING_CHECK_LIMIT) -> int | None:
+    """How many of *paths* no longer exist on disk, or ``None`` when there are too many to check."""
+    import os
+    if len(paths) > limit:
+        return None
+    return sum(1 for path in paths if not os.path.exists(path))
 
 
 class ImageFilterBar(QWidget):
@@ -73,6 +83,7 @@ class ImageFilterBar(QWidget):
         self._advanced.append(self.reset)
         self.missing = QPushButton(lang.get("missing_batch_menu", "Missing"))
         self._layout.addWidget(self.missing, 1, 3)
+        self.missing.hide()      # shown once the list has photos that are gone (show_missing)
         self.feedback = QLabel()
         self.feedback.setObjectName("filterFeedback")
         self.feedback.setWordWrap(True)
@@ -137,6 +148,12 @@ class ImageFilterBar(QWidget):
             position = len(self.condition_buttons)
             self._conditions.addWidget(button, position // 2, position % 2)
             self.condition_buttons[key] = button
+
+    def show_missing(self, count: int | None) -> None:
+        """Offer Missing only when files are gone (or when there were too many to check)."""
+        base = self._lang.get("missing_batch_menu", "Missing")
+        self.missing.setText(base if count is None else f"{base} ({count})")
+        self.missing.setVisible(count is None or count > 0)
 
     def update_results(self, folder: str, matched: int, total: int, *, retained: bool) -> None:
         """Describe the central image list independently from file-tree search."""
