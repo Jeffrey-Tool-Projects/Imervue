@@ -365,6 +365,14 @@ class ImervueMainWindow(
             event.ignore()
             return
 
+        # Running exports / jobs and unsaved Modify annotations: ask before
+        # closing stops or drops them.
+        from Imervue.gui.close_guard import confirm_close_work
+        last_window = not _other_live_windows_remain(ImervueMainWindow._live_windows, self)
+        if not confirm_close_work(self, last_window=last_window):
+            event.ignore()
+            return
+
         self._release_for_close()
         self._persist_for_close()
 
@@ -449,9 +457,10 @@ class ImervueMainWindow(
             flush_rigora_settings()
 
         # --- 安全關閉修改面板 ---
-        # 停止預覽防抖計時器 — 未儲存的 recipe 變更在關閉時丟棄
-        with best_effort("stop the Modify panel's preview debounce", _logger):
-            self.modify_panel._debounce.stop()
+        # A develop edit still waiting for its debounce is written, not dropped.
+        with best_effort("store the Modify panel's pending edit", _logger):
+            self.modify_panel.flush_pending_recipe()
+        with best_effort("disconnect the Modify panel's commits", _logger):
             self.modify_panel.recipe_committed.disconnect()
         with best_effort("destroy the Modify canvas", _logger):
             self.modify_panel._destroy_canvas()

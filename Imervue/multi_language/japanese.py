@@ -3283,4 +3283,12 @@ japanese_word_dict = {
     "file_menu_commit_pending": "削除待ちをごみ箱へ移動（{count}）…",
     "file_menu_commit_pending_title": "削除待ちを移動",
     "file_menu_commit_pending_text": "削除した {count} 件のファイルを今すぐごみ箱へ移動しますか？移動後は元に戻す（Undo）で復元できません。",
+    "close_busy_video_export": "Video Edit の書き出し",
+    "close_busy_title": "処理が実行中です",
+    "close_busy_text": "{count} 件の処理が実行中です：\n{tasks}\n\n今終了すると中止され、未完了の部分は失われます。",
+    "close_busy_quit": "終了する",
+    "close_busy_keep": "作業を続ける",
+    "close_annotations_title": "未保存の注釈",
+    "close_annotations_text": "Modify タブでこれらの画像に描いた注釈は保存されていません。破棄して終了しますか？",
+    "close_annotations_discard": "破棄して終了",
 }

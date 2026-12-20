@@ -99,12 +99,14 @@ def run(monkeypatch):
 
 
 _TEARDOWN = [
+    # The close guard asks the Modify panel about unsaved annotations first.
+    "modify_panel.unsaved_annotation_paths",
     "_save_current_folder_session",
     "_main_tabs.currentChanged.disconnect",
     "_folder_watcher.stop",
     "cancel_folder_scan",
     "tree.shutdown",
-    "modify_panel._debounce.stop",
+    "modify_panel.flush_pending_recipe",
     "modify_panel.recipe_committed.disconnect",
     "modify_panel._destroy_canvas",
     "modify_panel._undo_stack.clear",
@@ -140,17 +142,17 @@ def test_a_secondary_window_whose_plugins_fail_to_unload_still_closes(run):
 
 
 def test_a_failing_step_skips_only_the_rest_of_its_group(run):
-    failing = {"_save_current_folder_session", "tree.shutdown", "modify_panel._debounce.stop",
+    failing = {"_save_current_folder_session", "tree.shutdown",
+               "modify_panel.flush_pending_recipe",
                "viewer.makeCurrent", "write_user_setting", "plugin_manager.dispatch_app_closing"}
     log = run(failing=failing)
     # Grouped steps after a failure in the same group are skipped ...
-    for skipped in ("modify_panel.recipe_committed.disconnect",
-                    "viewer._delete_all_tile_textures", "viewer._clear_deep_zoom",
+    for skipped in ("viewer._delete_all_tile_textures", "viewer._clear_deep_zoom",
                     "viewer.doneCurrent", "plugin_manager.unload_all"):
         assert skipped not in log
     # ... every other step still runs, in order, and the process still exits.
     assert log == [s for s in _TEARDOWN if s not in {
-        "modify_panel.recipe_committed.disconnect", "viewer._delete_all_tile_textures",
+        "viewer._delete_all_tile_textures",
         "viewer._clear_deep_zoom", "viewer.doneCurrent"}] + [
         "drain_background_jobs", "drain_retiring_workers",
         "plugin_manager.dispatch_app_closing", "event.accept", "super.closeEvent", "os._exit(0)"]

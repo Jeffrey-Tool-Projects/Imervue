@@ -1941,4 +1941,12 @@ spanish_word_dict.update({
     "file_menu_commit_pending": "Vaciar eliminaciones pendientes a la papelera ({count})…",
     "file_menu_commit_pending_title": "Vaciar eliminaciones pendientes",
     "file_menu_commit_pending_text": "¿Mover ahora {count} archivo(s) eliminado(s) a la papelera? Después, Deshacer ya no podrá recuperarlos.",
+    "close_busy_video_export": "Exportación de Video Edit",
+    "close_busy_title": "Hay trabajo en curso",
+    "close_busy_text": "Aún hay {count} tarea(s) en curso:\n{tasks}\n\nSi sales ahora se detendrán y se perderá el trabajo sin terminar.",
+    "close_busy_quit": "Salir de todos modos",
+    "close_busy_keep": "Seguir trabajando",
+    "close_annotations_title": "Anotaciones sin guardar",
+    "close_annotations_text": "Las anotaciones dibujadas en la pestaña Modify sobre estas imágenes no están guardadas. ¿Salir y descartarlas?",
+    "close_annotations_discard": "Descartar y salir",
 })

@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 940 | 173,385 |
+| `tests/` | 941 | 173,536 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,448 |
-| `Imervue/gui/` | 256 | 40,546 |
+| `Imervue/gui/` | 258 | 40,735 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,201 |
-| `Imervue/multi_language/` | 9 | 16,834 |
+| `Imervue/multi_language/` | 9 | 16,874 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,292 |
 | `Imervue/menu/` | 25 | 4,090 |
-| `Imervue/` 根層 | 17 | 2,099 |
+| `Imervue/` 根層 | 17 | 2,108 |
 | `Imervue/plugin/` | 23 | 3,344 |
 | `Imervue/system/` | 35 | 3,718 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 7 | 1,742 |
-| `plugins/`（19 個外掛） | 94 | 16,812 |
+| `plugins/`（19 個外掛） | 94 | 16,820 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,004** | **355,489** |
+| **總計** | **2,007** | **355,886** |
 
-其中 `Imervue/` 套件本身 956 檔 / 163,113 行。
+其中 `Imervue/` 套件本身 958 檔 / 163,351 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -179,7 +179,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 - 資料夾監控：開啟的資料夾約每秒輪詢一次修改時間（`system/folder_poll.py`，不持有目錄 handle，Windows 才能改名／搬移上層資料夾），變更經 500ms 去抖重掃；資料夾樹不監看（`DontWatchForChanges`），在 F5、回到前景、開啟的資料夾有變更時 refresh
 - 視窗幾何存還原、**跨螢幕自適應**（`moveEvent` 300ms 去抖 → 重新 fit 圖片）
 - 每資料夾的 view session 存還原、瀏覽器式圖片分頁狀態機
-- 關閉時：`commit_pending_deletions()` → 外掛 unload → 存設定
+- 關閉時：Paint／Puppet 未存確認 → `close_guard.confirm_close_work`（執行中工作、Modify 未存註解）→ Modify 寫入防抖中的調整 → `commit_pending_deletions()` → 外掛 unload → 存設定
 
 ---
 
@@ -226,7 +226,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__main__.py` | 131 | `main()`：先設定 logging 與 excepthook，再 import Qt；CLI 參數解析、凍結環境修補（僅 Windows 預設 nt backend）、QApplication 建立、主視窗啟動 |
-| `Imervue_main_window.py` | 507 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
+| `Imervue_main_window.py` | 516 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
 | `cli.py` | 199 | Headless CLI 入口、原生／MCP 命令分派與 list-ops；保留公開函式與共用命令表的匯入路徑。 |
 | `cli_paths.py` | 70 | 輸入影像集合、RAW 輸出副檔名、目的路徑與共用 parent-traversal 驗證；保留各參數診斷。 |
 | `cli_native.py` | 105 | 原生影像 writer adapters：保留 upright/sRGB/high-bit-depth 解碼及各編碼器選項。 |
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3314 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3270 | 繁體中文 |
-| `chinese.py` | 3270 | 簡體中文 |
-| `japanese.py` | 3286 | 日文 |
-| `korean.py` | 3289 | 韓文 |
+| `english.py` | 3322 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3278 | 繁體中文 |
+| `chinese.py` | 3278 | 簡體中文 |
+| `japanese.py` | 3294 | 日文 |
+| `korean.py` | 3297 | 韓文 |
 | `retranslation.py` | 93 | 即時換語言的純邏輯：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -644,16 +644,17 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-256 個檔、40,546 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+258 個檔、40,735 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `develop_panel.py` | 392 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
+| `develop_panel.py` | 397 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
+| `develop_annotation_drafts.py` | 94 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解依圖片保留，畫布換圖時暫存、回到該圖時放回；覆寫／裁切後忘記、另存副本後在改動前算已存、刪圖時丟棄；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時直接寫入仍在防抖中的調整 |
 | `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
-| `develop_canvas_lifecycle.py` | 209 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
-| `develop_canvas_save.py` | 151 | `DevelopCanvasSaveMixin`：套用裁切、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
+| `develop_canvas_lifecycle.py` | 214 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
+| `develop_canvas_save.py` | 156 | `DevelopCanvasSaveMixin`：套用裁切、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
 | `develop_save_controls.py` | 93 | `DevelopSaveControlsMixin`：共用覆寫／副本操作、目的路徑與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
 | `develop_adjustments.py` | 130 | `DevelopAdjustmentsMixin`：顯影／進階滑桿對應 recipe 與標籤、抑制回授、旋轉／翻轉／重設（僅預覽，重設才提交） |
@@ -763,6 +764,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `background_jobs_registry.py` | 174 | `Job` + `JobRegistry`：register 時 setParent(None) 持有執行緒直到 actual exit；`add_activity` 追蹤 GUI 持有的錄影 activity（取消即完成片段，完成訊號後才 settle）；100ms 輪詢 immutable summaries、cooperative cancel、failure-only 單次 retry、單張 completed results、Clear finished、結束時 drain |
 | `background_jobs_rows.py` | 105 | `JobRowsMixin`：工作摘要列（未 settle 的 terminal 顯示 finishing）、選取工作的 bounded 500 筆明細列（重建後保留選取的輸出列）與按鈕啟用狀態（activity 顯示 Stop） |
 | `job_indicator.py` | 40 | 常駐狀態列工作／失敗數量入口；開啟共享工作記錄與輸出結果 |
+| `close_guard.py` | 80 | 關閉視窗前的確認：`busy_reasons()` 列出執行中的背景工作（只在最後一個視窗）與 Video Edit 匯出，`confirm_close_work()` 先問「仍有工作在執行」（預設繼續工作），再列出 Modify 未存註解的圖片（預設取消）；`_ask_*` 兩個問題函式供測試替換 |
 | `_apply_save.py` | 260 | **共用的「載入 → 套用 → 另存副本」骨架**（`EffectWorker(QThread)`），約 30 個單圖工具對話框與外掛的 `ToolDialogMixin` 共用；`load_rgba()` 回傳檢視器看到的陣列（RAW 全尺寸顯像、sRGB、依 EXIF 轉正）；`copy_suffix()` 讓副本沿用 Pillow 寫得出的來源副檔名（否則 `.png`）、`save_rgba()` 依副檔名存檔（JPEG／BMP 去 alpha、品質 95、一步取代）；`output_path(s)` 給出原圖旁不存在的檔名（`photo_clahe.png` → `_1` …，一組共用編號，由 `system/free_names` 挑名），工具再跑一次不會蓋掉上次結果；`finalize_worker()` 在 custom done 提前送達時 passive 背景退場，保留 owner／actual worker lifetime；`show_toast()` / `notify_saved()`（成功字串可換鍵）回報結果（外掛也 import，見 architecture.md §6） |
 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）

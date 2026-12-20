@@ -3311,4 +3311,12 @@ english_word_dict = {
     "file_menu_commit_pending": "Empty Pending Deletions to Recycle Bin ({count})…",
     "file_menu_commit_pending_title": "Empty Pending Deletions",
     "file_menu_commit_pending_text": "Move {count} deleted file(s) to the Recycle Bin now? Undo can't bring them back afterwards.",
+    "close_busy_video_export": "Video Edit export",
+    "close_busy_title": "Work Still Running",
+    "close_busy_text": "{count} task(s) are still running:\n{tasks}\n\nQuitting now stops them, and their unfinished work is lost.",
+    "close_busy_quit": "Quit Anyway",
+    "close_busy_keep": "Keep Working",
+    "close_annotations_title": "Unsaved Annotations",
+    "close_annotations_text": "Annotations drawn in the Modify tab on these images aren't saved. Quit and discard them?",
+    "close_annotations_discard": "Discard and Quit",
 }

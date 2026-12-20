@@ -3267,4 +3267,12 @@ traditional_chinese_word_dict = {
     "file_menu_commit_pending": "清空待刪除項目到資源回收筒（{count}）…",
     "file_menu_commit_pending_title": "清空待刪除項目",
     "file_menu_commit_pending_text": "要立即把 {count} 個已刪除的檔案移到資源回收筒嗎？之後無法再用 Undo 復原。",
+    "close_busy_video_export": "Video Edit 匯出",
+    "close_busy_title": "仍有工作在執行",
+    "close_busy_text": "還有 {count} 個工作在執行：\n{tasks}\n\n現在結束會中止它們，未完成的部分會遺失。",
+    "close_busy_quit": "仍要結束",
+    "close_busy_keep": "繼續工作",
+    "close_annotations_title": "註解尚未儲存",
+    "close_annotations_text": "在 Modify 分頁畫在這些圖片上的註解尚未儲存。要結束並捨棄它們嗎？",
+    "close_annotations_discard": "捨棄並結束",
 }

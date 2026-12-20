@@ -85,6 +85,8 @@ class DevelopCanvasSaveMixin:
             self._show_save_failure(path)
             return
         self._canvas.clear_crop()
+        # The crop moves every pixel: annotations drawn before it no longer fit.
+        self._forget_annotations(path)
         self._reload_after_overwrite(path, "Viewer reload after crop failed")
         self._show_save_result(path)
 
@@ -125,6 +127,8 @@ class DevelopCanvasSaveMixin:
             self._show_save_failure(path)
             return
 
+        # The annotations are in the pixels now; nothing is left unsaved.
+        self._forget_annotations(path)
         self._reload_after_overwrite(path, "Viewer reload after annotation save failed")
         self._show_save_result(path)
 
@@ -148,4 +152,5 @@ class DevelopCanvasSaveMixin:
             logger.exception("Failed to save the annotated copy to %s", target)
             self._show_save_failure(target)
             return
+        self._mark_annotations_saved(source_path)
         self._show_save_result(target)

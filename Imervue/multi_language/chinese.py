@@ -3267,4 +3267,12 @@ chinese_word_dict = {
     "file_menu_commit_pending": "清空待删除项目到回收站（{count}）…",
     "file_menu_commit_pending_title": "清空待删除项目",
     "file_menu_commit_pending_text": "要立即把 {count} 个已删除的文件移到回收站吗？之后无法再用 Undo 恢复。",
+    "close_busy_video_export": "Video Edit 导出",
+    "close_busy_title": "仍有任务在运行",
+    "close_busy_text": "还有 {count} 个任务在运行：\n{tasks}\n\n现在退出会中止它们，未完成的部分会丢失。",
+    "close_busy_quit": "仍要退出",
+    "close_busy_keep": "继续工作",
+    "close_annotations_title": "注释尚未保存",
+    "close_annotations_text": "在 Modify 标签页画在这些图片上的注释尚未保存。要退出并丢弃它们吗？",
+    "close_annotations_discard": "丢弃并退出",
 }

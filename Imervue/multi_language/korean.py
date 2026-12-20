@@ -3286,4 +3286,12 @@ korean_word_dict = {
     "file_menu_commit_pending": "삭제 대기 항목을 휴지통으로 비우기 ({count})…",
     "file_menu_commit_pending_title": "삭제 대기 항목 비우기",
     "file_menu_commit_pending_text": "삭제한 파일 {count}개를 지금 휴지통으로 옮길까요? 이후에는 실행 취소로 되돌릴 수 없습니다.",
+    "close_busy_video_export": "Video Edit 내보내기",
+    "close_busy_title": "작업이 아직 실행 중",
+    "close_busy_text": "작업 {count}개가 아직 실행 중입니다:\n{tasks}\n\n지금 종료하면 중지되며 끝나지 않은 작업은 사라집니다.",
+    "close_busy_quit": "그래도 종료",
+    "close_busy_keep": "계속 작업",
+    "close_annotations_title": "저장하지 않은 주석",
+    "close_annotations_text": "Modify 탭에서 이 이미지들에 그린 주석이 저장되지 않았습니다. 버리고 종료할까요?",
+    "close_annotations_discard": "버리고 종료",
 }

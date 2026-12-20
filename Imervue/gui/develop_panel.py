@@ -31,6 +31,7 @@ from PySide6.QtGui import QUndoStack
 from PySide6.QtWidgets import QMenu, QWidget
 
 from Imervue.gui.develop_adjustments import DevelopAdjustmentsMixin
+from Imervue.gui.develop_annotation_drafts import DevelopAnnotationDraftsMixin
 from Imervue.gui.develop_canvas_lifecycle import DevelopCanvasLifecycleMixin
 from Imervue.gui.develop_canvas_save import DevelopCanvasSaveMixin
 from Imervue.gui.develop_drawing_tools import DevelopDrawingToolsMixin
@@ -68,6 +69,7 @@ class DevelopPanel(
     DevelopCanvasLifecycleMixin,
     DevelopCanvasSaveMixin,
     DevelopAdjustmentsMixin,
+    DevelopAnnotationDraftsMixin,
     QWidget,
 ):
     """Controller that builds the left/right panels for the Modify tab.
@@ -146,6 +148,7 @@ class DevelopPanel(
         self._canvas: AnnotationCanvas | None = None
         self._canvas_undo_stack = QUndoStack(self)
         self._canvas_source_path: str | None = None
+        self._init_annotation_drafts()
         # Save-feedback toast, parented to (and freed with) the current canvas.
         self._canvas_toast = None
 
@@ -355,6 +358,8 @@ class DevelopPanel(
         images = list(getattr(viewer.model, "images", []) or [])
         if not (0 <= viewer.current_index < len(images)):
             return
+        # Annotations on a deleted image go with it; closing must not ask about them.
+        self._forget_annotations(images[viewer.current_index])
         with best_effort("make the viewer GL context current", logger):
             viewer.makeCurrent()
         try:

@@ -115,6 +115,9 @@ class DevelopCanvasLifecycleMixin:
         # the Imervue tab — the viewer is hidden here so it can't receive keys.
         self._canvas.delete_image_requested.connect(self._delete_current_image)
 
+        # Annotations left unsaved on this image come back with it.
+        self._restore_annotation_draft(path)
+
         # Show the canvas in the centre of the Modify tab, between its docks.
         host = getattr(self._main_gui.main_window, "_modify_canvas_host", None)
         if host is not None:
@@ -140,6 +143,8 @@ class DevelopCanvasLifecycleMixin:
            the wrapper; shiboken sees no parent → deletes the C++ QWidget
            deterministically, all within normal execution.
         """
+        # Keep unsaved annotations for their image before the canvas goes away.
+        self._stash_annotation_draft()
         self._preview.cancel()
         self._set_preview_status("")
         self._canvas_undo_stack.clear()

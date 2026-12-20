@@ -1175,3 +1175,56 @@ class TestOverwriteConfirmation:
         p._canvas._handle_ctrl_key(Qt.Key.Key_S, True)
         assert copies == [True]
         assert overwrites == []
+
+
+class TestAnnotationDrafts:
+    """Unsaved annotations come back with their image; closing knows about them."""
+
+    @staticmethod
+    def _second_image(real_image, tmp_path):
+        other = tmp_path / "second.png"
+        other.write_bytes(real_image.read_bytes())
+        return str(other)
+
+    def test_switching_images_keeps_unsaved_annotations(self, panel, real_image, tmp_path):
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        first = str(real_image)
+        p.bind_to_path(first)
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p.bind_to_path(self._second_image(real_image, tmp_path))
+        assert p.unsaved_annotation_paths() == [first]
+        p.bind_to_path(first)
+        assert len(p._canvas.get_annotations()) == 1
+        assert p.unsaved_annotation_paths() == [first]
+
+    def test_overwriting_bakes_them_and_leaves_nothing_unsaved(self, panel, real_image):
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p._save_annotation()
+        assert p.unsaved_annotation_paths() == []
+        assert p._canvas.get_annotations() == []
+
+    def test_a_saved_copy_counts_until_they_change(self, panel, real_image, tmp_path, monkeypatch):
+        from Imervue.gui import annotation_file_actions
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        monkeypatch.setattr(annotation_file_actions, "ask_save_as_path",
+                            lambda *_a: str(tmp_path / "copy.png"))
+        p._save_copy()
+        assert p.unsaved_annotation_paths() == []
+        p._canvas.set_annotations([Annotation(kind="ellipse", points=[(1, 1), (9, 9)])])
+        assert p.unsaved_annotation_paths() == [str(real_image)]
+
+    def test_flush_pending_recipe_stores_the_last_slider_move(self, panel, real_image):
+        p, store = panel
+        p.bind_to_path(str(real_image))
+        p._debounce.setInterval(60_000)
+        p._exposure.setValue(40)
+        p.flush_pending_recipe()
+        assert store.get_for_path(str(real_image)).exposure == pytest.approx(0.4)
+        assert not p._debounce.isActive()
