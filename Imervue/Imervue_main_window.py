@@ -168,7 +168,8 @@ class ImervueMainWindow(
     def _init_services(self) -> None:
         """Toasts, clipboard monitor, menus, What's New, tab shortcuts, folder / screen watching."""
         # ===== Toast 通知 =====
-        self.toast = ToastManager(self.viewer)
+        # Over the central widget, so a message shows on every tab and view.
+        self.toast = ToastManager(self)
 
         # ===== 剪貼簿監聽（ShareX 風格 PrintScreen → 註解視窗） =====
         from Imervue.system.clipboard_monitor import ClipboardMonitor

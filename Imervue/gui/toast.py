@@ -1,99 +1,258 @@
 """
 Toast 通知系統
-Lightweight toast/snackbar notifications displayed at the bottom of the viewer.
+Toast notifications: short messages stacked at the bottom of a window.
+
+One :class:`ToastManager` per host window. Each message is a
+:class:`ToastCard`; up to :data:`MAX_VISIBLE` stay on screen at once, so a new
+message no longer replaces the one before it. A card may carry one action
+button ("Undo", "Open", "Show in folder"), a click on the card dismisses it,
+the pointer over it holds its timer, and screen readers hear it.
+
+On a :class:`QMainWindow` the cards sit over the central widget, so they show
+on every tab; the toast used to live on the GL viewer and vanished whenever
+the list view or another tab was in front.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTimer, QPropertyAnimation, QEasingCurve
-from PySide6.QtWidgets import QLabel, QWidget, QGraphicsOpacityEffect
+import logging
+from collections.abc import Callable
+
+from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPropertyAnimation, QRect, Qt, QTimer
+from PySide6.QtWidgets import (
+    QFrame,
+    QGraphicsOpacityEffect,
+    QHBoxLayout,
+    QLabel,
+    QMainWindow,
+    QPushButton,
+    QWidget,
+)
 
 from Imervue.system.ui_scale import font_px, scaled_px
 
+logger = logging.getLogger("Imervue.toast")
 
-class ToastWidget(QLabel):
-    """半透明浮動通知標籤"""
+# Messages shown at the same time; an older one leaves when a newer one would exceed it.
+MAX_VISIBLE = 3
+# Default display time per level, in milliseconds (a card with an action stays longer).
+DURATIONS_MS = {"info": 2500, "success": 2500, "warning": 4000, "error": 6000}
+ACTION_EXTRA_MS = 3000
+_MARGIN = 16
+_GAP = 6
 
-    _STYLE = {
-        "info": "background: rgba(50,50,50,200); color: #eee;",
-        "success": "background: rgba(30,100,50,210); color: #eee;",
-        "warning": "background: rgba(160,120,10,210); color: #fff;",
-        "error": "background: rgba(160,30,30,210); color: #fff;",
-    }
+_STYLE = {
+    "info": "background: rgba(50,50,50,215); color: #f2f2f2;",
+    "success": "background: rgba(30,100,50,225); color: #f2f2f2;",
+    "warning": "background: rgba(150,105,0,230); color: #ffffff;",
+    "error": "background: rgba(160,30,30,230); color: #ffffff;",
+}
 
-    def __init__(self, parent: QWidget):
+Action = tuple[str, Callable[[], object]]
+
+
+def display_time(level: str, *, has_action: bool, duration_ms: int | None = None) -> int:
+    """How long a card stays: the caller's time, else the level's, longer with an action."""
+    if duration_ms is not None:
+        return int(duration_ms)
+    base = DURATIONS_MS.get(level, DURATIONS_MS["info"])
+    return base + (ACTION_EXTRA_MS if has_action else 0)
+
+
+def stack_positions(anchor: QRect, heights: list[int], width: int) -> list[tuple[int, int]]:
+    """Top-left corners for cards of *heights*, newest last at the bottom, centred in *anchor*."""
+    x = anchor.x() + max(0, (anchor.width() - width) // 2)
+    y = anchor.y() + anchor.height() - _MARGIN
+    positions: list[tuple[int, int]] = []
+    for height in reversed(heights):
+        y -= height
+        positions.append((x, max(anchor.y() + _MARGIN, y)))
+        y -= _GAP
+    return list(reversed(positions))
+
+
+class ToastCard(QFrame):
+    """One message: text, an optional action button; click to dismiss."""
+
+    def __init__(self, parent: QWidget, text: str, level: str, action: Action | None,
+                 on_close: Callable[[ToastCard], None]):
         super().__init__(parent)
-        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.setWordWrap(True)
-        self.setVisible(False)
-        self.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        self.level = level
+        self._on_close = on_close
+        self._closing = False
+        self._remaining = -1
+        self.setObjectName("toastCard")
+        self.setAccessibleName(text)
+        self.setStyleSheet(
+            f"QFrame#toastCard {{{_STYLE.get(level, _STYLE['info'])} border-radius: 6px;}}"
+            f" QLabel {{background: transparent; {font_px(13)}}}"
+            f" QPushButton {{{font_px(13)} font-weight: bold;"
+            f" background: rgba(255,255,255,45); border: none; border-radius: 4px;"
+            f" padding: {scaled_px(3)}px {scaled_px(10)}px;}}")
+        row = QHBoxLayout(self)
+        row.setContentsMargins(scaled_px(14), scaled_px(8), scaled_px(10), scaled_px(8))
+        self.label = QLabel(text)
+        self.label.setWordWrap(True)
+        row.addWidget(self.label, 1)
+        self.action_button: QPushButton | None = None
+        if action is not None:
+            label, callback = action
+            self.action_button = QPushButton(label)
+            self.action_button.setCursor(Qt.CursorShape.PointingHandCursor)
+            self.action_button.clicked.connect(lambda: self._run_action(callback))
+            row.addWidget(self.action_button)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
 
         self._opacity = QGraphicsOpacityEffect(self)
-        self._opacity.setOpacity(0.0)
+        self._opacity.setOpacity(1.0)
         self.setGraphicsEffect(self._opacity)
-
-        self._hide_timer = QTimer(self)
-        self._hide_timer.setSingleShot(True)
-        self._hide_timer.timeout.connect(self._fade_out)
-
+        self.timer = QTimer(self)
+        self.timer.setSingleShot(True)
+        self.timer.timeout.connect(self.dismiss)
         self._anim: QPropertyAnimation | None = None
 
-    def show_message(self, text: str, level: str = "info", duration_ms: int = 2500):
-        base = self._STYLE.get(level, self._STYLE["info"])
-        self.setStyleSheet(
-            f"{base} border-radius: 6px; padding: {scaled_px(8)}px {scaled_px(18)}px;"
-            f" {font_px(13)}"
-        )
-        self.setText(text)
-        self.adjustSize()
-        self._reposition()
-        self.setVisible(True)
+    @property
+    def closing(self) -> bool:
+        """Whether the card is fading out (or gone)."""
+        return self._closing
 
-        # 淡入
-        if self._anim:
-            self._anim.stop()
-        self._anim = QPropertyAnimation(self._opacity, b"opacity")
-        self._anim.setDuration(200)
-        self._anim.setStartValue(0.0)
-        self._anim.setEndValue(1.0)
-        self._anim.start()
+    def _run_action(self, callback: Callable[[], object]) -> None:
+        try:
+            callback()
+        finally:
+            self.dismiss()
 
-        self._hide_timer.start(duration_ms)
+    def mousePressEvent(self, event) -> None:  # noqa: N802 - Qt naming
+        """A click anywhere on the card (but its button) dismisses it."""
+        self.dismiss()
+        event.accept()
 
-    def _fade_out(self):
-        if self._anim:
-            self._anim.stop()
-        self._anim = QPropertyAnimation(self._opacity, b"opacity")
-        self._anim.setDuration(400)
+    def enterEvent(self, event) -> None:  # noqa: N802 - Qt naming
+        """Hold the timer while the pointer rests on the card, so it can be read."""
+        if self.timer.isActive():
+            self._remaining = self.timer.remainingTime()
+            self.timer.stop()
+        super().enterEvent(event)
+
+    def leaveEvent(self, event) -> None:  # noqa: N802 - Qt naming
+        if not self._closing and self._remaining >= 0:
+            self.timer.start(max(self._remaining, 1200))
+        super().leaveEvent(event)
+
+    def dismiss(self) -> None:
+        """Fade the card out, then tell the stack it is gone."""
+        if self._closing:
+            return
+        self._closing = True
+        self.timer.stop()
+        self._anim = QPropertyAnimation(self._opacity, b"opacity", self)
+        self._anim.setDuration(250)
         self._anim.setStartValue(self._opacity.opacity())
         self._anim.setEndValue(0.0)
         self._anim.setEasingCurve(QEasingCurve.Type.InQuad)
-        self._anim.finished.connect(lambda: self.setVisible(False))
+        self._anim.finished.connect(self._finish)
         self._anim.start()
 
-    def _reposition(self):
-        parent = self.parentWidget()
-        if parent:
-            w = min(self.sizeHint().width() + 36, parent.width() - 40)
-            self.setFixedWidth(w)
-            x = (parent.width() - w) // 2
-            y = parent.height() - self.sizeHint().height() - 40
-            self.move(x, max(y, 10))
+    def _finish(self) -> None:
+        self.hide()
+        self._on_close(self)
+        self.deleteLater()
+
+
+class _ResizeWatcher(QObject):
+    """Restacks the cards when the host changes size."""
+
+    def __init__(self, manager: ToastManager):
+        super().__init__(manager.host)
+        self._manager = manager
+
+    def eventFilter(self, _obj, event) -> bool:  # noqa: N802 - Qt naming
+        if event.type() == QEvent.Type.Resize:
+            self._manager.restack()
+        return False
 
 
 class ToastManager:
-    """全局 toast 管理器（每個主視窗一個）"""
+    """Per-window toast stack: ``info`` / ``success`` / ``warning`` / ``error``."""
+
+    def __init__(self, host: QWidget):
+        self.host = host
+        self.cards: list[ToastCard] = []
+        self._watcher = _ResizeWatcher(self)
+        host.installEventFilter(self._watcher)
+
+    def _anchor(self) -> QRect:
+        """The area the cards sit in: a main window's central widget, else the host."""
+        if isinstance(self.host, QMainWindow) and self.host.centralWidget() is not None:
+            return self.host.centralWidget().geometry()
+        return self.host.rect()
+
+    def show(self, text: str, level: str = "info", duration_ms: int | None = None, *,
+             action: Action | None = None) -> ToastCard:
+        """Show *text*; returns the card (its ``action_button`` runs *action*)."""
+        card = ToastCard(self.host, text, level, action, self._forget)
+        self.cards.append(card)
+        live = [c for c in self.cards if not c.closing]
+        for old in live[:-MAX_VISIBLE]:
+            old.dismiss()
+        card.timer.start(display_time(level, has_action=action is not None,
+                                      duration_ms=duration_ms))
+        card.show()
+        self.restack()
+        _announce(card)
+        logger.debug("toast %s: %s", level, text)
+        return card
+
+    def _forget(self, card: ToastCard) -> None:
+        if card in self.cards:
+            self.cards.remove(card)
+        self.restack()
+
+    def visible_cards(self) -> list[ToastCard]:
+        """The cards still on screen (not fading out), oldest first."""
+        return [card for card in self.cards if not card.closing]
+
+    def restack(self) -> None:
+        """Lay the visible cards out from the bottom of the anchor area."""
+        cards = self.visible_cards()
+        anchor = self._anchor()
+        width = max(scaled_px(200), min(scaled_px(520), anchor.width() - 2 * _MARGIN))
+        for card in cards:
+            card.setFixedWidth(width)
+            card.adjustSize()
+        heights = [card.sizeHint().height() for card in cards]
+        for card, (x, y) in zip(cards, stack_positions(anchor, heights, width), strict=True):
+            card.move(x, y)
+            card.raise_()
+
+    def info(self, text: str, duration_ms: int | None = None, *,
+             action: Action | None = None) -> ToastCard:
+        return self.show(text, "info", duration_ms, action=action)
+
+    def success(self, text: str, duration_ms: int | None = None, *,
+                action: Action | None = None) -> ToastCard:
+        return self.show(text, "success", duration_ms, action=action)
+
+    def warning(self, text: str, duration_ms: int | None = None, *,
+                action: Action | None = None) -> ToastCard:
+        return self.show(text, "warning", duration_ms, action=action)
+
+    def error(self, text: str, duration_ms: int | None = None, *,
+              action: Action | None = None) -> ToastCard:
+        return self.show(text, "error", duration_ms, action=action)
+
+
+class ToastWidget:
+    """A one-host toast with the old ``show_message`` call, for code that owns no manager."""
 
     def __init__(self, parent: QWidget):
-        self._toast = ToastWidget(parent)
+        self._manager = ToastManager(parent)
 
-    def info(self, text: str, duration_ms: int = 2500):
-        self._toast.show_message(text, "info", duration_ms)
+    def show_message(self, text: str, level: str = "info",
+                     duration_ms: int | None = None) -> ToastCard:
+        return self._manager.show(text, level, duration_ms)
 
-    def success(self, text: str, duration_ms: int = 2500):
-        self._toast.show_message(text, "success", duration_ms)
 
-    def warning(self, text: str, duration_ms: int = 3000):
-        self._toast.show_message(text, "warning", duration_ms)
-
-    def error(self, text: str, duration_ms: int = 4000):
-        self._toast.show_message(text, "error", duration_ms)
+def _announce(card: ToastCard) -> None:
+    """Tell assistive technology about the new message."""
+    from PySide6.QtGui import QAccessible, QAccessibleEvent
+    QAccessible.updateAccessibility(QAccessibleEvent(card, QAccessible.Event.Alert))

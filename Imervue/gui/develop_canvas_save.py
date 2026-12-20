@@ -91,13 +91,15 @@ class DevelopCanvasSaveMixin:
         self._show_save_result(path)
 
     def _toast(self, message: str, level: str = "info") -> None:
-        """Show a status toast on the (visible) Modify canvas.
+        """Show a status toast where the user is looking.
 
-        The shared window toast is parented to the viewer, which is hidden
-        while the Modify tab is active, so its notifications wouldn't be seen
-        here. Parent our own toast to the canvas instead — a plain widget on
-        the active tab — so save feedback is actually visible.
+        The window's toast stack sits over every tab; a panel without a window
+        (a test, a detached host) falls back to a toast on its own canvas.
         """
+        window_toast = getattr(getattr(self._main_gui, "main_window", None), "toast", None)
+        if window_toast is not None and hasattr(window_toast, "show"):
+            window_toast.show(message, level)
+            return
         canvas = self._canvas
         if canvas is None:
             return
