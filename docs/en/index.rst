@@ -352,7 +352,7 @@ Save frequently used images as bookmarks for quick access later.
 Tags & Albums
 ^^^^^^^^^^^^^
 
-Categorise your images with tags and albums.
+Categorise your images with tags and albums. Tags live in the library together with the hierarchical tags, so a tag set anywhere shows in both, the filters and XMP export, and a name like ``trip/day1`` is a sub-tag; tags from earlier versions move over the first time they are used.
 
 .. list-table::
    :header-rows: 1

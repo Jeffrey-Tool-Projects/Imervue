@@ -64,7 +64,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `rigora.puppet` (external) | Puppet tab (opened from Extra Tools > Workspaces): `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
 | `rigora.desktop_pet` (external) | Desktop Pet tab (control panel, opened from Extra Tools > Workspaces) plus the separate top-level `PetWindow`; reuses the puppet runtime |
 | `Imervue/system/` | App/OS infrastructure: frozen-safe paths (`app_paths.py`), logging, themes, UI scale, file association, batched trash |
-| `Imervue/user_settings/` | Global settings dict (profiles, migration, debounced atomic save), tags, bookmarks, colour labels |
+| `Imervue/user_settings/` | Global settings dict (profiles, migration, debounced atomic save), the tag API (tags themselves live in the library index), albums, bookmarks, colour labels |
 | `Imervue/multi_language/` | `language_wrapper` singleton and built-in dictionaries (`english.py` is the canonical key set) |
 | `scripts/performance_*.py`, `docs/performance/` | Checkout-only benchmark entry point, isolated fixture/profile and native RSS helpers, actual GL frames; raw fixed-hardware baseline and acceptance targets. These tools are not shipped application commands |
 | `Imervue/sessions/`, `Imervue/macros/`, `Imervue/external/` | Session/workspace save-restore, macro record/replay, external-editor launcher |

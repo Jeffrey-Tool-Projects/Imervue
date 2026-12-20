@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 953 | 175,652 |
+| `tests/` | 953 | 175,720 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,527 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,616 |
 | `Imervue/multi_language/` | 9 | 17,097 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
-| `Imervue/library/` | 51 | 5,334 |
+| `Imervue/library/` | 52 | 5,443 |
 | `Imervue/menu/` | 25 | 4,212 |
 | `Imervue/` 根層 | 17 | 2,187 |
 | `Imervue/plugin/` | 24 | 3,444 |
-| `Imervue/system/` | 37 | 3,959 |
+| `Imervue/system/` | 37 | 3,963 |
 | `Imervue/export/` | 8 | 1,036 |
-| `Imervue/user_settings/` | 10 | 1,253 |
+| `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,958 |
 | `plugins/`（19 個外掛） | 94 | 16,862 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,028** | **360,488** |
+| **總計** | **2,029** | **360,717** |
 
-其中 `Imervue/` 套件本身 967 檔 / 165,765 行。
+其中 `Imervue/` 套件本身 968 檔 / 165,926 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -251,7 +251,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | --- | ---: | --- |
 | `app_paths.py` | 109 | 凍結環境安全的路徑解析（icon / plugins / 設定檔），PyInstaller & Nuitka 都適用 |
 | `clipboard_monitor.py` | 136 | ShareX 式剪貼簿監聽：PrintScreen 截圖 → 自動開啟註解視窗 |
-| `error_report.py` | 195 | 一鍵支援包產生器（本次與上次執行的日誌 `log_files()` + 環境資訊 + 去除個資的設定打包；選單先問存放位置） |
+| `error_report.py` | 199 | 一鍵支援包產生器（本次與上次執行的日誌 `log_files()` + 環境資訊 + 去除個資的設定打包；選單先問存放位置） |
 | `file_association.py` | 252 | 跨平台檔案關聯「用 Imervue 開啟」註冊 / 取消；副檔名即 `formats.STILL_IMAGE_EXTENSIONS`（排序），MIME 用 freedesktop shared-mime-info 的名稱 |
 | `folder_poll.py` | 70 | `FolderPoller`：約每秒讀一次開啟資料夾的修改時間（`folder_signature`），變了就發 `directoryChanged`；取代 `QFileSystemWatcher`，因為任何變更通知 handle 都讓 Windows 不能改名或搬移上層資料夾 |
 | `qimage_convert.py` | 33 | `pil_to_qimage()` / `qimage_to_pil()`：經 RGBA8888 並複製緩衝區的雙向轉換（標註與剪貼簿共用） |
@@ -298,7 +298,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `path_metadata.py` | 140 | 設定裡以圖片路徑為鍵的資料（評分、色標籤、標題、描述、收藏、書籤、staging tray、參考圖釘選、最近圖片、標籤與相簿成員）跟著改名／搬移的檔案走：`move_path_metadata(mapping, *, keep_existing)` 同時改鍵（`a→b` 與 `b→c` 並存也只搬一次），新路徑上前一個檔案留下的資料清掉；`folder_moves` 把資料夾搬移展開成其下每個路徑；`stored_paths` |
 | `recent_image.py` | 65 | 最近資料夾 / 圖片追蹤，上限由設定控制 |
 | `tag_validator.py` | 159 | 標籤 / 相簿集合的完整性檢查與清理（`name_problem` 擋只差大小寫的新名稱；`plan_cleanup` / `clean_collection` 給 Tags & Albums 的 Clean Up…） |
-| `tags.py` | 133 | 自訂標籤與虛擬相簿管理 |
+| `tags.py` | 181 | 自訂標籤（存在圖庫，與階層標籤共用；第一次使用時把設定檔的舊扁平標籤搬進圖庫，`migrate_json_tags`）與虛擬相簿（仍在設定檔）管理 |
 
 ### 6.4 `Imervue/multi_language/`
 
@@ -600,6 +600,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `index_images.py` | 115 | 影像欄位更新、None 保留／清空政策，以及釋放 reader 的分頁 fingerprint 列舉。 |
 | `index_paths.py` | 75 | 跨 image/note/culling/tag-link 的路徑搬移交易與尚未建立 catalog 的短路行為。 |
 | `index_search.py` | 87 | ImageQuery 條件、排序及 pHash signed/unsigned 距離查詢。 |
+| `index_tag_collection.py` | 109 | 整批標籤操作：`tag_collection`（每個標籤路徑與其直接圖片）、`rename_tag_path`（改名或搬移，含圖片與子標籤）、`prune_if_empty`、`replace_tag_collection`；Tags & Albums 的扁平標籤也存在這裡 |
 | `index_tags.py` | 85 | 共用 tag path 正規化、階層節點識別、建立與遞迴刪除。 |
 | `index_tag_links.py` | 84 | 影像 tag 指派、移除、路徑顯示與 descendant 查詢；多查詢共用一致快照。 |
 | `index_notes.py` | 37 | 影像備註、空值刪除與時間戳。 |

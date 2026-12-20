@@ -352,7 +352,7 @@ Häufig verwendete Bilder als Lesezeichen für schnellen späteren Zugriff speic
 Tags und Alben
 ^^^^^^^^^^^^^^
 
-Bilder mit Tags und Alben kategorisieren.
+Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchischen Tags in der Bibliothek, sodass ein Tag überall in beiden, in den Filtern und im XMP-Export erscheint, und ein Name wie ``trip/day1`` ist ein Unter-Tag; Tags älterer Versionen werden beim ersten Gebrauch übernommen.
 
 .. list-table::
    :header-rows: 1

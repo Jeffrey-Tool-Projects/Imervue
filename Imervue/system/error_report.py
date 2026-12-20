@@ -39,6 +39,10 @@ _SENSITIVE_KEYS = frozenset({
     "external_editors",
     "window_geometry",
     "window_state",
+    # Tag and album members are file paths.
+    "image_tags",
+    "image_tags_before_library",
+    "albums",
 })
 
 

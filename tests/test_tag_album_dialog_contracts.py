@@ -38,11 +38,28 @@ class _Viewer:
         self.calls.append(("load", list(images)))
 
 
+class _Store:
+    """The settings dict, except that tags are read from the library they now live in.
+
+    Seeding ``store["image_tags"]`` writes the old flat list, which the tag
+    functions move into the library on their next call.
+    """
+
+    def __getitem__(self, key):
+        if key == "image_tags":
+            from Imervue.user_settings.tags import get_all_tags
+            return get_all_tags()
+        return user_setting_dict[key]
+
+    def __setitem__(self, key, value):
+        user_setting_dict[key] = value
+
+
 @pytest.fixture
 def store(monkeypatch):
     for key in ("image_tags", "albums"):
         monkeypatch.setitem(user_setting_dict, key, {})
-    return user_setting_dict
+    return _Store()
 
 
 @pytest.fixture

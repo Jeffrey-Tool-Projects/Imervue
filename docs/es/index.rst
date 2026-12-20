@@ -357,7 +357,7 @@ Guarde las imágenes usadas con frecuencia como marcadores para acceder rápidam
 Etiquetas y álbumes
 ^^^^^^^^^^^^^^^^^^^
 
-Categorice sus imágenes con etiquetas y álbumes.
+Categorice sus imágenes con etiquetas y álbumes. Las etiquetas viven en la biblioteca junto con las etiquetas jerárquicas, así que una etiqueta puesta en cualquier sitio aparece en ambas, en los filtros y en la exportación XMP, y un nombre como ``trip/day1`` es una subetiqueta; las etiquetas de versiones anteriores se trasladan la primera vez que se usan.
 
 .. list-table::
    :header-rows: 1

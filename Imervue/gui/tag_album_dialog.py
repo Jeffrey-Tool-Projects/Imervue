@@ -24,7 +24,7 @@ from Imervue.gui.tag_album_menus import (
 )
 from Imervue.gui.tag_album_tags import TagTabMixin
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.user_settings.tags import get_all_tags, get_all_albums
+from Imervue.user_settings.tags import get_all_albums, get_all_tags, replace_tags
 from Imervue.user_settings.tag_validator import clean_collection, name_problem, plan_cleanup
 
 if TYPE_CHECKING:
@@ -121,7 +121,7 @@ class TagAlbumDialog(TagTabMixin, AlbumTabMixin, QDialog):
         ).format(orphans=orphans, count=len(merges), merges="\n".join(merges))
         if not confirm(self, title, question):
             return
-        user_setting_dict["image_tags"] = clean_collection(tags, existing)
+        replace_tags(clean_collection(tags, existing))
         user_setting_dict["albums"] = clean_collection(albums, existing)
         schedule_save()
         self._refresh_tags()

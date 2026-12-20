@@ -352,7 +352,7 @@ Salve imagens usadas com frequência como marcadores para acesso rápido posteri
 Tags e Álbuns
 ^^^^^^^^^^^^^
 
-Categorize suas imagens com tags e álbuns.
+Categorize suas imagens com tags e álbuns. As tags ficam na biblioteca junto com as tags hierárquicas, então uma tag aplicada em qualquer lugar aparece nos dois, nos filtros e na exportação XMP, e um nome como ``trip/day1`` é uma subtag; tags de versões anteriores são migradas no primeiro uso.
 
 .. list-table::
    :header-rows: 1
