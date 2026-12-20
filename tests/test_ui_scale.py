@@ -207,7 +207,8 @@ def test_no_stylesheet_in_the_app_hard_codes_a_pixel_font_size():
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1] / "Imervue"
-    literal = re.compile(r"font-size:\s*\d+px")
+    # A literal ``QFont.setPixelSize(N)`` has the same problem (the viewer overlays had 12).
+    literal = re.compile(r"font-size:\s*\d+px|setPixelSize\(\d+\)")
     offenders = [
         f"{path.relative_to(root)}:{number}"
         for path in sorted(root.rglob("*.py"))

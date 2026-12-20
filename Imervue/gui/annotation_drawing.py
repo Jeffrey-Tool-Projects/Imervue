@@ -24,6 +24,7 @@ from Imervue.gui.annotation_models import (
     Annotation,
     jitter_seed,
 )
+from Imervue.system.ui_scale import scaled_px
 
 
 HANDLE_SIZE = 8  # pixels (screen space)
@@ -104,7 +105,7 @@ class AnnotationDrawingMixin:
                                cw: int, ch: int) -> None:
         painter.setPen(QPen(QColor(255, 255, 255)))
         label_font = QFont()
-        label_font.setPixelSize(12)
+        label_font.setPixelSize(scaled_px(12))
         painter.setFont(label_font)
         painter.drawText(
             QPointF(crop_screen.left() + 4, crop_screen.top() - 4),

@@ -14,6 +14,7 @@ from Imervue.gpu_image_view.hud_geometry import (
     visible_pixel_bounds,
 )
 from Imervue.gpu_image_view.overlay_style import _FONT_CONSOLAS, _rgba_to_pixmap
+from Imervue.system.ui_scale import scaled_px
 
 _PIXEL_VIEW_ZOOM = 4.0
 _PIXEL_GRID_MAX_CELLS = 40000
@@ -76,7 +77,7 @@ class OverlayInspectMixin:
             f"A   {a:3d}    #{r:02X}{g:02X}{b:02X}",
         ]
         font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(12)
+        font.setPixelSize(scaled_px(12))
         painter.setFont(font)
         fm = painter.fontMetrics()
         pad_x, pad_y = 6, 4

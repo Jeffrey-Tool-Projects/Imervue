@@ -24,6 +24,7 @@ from Imervue.image.shown import as_shown_8bit
 from Imervue.image.dimensions import image_dimensions
 from Imervue.image.formats import ensure_pillow_opener
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
+from Imervue.system.ui_scale import scaled_px
 from PySide6.QtCore import QObject, QPoint, QRunnable, QSize, Qt, QThreadPool, QTimer, Signal
 from PySide6.QtGui import QPixmap, QImage, QGuiApplication, QFont
 from PySide6.QtWidgets import QLabel, QWidget, QVBoxLayout
@@ -77,7 +78,7 @@ class HoverPreviewPopup(QWidget):
 
         self._caption = QLabel("")
         font = QFont("Segoe UI")
-        font.setPixelSize(11)
+        font.setPixelSize(scaled_px(11))
         self._caption.setFont(font)
         self._caption.setAlignment(Qt.AlignmentFlag.AlignLeft)
         self._caption.setWordWrap(False)

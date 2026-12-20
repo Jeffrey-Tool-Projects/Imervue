@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui.shown_qimage import shown_qimage
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.ui_scale import scaled_px
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -98,7 +99,7 @@ class DualImageView(QWidget):
 
         self._title = QLabel("")
         title_font = QFont("Segoe UI")
-        title_font.setPixelSize(12)
+        title_font.setPixelSize(scaled_px(12))
         self._title.setFont(title_font)
         self._title.setStyleSheet("color: #bbb; padding: 4px 8px; background: #1a1a1a;")
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)

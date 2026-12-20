@@ -24,6 +24,7 @@ from Imervue.gpu_image_view.overlay_style import (
     _FONT_SEGOE_UI,
     _rgba_to_pixmap,
 )
+from Imervue.system.ui_scale import scaled_px
 
 # Filmstrip band background + current-item highlight (amber, matching the
 # tile-wall keyboard focus ring).
@@ -108,7 +109,7 @@ class OverlayFilmstripMixin:
         lang = view.main_window.language_wrapper.language_word_dict
         text = lang.get("status_loading_image", "Loading image...")
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(14)
+        font.setPixelSize(scaled_px(14))
         painter.setFont(font)
         fm = painter.fontMetrics()
         pad_x, pad_y = 16, 8
@@ -129,7 +130,7 @@ class OverlayFilmstripMixin:
         )
         hint = lang.get("missing_relocate_hint", "Right-click to reveal or relocate")
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(15)
+        font.setPixelSize(scaled_px(15))
         painter.setFont(font)
         fm = painter.fontMetrics()
         box_w = min(view.width() - 40, max(320, fm.horizontalAdvance(title) + 48))
