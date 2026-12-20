@@ -3345,4 +3345,6 @@ japanese_word_dict = {
     "preferences_section_theme": "テーマ",
     "preferences_section_browsing": "閲覧",
     "preferences_section_confirmations": "確認",
+    "culling_auto_run": "自動選別を実行",
+    "culling_auto_scope": "選択した {n} 枚の写真が対象",
 }

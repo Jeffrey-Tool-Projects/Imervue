@@ -2750,7 +2750,7 @@ or every selected tile, ``Shift + X`` to reject, ``U`` to unflag. ``Filter`` >
 rejects** button that permanently removes the flagged files from disk. The same
 dialog's **Pick sharpest per similar group** button groups the folder's
 near-duplicates by perceptual hash, scores each by sharpness, and marks the
-sharpest frame of every group as a pick and the rest as rejects.
+sharpest frame of every group as a pick and the rest as rejects. The Culling dialog's auto-cull offers three methods — sharpest per similar group, blurry photos, low-quality photos — and runs in the background; the right-click ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` entries open it on the selection.
 
 Staging Tray
 ^^^^^^^^^^^^

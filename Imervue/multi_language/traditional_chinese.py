@@ -3329,4 +3329,6 @@ traditional_chinese_word_dict = {
     "preferences_section_theme": "主題",
     "preferences_section_browsing": "瀏覽",
     "preferences_section_confirmations": "確認問題",
+    "culling_auto_run": "執行自動篩選",
+    "culling_auto_scope": "針對選取的 {n} 張相片",
 }

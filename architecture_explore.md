@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 955 | 176,085 |
+| `tests/` | 956 | 176,195 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,659 |
-| `Imervue/gui/` | 263 | 41,747 |
+| `Imervue/gui/` | 263 | 41,777 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,617 |
-| `Imervue/multi_language/` | 9 | 17,157 |
+| `Imervue/multi_language/` | 9 | 17,167 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
-| `Imervue/library/` | 52 | 5,443 |
-| `Imervue/menu/` | 25 | 4,213 |
+| `Imervue/library/` | 53 | 5,503 |
+| `Imervue/menu/` | 25 | 4,198 |
 | `Imervue/` 根層 | 17 | 2,201 |
 | `Imervue/plugin/` | 24 | 3,486 |
 | `Imervue/system/` | 37 | 3,963 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 16,876 |
+| `plugins/`（19 個外掛） | 94 | 16,878 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,034** | **361,480** |
+| **總計** | **2,036** | **361,677** |
 
-其中 `Imervue/` 套件本身 971 檔 / 166,310 行。
+其中 `Imervue/` 套件本身 972 檔 / 166,395 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -305,11 +305,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3376 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3332 | 繁體中文 |
-| `chinese.py` | 3332 | 簡體中文 |
-| `japanese.py` | 3348 | 日文 |
-| `korean.py` | 3351 | 韓文 |
+| `english.py` | 3378 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3334 | 繁體中文 |
+| `chinese.py` | 3334 | 簡體中文 |
+| `japanese.py` | 3350 | 日文 |
+| `korean.py` | 3353 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -631,6 +631,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `capture_time.py` | 99 | 批次位移 EXIF 時間戳（`exif_capture_time` 只讀 EXIF、`write_capture_time` 就地改寫三個日期；Edit Capture Time 對話框用） |
 | `date_import.py` | 101 | 依拍攝日匯入到日期資料夾 |
 | `gpx_geotag.py` | 132 | GPX 軌跡對時取得座標（`match_photos` 對整批；Geotag from GPX Track 對話框用） |
+| `cull_plans.py` | 60 | 自動篩選規劃（不寫旗標）：`plan_auto_cull` 支援相似照片保留最清楚、模糊、低品質三種方法，由 Culling 對話框在背景執行緒呼叫 |
 | `auto_cull.py` | 60 | 依銳利度自動剔除模糊（每張經檢視器的 `decode_image` 讀成最長邊 512 px：RAW 走內嵌預覽、HEIC 可讀、已轉正；讀不了的跳過） |
 | `quality_cull.py` | 57 | 依綜合技術品質剔除（每張經檢視器的 `decode_image` 讀成最長邊 512 px：RAW 走內嵌預覽、HEIC 可讀、已轉正；讀不了的跳過） |
 | `group_cull.py` | 95 | 每組保留最佳一張 |
@@ -650,7 +651,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-263 個檔、41,747 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+263 個檔、41,777 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -814,7 +815,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `optimize_dialog.py`(112) 目標檔案大小 · `gif_video_dialog.py`(414) 多張圖做 GIF／MP4（ffmpeg 由 `video_frames.find_ffmpeg` 找）（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
 `web_gallery_dialog.py`(160) · `slideshow_mp4_dialog.py`(194) · `image_organizer_dialog.py`(221) 圖片整理對話框：預覽計畫樹、開始／進度／結果、搬移後經 `follow_saved_data` 在 GUI 執行緒重新對應評分等資料（re-export 規劃與 worker 的名稱） · `image_organizer_plan.py`(106) 整理規劃純邏輯（不依賴 Qt）：掃描資料夾、依日期／解析度／類型／大小／固定張數分組（`plan_organization`） · `image_organizer_worker.py`(109) `_OrganizerWorker`（QThread：逐組複製或搬移、同名加 `_N`、帶上 sidecar，`result_ready` 一定發出） · `image_organizer_ui.py`(169) `OrganizerLayoutMixin`：來源、規則、各規則選項、輸出、複製／搬移、預覽樹與按鈕列 ·
 `duplicate_detection_dialog.py`(310) 重複圖片對話框：檔案雜湊 + pHash 掃描、結果樹與縮圖（re-export 掃描與分群名稱） · `duplicate_detection_scan.py`(148) `_ScanWorker`（QThread：MD5 精確比對或 dHash 感知比對，逐檔發出進度與重複群組） · `duplicate_detection_clusters.py`(42) 重複分群純邏輯（不依賴 Qt）：union-find 依漢明距離合併、依掃描順序輸出群組 · `duplicate_detection_actions.py`(122) `DuplicateActionsMixin`：「選取多餘」（保留最佳）與批次刪除（`FileDeleteWorker`、資源回收筒拒收時詢問永久刪除） · `image_sanitize_dialog.py`(390) 淨化重繪對話框（剝除所有隱藏資料；re-export 核心與 worker 的名稱） · `image_sanitize_core.py`(314) 淨化純邏輯（不依賴 Qt）：從原始像素重建、LSB 擾亂、可選放大（`UpscaleSpec`）、日期 + 亂數命名、`SanitizeSettings` · `image_sanitize_worker.py`(130) `_SanitizeWorker`（QThread：先備妥傳統縮放或 ONNX session，再逐檔淨化，遞迴時鏡像子資料夾）·
-`exif_strip_dialog.py`(319) EXIF 批次清除（覆寫原檔走 `replace_atomically`；另存的 `_clean` 副本經 `free_names` 挑名） · `token_rename_dialog.py`(125) · `culling_dialog.py`(263) 挑片（刪除 reject 後以 `sync_tile_grid_incremental` 只拿掉被刪的格子） ·
+`exif_strip_dialog.py`(319) EXIF 批次清除（覆寫原檔走 `replace_atomically`；另存的 `_clean` 副本經 `free_names` 挑名） · `token_rename_dialog.py`(125) · `culling_dialog.py`(293) 挑片（自動篩選三種方法、可帶選取範圍，`cull_plans` 在背景規劃；刪除 reject 後以 `sync_tile_grid_incremental` 只拿掉被刪的格子） ·
 `ai_upscale_dialog.py`(303) AI 放大對話框外殼：來源／模型／倍率／覆寫／輸出各列與 `open_ai_upscale*` 入口；re-export 引擎與 worker 的名稱 · `ai_upscale_dialog_run.py`(121) `UpscaleRunMixin` 執行流程：檢查選項、AI 模型先經 `ensure_dependencies`、啟動 worker 並向 `job_registry` 登記重試 factory、結束時重設控制項、toast、覆寫後重載檢視器 · `ai_upscale_engine.py`(216) 純邏輯（不 import Qt）：Real-ESRGAN 模型登錄（固定 HuggingFace revision）、傳統重取樣方法、資料夾掃描、模型下載、ONNX 分塊推論與 provider 順序 · `ai_upscale_worker.py`(155) `_UpscaleWorker` QThread：逐張放大、記錄 `JobState`、模型下載或 session 建立失敗也一定發出 `result_ready`
 
 #### 相片庫 / 中繼資料 / 搜尋
@@ -855,7 +856,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `right_click_maintenance.py` | 90 | Run library maintenance and ordered staging-tray operations. |
 | `right_click_pages.py` | 87 | Split and combine multipage documents with read-error reporting. |
 | `right_click_batch.py` | 75 | Build batch commands with trigger-time selection evaluation. |
-| `right_click_metadata.py` | 133 | Run metadata, culling, orientation and dated-import batches with count reporting. |
+| `right_click_metadata.py` | 118 | Run metadata, culling, orientation and dated-import batches with count reporting. |
 | `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
 | `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
 | `file_menu.py` | 598 | 開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |

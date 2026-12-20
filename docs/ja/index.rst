@@ -2334,7 +2334,7 @@ XML 解析は ``defusedxml`` を通しており、XXE や billion-laughs 攻撃�
 Pick、``Shift + X`` で Reject、``U`` でフラグ解除。``Filter`` > ``By Cull
 State`` で状態別に表示、``Extra Tools`` > ``Workflow`` > ``Culling`` ダイアログには
 **Delete all rejects** ボタンがあり、Reject フラグのファイルをディスクから
-永久削除できます。
+永久削除できます。Culling ダイアログの自動選別は 3 つの方法（似た写真のグループごとに最もシャープな 1 枚、ぼやけた写真、低品質の写真）から選べ、バックグラウンドで実行されます。右クリックの ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` は選択範囲を対象にこのダイアログを開きます。
 
 ステージングトレイ
 ^^^^^^^^^^^^^^^^^^

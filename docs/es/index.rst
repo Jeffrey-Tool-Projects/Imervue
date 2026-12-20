@@ -2829,7 +2829,7 @@ Un marcador de descarte de tres estados. Pulse ``P`` para marcar la imagen
 actual o cada mosaico seleccionado, ``Shift + X`` para rechazar, ``U`` para quitar la marca.
 ``Filter`` > ``By Cull State`` muestra sólo picks, rejects o sin marcar. ``Extra Tools`` >
 ``Workflow`` > ``Culling`` aplica el filtro mediante un diálogo y también expone un botón **Delete all
-rejects** que elimina permanentemente del disco los archivos marcados.
+rejects** que elimina permanentemente del disco los archivos marcados. El descarte automático del diálogo de Culling ofrece tres métodos — la más nítida de cada grupo de fotos similares, fotos borrosas, fotos de baja calidad — y se ejecuta en segundo plano; las entradas del menú contextual ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` lo abren sobre la selección.
 
 Bandeja de preparación
 ^^^^^^^^^^^^^^^^^^^^^^

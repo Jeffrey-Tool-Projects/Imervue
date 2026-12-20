@@ -2838,7 +2838,7 @@ Un indicateur de tri à trois états. Appuyez sur ``P`` pour sélectionner l'ima
 courante ou chaque vignette sélectionnée, ``Shift + X`` pour rejeter, ``U`` pour retirer le marquage. ``Filtre`` >
 ``Par état de tri`` n'affiche que les sélections, les rejets ou les non marqués. ``Extra Tools`` >
 ``Workflow`` > ``Culling`` applique le filtre via une boîte de dialogue et expose également un bouton **Delete all
-rejects** qui supprime définitivement du disque les fichiers marqués.
+rejects** qui supprime définitivement du disque les fichiers marqués. Le tri automatique de la boîte Culling propose trois méthodes — la plus nette de chaque groupe de photos similaires, les photos floues, les photos de faible qualité — et s'exécute en arrière-plan ; les entrées du menu contextuel ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` l'ouvrent sur la sélection.
 
 Plateau de mise à disposition
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

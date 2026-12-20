@@ -64,6 +64,9 @@ class _FakeViewer:
     def load_tile_grid_async(self, paths):
         self.loaded = list(paths)
 
+    def update(self):
+        """The wall repaints after an auto-cull flags photos."""
+
 
 @pytest.fixture(autouse=True)
 def _incremental_sync(monkeypatch):
@@ -341,3 +344,34 @@ def test_cull_states_follow_each_write_and_stay_cached_between():
     assert image_index.cull_states() is cached          # no query until the next write
     image_index.set_cull_state("x.png", image_index.CULL_REJECT)
     assert image_index.cull_states() == {"x.png": "reject"}
+
+
+def test_the_dialog_offers_three_methods_and_a_selection_scope(qapp, fake_ui):
+    from Imervue.library.cull_plans import METHOD_BLURRY, METHODS
+    dlg = CullingDialog(fake_ui, paths=["a.png", "b.png"])
+    try:
+        assert [dlg._method.itemData(i) for i in range(dlg._method.count())] == list(METHODS)
+        dlg.select_method(METHOD_BLURRY)
+        assert dlg._method.currentData() == METHOD_BLURRY
+        from PySide6.QtWidgets import QLabel
+        labels = [label.text() for label in dlg.findChildren(QLabel)]
+        assert "On the 2 selected photo(s)" in labels
+    finally:
+        dlg.deleteLater()
+
+
+def test_a_blurry_run_flags_only_unflagged_photos_and_says_so(qapp, fake_ui, tmp_path):
+    from Imervue.library.cull_plans import METHOD_BLURRY
+    paths = _make_images(tmp_path, 2)
+    image_index.set_cull_state(paths[0], image_index.CULL_PICK)
+    dlg = CullingDialog(fake_ui, paths=paths)
+    toasts: list = []
+    dlg._toast = lambda key, fallback, **fmt: toasts.append(fallback.format(**fmt))
+    try:
+        dlg.select_method(METHOD_BLURRY)
+        dlg._on_auto_cull_done([], list(paths))
+        assert image_index.get_cull_state(paths[0]) == image_index.CULL_PICK
+        assert image_index.get_cull_state(paths[1]) == image_index.CULL_REJECT
+        assert toasts == ["Flagged 1 blurry photo(s) as reject"]
+    finally:
+        dlg.deleteLater()

@@ -2787,7 +2787,7 @@ e também expõe um botão **Excluir todas as rejeitadas** que remove permanente
 arquivos marcados do disco. O botão **Escolher a mais nítida por grupo similar** da mesma
 caixa de diálogo agrupa as quase duplicatas da pasta por hash perceptual, pontua cada uma
 pela nitidez e marca o quadro mais nítido de cada grupo como escolhido e o restante como
-rejeitado.
+rejeitado. O descarte automático do diálogo Culling oferece três métodos — a mais nítida de cada grupo de fotos semelhantes, fotos borradas, fotos de baixa qualidade — e roda em segundo plano; as entradas do menu de contexto ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` o abrem sobre a seleção.
 
 Bandeja de Staging
 ^^^^^^^^^^^^^^^^^^

@@ -3373,4 +3373,6 @@ english_word_dict = {
     "preferences_section_theme": "Theme",
     "preferences_section_browsing": "Browsing",
     "preferences_section_confirmations": "Confirmations",
+    "culling_auto_run": "Run Auto-cull",
+    "culling_auto_scope": "On the {n} selected photo(s)",
 }

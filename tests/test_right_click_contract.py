@@ -34,8 +34,6 @@ def test_current_path_policy(images, zoom, index, error, expected):
     [
         ("_tag_by_location", "Imervue.image.geo_keywords", "tag_paths_by_location", False),
         ("_index_keywords", "Imervue.library.keyword_index", "import_keywords_to_index", False),
-        ("_auto_cull_blurry", "Imervue.library.auto_cull", "auto_cull_blurry", True),
-        ("_auto_cull_low_quality", "Imervue.library.quality_cull", "auto_cull_low_quality", True),
     ],
 )
 @pytest.mark.parametrize("count,has_toast", [(0, True), (2, True), (2, False)])
@@ -157,3 +155,20 @@ def test_delete_gates_do_not_require_nonempty_selection(qapp, monkeypatch):
         assert calls == ["selected", "current"]
     finally:
         menu.deleteLater()
+
+
+@pytest.mark.parametrize(("name", "method"), [
+    ("_auto_cull_blurry", "blurry"), ("_auto_cull_low_quality", "low_quality"),
+])
+def test_right_click_auto_cull_runs_in_the_culling_dialog(monkeypatch, name, method):
+    """Both scored every selected photo on the GUI thread; the dialog plans them off it."""
+    from types import SimpleNamespace
+
+    from Imervue.gui import culling_dialog
+    opened: list = []
+    monkeypatch.setattr(culling_dialog, "open_culling",
+                        lambda ui, *, paths=None, method=None: opened.append((ui, paths, method)))
+    window = object()
+    view = SimpleNamespace(main_window=window, selected_tiles=["b", "a"])
+    getattr(menu_api, name)(view)
+    assert opened == [(window, ["b", "a"], method)]

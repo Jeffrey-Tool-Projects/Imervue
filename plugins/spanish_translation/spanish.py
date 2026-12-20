@@ -2005,4 +2005,6 @@ spanish_word_dict.update({
     "preferences_section_theme": "Tema",
     "preferences_section_browsing": "Navegación",
     "preferences_section_confirmations": "Confirmaciones",
+    "culling_auto_run": "Ejecutar descarte automático",
+    "culling_auto_scope": "Sobre las {n} foto(s) seleccionada(s)",
 })

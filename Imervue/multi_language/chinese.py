@@ -3329,4 +3329,6 @@ chinese_word_dict = {
     "preferences_section_theme": "主题",
     "preferences_section_browsing": "浏览",
     "preferences_section_confirmations": "确认问题",
+    "culling_auto_run": "执行自动筛选",
+    "culling_auto_scope": "针对选取的 {n} 张照片",
 }

@@ -2866,7 +2866,7 @@ jede ausgewählte Kachel zu picken, ``Shift + X`` zum Verwerfen, ``U`` zum Entfe
 des Flags. ``Filter`` > ``By Cull State`` zeigt nur Picks, Rejects oder Ungeflaggte
 an. ``Extra Tools`` > ``Workflow`` > ``Culling`` wendet den Filter über einen Dialog an und stellt
 außerdem eine Schaltfläche **Delete all rejects** zur Verfügung, die die geflaggten
-Dateien dauerhaft von der Festplatte entfernt.
+Dateien dauerhaft von der Festplatte entfernt. Das Auto-Culling im Culling-Dialog bietet drei Methoden — schärfstes Bild je Gruppe ähnlicher Fotos, unscharfe Fotos, Fotos geringer Qualität — und läuft im Hintergrund; die Kontextmenü-Einträge ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` öffnen ihn für die Auswahl.
 
 Staging-Tray
 ^^^^^^^^^^^^

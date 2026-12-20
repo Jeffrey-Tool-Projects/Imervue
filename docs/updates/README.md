@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-07 | 2026-12-21 | One auto-cull: three methods in the Culling dialog, all off the GUI thread | #done #ux #culling | [2026-12](2026-12.md) |
 | U-20261221-06 | 2026-12-21 | Hint text keeps WCAG AA contrast on every theme | #done #ux #accessibility | [2026-12](2026-12.md) |
 | U-20261221-05 | 2026-12-21 | Preferences: titled sections, a search field and a theme that applies at once | #done #ux #preferences | [2026-12](2026-12.md) |
 | U-20261221-04 | 2026-12-21 | Paint crash recovery is offered at start-up with a Restore button | #done #ux #paint #recovery | [2026-12](2026-12.md) |
@@ -156,6 +157,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 70 |
+| [2026-12.md](2026-12.md) | 2026-12 | 71 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

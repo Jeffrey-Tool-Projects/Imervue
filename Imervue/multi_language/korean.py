@@ -3348,4 +3348,6 @@ korean_word_dict = {
     "preferences_section_theme": "테마",
     "preferences_section_browsing": "탐색",
     "preferences_section_confirmations": "확인",
+    "culling_auto_run": "자동 선별 실행",
+    "culling_auto_scope": "선택한 사진 {n}장 대상",
 }

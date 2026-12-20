@@ -2405,7 +2405,7 @@ XML 解析通过 ``defusedxml`` 进行，避免 XXE / billion-laughs 等攻击�
 三态分拣旗标。``P`` 将当前或选中的所有 tile 标为 Pick；
 ``Shift + X`` 标为 Reject；``U`` 取消。``Filter`` > ``By Cull State`` 可只
 显示某种状态；``Extra Tools`` > ``Workflow`` > ``Culling`` 提供对话框并带有
-**Delete all rejects** 按钮，可从磁盘永久删除被淘汰文件。
+**Delete all rejects** 按钮，可从磁盘永久删除被淘汰文件。Culling 对话框的自动筛选提供三种方法（每组相似照片保留最清晰的、模糊照片、低质量照片），并在后台执行；右键菜单的 ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` 会针对选取的照片打开它。
 
 暂存篮
 ^^^^^^

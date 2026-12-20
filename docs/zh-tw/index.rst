@@ -2239,7 +2239,7 @@ XML 解析透過 ``defusedxml`` 進行，避免 XXE / billion-laughs 等攻擊�
 三態分揀旗標。``P`` 將目前圖片或所有選取 tile 標為 Pick；
 ``Shift + X`` 標為 Reject；``U`` 取消旗標。``Filter`` > ``By Cull State`` 可
 只顯示某一種狀態；``Extra Tools`` > ``Workflow`` > ``Culling`` 提供對話框介面並附有
-**Delete all rejects** 按鈕，可從磁碟永久刪除被淘汰的檔案。
+**Delete all rejects** 按鈕，可從磁碟永久刪除被淘汰的檔案。Culling 對話框的自動篩選提供三種方法（每組相似相片保留最清楚的、模糊相片、低品質相片），並在背景執行；右鍵選單的 ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` 會針對選取的相片開啟它。
 
 暫存籃
 ^^^^^^

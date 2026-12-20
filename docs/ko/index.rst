@@ -2505,7 +2505,7 @@ XMP 내보내기의 값으로 사용됩니다.
 Pick, ``Shift + X``\ 는 Reject, ``U``\ 는 해제합니다. ``Filter`` > ``By Cull
 State``로 특정 상태만 표시할 수 있고, ``Extra Tools`` > ``Workflow`` > ``Culling`` 대화
 상자에는 **Delete all rejects** 버튼이 있어 Reject 플래그된 파일을 디스크
-에서 영구 삭제할 수 있습니다.
+에서 영구 삭제할 수 있습니다. Culling 대화상자의 자동 선별은 세 가지 방법(비슷한 사진 묶음마다 가장 선명한 사진, 흐린 사진, 품질 낮은 사진)을 제공하고 백그라운드에서 실행됩니다. 오른쪽 클릭 메뉴의 ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` 항목은 선택한 사진을 대상으로 이 대화상자를 엽니다.
 
 스테이징 트레이
 ^^^^^^^^^^^^^^^
