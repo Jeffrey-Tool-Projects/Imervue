@@ -26,7 +26,7 @@ from Imervue.gpu_image_view.actions.keyboard_actions import (
 )
 from Imervue.gpu_image_view.actions.search_dialog import open_search_dialog
 from Imervue.gpu_image_view.actions.slideshow import open_slideshow_dialog
-from Imervue.gui.annotation_dialog import open_annotation_for_path
+from Imervue.gui.annotation_dialog import annotate_in_modify
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -323,7 +323,7 @@ class KeyActionDispatcher:
             return
         images = view.model.images
         if images and 0 <= view.current_index < len(images):
-            open_annotation_for_path(view, images[view.current_index])
+            annotate_in_modify(view, images[view.current_index])
 
     def _toggle_histogram(self) -> None:
         view = self.view

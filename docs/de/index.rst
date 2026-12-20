@@ -429,7 +429,7 @@ Bilder bearbeiten (Modify-Tab)
 
 Wechseln Sie oben im Fenster zum **Modify**-Tab, um in den Bearbeitungsmodus zu gelangen.
 Im Deep-Zoom-Modus öffnet auch Rechtsklick > ``Modify`` > ``Develop`` das aktuelle Bild hier;
-``E`` (oder Rechtsklick > ``Modify`` > ``Annotate``) öffnet es stattdessen im separaten Annotationseditor.
+``E`` (oder Rechtsklick > ``Modify`` > ``Annotate``) öffnet es hier mit der Annotate-Seite; der separate Annotationseditor bleibt Bildern aus der Zwischenablage vorbehalten, die keine Datei haben.
 
 ::
 
@@ -2561,7 +2561,7 @@ Bearbeiten
    * - Taste
      - Aktion
    * - ``E``
-     - Annotationseditor öffnen
+     - Das aktuelle Bild im Modify-Tab annotieren
    * - ``R``
      - Im Uhrzeigersinn drehen
    * - ``Shift + R``

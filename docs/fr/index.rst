@@ -426,7 +426,7 @@ Basculez le navigateur d'images entre la grille de vignettes et une liste détai
 
 Passez à l'onglet **Modify** en haut de la fenêtre pour entrer en mode édition.
 En mode Deep Zoom, un clic droit > ``Modify`` > ``Develop`` ouvre aussi l'image courante dans cet onglet ;
-``E`` (ou clic droit > ``Modify`` > ``Annotate``) l'ouvre plutôt dans l'éditeur d'annotation séparé.
+``E`` (ou clic droit > ``Modify`` > ``Annotate``) l'ouvre ici sur la page Annotate ; l'éditeur d'annotation séparé reste pour les images du presse-papiers, qui n'ont pas de fichier.
 
 ::
 
@@ -2537,7 +2537,7 @@ Navigation
    * - Touche
      - Action
    * - ``E``
-     - Ouvrir l'éditeur d'annotation
+     - Annoter l'image courante dans l'onglet Modify
    * - ``R``
      - Rotation horaire
    * - ``Shift + R``

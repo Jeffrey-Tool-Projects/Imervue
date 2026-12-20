@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 969 | 177,859 |
+| `tests/` | 969 | 177,907 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 242 | 46,519 |
-| `Imervue/gui/` | 267 | 42,392 |
+| `Imervue/gui/` | 267 | 42,410 |
 | `Imervue/image/` | 154 | 16,379 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,622 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
 | `Imervue/multi_language/` | 9 | 17,367 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,919 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,060** | **365,291** |
+| **總計** | **2,060** | **365,363** |
 
-其中 `Imervue/` 套件本身 983 檔 / 168,304 行。
+其中 `Imervue/` 套件本身 983 檔 / 168,328 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -479,7 +479,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `gpu_image_view.py` | 358 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
-| `view_recipe.py` | 87 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
+| `view_recipe.py` | 93 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖（`annotate=True` 時切到註解頁）、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
 | `view_browse_actions.py` | 100 | `ViewBrowseActionsMixin`：當前路徑、狀態列同步、書籤切換、剪貼簿貼上、快捷鍵動作、瀏覽歷史、色標／cull、隨機跳圖、縮放位置記憶與本地化 toast |
 | `view_resources.py` | 216 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 123 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
@@ -652,7 +652,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-267 個檔、42,392 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+267 個檔、42,410 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -673,7 +673,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `develop_adjustments.py` | 130 | `DevelopAdjustmentsMixin`：顯影／進階滑桿對應 recipe 與標籤、抑制回授、旋轉／翻轉／重設（僅預覽，重設才提交） |
 | `develop_preview.py` | 169 | `PreviewScheduler`：每面板至多一個低解析與一個完整 worker，最新請求覆蓋等待項目，版本與取消雙重守衛；QImage 在背景準備，UI queued signal 安装；sender 由 application 持有至 queued delete |
 | `develop_preview_panel.py` | 172 | `DevelopPreviewMixin`：拖曳低解析／防抖完整品質、幾何座標與狀態、過期結果檢查；按住反斜線比較未調整的相片（`geometry_only`、`_hold_to_compare`）；儲存／破壞性效果先取得完整像素，避免保存暫時預覽 |
-| `develop_right_panel.py` | 374 | `DevelopRightPanelMixin`（繼承 `DevelopSaveControlsMixin`）：顯影／註解分類、可展開進階滑桿、裁切控制與提示；共用覆寫／副本入口，Reset 與 Undo/Redo 分列適應窄欄；單層可捲動面板 |
+| `develop_right_panel.py` | 380 | `DevelopRightPanelMixin`（繼承 `DevelopSaveControlsMixin`）：顯影／註解分類、可展開進階滑桿、裁切控制與提示；共用覆寫／副本入口，Reset 與 Undo/Redo 分列適應窄欄；單層可捲動面板 |
 | `annotation_canvas.py` | 233 | 註解畫布的 Qt 訊號、狀態與公開 API（`compare_requested`、`show_compare`）；組合輸入、選取、樣式、視埠與既有繪製／裁切功能，保留舊 helper／undo command 匯入位置；建立時注入可替換的完整品質 resolver，保護烘焙／存檔 |
 | `annotation_commands.py` | 86 | 新增、刪除與移動／縮放的 undo commands；保留順序、選取狀態與獨立座標快照 |
 | `annotation_geometry.py` | 110 | 原生尺寸 fit、線段距離、八方向控點、端點縮放與文字字型邊界的座標運算 |
@@ -687,7 +687,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `annotation_drawing.py` | 418 | `AnnotationDrawingMixin`：各種標註與九種筆刷的 QPainter 繪製、選取控點、裁切遮罩；`HANDLE_SIZE` |
 | `annotation_crop.py` | 172 | `AnnotationCropMixin`：裁切工具的比例、控點命中與拖曳；`handle_cursor()` |
 | `annotation_destructive.py` | 252 | `AnnotationDestructiveMixin` + `_BakeDestructiveCommand`：先解析完整品質，再顯示馬賽克／模糊強度對話框、區域預覽與烘焙進底圖 |
-| `annotation_dialog.py` | 806 | macOS Preview 式標註對話框（編輯器版面、工具、快捷鍵、狀態列）；左側工具鈕與兩側面板寬度依標籤與 UI 縮放計算，不再寫死像素 |
+| `annotation_dialog.py` | 818 | macOS Preview 式標註對話框（只剩剪貼簿影像與沒有 Modify 分頁時使用；`annotate_in_modify` 把 E／Annotate 導到 Modify 分頁；編輯器版面、工具、快捷鍵、狀態列）；左側工具鈕與兩側面板寬度依標籤與 UI 縮放計算，不再寫死像素 |
 | `annotation_file_actions.py` | 202 | `AnnotationFileActionsMixin`：標註的存檔／另存（`.tmp` 原子寫入；寫回原檔時經 `save_over_source` 保留 metadata）；模組層 `ask_save_as_path`（無法寫出的副檔名補 `.png`）/ `write_annotated` 也供 Modify 分頁在 RAW／HEIC／多影格上改存副本、複製到剪貼簿、存／讀 `.imervue_annot.json` 專案 |
 | `dialog_rows.py` | 246 | 批次／資料夾／單張工具對話框共用的列與路徑挑選：`save_path_into()` / `open_path_into()`（檔案對話框選到的路徑寫入輸入框；`save_path_into` 也回傳它，取消時回傳 None）、`may_replace()`（目標已存在又不是存檔對話框確認過的，經 `ask_to_replace()` 問要不要取代，預設不取代）、`PathListConfirmation` / `confirm_paths()`（逐一列出檔案、預設取消的確認，永久刪除用）、`confirm_once(parent, key, title, text)`（帶「不再詢問」的是／否確認，Yes 且勾選才記入 `skipped_confirmations`，`reset_skipped_confirmations()` 全部重問；測試以 `_ask_with_dont_ask_again` 自動回答）、`confirm(parent, title, text)`（刪除、清空、覆寫前的是／否確認，預設「否」；Qt 自己會把「是」設成預設，所有 `QMessageBox.question` 都要指定預設按鈕，`test_questions_default_to_no` 守著）、`image_save_filter()`（PNG / JPEG / TIFF 存檔篩選）；`path_browse_row()`（路徑輸入框＋瀏覽…）、`folder_picker_row()`（再加前置標籤）、`quality_slider()`（「品質：N」標籤＋0–100 滑桿）、`action_button_row()`（靠右按鈕列）；檔案對話框與顯示切換由呼叫端負責 |
 | `color_swatch.py` | 46 | `ColorSwatchButton`：以目前顏色填滿的按鈕，點擊開啟 `QColorDialog`，`rgb()` 讀回（邊框與說明文字對話框用） |
@@ -765,7 +765,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
 | `command_palette.py` | 238 | 選單 QAction 模糊搜尋、停用原因與不中斷回饋；依穩定識別碼保存最多 64 個最近／常用命令 |
 | `menu_tree.py` | 64 | 不經 `QAction.menu()` 走訪選單樹（`submenu_index` / `iter_menu_actions`），見 §10.10；`shown_text()` 把標籤轉回選單實際顯示的文字（去掉助記符、`&&` 顯示為 `&`） |
-| `modify_actions_widget.py` | 206 | 共用的 Modify 動作按鈕組（選單與右鍵共用）；按鈕用 `uniform_button_size` 依標籤定尺寸 |
+| `modify_actions_widget.py` | 206 | 共用的 Modify 動作按鈕組（選單與右鍵共用；Annotate 走 `annotate_in_modify` 切到 Modify 分頁）；按鈕用 `uniform_button_size` 依標籤定尺寸 |
 | `tab_sizing.py` | 38 | 主工作區、檢視器圖片、繪圖文件和側欄分頁共用字級調整，依視窗寬度與介面縮放更新並保留捲動按鈕 |
 | `main_tab_nav.py` | 47 | Modify/Paint 分頁左右鍵的純路由決策 |
 | `screen_fit.py` | 62 | 換螢幕時主視窗自適應的純幾何 |

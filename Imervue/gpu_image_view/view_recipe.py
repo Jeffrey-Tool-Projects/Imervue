@@ -19,8 +19,12 @@ class ViewRecipeMixin:
         """Access the modify panel from the main window (may be None in tests)."""
         return getattr(self.main_window, "modify_panel", None)
 
-    def open_develop_panel(self):
-        """Switch to the Modify tab in the main QTabWidget and bind."""
+    def open_develop_panel(self, *, annotate: bool = False):
+        """Switch to the Modify tab in the main QTabWidget and bind.
+
+        *annotate* also turns its properties to the Annotate page — what E
+        and Modify > Annotate open, rather than a separate editor window.
+        """
         panel = self._develop_panel
         if panel is None:
             return
@@ -33,6 +37,8 @@ class ViewRecipeMixin:
         main_tabs = getattr(self.main_window, "_main_tabs", None)
         if main_tabs is not None and main_tabs.count() > 1:
             main_tabs.setCurrentIndex(1)
+        if annotate and hasattr(panel, "show_annotate_page"):
+            panel.show_annotate_page()
 
     def _on_recipe_committed(self, path, old_recipe, new_recipe):
         """Panel committed a new recipe — push undo command + reload."""

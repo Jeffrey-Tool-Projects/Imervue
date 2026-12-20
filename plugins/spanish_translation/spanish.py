@@ -62,7 +62,7 @@ spanish_word_dict.update({
     "keyboard_control_delete_tip": "Pulse Supr para mover imágenes a la papelera (modos miniatura y Zoom Profundo)",
     "keyboard_r_tip": "En Zoom Profundo, pulse R / Mayús+R para rotar en sentido horario / antihorario",
     "keyboard_home_tip": "Pulse Inicio para restablecer el zoom y la posición",
-    "keyboard_e_tip": "Pulse E para abrir el editor de imagen",
+    "keyboard_e_tip": "Pulsa E para anotar la imagen en la pestaña Modify",
     "keyboard_undo_tip": "Deshacer la última acción",
     "keyboard_redo_tip": "Rehacer la última acción deshecha",
     "keyboard_arrow_lr_tip": "En Zoom Profundo, pulse Izquierda / Derecha para cambiar imagen",

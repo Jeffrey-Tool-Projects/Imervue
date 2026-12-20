@@ -125,7 +125,7 @@ chinese_word_dict = {
     "keyboard_control_delete_tip": "按 Delete 将图片移至回收站（缩略图和 Deep zoom 模式均可）",
     "keyboard_r_tip": "Deep zoom 模式下按 R / Shift+R 顺时针/逆时针旋转",
     "keyboard_home_tip": "按 Home 重置缩放与位置至默认值",
-    "keyboard_e_tip": "按 E 打开图片编辑器",
+    "keyboard_e_tip": "按 E 在 Modify 标签标注图片",
     "keyboard_undo_tip": "撤销上一步操作",
     "keyboard_redo_tip": "重做上一步被撤销的操作",
     "keyboard_arrow_lr_tip": "Deep zoom 模式下按左/右键切换图片",

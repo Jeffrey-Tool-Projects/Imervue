@@ -813,7 +813,7 @@ Modern Dark 与 Modern Light 采用更清晰的导航、面板层次与键盘焦
 | F | 切换全屏 |
 | Shift+Tab | 切换剧场模式 |
 | R / Shift+R | 顺时针 / 逆时针旋转 |
-| E | 在标注编辑器中打开当前图片 |
+| E | 在 Modify 标签中标注当前图片 |
 | W / Shift+W | 适应宽度 / 高度 |
 | Shift+F | 适应窗口 |
 | - / = | 缩小 / 放大 |

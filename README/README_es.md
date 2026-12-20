@@ -865,7 +865,7 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 | F | Alternar pantalla completa |
 | Shift+Tab | Alternar modo cine (ocultar toda la interfaz) |
 | R / Shift+R | Rotar horario / antihorario |
-| E | Abrir la imagen actual en el editor de anotaciones |
+| E | Anotar la imagen actual en la pestaña Modify |
 | W / Shift+W | Ajustar a ancho / alto |
 | Shift+F | Ajustar a la ventana |
 | - / = | Alejar / acercar el zoom |

@@ -139,7 +139,7 @@ japanese_word_dict = {
     "keyboard_control_delete_tip": "Delete キーで画像をごみ箱に移動できます（サムネイル・Deep zoom 両モード対応）",
     "keyboard_r_tip": "Deep zoom モードでは R / Shift+R で時計回り/反時計回りに回転",
     "keyboard_home_tip": "Home キーでズームと位置をデフォルトにリセット",
-    "keyboard_e_tip": "E キーで画像エディターを開く",
+    "keyboard_e_tip": "E キーで画像を Modify タブで注釈",
     "keyboard_undo_tip": "直前の操作を元に戻す",
     "keyboard_redo_tip": "元に戻した操作をやり直す",
     "keyboard_arrow_lr_tip": "Deep zoom モードで左/右キーで画像を切り替え",

@@ -845,7 +845,7 @@ Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver
 | F | Alternar tela cheia |
 | Shift+Tab | Alternar modo cinema (esconder todo o chrome) |
 | R / Shift+R | Rotacionar CW / CCW |
-| E | Abrir a imagem atual no editor de anotações |
+| E | Anotar a imagem atual na aba Modify |
 | W / Shift+W | Ajustar à largura / altura |
 | Shift+F | Ajustar à janela |
 | - / = | Diminuir / aumentar o zoom |

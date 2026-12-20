@@ -816,7 +816,7 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 | F | 切換全螢幕 |
 | Shift+Tab | 切換劇場模式 |
 | R / Shift+R | 順時針 / 逆時針旋轉 |
-| E | 在註解編輯器中開啟目前的影像 |
+| E | 在 Modify 分頁中標註目前的影像 |
 | W / Shift+W | 適應寬度 / 高度 |
 | Shift+F | 適應視窗 |
 | - / = | 縮小 / 放大 |

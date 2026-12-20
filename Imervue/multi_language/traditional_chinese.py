@@ -125,7 +125,7 @@ traditional_chinese_word_dict = {
     "keyboard_control_delete_tip": "按 Delete 將圖片移至資源回收桶（縮圖和 Deep zoom 模式皆可）",
     "keyboard_r_tip": "Deep zoom 模式下按 R / Shift+R 順時針/逆時針旋轉",
     "keyboard_home_tip": "按 Home 重置縮放與位置至預設值",
-    "keyboard_e_tip": "按 E 開啟圖片編輯器",
+    "keyboard_e_tip": "按 E 在 Modify 分頁標註圖片",
     "keyboard_undo_tip": "復原上一步操作",
     "keyboard_redo_tip": "重做上一步被復原的操作",
     "keyboard_arrow_lr_tip": "Deep zoom 模式下按左/右鍵切換圖片",

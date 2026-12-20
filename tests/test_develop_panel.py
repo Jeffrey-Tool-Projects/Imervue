@@ -1195,3 +1195,21 @@ class TestAnnotationDrafts:
 def test_composed_crop(current, rect, expected):
     from Imervue.gui.develop_canvas_save import composed_crop
     assert composed_crop(current, rect) == expected
+
+
+def test_show_annotate_page_turns_the_properties_to_annotate(panel):
+    p, _ = panel
+    assert p._property_tabs.currentIndex() == 0          # Develop first
+    p.show_annotate_page()
+    assert p._property_tabs.currentIndex() == 1
+
+
+def test_show_annotate_page_without_the_right_panel_is_harmless(qapp):
+    from unittest.mock import MagicMock
+
+    from Imervue.gui.develop_panel import DevelopPanel
+    p = DevelopPanel(MagicMock())
+    try:
+        p.show_annotate_page()                               # no property tabs yet
+    finally:
+        p.deleteLater()

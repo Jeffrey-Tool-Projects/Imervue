@@ -873,7 +873,7 @@ Hover over controls, workspace tabs, menus and list or table items for tips. Mis
 | F | Toggle fullscreen |
 | Shift+Tab | Toggle theater mode (hide all chrome) |
 | R / Shift+R | Rotate CW / CCW |
-| E | Open the current image in the annotation editor |
+| E | Annotate the current image in the Modify tab |
 | W / Shift+W | Fit to width / height |
 | Shift+F | Fit to window |
 | - / = | Zoom out / in |

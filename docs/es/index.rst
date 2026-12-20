@@ -434,8 +434,8 @@ Editar imágenes (Pestaña Modify)
 
 Cambie a la pestaña **Modify** en la parte superior de la ventana para entrar en el modo
 de edición. En el modo Deep Zoom, clic derecho > ``Modify`` > ``Develop`` también abre aquí la
-imagen actual; ``E`` (o clic derecho > ``Modify`` > ``Annotate``), en cambio, la abre en el
-editor de anotaciones independiente.
+imagen actual; ``E`` (o clic derecho > ``Modify`` > ``Annotate``) la abre aquí con la página Annotate;
+el editor de anotaciones independiente queda para las imágenes del portapapeles, que no tienen archivo.
 
 ::
 
@@ -2527,7 +2527,7 @@ Edición
    * - Tecla
      - Acción
    * - ``E``
-     - Abrir el editor de anotaciones
+     - Anotar la imagen actual en la pestaña Modify
    * - ``R``
      - Rotar en sentido horario
    * - ``Shift + R``

@@ -817,7 +817,7 @@ Survolez les commandes, onglets, menus et éléments de listes ou de tableaux po
 | F | Basculer en plein écran |
 | Shift+Tab | Basculer le mode théâtre (masquer toute l'interface) |
 | R / Shift+R | Rotation horaire / antihoraire |
-| E | Ouvrir l'image courante dans l'éditeur d'annotation |
+| E | Annoter l'image courante dans l'onglet Modify |
 | W / Shift+W | Adapter à la largeur / hauteur |
 | Shift+F | Adapter à la fenêtre |
 | - / = | Zoom arrière / avant |

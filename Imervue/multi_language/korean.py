@@ -141,7 +141,7 @@ korean_word_dict = {
     "keyboard_control_delete_tip": "Delete 키로 이미지를 휴지통으로 이동할 수 있습니다 (썸네일 및 Deep zoom 모드)",
     "keyboard_r_tip": "Deep zoom 모드에서 R / Shift+R로 시계/반시계 방향 회전",
     "keyboard_home_tip": "Home 키로 확대/축소 및 위치를 기본값으로 초기화",
-    "keyboard_e_tip": "E 키로 이미지 편집기 열기",
+    "keyboard_e_tip": "E 키로 Modify 탭에서 이미지에 주석 달기",
     "keyboard_undo_tip": "마지막 작업을 실행 취소",
     "keyboard_redo_tip": "실행 취소한 작업을 다시 실행",
     "keyboard_arrow_lr_tip": "Deep zoom 모드에서 좌/우 키로 이미지 전환",

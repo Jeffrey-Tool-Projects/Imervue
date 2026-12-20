@@ -428,7 +428,7 @@ Editing Images (Modify Tab)
 
 Switch to the **Modify** tab at the top of the window to enter editing mode.
 In Deep Zoom, right-click > ``Modify`` > ``Develop`` also opens the current image here;
-``E`` (or right-click > ``Modify`` > ``Annotate``) opens it in the separate annotation editor instead.
+``E`` (or right-click > ``Modify`` > ``Annotate``) opens it here with the Annotate page showing; the separate annotation editor is left for clipboard images, which have no file.
 
 ::
 
@@ -2451,7 +2451,7 @@ Editing
    * - Key
      - Action
    * - ``E``
-     - Open the annotation editor
+     - Annotate the current image in the Modify tab
    * - ``R``
      - Rotate clockwise
    * - ``Shift + R``

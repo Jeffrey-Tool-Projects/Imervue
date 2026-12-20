@@ -428,7 +428,7 @@ Editando Imagens (Aba Modify)
 
 Mude para a aba **Modify** na parte superior da janela para entrar no modo de edição.
 No modo Deep Zoom, o clique com o botão direito > ``Modify`` > ``Develop`` também abre a imagem atual aqui;
-já ``E`` (ou clique com o botão direito > ``Modify`` > ``Annotate``) a abre no editor de anotações separado.
+já ``E`` (ou clique com o botão direito > ``Modify`` > ``Annotate``) a abre aqui com a página Annotate; o editor de anotações separado fica para imagens da área de transferência, que não têm arquivo.
 
 ::
 
@@ -2484,7 +2484,7 @@ Edição
    * - Tecla
      - Ação
    * - ``E``
-     - Abrir o editor de anotações
+     - Anotar a imagem atual na aba Modify
    * - ``R``
      - Rotacionar no sentido horário
    * - ``Shift + R``

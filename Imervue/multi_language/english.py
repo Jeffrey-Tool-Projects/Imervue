@@ -157,7 +157,7 @@ english_word_dict = {
     "keyboard_control_delete_tip": "Press Delete to move images to the Recycle Bin (thumbnail and Deep zoom modes)",
     "keyboard_r_tip": "In Deep zoom mode, press R / Shift+R to rotate clockwise / counter-clockwise",
     "keyboard_home_tip": "Press Home to reset zoom and position to default",
-    "keyboard_e_tip": "Press E to open the image editor",
+    "keyboard_e_tip": "Press E to annotate the image in the Modify tab",
     "keyboard_undo_tip": "Undo the last action",
     "keyboard_redo_tip": "Redo the last undone action",
     "keyboard_arrow_lr_tip": "In Deep zoom mode, press Left / Right to switch images",

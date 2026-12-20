@@ -753,6 +753,18 @@ class AnnotationDialog(QDialog):
 # Entry points (called from right-click menu / main window)
 # ---------------------------------------------------------------------------
 
+def annotate_in_modify(main_gui, path: str) -> None:
+    """Annotate *path* in the Modify tab; the separate editor only without one.
+
+    E and Modify > Annotate used to open a second editor window over the
+    one the Modify tab already is. *path* is the viewer's current image.
+    """
+    if getattr(main_gui, "_develop_panel", None) is not None:
+        main_gui.open_develop_panel(annotate=True)
+        return
+    open_annotation_for_path(main_gui, path)
+
+
 def open_annotation_for_path(
     main_gui: GPUImageView, path: str, default_tool: str = "",
 ) -> None:

@@ -864,7 +864,7 @@ Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie 
 | F | Vollbild umschalten |
 | Shift+Tab | Theater-Modus umschalten (Chrome verbergen) |
 | R / Shift+R | Drehen CW / CCW |
-| E | Aktuelles Bild im Annotationseditor öffnen |
+| E | Aktuelles Bild im Modify-Tab annotieren |
 | W / Shift+W | An Breite / Höhe anpassen |
 | Shift+F | An Fenster anpassen |
 | - / = | Herauszoomen / hineinzoomen |

@@ -260,6 +260,16 @@ def test_open_develop_panel_binds_current_image_and_switches_tab():
     assert tabs.index == 1
 
 
+def test_open_develop_panel_can_turn_to_the_annotate_page():
+    panel, tabs = _Panel(), _Tabs(3)
+    pages = []
+    panel.show_annotate_page = lambda: pages.append("annotate")
+    GPUImageView.open_develop_panel(_panel_host(["a"], 0, panel, tabs), annotate=True)
+    assert tabs.index == 1 and pages == ["annotate"]
+    GPUImageView.open_develop_panel(_panel_host(["a"], 0, panel, tabs))
+    assert pages == ["annotate"]
+
+
 @pytest.mark.parametrize("index", [-1, 2])
 def test_open_develop_panel_out_of_range_binds_none(index):
     panel, tabs = _Panel(), _Tabs(1)
