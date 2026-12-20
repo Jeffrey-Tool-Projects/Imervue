@@ -823,7 +823,7 @@ Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver
 |----------|--------|
 | Teclas de seta | Grade: mover o anel de foco (Enter o abre) / Deep zoom: Esquerda/Direita trocam imagens |
 | Ctrl+Shift+←/→ | Ir para a pasta irmã anterior / próxima com imagens |
-| Alt+← / Alt+→ | Voltar / avançar no histórico |
+| Alt+← / Alt+→ | Voltar / avançar no histórico (Alt+↑ abre a pasta superior, no visualizador ou na árvore de pastas) |
 | Ctrl+G | Ir para imagem por índice |
 | X | Saltar para uma imagem aleatória |
 | Home | Ajustar a imagem à janela (na grade: rolar de volta ao topo) |
@@ -861,7 +861,7 @@ Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver
 | Shift+D / Ctrl+Shift+D | Página dupla (LTR / RTL) |
 | Ctrl+Shift+M | Janela de espelhamento multi-monitor |
 | Delete | Mover para lixeira com os sidecars `.xmp` / de anotações (com undo); numa unidade sem lixeira (cartão de memória, pendrive, unidade de rede) o arquivo fica até você confirmar a exclusão definitiva |
-| Escape | Sair do deep zoom / Sair da tela cheia |
+| Escape | Sair do deep zoom / Sair da tela cheia / Sair do modo teatro |
 
 ### Reprodução de animação (GIF / APNG)
 
@@ -891,7 +891,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | Pressionar e segurar (500 ms) | Entrar no modo de seleção de tiles |
 | Arrasto do meio | Pan em deep zoom (arrastar com o botão esquerdo e rolar com dois dedos no touchpad também deslocam; Ctrl+arrastar amplia a área enquadrada) |
 | Roda de rolagem | Zoom in/out ou rolagem |
-| Clique direito | Menu de contexto da imagem ou do tile sob o ponteiro |
+| Clique direito | Menu de contexto da imagem ou do tile sob o ponteiro (a tecla Menu ou Shift+F10 o abre pelo teclado) |
 | Pinça | Zoom in/out em deep zoom |
 | Deslizar horizontal | Imagem anterior / próxima |
 

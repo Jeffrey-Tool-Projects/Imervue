@@ -843,7 +843,7 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 |----------|--------|
 | Teclas de flecha | Cuadrícula: mover el recuadro de foco (Enter abre la imagen) / Deep zoom: Izq/Der cambian de imagen |
 | Ctrl+Shift+←/→ | Saltar a la carpeta hermana anterior / siguiente con imágenes |
-| Alt+← / Alt+→ | Historial atrás / adelante |
+| Alt+← / Alt+→ | Historial atrás / adelante (Alt+↑ abre la carpeta superior, desde el visor o el árbol de carpetas) |
 | Ctrl+G | Ir a imagen por índice |
 | X | Saltar a una imagen aleatoria |
 | Home | Ajustar la imagen a la ventana (en la cuadrícula: volver a desplazarse al inicio) |
@@ -881,7 +881,7 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 | Shift+D / Ctrl+Shift+D | Doble página (LTR / RTL) |
 | Ctrl+Shift+M | Ventana espejo multimonitor |
 | Delete | Mover a la papelera con sus sidecars `.xmp` / de anotaciones (reversible); en una unidad sin papelera (tarjeta de memoria, memoria USB, unidad de red) el archivo se queda hasta que confirme borrarlo para siempre |
-| Escape | Salir de deep zoom / Salir de pantalla completa |
+| Escape | Salir de deep zoom / Salir de pantalla completa / Salir del modo teatro |
 
 ### Reproducción de animación (GIF / APNG)
 
@@ -911,7 +911,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | Pulsación larga (500 ms) | Entrar en modo de selección de mosaicos |
 | Arrastre del botón medio | Paneo en deep zoom (arrastrar con el botón izquierdo y desplazar con dos dedos en el touchpad también desplazan; Ctrl+arrastrar amplía la zona enmarcada) |
 | Rueda de desplazamiento | Acercar/alejar o desplazar |
-| Clic derecho | Menú contextual de la imagen o del mosaico bajo el puntero |
+| Clic derecho | Menú contextual de la imagen o del mosaico bajo el puntero (la tecla Menú o Shift+F10 lo abre desde el teclado) |
 | Pellizco | Acercar/alejar en deep zoom |
 | Deslizamiento horizontal | Imagen anterior / siguiente |
 

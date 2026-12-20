@@ -842,7 +842,7 @@ Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie 
 |----------|--------|
 | Pfeiltasten | Grid: Fokusrahmen bewegen (Enter öffnet das Bild) / Deep Zoom: Links/Rechts wechselt das Bild |
 | Ctrl+Shift+←/→ | Zum vorherigen / nächsten Geschwisterordner mit Bildern springen |
-| Alt+← / Alt+→ | History zurück / vor |
+| Alt+← / Alt+→ | History zurück / vor (Alt+↑ öffnet den übergeordneten Ordner, im Viewer oder im Ordnerbaum) |
 | Ctrl+G | Zu Bild per Index springen |
 | X | Zu einem zufälligen Bild springen |
 | Home | Bild an das Fenster anpassen (im Grid: zurück nach oben scrollen) |
@@ -880,7 +880,7 @@ Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie 
 | Shift+D / Ctrl+Shift+D | Dual-Page (LTR / RTL) |
 | Ctrl+Shift+M | Multi-Monitor-Mirror-Fenster |
 | Delete | Samt `.xmp`- / Anmerkungs-Sidecars in den Papierkorb verschieben (rückgängig machbar); auf einem Laufwerk ohne Papierkorb (Speicherkarte, USB-Stick, Netzlaufwerk) bleibt die Datei, bis Sie das endgültige Löschen bestätigen |
-| Escape | Deep Zoom verlassen / Vollbild verlassen |
+| Escape | Deep Zoom verlassen / Vollbild verlassen / Theatermodus verlassen |
 
 ### Animations-Wiedergabe (GIF / APNG)
 
@@ -910,7 +910,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | Long Press (500 ms) | Tile-Selektionsmodus betreten |
 | Mitteldrag | Pan in Deep Zoom (auch Ziehen mit der linken Taste und Zwei-Finger-Scrollen auf dem Touchpad schwenken; Ctrl+Ziehen zoomt in den eingerahmten Bereich) |
 | Scrollrad | Zoomen oder Scrollen |
-| Rechtsklick | Kontextmenü für das Bild oder das Tile unter dem Zeiger |
+| Rechtsklick | Kontextmenü für das Bild oder das Tile unter dem Zeiger (die Menütaste oder Shift+F10 öffnet es per Tastatur) |
 | Pinch | Zoomen in Deep Zoom |
 | Horizontaler Swipe | Voriges / nächstes Bild |
 

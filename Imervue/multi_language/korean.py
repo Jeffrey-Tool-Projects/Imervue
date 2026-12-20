@@ -1296,7 +1296,7 @@ korean_word_dict = {
     "nav_loop_prev": "마지막 이미지로 돌아갔습니다",
     "nav_folder_next": "다음 폴더: {name}",
     "nav_folder_prev": "이전 폴더: {name}",
-    "theater_on": "극장 모드 \u2014 Shift+Tab 종료",
+    "theater_on": "극장 모드 — Shift+Tab 또는 Esc 종료",
     "theater_off": "극장 모드 종료",
     "view_tile_density": "썸네일 밀도",
     "view_density_compact": "좁게",
@@ -3314,4 +3314,5 @@ korean_word_dict = {
     "shortcut_action_select_all": "모든 이미지 선택",
     "shortcut_action_toggle_selection": "이미지 선택 / 선택 해제",
     "status_selected_count": "{count}개 선택 / {total}",
+    "shortcut_action_parent_folder": "상위 폴더 열기",
 }

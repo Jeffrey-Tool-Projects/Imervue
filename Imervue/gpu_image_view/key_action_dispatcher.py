@@ -131,6 +131,7 @@ class KeyActionDispatcher:
             "history_forward": self._history_forward_toast,
             "select_all": self._select_all_tiles,
             "toggle_selection": self._toggle_focused_selection,
+            "parent_folder": self._open_parent_folder,
         }.get(action)
         if handler is None:
             return False
@@ -364,6 +365,12 @@ class KeyActionDispatcher:
             if targets:
                 view.selected_tiles = set(targets)
                 delete_selected_tiles(view)
+
+    def _open_parent_folder(self) -> None:
+        """Alt+Up: browse the folder above the current one."""
+        opener = getattr(self.view.main_window, "open_parent_folder", None)
+        if callable(opener):
+            opener()
 
     def _select_all_tiles(self) -> None:
         """Ctrl+A on the wall: select every image."""

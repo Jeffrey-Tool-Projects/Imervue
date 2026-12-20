@@ -56,7 +56,12 @@ class BreadcrumbBar(QScrollArea):
         self._layout.addStretch(1)
         self.setWidget(self._container)
 
+        self._path = ""
         self.set_path("")
+
+    def current_path(self) -> str:
+        """The path the bar shows (a folder, or a file inside one); "" when hidden."""
+        return self._path
 
     # -------- Public API --------
     def set_path(self, path: str) -> None:
@@ -66,6 +71,7 @@ class BreadcrumbBar(QScrollArea):
         folder) renders one button per ancestor.
         """
         self._clear_segments()
+        self._path = path
         if not path:
             self.setVisible(False)
             return

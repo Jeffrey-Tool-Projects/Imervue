@@ -231,7 +231,7 @@ Arquivos que o Windows marca como ocultos — ocultos também no Explorer e na �
    * - Salto entre pastas
      - ``Ctrl + Shift + Esquerda`` / ``Direita`` para a pasta irmã anterior/próxima com imagens
    * - Voltar / avançar no histórico
-     - ``Alt + Esquerda`` / ``Alt + Direita`` (estilo navegador)
+     - ``Alt + Esquerda`` / ``Alt + Direita`` (estilo navegador); ``Alt + Up`` abre a pasta superior, no visualizador ou na árvore de pastas, onde ``Enter`` abre a linha escolhida. ``Esc`` também sai do modo teatro, e a tecla ``Menu`` ou ``Shift + F10`` abre o menu de contexto do visualizador pelo teclado
    * - Saltar para imagem por número
      - ``Ctrl + G``
    * - Imagem aleatória

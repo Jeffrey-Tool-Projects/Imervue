@@ -82,3 +82,26 @@ def test_a_touchpad_scroll_in_deep_zoom_pans():
                             modifiers=lambda: NONE)
     ViewMouseMixin.wheelEvent(view, event)
     assert panned == [QPoint(4, 9)]
+
+
+def test_the_keyboard_menu_opens_over_the_focused_tile():
+    from Imervue.gpu_image_view.view_mouse import keyboard_menu_point
+    view = SimpleNamespace(model=SimpleNamespace(images=["a", "b"]), tile_grid_mode=True,
+                           focused_tile_index=1, focus_ring_visible=True,
+                           tile_rects=[(0, 0, 10, 10, "a"), (20, 0, 40, 30, "b")],
+                           width=lambda: 400, height=lambda: 300)
+    point = keyboard_menu_point(view)
+    assert (point.x(), point.y()) == (30, 15)
+    view.focus_ring_visible = False
+    point = keyboard_menu_point(view)
+    assert (point.x(), point.y()) == (200, 150)
+
+
+def test_a_mouse_context_event_is_left_to_the_press_handler():
+    """A right press already opened the menu; the context event must not open a second one."""
+    from PySide6.QtGui import QContextMenuEvent
+    opened: list = []
+    event = SimpleNamespace(reason=lambda: QContextMenuEvent.Reason.Mouse,
+                            ignore=lambda: opened.append("ignored"))
+    ViewMouseMixin.contextMenuEvent(SimpleNamespace(), event)
+    assert opened == ["ignored"]

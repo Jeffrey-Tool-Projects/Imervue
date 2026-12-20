@@ -795,7 +795,7 @@ Survolez les commandes, onglets, menus et éléments de listes ou de tableaux po
 |----------|--------|
 | Touches fléchées | Grille : déplacer le cadre de focus (Enter ouvre l'image) / Deep zoom : Gauche/Droite changent d'image |
 | Ctrl+Shift+←/→ | Aller au dossier frère précédent / suivant contenant des images |
-| Alt+← / Alt+→ | Historique précédent / suivant |
+| Alt+← / Alt+→ | Historique précédent / suivant (Alt+↑ ouvre le dossier parent, depuis la visionneuse ou l'arborescence) |
 | Ctrl+G | Aller à l'image par index |
 | X | Sauter à une image aléatoire |
 | Home | Adapter l'image à la fenêtre (dans la grille : remonter tout en haut) |
@@ -833,7 +833,7 @@ Survolez les commandes, onglets, menus et éléments de listes ou de tableaux po
 | Shift+D / Ctrl+Shift+D | Double page (LTR / RTL) |
 | Ctrl+Shift+M | Fenêtre miroir multi-écrans |
 | Delete | Déplacer vers la corbeille avec ses sidecars `.xmp` / d'annotations (annulable) ; sur un lecteur sans corbeille (carte mémoire, clé USB, partage réseau) le fichier reste jusqu'à ce que vous confirmiez sa suppression définitive |
-| Escape | Quitter le deep zoom / Quitter le plein écran |
+| Escape | Quitter le deep zoom / Quitter le plein écran / Quitter le mode théâtre |
 
 ### Lecture d'animation (GIF / APNG)
 
@@ -863,7 +863,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | Appui long (500 ms) | Entrer en mode sélection de tuiles |
 | Glisser milieu | Panoramique en deep zoom (un glisser au bouton gauche et un défilement à deux doigts sur le pavé tactile déplacent aussi ; Ctrl+glisser agrandit la zone encadrée) |
 | Molette | Zoom avant/arrière ou défilement |
-| Clic droit | Menu contextuel de l'image ou de la tuile sous le pointeur |
+| Clic droit | Menu contextuel de l'image ou de la tuile sous le pointeur (la touche Menu ou Shift+F10 l'ouvre au clavier) |
 | Pincement | Zoom avant/arrière en deep zoom |
 | Balayage horizontal | Image précédente / suivante |
 

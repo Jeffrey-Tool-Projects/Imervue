@@ -97,6 +97,11 @@ class MainWindowViewsMixin:
             self._info_dock,
             self._image_issue_dock,
         ]
+        # The path bar and the filter bar stayed on screen in theater mode.
+        for name in ("breadcrumb", "_filter_bar"):
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widgets.append(widget)
         main_tab_bar = self._main_tabs.tabBar()
         if main_tab_bar is not None:
             widgets.append(main_tab_bar)
@@ -109,7 +114,7 @@ class MainWindowViewsMixin:
         self._theater_widgets = widgets
         for w in widgets:
             w.setVisible(False)
-        self._theater_toast("theater_on", "Theater mode — Shift+Tab to exit")
+        self._theater_toast("theater_on", "Theater mode — Shift+Tab or Esc to exit")
 
     def _exit_theater_mode(self, fallback_widgets: list) -> None:
         prev = getattr(self, "_theater_prev_visibility", None)

@@ -234,7 +234,7 @@ Los archivos que Windows marca como ocultos — también ocultos en el Explorado
    * - Salto entre carpetas
      - ``Ctrl + Shift + Left`` / ``Right`` a la carpeta hermana anterior/siguiente con imágenes
    * - Historial atrás/adelante
-     - ``Alt + Left`` / ``Alt + Right`` (estilo navegador)
+     - ``Alt + Left`` / ``Alt + Right`` (estilo navegador); ``Alt + Up`` abre la carpeta superior, desde el visor o el árbol de carpetas, donde ``Enter`` abre la fila elegida. ``Esc`` también sale del modo teatro, y la tecla ``Menu`` o ``Shift + F10`` abre el menú contextual del visor desde el teclado
    * - Saltar a imagen por número
      - ``Ctrl + G``
    * - Imagen aleatoria

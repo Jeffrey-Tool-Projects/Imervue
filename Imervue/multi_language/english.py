@@ -1312,7 +1312,7 @@ english_word_dict = {
     "nav_loop_prev": "Looped to last image",
     "nav_folder_next": "Next folder: {name}",
     "nav_folder_prev": "Previous folder: {name}",
-    "theater_on": "Theater mode \u2014 Shift+Tab to exit",
+    "theater_on": "Theater mode — Shift+Tab or Esc to exit",
     "theater_off": "Theater mode off",
     "view_tile_density": "Thumbnail Density",
     "view_density_compact": "Compact",
@@ -3339,4 +3339,5 @@ english_word_dict = {
     "shortcut_action_select_all": "Select All Images",
     "shortcut_action_toggle_selection": "Select / Deselect Image",
     "status_selected_count": "{count} selected / {total}",
+    "shortcut_action_parent_folder": "Open Parent Folder",
 }

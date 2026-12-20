@@ -231,7 +231,7 @@ Dateien, die Windows als versteckt markiert — auch im Explorer und im Ordnerba
    * - Ordnerübergreifender Sprung
      - ``Ctrl + Shift + Links`` / ``Rechts`` zum vorherigen/nächsten Geschwisterordner mit Bildern
    * - Verlauf vor / zurück
-     - ``Alt + Links`` / ``Alt + Rechts`` (browserähnlich)
+     - ``Alt + Links`` / ``Alt + Rechts`` (browserähnlich); ``Alt + Up`` öffnet den übergeordneten Ordner, im Viewer oder im Ordnerbaum, wo ``Enter`` die gewählte Zeile öffnet. ``Esc`` verlässt auch den Theatermodus, und die ``Menu``-Taste oder ``Shift + F10`` öffnet das Kontextmenü des Viewers per Tastatur
    * - Zu Bildnummer springen
      - ``Ctrl + G``
    * - Zufälliges Bild

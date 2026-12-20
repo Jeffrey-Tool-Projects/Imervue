@@ -230,7 +230,7 @@ Les fichiers que Windows marque cachés — cachés aussi dans l'Explorateur et 
    * - Saut entre dossiers
      - ``Ctrl + Shift + Gauche`` / ``Droite`` pour aller au dossier frère précédent / suivant contenant des images
    * - Historique précédent / suivant
-     - ``Alt + Gauche`` / ``Alt + Droite`` (style navigateur)
+     - ``Alt + Gauche`` / ``Alt + Droite`` (style navigateur)  ; ``Alt + Up`` ouvre le dossier parent, depuis la visionneuse ou l'arborescence, où ``Enter`` ouvre la ligne choisie. ``Esc`` quitte aussi le mode théâtre, et la touche ``Menu`` ou ``Shift + F10`` ouvre le menu contextuel de la visionneuse au clavier
    * - Aller à l'image par numéro
      - ``Ctrl + G``
    * - Image aléatoire

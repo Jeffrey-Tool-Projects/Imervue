@@ -90,6 +90,8 @@ class MainWindowLayoutMixin:
         self.tree.setAnimated(False)
         self.tree.clicked.connect(self.on_file_clicked)
         self.tree.search_path_activated.connect(self.preview_search_result)
+        self.tree.open_requested.connect(self.open_and_focus_viewer)
+        self.tree.parent_requested.connect(self.open_parent_folder)
 
         self.tree_search = QLineEdit()
         self.tree_search.setClearButtonEnabled(True)

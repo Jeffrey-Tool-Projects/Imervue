@@ -631,7 +631,7 @@ spanish_word_dict.update({
     "nav_loop_prev": "Volvió a la última imagen",
     "nav_folder_next": "Carpeta siguiente: {name}",
     "nav_folder_prev": "Carpeta anterior: {name}",
-    "theater_on": "Modo cine — Mayús+Tab para salir",
+    "theater_on": "Modo cine — Mayús+Tab o Esc para salir",
     "theater_off": "Modo cine desactivado",
     "view_tile_density": "Densidad de miniaturas",
     "view_density_compact": "Compacta",
@@ -1969,4 +1969,5 @@ spanish_word_dict.update({
     "shortcut_action_select_all": "Seleccionar todas las imágenes",
     "shortcut_action_toggle_selection": "Seleccionar / deseleccionar imagen",
     "status_selected_count": "{count} seleccionadas / {total}",
+    "shortcut_action_parent_folder": "Abrir carpeta superior",
 })

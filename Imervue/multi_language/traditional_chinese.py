@@ -1277,7 +1277,7 @@ traditional_chinese_word_dict = {
     "nav_loop_prev": "已回到最後一張",
     "nav_folder_next": "下一個資料夾：{name}",
     "nav_folder_prev": "上一個資料夾：{name}",
-    "theater_on": "劇場模式 \u2014 Shift+Tab 結束",
+    "theater_on": "劇場模式 — Shift+Tab 或 Esc 結束",
     "theater_off": "劇場模式關閉",
     "view_tile_density": "縮圖排列密度",
     "view_density_compact": "緊湊",
@@ -3295,4 +3295,5 @@ traditional_chinese_word_dict = {
     "shortcut_action_select_all": "全選圖片",
     "shortcut_action_toggle_selection": "選取／取消選取圖片",
     "status_selected_count": "已選 {count} / {total}",
+    "shortcut_action_parent_folder": "開啟上一層資料夾",
 }

@@ -149,6 +149,11 @@ class KeyInputHandler:
         if view.main_window.isFullScreen():
             toggle_fullscreen(view)
             return True
+        is_theater = getattr(view.main_window, "is_theater_mode", None)
+        if callable(is_theater) and is_theater():
+            # The menu bar is hidden there, so Esc is the way out the user tries.
+            view.main_window.toggle_theater_mode()
+            return True
         if view.tile_grid_mode and view.selected_tiles:
             view.tile_selection_mode = False
             view.selected_tiles.clear()

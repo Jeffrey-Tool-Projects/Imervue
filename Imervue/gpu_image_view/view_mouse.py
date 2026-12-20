@@ -28,6 +28,21 @@ def wheel_pans(pixel_dx: int, pixel_dy: int, modifiers) -> bool:
     return bool(pixel_dx or pixel_dy)
 
 
+def keyboard_menu_point(view):
+    """Where a keyboard-opened context menu appears: the focused tile, else the view centre."""
+    from PySide6.QtCore import QPoint, QPointF
+    from Imervue.gpu_image_view.tile_focus import NO_FOCUS, focus_ring_active
+    images = view.model.images
+    focus = getattr(view, "focused_tile_index", NO_FOCUS)
+    if (view.tile_grid_mode and focus_ring_active(getattr(view, "focus_ring_visible", False),
+                                                  focus, len(images))):
+        path = images[focus]
+        for x0, y0, x1, y1, tile_path in view.tile_rects:
+            if tile_path == path:
+                return QPointF((x0 + x1) / 2, (y0 + y1) / 2)
+    return QPointF(QPoint(view.width() // 2, view.height() // 2))
+
+
 class ViewMouseMixin:
     """Mouse and wheel input of the viewer."""
 
@@ -115,6 +130,22 @@ class ViewMouseMixin:
             return
 
         super().mousePressEvent(event)
+
+    def contextMenuEvent(self, event):  # NOSONAR - Qt event override
+        """The Menu key and Shift+F10 open the same menu a right-click does.
+
+        A right-click already opens it on press, so only the keyboard's request
+        is handled here; the menu appears over the focused tile on the wall,
+        else at the middle of the view.
+        """
+        from PySide6.QtGui import QContextMenuEvent
+        if event.reason() != QContextMenuEvent.Reason.Keyboard:
+            event.ignore()
+            return
+        local = keyboard_menu_point(self)
+        right_click_context_menu(main_gui=self, global_pos=self.mapToGlobal(local),
+                                 local_pos=local)
+        event.accept()
 
     def mouseDoubleClickEvent(self, event):  # NOSONAR - Qt event override
         # Deep zoom: double-click toggles fit ↔ 100% centred on the cursor,

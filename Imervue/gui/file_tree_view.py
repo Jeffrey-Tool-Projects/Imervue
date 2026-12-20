@@ -37,6 +37,9 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
 
     tree_sort_changed = Signal(str, bool)
     search_path_activated = Signal(str)
+    # Enter opens the current row (a click already does); Alt+Up goes to the parent folder.
+    open_requested = Signal(str)
+    parent_requested = Signal()
 
     _ZOOM_STEP = 8  # px per Ctrl+wheel notch when resizing folder thumbnails
 
@@ -212,6 +215,14 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
 
     def keyPressEvent(self, event):
         key = event.key()
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            index = self.currentIndex()
+            if index.isValid():
+                self.open_requested.emit(self.model().filePath(index))
+                return
+        if key == Qt.Key.Key_Up and event.modifiers() & Qt.KeyboardModifier.AltModifier:
+            self.parent_requested.emit()
+            return
         if key == Qt.Key.Key_Delete:
             self._delete_selected()
             return

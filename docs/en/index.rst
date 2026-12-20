@@ -233,7 +233,7 @@ Files Windows marks hidden — hidden in Explorer and the folder tree too — an
    * - Cross-folder jump
      - ``Ctrl + Shift + Left`` / ``Right`` to previous/next sibling folder with images
    * - History back / forward
-     - ``Alt + Left`` / ``Alt + Right`` (browser-style)
+     - ``Alt + Left`` / ``Alt + Right`` (browser-style); ``Alt + Up`` opens the parent folder, from the viewer or the folder tree, where ``Enter`` opens the selected row. ``Esc`` also leaves theater mode, and the ``Menu`` key or ``Shift + F10`` opens the viewer's context menu from the keyboard
    * - Jump to image by number
      - ``Ctrl + G``
    * - Random image

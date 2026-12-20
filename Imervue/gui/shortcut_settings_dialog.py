@@ -102,6 +102,7 @@ DEFAULT_SHORTCUTS: dict[str, tuple[int, int]] = {
     "reading_mode":     (_k(Qt.Key.Key_V), _NONE),
     "select_all":       (_k(Qt.Key.Key_A), _CTRL),
     "toggle_selection": (_k(Qt.Key.Key_Space), _CTRL),
+    "parent_folder":    (_k(Qt.Key.Key_Up), _ALT),
 }
 
 # Translation key for each action (displayed in the dialog)
@@ -159,6 +160,7 @@ ACTION_DISPLAY_KEYS: dict[str, str] = {
     "reading_mode":     "shortcut_action_reading_mode",
     "select_all":       "shortcut_action_select_all",
     "toggle_selection": "shortcut_action_toggle_selection",
+    "parent_folder":    "shortcut_action_parent_folder",
 }
 
 # English fallback names
@@ -200,6 +202,7 @@ ACTION_FALLBACKS: dict[str, str] = {
     "reading_mode": "Reading Mode",
     "select_all": "Select All Images",
     "toggle_selection": "Select / Deselect Image",
+    "parent_folder": "Open Parent Folder",
 }
 
 

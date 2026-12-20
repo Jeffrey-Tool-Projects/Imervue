@@ -851,7 +851,7 @@ Hover over controls, workspace tabs, menus and list or table items for tips. Mis
 |----------|--------|
 | Arrow Keys | Grid: move the focus ring (Enter opens it) / Deep zoom: Left/Right switch images |
 | Ctrl+Shift+←/→ | Jump to previous / next sibling folder with images |
-| Alt+← / Alt+→ | History back / forward |
+| Alt+← / Alt+→ | History back / forward (Alt+↑ opens the parent folder, from the viewer or the folder tree) |
 | Ctrl+G | Go to image by index |
 | X | Jump to a random image |
 | Home | Fit the image to the window (on the thumbnail wall: scroll back to the top) |
@@ -889,7 +889,7 @@ Hover over controls, workspace tabs, menus and list or table items for tips. Mis
 | Shift+D / Ctrl+Shift+D | Dual-page (LTR / RTL) |
 | Ctrl+Shift+M | Multi-monitor mirror window |
 | Delete | Move to trash with its `.xmp` / annotation sidecars (undoable); on a drive without a Recycle Bin (memory card, USB stick, network share) the file stays until you choose to delete it for good |
-| Escape | Exit deep zoom / Exit fullscreen |
+| Escape | Exit deep zoom / Exit fullscreen / Exit theater mode |
 
 ### Animation playback (GIF / APNG)
 
@@ -919,7 +919,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | Long Press (500 ms) | Enter tile selection mode |
 | Middle Drag | Pan in deep zoom (a plain left drag pans too, as does a two-finger touchpad scroll; Ctrl+left drag zooms into the framed region) |
 | Scroll Wheel | Zoom in/out or scroll |
-| Right Click | Context menu for the image or the tile under the pointer |
+| Right Click | Context menu for the image or the tile under the pointer (the Menu key or Shift+F10 opens it from the keyboard) |
 | Pinch | Zoom in/out in deep zoom |
 | Horizontal Swipe | Previous / next image |
 

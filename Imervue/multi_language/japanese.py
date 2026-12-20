@@ -1293,7 +1293,7 @@ japanese_word_dict = {
     "nav_loop_prev": "最後の画像に戻りました",
     "nav_folder_next": "次のフォルダー：{name}",
     "nav_folder_prev": "前のフォルダー：{name}",
-    "theater_on": "シアターモード \u2014 Shift+Tab で終了",
+    "theater_on": "シアターモード — Shift+Tab または Esc で終了",
     "theater_off": "シアターモード終了",
     "view_tile_density": "サムネイル密度",
     "view_density_compact": "コンパクト",
@@ -3311,4 +3311,5 @@ japanese_word_dict = {
     "shortcut_action_select_all": "すべての画像を選択",
     "shortcut_action_toggle_selection": "画像の選択／選択解除",
     "status_selected_count": "{count} 件選択 / {total}",
+    "shortcut_action_parent_folder": "親フォルダーを開く",
 }

@@ -94,3 +94,31 @@ def test_status_bar_counts_the_selection():
     assert shown["index"] == "2 selected / 5"
     _update_no_image(_wall(), window, IMAGES, 0)
     assert shown["index"] == "— / 5"
+
+
+def test_esc_leaves_theater_mode_first():
+    """The menu bar is hidden in theater mode; Esc did nothing there."""
+    from Imervue.gpu_image_view.key_input_handler import KeyInputHandler
+    toggled: list = []
+    window = SimpleNamespace(isFullScreen=lambda: False, is_theater_mode=lambda: True,
+                             toggle_theater_mode=lambda: toggled.append(True))
+    view = _wall(selected={"a"})
+    view.main_window = window
+    view._slideshow = None
+    handler = KeyInputHandler.__new__(KeyInputHandler)
+    handler._view = view
+    assert handler._handle_escape() is True
+    assert toggled == [True] and view.selected_tiles == {"a"}
+
+
+def test_alt_up_opens_the_parent_folder(tmp_path):
+    from Imervue.gui.main_window_navigation import MainWindowNavigationMixin
+    child = tmp_path / "child"
+    child.mkdir()
+    opened: list = []
+    window = SimpleNamespace(breadcrumb=SimpleNamespace(current_path=lambda: str(child)),
+                             navigate_to_path=opened.append)
+    assert MainWindowNavigationMixin.open_parent_folder(window) is True
+    assert opened == [str(tmp_path)]
+    window.breadcrumb = SimpleNamespace(current_path=lambda: "")
+    assert MainWindowNavigationMixin.open_parent_folder(window) is False

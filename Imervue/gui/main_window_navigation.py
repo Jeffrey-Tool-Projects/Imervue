@@ -19,7 +19,30 @@ class MainWindowNavigationMixin:
     """Folder / file navigation and drag-and-drop of the main window."""
 
     def on_file_clicked(self, index):
-        self.navigate_to_path(self.model.filePath(index))
+        path = self.model.filePath(index)
+        self.navigate_to_path(path)
+        if Path(path).is_file():
+            # The image is open: arrow keys should now step through the folder.
+            self.viewer.setFocus()
+
+    def open_and_focus_viewer(self, path: str) -> None:
+        """Enter in the folder tree: open the row and hand the keys to the viewer."""
+        self.navigate_to_path(path)
+        self.viewer.setFocus()
+
+    def open_parent_folder(self) -> bool:
+        """Alt+Up: open the folder above the one being browsed; False at a drive root."""
+        shown = self.breadcrumb.current_path()
+        if not shown:
+            return False
+        folder = Path(shown)
+        if folder.is_file():
+            folder = folder.parent
+        parent = folder.parent
+        if parent == folder or not parent.is_dir():
+            return False
+        self.navigate_to_path(str(parent))
+        return True
 
     def navigate_to_path(self, path: str) -> None:
         """Open a folder (tile grid) or a file (deep zoom) and sync the chrome.
