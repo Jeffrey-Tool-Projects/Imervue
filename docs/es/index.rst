@@ -3116,6 +3116,8 @@ configurables. Requiere ``reportlab``.
 Referencia del menú Extra Tools
 -------------------------------
 
+Al pasar el cursor sobre una entrada del menú se muestra lo que hace: la primera frase de su fila de abajo.
+
 Todas las entradas del menú ``Extra Tools``, submenú por submenú, en el orden del menú. Muchas
 tienen una sección más completa más arriba; esta lista es el inventario completo. Las entradas que
 guardan un archivo nuevo lo escriben junto al original y añaden ``_1``, ``_2`` … cuando el nombre

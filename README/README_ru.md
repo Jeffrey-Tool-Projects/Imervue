@@ -972,7 +972,9 @@ Modern Dark и Modern Light отличаются более ясной нави�
 - Keyboard Shortcuts (настраиваемые привязки)
 - Exit
 
-### Tools (дополнительные инструменты — организованы в 9 сгруппированных подменю)
+### Tools (дополнительные инструменты — организованы в 10 сгруппированных подменю)
+
+При наведении на пункт показывается, что он делает.
 
 - **Workspaces** — Puppet · Desktop Pet (каждое открывается как вкладка)
 - **Batch** — Format Conversion · EXIF Strip · Image Sanitizer · Image Organizer · Token Batch Rename · Deflicker (Time-lapse) · Document Binarize · Otsu Threshold · Edit Animation · Optimize to Target Size · Meme Caption · Steganography

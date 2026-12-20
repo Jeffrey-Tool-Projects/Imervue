@@ -3076,6 +3076,8 @@ sarjeta e marcas de corte configuráveis. Requer ``reportlab``.
 Referência do Menu Extra Tools
 ------------------------------
 
+Passar o cursor sobre uma entrada do menu mostra o que ela faz — a primeira frase da sua linha abaixo.
+
 Todas as entradas do menu ``Extra Tools``, submenu por submenu, na ordem do menu. Muitas têm uma
 seção mais completa acima; esta lista é o inventário completo. As entradas que salvam um arquivo novo
 o gravam ao lado da origem e acrescentam ``_1``, ``_2`` … quando o nome já existe; as entradas marcadas

@@ -3035,6 +3035,8 @@ gutter, and crop marks. Requires ``reportlab``.
 Extra Tools Menu Reference
 --------------------------
 
+Hovering an entry in the menu shows what it does — the first sentence of its row below.
+
 Every entry of the ``Extra Tools`` menu, submenu by submenu, in menu order. Many have a
 fuller section above; this list is the complete inventory. Entries that save a new file write
 it next to the source and add ``_1``, ``_2`` … when the name is taken; entries marked

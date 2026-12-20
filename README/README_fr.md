@@ -926,7 +926,9 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 - Keyboard Shortcuts (raccourcis personnalisables)
 - Exit
 
-### Tools (outils supplémentaires — organisés en 9 sous-menus groupés)
+### Tools (outils supplémentaires — organisés en 10 sous-menus groupés)
+
+Survoler une entrée affiche ce qu'elle fait.
 
 - **Workspaces** — Puppet · Desktop Pet (chacun s'ouvre comme onglet)
 - **Batch** — Conversion de format · Suppression EXIF · Image Sanitizer · Image Organizer · Renommage par lot avec jetons · Deflicker (time-lapse) · Binarisation de documents · Seuil d'Otsu · Édition d'animation · Optimisation à une taille cible · Légende de mème · Stéganographie

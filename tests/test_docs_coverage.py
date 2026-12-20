@@ -83,7 +83,8 @@ class _RecordingMenu:
     def addAction(self, text: str) -> SimpleNamespace:  # noqa: N802 - Qt API
         # As the menu shows it: a "&&" escaped for Qt reads as one "&".
         self._labels.append((*self._path, shown_text(text)))
-        return SimpleNamespace(triggered=SimpleNamespace(connect=lambda _slot: None))
+        return SimpleNamespace(triggered=SimpleNamespace(connect=lambda _slot: None),
+                               setToolTip=lambda _tip: None, setStatusTip=lambda _tip: None)
 
     def __getattr__(self, _name):   # setObjectName, addSeparator, ...
         return lambda *_args, **_kwargs: None

@@ -974,7 +974,9 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 - Keyboard Shortcuts (atajos personalizables)
 - Exit
 
-### Tools (herramientas adicionales — organizadas en 9 submenús agrupados)
+### Tools (herramientas adicionales — organizadas en 10 submenús agrupados)
+
+Al pasar el cursor sobre una entrada se muestra lo que hace.
 
 - **Espacios de trabajo** — Puppet · Desktop Pet (cada uno se abre como pestaña)
 - **Lote** — Conversión de formato · Eliminación EXIF · Saneador de imágenes · Organizador de imágenes · Renombrado por lotes con tokens · Antiparpadeo (time-lapse) · Binarizar documento · Umbral de Otsu · Editar animación · Optimizar a un tamaño objetivo · Leyenda de meme · Esteganografía

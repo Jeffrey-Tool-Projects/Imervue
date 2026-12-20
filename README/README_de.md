@@ -973,7 +973,9 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 - Keyboard Shortcuts (anpassbare Bindings)
 - Exit
 
-### Tools (Extra-Tools — in 9 gruppierte Untermenüs organisiert)
+### Tools (Extra-Tools — in 10 gruppierte Untermenüs organisiert)
+
+Fährt man über einen Eintrag, zeigt er, was er tut.
 
 - **Workspaces** — Puppet · Desktop Pet (jeder öffnet sich als Tab)
 - **Batch** — Format Conversion · EXIF Strip · Image Sanitizer · Image Organizer · Token Batch Rename · Deflicker (Time-lapse) · Document Binarize · Otsu Threshold · Edit Animation · Optimize to Target Size · Meme Caption · Steganography

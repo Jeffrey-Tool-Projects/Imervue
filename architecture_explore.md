@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 969 | 177,983 |
+| `tests/` | 969 | 178,023 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 242 | 46,519 |
 | `Imervue/gui/` | 267 | 42,440 |
 | `Imervue/image/` | 154 | 16,379 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
-| `Imervue/multi_language/` | 9 | 17,377 |
+| `Imervue/multi_language/` | 9 | 17,902 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
-| `Imervue/menu/` | 25 | 4,202 |
+| `Imervue/menu/` | 25 | 4,215 |
 | `Imervue/` 根層 | 17 | 2,201 |
 | `Imervue/plugin/` | 24 | 3,521 |
 | `Imervue/system/` | 38 | 4,126 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 16,921 |
+| `plugins/`（19 個外掛） | 94 | 17,026 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,060** | **365,503** |
+| **總計** | **2,060** | **366,186** |
 
-其中 `Imervue/` 套件本身 983 檔 / 168,390 行。
+其中 `Imervue/` 套件本身 983 檔 / 168,928 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -306,11 +306,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3420 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3376 | 繁體中文 |
-| `chinese.py` | 3376 | 簡體中文 |
-| `japanese.py` | 3392 | 日文 |
-| `korean.py` | 3395 | 韓文 |
+| `english.py` | 3525 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3481 | 繁體中文 |
+| `chinese.py` | 3481 | 簡體中文 |
+| `japanese.py` | 3497 | 日文 |
+| `korean.py` | 3500 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -846,7 +846,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `extra_tools_menu.py` | 453 | **最大的選單**：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop（配方調整）/ Effects（另存副本的一次性效果）/ Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
+| `extra_tools_menu.py` | 466 | **最大的選單**（每個項目懸停時顯示 `extra_tip_<key>` 用途說明，取自文件參考表的第一句；`tool_description`）：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop（配方調整）/ Effects（另存副本的一次性效果）/ Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |

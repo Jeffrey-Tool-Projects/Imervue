@@ -67,6 +67,9 @@ def test_add_submenu_titles_and_names_the_submenu():
         def setObjectName(self, name):  # noqa: N802 - Qt API
             self.name = name
 
+        def setToolTipsVisible(self, visible):  # noqa: N802 - Qt API
+            self.tips = visible
+
     def add_menu(title):
         sub = _Sub()
         sub.title = title

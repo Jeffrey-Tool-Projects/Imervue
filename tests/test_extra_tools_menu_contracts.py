@@ -416,3 +416,39 @@ def test_no_menu_label_loses_its_ampersand(qapp, english, dialog_calls):
         assert not [text for text in texts if re.search(r"(?<!&)&(?!&)", text)]
     finally:
         window.deleteLater()
+
+
+# ---------------------------------------------------------------------------
+# Every built-in entry says what it does on hover
+# ---------------------------------------------------------------------------
+
+def test_every_entry_carries_its_description(qapp):
+    import re
+    from pathlib import Path
+
+    from Imervue.menu.extra_tools_menu import tool_description
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    src = Path(__file__).resolve().parent.parent / "Imervue" / "menu" / "extra_tools_menu.py"
+    keys = re.findall(r'_add_action\(\s*sub,\s*lang,\s*"([a-z0-9_]+)"',
+                      src.read_text(encoding="utf-8"))
+    lang = language_wrapper.language_word_dict
+    assert keys and [k for k in keys if not tool_description(lang, k)] == []
+    assert tool_description({}, "nope") == ""
+
+
+def test_descriptions_show_as_tooltips(qapp):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.extra_tools_menu import _add_action, _add_submenu
+    root = QMenu()
+    try:
+        sub = _add_submenu(root, {}, "develop_submenu", "Develop")
+        assert sub.toolTipsVisible()
+        lang = {"clahe_title": "CLAHE", "extra_tip_clahe_title": "Boosts local contrast."}
+        _add_action(sub, lang, "clahe_title", "CLAHE", lambda: None)
+        _add_action(sub, {}, "undescribed", "Plain", lambda: None)
+        described, plain = sub.actions()
+        assert described.toolTip() == described.statusTip() == "Boosts local contrast."
+        assert plain.statusTip() == ""
+    finally:
+        root.deleteLater()

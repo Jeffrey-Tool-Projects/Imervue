@@ -954,7 +954,9 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 - Keyboard Shortcuts (vinculações customizáveis)
 - Exit
 
-### Tools (ferramentas extras — organizadas em 9 submenus agrupados)
+### Tools (ferramentas extras — organizadas em 10 submenus agrupados)
+
+Passar o cursor sobre uma entrada mostra o que ela faz.
 
 - **Workspaces** — Puppet · Desktop Pet (cada um abre como aba)
 - **Batch** — Conversão de formato · Remoção EXIF · Sanitizador de imagens · Organizador de imagens · Token Batch Rename · Deflicker (time-lapse) · Binarização de documentos · Limiar de Otsu · Editar animação · Otimizar para tamanho-alvo · Legenda de meme · Esteganografia

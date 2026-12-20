@@ -3130,6 +3130,8 @@ coupe configurables. Nécessite ``reportlab``.
 Référence du menu Extra Tools
 -----------------------------
 
+Survoler une entrée du menu affiche ce qu'elle fait — la première phrase de sa ligne ci-dessous.
+
 Chaque entrée du menu ``Extra Tools``, sous-menu par sous-menu, dans l'ordre du menu. Beaucoup
 ont une section plus détaillée ci-dessus ; cette liste est l'inventaire complet. Les entrées qui
 enregistrent un nouveau fichier l'écrivent à côté de la source et ajoutent ``_1``, ``_2`` …

@@ -147,14 +147,27 @@ def build_extra_tools_menu(ui: ImervueMainWindow):
 
 
 def _add_submenu(menu, lang: dict, key: str, fallback: str):
-    """Add the submenu titled ``lang[key]`` and give it a stable object name."""
+    """Add the submenu titled ``lang[key]`` and give it a stable object name.
+
+    Its entries show what they do on hover (``extra_tip_<key>``).
+    """
     sub = menu.addMenu(mnemonic_safe(lang.get(key, fallback)))
     sub.setObjectName(submenu_object_name(key))
+    sub.setToolTipsVisible(True)
     return sub
+
+
+def tool_description(lang: dict, key: str) -> str:
+    """What the Extra Tools entry *key* does, in one sentence; ``""`` when undescribed."""
+    return str(lang.get(f"extra_tip_{key}", "") or "")
 
 
 def _add_action(submenu, lang: dict, key: str, fallback: str, callback) -> None:
     action = submenu.addAction(mnemonic_safe(lang.get(key, fallback)))
+    tip = tool_description(lang, key)
+    if tip:
+        action.setToolTip(tip)
+        action.setStatusTip(tip)
     action.triggered.connect(callback)
 
 

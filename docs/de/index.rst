@@ -3165,6 +3165,8 @@ Rinne und Schnittmarken. Erfordert ``reportlab``.
 Extra-Tools-Menü-Referenz
 -------------------------
 
+Fährt man im Menü über einen Eintrag, zeigt er, was er tut — den ersten Satz seiner Zeile unten.
+
 Jeder Eintrag des Menüs ``Extra Tools``, Untermenü für Untermenü, in Menüreihenfolge. Viele haben
 weiter oben einen ausführlicheren Abschnitt; diese Liste ist das vollständige Verzeichnis.
 Einträge, die eine neue Datei speichern, schreiben sie neben die Quelle und hängen ``_1``,

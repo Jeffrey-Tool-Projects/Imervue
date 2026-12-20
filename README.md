@@ -982,7 +982,9 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 - Keyboard Shortcuts (customisable bindings)
 - Exit
 
-### Tools (extra tools — organised into 9 grouped submenus)
+### Tools (extra tools — organised into 10 grouped submenus)
+
+Hovering an entry shows what it does.
 
 - **Workspaces** — Puppet · Desktop Pet (each opens as a tab)
 - **Batch** — Format Conversion · EXIF Strip · Image Sanitizer · Image Organizer · Token Batch Rename · Deflicker (Time-lapse) · Document Binarize · Otsu Threshold · Edit Animation · Optimize to Target Size · Meme Caption · Steganography
