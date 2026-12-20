@@ -27,3 +27,24 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 - [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
   Next: in the EXE from the next release, open a video and confirm it plays with sound.
+
+### UX overhaul (planned 2026-12-20, branch `ux-overhaul`, worktree `D:\Codes\Imervue_ux`)
+
+Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask again"); "Delete rejects" stays permanent but lists the files first; left-drag pans in deep zoom by default (rubber-band zoom moves to Ctrl+drag); merge flat and hierarchical tags and regroup collections; the main menu bar may hide on the Paint tab as long as the way back is shown.
+
+- UX-0 data safety and broken behaviour: Split Toning / Masks reload; RGBA saved as JPEG in six dialogs; Modify Ctrl+S confirm; culling reject list + auto-cull keeps picks; Ctrl+Z order (delete vs rotate); Paint edits that skip undo/dirty; "Remove temp undo files" label + confirm; quitting kills running jobs; Modify loses the last tweak / annotations on switch; EXIF Strip overwrite default; plugin delete rmtree; onboarding Esc; plugin header split on "："; lone "&" in menu labels; Paint `[ ]` path, View ▸ Quick Mask, hidden Transform tool, stuck pan / Alt conflict; What's New version.
+  Next: one commit per item with a regression test.
+- UX-1 shared infrastructure: A notification centre (main-window overlay, queue, actions, accessible), B command registry feeding menus / palette / shortcut editor / cheat sheet, C one target resolver + standard multi-select on the wall, D one filter model shown as chips, E tool-dialog shell v2 (source choice, live preview, EffectWorker, output row, metadata, remembered options, modeless), F batch-dialog shell (source widget, preview, background, per-file failures), G busy/dirty protocol on close and image switch, H Paint `commit_document_edit` for every edit + History dock.
+  Next: A, G, C first.
+- UX-2 browse tab: left-drag pan / Space pan / touchpad pan; folder tree Enter, focus, stable root, Up; cull badges, non-colour labels, Ctrl+wheel thumbnail size; compact filter bar; Esc leaves theater; keyboard context menu; hover preview off the GUI thread; slideshow settings; window title.
+  Next: after UX-1 C.
+- UX-3 Modify: split "Develop" into recipe adjustments vs effects that write a copy; crop into the recipe; zoomable canvas shared by masks / heal / clone; one undo; hold-to-compare; Annotate dialog into the Modify tab; recipe dialogs through `EditRecipeCommand`.
+  Next: after UX-1 E.
+- UX-4 library: one tag store (flat → top-level hierarchical, migrated), collections (favourites / bookmarks / albums / staging tray), favourite separate from rating; modeless tag / staging / auto-tag panels; one auto-cull dialog; confirmations and an operation journal for in-place writes; thumbnail result lists.
+  Next: design the tag migration first.
+- UX-5 Paint: hold-to-use tools, Shift constraints, Esc cancel; clipboard and Select All; lean default dock layout; animation playback as overlay with saved frames; Layers drag/drop and groups; editable text layers; per-tool options; save back beside the source; Ctrl+N dialog; recovery prompt in the main window.
+  Next: after UX-1 H.
+- UX-6 video, plugins, startup: Video undo / confirm / persistence / job registration / context action / drop routing; plugin enable-disable, downloader details, host-decided menu placement, load-failure chip; window first then plugins; single instance; OS-locale first run; support bundle with the previous log.
+  Next: after UX-1 A and G.
+- UX-7 information architecture and accessibility: menu bar File/Edit/View/Image/Library/Tools/Plugins/Help with mnemonics and standard keys (keep `extra_tools.<key>` object names); Extra Tools regrouped; naming (Layouts vs Workspaces); searchable Preferences with live theme; shortcut editor search / clear / fixed keys; accessible names, tab order, theme colours instead of literals, scaled overlays; tool descriptions; live Filter / editor menus; native language names.
+  Next: after UX-1 B.
