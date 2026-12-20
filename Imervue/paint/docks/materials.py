@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 from Imervue.paint.docks._helpers import (
-    _HINT_LABEL_STYLE,
+    _hint_label_style,
 )
 
 
@@ -137,7 +137,7 @@ class MaterialDock(QDockWidget):
         self._empty_hint = QLabel(
             lang.get("paint_material_empty", "(no materials yet)"),
         )
-        self._empty_hint.setStyleSheet(_HINT_LABEL_STYLE)
+        self._empty_hint.setStyleSheet(_hint_label_style())
         self._empty_hint.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self._empty_hint)
 

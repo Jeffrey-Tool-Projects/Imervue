@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.in_place_save import in_place_format, save_edited_copy
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
@@ -38,7 +39,6 @@ from Imervue.image.deflicker import (
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.image.formats import JPEG_EXTENSIONS
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -82,7 +82,7 @@ class DeflickerDialog(WorkerHostMixin, QDialog):
                 "{count} frames will be processed.",
             ).format(count=len(self._paths))
         )
-        self._frame_count_label.setStyleSheet(f"color: #888; {font_px(11)}")
+        self._frame_count_label.setStyleSheet(hint_style(11))
 
         layout = QVBoxLayout(self)
         layout.addLayout(self._build_form(lang))

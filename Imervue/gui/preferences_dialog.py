@@ -31,6 +31,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.best_effort import best_effort
 from Imervue.system.themes import DEFAULT_THEME_NAME, list_themes, theme_label
@@ -44,7 +45,6 @@ from Imervue.user_settings.user_setting_dict import (
     schedule_save,
     user_setting_dict,
 )
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -58,7 +58,7 @@ VRAM_STEP_MB = 128
 # centralised so a single edit recolours every hint.
 def _hint_label_style() -> str:
     """Small grey text, sized for the UI scale in effect when the dialog is built."""
-    return f"color: #888; {font_px(11)}"
+    return hint_style(11)
 
 
 class PreferencesDialog(QDialog):

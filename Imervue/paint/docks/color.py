@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 from Imervue.paint.docks._helpers import (
     DEFAULT_BG_FALLBACK,
     DEFAULT_FG_FALLBACK,
-    _HINT_LABEL_STYLE,
+    _hint_label_style,
     _make_glyph_button,
     _make_swatch_button,
     _paint_swatch,
@@ -270,7 +270,7 @@ class ColorDock(QDockWidget):
     @staticmethod
     def _build_history_label(lang: dict) -> QLabel:
         label = QLabel(lang.get("paint_color_history", "Recent"))
-        label.setStyleSheet(_HINT_LABEL_STYLE)
+        label.setStyleSheet(_hint_label_style())
         return label
 
     @staticmethod

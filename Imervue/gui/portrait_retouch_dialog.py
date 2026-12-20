@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.gui._apply_save import load_rgba, output_path
 from Imervue.image.portrait_retouch import (
@@ -26,7 +27,6 @@ from Imervue.image.portrait_retouch import (
     auto_retouch,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -62,7 +62,7 @@ class PortraitRetouchDialog(QDialog):
                 "Writes <name>_retouched.png next to the source.",
             ),
         )
-        hint.setStyleSheet(f"color: #888; {font_px(11)}")
+        hint.setStyleSheet(hint_style(11))
         layout.addWidget(hint)
         layout.addStretch(1)
         layout.addWidget(self._build_button_box())

@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.gui.background_jobs import job_registry
 from Imervue.library import image_index
@@ -50,7 +51,7 @@ class LibrarySearchDialog(WorkerHostMixin, QDialog):
         layout.addWidget(self._progress)
 
         self._status_label = QLabel("")
-        self._status_label.setStyleSheet("color: #888;")
+        self._status_label.setStyleSheet(hint_style())
         layout.addWidget(self._status_label)
 
         self._refresh_roots()

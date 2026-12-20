@@ -24,7 +24,10 @@ DEFAULT_BG_FALLBACK = (255, 255, 255)
 # Style sheet shared by the dim "hint" / placeholder labels in
 # multiple docks. Module-level so a future palette change updates
 # every callsite at once.
-_HINT_LABEL_STYLE = "color: #888;"
+def _hint_label_style() -> str:
+    """The readable muted hint colour of the theme in use (see ``gui/muted_text``)."""
+    from Imervue.gui.muted_text import hint_style
+    return hint_style()
 
 def _slider(lo: int, hi: int, value: int) -> QSlider:
     s = QSlider(Qt.Orientation.Horizontal)

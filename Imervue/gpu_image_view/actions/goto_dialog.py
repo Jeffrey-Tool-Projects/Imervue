@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.gpu_image_view.tile_layout import tile_grid_layout
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -51,7 +52,7 @@ class GotoIndexDialog(QDialog):
         row.addWidget(self._input)
 
         self._total_label = QLabel(f"/ {total}")
-        self._total_label.setStyleSheet("color: #888;")
+        self._total_label.setStyleSheet(hint_style())
         row.addWidget(self._total_label)
         layout.addLayout(row)
 
