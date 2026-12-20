@@ -3339,4 +3339,7 @@ korean_word_dict = {
     "video_edit_job_title": "동영상 내보내기: {name}",
     "plugin_dl_update": "업데이트 있음",
     "plugin_dl_col_size": "크기",
+    "paint_recovery_notice": "Paint에 비정상 종료된 세션의 저장되지 않은 문서가 {n}개 있습니다.",
+    "paint_recovery_restore": "복원",
+    "paint_recovery_done": "Paint에서 문서 {n}개를 복원했습니다.",
 }

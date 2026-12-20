@@ -420,6 +420,18 @@ def _answer_yes_once(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_paint_autosave_dir(tmp_path, monkeypatch):
+    """Point Paint's default autosave folder at the test's own directory.
+
+    The main window looks there at start-up to offer crash recovery, so a
+    test building one would otherwise read the developer's own snapshots
+    (and grow an attribute or a notice only on that machine).
+    """
+    monkeypatch.setattr("Imervue.paint.auto_save.default_autosave_dir",
+                        lambda: tmp_path / ".imervue_autosave")
+
+
+@pytest.fixture(autouse=True)
 def _isolate_library_db(tmp_path):
     """Point the library index at a throw-away DB, never the real ``library.db``.
 

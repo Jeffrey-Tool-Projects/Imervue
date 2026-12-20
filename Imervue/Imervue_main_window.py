@@ -151,6 +151,8 @@ class ImervueMainWindow(
         _init_plugin_system_example(self)
         if self._startup_folder:
             self._open_startup_folder(self._startup_folder)
+        from Imervue.gui.paint_recovery_notice import offer_paint_recovery
+        offer_paint_recovery(self)
 
     def _init_language_and_icon(self) -> None:
         """Language, per-folder state stores and the window / application icon."""

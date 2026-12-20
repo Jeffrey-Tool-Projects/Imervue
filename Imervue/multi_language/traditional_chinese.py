@@ -3320,4 +3320,7 @@ traditional_chinese_word_dict = {
     "video_edit_job_title": "匯出影片：{name}",
     "plugin_dl_update": "有更新",
     "plugin_dl_col_size": "大小",
+    "paint_recovery_notice": "Paint 有 {n} 份文件來自意外結束的工作階段，尚未儲存。",
+    "paint_recovery_restore": "還原",
+    "paint_recovery_done": "已在 Paint 還原 {n} 份文件。",
 }

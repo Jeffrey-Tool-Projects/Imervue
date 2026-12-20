@@ -3364,4 +3364,7 @@ english_word_dict = {
     "video_edit_job_title": "Export video: {name}",
     "plugin_dl_update": "Update available",
     "plugin_dl_col_size": "Size",
+    "paint_recovery_notice": "Paint has {n} unsaved document(s) from a session that ended early.",
+    "paint_recovery_restore": "Restore",
+    "paint_recovery_done": "Restored {n} document(s) in Paint.",
 }

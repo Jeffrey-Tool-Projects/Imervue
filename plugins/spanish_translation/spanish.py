@@ -1996,4 +1996,7 @@ spanish_word_dict.update({
     "plugin_dl_col_size": "Tamaño",
     "paint_tab_new_tooltip": "Pestaña nueva del tamaño predeterminado; {shortcut} pregunta el tamaño",
     "paint_welcome_new_tooltip": "Abrir un lienzo vacío del tamaño predeterminado; {shortcut} pregunta el tamaño",
+    "paint_recovery_notice": "Paint tiene {n} documento(s) sin guardar de una sesión que terminó antes de tiempo.",
+    "paint_recovery_restore": "Restaurar",
+    "paint_recovery_done": "Se restauraron {n} documento(s) en Paint.",
 })

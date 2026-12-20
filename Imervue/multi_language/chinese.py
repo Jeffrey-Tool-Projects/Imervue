@@ -3320,4 +3320,7 @@ chinese_word_dict = {
     "video_edit_job_title": "导出视频：{name}",
     "plugin_dl_update": "有更新",
     "plugin_dl_col_size": "大小",
+    "paint_recovery_notice": "Paint 有 {n} 份文件来自意外结束的会话，尚未保存。",
+    "paint_recovery_restore": "还原",
+    "paint_recovery_done": "已在 Paint 还原 {n} 份文件。",
 }

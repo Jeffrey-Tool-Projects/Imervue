@@ -3336,4 +3336,7 @@ japanese_word_dict = {
     "video_edit_job_title": "動画を書き出し：{name}",
     "plugin_dl_update": "更新あり",
     "plugin_dl_col_size": "サイズ",
+    "paint_recovery_notice": "Paint に、途中で終了したセッションの未保存ドキュメントが {n} 件あります。",
+    "paint_recovery_restore": "復元",
+    "paint_recovery_done": "Paint で {n} 件のドキュメントを復元しました。",
 }
