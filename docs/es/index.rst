@@ -2698,6 +2698,8 @@ de archivo (hasta 2000 resultados); haga doble clic en un resultado para abrirlo
 **Compute perceptual hash** marcado, los indexados antes sin hash; los archivos que lee se
 decodifican en varios hilos a la vez.
 
+``Library Search``, ``Find Similar Images`` y ``Semantic Search`` muestran una miniatura junto a cada resultado, cargada en segundo plano.
+
 Clic derecho > ``Search by Query…`` filtra la carpeta actual con un lenguaje de consulta compacto, por ejemplo ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` admite una ciudad, un país o ambos (``Paris``, ``France``, ``Paris, France``); un valor con espacios va entre comillas dobles (``place:"Rio de Janeiro"``).
 
 Álbumes inteligentes

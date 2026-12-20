@@ -52,6 +52,8 @@ class SimilarSearchDialog(QDialog):
         layout.addLayout(row)
 
         self._results = QListWidget()
+        from Imervue.gui.result_thumbnails import ResultThumbnails
+        self._thumbs = ResultThumbnails(self._results, role=1000)
         self._results.itemDoubleClicked.connect(self._open_selected)
         layout.addWidget(self._results, stretch=1)
 
@@ -78,6 +80,7 @@ class SimilarSearchDialog(QDialog):
             item = QListWidgetItem(f"[{dist:02d}] {path}")
             item.setData(1000, path)
             self._results.addItem(item)
+        self._thumbs.fill()
 
     def _open_selected(self) -> None:
         item = self._results.currentItem()

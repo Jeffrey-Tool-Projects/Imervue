@@ -2731,6 +2731,8 @@ auf einen Treffer öffnet ihn. Ein erneuter Scan liest nur Dateien, die seit dem
 haben, und bei aktiviertem **Compute perceptual hash** auch früher ohne Hash indizierte
 Dateien; die gelesenen Dateien werden in mehreren Threads gleichzeitig dekodiert.
 
+Library Search, Find Similar Images und Semantic Search zeigen neben jedem Treffer ein Vorschaubild, das im Hintergrund geladen wird.
+
 Rechtsklick > ``Search by Query…`` filtert den aktuellen Ordner mit einer kompakten Abfragesprache, zum Beispiel ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` nimmt eine Stadt, ein Land oder beides (``Paris``, ``France``, ``Paris, France``); ein Wert mit Leerzeichen steht in doppelten Anführungszeichen (``place:"Rio de Janeiro"``).
 
 Smart-Alben

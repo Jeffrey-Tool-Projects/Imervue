@@ -2707,6 +2707,8 @@ double-cliquez sur un résultat pour l'ouvrir. Un nouveau scan ne lit que les fi
 **Compute perceptual hash** coché, ceux indexés plus tôt sans hachage ; les fichiers lus sont
 décodés sur plusieurs threads à la fois.
 
+``Library Search``, ``Find Similar Images`` et ``Semantic Search`` affichent une vignette à côté de chaque résultat, chargée en arrière-plan.
+
 Clic droit > ``Search by Query…`` filtre le dossier courant avec un langage de requête compact, par exemple ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` accepte une ville, un pays ou les deux (``Paris``, ``France``, ``Paris, France``) ; une valeur avec des espaces se met entre guillemets doubles (``place:"Rio de Janeiro"``).
 
 Albums intelligents

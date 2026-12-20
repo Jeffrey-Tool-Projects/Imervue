@@ -122,6 +122,8 @@ class LibrarySearchDialog(WorkerHostMixin, QDialog):
         self._results_list = QListWidget()
         self._results_list.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self._results_list.itemDoubleClicked.connect(self._open_selected)
+        from Imervue.gui.result_thumbnails import ResultThumbnails
+        self._thumbs = ResultThumbnails(self._results_list)
         col.addWidget(self._results_list, stretch=1)
         workflow = QPushButton(lang.get(
             "photo_workflow_add_results", "Add results to Photo Workflow",
@@ -222,6 +224,7 @@ class LibrarySearchDialog(WorkerHostMixin, QDialog):
         self._results_list.clear()
         for p in paths:
             self._results_list.addItem(p)
+        self._thumbs.fill()
         self._status_label.setText(
             language_wrapper.language_word_dict.get(
                 "library_results", "{n} result(s)"

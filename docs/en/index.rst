@@ -2620,6 +2620,8 @@ indexed you can search it by file name, minimum width / height and file size
 perceptual hash** ticked, files indexed earlier without a hash; the files it reads are decoded
 on several threads at once.
 
+Library Search, Find Similar Images and Semantic Search show a thumbnail beside each result, loaded in the background.
+
 Right-click > ``Search by Query…`` filters the current folder with a compact query language, for example ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` takes a city, a country or both (``Paris``, ``France``, ``Paris, France``); a value with spaces goes in double quotes (``place:"Rio de Janeiro"``).
 
 Smart Albums

@@ -116,6 +116,8 @@ class SemanticSearchDialog(WorkerHostMixin, QDialog):
         self._progress = QProgressBar()
         self._progress.setVisible(False)
         self._results = QListWidget()
+        from Imervue.gui.result_thumbnails import ResultThumbnails
+        self._thumbs = ResultThumbnails(self._results)
         self._results.itemActivated.connect(self._open_item)
         self._status = QLabel("")
 
@@ -188,6 +190,7 @@ class SemanticSearchDialog(WorkerHostMixin, QDialog):
             item.setData(Qt.ItemDataRole.UserRole, hit.path)
             item.setToolTip(hit.path)
             self._results.addItem(item)
+        self._thumbs.fill()
         self._status.setText(f"{len(hits)} result(s)")
 
     def _open_item(self, item: QListWidgetItem) -> None:

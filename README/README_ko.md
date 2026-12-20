@@ -309,7 +309,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 - **퍼지 파일명 검색** + 부분 문자열 하이라이트
 - **유사 이미지 찾기** — pHash (64-bit DCT), 조정 가능한 Hamming 거리
-- **라이브러리 검색** — SQLite 다중 루트 인덱스를 파일명, 최소 너비 / 높이, 파일 크기로 검색 (최대 2000개 결과; 더블클릭하면 열림); 다시 스캔하면 새로 생기거나 바뀐 파일(**Compute perceptual hash**가 켜져 있으면 해시가 없는 파일도)만 여러 개 동시에 읽음
+- **라이브러리 검색** — SQLite 다중 루트 인덱스를 파일명, 최소 너비 / 높이, 파일 크기로 검색 (최대 2000개 결과; 더블클릭하면 열림); 다시 스캔하면 새로 생기거나 바뀐 파일(**Compute perceptual hash**가 켜져 있으면 해시가 없는 파일도)만 여러 개 동시에 읽음 라이브러리 검색, Find Similar Images, Semantic Search는 각 결과 옆에 백그라운드에서 불러온 썸네일을 보여 줍니다.
 - **쿼리 검색** (우클릭) — 열린 폴더를 대상으로 하는 간결한 쿼리 언어: 키워드, 태그(부정 포함), 별점, 색상, 확장자, 장소, 컬링, 즐겨찾기, 종횡비, 경과 시간, 크기, 해상도, 카메라 / 렌즈, 파일명 정규식 / glob. `place:`는 도시, 국가 또는 둘 다와 일치하며, 공백이 있는 값은 큰따옴표로 묶습니다(`place:"Rio de Janeiro"`)
 - **유사 항목 찾기 (average hash)** — pHash와 dHash에 선택적 average-hash(aHash)를 결합하여 보완적인 근접 중복 메트릭 제공
 - **시맨틱 검색 (CLIP)** — onnxruntime에서 실행되는 CLIP ViT-B/32의 캐시된 임베딩을 통한 자연어 쿼리 ("눈 속의 골든 리트리버"), PyTorch 불필요: 처음 사용할 때 Imervue가 `onnxruntime` 설치를 제안하고 약 150 MB 모델을 고정된 리비전으로 한 번만 다운로드하며, 가능하면 CUDA를 통해 NVIDIA GPU에서, 그렇지 않으면 CPU에서 실행되고 내장 GPU에서는 절대 실행되지 않음
