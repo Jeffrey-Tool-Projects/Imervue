@@ -40,9 +40,9 @@ Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask 
   Next: H, then E and F.
 - UX-2 browse tab, still open (left-drag pan, tree Enter / Alt+Up, Esc theater, Menu key, cull badges, lettered labels, Ctrl+wheel size, the title, the slideshow, the hover preview and the stable tree root are done, -18 … -21, -28, -29, -31): compact filter bar (one search field + Filters ▾, chips only when active, date pickers, Missing only when > 0).
   Next: the filter bar, together with UX-1 D.
-- UX-3 Modify: split "Develop" into recipe adjustments vs effects that write a copy; crop into the recipe; zoomable canvas shared by masks / heal / clone; one undo; hold-to-compare; Annotate dialog into the Modify tab; recipe dialogs through `EditRecipeCommand`.
+- UX-3 Modify (hold-to-compare and recipe dialogs through `EditRecipeCommand` are done, -01, -40): split "Develop" into recipe adjustments vs effects that write a copy; crop into the recipe; zoomable canvas shared by masks / heal / clone; one undo; Annotate dialog into the Modify tab.
   Next: after UX-1 E.
-- UX-4 library: one tag store (flat → top-level hierarchical, migrated), collections (favourites / bookmarks / albums / staging tray), favourite separate from rating; modeless tag / staging / auto-tag panels; one auto-cull dialog; confirmations and an operation journal for in-place writes; thumbnail result lists.
+- UX-4 library (one tag store is done, -41): collections (favourites / bookmarks / albums / staging tray), favourite separate from rating; modeless tag / staging / auto-tag panels; one auto-cull dialog; confirmations and an operation journal for in-place writes; thumbnail result lists.
   Next: design the tag migration first.
 - UX-5 Paint: the Transform tool (Ctrl+T) has no visible handles and no commit — draw them, Enter applies, Esc cancels; hold-to-use tools, Shift constraints, Esc cancel; clipboard and Select All; lean default dock layout; animation playback as overlay with saved frames; Layers drag/drop and groups; editable text layers; per-tool options; save back beside the source; Ctrl+N dialog; recovery prompt in the main window.
   Next: after UX-1 H.
