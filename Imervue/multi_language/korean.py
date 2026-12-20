@@ -3352,4 +3352,12 @@ korean_word_dict = {
     "culling_auto_scope": "선택한 사진 {n}장 대상",
     "image_filter_more": "필터 더 보기",
     "image_filter_pick_date": "날짜 선택",
+    "shortcut_fixed_color_labels": "색상 라벨 빨강／노랑／초록／파랑／보라",
+    "shortcut_fixed_hud": "정보 오버레이 표시/숨기기 (Ctrl: 디버그 오버레이)",
+    "shortcut_fixed_escape": "슬라이드쇼 중지, 전체 화면·시어터 모드 해제, 선택 해제",
+    "shortcut_fixed_enter": "포커스된 썸네일 열기",
+    "shortcut_fixed_arrows": "이미지나 썸네일 사이 이동",
+    "shortcut_fixed_overridable": "기본 제공 (지정한 키 우선)",
+    "shortcut_fixed_kept": "기본 제공 (고정)",
+    "shortcut_reserved": "{key}는 뷰어가 사용하므로 지정할 수 없습니다. Ctrl, Shift 또는 Alt를 함께 누르세요.",
 }

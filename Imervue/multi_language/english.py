@@ -3377,4 +3377,12 @@ english_word_dict = {
     "culling_auto_scope": "On the {n} selected photo(s)",
     "image_filter_more": "More Filters",
     "image_filter_pick_date": "Pick a date",
+    "shortcut_fixed_color_labels": "Colour labels red / yellow / green / blue / purple",
+    "shortcut_fixed_hud": "Show or hide the info overlay (Ctrl: debug overlay)",
+    "shortcut_fixed_escape": "Stop a slideshow, leave full screen or theater mode, drop the selection",
+    "shortcut_fixed_enter": "Open the focused thumbnail",
+    "shortcut_fixed_arrows": "Move between images or thumbnails",
+    "shortcut_fixed_overridable": "Built in (a binding wins)",
+    "shortcut_fixed_kept": "Built in (always)",
+    "shortcut_reserved": "{key} is kept by the viewer and cannot be assigned. Add Ctrl, Shift or Alt.",
 }

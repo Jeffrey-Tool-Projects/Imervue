@@ -2009,4 +2009,12 @@ spanish_word_dict.update({
     "culling_auto_scope": "Sobre las {n} foto(s) seleccionada(s)",
     "image_filter_more": "Más filtros",
     "image_filter_pick_date": "Elegir una fecha",
+    "shortcut_fixed_color_labels": "Etiquetas de color rojo / amarillo / verde / azul / morado",
+    "shortcut_fixed_hud": "Mostrar u ocultar la capa de información (Ctrl: capa de depuración)",
+    "shortcut_fixed_escape": "Detener la presentación, salir de pantalla completa o modo teatro, quitar la selección",
+    "shortcut_fixed_enter": "Abrir la miniatura enfocada",
+    "shortcut_fixed_arrows": "Moverse entre imágenes o miniaturas",
+    "shortcut_fixed_overridable": "Integrado (una asignación tiene prioridad)",
+    "shortcut_fixed_kept": "Integrado (siempre)",
+    "shortcut_reserved": "{key} lo reserva el visor y no se puede asignar. Añade Ctrl, Shift o Alt.",
 })

@@ -3349,4 +3349,12 @@ japanese_word_dict = {
     "culling_auto_scope": "選択した {n} 枚の写真が対象",
     "image_filter_more": "その他のフィルター",
     "image_filter_pick_date": "日付を選ぶ",
+    "shortcut_fixed_color_labels": "カラーラベル 赤／黄／緑／青／紫",
+    "shortcut_fixed_hud": "情報オーバーレイの表示切替（Ctrl：デバッグ表示）",
+    "shortcut_fixed_escape": "スライドショーの停止、全画面・シアターモードの解除、選択の解除",
+    "shortcut_fixed_enter": "フォーカス中のサムネイルを開く",
+    "shortcut_fixed_arrows": "画像やサムネイル間を移動",
+    "shortcut_fixed_overridable": "組み込み（割り当てが優先）",
+    "shortcut_fixed_kept": "組み込み（固定）",
+    "shortcut_reserved": "{key} はビューアーが使うため割り当てられません。Ctrl・Shift・Alt を組み合わせてください。",
 }

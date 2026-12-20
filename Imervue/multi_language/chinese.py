@@ -3333,4 +3333,12 @@ chinese_word_dict = {
     "culling_auto_scope": "针对选取的 {n} 张照片",
     "image_filter_more": "更多筛选",
     "image_filter_pick_date": "选择日期",
+    "shortcut_fixed_color_labels": "色标 红／黄／绿／蓝／紫",
+    "shortcut_fixed_hud": "显示或隐藏信息浮层（Ctrl：调试浮层）",
+    "shortcut_fixed_escape": "停止幻灯片、离开全屏或剧院模式、取消选取",
+    "shortcut_fixed_enter": "打开焦点所在的缩略图",
+    "shortcut_fixed_arrows": "在图片或缩略图之间移动",
+    "shortcut_fixed_overridable": "内置（自定义绑定优先）",
+    "shortcut_fixed_kept": "内置（固定）",
+    "shortcut_reserved": "{key} 由查看器保留，无法分配。请加上 Ctrl、Shift 或 Alt。",
 }

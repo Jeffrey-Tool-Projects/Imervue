@@ -216,3 +216,38 @@ def test_the_editor_searches_rows_and_clears_a_binding(qapp, monkeypatch):
         assert dialog.shortcut_manager.get_key("undo") == (0, 0)
     finally:
         window.deleteLater()
+
+
+@pytest.mark.parametrize(("key", "mods", "expected"), [
+    (int(Qt.Key.Key_Escape.value), 0, True),
+    (int(Qt.Key.Key_Left.value), 0, True),
+    (int(Qt.Key.Key_Return.value), 0, True),
+    (int(Qt.Key.Key_Left.value), int(Qt.KeyboardModifier.AltModifier.value), False),
+    (int(Qt.Key.Key_F8.value), 0, False),                 # built in, but a binding wins
+    (int(Qt.Key.Key_A.value), 0, False),
+])
+def test_reserved_key(key, mods, expected):
+    assert dialog.reserved_key(key, mods) is expected
+
+
+def test_the_editor_lists_the_built_in_keys_and_refuses_reserved_ones(qapp, monkeypatch):
+    monkeypatch.setattr(dialog, "user_setting_dict", {})
+    monkeypatch.setattr(dialog, "schedule_save", lambda: None)
+    monkeypatch.setattr(dialog, "shortcut_manager", ShortcutManager())
+    told: list = []
+    monkeypatch.setattr(QMessageBox, "information", lambda parent, title, text: told.append(text))
+    window = dialog.ShortcutSettingsDialog(None)
+    try:
+        table = window._table
+        fixed = window._fixed_rows
+        assert len(fixed) == len(dialog.FIXED_KEYS)
+        assert [table.item(row, 1).text() for row in fixed][:2] == ["F1 – F5", "F8"]
+        assert not table.item(fixed[0], 0).flags() & Qt.ItemFlag.ItemIsEditable
+        before = window._edits["undo"].text()
+        QTest.keyClick(window._edits["undo"], Qt.Key.Key_Escape)
+        assert window._edits["undo"].text() == before and "cannot be assigned" in told[0]
+        window._search.setText("overlay")
+        shown = [row for row in fixed if not table.isRowHidden(row)]
+        assert shown == [fixed[1]]
+    finally:
+        window.deleteLater()
