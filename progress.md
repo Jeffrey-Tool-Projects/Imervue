@@ -31,8 +31,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] Test-order dependency: `tests/test_main_window_layout.py` followed by `tests/test_text_fits_in_every_language.py::test_annotation_toolbox_and_panel_fit_their_labels[Japanese-1.0]` fails; each passes alone. Reproduced on 177db750, before the UX overhaul.
   Next: find the state the layout tests leave behind (UI scale, language or a font) and restore it in their fixture.
 
-- [UNVERIFIED] CI "Actual OpenGL / Linux Mesa": `tests/test_workspace_lifecycle_gl.py::test_edit_switch_autosave_recover_and_cancel_close` segfaults inside `GPUImageView.__init__` (the window built right after `test_developed_handoff_preserves_native_paint_tabs_and_undo`) in 3 of the first 5 `dev` runs of the UX overhaul (2026-12-20); it passes locally on Windows GL. The run before the overhaul (177db750) passed.
-  Next: rerun the job a few times to measure the rate; if it is the overhaul, check whether the Modify panel leaves a preview worker or canvas alive after `_release_for_close` in the handoff test.
+- CI "Actual OpenGL / Linux Mesa": `tests/test_workspace_lifecycle_gl.py::test_edit_switch_autosave_recover_and_cancel_close` segfaults inside `GPUImageView.__init__` (the window built right after `test_developed_handoff_preserves_native_paint_tabs_and_undo`). Not new: the same crash failed run 49351725215 on 2026-12-14, before the UX overhaul (1 of 17 runs then); since 2026-12-20 it hits about half the `dev` runs, which skips the `Imervue_dev` publish. Sending the deferred deletes in the fixture teardown (108af0f3) did not stop it; it passes on Windows GL.
+  Next: reproduce in an ubuntu-24.04 container with xvfb + Mesa llvmpipe (Docker Desktop is installed); suspect a wrapper of the handoff window deleted twice by Python GC after Qt deleted it, and try `gc.collect()` before the next window or one process per lifecycle test.
 
 ### UX overhaul (planned 2026-12-20, branch `ux-overhaul`, worktree `D:\Codes\Imervue_ux`)
 
