@@ -148,7 +148,7 @@ class _Host(ContentOpsMixin):
     def canvas(self):
         return self._canvas
 
-    def _on_dispatcher_commit(self):
+    def _on_dispatcher_commit(self, label=None):
         """The workspace's commit: one undo snapshot, and the tab marked modified."""
         self._undo_stack.commits += 1
         self.dirty = True

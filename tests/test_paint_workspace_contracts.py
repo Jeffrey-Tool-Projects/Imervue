@@ -261,7 +261,7 @@ def test_dispatcher_commit_passes_regions_when_dispatcher_has_them():
     stack = _Stack()
     host = _history_host(stack, _dispatcher=SimpleNamespace(history_regions=["r"]))
     PaintWorkspace._on_dispatcher_commit(host)
-    assert stack.commits == [{"regions": ["r"]}]
+    assert stack.commits == [{"regions": ["r"], "label": ""}]
     assert host.log == [("dirty", True)]
 
 
@@ -269,7 +269,7 @@ def test_dispatcher_commit_without_dispatcher_commits_whole():
     stack = _Stack()
     host = _history_host(stack)
     PaintWorkspace._on_dispatcher_commit(host)
-    assert stack.commits == [{}]
+    assert stack.commits == [{"label": ""}]
 
 
 def test_history_depth_reads_each_side_and_tolerates_missing():

@@ -3296,4 +3296,6 @@ traditional_chinese_word_dict = {
     "shortcut_action_toggle_selection": "選取／取消選取圖片",
     "status_selected_count": "已選 {count} / {total}",
     "shortcut_action_parent_folder": "開啟上一層資料夾",
+    "paint_history_opened": "開啟",
+    "paint_history_edit": "編輯",
 }

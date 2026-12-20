@@ -157,3 +157,11 @@ class _ToolsMenuBridge:
         from Imervue.paint.tool_state import EVENT_TOOL
         if channel == EVENT_TOOL:
             self.refresh_check_states()
+
+
+def tool_display_name(tool: str) -> str:
+    """The translated name of *tool* ("Brush", "Gaussian Blur" …); the id itself when unknown."""
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    key = f"paint_tool_{tool}"
+    fallback = _FALLBACKS.get(key, tool.replace("_", " ").title())
+    return language_wrapper.language_word_dict.get(key, fallback)

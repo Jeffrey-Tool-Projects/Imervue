@@ -1970,4 +1970,6 @@ spanish_word_dict.update({
     "shortcut_action_toggle_selection": "Seleccionar / deseleccionar imagen",
     "status_selected_count": "{count} seleccionadas / {total}",
     "shortcut_action_parent_folder": "Abrir carpeta superior",
+    "paint_history_opened": "Abierto",
+    "paint_history_edit": "Edición",
 })

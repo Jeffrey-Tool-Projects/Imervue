@@ -27,6 +27,21 @@ def _pointer_button_held(buttons) -> bool:
     return bool(buttons & Qt.MouseButton.LeftButton)
 
 
+def _tool_step_label(host) -> str:
+    """The active tool's name, for a gesture's History entry ("" without a tool state)."""
+    from Imervue.paint.tools_menu import tool_display_name
+    state = getattr(host, "_state", None)
+    tool = getattr(state, "tool", "") if state is not None else ""
+    return tool_display_name(tool) if tool else ""
+
+
+def _refresh_history(host) -> None:
+    """Refresh *host*'s History dock when it has one (partial hosts in tests do not)."""
+    refresh = getattr(host, "_refresh_history_dock", None)
+    if callable(refresh):
+        refresh()
+
+
 class UndoHistoryMixin:
     """One undo stack per canvas, undo / redo commands and their toasts.
 
@@ -54,19 +69,44 @@ class UndoHistoryMixin:
             self._undo_stacks[canvas] = stack
         return stack
 
-    def _on_dispatcher_commit(self) -> None:
+    def _on_dispatcher_commit(self, label: str | None = None) -> None:
         """Push an undo snapshot after the dispatcher commits a stroke.
 
         Called by the dispatcher only at gesture boundaries so a long
         brush stroke counts as one undoable action rather than every
-        dab. Also flips the active tab to "modified".
+        dab. Also flips the active tab to "modified". The step is named
+        *label*, or after the active tool when none is given.
         """
+        name = label if label is not None else _tool_step_label(self)
         regions = getattr(getattr(self, "_dispatcher", None), "history_regions", None)
         if regions is None:
-            self._undo_stack.commit()
+            self._undo_stack.commit(label=name)
         else:
-            self._undo_stack.commit(regions=regions)
+            self._undo_stack.commit(regions=regions, label=name)
         self._set_tab_dirty(self._canvas, True)
+        _refresh_history(self)
+
+    def _refresh_history_dock(self) -> None:
+        """Show the active canvas's steps in the History dock, the current one selected.
+
+        The dock was never filled: it always said "(no undo states yet)".
+        """
+        dock = getattr(self, "_history_dock", None)
+        if dock is None:
+            return
+        labels, current = self._undo_stack.history()
+        opened = language_wrapper.language_word_dict.get("paint_history_opened", "Opened")
+        dock.set_states([label or opened for label in labels], current)
+
+    def jump_to_history_state(self, index: int) -> None:
+        """Click in the History dock: undo or redo to that step."""
+        if self._pointer_stroke_active():
+            return
+        if self._undo_stack.jump_to(index):
+            self._set_tab_dirty(self._canvas, True)
+            self._canvas.invalidate_texture()
+            self._canvas.update()
+        self._refresh_history_dock()
 
     def undo(self) -> None:
         """Undo the most recent committed stroke if there is one."""
@@ -77,6 +117,7 @@ class UndoHistoryMixin:
             self._canvas.invalidate_texture()
             self._canvas.update()
             self._notify_history_action("undo")
+            _refresh_history(self)
         else:
             self._notify_history_empty("undo")
 
@@ -89,6 +130,7 @@ class UndoHistoryMixin:
             self._canvas.invalidate_texture()
             self._canvas.update()
             self._notify_history_action("redo")
+            _refresh_history(self)
         else:
             self._notify_history_empty("redo")
 

@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 946 | 174,524 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,529 |
+| `tests/` | 946 | 174,581 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,622 |
 | `Imervue/gui/` | 259 | 41,061 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,519 |
-| `Imervue/multi_language/` | 9 | 16,992 |
+| `Imervue/multi_language/` | 9 | 17,002 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
 | `Imervue/menu/` | 25 | 4,113 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,253 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 7 | 1,742 |
-| `plugins/`（19 個外掛） | 94 | 16,841 |
+| `plugins/`（19 個外掛） | 94 | 16,843 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,015** | **357,970** |
+| **總計** | **2,015** | **358,132** |
 
-其中 `Imervue/` 套件本身 961 檔 / 164,426 行。
+其中 `Imervue/` 套件本身 961 檔 / 164,529 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -301,11 +301,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3343 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3299 | 繁體中文 |
-| `chinese.py` | 3299 | 簡體中文 |
-| `japanese.py` | 3315 | 日文 |
-| `korean.py` | 3318 | 韓文 |
+| `english.py` | 3345 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3301 | 繁體中文 |
+| `chinese.py` | 3301 | 簡體中文 |
+| `japanese.py` | 3317 | 日文 |
+| `korean.py` | 3320 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -861,7 +861,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-236 個檔、45,529 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+236 個檔、45,622 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -904,7 +904,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `psd_io_write.py` | 292 | 偵測無法保留的編輯，PSD 寫入各區段：檔頭、圖層 + 遮罩區段（`lsct` 群組分隔、`luni` Unicode 名稱）、原始未壓縮通道與合成影像，位元組完全決定性 |
 | `psd_io_read_layers.py` | 204 | PSD 讀取：圖層記錄與附加資訊（`luni` / `lsct`）解析，由下而上走訪記錄並依區段分隔重建圖層群組 |
 | `psd_io_read_pixels.py` | 177 | PSD 讀取：原始 / PackBits 通道平面解碼、圖層貼到全畫布（裁切超出畫布部分）、尾端合成影像區段 |
-| `undo_stack.py` | 190 | 每文件 512 MiB／50 步驟容量歷史；不可變共用像素與完整 metadata 復原、存活圖層身分；available_snapshot 提供已持有快照，背景保存不在 timer 捕捉整張陣列 |
+| `undo_stack.py` | 217 | 每文件 512 MiB／50 步驟容量歷史（快照帶 `label`；`history()` 與 `jump_to()` 給 History dock）；不可變共用像素與完整 metadata 復原、存活圖層身分；available_snapshot 提供已持有快照，背景保存不在 timer 捕捉整張陣列 |
 | `history_pixels.py` | 163 | 純運算 256px 不可變 tile、弱 interning 索引、完整／區域 capture 與差異 patch，計算唯一資料及 Python 狀態容量 |
 | `damage.py` | 151 | 破損矩形記帳，供部分材質上傳；另有 `(x, y, w, h)` 元組版的 `union_rects()` / `from_rect()` 給修飾工具累積筆畫用 |
 | `blend_modes.py` | 63 | 共用 RGB 混色模式數學 |
@@ -999,14 +999,14 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tool_bar.py` | 571 | 圖示工具盤可重選，上方選項列可橫向捲動，提供前景色按鈕、筆刷設定與滑桿數值；按鈕、選取、提示沿用 QAction／ToolState，工具按鍵由 tools_menu 獨佔；兩個工具列具穩定 objectName 可保存位置 |
 | `document_status.py` | 64 | 無 Qt 的文件來源／原生或 PSD 保存／扁平輸出／快照状态；文件替換重設、共用分頁及狀態提示 |
 | `document_files.py` | 237 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
-| `workspace_tabs.py` | 329 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
-| `workspace_docks.py` | 437 | 分頁式全高度 inspector、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
+| `workspace_tabs.py` | 331 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
+| `workspace_docks.py` | 438 | 分頁式全高度 inspector、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
 | `workspace_content.py` | 237 | 文件內容命令（動畫影格／洋蔥皮、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
 | `workspace_quick_mask.py` | 96 | QuickMaskMixin：快速遮罩進出（同步工具狀態的游標旗標）；以圖層身分與進入時的文件還原原始像素並轉回選取 |
 | `workspace_materials.py` | 128 | MaterialDropMixin：素材依類別分派（姿勢貼成圖層、紋理／網點／圖樣平鋪並遵守選取、筆刷筆尖綁定）；透過 workspace_history 提交 Undo 與髒狀態 |
 | `workspace_secondary_views.py` | 69 | SecondaryViewMixin：總覽／鏡像／平鋪預覽副視窗的開啟、關閉追蹤與合成影像推送 |
-| `workspace_history.py` | 15 | 圖層選單、漫畫圖層、素材插入、濾鏡、Image 選單變形／尺寸、描邊選取、姿勢／貼章與自動填色共用的完整編輯提交邊界（一個 undo 快照並標記分頁已修改） |
-| `workspace_undo.py` | 155 | 每畫布一個 Undo 堆疊（文件物件替換時重建）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
+| `workspace_history.py` | 21 | 圖層選單、漫畫圖層、素材插入、濾鏡、Image 選單變形／尺寸、描邊選取、姿勢／貼章與自動填色共用的完整編輯提交邊界（一個 undo 快照並標記分頁已修改） |
+| `workspace_undo.py` | 197 | 每畫布一個 Undo 堆疊（文件物件替換時重建；手勢以目前工具命名，`_refresh_history_dock` 填 History dock、`jump_to_history_state` 點擊跳步）；完整 history/damage 提交與修改標記；按住滑鼠時延後 Undo／Redo；剩餘步數 toast，無 toast 時退回狀態列 |
 | `workspace_drop.py` | 187 | 外部拖放每批選擇開為新分頁或加入目前文件為圖層。每個檔案合成一層，超出畫布時等比縮小，整批一次復原 |
 | `workspace_canvas_events.py` | 141 | 工具狀態事件、筆刷環游標、依工具顯示面板（畫筆帶出調色盤，Tab 隱藏期間保留配置）、hover／載入狀態訊息；導覽器預覽與直方圖以 160 ms 計時器合併並推送副視窗 |
 | `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo／全選／取消選取／符合視窗／100 %）與選取輔助 |
@@ -1024,7 +1024,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `recent_files.py` | 72 | 最近開啟清單 |
 | `export_presets.py` | 278 | 批次匯出設定檔 |
 | `canvas_presets.py` | 184 + `new_canvas_dialog.py`(136) | File > New Canvas… 的尺寸預設（紙張／漫畫／螢幕 + 自訂，存在設定）與對話框（尺寸、白或透明背景）|
-| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(327)、`image_menu.py`(246)、`layer_menu.py`(322)、`filter_menu.py`(565)、`view_menu.py`(295)、`tools_menu.py`(159)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
+| 選單 | — | `paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(328)、`image_menu.py`(251)、`layer_menu.py`(322)、`filter_menu.py`(566)、`view_menu.py`(295)、`tools_menu.py`(167)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 

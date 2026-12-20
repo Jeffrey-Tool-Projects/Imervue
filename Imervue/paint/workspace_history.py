@@ -7,9 +7,15 @@ if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
 
 
-def commit_document_edit(workspace: PaintWorkspace) -> None:
-    """Refresh the document and commit one undo step and modified marker."""
+def commit_document_edit(workspace: PaintWorkspace, label: str = "") -> None:
+    """Refresh the document; commit one undo step (*label* in History) and the modified marker."""
     canvas = workspace.canvas()
     canvas.document().invalidate_composite()
-    workspace._on_dispatcher_commit()  # noqa: SLF001 - shared gesture boundary
+    # Shared gesture boundary of the workspace.
+    workspace._on_dispatcher_commit(label=label or _edit_label())  # noqa: SLF001
     canvas.update()
+
+
+def _edit_label() -> str:
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    return language_wrapper.language_word_dict.get("paint_history_edit", "Edit")

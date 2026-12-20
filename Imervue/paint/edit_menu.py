@@ -323,5 +323,6 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
         return False
     if ok:
         from Imervue.paint.workspace_history import commit_document_edit
-        commit_document_edit(workspace)
+        commit_document_edit(workspace, language_wrapper.language_word_dict.get(
+            "paint_edit_stroke_selection", "Stroke Selection…").rstrip("…."))
     return ok

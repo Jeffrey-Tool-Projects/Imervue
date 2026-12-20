@@ -3340,4 +3340,6 @@ english_word_dict = {
     "shortcut_action_toggle_selection": "Select / Deselect Image",
     "status_selected_count": "{count} selected / {total}",
     "shortcut_action_parent_folder": "Open Parent Folder",
+    "paint_history_opened": "Opened",
+    "paint_history_edit": "Edit",
 }

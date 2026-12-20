@@ -282,6 +282,8 @@ class TabManagerMixin:
         self._refresh_navigator_preview()
         self._refresh_tab_title(new_canvas)
         self._refresh_status_line()
+        if hasattr(self, "_refresh_history_dock"):
+            self._refresh_history_dock()
 
     def _rebind_canvas_signals(self, old_canvas, new_canvas) -> None:
         """Move the per-canvas hover / zoom / document hooks from the

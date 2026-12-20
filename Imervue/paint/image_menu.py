@@ -83,27 +83,27 @@ class _ImageMenuBridge:
     def flip_horizontal(self) -> None:
         document = self._workspace.canvas().document()
         if document.flip_horizontal():
-            self._refresh_canvas()
+            self._refresh_canvas(_label("paint_image_flip_horizontal", "Flip Horizontal"))
 
     def flip_vertical(self) -> None:
         document = self._workspace.canvas().document()
         if document.flip_vertical():
-            self._refresh_canvas()
+            self._refresh_canvas(_label("paint_image_flip_vertical", "Flip Vertical"))
 
     def rotate_90_cw(self) -> None:
         document = self._workspace.canvas().document()
         if document.rotate_90_cw():
-            self._refresh_canvas()
+            self._refresh_canvas(_label("paint_image_rotate_90_cw", "Rotate 90° CW"))
 
     def rotate_90_ccw(self) -> None:
         document = self._workspace.canvas().document()
         if document.rotate_90_ccw():
-            self._refresh_canvas()
+            self._refresh_canvas(_label("paint_image_rotate_90_ccw", "Rotate 90° CCW"))
 
     def rotate_180(self) -> None:
         document = self._workspace.canvas().document()
         if document.rotate_180():
-            self._refresh_canvas()
+            self._refresh_canvas(_label("paint_image_rotate_180", "Rotate 180°"))
 
     def open_image_size(self) -> None:  # pragma: no cover - Qt UI
         document = self._workspace.canvas().document()
@@ -120,11 +120,11 @@ class _ImageMenuBridge:
 
     # ---- internals ------------------------------------------------------
 
-    def _refresh_canvas(self) -> None:
+    def _refresh_canvas(self, label: str = "") -> None:
         # One undo step: history snapshots carry whole documents, so Ctrl+Z
         # brings back the old size and orientation. The tab is marked
         # modified, so closing it asks first.
-        commit_document_edit(self._workspace)
+        commit_document_edit(self._workspace, label)
 
 
 # ---------------------------------------------------------------------------
@@ -242,5 +242,10 @@ def commit_image_resize(workspace, params: dict) -> bool:
     except ValueError:
         return False
     if ok:
-        commit_document_edit(workspace)
+        commit_document_edit(workspace, _label("paint_image_size", "Image Size…").rstrip("…."))
     return ok
+
+
+def _label(key: str, fallback: str) -> str:
+    """The menu label of an Image action, for its History entry."""
+    return language_wrapper.language_word_dict.get(key, fallback)

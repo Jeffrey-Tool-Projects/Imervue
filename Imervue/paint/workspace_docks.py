@@ -90,6 +90,7 @@ class DockBuilder:
         ws._layer_dock = LayerDock(ws._canvas.document(), ws)
         ws._navigator_dock = NavigatorDock(ws)
         ws._history_dock = HistoryDock(ws)
+        ws._history_dock.state_selected.connect(ws.jump_to_history_state)
         self._create_library_docks()
         self._create_extra_docks()
 

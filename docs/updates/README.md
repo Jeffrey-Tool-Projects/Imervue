@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-22 | 2026-12-20 | Paint History dock lists labelled steps and jumps to them | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261220-21 | 2026-12-20 | Ctrl+wheel resizes thumbnails; the title bar names what is open | #done #ux #viewer | [2026-12](2026-12.md) |
 | U-20261220-20 | 2026-12-20 | Thumbnails show pick and reject; colour labels carry a letter; badges scale | #done #ux #viewer #accessibility | [2026-12](2026-12.md) |
 | U-20261220-19 | 2026-12-20 | Keyboard navigation: tree Enter, Alt+Up, Esc out of theater, Menu key | #done #ux #viewer | [2026-12](2026-12.md) |
@@ -128,6 +129,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 42 |
+| [2026-12.md](2026-12.md) | 2026-12 | 43 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -114,3 +114,23 @@ def test_quick_mask_mode_drives_the_cursor_flag(qapp):
         assert ws.state().quick_mask_active is False
     finally:
         ws.deleteLater()
+
+
+def test_the_history_dock_lists_the_steps_and_jumps(qapp):
+    """It always read "(no undo states yet)": nothing ever filled it."""
+    ws = PaintWorkspace()
+    try:
+        layer = ws.canvas().document().active_layer()
+        layer.image[0, 0] = (5, 0, 0, 255)
+        ws._on_dispatcher_commit(label="Brush")   # noqa: SLF001
+        layer.image[0, 0] = (9, 0, 0, 255)
+        ws._on_dispatcher_commit(label="Fill")    # noqa: SLF001
+        dock_list = ws._history_dock._list        # noqa: SLF001
+        assert [dock_list.item(i).text() for i in range(dock_list.count())] == [
+            "Opened", "Brush", "Fill"]
+        assert dock_list.currentRow() == 2
+        ws.jump_to_history_state(1)
+        assert int(layer.image[0, 0, 0]) == 5
+        assert dock_list.currentRow() == 1
+    finally:
+        ws.deleteLater()

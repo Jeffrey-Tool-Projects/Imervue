@@ -3315,4 +3315,6 @@ korean_word_dict = {
     "shortcut_action_toggle_selection": "이미지 선택 / 선택 해제",
     "status_selected_count": "{count}개 선택 / {total}",
     "shortcut_action_parent_folder": "상위 폴더 열기",
+    "paint_history_opened": "열기",
+    "paint_history_edit": "편집",
 }

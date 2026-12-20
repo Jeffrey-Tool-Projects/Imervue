@@ -538,7 +538,8 @@ def _run_filter(workspace: PaintWorkspace, spec: FilterSpec) -> None:  # pragma:
         return
     from Imervue.paint.workspace_history import commit_document_edit
     # One undo step, and the tab marked modified so closing asks first.
-    commit_document_edit(workspace)
+    commit_document_edit(workspace, language_wrapper.language_word_dict.get(
+        spec.label_key, spec.label_fallback).rstrip("…."))
 
 
 def _notify_filter_failed(

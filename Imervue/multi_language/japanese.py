@@ -3312,4 +3312,6 @@ japanese_word_dict = {
     "shortcut_action_toggle_selection": "画像の選択／選択解除",
     "status_selected_count": "{count} 件選択 / {total}",
     "shortcut_action_parent_folder": "親フォルダーを開く",
+    "paint_history_opened": "開いた状態",
+    "paint_history_edit": "編集",
 }

@@ -103,7 +103,7 @@ class _CommitWorkspace:
     def update(self):
         self.updates += 1
 
-    def _on_dispatcher_commit(self):
+    def _on_dispatcher_commit(self, label=None):
         self.stack.commit()
         self.dirty = True
 
@@ -291,3 +291,40 @@ def test_clear_drops_both_stacks():
     stack.clear()
     assert stack.can_undo() is False
     assert stack.can_redo() is False
+
+
+def test_history_lists_labelled_states_and_jumps_between_them():
+    """The History dock was never filled; each step now carries what produced it."""
+    document = _doc()
+    stack = UndoStack(document)
+    for value, label in ((10, "Brush"), (20, "Gaussian Blur"), (30, "Flip Horizontal")):
+        document.active_layer().image[0, 0] = (value, 0, 0, 255)
+        stack.commit(label=label)
+    assert stack.history() == (["", "Brush", "Gaussian Blur", "Flip Horizontal"], 3)
+    assert stack.jump_to(1)
+    assert int(document.active_layer().image[0, 0, 0]) == 10
+    assert stack.history() == (["", "Brush", "Gaussian Blur", "Flip Horizontal"], 1)
+    assert stack.jump_to(3)
+    assert int(document.active_layer().image[0, 0, 0]) == 30
+    assert not stack.jump_to(3) and not stack.jump_to(9)
+
+
+def test_a_new_step_after_an_undo_drops_the_redo_labels():
+    document = _doc()
+    stack = UndoStack(document)
+    stack.commit(label="A")
+    stack.commit(label="B")
+    stack.undo()
+    stack.commit(label="C")
+    assert stack.history() == (["", "A", "C"], 2)
+
+
+def test_commit_document_edit_names_the_step():
+    from Imervue.paint.workspace_history import commit_document_edit
+    document = _doc()
+    workspace = _CommitWorkspace(document)
+    calls: list = []
+    workspace._on_dispatcher_commit = lambda label=None: calls.append(label)
+    commit_document_edit(workspace, "Rotate 180°")
+    commit_document_edit(workspace)
+    assert calls == ["Rotate 180°", "Edit"]
