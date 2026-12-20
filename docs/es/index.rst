@@ -2678,9 +2678,9 @@ Imervue mantiene un índice respaldado por SQLite en ``%LOCALAPPDATA%/Imervue/li
 (Windows) o ``~/.cache/imervue/library.db`` (POSIX) para búsqueda entre carpetas, etiquetas
 jerárquicas, álbumes inteligentes, hashes perceptuales, notas y marcadores de descarte.
 Todo lo siguiente vive bajo ``Extra Tools`` salvo que se indique. A partir de la última
-versión, el menú está organizado en ocho submenús agrupados por función —
+versión, el menú está organizado en nueve submenús agrupados por función —
 ``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform``, y ``Multi-Image`` —
+``Develop (Non-Destructive)``, ``Effects (Save a Copy)``, ``Retouch & Transform``, y ``Multi-Image`` —
 por lo que cada ruta a continuación se muestra como
 ``Extra Tools`` > ``<submenú>`` > ``<herramienta>``.
 
@@ -3039,7 +3039,7 @@ y vuelta en magenta — una comprobación rápida de fuera de gamut antes de imp
 Efectos tonales y creativos
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` reúne un conjunto de efectos de
+``Extra Tools`` > ``Effects (Save a Copy)`` reúne un conjunto de efectos de
 aplicar-y-guardar de un solo paso, cada uno un fino diálogo de controles deslizantes
 sobre una transformación en NumPy puro (Frame & Caption dibuja con Pillow; la misma
 lógica también se expone como herramienta MCP):
@@ -3427,6 +3427,28 @@ Revelado no destructivo (Develop, Non-Destructive)
      - Asigna la luminancia a través de un degradado predefinido (Mono, Sepia, Cyanotype, Fire,
        Ocean, Magenta–Teal) con una intensidad ajustable, opcionalmente mezclado en OkLCH
        perceptual; guardado en la receta.
+   * - ``Film Grain``
+     - Añade grano de película procedural con controles de intensidad, tamaño de grano, monocromo
+       y semilla; guardado en la receta.
+   * - ``Lens Flare``
+     - Añade un destello de lente sintético en la posición elegida con controles de intensidad,
+       tamaño del halo y color; guardado en la receta.
+   * - ``Threshold / Posterize``
+     - Aplica un umbral de blanco y negro (de 0 a 255) y / o posteriza cada canal a entre 2 y 64
+       niveles; guardado en la receta.
+   * - ``Soft Proof``
+     - Previsualiza la imagen actual a través de un perfil ICC de salida elegido, pintando en
+       magenta los píxeles fuera de gama y contándolos; no se guarda nada.
+
+Efectos (guardar una copia)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entrada
+     - Función
    * - ``Auto Color Balance``
      - Elimina las dominantes de color con el método gray-world, white-patch, niveles automáticos
        (percentil) o Retinex, mezclado mediante un control de intensidad, guardando
@@ -3469,15 +3491,6 @@ Revelado no destructivo (Develop, Non-Destructive)
    * - ``Pixel Sort``
      - Ordena los píxeles por brillo a lo largo de filas o columnas dentro de una banda de brillo
        inferior / superior para un aspecto glitch, guardando ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Añade grano de película procedural con controles de intensidad, tamaño de grano, monocromo
-       y semilla; guardado en la receta.
-   * - ``Lens Flare``
-     - Añade un destello de lente sintético en la posición elegida con controles de intensidad,
-       tamaño del halo y color; guardado en la receta.
-   * - ``Threshold / Posterize``
-     - Aplica un umbral de blanco y negro (de 0 a 255) y / o posteriza cada canal a entre 2 y 64
-       niveles; guardado en la receta.
    * - ``Solarize``
      - Invierte los tonos por encima de un umbral para un aspecto de solarización de cuarto
        oscuro, mezclado mediante un control de mezcla, guardando ``<name>_solarize.png``.
@@ -3509,9 +3522,6 @@ Revelado no destructivo (Develop, Non-Destructive)
    * - ``Detail Equalizer``
      - Refuerza o reduce el contraste por separado en las bandas de detalle fina, media, gruesa y
        amplia, guardando ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Previsualiza la imagen actual a través de un perfil ICC de salida elegido, pintando en
-       magenta los píxeles fuera de gama y contándolos; no se guarda nada.
 
 Retoque y transformación (Retouch & Transform)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

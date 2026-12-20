@@ -2601,9 +2601,9 @@ Imervue keeps a SQLite-backed index at ``%LOCALAPPDATA%/Imervue/library.db``
 (Windows) or ``~/.cache/imervue/library.db`` (POSIX) for cross-folder search,
 hierarchical tags, smart albums, perceptual hashes, notes, and cull flags.
 Everything below lives under ``Extra Tools`` unless noted. As of the latest
-version, the menu is organised into eight function-grouped submenus —
+version, the menu is organised into nine function-grouped submenus —
 ``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform``, and ``Multi-Image`` —
+``Develop (Non-Destructive)``, ``Effects (Save a Copy)``, ``Retouch & Transform``, and ``Multi-Image`` —
 so each path below is shown as ``Extra Tools`` > ``<submenu>`` > ``<tool>``.
 
 Library Search
@@ -2962,7 +2962,7 @@ the round-trip in magenta — a quick out-of-gamut check before printing.
 Tonal & Creative Effects
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` gathers a set of one-shot,
+``Extra Tools`` > ``Effects (Save a Copy)`` gathers a set of one-shot,
 apply-and-save effects, each a thin slider dialog over a pure-NumPy transform
 (Frame & Caption draws with Pillow; the same logic is also exposed as an MCP tool):
 
@@ -3320,6 +3320,28 @@ Develop (Non-Destructive)
    * - ``Gradient Map``
      - Maps luminance through a preset gradient (Mono, Sepia, Cyanotype, Fire, Ocean, Magenta–Teal)
        at an adjustable intensity, optionally blended in perceptual OkLCH; stored in the recipe.
+   * - ``Film Grain``
+     - Adds procedural film grain with intensity, grain size, monochrome and seed controls; stored
+       in the recipe.
+   * - ``Lens Flare``
+     - Adds a synthetic lens flare at a chosen position with intensity, halo size and colour
+       controls; stored in the recipe.
+   * - ``Threshold / Posterize``
+     - Applies a black-and-white threshold (0 to 255) and / or posterizes each channel to 2 to 64
+       levels; stored in the recipe.
+   * - ``Soft Proof``
+     - Previews the current image through a chosen ICC output profile, painting out-of-gamut pixels
+       magenta and counting them; nothing is saved.
+
+Effects (Save a Copy)
+^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entry
+     - What it does
    * - ``Auto Color Balance``
      - Removes colour casts with the gray-world, white-patch, auto-levels (percentile) or Retinex
        method, blended by an intensity slider, saving ``<name>_balanced.png``.
@@ -3358,15 +3380,6 @@ Develop (Non-Destructive)
    * - ``Pixel Sort``
      - Sorts pixels by brightness along rows or columns within a lower / upper brightness band for a
        glitch look, saving ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Adds procedural film grain with intensity, grain size, monochrome and seed controls; stored
-       in the recipe.
-   * - ``Lens Flare``
-     - Adds a synthetic lens flare at a chosen position with intensity, halo size and colour
-       controls; stored in the recipe.
-   * - ``Threshold / Posterize``
-     - Applies a black-and-white threshold (0 to 255) and / or posterizes each channel to 2 to 64
-       levels; stored in the recipe.
    * - ``Solarize``
      - Inverts the tones above a threshold for a darkroom solarization look, blended by a mix
        slider, saving ``<name>_solarize.png``.
@@ -3397,9 +3410,6 @@ Develop (Non-Destructive)
    * - ``Detail Equalizer``
      - Boosts or cuts contrast separately in the fine, medium, coarse and broad detail bands, saving
        ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Previews the current image through a chosen ICC output profile, painting out-of-gamut pixels
-       magenta and counting them; nothing is saved.
 
 Retouch & Transform
 ^^^^^^^^^^^^^^^^^^^

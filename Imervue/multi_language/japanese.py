@@ -3357,4 +3357,5 @@ japanese_word_dict = {
     "shortcut_fixed_overridable": "組み込み（割り当てが優先）",
     "shortcut_fixed_kept": "組み込み（固定）",
     "shortcut_reserved": "{key} はビューアーが使うため割り当てられません。Ctrl・Shift・Alt を組み合わせてください。",
+    "effects_submenu": "エフェクト（コピーを保存）",
 }

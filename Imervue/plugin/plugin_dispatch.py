@@ -18,8 +18,8 @@ if TYPE_CHECKING:
 logger = logging.getLogger("Imervue.plugin")
 
 
-MENU_SECTIONS = ("develop", "retouch", "batch", "library", "views", "workflow", "export",
-                 "multi_image")
+MENU_SECTIONS = ("develop", "effects", "retouch", "batch", "library", "views", "workflow",
+                 "export", "multi_image")
 
 
 def section_menu(window, section: str):

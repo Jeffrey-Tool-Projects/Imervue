@@ -2278,10 +2278,10 @@ Video Edit
 Imervue 会在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 ``~/.cache/imervue/library.db``\ （POSIX）维护 SQLite 索引，用于跨文件夹搜索、
 分层标签、智能相册、感知哈希、笔记与分拣旗标。以下功能多数位于
-``Extra Tools``\ （额外功能）菜单。为方便查找，该菜单按功能分为八个子菜单：
+``Extra Tools``\ （额外功能）菜单。为方便查找，该菜单按功能分为九个子菜单：
 ``Batch``\ （批量）、``Library & Metadata``\ （图库与元数据）、
 ``Views``\ （视图）、``Workflow``\ （工作流程）、``Export``\ （导出）、
-``Develop (Non-Destructive)``\ （调整）、``Retouch & Transform``\ （修复与变形）、
+``Develop (Non-Destructive)``\ （调整）、 ``Effects (Save a Copy)``\ （效果）、``Retouch & Transform``\ （修复与变形）、
 ``Multi-Image``\ （多张合成），以下路径均以
 ``Extra Tools`` > ``<子菜单>`` > ``<工具>`` 的形式呈现。
 
@@ -2587,7 +2587,7 @@ bilateral 降噪，再用 unsharp mask 锐化。「仅亮度通道」会保留�
 色调与创意效果
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` 汇集了一组一次性、应用即保存的
+``Extra Tools`` > ``Effects (Save a Copy)`` 汇集了一组一次性、应用即保存的
 效果，每个都是一层简单的滑块对话框，底层是纯 NumPy 变换（边框与说明文字用 Pillow
 绘制；同样的逻辑也以 MCP 工具的形式提供）：
 
@@ -2902,6 +2902,24 @@ GPS 地理标记
    * - ``Gradient Map``
      - 以可调强度把亮度映射到预设渐变（Mono、Sepia、Cyanotype、Fire、Ocean、Magenta–Teal），可选在
        感知均匀的 OkLCH 中混合；保存在 recipe 中。
+   * - ``Film Grain``
+     - 加上程序生成的胶片颗粒，可设强度、颗粒大小、单色与种子；保存在 recipe 中。
+   * - ``Lens Flare``
+     - 在指定位置加上合成的镜头光晕，可设强度、光环大小与颜色；保存在 recipe 中。
+   * - ``Threshold / Posterize``
+     - 套用黑白阈值（0 至 255），和 / 或把每个通道色调分离为 2 至 64 级；保存在 recipe 中。
+   * - ``Soft Proof``
+     - 以选定的 ICC 输出描述文件预览当前图片，把超出色域的像素标成洋红色并计数；不会保存任何东西。
+
+效果（另存副本）
+^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - 菜单项
+     - 功能
    * - ``Auto Color Balance``
      - 以灰度世界、白色块、自动色阶（百分位）或 Retinex 方法去除色偏，并以强度滑块混合，保存为
        ``<name>_balanced.png``。
@@ -2933,12 +2951,6 @@ GPS 地理标记
        ``<name>_frosted.png``。
    * - ``Pixel Sort``
      - 在上下亮度范围内，沿行或列按亮度排序像素，营造故障艺术效果，保存为 ``<name>_pixelsort.png``。
-   * - ``Film Grain``
-     - 加上程序生成的胶片颗粒，可设强度、颗粒大小、单色与种子；保存在 recipe 中。
-   * - ``Lens Flare``
-     - 在指定位置加上合成的镜头光晕，可设强度、光环大小与颜色；保存在 recipe 中。
-   * - ``Threshold / Posterize``
-     - 套用黑白阈值（0 至 255），和 / 或把每个通道色调分离为 2 至 64 级；保存在 recipe 中。
    * - ``Solarize``
      - 反转高于阈值的色调，营造暗房中途曝光效果，并以混合滑块调整程度，保存为 ``<name>_solarize.png``。
    * - ``Diffuse Glow``
@@ -2965,8 +2977,6 @@ GPS 地理标记
        ``<name>_toneeq.png``。
    * - ``Detail Equalizer``
      - 分别在细、中、粗与大范围细节频段增强或减弱对比度，保存为 ``<name>_detaileq.png``。
-   * - ``Soft Proof``
-     - 以选定的 ICC 输出描述文件预览当前图片，把超出色域的像素标成洋红色并计数；不会保存任何东西。
 
 修复与变形（Retouch & Transform）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

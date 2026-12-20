@@ -141,6 +141,7 @@ def build_extra_tools_menu(ui: ImervueMainWindow):
     _build_workflow_submenu(menu, ui, lang)
     _build_export_submenu(menu, ui, lang)
     _build_develop_submenu(menu, ui, lang)
+    _build_effects_submenu(menu, ui, lang)
     _build_retouch_submenu(menu, ui, lang)
     _build_multi_image_submenu(menu, ui, lang)
 
@@ -319,6 +320,7 @@ def _build_export_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
 
 
 def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
+    """Adjustments kept in the image's recipe; the original file is never written."""
     sub = _add_submenu(menu, lang, "develop_submenu", "Develop (Non-Destructive)")
     _add_action(sub, lang, "before_after_title", "Before / After Compare",
                 lambda: _open_before_after(ui))
@@ -340,6 +342,23 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_channel_mixer(ui))
     _add_action(sub, lang, "gradient_map_title", "Gradient Map",
                 lambda: _open_gradient_map(ui))
+    _add_action(sub, lang, "film_grain_title", "Film Grain",
+                lambda: _open_film_grain(ui))
+    _add_action(sub, lang, "lens_flare_title", "Lens Flare",
+                lambda: _open_lens_flare(ui))
+    _add_action(sub, lang, "posterize_title", "Threshold / Posterize",
+                lambda: _open_posterize(ui))
+    _add_action(sub, lang, "proof_title", "Soft Proof",
+                lambda: _open_soft_proof(ui))
+
+
+def _build_effects_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
+    """One-shot effects that save a copy beside the original.
+
+    They used to sit in Develop (Non-Destructive) beside the recipe
+    adjustments, though they write a new file instead of editing the recipe.
+    """
+    sub = _add_submenu(menu, lang, "effects_submenu", "Effects (Save a Copy)")
     _add_action(sub, lang, "auto_balance_title", "Auto Color Balance",
                 lambda: _open_auto_balance(ui))
     _add_action(sub, lang, "local_contrast_title", "Clarity / Dehaze",
@@ -366,12 +385,6 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_frosted_glass(ui))
     _add_action(sub, lang, "pixelsort_title", "Pixel Sort",
                 lambda: _open_pixel_sort(ui))
-    _add_action(sub, lang, "film_grain_title", "Film Grain",
-                lambda: _open_film_grain(ui))
-    _add_action(sub, lang, "lens_flare_title", "Lens Flare",
-                lambda: _open_lens_flare(ui))
-    _add_action(sub, lang, "posterize_title", "Threshold / Posterize",
-                lambda: _open_posterize(ui))
     _add_action(sub, lang, "solarize_title", "Solarize",
                 lambda: _open_solarize(ui))
     _add_action(sub, lang, "glow_title", "Diffuse Glow",
@@ -392,8 +405,6 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_tone_equalizer(ui))
     _add_action(sub, lang, "detail_eq_title", "Detail Equalizer",
                 lambda: _open_detail_equalizer(ui))
-    _add_action(sub, lang, "proof_title", "Soft Proof",
-                lambda: _open_soft_proof(ui))
 
 
 def _build_retouch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:

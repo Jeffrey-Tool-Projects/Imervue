@@ -3341,4 +3341,5 @@ chinese_word_dict = {
     "shortcut_fixed_overridable": "内置（自定义绑定优先）",
     "shortcut_fixed_kept": "内置（固定）",
     "shortcut_reserved": "{key} 由查看器保留，无法分配。请加上 Ctrl、Shift 或 Alt。",
+    "effects_submenu": "效果（另存副本）",
 }

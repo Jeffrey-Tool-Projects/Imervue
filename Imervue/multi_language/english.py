@@ -3385,4 +3385,5 @@ english_word_dict = {
     "shortcut_fixed_overridable": "Built in (a binding wins)",
     "shortcut_fixed_kept": "Built in (always)",
     "shortcut_reserved": "{key} is kept by the viewer and cannot be assigned. Add Ctrl, Shift or Alt.",
+    "effects_submenu": "Effects (Save a Copy)",
 }

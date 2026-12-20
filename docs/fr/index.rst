@@ -2688,9 +2688,9 @@ Imervue maintient un index basé sur SQLite à ``%LOCALAPPDATA%/Imervue/library.
 (Windows) ou ``~/.cache/imervue/library.db`` (POSIX) pour la recherche inter-dossiers,
 les tags hiérarchiques, les albums intelligents, les empreintes perceptuelles, les notes et les indicateurs de tri.
 Tout ce qui suit se trouve sous ``Extra Tools`` sauf mention contraire. Depuis la dernière version,
-le menu est organisé en huit sous-menus groupés par fonction —
+le menu est organisé en neuf sous-menus groupés par fonction —
 ``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform`` et ``Multi-Image`` —
+``Develop (Non-Destructive)``, ``Effects (Save a Copy)``, ``Retouch & Transform`` et ``Multi-Image`` —
 de sorte que chaque chemin ci-dessous est indiqué comme ``Extra Tools`` > ``<sous-menu>`` > ``<outil>``.
 
 Recherche dans la bibliothèque
@@ -3051,7 +3051,7 @@ durant l'aller-retour — une vérification rapide de hors gamut avant l'impress
 Effets tonaux et créatifs
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` rassemble un ensemble d'effets
+``Extra Tools`` > ``Effects (Save a Copy)`` rassemble un ensemble d'effets
 ponctuels de type appliquer-et-enregistrer, chacun étant une fine boîte de
 dialogue à curseurs au-dessus d'une transformation pure-NumPy (Frame & Caption
 dessine avec Pillow ; la même logique est aussi exposée comme outil MCP) :
@@ -3451,6 +3451,28 @@ Sous-menu Develop (Non-Destructive)
      - Fait passer la luminance par un dégradé prédéfini (Mono, Sepia, Cyanotype, Fire, Ocean,
        Magenta–Teal) à une intensité réglable, éventuellement interpolé dans l'espace perceptuel
        OkLCH ; enregistré dans la recette.
+   * - ``Film Grain``
+     - Ajoute un grain argentique procédural avec des réglages d'intensité, de taille du grain,
+       de monochrome et de graine ; enregistré dans la recette.
+   * - ``Lens Flare``
+     - Ajoute un reflet d'objectif synthétique à une position choisie avec des réglages
+       d'intensité, de taille du halo et de couleur ; enregistré dans la recette.
+   * - ``Threshold / Posterize``
+     - Applique un seuil noir et blanc (0 à 255) et / ou postérise chaque canal à 2 à 64
+       niveaux ; enregistré dans la recette.
+   * - ``Soft Proof``
+     - Prévisualise l'image courante à travers un profil ICC de sortie choisi, en peignant en
+       magenta les pixels hors gamut et en les comptant ; rien n'est enregistré.
+
+Effets (enregistrer une copie)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entrée
+     - Rôle
    * - ``Auto Color Balance``
      - Supprime les dominantes de couleur avec la méthode gray-world, white-patch, niveaux
        automatiques (centile) ou Retinex, dosée par un curseur d'intensité, en enregistrant
@@ -3494,15 +3516,6 @@ Sous-menu Develop (Non-Destructive)
      - Trie les pixels par luminosité le long des lignes ou des colonnes à l'intérieur d'une bande
        de luminosité basse / haute pour un effet glitch, en enregistrant
        ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Ajoute un grain argentique procédural avec des réglages d'intensité, de taille du grain,
-       de monochrome et de graine ; enregistré dans la recette.
-   * - ``Lens Flare``
-     - Ajoute un reflet d'objectif synthétique à une position choisie avec des réglages
-       d'intensité, de taille du halo et de couleur ; enregistré dans la recette.
-   * - ``Threshold / Posterize``
-     - Applique un seuil noir et blanc (0 à 255) et / ou postérise chaque canal à 2 à 64
-       niveaux ; enregistré dans la recette.
    * - ``Solarize``
      - Inverse les tons au-dessus d'un seuil pour un effet de solarisation de chambre noire, dosé
        par un curseur de mélange, en enregistrant ``<name>_solarize.png``.
@@ -3537,9 +3550,6 @@ Sous-menu Develop (Non-Destructive)
    * - ``Detail Equalizer``
      - Renforce ou réduit le contraste séparément dans les bandes de détails fins, moyens,
        grossiers et larges, en enregistrant ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Prévisualise l'image courante à travers un profil ICC de sortie choisi, en peignant en
-       magenta les pixels hors gamut et en les comptant ; rien n'est enregistré.
 
 Sous-menu Retouch & Transform
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

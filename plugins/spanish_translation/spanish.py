@@ -2017,4 +2017,5 @@ spanish_word_dict.update({
     "shortcut_fixed_overridable": "Integrado (una asignación tiene prioridad)",
     "shortcut_fixed_kept": "Integrado (siempre)",
     "shortcut_reserved": "{key} lo reserva el visor y no se puede asignar. Añade Ctrl, Shift o Alt.",
+    "effects_submenu": "Efectos (guardar una copia)",
 })

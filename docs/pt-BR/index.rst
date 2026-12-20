@@ -2634,9 +2634,9 @@ O Imervue mantém um índice baseado em SQLite em ``%LOCALAPPDATA%/Imervue/libra
 (Windows) ou ``~/.cache/imervue/library.db`` (POSIX) para pesquisa entre pastas,
 tags hierárquicas, álbuns inteligentes, hashes perceptuais, notas e flags de cull.
 Tudo abaixo fica em ``Extra Tools`` salvo indicação contrária. Na última versão,
-o menu está organizado em oito submenus agrupados por função —
+o menu está organizado em nove submenus agrupados por função —
 ``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform`` e ``Multi-Image`` —
+``Develop (Non-Destructive)``, ``Effects (Save a Copy)``, ``Retouch & Transform`` e ``Multi-Image`` —
 então cada caminho abaixo é mostrado como ``Extra Tools`` > ``<submenu>`` > ``<tool>``.
 
 Pesquisa de Biblioteca
@@ -2999,7 +2999,7 @@ o round-trip — uma verificação rápida fora-de-gamut antes de imprimir.
 Efeitos Tonais e Criativos
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` reúne um conjunto de efeitos de
+``Extra Tools`` > ``Effects (Save a Copy)`` reúne um conjunto de efeitos de
 aplicação única (apply-and-save), cada um uma caixa de diálogo enxuta de sliders
 sobre uma transformação pure-NumPy (Frame & Caption desenha com Pillow; a mesma
 lógica também é exposta como uma ferramenta MCP):
@@ -3368,6 +3368,28 @@ Revelação Não Destrutiva (Develop)
      - Mapeia a luminância por um gradiente predefinido (Mono, Sepia, Cyanotype, Fire, Ocean,
        Magenta–Teal) com intensidade ajustável, opcionalmente mesclado no espaço perceptual OkLCH;
        guardado na receita.
+   * - ``Film Grain``
+     - Adiciona granulação de filme procedural com controles de intensidade, tamanho do grão,
+       monocromático e semente; guardado na receita.
+   * - ``Lens Flare``
+     - Adiciona um lens flare sintético em uma posição escolhida com controles de intensidade, tamanho do
+       halo e cor; guardado na receita.
+   * - ``Threshold / Posterize``
+     - Aplica um limiar de preto e branco (0 a 255) e / ou posteriza cada canal para 2 a 64
+       níveis; guardado na receita.
+   * - ``Soft Proof``
+     - Pré-visualiza a imagem atual através de um perfil ICC de saída escolhido, pintando de magenta os
+       pixels fora do gamut e contando-os; nada é salvo.
+
+Efeitos (salvar uma cópia)
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entrada
+     - O que faz
    * - ``Auto Color Balance``
      - Remove dominantes de cor com o método gray-world, white-patch, auto-levels (percentil) ou
        Retinex, mesclado por um slider de intensidade, salvando ``<name>_balanced.png``.
@@ -3406,15 +3428,6 @@ Revelação Não Destrutiva (Develop)
    * - ``Pixel Sort``
      - Ordena pixels por brilho ao longo de linhas ou colunas dentro de uma faixa de brilho inferior /
        superior para um visual glitch, salvando ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Adiciona granulação de filme procedural com controles de intensidade, tamanho do grão,
-       monocromático e semente; guardado na receita.
-   * - ``Lens Flare``
-     - Adiciona um lens flare sintético em uma posição escolhida com controles de intensidade, tamanho do
-       halo e cor; guardado na receita.
-   * - ``Threshold / Posterize``
-     - Aplica um limiar de preto e branco (0 a 255) e / ou posteriza cada canal para 2 a 64
-       níveis; guardado na receita.
    * - ``Solarize``
      - Inverte os tons acima de um limiar para um visual de solarização de laboratório, mesclado por um
        slider de mistura, salvando ``<name>_solarize.png``.
@@ -3445,9 +3458,6 @@ Revelação Não Destrutiva (Develop)
    * - ``Detail Equalizer``
      - Aumenta ou reduz o contraste separadamente nas faixas de detalhe fino, médio, grosso e amplo,
        salvando ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Pré-visualiza a imagem atual através de um perfil ICC de saída escolhido, pintando de magenta os
-       pixels fora do gamut e contando-os; nada é salvo.
 
 Retoque e Transformação (Retouch & Transform)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

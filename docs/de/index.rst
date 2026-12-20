@@ -2711,9 +2711,9 @@ Imervue führt einen SQLite-gestützten Index unter ``%LOCALAPPDATA%/Imervue/lib
 (Windows) bzw. ``~/.cache/imervue/library.db`` (POSIX) für ordnerübergreifende Suche,
 hierarchische Tags, Smart-Alben, perzeptuelle Hashes, Notizen und Cull-Flags.
 Alles unten Befindliche liegt unter ``Extra Tools``, sofern nicht anders vermerkt.
-Ab der neuesten Version ist das Menü in acht funktionsgruppierte Untermenüs gegliedert —
+Ab der neuesten Version ist das Menü in neun funktionsgruppierte Untermenüs gegliedert —
 ``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform`` und ``Multi-Image`` —
+``Develop (Non-Destructive)``, ``Effects (Save a Copy)``, ``Retouch & Transform`` und ``Multi-Image`` —
 sodass jeder Pfad unten als ``Extra Tools`` > ``<Untermenü>`` > ``<Werkzeug>`` angezeigt wird.
 
 Bibliothekssuche
@@ -3085,7 +3085,7 @@ dem Druck.
 Tonwert- und Kreativeffekte
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` bündelt eine Reihe von Einmal-Effekten,
+``Extra Tools`` > ``Effects (Save a Copy)`` bündelt eine Reihe von Einmal-Effekten,
 die angewendet und gleich gespeichert werden. Jeder ist ein schlanker Schieberegler-Dialog
 über einer reinen NumPy-Transformation (Frame & Caption zeichnet mit Pillow; dieselbe
 Logik steht auch als MCP-Werkzeug bereit):
@@ -3477,6 +3477,28 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
      - Bildet die Luminanz über einen vordefinierten Verlauf (Mono, Sepia, Cyanotype, Fire,
        Ocean, Magenta–Teal) mit einstellbarer Intensität ab, optional im perzeptuellen OkLCH
        gemischt; im Rezept gespeichert.
+   * - ``Film Grain``
+     - Fügt prozedurales Filmkorn mit Reglern für Intensität, Korngröße, Monochrom und Seed hinzu;
+       im Rezept gespeichert.
+   * - ``Lens Flare``
+     - Fügt an einer gewählten Position einen synthetischen Blendenfleck mit Reglern für
+       Intensität, Halo-Größe und Farbe hinzu; im Rezept gespeichert.
+   * - ``Threshold / Posterize``
+     - Wendet einen Schwarzweiß-Schwellwert (0 bis 255) an und / oder posterisiert jeden Kanal auf
+       2 bis 64 Stufen; im Rezept gespeichert.
+   * - ``Soft Proof``
+     - Zeigt eine Vorschau des aktuellen Bildes durch ein gewähltes ICC-Ausgabeprofil, färbt
+       Pixel außerhalb des Farbumfangs magenta und zählt sie; es wird nichts gespeichert.
+
+Effekte (als Kopie speichern)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
    * - ``Auto Color Balance``
      - Entfernt Farbstiche mit der Methode Gray World, White Patch, Auto-Levels (Perzentil) oder
        Retinex, gemischt über einen Intensitätsregler, und speichert ``<name>_balanced.png``.
@@ -3517,15 +3539,6 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
    * - ``Pixel Sort``
      - Sortiert Pixel nach Helligkeit entlang Zeilen oder Spalten innerhalb eines unteren / oberen
        Helligkeitsbands für einen Glitch-Look und speichert ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Fügt prozedurales Filmkorn mit Reglern für Intensität, Korngröße, Monochrom und Seed hinzu;
-       im Rezept gespeichert.
-   * - ``Lens Flare``
-     - Fügt an einer gewählten Position einen synthetischen Blendenfleck mit Reglern für
-       Intensität, Halo-Größe und Farbe hinzu; im Rezept gespeichert.
-   * - ``Threshold / Posterize``
-     - Wendet einen Schwarzweiß-Schwellwert (0 bis 255) an und / oder posterisiert jeden Kanal auf
-       2 bis 64 Stufen; im Rezept gespeichert.
    * - ``Solarize``
      - Kehrt die Tonwerte oberhalb eines Schwellwerts für einen Solarisations-Look wie in der
        Dunkelkammer um, gemischt über einen Mix-Regler, und speichert ``<name>_solarize.png``.
@@ -3557,9 +3570,6 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
    * - ``Detail Equalizer``
      - Verstärkt oder senkt den Kontrast getrennt in den feinen, mittleren, groben und breiten
        Detailbändern und speichert ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Zeigt eine Vorschau des aktuellen Bildes durch ein gewähltes ICC-Ausgabeprofil, färbt
-       Pixel außerhalb des Farbumfangs magenta und zählt sie; es wird nichts gespeichert.
 
 Retouch & Transform — Retusche und Transformation
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

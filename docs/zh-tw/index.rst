@@ -2112,10 +2112,10 @@ Imervue 支援外掛擴充功能。
 Imervue 會在 ``%LOCALAPPDATA%/Imervue/library.db``\ （Windows）或
 ``~/.cache/imervue/library.db``\ （POSIX）維護一個 SQLite 索引，用於跨資料夾
 搜尋、階層式標籤、智慧相簿、感知雜湊、筆記與分揀旗標。下列功能多半位於
-``Extra Tools``\ （額外功能）選單下。為了方便尋找，該選單依功能分為八個子選
+``Extra Tools``\ （額外功能）選單下。為了方便尋找，該選單依功能分為九個子選
 單：``Batch``\ （批次）、``Library & Metadata``\ （圖庫與中繼資料）、
 ``Views``\ （檢視）、``Workflow``\ （工作流程）、``Export``\ （匯出）、
-``Develop (Non-Destructive)``\ （調整）、``Retouch & Transform``\ （修復與變形）、
+``Develop (Non-Destructive)``\ （調整）、 ``Effects (Save a Copy)``\ （效果）、``Retouch & Transform``\ （修復與變形）、
 ``Multi-Image``\ （多張合成），下列路徑皆以
 ``Extra Tools`` > ``<子選單>`` > ``<工具>`` 的形式呈現。
 
@@ -2422,7 +2422,7 @@ bilateral 降噪，再以 unsharp mask 銳化。「僅亮度通道」會保留�
 色調與創意效果
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` 匯集了一組一次性、套用即存檔的
+``Extra Tools`` > ``Effects (Save a Copy)`` 匯集了一組一次性、套用即存檔的
 效果，每個都是薄薄一層滑桿對話框、底層是純 NumPy 轉換（外框與說明文字用 Pillow
 繪製；同樣的邏輯也以 MCP 工具形式對外提供）：
 
@@ -2740,6 +2740,24 @@ GPS 地理標記
    * - ``Gradient Map``
      - 把亮度對應到預設漸層（Mono、Sepia、Cyanotype、Fire、Ocean、Magenta–Teal），強度可調，可選擇
        在感知式 OkLCH 中混合；存入配方。
+   * - ``Film Grain``
+     - 加上程序產生的底片顆粒，可調整強度、顆粒大小、單色與種子；存入配方。
+   * - ``Lens Flare``
+     - 在指定位置加上合成的鏡頭光暈，可調整強度、光環大小與顏色；存入配方。
+   * - ``Threshold / Posterize``
+     - 套用黑白閾值（0 到 255），以及／或把每個通道的色調量化為 2 到 64 階；存入配方。
+   * - ``Soft Proof``
+     - 透過指定的 ICC 輸出描述檔預覽目前圖片，把超出色域的像素塗成洋紅並計數；不會儲存任何檔案。
+
+效果（另存副本）
+^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - 項目
+     - 功能
    * - ``Auto Color Balance``
      - 以 gray-world、white-patch、自動色階（百分位數）或 Retinex 方法去除色偏，並以強度滑桿混合，
        儲存為 ``<name>_balanced.png``。
@@ -2771,12 +2789,6 @@ GPS 地理標記
    * - ``Pixel Sort``
      - 在下限／上限亮度區間內沿列或欄依亮度排序像素，呈現故障藝術風格，儲存為
        ``<name>_pixelsort.png``。
-   * - ``Film Grain``
-     - 加上程序產生的底片顆粒，可調整強度、顆粒大小、單色與種子；存入配方。
-   * - ``Lens Flare``
-     - 在指定位置加上合成的鏡頭光暈，可調整強度、光環大小與顏色；存入配方。
-   * - ``Threshold / Posterize``
-     - 套用黑白閾值（0 到 255），以及／或把每個通道的色調量化為 2 到 64 階；存入配方。
    * - ``Solarize``
      - 反轉閾值以上的色調，呈現暗房的中途曝光效果，並以混合滑桿調整，儲存為 ``<name>_solarize.png``。
    * - ``Diffuse Glow``
@@ -2802,8 +2814,6 @@ GPS 地理標記
        ``<name>_toneeq.png``。
    * - ``Detail Equalizer``
      - 分別提升或降低細部、中等、粗略與大範圍細節頻帶的對比，儲存為 ``<name>_detaileq.png``。
-   * - ``Soft Proof``
-     - 透過指定的 ICC 輸出描述檔預覽目前圖片，把超出色域的像素塗成洋紅並計數；不會儲存任何檔案。
 
 修圖與變形（Retouch & Transform）
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

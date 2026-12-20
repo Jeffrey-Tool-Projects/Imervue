@@ -71,7 +71,7 @@ class ImervuePlugin:
     # ===========================
 
     #: Where the host puts this plugin's menu entries: an Extra Tools section
-    #: (one of ``plugin_dispatch.MENU_SECTIONS``: "develop", "retouch", "batch",
+    #: (one of ``plugin_dispatch.MENU_SECTIONS``: "develop", "effects", "retouch", "batch",
     #: "library", "views", "workflow", "export", "multi_image"), or "" for the
     #: Plugins menu. :meth:`on_build_menu_bar` then receives that menu, so a
     #: plugin no longer looks an Extra Tools submenu up by its object name.

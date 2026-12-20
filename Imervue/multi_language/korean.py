@@ -3360,4 +3360,5 @@ korean_word_dict = {
     "shortcut_fixed_overridable": "기본 제공 (지정한 키 우선)",
     "shortcut_fixed_kept": "기본 제공 (고정)",
     "shortcut_reserved": "{key}는 뷰어가 사용하므로 지정할 수 없습니다. Ctrl, Shift 또는 Alt를 함께 누르세요.",
+    "effects_submenu": "효과 (사본 저장)",
 }
