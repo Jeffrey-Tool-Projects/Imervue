@@ -3386,4 +3386,8 @@ korean_word_dict = {
     "journal_op_strip": "메타데이터 제거",
     "journal_op_rotate": "회전",
     "journal_op_restore": "복원 이전",
+    "paint_layer_group": "레이어 그룹화",
+    "paint_layer_ungroup": "그룹에서 빼기",
+    "paint_layer_toggle_group": "그룹 표시 / 숨기기",
+    "paint_layer_group_base": "그룹",
 }

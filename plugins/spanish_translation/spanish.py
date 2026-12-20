@@ -2044,4 +2044,8 @@ spanish_word_dict.update({
     "journal_op_strip": "Metadatos eliminados",
     "journal_op_rotate": "Girada",
     "journal_op_restore": "Antes de una restauración",
+    "paint_layer_group": "Agrupar capa",
+    "paint_layer_ungroup": "Desagrupar capa",
+    "paint_layer_toggle_group": "Mostrar / ocultar grupo",
+    "paint_layer_group_base": "Grupo",
 })

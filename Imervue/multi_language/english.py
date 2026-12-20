@@ -3411,4 +3411,8 @@ english_word_dict = {
     "journal_op_strip": "Metadata stripped",
     "journal_op_rotate": "Rotated",
     "journal_op_restore": "Before a restore",
+    "paint_layer_group": "Group Layer",
+    "paint_layer_ungroup": "Ungroup Layer",
+    "paint_layer_toggle_group": "Show / Hide Group",
+    "paint_layer_group_base": "Group",
 }

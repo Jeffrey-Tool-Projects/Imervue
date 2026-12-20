@@ -3367,4 +3367,8 @@ traditional_chinese_word_dict = {
     "journal_op_strip": "中繼資料已移除",
     "journal_op_rotate": "已旋轉",
     "journal_op_restore": "還原之前",
+    "paint_layer_group": "將圖層編入群組",
+    "paint_layer_ungroup": "移出群組",
+    "paint_layer_toggle_group": "顯示／隱藏群組",
+    "paint_layer_group_base": "群組",
 }

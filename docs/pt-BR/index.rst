@@ -797,6 +797,7 @@ modo de mistura + opacidade da camada ativa. O menu ``Camada`` adiciona:
 
 - **Nova / Vetorial / Duplicar / Mesclar Abaixo** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Grupos** — Group Layer (``Ctrl + G``) coloca a camada ativa num grupo novo, Ungroup Layer (``Ctrl + Shift + G``) a tira (um grupo vazio some), Show / Hide Group alterna o grupo todo; uma linha agrupada aparece como ``▸ Grupo 1 / nome`` (``▹`` enquanto oculto)
 - **Máscaras** — Adicionar Máscara / A partir da Seleção / Inverter / Aplicar / Excluir
   (``Ctrl + Shift + M`` adiciona; ``Ctrl + Alt + Shift + M`` adiciona a partir da seleção)
 - **Máscara de Recorte** — alternar o recorte na camada ativa, recortando-a ao

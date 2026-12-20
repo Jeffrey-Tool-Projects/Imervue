@@ -81,8 +81,8 @@ def _rows(widget):
 def test_rows_are_newest_first_with_visibility_and_label(dock):
     assert _rows(dock) == [
         ("🟥 Notes", 3, False),
-        ("Shade", 2, True),
-        ("Ink", 1, True),
+        ("\u25b8 Art / Shade", 2, True),            # grouped rows name their group
+        ("\u25b8 Art / Ink", 1, True),
         ("Background", 0, True),
     ]
 
@@ -218,7 +218,8 @@ def test_remove_keeps_last_layer(qapp):
 def test_move_commits_only_when_index_changes(dock, doc):
     dock._on_move(up=True)  # noqa: SLF001
     assert doc.active_layer_index() == 2
-    assert [r[0] for r in _rows(dock)] == ["🟥 Notes", "Ink", "Shade", "Background"]
+    assert [r[0] for r in _rows(dock)] == ["🟥 Notes", "\u25b8 Art / Ink", "\u25b8 Art / Shade",
+                                          "Background"]
     doc.set_active_layer(3)
     dock._on_move(up=True)  # noqa: SLF001
     assert doc.active_layer_index() == 3
@@ -286,7 +287,8 @@ def test_adjustment_menu_adds_named_layers(dock, doc):
     assert dock.emitted == [True, True]
     assert dock._list.currentItem().text() == f"{prefix} 2"  # noqa: SLF001
     assert [r[0] for r in _rows(dock)] == [
-        "🟥 Notes", "Shade", f"{prefix} 2", f"{prefix} 1", "Ink", "Background",
+        "🟥 Notes", "\u25b8 Art / Shade", f"{prefix} 2", f"{prefix} 1", "\u25b8 Art / Ink",
+        "Background",
     ]
 
 

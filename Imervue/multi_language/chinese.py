@@ -3367,4 +3367,8 @@ chinese_word_dict = {
     "journal_op_strip": "元数据已移除",
     "journal_op_rotate": "已旋转",
     "journal_op_restore": "还原之前",
+    "paint_layer_group": "将图层编入组",
+    "paint_layer_ungroup": "移出组",
+    "paint_layer_toggle_group": "显示 / 隐藏组",
+    "paint_layer_group_base": "组",
 }

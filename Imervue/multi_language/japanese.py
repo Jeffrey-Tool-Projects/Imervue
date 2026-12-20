@@ -3383,4 +3383,8 @@ japanese_word_dict = {
     "journal_op_strip": "メタデータを削除",
     "journal_op_rotate": "回転",
     "journal_op_restore": "復元の前",
+    "paint_layer_group": "レイヤーをグループ化",
+    "paint_layer_ungroup": "グループから外す",
+    "paint_layer_toggle_group": "グループの表示 / 非表示",
+    "paint_layer_group_base": "グループ",
 }

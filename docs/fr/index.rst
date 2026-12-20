@@ -800,6 +800,7 @@ de fusion + l'opacité du calque actif. Le menu ``Calque`` ajoute :
 
 - **Nouveau / Vectoriel / Dupliquer / Fusionner avec le calque inférieur** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Groupes** — Group Layer (``Ctrl + G``) place le calque actif dans un nouveau groupe, Ungroup Layer (``Ctrl + Shift + G``) l'en sort (un groupe vidé disparaît), Show / Hide Group bascule tout le groupe ; une ligne groupée se lit ``▸ Group 1 / nom`` (``▹`` tant qu'il est masqué)
 - **Masques** — Ajouter un masque / Depuis la sélection / Inverser / Appliquer / Supprimer
   (``Ctrl + Shift + M`` ajoute ; ``Ctrl + Alt + Shift + M`` ajoute depuis la sélection)
 - **Masque d'écrêtage** — activer / désactiver l'écrêtage du calque actif, qui est alors

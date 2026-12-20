@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QListWidgetItem
 
-from Imervue.paint.docks._helpers import _strip_color_chip
+from Imervue.paint.docks._helpers import strip_row_label
 
 
 class LayerEditHandlersMixin:
@@ -50,10 +50,10 @@ class LayerEditHandlersMixin:
             return
         layer_idx = int(item.data(Qt.ItemDataRole.UserRole))
         new_visible = item.checkState() == Qt.CheckState.Checked
-        # Editing the row inline writes back the displayed text — strip
-        # the colour-chip glyph prefix (added by ``_label_with_color_chip``)
-        # so the persisted layer name doesn't accumulate emoji.
-        new_name = _strip_color_chip(item.text())
+        # Editing the row inline writes back the displayed text — strip the
+        # group prefix and colour-chip glyph (``layer_row_label``) so the
+        # persisted layer name doesn't accumulate them.
+        new_name = strip_row_label(item.text())
         layer = self._document.layer_at(layer_idx)
         if layer.name == new_name and layer.visible == new_visible:
             return

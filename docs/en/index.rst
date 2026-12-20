@@ -789,6 +789,7 @@ active-layer blend mode + opacity. The ``Layer`` menu adds:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Groups** — Group Layer (``Ctrl + G``) puts the active layer in a new group, Ungroup Layer (``Ctrl + Shift + G``) takes it out (an emptied group goes), Show / Hide Group toggles the whole group; a grouped row reads ``▸ Group 1 / name`` (``▹`` while hidden)
 - **Masks** — Add Mask / From Selection / Invert / Apply / Delete
   (``Ctrl + Shift + M`` adds; ``Ctrl + Alt + Shift + M`` adds from selection)
 - **Clipping Mask** — toggle clipping on the active layer, clipping it to

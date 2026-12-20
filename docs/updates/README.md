@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-34 | 2026-12-21 | Paint: Group Layer / Ungroup Layer / Show or Hide Group, and grouped rows say so | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-33 | 2026-12-21 | Paint: each brush-sized tool keeps its own size and opacity | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-32 | 2026-12-21 | Fix the Paint new-tab tooltip test left behind by the Ctrl+N move | #done #tests #paint | [2026-12](2026-12.md) |
 | U-20261221-31 | 2026-12-21 | Instructions > Keyboard shows the keys as the user bound them | #done #ux #shortcuts | [2026-12](2026-12.md) |
@@ -183,6 +184,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 97 |
+| [2026-12.md](2026-12.md) | 2026-12 | 98 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -795,6 +795,7 @@ Deckkraft des aktiven Layers. Das ``Layer``-Menü ergänzt:
 
 - **Neu / Vektor / Duplizieren / Nach unten zusammenführen** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Gruppen** — Group Layer (``Ctrl + G``) legt die aktive Ebene in eine neue Gruppe, Ungroup Layer (``Ctrl + Shift + G``) nimmt sie heraus (eine leere Gruppe verschwindet), Show / Hide Group schaltet die ganze Gruppe; eine gruppierte Zeile lautet ``▸ Group 1 / Name`` (``▹``, solange ausgeblendet)
 - **Masken** — Maske hinzufügen / Aus Auswahl / Invertieren / Anwenden / Löschen
   (``Ctrl + Shift + M`` fügt hinzu; ``Ctrl + Alt + Shift + M`` fügt aus Auswahl hinzu)
 - **Schnittmaske** — Clipping des aktiven Layers umschalten, der dann an das Alpha

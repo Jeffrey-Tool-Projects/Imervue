@@ -448,7 +448,7 @@ Six types de pinceaux — Crayon / Stylo / Marqueur / Aérographe / Aquarelle / 
 
 ### Calques
 
-Panneau de calques complet avec miniatures, bascules de visibilité, boutons ↑ / ↓ pour réordonner (ou `Ctrl+[` / `Ctrl+]`, ou glissez une ligne), modes de fusion, opacité, recherche, calques vectoriels, calques 1 bit, **masques de calque** (ajouter / depuis la sélection / inverser / appliquer), **masques d'écrêtage**, **effets de calque** (ombre portée / lueur externe / contour). Division de calque par couleur, préréglages de gradient map.
+Panneau de calques complet avec miniatures, bascules de visibilité, boutons ↑ / ↓ pour réordonner (ou `Ctrl+[` / `Ctrl+]`, ou glissez une ligne), modes de fusion, opacité, recherche, calques vectoriels, calques 1 bit, **masques de calque** (ajouter / depuis la sélection / inverser / appliquer), **masques d'écrêtage**, **effets de calque** (ombre portée / lueur externe / contour). Division de calque par couleur, préréglages de gradient map. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gèrent les groupes de calques ; une ligne groupée se lit `▸ Group 1 / nom`.
 
 ### Sélection
 

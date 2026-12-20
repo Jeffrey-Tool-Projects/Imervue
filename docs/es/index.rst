@@ -803,6 +803,7 @@ opacidad de la capa activa. El menú ``Layer`` añade:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Grupos** — Group Layer (``Ctrl + G``) pone la capa activa en un grupo nuevo, Ungroup Layer (``Ctrl + Shift + G``) la saca (un grupo vacío desaparece), Show / Hide Group alterna todo el grupo; una fila agrupada se lee ``▸ Grupo 1 / nombre`` (``▹`` mientras está oculto)
 - **Máscaras** — Add Mask / From Selection / Invert / Apply / Delete
   (``Ctrl + Shift + M`` añade; ``Ctrl + Alt + Shift + M`` añade desde selección)
 - **Máscara de recorte** — activa o desactiva el recorte en la capa activa, recortándola

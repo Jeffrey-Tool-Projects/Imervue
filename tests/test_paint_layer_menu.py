@@ -31,12 +31,12 @@ def test_layer_menu_has_documented_actions(qapp):
     ws = PaintWorkspace()
     try:
         layer_menu = menu_for(ws, "layer")
-        # 4 layer-stack actions + sep + 5 mask actions + sep
-        # + clipping toggle + sep + 4 effect actions + sep
-        # + 2 reference-layer actions + sep + 1-bit toggle
-        # + divide-layer + sep + delete + sep
-        # + gradient-map submenu = 27 entries.
-        assert len(layer_menu.actions()) == 27
+        # 4 layer-stack actions + sep + 3 group actions + sep
+        # + 5 mask actions + sep + clipping toggle + sep
+        # + 4 effect actions + sep + 2 reference-layer actions + sep
+        # + 1-bit toggle + divide-layer + sep + delete + sep
+        # + gradient-map submenu = 31 entries.
+        assert len(layer_menu.actions()) == 31
     finally:
         ws.deleteLater()
 
@@ -66,9 +66,9 @@ def test_layer_menu_actions_have_shortcuts_or_documented_omission(qapp):
             1 for a in layer_menu.actions()
             if not a.isSeparator() and not a.shortcut().isEmpty()
         )
-        # 4 layer-stack actions + Add Mask + Add Mask From Selection
-        # + Toggle Clipping Mask + Delete Layer = 8 with bindings.
-        assert with_shortcut == 8
+        # 4 layer-stack actions + Group / Ungroup + Add Mask + Add Mask
+        # From Selection + Toggle Clipping Mask + Delete Layer = 10 with bindings.
+        assert with_shortcut == 10
     finally:
         ws.deleteLater()
 
@@ -414,3 +414,18 @@ def test_layer_dock_search_clearing_restores_all_rows(qapp):
 
 # Pull in unused import so ruff doesn't complain.
 _USED_NP = np.array
+
+
+def test_the_layer_menu_groups_as_one_undo_step(qapp):
+    ws = PaintWorkspace()
+    try:
+        bridge = ws._layer_menu_bridge  # noqa: SLF001
+        depth = len(ws._undo_stack._undo)  # noqa: SLF001
+        assert bridge.group_layer() is True
+        assert len(ws._undo_stack._undo) == depth + 1  # noqa: SLF001
+        assert bridge.toggle_group() is True
+        assert bridge.ungroup_layer() is True
+        assert bridge.ungroup_layer() is False
+        assert len(ws._undo_stack._undo) == depth + 3  # noqa: SLF001
+    finally:
+        ws.deleteLater()

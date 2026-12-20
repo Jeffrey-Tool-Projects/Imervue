@@ -52,6 +52,13 @@ def populate_layer_menu(workspace: PaintWorkspace) -> None:
         ("paint_layer_merge_down", "Merge Down",
          bridge.merge_down, "Ctrl+E"),
         (None, None, None, None),
+        ("paint_layer_group", "Group Layer",
+         bridge.group_layer, "Ctrl+G"),
+        ("paint_layer_ungroup", "Ungroup Layer",
+         bridge.ungroup_layer, "Ctrl+Shift+G"),
+        ("paint_layer_toggle_group", "Show / Hide Group",
+         bridge.toggle_group, ""),
+        (None, None, None, None),
         ("paint_layer_add_mask", "Add Mask",
          bridge.add_mask, "Ctrl+Shift+M"),
         ("paint_layer_add_mask_from_selection", "Add Mask From Selection",
@@ -314,6 +321,35 @@ class _LayerMenuBridge:
             return
         if document.set_layer_clip(clip=not layer.clip):
             self._refresh_canvas()
+
+    def group_layer(self) -> bool:
+        """Ctrl+G: put the active layer in a new group, as one undo step."""
+        from Imervue.paint.layer_grouping import group_active_layer
+        base = language_wrapper.language_word_dict.get("paint_layer_group_base", "Group")
+        return self._commit_if(group_active_layer(self._document(), base) is not None,
+                               "paint_layer_group", "Group Layer")
+
+    def ungroup_layer(self) -> bool:
+        """Ctrl+Shift+G: take the active layer out of its group, as one undo step."""
+        from Imervue.paint.layer_grouping import ungroup_active_layer
+        return self._commit_if(ungroup_active_layer(self._document()),
+                               "paint_layer_ungroup", "Ungroup Layer")
+
+    def toggle_group(self) -> bool:
+        """Show or hide every layer of the active layer's group, as one undo step."""
+        from Imervue.paint.layer_grouping import toggle_active_group
+        return self._commit_if(toggle_active_group(self._document()) is not None,
+                               "paint_layer_toggle_group", "Show / Hide Group")
+
+    def _document(self):
+        return self._workspace.canvas().document()
+
+    def _commit_if(self, changed: bool, key: str, fallback: str) -> bool:
+        if changed:
+            from Imervue.paint.workspace_history import commit_document_edit
+            commit_document_edit(self._workspace,
+                                 language_wrapper.language_word_dict.get(key, fallback))
+        return changed
 
     # ---- internals ------------------------------------------------------
 
