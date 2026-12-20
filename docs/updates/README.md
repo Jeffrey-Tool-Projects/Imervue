@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-30 | 2026-12-21 | The image editor's panels follow the theme; a rule against bare text colours | #done #ux #theme | [2026-12](2026-12.md) |
 | U-20261221-29 | 2026-12-21 | Search results show a thumbnail beside each photo | #done #ux #library | [2026-12](2026-12.md) |
 | U-20261221-28 | 2026-12-21 | A copy before every in-place write, and File > Restore Overwritten Files… | #done #ux #safety | [2026-12](2026-12.md) |
 | U-20261221-27 | 2026-12-21 | File > Workspaces… is now Window Layouts… | #done #ux #naming | [2026-12](2026-12.md) |
@@ -179,6 +180,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 93 |
+| [2026-12.md](2026-12.md) | 2026-12 | 94 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -156,7 +156,7 @@ class VideoEditWorkspace(QWidget):
             "video_edit_empty", "Open a video, or show one in the Imervue tab, to edit it here."))
         self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._placeholder.setWordWrap(True)
-        self._placeholder.setStyleSheet("color: #bbb;")
+        self._placeholder.setStyleSheet("color: #bbb; background: black;")   # on the black preview
         placeholder_layout.addWidget(self._placeholder)
         self._player = VideoPlayerOverlay(self._preview)
         self._player.position_changed.connect(self._on_position)

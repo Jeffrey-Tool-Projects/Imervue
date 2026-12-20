@@ -50,6 +50,7 @@ from Imervue.gui.annotation_file_actions import (
     AnnotationFileActionsMixin,
 )
 from Imervue.gui.slider_spin import make_slider_spin
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.qimage_convert import pil_to_qimage, qimage_to_pil
 from Imervue.system.best_effort import best_effort
@@ -93,50 +94,48 @@ _QSS_PANEL_SECTION = "panelSection"
 # the main viewer instead of a separate top-level window.
 # ---------------------------------------------------------------------------
 
-# Dark panel styling for the editor's toolbox, right panel and canvas surround. Scoped to
-# those object names so it doesn't fight the application theme elsewhere.
+# Panel styling for the editor's toolbox, right panel and canvas surround, scoped
+# to those object names. The panels take the theme's palette roles, so they
+# follow Modern Light as well as the dark themes; only the canvas surround stays
+# a fixed dark grey, the neutral well an image is judged against.
 _EDITOR_STYLE_SHEET = """
 QFrame#annotationCanvasFrame {
     background-color: #1e1e1e;
 }
 QFrame#annotationLeftToolbox,
 QFrame#annotationRightPanel {
-    background-color: #2d2d30;
-    color: #e0e0e0;
-    border-right: 1px solid #3f3f42;
+    background-color: palette(window);
+    color: palette(window-text);
+    border-right: 1px solid palette(mid);
 }
 QFrame#annotationRightPanel {
     border-right: none;
-    border-left: 1px solid #3f3f42;
+    border-left: 1px solid palette(mid);
 }
 QFrame#annotationLeftToolbox QToolButton,
 QFrame#annotationRightPanel QToolButton {
-    background-color: #3c3c3c;
-    color: #e0e0e0;
-    border: 1px solid #555;
+    background-color: palette(button);
+    color: palette(button-text);
+    border: 1px solid palette(mid);
     border-radius: 3px;
     padding: 2px;
 }
 QFrame#annotationLeftToolbox QToolButton:hover,
 QFrame#annotationRightPanel QToolButton:hover {
-    background-color: #4a4a4a;
+    background-color: palette(midlight);
 }
 QFrame#annotationLeftToolbox QToolButton:checked {
-    background-color: #0a6cbc;
-    border: 1px solid #3e95d6;
+    background-color: palette(highlight);
+    color: palette(highlighted-text);
+    border: 1px solid palette(highlight);
 }
 QFrame#annotationRightPanel QLabel {
-    color: #e0e0e0;
+    color: palette(window-text);
 }
 QFrame#annotationRightPanel QLabel#panelSection {
-    color: #9cdcfe;
+    color: palette(link);
     font-weight: bold;
     padding-top: 6px;
-}
-QFrame#annotationRightPanel QSpinBox,
-QFrame#annotationRightPanel QSlider {
-    background-color: #3c3c3c;
-    color: #e0e0e0;
 }
 """
 
@@ -391,9 +390,7 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         lang = language_wrapper.language_word_dict
         header = QLabel(lang.get("annotation_tools_section", "Tools"), frame)
         header.setObjectName(_QSS_PANEL_SECTION)
-        header.setStyleSheet(
-            "color: #9cdcfe; font-weight: bold; padding-bottom: 4px;"
-        )
+        header.setStyleSheet("font-weight: bold; padding-bottom: 4px;")
         header.setAlignment(Qt.AlignmentFlag.AlignCenter)
         lay.addWidget(header)
 
@@ -509,7 +506,7 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         ct_font = QFont(self._current_tool_label.font())
         ct_font.setPointSize(10)
         self._current_tool_label.setFont(ct_font)
-        self._current_tool_label.setStyleSheet("color: #cccccc;")
+        self._current_tool_label.setStyleSheet(hint_style())
         lay.addWidget(self._current_tool_label)
 
     def _build_color_button(self, frame: QFrame, lang) -> QToolButton:
@@ -579,8 +576,8 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         bar = QStatusBar(self)
         bar.setSizeGripEnabled(False)
         bar.setStyleSheet(
-            "QStatusBar { background-color: #007acc; color: white; }"
-            "QStatusBar QLabel { color: white; padding: 0 8px; }"
+            "QStatusBar { background-color: palette(highlight); color: palette(highlighted-text); }"
+            "QStatusBar QLabel { color: palette(highlighted-text); padding: 0 8px; }"
         )
 
         self._status_tool_label = QLabel("", bar)

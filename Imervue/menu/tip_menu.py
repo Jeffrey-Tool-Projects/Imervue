@@ -171,7 +171,7 @@ class ShortcutDialog(QDialog):
             if row < len(shortcuts) - 1:
                 line = QFrame()
                 line.setFrameShape(QFrame.Shape.HLine)
-                line.setStyleSheet("QFrame { color: #333; }")
+                line.setStyleSheet("QFrame { color: palette(mid); }")
                 grid.addWidget(line, row, 0, 1, 2,
                                Qt.AlignmentFlag.AlignBottom)
 

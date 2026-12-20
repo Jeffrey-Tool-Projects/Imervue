@@ -85,7 +85,8 @@ def test_title_and_tool_readout_fonts(dlg):
     assert title.font().bold()
     assert readout is dlg._current_tool_label  # noqa: SLF001
     assert readout.font().pointSize() == 10
-    assert readout.styleSheet() == "color: #cccccc;"
+    from Imervue.gui.muted_text import hint_style
+    assert readout.styleSheet() == hint_style()          # the theme's readable hint colour
 
 
 def test_section_labels_use_the_panel_style(dlg):
