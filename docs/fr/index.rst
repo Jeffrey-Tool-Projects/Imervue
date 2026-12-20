@@ -919,7 +919,7 @@ L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et export
 avec ffmpeg — le binaire ``imageio-ffmpeg`` dont Imervue dépend déjà, ou un ``ffmpeg``
 présent dans le ``PATH``. Passer à l'onglet pendant que la visionneuse affiche une vidéo la
 charge ; ``Open Video…`` choisit un autre fichier et ``Use Viewer's Video`` reprend celle de
-la visionneuse. Le fichier d'origine n'est jamais modifié.
+la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur une vidéo dans la visionneuse ou sur le mur de vignettes propose ``Edit Video``, et une vidéo déposée sur cet onglet s'y ouvre ; une photo déposée sur Modify s'y ouvre pour être développée.
 
 * **Aperçu** — le lecteur de la visionneuse : lecture / pause, barre de progression, volume,
   vitesse et boucle. La timeline en dessous affiche les segments conservés, les marques

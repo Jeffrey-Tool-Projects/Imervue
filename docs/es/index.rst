@@ -919,7 +919,7 @@ La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y ex
 resultado con ffmpeg: el binario de ``imageio-ffmpeg`` del que Imervue ya depende, o un
 ``ffmpeg`` en el ``PATH``. Al cambiar a la pestaña mientras el visor muestra un vídeo, este
 se carga; ``Open Video…`` elige otro archivo y ``Use Viewer's Video`` toma el vídeo actual
-del visor. El archivo original nunca se modifica.
+del visor. El archivo original nunca se modifica. Al hacer clic derecho en un vídeo en el visor o en el muro de miniaturas aparece ``Edit Video``, y un vídeo soltado en esta pestaña se abre aquí; una foto soltada en Modify se abre allí para revelarla.
 
 * **Vista previa** — el propio reproductor del visor: reproducir / pausar, barra de
   búsqueda, volumen, velocidad y bucle. La línea de tiempo de debajo muestra los segmentos

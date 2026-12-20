@@ -3329,4 +3329,5 @@ japanese_word_dict = {
     "preferences_hover_preview": "サムネイルにカーソルを置くと大きなプレビューを表示",
     "preferences_hover_delay": "プレビューの遅延：",
     "video_edit_cut_list_restored": "この動画の前回のカットリストを復元しました。「動画全体」でやり直せます。",
+    "right_click_edit_video": "動画を編集",
 }

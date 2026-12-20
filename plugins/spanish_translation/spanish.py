@@ -1987,4 +1987,5 @@ spanish_word_dict.update({
     "preferences_hover_preview": "Mostrar una vista previa mayor al detenerse sobre una miniatura",
     "preferences_hover_delay": "Retraso de la vista previa:",
     "video_edit_cut_list_restored": "Se restauró la lista de cortes de este vídeo de la última vez; Vídeo completo empieza de nuevo.",
+    "right_click_edit_video": "Editar vídeo",
 })

@@ -3357,4 +3357,5 @@ english_word_dict = {
     "preferences_hover_preview": "Show a larger preview when resting on a thumbnail",
     "preferences_hover_delay": "Preview delay:",
     "video_edit_cut_list_restored": "Restored this video's cut list from last time; Whole Video starts over.",
+    "right_click_edit_video": "Edit Video",
 }

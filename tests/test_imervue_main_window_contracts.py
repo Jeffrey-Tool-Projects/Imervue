@@ -444,7 +444,8 @@ def test_dropped_file_failure_without_toast_only_logs(qapp, tmp_path, monkeypatc
         raise RuntimeError("decoder boom")
 
     monkeypatch.setattr(_owner("_open_dropped_path"), "open_path", boom)
-    window = SimpleNamespace(viewer=object())
+    window = SimpleNamespace(viewer=object(), _drop_tab_kind=lambda: "browse",
+                             _main_tabs=SimpleNamespace(currentIndex=lambda: 0))
     ImervueMainWindow._open_dropped_path(window, str(img))
 
 
@@ -455,7 +456,8 @@ def test_dropped_file_failure_toast_names_the_file(qapp, tmp_path, monkeypatch):
         raise RuntimeError("decoder boom")
 
     monkeypatch.setattr(_owner("_open_dropped_path"), "open_path", boom)
-    window = SimpleNamespace(viewer=object(), toast=ToastSpy())
+    window = SimpleNamespace(viewer=object(), toast=ToastSpy(), _drop_tab_kind=lambda: "browse",
+                             _main_tabs=SimpleNamespace(currentIndex=lambda: 0))
     ImervueMainWindow._open_dropped_path(window, str(img))
     assert window.toast.calls[0][0] == "error"
     assert "a.png" in window.toast.calls[0][1]

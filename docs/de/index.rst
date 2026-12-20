@@ -911,7 +911,7 @@ Der **Video Edit**-Tab (nach Paint) schneidet ein Video in Segmente und exportie
 mit ffmpeg — der ``imageio-ffmpeg``-Binärdatei, von der Imervue ohnehin abhängt, oder einem
 ``ffmpeg`` im ``PATH``. Wechseln Sie in den Tab, während der Viewer ein Video zeigt, wird es
 geladen; ``Open Video…`` wählt eine andere Datei, und ``Use Viewer's Video`` übernimmt das
-aktuelle Video des Viewers. Die Originaldatei wird nie verändert.
+aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtsklick auf ein Video im Viewer oder auf der Miniaturansicht bietet ``Edit Video``, und ein auf diesen Tab gezogenes Video öffnet sich hier; ein auf Modify gezogenes Foto öffnet sich dort zum Entwickeln.
 
 * **Preview** — der eigene Player des Viewers: Play / Pause, Suchleiste, Lautstärke,
   Geschwindigkeit und Wiederholen. Die Zeitleiste darunter zeigt die behaltenen Segmente, die

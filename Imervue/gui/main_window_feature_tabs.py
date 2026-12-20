@@ -26,11 +26,10 @@ def _blank_page() -> QWidget:
     return page
 
 
-
-
 def video_tab_title(base: str, percent: int) -> str:
     """The Video Edit tab text: "<base> 42%" while an export runs (``percent`` >= 0)."""
     return f"{base} {percent}%" if percent >= 0 else base
+
 
 class MainWindowFeatureTabsMixin:
     """On-demand workspace tabs of the main window; see the module docstring."""
@@ -81,6 +80,17 @@ class MainWindowFeatureTabsMixin:
         if viewer.tile_grid_mode or not 0 <= viewer.current_index < len(images):
             return None
         return images[viewer.current_index]
+
+    def edit_video(self, path: str) -> None:
+        """Open *path* in the Video Edit tab (right-click "Edit Video", or a drop on that tab)."""
+        self._main_tabs.setCurrentWidget(self._video_page)
+        workspace = self.video_edit_workspace
+        if workspace.source != str(path):
+            workspace.load(str(path))
+
+    def video_tab_is_current(self) -> bool:
+        """Whether the Video Edit tab is the one showing."""
+        return self._main_tabs.currentWidget() is self._video_page
 
     def _on_video_tab_shown(self) -> None:
         """Build the workspace, and pick up the viewer's video when nothing is loaded yet."""

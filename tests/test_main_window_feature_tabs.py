@@ -160,3 +160,52 @@ def test_the_video_tab_builds_its_workspace_and_picks_up_the_viewer_video(qapp, 
 def test_pausing_before_the_workspace_exists_is_harmless(window):
     window._pause_video_edit()
     assert window._video_edit is None
+
+
+def test_edit_video_shows_the_tab_and_loads_the_file_once(qapp, monkeypatch, tmp_path):
+    """Right-click "Edit Video" and drops on Video Edit go through edit_video."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QTabWidget, QWidget
+
+    from Imervue.gui.main_window_feature_tabs import MainWindowFeatureTabsMixin
+    tabs = QTabWidget()
+    tabs.addTab(QWidget(), "Imervue")
+    page = QWidget()
+    tabs.addTab(page, "Video Edit")
+    loaded: list = []
+    workspace = SimpleNamespace(source=None)
+    workspace.load = lambda path: (loaded.append(path), setattr(workspace, "source", path))
+    host = SimpleNamespace(_main_tabs=tabs, _video_page=page, video_edit_workspace=workspace)
+    try:
+        assert not MainWindowFeatureTabsMixin.video_tab_is_current(host)
+        clip = str(tmp_path / "clip.mp4")
+        MainWindowFeatureTabsMixin.edit_video(host, clip)
+        MainWindowFeatureTabsMixin.edit_video(host, clip)
+        assert tabs.currentWidget() is page and loaded == [clip]
+        assert MainWindowFeatureTabsMixin.video_tab_is_current(host)
+    finally:
+        tabs.deleteLater()
+
+
+def test_the_context_menu_offers_edit_video_only_for_a_video(qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu import right_click_current as rc
+    opened: list = []
+    window = SimpleNamespace(edit_video=opened.append, _viewer_current_path=lambda: "clip.mp4")
+    gui = SimpleNamespace(main_window=window)
+    monkeypatch.setattr(rc, "_current_image_path", lambda _gui: None)
+    menu = QMenu()
+    try:
+        rc._edit_video_action(gui, menu)
+        (action,) = menu.actions()
+        assert action.text() == "Edit Video"
+        action.trigger()
+        assert opened == ["clip.mp4"]
+        window._viewer_current_path = lambda: "photo.png"
+        assert rc.video_to_edit(gui) is None
+    finally:
+        menu.deleteLater()

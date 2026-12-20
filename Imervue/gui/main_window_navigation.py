@@ -10,10 +10,28 @@ import logging
 from pathlib import Path
 
 from Imervue.gpu_image_view.images.image_loader import open_path
+from Imervue.image.video_frames import is_video_path
 from Imervue.image.formats import VIEWER_EXTENSIONS
 from Imervue.menu.recent_menu import rebuild_recent_menu
 from Imervue.multi_language.language_wrapper import language_wrapper
 
+
+
+MODIFY_TAB_INDEX = 1
+
+
+def drop_destination(tab_kind: str, *, is_dir: bool, is_video: bool) -> str:
+    """Where a dropped path opens: the tab it was dropped on, when that tab can take it.
+
+    A drop always opened in the browse viewer, behind whichever tab was
+    showing, so a video dropped on Video Edit (or a photo on Modify) seemed
+    to do nothing.
+    """
+    if tab_kind == "video" and is_video and not is_dir:
+        return "video"
+    if tab_kind == "modify" and not is_dir and not is_video:
+        return "modify"
+    return "browse"
 
 class MainWindowNavigationMixin:
     """Folder / file navigation and drag-and-drop of the main window."""
@@ -102,6 +120,12 @@ class MainWindowNavigationMixin:
             self.breadcrumb.set_path(folder)
         self.watch_folder(folder)
 
+    def _drop_tab_kind(self) -> str:
+        """Which main tab a drop landed on: "video", "modify" or "browse"."""
+        if self.video_tab_is_current():
+            return "video"
+        return "modify" if self._main_tabs.currentIndex() == MODIFY_TAB_INDEX else "browse"
+
     @classmethod
     def _is_supported_drop(cls, path: str) -> bool:
         """Return True iff the dropped path is a folder or an image with
@@ -135,6 +159,18 @@ class MainWindowNavigationMixin:
         load path. Folders re-root the file tree; image files load
         into the deep-zoom viewer."""
         target = Path(path)
+        destination = drop_destination(self._drop_tab_kind(), is_dir=target.is_dir(),
+                                       is_video=is_video_path(str(target)))
+        if destination == "video":
+            self.edit_video(str(target))
+            return
+        if destination == "modify":
+            self.navigate_to_path(str(target))
+            self.modify_panel.bind_to_path(str(target))
+            return
+        if self._main_tabs.currentIndex() != 0:
+            # The file opened in the viewer, behind whichever tab was showing.
+            self._main_tabs.setCurrentIndex(0)
         if target.is_dir():
             self._open_startup_folder(str(target))
             return

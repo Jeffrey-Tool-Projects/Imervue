@@ -513,7 +513,7 @@ Switching to Paint preserves its documents, layers, unsaved changes and undo his
 
 ## Video Edit — cut and export videos
 
-The **Video Edit** tab (after Paint) cuts a video into segments and exports the result with ffmpeg — the `imageio-ffmpeg` binary Imervue already depends on, or an `ffmpeg` on `PATH`. Switching to the tab while the viewer shows a video loads it; **Open Video…** picks another file and **Use Viewer's Video** takes the viewer's current one. The original file is never changed.
+The **Video Edit** tab (after Paint) cuts a video into segments and exports the result with ffmpeg — the `imageio-ffmpeg` binary Imervue already depends on, or an `ffmpeg` on `PATH`. Switching to the tab while the viewer shows a video loads it; **Open Video…** picks another file and **Use Viewer's Video** takes the viewer's current one. The original file is never changed. Right-clicking a video in the viewer or on the thumbnail wall offers **Edit Video**, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed.
 
 - **Preview** — the viewer's own player: play / pause, seek bar, volume, speed and loop. The timeline under it shows the kept segments, the In / Out marks and the playhead; click or drag on it to seek
 - **Cut** — **Mark In** / **Mark Out** set a range at the playhead and **Add In–Out** keeps it as a segment: the first one replaces the whole-video default, later ones add up. **Split at Playhead** cuts the segment under the playhead in two. The **Segments** list moves (**Up** / **Down**), removes or restores (**Whole Video**) them, and the export joins them in list order The cut list is kept per video and comes back when the same, unchanged file is opened again; **Whole Video** starts over.

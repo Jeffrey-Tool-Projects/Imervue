@@ -35,6 +35,27 @@ def _current_image_path(main_gui: GPUImageView) -> str | None:
     return None
 
 
+def video_to_edit(main_gui: GPUImageView) -> str | None:
+    """The video a right-click names: the one playing, or the video tile pointed at."""
+    from Imervue.image.video_frames import is_video_path
+    path = _current_image_path(main_gui)
+    if path is None:
+        viewer_path = getattr(main_gui.main_window, "_viewer_current_path", None)
+        path = viewer_path() if callable(viewer_path) else None
+    return path if path and is_video_path(path) else None
+
+
+def _edit_video_action(main_gui: GPUImageView, menu: QMenu):
+    """"Edit Video": open the video in the Video Edit tab (it was reachable only by the tab)."""
+    path = video_to_edit(main_gui)
+    edit = getattr(main_gui.main_window, "edit_video", None)
+    if path is None or edit is None:
+        return
+    lang = language_wrapper.language_word_dict
+    action = menu.addAction(lang.get("right_click_edit_video", "Edit Video"))
+    action.triggered.connect(lambda: edit(path))
+
+
 def _show_in_explorer_action(main_gui: GPUImageView, menu: QMenu):
     path = _current_image_path(main_gui)
     if not path:

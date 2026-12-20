@@ -917,7 +917,7 @@ A aba **Video Edit** (depois de Paint) corta um vídeo em segmentos e exporta o 
 ffmpeg — o binário do ``imageio-ffmpeg``, do qual o Imervue já depende, ou um ``ffmpeg`` no
 ``PATH``. Mudar para a aba enquanto o visualizador mostra um vídeo o carrega; ``Open Video…``
 escolhe outro arquivo e ``Use Viewer's Video`` pega o vídeo atual do visualizador. O arquivo
-original nunca é alterado.
+original nunca é alterado. Clicar com o botão direito num vídeo no visualizador ou no mural de miniaturas oferece ``Edit Video``, e um vídeo solto nesta aba abre aqui; uma foto solta em Modify abre lá para ser revelada.
 
 * **Prévia** — o próprio player do visualizador: play / pause, barra de busca, volume, velocidade
   e repetição. A linha do tempo abaixo dele mostra os segmentos mantidos, as marcas In / Out e o
