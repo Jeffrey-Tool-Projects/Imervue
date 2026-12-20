@@ -3348,4 +3348,7 @@ english_word_dict = {
     "video_edit_export_done": "Video exported: {name}",
     "plugin_switches_title": "Load these plugins:",
     "plugin_switches_hint": "A change applies after Reload Plugins or a restart.",
+    "paint_view_show_main_menu": "Show Imervue Menu Bar",
+    "paint_main_menu_hidden_hint": "The Imervue menu bar is hidden on the Paint tab. Bring it back with View > Show Imervue Menu Bar.",
+    "paint_main_menu_show": "Show It",
 }

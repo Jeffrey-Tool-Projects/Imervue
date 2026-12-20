@@ -3323,4 +3323,7 @@ korean_word_dict = {
     "video_edit_export_done": "동영상을 내보냈습니다: {name}",
     "plugin_switches_title": "불러올 플러그인:",
     "plugin_switches_hint": "변경 내용은 플러그인을 다시 불러오거나 다시 시작한 뒤 적용됩니다.",
+    "paint_view_show_main_menu": "Imervue 메뉴 막대 표시",
+    "paint_main_menu_hidden_hint": "Paint 탭에서는 Imervue 메뉴 막대가 숨겨집니다. 보기 > Imervue 메뉴 막대 표시로 다시 볼 수 있습니다.",
+    "paint_main_menu_show": "표시",
 }

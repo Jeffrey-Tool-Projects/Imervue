@@ -461,7 +461,7 @@ Modify は調整中にバックグラウンドで低解像度のプレビュー�
 ### フィルタ & 表示補助
 
 - **フィルタ** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour(選んだ参照画像の色の雰囲気) · Match Swatches(各ピクセルをスウォッチで最も近い色に)(スライダーが 1 本だけの Posterize、Threshold、Halftone、Match Colour は、ドラッグ中にレイヤーを原寸で切り出した部分でライブプレビューします。それ以外は OK / Cancel のパラメータダイアログを開きます)
-- **表示補助** — ピクセルグリッド · ピクセルスナップ · エッジスナップ · オニオンスキン · 裁ち落としガイド · キャンバス回転(`Ctrl+Shift+H` で反時計回り回転)
+- **表示補助** — ピクセルグリッド · ピクセルスナップ · エッジスナップ · オニオンスキン · 裁ち落としガイド · キャンバス回転(`Ctrl+Shift+H` で反時計回り回転)・Paint タブでは Imervue のメニューバーを隠します（Paint に専用のものがあります）。**表示 > Imervue メニューバーを表示** で戻せます
 
 ### パネル（14、タブ式インスペクター）
 

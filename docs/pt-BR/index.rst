@@ -886,6 +886,7 @@ Auxílios de Visualização
 - **Onion Skin** — sobrepõe o quadro de animação anterior
 - **Guias de Sangria** — guias de sangria de impressão / zona segura
 - **Rotacionar Tela** (``Ctrl + Shift + H``) — rotação da visualização sem rasterizar
+- A aba Paint oculta a barra de menus do Imervue, já que o Paint tem a sua; **View > Show Imervue Menu Bar** a traz de volta, e a primeira visita de cada sessão avisa isso com **Show It**.
 
 I/O de Arquivos
 ^^^^^^^^^^^^^^^

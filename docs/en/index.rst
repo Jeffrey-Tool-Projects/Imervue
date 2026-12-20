@@ -876,6 +876,7 @@ View Aids
 - **Onion Skin** — overlays the previous animation frame
 - **Bleed Guides** — print bleed / safe-zone guides
 - **Rotate Canvas** (``Ctrl + Shift + H``) — view rotation without rasterising
+- The Paint tab hides the Imervue menu bar, since Paint has its own; **View > Show Imervue Menu Bar** brings it back, and the first visit of a session says so in a notice with **Show It**.
 
 File I/O
 ^^^^^^^^

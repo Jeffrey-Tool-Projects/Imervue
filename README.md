@@ -472,7 +472,7 @@ Rect / Lasso / Wand / Quick-select with **Replace / Add / Subtract / Intersect**
 ### Filters & view aids
 
 - **Filters** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour (the colour mood of a reference image you pick) · Match Swatches (each pixel in its nearest Swatches colour) (the one-slider filters — Posterize, Threshold, Halftone, Match Colour — preview live on a full-size crop of the layer as you drag; the others open an OK / Cancel parameter dialog)
-- **View aids** — Pixel Grid · Snap to Pixel · Snap to Edges · Onion Skin · Bleed Guides · Canvas Rotation (`Ctrl+Shift+H` rotates CCW)
+- **View aids** — Pixel Grid · Snap to Pixel · Snap to Edges · Onion Skin · Bleed Guides · Canvas Rotation (`Ctrl+Shift+H` rotates CCW) · the Paint tab hides the Imervue menu bar (Paint has its own); **View > Show Imervue Menu Bar** brings it back
 
 ### Panels (14, tabbed inspector)
 

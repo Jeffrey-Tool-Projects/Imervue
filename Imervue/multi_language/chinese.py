@@ -3304,4 +3304,7 @@ chinese_word_dict = {
     "video_edit_export_done": "视频已导出：{name}",
     "plugin_switches_title": "加载以下插件：",
     "plugin_switches_hint": "更改会在“重新加载插件”或重新启动后生效。",
+    "paint_view_show_main_menu": "显示 Imervue 菜单栏",
+    "paint_main_menu_hidden_hint": "Paint 标签页会隐藏 Imervue 菜单栏。可用“视图 > 显示 Imervue 菜单栏”找回。",
+    "paint_main_menu_show": "显示",
 }

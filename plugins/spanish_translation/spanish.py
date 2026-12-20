@@ -1978,4 +1978,7 @@ spanish_word_dict.update({
     "video_edit_export_done": "Vídeo exportado: {name}",
     "plugin_switches_title": "Cargar estos plugins:",
     "plugin_switches_hint": "El cambio se aplica tras Recargar plugins o al reiniciar.",
+    "paint_view_show_main_menu": "Mostrar la barra de menús de Imervue",
+    "paint_main_menu_hidden_hint": "La barra de menús de Imervue se oculta en la pestaña Paint. Recupérala con Ver > Mostrar la barra de menús de Imervue.",
+    "paint_main_menu_show": "Mostrarla",
 })

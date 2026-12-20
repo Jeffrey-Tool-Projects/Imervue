@@ -468,7 +468,7 @@ Retângulo / Laço / Varinha / Seleção Rápida com modos **Substituir / Adicio
 ### Filtros e auxiliares de visualização
 
 - **Filtros** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour (a atmosfera de cor de uma imagem de referência que você escolhe) · Match Swatches (cada pixel na cor mais próxima do dock Amostras) (os filtros de um único slider — Posterize, Threshold, Halftone, Match Colour — mostram um preview ao vivo num recorte em tamanho real da camada enquanto você arrasta; os demais abrem um diálogo de parâmetros OK / Cancel)
-- **Auxiliares de visualização** — Grade de Pixels · Snap to Pixel · Snap to Edges · Onion Skin · Guias de Sangria · Rotação de Canvas (`Ctrl+Shift+H` gira CCW)
+- **Auxiliares de visualização** — Grade de Pixels · Snap to Pixel · Snap to Edges · Onion Skin · Guias de Sangria · Rotação de Canvas (`Ctrl+Shift+H` gira CCW) · a aba Paint oculta a barra de menus do Imervue (o Paint tem a sua); **View > Show Imervue Menu Bar** a traz de volta
 
 ### Painéis (14, inspetor com abas)
 

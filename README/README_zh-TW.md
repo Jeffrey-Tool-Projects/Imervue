@@ -463,7 +463,7 @@ Modify 以較低解析度的背景預覽保持調整時的操作回應，停止�
 ### 濾鏡與檢視輔助
 
 - **濾鏡** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour（你選取的參考圖片的色彩氛圍）· Match Swatches（每個像素換成色票中最接近的顏色）（只有一個滑桿的濾鏡 — Posterize、Threshold、Halftone、Match Colour — 拖曳滑桿時會在圖層以原尺寸裁出的一塊區域上即時預覽；其他濾鏡開啟 OK / Cancel 參數對話框）
-- **檢視輔助** — 像素格 · 對齊像素 · 對齊邊緣 · 洋蔥皮 · 出血指引 · 畫布旋轉（`Ctrl+Shift+H` CCW 旋轉）
+- **檢視輔助** — 像素格 · 對齊像素 · 對齊邊緣 · 洋蔥皮 · 出血指引 · 畫布旋轉（`Ctrl+Shift+H` CCW 旋轉）· Paint 分頁會隱藏 Imervue 選單列（Paint 有自己的選單列）；**檢視 > 顯示 Imervue 選單列** 可以叫回來
 
 ### 面板（14 個，分頁式檢查器）
 

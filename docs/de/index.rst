@@ -880,6 +880,7 @@ Anzeigehilfen
 - **Onion Skin** — überlagert den vorherigen Animations-Frame
 - **Beschnittlinien** — Druck-Beschnitt- / Sicherheitszonen-Linien
 - **Leinwand drehen** (``Ctrl + Shift + H``) — Ansichtsrotation ohne Rasterisierung
+- Der Paint-Tab blendet die Imervue-Menüleiste aus, da Paint eine eigene hat; **View > Show Imervue Menu Bar** holt sie zurück, und beim ersten Besuch einer Sitzung sagt das ein Hinweis mit **Show It**.
 
 Datei-I/O
 ^^^^^^^^^

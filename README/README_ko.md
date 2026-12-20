@@ -464,7 +464,7 @@ Modify는 조정 중에 낮은 해상도의 백그라운드 미리 보기를 사
 ### 필터 및 보기 보조
 
 - **필터** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour (고른 참조 이미지의 색감) · Match Swatches (각 픽셀을 가장 가까운 Swatches 색으로) (슬라이더가 하나뿐인 Posterize, Threshold, Halftone, Match Colour 는 드래그하는 동안 레이어를 원본 크기로 잘라 낸 부분에서 라이브 미리보기를 보여 주고, 나머지는 OK / Cancel 파라미터 다이얼로그를 엶)
-- **보기 보조** — 픽셀 격자 · 픽셀에 스냅 · 가장자리에 스냅 · 어니언 스킨 · 블리드 가이드 · 캔버스 회전 (`Ctrl+Shift+H`로 반시계 방향 회전)
+- **보기 보조** — 픽셀 격자 · 픽셀에 스냅 · 가장자리에 스냅 · 어니언 스킨 · 블리드 가이드 · 캔버스 회전 (`Ctrl+Shift+H`로 반시계 방향 회전) · Paint 탭은 Imervue 메뉴 막대를 숨깁니다(Paint에 자체 메뉴가 있음). **보기 > Imervue 메뉴 막대 표시**로 되돌릴 수 있습니다
 
 ### 패널 (14개, 탭형 검사기)
 

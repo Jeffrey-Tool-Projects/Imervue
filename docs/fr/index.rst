@@ -888,6 +888,7 @@ Aides à la visualisation
 - **Pelure d'oignon** — superpose l'image d'animation précédente
 - **Guides de fond perdu** — guides de fond perdu / zone sûre pour l'impression
 - **Rotation du canevas** (``Ctrl + Shift + H``) — rotation de la vue sans rasterisation
+- L'onglet Paint masque la barre de menus d'Imervue, puisque Paint a la sienne ; **View > Show Imervue Menu Bar** la fait revenir, et la première visite d'une session le signale par une notification avec **Show It**.
 
 E/S de fichiers
 ^^^^^^^^^^^^^^^

@@ -464,7 +464,7 @@ Rect / Lazo / Varita / Selección rápida con modos **Reemplazar / Añadir / Res
 ### Filtros y ayudas de vista
 
 - **Filtros** — Niveles · Curvas · Posterizar · Umbral · Auto Balance de Color · Grano de Película · Mediotonos · Igualar Color (el ambiente de color de una imagen de referencia que elijas) · Igualar Muestrario (cada píxel en su color más cercano del Muestrario) (los filtros de un solo deslizador — Posterizar, Umbral, Mediotonos, Igualar Color — muestran una vista previa en vivo sobre un recorte a tamaño completo de la capa mientras arrastras; los demás abren un diálogo de parámetros OK / Cancel)
-- **Ayudas de vista** — Cuadrícula de píxeles · Ajustar a píxel · Ajustar a bordes · Papel cebolla · Guías de sangrado · Rotación de lienzo (`Ctrl+Shift+H` rota antihorario)
+- **Ayudas de vista** — Cuadrícula de píxeles · Ajustar a píxel · Ajustar a bordes · Papel cebolla · Guías de sangrado · Rotación de lienzo (`Ctrl+Shift+H` rota antihorario) · la pestaña Paint oculta la barra de menús de Imervue (Paint tiene la suya); **Ver > Mostrar la barra de menús de Imervue** la recupera
 
 ### Paneles (14, inspector con pestañas)
 

@@ -30,8 +30,8 @@ def test_view_menu_has_documented_actions(qapp):
     ws = PaintWorkspace()
     try:
         view_menu = menu_for(ws, "view")
-        # 5 toggles + Hide All Docks (Tab) + 1 sep + 2 rotation = 9.
-        assert len(view_menu.actions()) == 9
+        # 5 toggles + Hide All Docks (Tab) + Show Imervue Menu Bar + 1 sep + 2 rotation = 10.
+        assert len(view_menu.actions()) == 10
     finally:
         ws.deleteLater()
 

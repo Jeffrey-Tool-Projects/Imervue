@@ -20,6 +20,8 @@ class MainWindowWorkspacesMixin:
     def _on_main_tab_changed(self, idx: int) -> None:
         """Switch between Imervue (viewer), Modify and Paint tabs."""
         self._build_optional_tab_on_open(idx)
+        from Imervue.gui.paint_menu_visibility import hint_hidden_menu_once, sync_main_menu_bar
+        sync_main_menu_bar(self)
         for shortcut in self._folder_tab_shortcuts:
             shortcut.setEnabled(idx == 0)
         if idx == 1:
@@ -32,6 +34,7 @@ class MainWindowWorkspacesMixin:
         elif idx == 2:
             # Opening the workspace must preserve its documents and undo stacks.
             _ = self.paint_workspace
+            hint_hidden_menu_once(self)
         else:
             # 切回 Imervue 主頁
             self.exif_sidebar.update_info()

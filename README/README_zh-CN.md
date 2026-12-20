@@ -460,7 +460,7 @@ Modify 通过较低分辨率的后台预览保持调整时的操作响应，停�
 ### 滤镜与查看辅助
 
 - **滤镜** — Levels · Curves · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour（你选取的参考图像的色彩氛围）· Match Swatches（每个像素换成色板中最接近的颜色）（只有一个滑块的滤镜 — Posterize、Threshold、Halftone、Match Colour — 拖动滑块时会在图层按原尺寸裁出的一块区域上实时预览；其他滤镜打开 OK / Cancel 参数对话框）
-- **查看辅助** — 像素格 · 对齐像素 · 对齐边缘 · 洋葱皮 · 出血指引 · 画布旋转（`Ctrl+Shift+H` CCW 旋转）
+- **查看辅助** — 像素格 · 对齐像素 · 对齐边缘 · 洋葱皮 · 出血指引 · 画布旋转（`Ctrl+Shift+H` CCW 旋转）· Paint 标签页会隐藏 Imervue 菜单栏（Paint 有自己的菜单栏）；**视图 > 显示 Imervue 菜单栏** 可以找回
 
 ### 面板（14 个，标签式检查器）
 

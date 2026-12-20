@@ -3304,4 +3304,7 @@ traditional_chinese_word_dict = {
     "video_edit_export_done": "影片已匯出：{name}",
     "plugin_switches_title": "載入以下外掛：",
     "plugin_switches_hint": "變更會在「重新載入外掛」或重新啟動後生效。",
+    "paint_view_show_main_menu": "顯示 Imervue 選單列",
+    "paint_main_menu_hidden_hint": "Paint 分頁會隱藏 Imervue 選單列。可用「檢視 > 顯示 Imervue 選單列」叫回來。",
+    "paint_main_menu_show": "顯示",
 }

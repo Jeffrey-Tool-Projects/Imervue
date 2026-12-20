@@ -127,6 +127,9 @@ class MainWindowViewsMixin:
                 w.setVisible(True)
         self._theater_prev_visibility = None
         self._theater_widgets = None
+        # The menu bar stays hidden on the Paint tab even if it showed when theater mode began.
+        from Imervue.gui.paint_menu_visibility import sync_main_menu_bar
+        sync_main_menu_bar(self)
         # Deep Zoom may have opened or closed while theater mode held the panels.
         chrome = getattr(self, "_deep_zoom_chrome", None)
         if chrome is not None:

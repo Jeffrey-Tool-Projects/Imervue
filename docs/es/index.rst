@@ -889,6 +889,7 @@ Ayudas de visualización
 - **Onion Skin** — superpone el fotograma de animación anterior
 - **Guías de sangrado** — guías de sangrado y zona segura para impresión
 - **Rotar lienzo** (``Ctrl + Shift + H``) — rotación de vista sin rasterizar
+- La pestaña Paint oculta la barra de menús de Imervue, porque Paint tiene la suya; **Ver > Mostrar la barra de menús de Imervue** la recupera, y la primera visita de cada sesión lo indica en un aviso con **Mostrarla**.
 
 Entrada/Salida de archivos
 ^^^^^^^^^^^^^^^^^^^^^^^^^^

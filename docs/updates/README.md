@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-27 | 2026-12-20 | The Paint tab hides the Imervue menu bar and says how to bring it back | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261220-26 | 2026-12-20 | Plugins can be turned off in Manage Plugins | #done #ux #plugin | [2026-12](2026-12.md) |
 | U-20261220-25 | 2026-12-20 | Video exports announce themselves and show progress on the tab | #done #ux #video | [2026-12](2026-12.md) |
 | U-20261220-24 | 2026-12-20 | A tool's saved copy can be opened from its toast | #done #ux #tools | [2026-12](2026-12.md) |
@@ -133,6 +134,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 47 |
+| [2026-12.md](2026-12.md) | 2026-12 | 48 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -461,7 +461,7 @@ Rect / Lasso / Baguette / Sélection rapide avec modes **Remplacer / Ajouter / S
 ### Filtres et aides à la vue
 
 - **Filtres** — Niveaux · Courbes · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour (l'ambiance colorimétrique d'une image de référence que vous choisissez) · Match Swatches (chaque pixel dans sa couleur la plus proche du Nuancier) (les filtres à un seul curseur — Posterize, Threshold, Halftone, Match Colour — affichent un aperçu en direct sur un extrait du calque en taille réelle pendant que vous faites glisser ; les autres ouvrent une boîte de dialogue de paramètres OK / Cancel)
-- **Aides à la vue** — Grille de pixels · Aligner sur le pixel · Aligner sur les bords · Pelure d'oignon · Guides de fond perdu · Rotation du canevas (`Ctrl+Shift+H` tourne dans le sens antihoraire)
+- **Aides à la vue** — Grille de pixels · Aligner sur le pixel · Aligner sur les bords · Pelure d'oignon · Guides de fond perdu · Rotation du canevas (`Ctrl+Shift+H` tourne dans le sens antihoraire) · l'onglet Paint masque la barre de menus d'Imervue (Paint a la sienne) ; **View > Show Imervue Menu Bar** la fait revenir
 
 ### Panneaux (14, inspecteur à onglets)
 

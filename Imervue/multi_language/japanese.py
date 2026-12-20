@@ -3320,4 +3320,7 @@ japanese_word_dict = {
     "video_edit_export_done": "動画を書き出しました：{name}",
     "plugin_switches_title": "読み込むプラグイン：",
     "plugin_switches_hint": "変更はプラグインの再読み込みか再起動の後に反映されます。",
+    "paint_view_show_main_menu": "Imervue メニューバーを表示",
+    "paint_main_menu_hidden_hint": "Paint タブでは Imervue メニューバーを隠しています。「表示 > Imervue メニューバーを表示」で戻せます。",
+    "paint_main_menu_show": "表示する",
 }
