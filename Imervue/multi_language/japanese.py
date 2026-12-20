@@ -3280,4 +3280,7 @@ japanese_word_dict = {
     "culling_confirm_delete_hint": "ごみ箱を経由せず、元に戻せません。",
     "culling_delete_confirm_button": "完全に削除",
     "culling_delete_failed": "{n} 件のファイルを削除できませんでした（reject のまま）：{names}",
+    "file_menu_commit_pending": "削除待ちをごみ箱へ移動（{count}）…",
+    "file_menu_commit_pending_title": "削除待ちを移動",
+    "file_menu_commit_pending_text": "削除した {count} 件のファイルを今すぐごみ箱へ移動しますか？移動後は元に戻す（Undo）で復元できません。",
 }

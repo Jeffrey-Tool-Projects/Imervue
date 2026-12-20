@@ -2154,7 +2154,7 @@ Eliminar imágenes
 Las imágenes se mueven a la Papelera de reciclaje / Papelera del sistema y se pueden recuperar
 desde allí. En una unidad sin papelera (tarjeta de memoria, memoria USB o
 unidad de red, donde Windows la borraría para siempre) el archivo se conserva: al cerrar,
-Imervue enumera esos archivos y pregunta si borrarlos definitivamente.
+Imervue enumera esos archivos y pregunta si borrarlos definitivamente. Hasta entonces, una imagen eliminada espera en la lista de deshacer, donde ``Ctrl+Z`` la recupera; ``File`` > **Vaciar eliminaciones pendientes a la papelera** envía ya los archivos en espera, tras mostrar cuántos son.
 
 Sus sidecars van con ellas: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` e
 ``IMG.xmp``, salvo que el RAW de un par RAW + JPEG todavía use este último. Un

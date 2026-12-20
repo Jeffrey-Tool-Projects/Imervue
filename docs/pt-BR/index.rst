@@ -2121,7 +2121,7 @@ Excluindo Imagens
 As imagens são movidas para a Lixeira do sistema e podem ser recuperadas de lá. Numa
 unidade sem lixeira — cartão de memória, pendrive ou unidade de rede, onde o Windows
 apagaria de vez — o arquivo é mantido: ao fechar, o Imervue lista esses arquivos e
-pergunta se deve excluí-los definitivamente.
+pergunta se deve excluí-los definitivamente. Até lá, uma imagem excluída espera na lista de desfazer, de onde ``Ctrl+Z`` a recupera; ``File`` > **Empty Pending Deletions to Recycle Bin** envia já os arquivos em espera, depois de mostrar quantos são.
 
 Os sidecars vão junto: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` e
 ``IMG.xmp``, a menos que o RAW de um par RAW + JPEG ainda use este último. Um

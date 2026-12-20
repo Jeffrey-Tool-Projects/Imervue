@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-07 | 2026-12-20 | File menu names the pending-deletion commit and asks first | #done #fix #ux #menu | [2026-12](2026-12.md) |
 | U-20261220-06 | 2026-12-20 | Paint filters, transforms and inserts are undoable and mark the tab | #done #fix #ux #paint | [2026-12](2026-12.md) |
 | U-20261220-05 | 2026-12-20 | Ctrl+Z takes back the latest of a delete and a recipe edit | #done #fix #ux #viewer | [2026-12](2026-12.md) |
 | U-20261220-04 | 2026-12-20 | Delete-rejects lists the files; auto-cull keeps hand-made flags | #done #fix #ux #library | [2026-12](2026-12.md) |
@@ -113,6 +114,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 27 |
+| [2026-12.md](2026-12.md) | 2026-12 | 28 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

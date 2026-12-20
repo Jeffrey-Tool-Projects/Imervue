@@ -3283,4 +3283,7 @@ korean_word_dict = {
     "culling_confirm_delete_hint": "휴지통을 거치지 않으며 복원할 수 없습니다.",
     "culling_delete_confirm_button": "영구 삭제",
     "culling_delete_failed": "{n}개 파일을 삭제하지 못했습니다(거부 상태 유지): {names}",
+    "file_menu_commit_pending": "삭제 대기 항목을 휴지통으로 비우기 ({count})…",
+    "file_menu_commit_pending_title": "삭제 대기 항목 비우기",
+    "file_menu_commit_pending_text": "삭제한 파일 {count}개를 지금 휴지통으로 옮길까요? 이후에는 실행 취소로 되돌릴 수 없습니다.",
 }

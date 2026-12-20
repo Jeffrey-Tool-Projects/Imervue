@@ -2160,7 +2160,7 @@ Supprimer des images
 Les images sont déplacées vers la Corbeille du système et peuvent y être récupérées. Sur un
 lecteur sans corbeille — carte mémoire, clé USB ou partage réseau, où Windows les
 supprimerait définitivement — le fichier est conservé : à la fermeture, Imervue liste ces
-fichiers et demande s'il faut les supprimer définitivement.
+fichiers et demande s'il faut les supprimer définitivement. D'ici là, une image supprimée attend dans la liste d'annulation, où ``Ctrl+Z`` la récupère ; ``File`` > **Empty Pending Deletions to Recycle Bin** envoie aussitôt les fichiers en attente, après en avoir indiqué le nombre.
 
 Leurs sidecars les suivent : ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` et
 ``IMG.xmp``, sauf si le RAW d'une paire RAW + JPEG utilise encore ce dernier. Un

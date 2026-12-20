@@ -3264,4 +3264,7 @@ traditional_chinese_word_dict = {
     "culling_confirm_delete_hint": "這些檔案不會進資源回收筒，刪除後無法復原。",
     "culling_delete_confirm_button": "永久刪除",
     "culling_delete_failed": "有 {n} 個檔案無法刪除，仍標記為 reject：{names}",
+    "file_menu_commit_pending": "清空待刪除項目到資源回收筒（{count}）…",
+    "file_menu_commit_pending_title": "清空待刪除項目",
+    "file_menu_commit_pending_text": "要立即把 {count} 個已刪除的檔案移到資源回收筒嗎？之後無法再用 Undo 復原。",
 }

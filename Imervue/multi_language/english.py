@@ -3308,4 +3308,7 @@ english_word_dict = {
     "culling_confirm_delete_hint": "They skip the Recycle Bin and can't be restored.",
     "culling_delete_confirm_button": "Delete permanently",
     "culling_delete_failed": "Couldn't delete {n} file(s); they stay rejected: {names}",
+    "file_menu_commit_pending": "Empty Pending Deletions to Recycle Bin ({count})…",
+    "file_menu_commit_pending_title": "Empty Pending Deletions",
+    "file_menu_commit_pending_text": "Move {count} deleted file(s) to the Recycle Bin now? Undo can't bring them back afterwards.",
 }

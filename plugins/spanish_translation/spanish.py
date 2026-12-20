@@ -1938,4 +1938,7 @@ spanish_word_dict.update({
     "culling_confirm_delete_hint": "No pasan por la papelera y no se pueden recuperar.",
     "culling_delete_confirm_button": "Eliminar definitivamente",
     "culling_delete_failed": "No se pudieron eliminar {n} archivo(s); siguen rechazados: {names}",
+    "file_menu_commit_pending": "Vaciar eliminaciones pendientes a la papelera ({count})…",
+    "file_menu_commit_pending_title": "Vaciar eliminaciones pendientes",
+    "file_menu_commit_pending_text": "¿Mover ahora {count} archivo(s) eliminado(s) a la papelera? Después, Deshacer ya no podrá recuperarlos.",
 })

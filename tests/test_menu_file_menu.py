@@ -71,7 +71,9 @@ def test_file_menu_entries_in_order(window):
         _lang("file_open_in_paint", "Open Current Image in Paint"),
         _lang("recent_menu_title", "Recent"),
         _lang("bookmark_title", "Bookmarks"), _lang("tag_album_title", "Tags & Albums"), "",
-        _lang("recycle_bin_title", "Recycle Bin"), _lang("main_window_remove_undo_stack"), "",
+        _lang("recycle_bin_title", "Recycle Bin"),
+        _lang("file_menu_commit_pending", "Empty Pending Deletions to Recycle Bin ({count})…").format(
+            count=0), "",
         _lang("file_menu_paste_clipboard", "Paste from Clipboard"),
         _lang("file_menu_clipboard_monitor", "Auto-annotate Clipboard Images"), "",
     ]
@@ -180,3 +182,50 @@ def test_density_submenu_checks_current_padding(qapp, padding, checked):
         assert win.calls == [("tile_padding", 16)]
     finally:
         win.deleteLater()
+
+
+
+# ---------------------------------------------------------------------------
+# Empty Pending Deletions: count in the label, disabled when empty, confirmation
+# ---------------------------------------------------------------------------
+
+def _pending(paths):
+    return [{"mode": "delete", "deleted_paths": list(paths), "restored": False}]
+
+
+def _commit_action(menu):
+    prefix = _lang("file_menu_commit_pending",
+                   "Empty Pending Deletions to Recycle Bin ({count})…").split("(")[0]
+    return next(a for a in menu.actions() if a.text().startswith(prefix))
+
+
+def test_commit_pending_entry_shows_the_count_and_is_disabled_when_empty(window):
+    window.viewer.undo_stack = []
+    menu = fm.build_file_menu(window)
+    action = _commit_action(menu)
+    assert not action.isEnabled()
+    window.viewer.undo_stack = _pending(["a.png", "b.png"])
+    menu.aboutToShow.emit()
+    assert action.isEnabled()
+    assert "(2)" in action.text()
+
+
+def test_commit_pending_asks_before_sending(window, monkeypatch):
+    from Imervue.gui import dialog_rows
+    sent: list = []
+    monkeypatch.setattr(fm, "commit_pending_in_background", sent.append)
+    window.viewer.undo_stack = _pending(["a.png"])
+    asked: list[str] = []
+    monkeypatch.setattr(dialog_rows, "confirm", lambda _p, _t, text: asked.append(text) or False)
+    assert fm.confirm_commit_pending(window) is False
+    assert sent == [] and "1" in asked[0]
+    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: True)
+    assert fm.confirm_commit_pending(window) is True
+    assert sent == [window]
+
+
+def test_commit_pending_with_nothing_pending_asks_nothing(window, monkeypatch):
+    from Imervue.gui import dialog_rows
+    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: pytest.fail("asked"))
+    window.viewer.undo_stack = []
+    assert fm.confirm_commit_pending(window) is False

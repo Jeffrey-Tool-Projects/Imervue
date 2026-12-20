@@ -88,6 +88,35 @@ def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, la
     tag_album_action.triggered.connect(lambda: _open_tag_album(ui_we_want_to_set))
 
 
+def _pending_count(window) -> int:
+    """How many files wait in the viewer's undo list for their trip to the Recycle Bin."""
+    from Imervue.gpu_image_view.actions.delete import pending_deletion_list
+    stack = getattr(getattr(window, "viewer", None), "undo_stack", None) or []
+    return len(pending_deletion_list(stack))
+
+
+def _commit_pending_label(count: int) -> str:
+    return language_wrapper.language_word_dict.get(
+        "file_menu_commit_pending",
+        "Empty Pending Deletions to Recycle Bin ({count})…").format(count=count)
+
+
+def confirm_commit_pending(window) -> bool:
+    """Ask, with the count, before the pending deletions leave the undo list; True when sent."""
+    from Imervue.gui.dialog_rows import confirm
+    count = _pending_count(window)
+    if count == 0:
+        return False
+    lang = language_wrapper.language_word_dict
+    if not confirm(window, lang.get("file_menu_commit_pending_title", "Empty Pending Deletions"),
+                   lang.get("file_menu_commit_pending_text",
+                            "Move {count} deleted file(s) to the Recycle Bin now? "
+                            "Undo can't bring them back afterwards.").format(count=count)):
+        return False
+    commit_pending_in_background(window)
+    return True
+
+
 def _add_delete_and_clipboard_entries(
         ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, lang) -> None:
     """Recycle bin, commit pending deletions, clipboard paste and monitor toggle."""
@@ -96,9 +125,19 @@ def _add_delete_and_clipboard_entries(
         lang.get("recycle_bin_title", "Recycle Bin"))
     recycle_action.triggered.connect(lambda: _open_recycle_bin(ui_we_want_to_set))
 
-    # 立即清空所有待刪除（保留原行為以便從選單觸發 commit）
-    delete_action = file_menu.addAction(lang.get("main_window_remove_undo_stack"))
-    delete_action.triggered.connect(lambda: commit_pending_in_background(ui_we_want_to_set))
+    # Send the pending (still undoable) deletions to the Recycle Bin now. The
+    # label used to read "Remove temp undo files", which hid that the files
+    # go to the Recycle Bin and Undo can no longer bring them back.
+    commit_action = file_menu.addAction(_commit_pending_label(0))
+
+    def refresh_commit_action() -> None:
+        count = _pending_count(ui_we_want_to_set)
+        commit_action.setText(_commit_pending_label(count))
+        commit_action.setEnabled(count > 0)
+
+    file_menu.aboutToShow.connect(refresh_commit_action)
+    refresh_commit_action()
+    commit_action.triggered.connect(lambda: confirm_commit_pending(ui_we_want_to_set))
 
     file_menu.addSeparator()
 

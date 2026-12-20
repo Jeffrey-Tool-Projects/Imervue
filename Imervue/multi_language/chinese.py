@@ -3264,4 +3264,7 @@ chinese_word_dict = {
     "culling_confirm_delete_hint": "这些文件不会进入回收站，删除后无法恢复。",
     "culling_delete_confirm_button": "永久删除",
     "culling_delete_failed": "有 {n} 个文件无法删除，仍标记为 reject：{names}",
+    "file_menu_commit_pending": "清空待删除项目到回收站（{count}）…",
+    "file_menu_commit_pending_title": "清空待删除项目",
+    "file_menu_commit_pending_text": "要立即把 {count} 个已删除的文件移到回收站吗？之后无法再用 Undo 恢复。",
 }

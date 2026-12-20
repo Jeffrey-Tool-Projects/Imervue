@@ -2187,7 +2187,7 @@ Bilder löschen
 Bilder werden in den System-Papierkorb verschoben und können von dort wiederhergestellt werden. Auf
 einem Laufwerk ohne Papierkorb — Speicherkarte, USB-Stick oder Netzlaufwerk, wo Windows
 endgültig löschen würde — bleibt die Datei: Beim Schließen listet Imervue solche Dateien
-auf und fragt, ob sie endgültig gelöscht werden sollen.
+auf und fragt, ob sie endgültig gelöscht werden sollen. Bis dahin wartet ein gelöschtes Bild in der Rückgängig-Liste, aus der ``Ctrl+Z`` es zurückholt; ``File`` > **Empty Pending Deletions to Recycle Bin** schickt die wartenden Dateien sofort weiter, nachdem die Anzahl angezeigt wurde.
 
 Ihre Sidecars gehen mit: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` und
 ``IMG.xmp``, außer das RAW eines RAW-+-JPEG-Paars nutzt Letzteres noch. Eine

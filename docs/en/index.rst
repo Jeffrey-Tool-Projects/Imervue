@@ -2092,7 +2092,7 @@ Deleting Images
 Images are moved to the system Recycle Bin / Trash and can be recovered from there. A drive
 without a Recycle Bin — a memory card, USB stick or network share, where Windows
 would delete the file for good — keeps the file instead: on closing, Imervue lists
-such files and asks whether to delete them permanently.
+such files and asks whether to delete them permanently. Until then a deleted image waits in the undo list, where ``Ctrl+Z`` brings it back; ``File`` > **Empty Pending Deletions to Recycle Bin** sends the waiting files now, after showing how many there are.
 
 Their sidecars go with them: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` and
 ``IMG.xmp``, unless the RAW of a RAW + JPEG pair still uses that last one. A
