@@ -245,13 +245,14 @@ def _generate_error_report(ui: ImervueMainWindow) -> None:
     """Ask where to save the bundle (it used to land silently in the app folder), then build it."""
     from PySide6.QtWidgets import QFileDialog
 
+    from Imervue.gui.file_filters import name_filter
     from Imervue.system.error_report import build_report, default_report_path
     from Imervue.system.file_manager import reveal_or_warn
 
     lang = language_wrapper.language_word_dict
     chosen, _ = QFileDialog.getSaveFileName(
         ui, lang.get("error_report_action", "Generate Support Bundle…"),
-        str(Path.home() / default_report_path().name), "ZIP (*.zip)")
+        str(Path.home() / default_report_path().name), name_filter("ZIP", [".zip"]))
     if not chosen:
         return
     try:
