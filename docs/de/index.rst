@@ -111,7 +111,7 @@ Wenn Sie Imervue öffnen, sehen Sie drei Bereiche:
    |            |                      |  leiste  |
    +------------+----------------------+----------+
 
-- **Links**: Ordnerbaum. Klicken Sie auf einen Ordner, um die darin enthaltenen Bilder zu durchsuchen.
+- **Links**: Ordnerbaum. Klicken Sie auf einen Ordner, um die darin enthaltenen Bilder zu durchsuchen. Ein Ordner innerhalb des aktuellen obersten Ordners wird dort ausgewählt, statt selbst zum obersten zu werden, sodass Eltern- und Geschwisterordner sichtbar bleiben.
 - **Mitte**: Bildanzeigebereich. Zeigt alle Bilder als Miniaturansicht-Raster an.
 - **Rechts**: Bildinfo-Panel. Es zeigt Aufnahmeinformationen, Bewertung und Notizen des geöffneten Bildes an. Der Ordnerbaum und dieses Panel sind Docks: Ziehen Sie eine Titelleiste, um ein Panel zu verschieben, abzulösen oder als Tab zu stapeln, blenden Sie sie unter ``Thumbnail Size`` > ``Panels`` ein oder aus, und ``Reset Panel Layout`` dort setzt jedes Panel zurück. Das Standard-Erscheinungsbild ist das Theme **Modern Dark**; ``Datei`` > ``Preferences`` bietet **Modern Light**, das Systemaussehen und vier weitere.
 

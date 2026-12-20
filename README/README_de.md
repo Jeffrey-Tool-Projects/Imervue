@@ -217,7 +217,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ## Imervue — Bildbetrachter & Bibliothek
 
-Der **Imervue**-Tab ist die Standard-Landing-Surface. Er kombiniert den Bildbetrachter mit Ordnerbaum, Bildinfo-Panel und Bibliotheks-/Organisationstools. Der Ordnerbaum, das Bildinfo-Panel sowie die Panels Tools und Adjustments des Modify-Tabs sind Docks: Ziehen Sie eine Titelleiste, um ein Panel zu verschieben, abzulösen oder als Tab zu stapeln, blenden Sie sie unter **Thumbnail Size > Panels** ein oder aus, und **Reset Panel Layout** setzt sie zurück. Das Standard-Erscheinungsbild ist das Theme **Modern Dark**; **File > Preferences** bietet **Modern Light**, das Systemaussehen und vier weitere.
+Der **Imervue**-Tab ist die Standard-Landing-Surface. Er kombiniert den Bildbetrachter mit Ordnerbaum, Bildinfo-Panel und Bibliotheks-/Organisationstools. Der Ordnerbaum, das Bildinfo-Panel sowie die Panels Tools und Adjustments des Modify-Tabs sind Docks: Ziehen Sie eine Titelleiste, um ein Panel zu verschieben, abzulösen oder als Tab zu stapeln, blenden Sie sie unter **Thumbnail Size > Panels** ein oder aus, und **Reset Panel Layout** setzt sie zurück. Das Standard-Erscheinungsbild ist das Theme **Modern Dark**; **File > Preferences** bietet **Modern Light**, das Systemaussehen und vier weitere. Ein Ordner innerhalb des aktuellen obersten Ordners des Baums wird dort ausgewählt, statt selbst zum obersten zu werden, sodass Eltern- und Geschwisterordner sichtbar bleiben.
 
 Die Thumbnail-Wand schafft Platz für neue GPU-Texturen, indem sie zuerst Kacheln außerhalb des Bildausschnitts entfernt. Sichtbare Kacheln bleiben erhalten und das Speicherbudget wird eingehalten. Kacheln, die nur den Rand berühren, reservieren keine Kapazität.
 

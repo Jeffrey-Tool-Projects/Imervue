@@ -112,7 +112,7 @@ Cuando abra Imervue, verá tres áreas:
    |            |                      |          |
    +------------+----------------------+----------+
 
-- **Izquierda**: Árbol de carpetas. Haga clic en una carpeta para examinar las imágenes que contiene.
+- **Izquierda**: Árbol de carpetas. Haga clic en una carpeta para examinar las imágenes que contiene. Una carpeta dentro de la carpeta superior actual del árbol se selecciona allí en lugar de convertirse en la superior, así su carpeta madre y sus hermanas siguen a la vista.
 - **Centro**: Área de visualización. Muestra todas las imágenes como una cuadrícula de miniaturas.
 - **Derecha**: Panel de información de la imagen. Muestra la información de captura, la valoración y las notas de la imagen abierta. El árbol de carpetas y este panel son docks: arrastre una barra de título para mover, separar o apilar uno en pestañas, muéstrelos u ocúltelos en ``Thumbnail Size`` > ``Panels``, y ``Reset Panel Layout`` allí devuelve cada panel a su sitio. El aspecto predeterminado es el tema **Modern Dark**; ``File`` > ``Preferences`` ofrece **Modern Light**, el aspecto del sistema y cuatro más.
 

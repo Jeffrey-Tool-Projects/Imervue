@@ -110,7 +110,7 @@ Ao abrir o Imervue, você verá três áreas:
    |  Pastas    |   de Imagens         | lateral  |
    +------------+----------------------+----------+
 
-- **Esquerda**: Árvore de pastas. Clique em uma pasta para navegar pelas imagens internas.
+- **Esquerda**: Árvore de pastas. Clique em uma pasta para navegar pelas imagens internas. Uma pasta dentro da pasta raiz atual da árvore é selecionada ali em vez de virar a raiz, então a pasta-mãe e as irmãs continuam visíveis.
 - **Centro**: Área de exibição de imagens. Mostra todas as imagens em uma grade de miniaturas.
 - **Direita**: Painel de informações da imagem. Mostra as informações de captura, a classificação e as notas da imagem aberta. A árvore de pastas e este painel são docks: arraste uma barra de título para mover, destacar ou empilhar um em abas, mostre-os ou oculte-os em ``Thumbnail Size`` > ``Panels``, e ``Reset Panel Layout`` ali recoloca cada painel no lugar. A aparência padrão é o tema **Modern Dark**; ``File`` > ``Preferences`` oferece **Modern Light**, a aparência do sistema e mais quatro.
 

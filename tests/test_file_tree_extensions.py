@@ -496,3 +496,33 @@ def test_search_keyboard_uses_real_navigation_and_decodes_image(make_tree, tmp_p
     assert_search_preserved()
     panel.deleteLater()
     stack.deleteLater()
+
+
+# --- a stable root: folders inside it are selected, not re-rooted -------------------
+
+def test_keeps_root_only_for_the_root_and_folders_inside_it(tmp_path):
+    from Imervue.gui.file_tree_view import keeps_root
+    inner = tmp_path / "a" / "b"
+    inner.mkdir(parents=True)
+    assert keeps_root(str(tmp_path), str(tmp_path))
+    assert keeps_root(str(tmp_path), str(inner))
+    assert not keeps_root(str(inner), str(tmp_path))
+    assert not keeps_root("", str(tmp_path)) and not keeps_root(str(tmp_path), "")
+
+
+def test_a_folder_inside_the_root_is_selected_and_one_outside_moves_the_root(
+        make_tree, tmp_path, pump_until):
+    root = tmp_path / "root"
+    inner = root / "trip" / "day1"
+    inner.mkdir(parents=True)
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    tree = make_tree(root)
+    model = tree.model()
+    assert pump_until(lambda: model.index(str(inner)).isValid())
+    tree.show_folder(str(inner))
+    assert Path(model.filePath(tree.rootIndex())) == root          # root kept
+    assert Path(model.filePath(tree.currentIndex())) == inner      # target selected
+    assert tree.isExpanded(model.index(str(root / "trip")))
+    tree.show_folder(str(outside))
+    assert Path(model.filePath(tree.rootIndex())) == outside

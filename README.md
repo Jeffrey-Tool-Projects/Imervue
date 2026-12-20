@@ -228,7 +228,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ## Imervue — Image viewer & library
 
-The **Imervue** tab is the default landing surface. It pairs the image viewer with the folder tree, the Image Info panel, and library/organization tools. The folder tree, Image Info and the Modify tab's Tools and Adjustments panels are docks: drag a title bar to move, float or tab one, show or hide them under **Thumbnail Size > Panels**, and **Reset Panel Layout** puts them back. The default look is the **Modern Dark** theme; **File > Preferences** offers **Modern Light**, the system look and four more.
+The **Imervue** tab is the default landing surface. It pairs the image viewer with the folder tree, the Image Info panel, and library/organization tools. The folder tree, Image Info and the Modify tab's Tools and Adjustments panels are docks: drag a title bar to move, float or tab one, show or hide them under **Thumbnail Size > Panels**, and **Reset Panel Layout** puts them back. The default look is the **Modern Dark** theme; **File > Preferences** offers **Modern Light**, the system look and four more. Opening a folder inside the tree's current top folder selects it there instead of making it the top, so its parent and siblings stay in view.
 
 The thumbnail wall makes room for new GPU textures by evicting tiles outside the viewport first, while preserving visible tiles and staying within its memory budget. Tiles touching only the viewport edge do not reserve capacity.
 

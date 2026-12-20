@@ -110,7 +110,7 @@ When you open Imervue, you will see three areas:
    |            |                      |          |
    +------------+----------------------+----------+
 
-- **Left**: Folder tree. Click a folder to browse the images inside.
+- **Left**: Folder tree. Click a folder to browse the images inside. A folder inside the tree's current top folder is selected there rather than becoming the top, so its parent and siblings stay in view.
 - **Center**: Image display area. Shows all images as a thumbnail grid.
 - **Right**: Image Info panel. It shows the shooting information, rating and notes of the picture that is open. The folder tree and this panel are docks: drag a title bar to move, float or tab one, show or hide them under ``Thumbnail Size`` > ``Panels``, and ``Reset Panel Layout`` there puts every panel back. The default look is the **Modern Dark** theme; ``File`` > ``Preferences`` offers **Modern Light**, the system look and four more.
 

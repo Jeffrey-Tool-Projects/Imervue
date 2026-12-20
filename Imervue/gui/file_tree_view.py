@@ -6,6 +6,7 @@ functions retain normal method dispatch, including instance and subclass overrid
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileSystemModel, QTreeView
@@ -27,6 +28,17 @@ __all__ = [
     "_TrashRequest",
 ]
 
+
+
+
+def keeps_root(root: str, target: str) -> bool:
+    """Whether showing *target* keeps the tree rooted at *root* (it is the root or inside it)."""
+    if not root or not target:
+        return False
+    try:
+        return Path(target).resolve().is_relative_to(Path(root).resolve())
+    except (OSError, ValueError):
+        return False
 
 class _FileTreeView(FileTreeSortMixin, QTreeView):
     """File-tree widget with selection-aware commands and queued deletion.
@@ -164,6 +176,28 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
             model.setRootPath("")
         model.setRootPath(path)
         self.setRootIndex(model.index(path))
+
+    def show_folder(self, path: str) -> None:
+        """Open *path* in the tree: select it under the current root, or root the tree there.
+
+        Every folder click used to make that folder the root, so its siblings
+        and parents vanished from the tree and the way back was the path bar.
+        A folder inside the current root is now expanded to and selected; only
+        one outside it moves the root.
+        """
+        if not keeps_root(self._tree_state.root, path):
+            self.set_root_path(path)
+            return
+        index = self.model().index(path)
+        if not index.isValid():
+            self.set_root_path(path)
+            return
+        parent = index.parent()
+        while parent.isValid() and parent != self.rootIndex():
+            self.expand(parent)
+            parent = parent.parent()
+        self.setCurrentIndex(index)
+        self.scrollTo(index)
 
     def setRootIndex(self, index) -> None:
         super().setRootIndex(index)

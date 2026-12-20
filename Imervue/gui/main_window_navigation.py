@@ -55,7 +55,7 @@ class MainWindowNavigationMixin:
         if Path(path).is_dir():
             # 點擊資料夾 → 導航進入並載入圖片
             self._save_current_folder_session()
-            self.tree.set_root_path(path)
+            self.tree.show_folder(path)
             self.viewer.clear_tile_grid()
             open_path(main_gui=self.viewer, path=path)
             self._prime_metadata(

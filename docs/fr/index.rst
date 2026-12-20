@@ -111,7 +111,7 @@ Au lancement d'Imervue, vous découvrez trois zones :
    |            |                      |          |
    +------------+----------------------+----------+
 
-- **Gauche** : arbre des dossiers. Cliquez sur un dossier pour parcourir les images qu'il contient.
+- **Gauche** : arbre des dossiers. Cliquez sur un dossier pour parcourir les images qu'il contient. Un dossier situé sous le dossier racine actuel est sélectionné là au lieu de devenir la racine, si bien que son parent et ses voisins restent visibles.
 - **Centre** : zone d'affichage des images. Présente toutes les images sous forme de grille de vignettes.
 - **Droite** : panneau d'informations de l'image. Il affiche les informations de prise de vue, la note et les remarques de l'image ouverte. L'arborescence des dossiers et ce panneau sont des docks : faites glisser une barre de titre pour en déplacer, détacher ou empiler un en onglets, affichez-les ou masquez-les dans ``Thumbnail Size`` > ``Panels``, et ``Reset Panel Layout`` y remet chaque panneau à sa place. L'apparence par défaut est le thème **Modern Dark** ; ``File`` > ``Preferences`` propose **Modern Light**, l'apparence du système et quatre autres.
 
