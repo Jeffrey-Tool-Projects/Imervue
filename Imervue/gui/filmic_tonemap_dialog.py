@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -73,21 +74,28 @@ class FilmicTonemapDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("filmic_saturation", "Saturation:"), saturation_row)
         form.addRow(lang.get("filmic_mode", "Curve:"), self._mode)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
 
-    def _commit(self) -> None:  # pragma: no cover - Qt UI
-        if self._worker is not None:
-            return
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
         exposure = self._exposure.value() / _SCALE
         white = self._white.value() / _SCALE
         contrast = self._contrast.value() / _SCALE
         saturation = self._saturation.value() / _SCALE
         mode = self._mode.currentText()
+        return lambda arr: apply_filmic_tonemap(
+            arr, exposure, white, contrast, saturation, mode)
+
+    def _commit(self) -> None:  # pragma: no cover - Qt UI
+        if self._worker is not None:
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_filmic_tonemap(
-                arr, exposure, white, contrast, saturation, mode),
+            self._transform(),
             output_path(self._path, "filmic"),
         )
         self._worker.done.connect(self._on_done)

@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -65,18 +66,25 @@ class DefringeDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("defringe_threshold", "Edge threshold:"), threshold_row)
         form.addRow(lang.get("defringe_hue", "Fringe hue:"), self._hue)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        amount = self._amount.value() / _SCALE
+        threshold = self._threshold.value() / _SCALE
+        hue = self._hue.currentText()
+        return lambda arr: apply_defringe(arr, amount, threshold, hue)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        amount = self._amount.value() / _SCALE
-        threshold = self._threshold.value() / _SCALE
-        hue = self._hue.currentText()
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_defringe(arr, amount, threshold, hue),
+            self._transform(),
             output_path(self._path, "defringe"),
         )
         self._worker.done.connect(self._on_done)

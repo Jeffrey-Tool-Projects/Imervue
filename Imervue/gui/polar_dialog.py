@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -51,17 +52,24 @@ class PolarDialog(WorkerHostMixin, QDialog):
         form.addRow("", self._to_polar)
         form.addRow("", self._invert)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        to_polar = self._to_polar.isChecked()
+        invert = self._invert.isChecked()
+        return lambda arr: polar_distort(arr, to_polar, invert)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        to_polar = self._to_polar.isChecked()
-        invert = self._invert.isChecked()
         self._worker = EffectWorker(
             self._path,
-            lambda arr: polar_distort(arr, to_polar, invert),
+            self._transform(),
             output_path(self._path, "polar"),
         )
         self._worker.done.connect(self._on_done)

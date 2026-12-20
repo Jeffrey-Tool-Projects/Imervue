@@ -3480,4 +3480,6 @@ chinese_word_dict = {
     "extra_tip_photo_workflow": "在一个引导窗口中完成搜索、比较、挑选或淘汰、套用显影预设与批量导出。",
     "paint_layer_edit_text": "编辑文字…",
     "paint_layer_not_text": "当前图层不是文字图层。",
+    "live_preview_loading": "预览中…",
+    "live_preview_unavailable": "无法预览",
 }

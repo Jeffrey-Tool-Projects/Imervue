@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -65,19 +66,26 @@ class EmbossDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("emboss_depth", "Depth:"), depth_row)
         form.addRow("", self._grayscale)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
 
-    def _commit(self) -> None:  # pragma: no cover - Qt UI
-        if self._worker is not None:
-            return
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
         azimuth = float(self._azimuth.value())
         elevation = float(self._elevation.value())
         depth = self._depth.value() / _DEPTH_SCALE
         grayscale = self._grayscale.isChecked()
+        return lambda arr: apply_emboss(arr, azimuth, elevation, depth, grayscale)
+
+    def _commit(self) -> None:  # pragma: no cover - Qt UI
+        if self._worker is not None:
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_emboss(arr, azimuth, elevation, depth, grayscale),
+            self._transform(),
             output_path(self._path, "emboss"),
         )
         self._worker.done.connect(self._on_done)

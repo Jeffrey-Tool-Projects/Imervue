@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QDialog, QFormLayout, QVBoxLayout, QWidget
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -51,17 +52,24 @@ class KaleidoscopeDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("kaleidoscope_segments", "Segments:"), segments_row)
         form.addRow(lang.get("kaleidoscope_angle", "Rotation (°):"), angle_row)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        segments = int(self._segments.value())
+        angle_offset = math.radians(self._angle.value())
+        return lambda arr: kaleidoscope(arr, segments, None, angle_offset)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        segments = int(self._segments.value())
-        angle_offset = math.radians(self._angle.value())
         self._worker = EffectWorker(
             self._path,
-            lambda arr: kaleidoscope(arr, segments, None, angle_offset),
+            self._transform(),
             output_path(self._path, "kaleidoscope"),
         )
         self._worker.done.connect(self._on_done)

@@ -2157,4 +2157,6 @@ spanish_word_dict.update({
     "extra_tip_photo_workflow": "Busca, compara, elige o descarta, aplica un ajuste de revelado y exporta por lotes en una sola ventana guiada.",
     "paint_layer_edit_text": "Editar texto…",
     "paint_layer_not_text": "La capa activa no es una capa de texto.",
+    "live_preview_loading": "Vista previa…",
+    "live_preview_unavailable": "Sin vista previa",
 })

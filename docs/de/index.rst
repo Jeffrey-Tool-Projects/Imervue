@@ -3101,6 +3101,8 @@ die angewendet und gleich gespeichert werden. Jeder ist ein schlanker Schiebereg
 über einer reinen NumPy-Transformation (Frame & Caption zeichnet mit Pillow; dieselbe
 Logik steht auch als MCP-Werkzeug bereit):
 
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` und ``Detail Equalizer`` zeigen oben im Dialog eine Live-Vorschau des Fotos, die kurz nach jeder Änderung mit demselben Effekt neu gezeichnet wird, den Apply & Save ausführt.
+
 - **Graduated Density** — ein linearer Neutraldichte-Gradient, festgelegt über Winkel,
   Härte und Versatz, optional eingefärbt; dunkelt Himmel oder Vordergrund ohne
   manuelle Maske ab.

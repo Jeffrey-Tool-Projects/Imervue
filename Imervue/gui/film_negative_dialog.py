@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QDialog, QFormLayout, QVBoxLayout, QWidget
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -52,16 +53,23 @@ class FilmNegativeDialog(WorkerHostMixin, QDialog):
         form = QFormLayout()
         form.addRow(lang.get("film_negative_gamma", "Gamma:"), gamma_row)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        gamma = self._gamma.value() / _GAMMA_SCALE
+        return lambda arr: apply_film_negative(arr, None, gamma)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        gamma = self._gamma.value() / _GAMMA_SCALE
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_film_negative(arr, None, gamma),
+            self._transform(),
             output_path(self._path, "positive"),
         )
         self._worker.done.connect(self._on_done)

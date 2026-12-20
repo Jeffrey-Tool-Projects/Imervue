@@ -3496,4 +3496,6 @@ japanese_word_dict = {
     "extra_tip_photo_workflow": "検索、比較、採用 / 不採用、現像プリセットの適用、一括書き出しを 1 つのガイド付きウィンドウで行います。",
     "paint_layer_edit_text": "テキストを編集…",
     "paint_layer_not_text": "アクティブなレイヤーはテキストレイヤーではありません。",
+    "live_preview_loading": "プレビュー…",
+    "live_preview_unavailable": "プレビューなし",
 }

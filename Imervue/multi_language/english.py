@@ -3524,4 +3524,6 @@ english_word_dict = {
     "extra_tip_photo_workflow": "Search, compare, pick or reject, apply a develop preset and batch-export in one guided window.",
     "paint_layer_edit_text": "Edit Text…",
     "paint_layer_not_text": "The active layer is not a text layer.",
+    "live_preview_loading": "Preview…",
+    "live_preview_unavailable": "No preview",
 }

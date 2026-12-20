@@ -2550,6 +2550,8 @@ OpenCV 4 が必要です（``pip install "opencv-python<5"``）。OpenCV 5 で�
 
 ``Extra Tools`` > ``Effects (Save a Copy)`` には、適用してそのまま保存するワンショットのエフェクトがまとまっています。どれも純粋な NumPy 変換に薄いスライダーダイアログをかぶせたもので（フレームとキャプションだけは Pillow で描画します）、同じロジックは MCP ツールとしても公開されています：
 
+``Velvia``、``Emboss``、``Kaleidoscope``、``Polar Coordinates``、``Frosted Glass``、``Graduated Density``、``Defringe``、``Film Negative``、``Filmic Tone Map``、``Tone Equalizer``、``Detail Equalizer`` では、ダイアログ上部に写真のライブプレビューが表示され、設定を変えると少し後に Apply & Save と同じ効果で描き直されます。
+
 - **段階フィルター**\ （Graduated Density）— 角度・硬さ・オフセットで決まるリニアな ND グラデーション。色付けもでき、手作業のマスクなしで空や前景を暗くできます。
 - **トーンイコライザー**\ （Tone Equalizer）— 平滑化したマスク上で、輝度ゾーンごとに独立して露出を調整します（黒レベルから白レベルまで、ゾーンごとに 1 本のスライダー）。調整がシーンの階調に沿います。
 - **ディテールイコライザー**\ （Detail Equalizer）— 周波数帯域ごとのゲインスライダー（細かなテクスチャから粗いコントラストまで）。単一のクラリティスライダーに代わるマルチスケールの手段です。

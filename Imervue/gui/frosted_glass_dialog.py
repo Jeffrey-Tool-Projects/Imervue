@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -56,17 +57,24 @@ class FrostedGlassDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("frosted_radius", "Radius (px):"), radius_row)
         form.addRow(lang.get("frosted_seed", "Seed:"), self._seed)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        radius = int(self._radius.value())
+        seed = int(self._seed.value())
+        return lambda arr: frosted_glass(arr, radius, seed)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        radius = int(self._radius.value())
-        seed = int(self._seed.value())
         self._worker = EffectWorker(
             self._path,
-            lambda arr: frosted_glass(arr, radius, seed),
+            self._transform(),
             output_path(self._path, "frosted"),
         )
         self._worker.done.connect(self._on_done)

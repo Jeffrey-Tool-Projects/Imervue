@@ -3055,6 +3055,8 @@ aplicar-y-guardar de un solo paso, cada uno un fino diálogo de controles desliz
 sobre una transformación en NumPy puro (Frame & Caption dibuja con Pillow; la misma
 lógica también se expone como herramienta MCP):
 
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` y ``Detail Equalizer`` muestran en la parte superior del diálogo una vista previa en vivo de la foto, que se vuelve a dibujar poco después de cambiar un ajuste con el mismo efecto que aplica Apply & Save.
+
 - **Graduated Density** — un degradado de densidad neutra lineal definido por ángulo,
   dureza y desplazamiento, opcionalmente teñido; oscurece un cielo o un primer plano sin
   una máscara manual.

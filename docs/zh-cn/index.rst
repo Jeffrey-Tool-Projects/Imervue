@@ -2601,6 +2601,8 @@ bilateral 降噪，再用 unsharp mask 锐化。「仅亮度通道」会保留�
 效果，每个都是一层简单的滑块对话框，底层是纯 NumPy 变换（边框与说明文字用 Pillow
 绘制；同样的逻辑也以 MCP 工具的形式提供）：
 
+``Velvia``、``Emboss``、``Kaleidoscope``、``Polar Coordinates``、``Frosted Glass``、``Graduated Density``、``Defringe``、``Film Negative``、``Filmic Tone Map``、``Tone Equalizer`` 与 ``Detail Equalizer``\ 会在对话框顶部显示照片的实时预览，调整设置后稍候即以与 Apply & Save 相同的效果重绘。
+
 - **渐变滤镜（Graduated Density）** — 由角度、硬度与偏移定义的线性中性密度
   渐变，可加色调；无需手绘蒙版即可压暗天空或前景。
 - **色调均衡器（Tone Equalizer）** — 按亮度分区独立调整曝光（黑 → 白各一个

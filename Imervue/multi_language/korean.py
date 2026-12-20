@@ -3499,4 +3499,6 @@ korean_word_dict = {
     "extra_tip_photo_workflow": "검색, 비교, 채택 또는 거부, 현상 프리셋 적용, 일괄 내보내기를 하나의 안내 창에서 합니다.",
     "paint_layer_edit_text": "텍스트 편집…",
     "paint_layer_not_text": "활성 레이어가 텍스트 레이어가 아닙니다.",
+    "live_preview_loading": "미리 보기…",
+    "live_preview_unavailable": "미리 보기 없음",
 }

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QDialog, QFormLayout, QSlider, QVBoxLayout, QWidget
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
     finalize_worker,
     EffectWorker,
@@ -62,16 +63,23 @@ class DetailEqualizerDialog(WorkerHostMixin, QDialog):
             form.addRow(lang.get(key, fallback), row)
 
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
         layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        gains = tuple(slider.value() / _SCALE for slider in self._bands)
+        return lambda arr: apply_detail_equalizer(arr, gains)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        gains = tuple(slider.value() / _SCALE for slider in self._bands)
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_detail_equalizer(arr, gains),
+            self._transform(),
             output_path(self._path, "detaileq"),
         )
         self._worker.done.connect(self._on_done)

@@ -3015,6 +3015,8 @@ aplicação única (apply-and-save), cada um uma caixa de diálogo enxuta de sli
 sobre uma transformação pure-NumPy (Frame & Caption desenha com Pillow; a mesma
 lógica também é exposta como uma ferramenta MCP):
 
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` e ``Detail Equalizer`` mostram no topo do diálogo uma prévia ao vivo da foto, redesenhada logo após mudar um ajuste com o mesmo efeito que o Apply & Save aplica.
+
 - **Graduated Density** — um gradiente linear de densidade neutra definido por
   ângulo, dureza e offset, opcionalmente tonalizado; escurece um céu ou primeiro
   plano sem uma máscara manual.

@@ -3480,4 +3480,6 @@ traditional_chinese_word_dict = {
     "extra_tip_photo_workflow": "在一個引導視窗中完成搜尋、比較、挑選或淘汰、套用顯影預設與批次匯出。",
     "paint_layer_edit_text": "編輯文字…",
     "paint_layer_not_text": "目前的圖層不是文字圖層。",
+    "live_preview_loading": "預覽中…",
+    "live_preview_unavailable": "無法預覽",
 }
