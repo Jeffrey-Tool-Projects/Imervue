@@ -2190,7 +2190,7 @@ english_word_dict = {
     "cheat_sheet_failed": "Export failed",
     # Theme picker
     "preferences_theme_label": "Theme:",
-    "preferences_theme_hint": "Restart required for the new theme to fully apply.",
+    "preferences_theme_hint": "The theme applies as you pick it; Cancel goes back to the one in use.",
     # Error report bundle
     "error_report_action": "Generate Support Bundle…",
     "error_report_done": "Support bundle saved to {path}",
@@ -3367,4 +3367,10 @@ english_word_dict = {
     "paint_recovery_notice": "Paint has {n} unsaved document(s) from a session that ended early.",
     "paint_recovery_restore": "Restore",
     "paint_recovery_done": "Restored {n} document(s) in Paint.",
+    "preferences_search": "Search settings…",
+    "preferences_section_performance": "Performance",
+    "preferences_section_interface": "Interface",
+    "preferences_section_theme": "Theme",
+    "preferences_section_browsing": "Browsing",
+    "preferences_section_confirmations": "Confirmations",
 }

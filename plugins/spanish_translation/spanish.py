@@ -1682,7 +1682,7 @@ spanish_word_dict.update({
     "preferences_ui_scale_label": "Escala de la interfaz:",
     "preferences_ui_scale_hint": "Escala todos los widgets ajustando la fuente de la aplicación. Requiere reinicio.",
     "preferences_theme_label": "Tema:",
-    "preferences_theme_hint": "Reinicie para que el nuevo tema se aplique completamente.",
+    "preferences_theme_hint": "El tema se aplica al elegirlo; Cancelar vuelve al que estaba en uso.",
     # Recycle Bin
     "recycle_bin_title": "Papelera de reciclaje",
     "recycle_bin_col_name": "Nombre",
@@ -1999,4 +1999,10 @@ spanish_word_dict.update({
     "paint_recovery_notice": "Paint tiene {n} documento(s) sin guardar de una sesión que terminó antes de tiempo.",
     "paint_recovery_restore": "Restaurar",
     "paint_recovery_done": "Se restauraron {n} documento(s) en Paint.",
+    "preferences_search": "Buscar ajustes…",
+    "preferences_section_performance": "Rendimiento",
+    "preferences_section_interface": "Interfaz",
+    "preferences_section_theme": "Tema",
+    "preferences_section_browsing": "Navegación",
+    "preferences_section_confirmations": "Confirmaciones",
 })

@@ -2165,7 +2165,7 @@ korean_word_dict = {
     "cheat_sheet_failed": "내보내기에 실패했습니다",
     # 테마 선택
     "preferences_theme_label": "테마:",
-    "preferences_theme_hint": "테마를 완전히 적용하려면 재시작이 필요합니다.",
+    "preferences_theme_hint": "테마는 고르는 즉시 적용되며, 취소하면 원래 테마로 돌아갑니다.",
     # 지원 보고서
     "error_report_action": "지원 번들 생성…",
     "error_report_done": "지원 번들을 {path}에 저장했습니다",
@@ -3342,4 +3342,10 @@ korean_word_dict = {
     "paint_recovery_notice": "Paint에 비정상 종료된 세션의 저장되지 않은 문서가 {n}개 있습니다.",
     "paint_recovery_restore": "복원",
     "paint_recovery_done": "Paint에서 문서 {n}개를 복원했습니다.",
+    "preferences_search": "설정 검색…",
+    "preferences_section_performance": "성능",
+    "preferences_section_interface": "인터페이스",
+    "preferences_section_theme": "테마",
+    "preferences_section_browsing": "탐색",
+    "preferences_section_confirmations": "확인",
 }

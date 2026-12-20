@@ -21,8 +21,11 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QApplication,
     QFormLayout,
+    QGroupBox,
     QLabel,
+    QLineEdit,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
@@ -69,13 +72,50 @@ class PreferencesDialog(QDialog):
         self.resize(440, 320)
 
         layout = QVBoxLayout(self)
-        layout.addLayout(self._build_vram_form())
-        layout.addLayout(self._build_ui_scale_form())
-        layout.addLayout(self._build_theme_form())
-        layout.addLayout(self._build_browsing_form())
-        layout.addLayout(self._build_confirmations_form())
+        self._search = QLineEdit()
+        self._search.setPlaceholderText(lang.get("preferences_search", "Search settings…"))
+        self._search.setClearButtonEnabled(True)
+        layout.addWidget(self._search)
+        self._sections: list[tuple[QGroupBox, QFormLayout]] = []
+        for key, fallback, build in (
+                ("preferences_section_performance", "Performance", self._build_vram_form),
+                ("preferences_section_interface", "Interface", self._build_ui_scale_form),
+                ("preferences_section_theme", "Theme", self._build_theme_form),
+                ("preferences_section_browsing", "Browsing", self._build_browsing_form),
+                ("preferences_section_confirmations", "Confirmations",
+                 self._build_confirmations_form)):
+            box = QGroupBox(lang.get(key, fallback))
+            form = build()
+            box.setLayout(form)
+            layout.addWidget(box)
+            self._sections.append((box, form))
+        self._search.textChanged.connect(self._filter_sections)
         layout.addStretch(1)
         layout.addWidget(self._build_button_box())
+        # The theme applies as it is picked; Cancel puts the one in use back.
+        self._theme_at_open = str(self._theme_combo.currentData())
+        self._theme_combo.currentIndexChanged.connect(self._preview_theme)
+
+    def _filter_sections(self, query: str) -> None:
+        from Imervue.gui.preferences_search import filter_section
+        for box, form in self._sections:
+            filter_section(box, form, query)
+
+    def _preview_theme(self, _index: int) -> None:
+        """Show the picked theme at once instead of after a restart."""
+        from Imervue.system.themes import apply_theme
+        app = QApplication.instance()
+        if app is not None:
+            apply_theme(app, str(self._theme_combo.currentData()))
+
+    def reject(self) -> None:
+        """Cancel: put back the theme that was in use when the dialog opened."""
+        if str(self._theme_combo.currentData()) != self._theme_at_open:
+            from Imervue.system.themes import apply_theme
+            app = QApplication.instance()
+            if app is not None:
+                apply_theme(app, self._theme_at_open)
+        super().reject()
 
     # ------------------------------------------------------------------
     # Form sections
@@ -162,7 +202,7 @@ class PreferencesDialog(QDialog):
         hint = QLabel(
             lang.get(
                 "preferences_theme_hint",
-                "Restart required for the new theme to fully apply.",
+                "The theme applies as you pick it; Cancel goes back to the one in use.",
             )
         )
         hint.setStyleSheet(_hint_label_style())

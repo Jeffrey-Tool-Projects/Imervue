@@ -182,3 +182,66 @@ def test_the_hover_preview_can_be_turned_off_and_delayed(qapp):
         assert dlg._hover_check.isChecked() and dlg._hover_delay_spin.value() == 500  # noqa: SLF001
     finally:
         dlg.deleteLater()
+
+
+# --- sections, search and the live theme ---------------------------------------------
+
+@pytest.mark.parametrize(("query", "texts", "expected"), [
+    ("", ["anything"], True), ("vram", ["VRAM limit:"], True),
+    ("hover", ["Show a larger preview when resting on a thumbnail"], False),
+    ("theme", ["T&heme"], True),            # a menu accelerator does not split the word
+])
+def test_text_matches(query, texts, expected):
+    from Imervue.gui.preferences_search import text_matches
+    assert text_matches(query, texts) is expected
+
+
+def _visible_rows(dlg):
+    return {box.title(): [r for r in range(form.rowCount()) if form.isRowVisible(r)]
+            for box, form in dlg._sections if not box.isHidden()}  # noqa: SLF001
+
+
+def test_search_narrows_rows_and_sections(qapp):
+    dlg = PreferencesDialog()
+    try:
+        titles = [box.title() for box, _form in dlg._sections]  # noqa: SLF001
+        assert titles == ["Performance", "Interface", "Theme", "Browsing", "Confirmations"]
+        dlg._search.setText("filmstrip")  # noqa: SLF001
+        shown = _visible_rows(dlg)
+        assert list(shown) == ["Browsing"] and len(shown["Browsing"]) == 1
+        dlg._search.setText("browsing")   # noqa: SLF001 - a section title keeps every row
+        form = next(f for b, f in dlg._sections if b.title() == "Browsing")  # noqa: SLF001
+        assert _visible_rows(dlg)["Browsing"] == list(range(form.rowCount()))
+        dlg._search.setText("")  # noqa: SLF001
+        assert all(not box.isHidden() for box, _f in dlg._sections)  # noqa: SLF001
+    finally:
+        dlg.deleteLater()
+
+
+def test_the_theme_applies_at_once_and_cancel_puts_it_back(qapp, monkeypatch):
+    from Imervue.system import themes
+    applied: list = []
+    monkeypatch.setattr(themes, "apply_theme", lambda app, name: applied.append(name) or name)
+    dlg = PreferencesDialog()
+    try:
+        start = dlg._theme_combo.currentData()  # noqa: SLF001
+        other = next(dlg._theme_combo.itemData(i) for i in range(dlg._theme_combo.count())  # noqa: SLF001
+                     if dlg._theme_combo.itemData(i) != start)  # noqa: SLF001
+        dlg._theme_combo.setCurrentIndex(dlg._theme_combo.findData(other))  # noqa: SLF001
+        assert applied == [other]
+        dlg.reject()
+        assert applied == [other, start]
+    finally:
+        dlg.deleteLater()
+
+
+def test_cancel_without_a_theme_change_applies_nothing(qapp, monkeypatch):
+    from Imervue.system import themes
+    applied: list = []
+    monkeypatch.setattr(themes, "apply_theme", lambda app, name: applied.append(name))
+    dlg = PreferencesDialog()
+    try:
+        dlg.reject()
+        assert applied == []
+    finally:
+        dlg.deleteLater()

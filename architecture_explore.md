@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 954 | 175,973 |
+| `tests/` | 954 | 176,036 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,654 |
-| `Imervue/gui/` | 261 | 41,587 |
+| `Imervue/gui/` | 262 | 41,683 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,616 |
-| `Imervue/multi_language/` | 9 | 17,127 |
+| `Imervue/multi_language/` | 9 | 17,157 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 52 | 5,443 |
 | `Imervue/menu/` | 25 | 4,213 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 10 | 1,301 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 16,870 |
+| `plugins/`（19 個外掛） | 94 | 16,876 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,031** | **361,166** |
+| **總計** | **2,032** | **361,361** |
 
-其中 `Imervue/` 套件本身 969 檔 / 166,114 行。
+其中 `Imervue/` 套件本身 970 檔 / 166,240 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -305,11 +305,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 156 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3370 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3326 | 繁體中文 |
-| `chinese.py` | 3326 | 簡體中文 |
-| `japanese.py` | 3342 | 日文 |
-| `korean.py` | 3345 | 韓文 |
+| `english.py` | 3376 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3332 | 繁體中文 |
+| `chinese.py` | 3332 | 簡體中文 |
+| `japanese.py` | 3348 | 日文 |
+| `korean.py` | 3351 | 韓文 |
 | `retranslation.py` | 106 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -650,7 +650,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-261 個檔、41,587 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+262 個檔、41,683 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -830,7 +830,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 設定 / 系統
 
-`preferences_dialog.py`(327) 偏好設定（VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、重問已略過的確認問題） · `shortcut_settings_dialog.py`(473) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定 · `profiles_dialog.py`(206) 多帳號 ·
+`preferences_dialog.py`(367) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(473) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定 · `profiles_dialog.py`(206) 多帳號 ·
 `workspace_dialog.py`(235) · `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)

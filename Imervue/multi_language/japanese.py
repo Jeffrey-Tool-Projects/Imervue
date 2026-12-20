@@ -2162,7 +2162,7 @@ japanese_word_dict = {
     "cheat_sheet_failed": "書き出しに失敗しました",
     # テーマ選択
     "preferences_theme_label": "テーマ:",
-    "preferences_theme_hint": "テーマを完全に反映するには再起動が必要です。",
+    "preferences_theme_hint": "テーマは選ぶとすぐに適用されます。キャンセルすると元のテーマに戻ります。",
     # サポートレポート
     "error_report_action": "サポート用バンドルを生成…",
     "error_report_done": "サポートバンドルを {path} に保存しました",
@@ -3339,4 +3339,10 @@ japanese_word_dict = {
     "paint_recovery_notice": "Paint に、途中で終了したセッションの未保存ドキュメントが {n} 件あります。",
     "paint_recovery_restore": "復元",
     "paint_recovery_done": "Paint で {n} 件のドキュメントを復元しました。",
+    "preferences_search": "設定を検索…",
+    "preferences_section_performance": "パフォーマンス",
+    "preferences_section_interface": "インターフェイス",
+    "preferences_section_theme": "テーマ",
+    "preferences_section_browsing": "閲覧",
+    "preferences_section_confirmations": "確認",
 }

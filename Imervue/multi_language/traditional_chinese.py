@@ -2146,7 +2146,7 @@ traditional_chinese_word_dict = {
     "cheat_sheet_failed": "匯出失敗",
     # 主題切換
     "preferences_theme_label": "主題：",
-    "preferences_theme_hint": "切換主題後重新啟動才會完全套用。",
+    "preferences_theme_hint": "選擇後立即套用主題；按「取消」會回到原本使用的主題。",
     # 支援回報
     "error_report_action": "產生支援回報壓縮檔…",
     "error_report_done": "支援回報已存到 {path}",
@@ -3323,4 +3323,10 @@ traditional_chinese_word_dict = {
     "paint_recovery_notice": "Paint 有 {n} 份文件來自意外結束的工作階段，尚未儲存。",
     "paint_recovery_restore": "還原",
     "paint_recovery_done": "已在 Paint 還原 {n} 份文件。",
+    "preferences_search": "搜尋設定…",
+    "preferences_section_performance": "效能",
+    "preferences_section_interface": "介面",
+    "preferences_section_theme": "主題",
+    "preferences_section_browsing": "瀏覽",
+    "preferences_section_confirmations": "確認問題",
 }
