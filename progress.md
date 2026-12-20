@@ -31,6 +31,9 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] Test-order dependency: `tests/test_main_window_layout.py` followed by `tests/test_text_fits_in_every_language.py::test_annotation_toolbox_and_panel_fit_their_labels[Japanese-1.0]` fails; each passes alone. Reproduced on 177db750, before the UX overhaul.
   Next: find the state the layout tests leave behind (UI scale, language or a font) and restore it in their fixture.
 
+- [UNVERIFIED] CI "Actual OpenGL / Linux Mesa": `tests/test_workspace_lifecycle_gl.py::test_edit_switch_autosave_recover_and_cancel_close` segfaults inside `GPUImageView.__init__` (the window built right after `test_developed_handoff_preserves_native_paint_tabs_and_undo`) in 3 of the first 5 `dev` runs of the UX overhaul (2026-12-20); it passes locally on Windows GL. The run before the overhaul (177db750) passed.
+  Next: rerun the job a few times to measure the rate; if it is the overhaul, check whether the Modify panel leaves a preview worker or canvas alive after `_release_for_close` in the handoff test.
+
 ### UX overhaul (planned 2026-12-20, branch `ux-overhaul`, worktree `D:\Codes\Imervue_ux`)
 
 Owner decisions: Modify Ctrl+S keeps overwriting but asks once (with "don't ask again"); "Delete rejects" stays permanent but lists the files first; left-drag pans in deep zoom by default (rubber-band zoom moves to Ctrl+drag); merge flat and hierarchical tags and regroup collections; the main menu bar may hide on the Paint tab as long as the way back is shown.
