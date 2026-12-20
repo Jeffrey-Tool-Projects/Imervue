@@ -469,7 +469,7 @@ Rect / Lazo / Varita / Selección rápida con modos **Reemplazar / Añadir / Res
 
 ### Paneles (14, inspector con pestañas)
 
-El menú Window agrupa los catorce paneles por flujo de trabajo:
+Una disposición nueva abre solo Color, Brush, Layers e History; el menú Window agrupa los catorce paneles por flujo de trabajo, y marcar uno allí lo añade al inspector:
 
 | Grupo | Paneles |
 |---|---|

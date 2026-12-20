@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 963 | 176,992 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 241 | 46,283 |
+| `tests/` | 963 | 177,035 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 241 | 46,301 |
 | `Imervue/gui/` | 265 | 42,087 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,620 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,898 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,050** | **363,587** |
+| **總計** | **2,050** | **363,648** |
 
-其中 `Imervue/` 套件本身 979 檔 / 167,488 行。
+其中 `Imervue/` 套件本身 979 檔 / 167,506 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -872,7 +872,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-241 個檔、46,283 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+241 個檔、46,301 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1011,8 +1011,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `document_status.py` | 64 | 無 Qt 的文件來源／原生或 PSD 保存／扁平輸出／快照状态；文件替換重設、共用分頁及狀態提示 |
 | `document_files.py` | 255 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開；另存從上次存檔處或來源相片旁（名稱加 `_edit`）開始（`suggested_save_path`）。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
 | `workspace_tabs.py` | 331 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
-| `workspace_docks.py` | 438 | 分頁式全高度 inspector、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
-| `workspace_content.py` | 237 | 文件內容命令（動畫影格／洋蔥皮、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
+| `workspace_docks.py` | 452 | 分頁式全高度 inspector（新版面只開 `LEAN_DOCKS` 的 Color／Brush／Layers／History，其餘由 Window 選單打開；勾選依 `isHidden`）、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
+| `workspace_content.py` | 241 | 文件內容命令（動畫影格／洋蔥皮、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
 | `workspace_quick_mask.py` | 96 | QuickMaskMixin：快速遮罩進出（同步工具狀態的游標旗標）；以圖層身分與進入時的文件還原原始像素並轉回選取 |
 | `workspace_materials.py` | 128 | MaterialDropMixin：素材依類別分派（姿勢貼成圖層、紋理／網點／圖樣平鋪並遵守選取、筆刷筆尖綁定）；透過 workspace_history 提交 Undo 與髒狀態 |
 | `workspace_secondary_views.py` | 69 | SecondaryViewMixin：總覽／鏡像／平鋪預覽副視窗的開啟、關閉追蹤與合成影像推送 |

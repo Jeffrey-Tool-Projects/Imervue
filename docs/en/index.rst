@@ -644,7 +644,7 @@ one of your own. **Save as Palette…** keeps the recent colours under a name,
    |      |                      | Material · …   |
    +------+----------------------+----------------+
 
-The Window menu groups all fourteen panels by workflow:
+A fresh layout opens only Color, Brush, Layers and History; the Window menu groups all fourteen panels by workflow, and ticking one there adds it to the inspector:
 
 - **Drawing** — Color, Brush, Bucket, Swatches
 - **Canvas** — Layers, Navigator, History, Pages, Animation, Histogram

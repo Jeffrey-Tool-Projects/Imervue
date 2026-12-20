@@ -647,7 +647,7 @@ qu'affiche le dock.
    |outils|                      | Matériaux · …  |
    +------+----------------------+----------------+
 
-Le menu Window regroupe les quatorze panneaux par flux de travail :
+Une disposition neuve n'ouvre que Couleur, Pinceau, Calques et Historique ; le menu Window regroupe les quatorze panneaux par flux de travail, et en cocher un l'ajoute à l'inspecteur :
 
 - **Dessin** — Couleur, Pinceau, Pot de peinture, Échantillons
 - **Canevas** — Calques, Navigateur, Historique, Pages, Animation, Histogramme

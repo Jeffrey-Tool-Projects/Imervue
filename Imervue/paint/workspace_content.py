@@ -199,11 +199,15 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
     def set_paint_project(self, project) -> None:
         """Bind ``project`` (a :class:`PaintProject` or ``None``) to the
         workspace and refresh the page dock. The dock degrades to its
-        empty state when ``project`` is ``None``."""
+        empty state when ``project`` is ``None``; a project opens it, since
+        a fresh layout keeps it closed."""
         self._paint_project = project
         page_dock = getattr(self, "_page_dock", None)
         if page_dock is not None:
             page_dock.refresh()
+            if project is not None and hasattr(page_dock, "raise_"):
+                page_dock.show()
+                page_dock.raise_()
         if project is not None and project.active_page() is not None:
             self._swap_canvas_document(project.active_page().document)
 

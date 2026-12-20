@@ -655,7 +655,7 @@ elimina una de las suyas (las integradas se conservan) y ``Filter`` >
    | herr.|                      | Material · …   |
    +------+----------------------+----------------+
 
-El menú Window agrupa los catorce paneles por flujo de trabajo:
+Una disposición nueva abre solo Color, Brush, Layers e History; el menú Window agrupa los catorce paneles por flujo de trabajo, y marcar uno allí lo añade al inspector:
 
 - **Dibujo** — Color, Brush, Bucket, Swatches
 - **Lienzo** — Layers, Navigator, History, Pages, Animation, Histogram

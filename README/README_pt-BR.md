@@ -473,7 +473,7 @@ Retângulo / Laço / Varinha / Seleção Rápida com modos **Substituir / Adicio
 
 ### Painéis (14, inspetor com abas)
 
-O menu Window agrupa os catorze painéis por fluxo de trabalho:
+Um layout novo abre só Cor, Pincel, Camadas e Histórico; o menu Window agrupa os catorze painéis por fluxo de trabalho, e marcar um ali o adiciona ao inspetor:
 
 | Grupo | Docks |
 |---|---|

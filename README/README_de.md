@@ -466,7 +466,7 @@ Rect / Lasso / Wand / Quick-Select mit **Replace / Add / Subtract / Intersect**-
 
 ### Panels (14, Inspektor mit Tabs)
 
-Das Window-Menü ordnet alle vierzehn Panels nach Arbeitsablauf:
+Ein frisches Layout öffnet nur Farbe, Brush, Layers und History; das Window-Menü ordnet alle vierzehn Panels nach Arbeitsablauf, und ein Häkchen dort fügt eines dem Inspektor hinzu:
 
 | Cluster | Docks |
 |---|---|

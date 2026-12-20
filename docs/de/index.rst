@@ -647,7 +647,7 @@ genau den Farben neu, die das Dock zeigt.
    |leiste|                      | Material · …   |
    +------+----------------------+----------------+
 
-Das Window-Menü ordnet alle vierzehn Panels nach Arbeitsablauf:
+Ein frisches Layout öffnet nur Farbe, Brush, Layers und History; das Window-Menü ordnet alle vierzehn Panels nach Arbeitsablauf, und ein Häkchen dort fügt eines dem Inspektor hinzu:
 
 - **Zeichnen** — Farbe, Brush, Bucket, Swatches
 - **Leinwand** — Layers, Navigator, Verlauf, Pages, Animation, Histogramm

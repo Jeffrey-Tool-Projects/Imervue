@@ -466,7 +466,7 @@ Rect / Lasso / Baguette / Sélection rapide avec modes **Remplacer / Ajouter / S
 
 ### Panneaux (14, inspecteur à onglets)
 
-Le menu Window regroupe les quatorze panneaux par flux de travail :
+Une disposition neuve n'ouvre que Couleur, Pinceau, Calques et Historique ; le menu Window regroupe les quatorze panneaux par flux de travail, et en cocher un l'ajoute à l'inspecteur :
 
 | Groupe | Docks |
 |---|---|

@@ -477,7 +477,7 @@ Rect / Lasso / Wand / Quick-select with **Replace / Add / Subtract / Intersect**
 
 ### Panels (14, tabbed inspector)
 
-The Window menu groups all fourteen panels by workflow:
+A fresh layout opens only Color, Brush, Layers and History; the Window menu groups all fourteen panels by workflow, and ticking one there adds it to the inspector:
 
 | Cluster | Docks |
 |---|---|

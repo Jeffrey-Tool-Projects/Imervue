@@ -68,13 +68,17 @@ def test_default_inspector_prioritizes_common_panels_and_window_menu_selects_oth
         ws.show()
         QTest.qWait(80)
         bar = next(bar for bar in ws.findChildren(QTabBar) if bar.parent() is ws)
-        expected = [ws._color_dock, ws._brush_dock, ws._layer_dock, ws._material_dock]
-        assert [bar.tabText(i) for i in range(4)] == [dock.windowTitle() for dock in expected]
-        action = ws._window_dock_actions["paint_dock_history"]
-        action.setChecked(False)
+        # A fresh layout opens the four everyday panels only.
+        expected = [ws._color_dock, ws._brush_dock, ws._layer_dock, ws._history_dock]
+        assert [bar.tabText(i) for i in range(bar.count())] == [
+            dock.windowTitle() for dock in expected]
+        assert ws._material_dock.isHidden() and ws._animation_dock.isHidden()
+        action = ws._window_dock_actions["paint_dock_material"]
+        assert not action.isChecked()
         action.trigger()
         qapp.processEvents()
-        assert bar.tabText(bar.currentIndex()) == ws._history_dock.windowTitle()
+        assert bar.count() == 5
+        assert bar.tabText(bar.currentIndex()) == ws._material_dock.windowTitle()
         assert bar.usesScrollButtons()
     finally:
         ws.deleteLater()
@@ -280,3 +284,42 @@ def test_new_project_dialog_picks_user_template(qapp):
         assert choice.page_count == 7
     finally:
         dialog.deleteLater()
+
+
+def test_reset_layout_reopens_the_lean_panels_and_ticks_follow_open_panels(qapp):
+    from Imervue.paint.workspace_docks import LEAN_DOCKS
+    ws = PaintWorkspace()
+    try:
+        ws.resize(1200, 800)
+        ws.show()
+        qapp.processEvents()
+        ws._window_dock_actions["paint_dock_material"].trigger()
+        ws.reset_workspace_layout()
+        qapp.processEvents()
+        lean = [getattr(ws, name) for name in LEAN_DOCKS]
+        assert all(not dock.isHidden() for dock in lean)
+        assert ws._material_dock.isHidden()
+        # Raising another tab hides the Color panel from view but it stays open.
+        ws._layer_dock.raise_()
+        qapp.processEvents()
+        assert ws._window_dock_actions["paint_dock_color"].isChecked()
+        assert not ws._window_dock_actions["paint_dock_material"].isChecked()
+    finally:
+        ws.deleteLater()
+
+
+def test_a_comic_project_opens_the_pages_panel(qapp):
+    from Imervue.paint.page_templates import (
+        available_template_names,
+        project_from_template,
+        template_by_name,
+    )
+    ws = PaintWorkspace()
+    try:
+        assert ws._page_dock.isHidden()
+        template = template_by_name(available_template_names()[0])
+        project = project_from_template(template, page_count=1, project_name="p")
+        ws.set_paint_project(project)
+        assert not ws._page_dock.isHidden()
+    finally:
+        ws.deleteLater()

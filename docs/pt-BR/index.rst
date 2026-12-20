@@ -646,7 +646,7 @@ remove uma das suas (as embutidas continuam), e ``Filtro`` >
    | Ferr.|                      | Material · …   |
    +------+----------------------+----------------+
 
-O menu Window agrupa os catorze painéis por fluxo de trabalho:
+Um layout novo abre só Cor, Pincel, Camadas e Histórico; o menu Window agrupa os catorze painéis por fluxo de trabalho, e marcar um ali o adiciona ao inspetor:
 
 - **Desenho** — Cor, Pincel, Balde, Amostras
 - **Tela** — Camadas, Navegador, Histórico, Páginas, Animação, Histograma
