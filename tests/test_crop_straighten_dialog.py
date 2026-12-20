@@ -54,3 +54,22 @@ def test_worker_saves_the_upright_image(qapp, tmp_path):
     worker.run()
     with Image.open(out) as saved:
         assert saved.size == (20, 40)
+
+
+def test_worker_saves_a_jpeg_source_as_jpeg(qapp, tmp_path):
+    """The default copy of a JPEG is a JPEG; the RGBA result used to fail to save."""
+    from PIL import Image
+
+    from Imervue.gui.crop_straighten_dialog import CropStraightenDialog as _Dialog, _Worker
+    source = tmp_path / "photo.jpg"
+    Image.new("RGB", (30, 20), (10, 20, 30)).save(source)
+    dlg = _Dialog(QWidget(), str(source))
+    out = dlg._default_output_path()
+    assert out.endswith("photo_crop.jpg")
+    worker = _Worker(str(source), out, 0.0, None)
+    results: list = []
+    worker.done.connect(lambda ok, msg: results.append((ok, msg)))
+    worker.run()
+    assert results and results[0][0] is True
+    with Image.open(out) as saved:
+        assert saved.format == "JPEG"

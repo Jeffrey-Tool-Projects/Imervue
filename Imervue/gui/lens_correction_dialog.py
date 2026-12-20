@@ -11,7 +11,6 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PIL import Image
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QDialog,
@@ -22,7 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.gui._apply_save import finish_save, load_rgba, output_path
+from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.lens_correction import LensCorrectionOptions, apply_lens_correction
@@ -52,7 +51,7 @@ class _LensWorker(QThread):
         try:
             arr = load_rgba(self._src)
             result = apply_lens_correction(arr, self._opts)
-            Image.fromarray(result).save(self._out)
+            save_rgba(result, self._out)
             self.done.emit(True, self._out)
         except Exception as exc:
             logger.exception("Lens correction failed: %s", exc)
@@ -115,7 +114,7 @@ class LensCorrectionDialog(WorkerHostMixin, QDialog):
 
     def _default_output_path(self) -> str:
         p = Path(self._path)
-        return output_path(str(p), "lens", p.suffix or ".png")
+        return output_path(str(p), "lens", copy_suffix(str(p)))
 
     def _pick_out(self) -> None:
         lang = language_wrapper.language_word_dict

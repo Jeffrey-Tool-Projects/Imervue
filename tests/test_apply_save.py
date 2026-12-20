@@ -251,3 +251,52 @@ def test_a_one_shot_tool_names_the_file_it_wrote(module, cls, slot, label):
     getattr(dialog_cls, slot)(dialog, True, str(Path("out") / "photo_edit.png"))
     assert dialog.toasts == [("info", "Saved photo_edit.png")]
     assert dialog.accepted
+
+
+# ----------------------------------------------------------------------
+# copy_suffix / save_rgba: a tool's copy in a format Pillow can write
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize(("source", "expected"), [
+    ("a.JPG", ".jpg"), ("a.png", ".png"), ("a.tif", ".tif"), ("a.webp", ".webp"),
+    ("a.cr2", ".png"), ("a.heic", ".png"), ("a.svg", ".png"), ("noext", ".png"),
+])
+def test_copy_suffix_keeps_writable_formats_only(source, expected):
+    from Imervue.gui._apply_save import copy_suffix
+    assert copy_suffix(source) == expected
+
+
+def test_save_rgba_drops_alpha_for_jpeg(tmp_path):
+    """Six tools failed on every JPEG: ``cannot write mode RGBA as JPEG``."""
+    from Imervue.gui._apply_save import save_rgba
+    out = tmp_path / "copy.jpg"
+    save_rgba(np.full((4, 6, 4), 200, dtype=np.uint8), str(out))
+    with Image.open(out) as saved:
+        assert saved.format == "JPEG"
+        assert saved.mode == "RGB"
+        assert saved.size == (6, 4)
+
+
+def test_save_rgba_keeps_alpha_for_png(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    arr = np.zeros((3, 3, 4), dtype=np.uint8)
+    arr[..., 3] = 128
+    out = tmp_path / "copy.png"
+    save_rgba(arr, str(out))
+    with Image.open(out) as saved:
+        assert saved.mode == "RGBA"
+        assert saved.getpixel((1, 1))[3] == 128
+
+
+def test_save_rgba_takes_the_format_from_the_real_target(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    stage = tmp_path / "stage.tmp"
+    save_rgba(np.zeros((2, 2, 4), dtype=np.uint8), str(stage), format_from="final.jpg")
+    with Image.open(stage) as saved:
+        assert saved.format == "JPEG"
+
+
+def test_save_rgba_refuses_an_unwritable_extension(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    with pytest.raises(ValueError, match="cr2"):
+        save_rgba(np.zeros((2, 2, 4), dtype=np.uint8), str(tmp_path / "copy.cr2"))

@@ -21,11 +21,15 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.free_names import free_names
 from Imervue.system.job_state import JobState
 from Imervue.plugin.status import status_registry
+from Imervue.image.in_place_save import in_place_format
 from Imervue.image.output_policy import OutputPolicy, write_output
+from Imervue.image.save_formats import save_image
 
 logger = logging.getLogger("Imervue.apply_save")
 
 _LABEL_WIDTH = 40
+# JPEG / WebP quality of a tool's copy: visually lossless, unlike Pillow's default 75.
+_COPY_QUALITY = 95
 
 
 class EffectWorker(QThread):
@@ -55,7 +59,7 @@ class EffectWorker(QThread):
                 return
             output = write_output(
                 self._path, self._out,
-                lambda stage: Image.fromarray(result, mode="RGBA").save(stage),
+                lambda stage: save_rgba(result, stage, format_from=self._out),
                 OutputPolicy("rename"),
                 cancelled=lambda: self.isInterruptionRequested() or self.job_state.cancelled,
             )
@@ -148,6 +152,33 @@ def output_paths(source: str, suffixes: list[str], ext: str = ".png") -> list[st
     path = Path(source)
     stems = [f"{path.stem}_{suffix}" for suffix in suffixes]
     return [str(name) for name in free_names(path.parent, stems, ext)]
+
+
+def copy_suffix(source: str) -> str:
+    """Extension for a tool's copy of *source*: its own when Pillow writes it, else ``.png``.
+
+    A camera RAW, HEIC or SVG source used to give its copy the same extension,
+    which Pillow cannot write, so the tool failed after all its work.
+    """
+    return Path(source).suffix.lower() if in_place_format(source) else ".png"
+
+
+def save_rgba(array: np.ndarray, path: str, *, format_from: str | None = None) -> None:
+    """Save an RGB(A) array in the format *path*'s extension names, replacing it in one step.
+
+    JPEG and BMP cannot hold alpha, so it is dropped there; saving RGBA as JPEG
+    used to raise ``cannot write mode RGBA as JPEG``. *format_from* names the
+    real target when *path* is a staging file. An extension Pillow cannot
+    write raises ``ValueError`` with a message for the user.
+    """
+    target = format_from or path
+    pil_format = in_place_format(target)
+    if pil_format is None:
+        suffix = Path(target).suffix or "?"
+        raise ValueError(f"Cannot save {suffix} files: choose PNG, JPEG, TIFF or WebP.")
+    format_name = "WebP" if pil_format == "WEBP" else pil_format
+    image = Image.fromarray(np.ascontiguousarray(array))
+    save_image(image, path, format_name, quality=_COPY_QUALITY)
 
 
 def output_path(source: str, suffix: str, ext: str = ".png") -> str:

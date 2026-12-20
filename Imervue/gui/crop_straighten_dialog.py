@@ -11,7 +11,6 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PIL import Image
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QComboBox,
@@ -26,7 +25,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.gui._apply_save import finish_save, load_rgba, output_path
+from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.image.dimensions import image_dimensions
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
 from Imervue.plugin.worker_host import WorkerHostMixin
@@ -63,7 +62,7 @@ class _Worker(QThread):
                 arr = straighten(arr, self._angle)
             if self._rect is not None:
                 arr = apply_crop(arr, self._rect)
-            Image.fromarray(arr).save(self._out)
+            save_rgba(arr, self._out)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # A cv2-backed straighten raises ImportError (opencv is optional) or
@@ -169,7 +168,7 @@ class CropStraightenDialog(WorkerHostMixin, QDialog):
 
     def _default_output_path(self) -> str:
         p = Path(self._path)
-        return output_path(str(p), "crop", p.suffix or ".png")
+        return output_path(str(p), "crop", copy_suffix(str(p)))
 
     def _pick_out(self) -> None:
         lang = language_wrapper.language_word_dict

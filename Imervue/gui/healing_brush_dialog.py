@@ -29,7 +29,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from Imervue.gui._apply_save import finish_save, load_rgba, output_path
+from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.healing import HealingSpot, apply_healing
@@ -120,7 +120,7 @@ class _HealWorker(QThread):
         try:
             arr = load_rgba(self._src)
             result = apply_healing(arr, self._spots)
-            Image.fromarray(result).save(self._out)
+            save_rgba(result, self._out)
             self.done.emit(True, self._out)
         except Exception as exc:
             logger.exception("Healing failed: %s", exc)
@@ -211,7 +211,7 @@ class HealingBrushDialog(WorkerHostMixin, QDialog):
 
     def _default_output_path(self) -> str:
         p = Path(self._path)
-        return output_path(str(p), "healed", p.suffix or ".png")
+        return output_path(str(p), "healed", copy_suffix(str(p)))
 
     def _pick_out(self) -> None:
         lang = language_wrapper.language_word_dict
