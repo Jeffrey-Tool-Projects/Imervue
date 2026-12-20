@@ -31,8 +31,6 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] Test-order dependency: `tests/test_main_window_layout.py` followed by `tests/test_text_fits_in_every_language.py::test_annotation_toolbox_and_panel_fit_their_labels[Japanese-1.0]` fails; each passes alone. Reproduced on 177db750, before the UX overhaul.
   Next: find the state the layout tests leave behind (UI scale, language or a font) and restore it in their fixture.
 
-- Mesa llvmpipe segfaults inside `GPUImageView.__init__` (`QOpenGLWidget` constructor) when a second `ImervueMainWindow` is built in one process after the first was torn down (`test_workspace_lifecycle_gl.py`, second case). Seen since 2026-12-14 (run 49351725215); CI now runs each GL case in its own process (U-20261220-30), so the job passes but the crash itself is unexplained.
-  Next: reproduce in an ubuntu-24.04 container with xvfb + Mesa llvmpipe (start Docker Desktop first) by running two lifecycle cases in one process; try `gc.collect()` before the next window.
 
 ### UX overhaul (planned 2026-12-20, branch `ux-overhaul`, worktree `D:\Codes\Imervue_ux`)
 

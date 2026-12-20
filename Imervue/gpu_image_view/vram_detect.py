@@ -10,11 +10,13 @@ glue (``glGetIntegerv`` / ``glGetError``) and is therefore covered by
 from __future__ import annotations
 
 import contextlib
+import ctypes
 import logging
 from typing import TYPE_CHECKING
 
-from OpenGL.GL import GL_NO_ERROR, glGetError, glGetIntegerv
 from OpenGL.error import GLError
+from OpenGL.GL import GL_NO_ERROR, glGetError
+from OpenGL.raw.GL.VERSION.GL_1_0 import glGetIntegerv as _raw_glGetIntegerv
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -26,6 +28,8 @@ _NVX_TOTAL_AVAILABLE = 0x9048  # NVIDIA GPU_MEMORY_INFO_TOTAL_AVAILABLE_MEMORY_N
 _ATI_TEXTURE_FREE = 0x87FC  # AMD TEXTURE_FREE_MEMORY_ATI (4-int vector)
 _BYTES_PER_MB = 1024 * 1024
 _DETECTED_FRACTION = 0.4
+# The most integers either probe writes: TEXTURE_FREE_MEMORY_ATI fills four.
+_PROBE_SLOTS = 4
 
 
 def detect_vram_limit(view: GPUImageView) -> None:
@@ -83,17 +87,23 @@ def _probe_vendor_vram_kb() -> int:  # pragma: no cover - GL probe path
     return _probe_gl_integer(_ATI_TEXTURE_FREE)
 
 
-def _probe_gl_integer(enum: int) -> int:  # pragma: no cover - GL probe path
-    """Read an integer (or first element of a vector) from glGetIntegerv."""
+def _probe_gl_integer(enum: int) -> int:
+    """Read the first integer *enum* reports, into a buffer the driver cannot overrun.
+
+    PyOpenGL's ``glGetIntegerv(enum)`` sizes its output from a table that
+    does not know these vendor enums, so it handed the driver room for one
+    integer. ``TEXTURE_FREE_MEMORY_ATI`` writes four: on Mesa, which answers
+    it, the three extra integers landed on the Python heap, and the
+    interpreter crashed later in garbage collection. The raw entry point
+    with a four-integer buffer has room for every answer.
+    """
+    buffer = (ctypes.c_int * _PROBE_SLOTS)()
     try:
-        val = glGetIntegerv(enum)
-    # GLError: no context or the driver rejects the enum; KeyError: PyOpenGL has
-    # no size entry for it ("Unknown specifier"). Both mean "unsupported".
-    except (GLError, KeyError):
+        _raw_glGetIntegerv(enum, buffer)
+    # GLError: no context, or the driver rejects the enum (it is unsupported).
+    except GLError:
         return 0
-    if isinstance(val, list | tuple):
-        return int(val[0]) if val else 0
-    return int(val) if val is not None else 0
+    return int(buffer[0])
 
 
 def _drain_gl_error_queue() -> None:  # pragma: no cover - GL probe path

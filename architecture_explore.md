@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 949 | 175,158 |
+| `tests/` | 949 | 175,173 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
 | `Imervue/gui/` | 260 | 41,326 |
 | `Imervue/image/` | 154 | 16,330 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,606 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,616 |
 | `Imervue/multi_language/` | 9 | 17,077 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,334 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,858 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,022** | **359,488** |
+| **總計** | **2,022** | **359,513** |
 
-其中 `Imervue/` 套件本身 965 檔 / 165,263 行。
+其中 `Imervue/` 套件本身 965 檔 / 165,273 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -543,7 +543,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `deep_zoom_priority.py` | 40 | 圖磚渲染優先權 |
 | `ram_budget.py` | 135 | 純運算、thread-safe RAM admission；sensor/header 解碼估算、actual NumPy buffer 去重、cache／reservation 原子轉移、process cap 與公平視窗份額、optional psutil fallback |
 | `vram_budget.py` | 67 | 純函式：使用者覆寫值 + 夾限策略 |
-| `vram_detect.py` | 104 | 廠商 GL 探測實際 VRAM（`glGetIntegerv`） |
+| `vram_detect.py` | 114 | 廠商 GL 探測實際 VRAM（原始 `glGetIntegerv` 讀進四個整數的緩衝區：PyOpenGL 不認得 ATI 查詢的大小，舊寫法讓驅動寫出界、毀損 Python 堆積） |
 | `memory_pressure.py` | 246 | 狀態列記憶體壓力指示器（綠/黃/紅 + 百分比，點擊清快取） |
 | `worker_pools.py` | 110 | 執行緒池分池策略：縮圖爆量不再和 deep-zoom worker 搶資源 |
 | `signal_coalescer.py` | 74 | 持有單次觸發的 QTimer，在 GUI 執行緒合併同一幀的縮圖進度更新；計時器建立時連接回呼，強制更新時停止計時器 |
@@ -1237,7 +1237,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 
 驗證：`CI=true py -m pytest <file> -q` — 檔內每個測試都必須是 `s`。
 
-`.github/workflows/test.yml` 的獨立 `real-gl` job 在 Ubuntu 24.04／Mesa software GL／Xvfb 使用 `CI=false`、`QT_QPA_PLATFORM=xcb`，不改 Windows guard。實際 shader／FBO／像素與 GL handles 驗證、完整工作區切頁／多文件復原／異常與 multiwindow close 選取十個案例，每個案例各用一個行程執行（同一行程建第二個主視窗時 llvmpipe 會在 `QOpenGLWidget` 建構子當掉，原因未明，見 `progress.md`）；各案例的 JUnit 報告合計必須至少十個通過、零 skipped／failed／error 且有 actual renderer property。`scripts/verify_gl_report.py` 拒絕未執行／只有 skip 的假成功，artifact 保留七天；此 job 也是 dev 發佈必要條件。GL CI 是實際 API correctness，不是硬體 GPU throughput。詳見 `docs/testing-real-gl.md`。
+`.github/workflows/test.yml` 的獨立 `real-gl` job 在 Ubuntu 24.04／Mesa software GL／Xvfb 使用 `CI=false`、`QT_QPA_PLATFORM=xcb`，不改 Windows guard。實際 shader／FBO／像素與 GL handles 驗證、完整工作區切頁／多文件復原／異常與 multiwindow close 選取十個案例，全部在同一行程執行（涵蓋拆掉一個視窗後再建下一個；`vram_detect` 的堆積溢位就是這樣抓到的）；JUnit 報告（可多份）合計必須至少十個通過、零 skipped／failed／error 且有 actual renderer property。`scripts/verify_gl_report.py` 拒絕未執行／只有 skip 的假成功，artifact 保留七天；此 job 也是 dev 發佈必要條件。GL CI 是實際 API correctness，不是硬體 GPU throughput。詳見 `docs/testing-real-gl.md`。
 
 一般 suite 的 `test_autosave_crash_integration.py` 以 fresh child／isolated profile 實跑兩份背景 autosave，再於第三份 bundle 與 metadata commit 之間 os._exit(23)；新的復原子程序只還原兩份 coherent versions 到 dirty tabs、忽略 orphan 且不可重複復原。`test_workspace_lifecycle_gl.py` 的 five cases 在實際 windows／workers 驗證切頁、Undo／Redo／mask、關閉取消、寫入中關閉、磁碟滿／permission、damaged image handoff、多視窗 GL release；所有 GL 模組仍保留 shared skip marker。
 
