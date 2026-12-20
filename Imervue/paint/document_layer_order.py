@@ -6,6 +6,17 @@ import copy
 from Imervue.paint.layer_model import Layer
 
 
+def stack_order_from_rows(row_layers: list[int]) -> list[int] | None:
+    """The new bottom-to-top layer order from the layer indices of the dock's rows.
+
+    The Layers dock lists the stack top-down, so its rows read in reverse.
+    Returns ``None`` unless the rows hold every layer exactly once (a filtered
+    list cannot say where the hidden layers go).
+    """
+    order = [int(index) for index in reversed(row_layers)]
+    return order if sorted(order) == list(range(len(order))) else None
+
+
 class DocumentLayerOrderMixin:
     """Remove, duplicate and reorder owned layers."""
 
@@ -51,6 +62,26 @@ class DocumentLayerOrderMixin:
         self._active_index = insert_at
         self._shift_reference_for_insert(insert_at)
         self._notify()
+
+    def reorder_layers(self, order: list[int]) -> bool:
+        """Restack the layers: ``order[i]`` is the old index of the new i-th layer.
+
+        The active and reference layers stay on the same layers. Returns
+        False (and changes nothing) for an order that is not a permutation
+        of the stack or that leaves it as it is.
+        """
+        count = len(self._layers)
+        if sorted(order) != list(range(count)) or list(order) == list(range(count)):
+            return False
+        new_index = {old: new for new, old in enumerate(order)}
+        self._layers = [self._layers[old] for old in order]
+        if 0 <= self._active_index < count:
+            self._active_index = new_index[self._active_index]
+        ref = self._reference_layer_index
+        if ref is not None:
+            self._reference_layer_index = new_index.get(ref)
+        self._notify()
+        return True
 
     def move_active_layer(self, *, up: bool) -> None:
         idx = self._active_index

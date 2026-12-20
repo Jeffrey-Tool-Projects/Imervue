@@ -795,7 +795,7 @@ Calques
 ^^^^^^^
 
 Le **dock Calque** offre des vignettes, des bascules de visibilité, un renommage en ligne,
-la réorganisation avec les boutons ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``), ainsi que le mode
+la réorganisation avec les boutons ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``, ou glissez une ligne), ainsi que le mode
 de fusion + l'opacité du calque actif. Le menu ``Calque`` ajoute :
 
 - **Nouveau / Vectoriel / Dupliquer / Fusionner avec le calque inférieur** (``Ctrl + Shift + N`` /

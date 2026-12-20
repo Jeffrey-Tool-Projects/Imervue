@@ -792,7 +792,7 @@ Camadas
 ^^^^^^^
 
 O **dock Camada** oferece miniaturas, alternâncias de visibilidade, renomeação
-inline, reordenação com os botões ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``), e o
+inline, reordenação com os botões ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``, ou arraste uma linha), e o
 modo de mistura + opacidade da camada ativa. O menu ``Camada`` adiciona:
 
 - **Nova / Vetorial / Duplicar / Mesclar Abaixo** (``Ctrl + Shift + N`` /

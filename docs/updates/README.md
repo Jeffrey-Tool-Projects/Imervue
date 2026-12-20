@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-26 | 2026-12-21 | Paint: drag a row in the Layers panel to restack the layers | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-25 | 2026-12-21 | Paint: a fresh layout opens four panels; the Window menu ticks follow open panels | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-24 | 2026-12-21 | Paint: hold a tool key to borrow the tool, let go to return | #done #ux #paint | [2026-12](2026-12.md) |
 | U-20261221-23 | 2026-12-21 | Paint: Shift squares shapes and snaps lines; Esc drops the drag in progress | #done #ux #paint | [2026-12](2026-12.md) |
@@ -175,6 +176,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 89 |
+| [2026-12.md](2026-12.md) | 2026-12 | 90 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

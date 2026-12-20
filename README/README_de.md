@@ -448,7 +448,7 @@ Sechs Brush-Arten — Pencil / Pen / Marker / Airbrush / Watercolour / Sumi — 
 
 ### Layers
 
-Vollwertiges Layer-Panel mit Thumbnails, Sichtbarkeits-Toggles, ↑ / ↓-Buttons zum Umsortieren (oder `Ctrl+[` / `Ctrl+]`), Blend-Modes, Opazität, Suche, Vektor-Layern, 1-bit-Layern, **Layer-Masken** (hinzufügen / aus Auswahl / invertieren / anwenden), **Clipping-Masken**, **Layer-Effekten** (Schlagschatten / Outer Glow / Stroke). Layer-nach-Farbe-Aufteilen, Gradient-Map-Presets.
+Vollwertiges Layer-Panel mit Thumbnails, Sichtbarkeits-Toggles, ↑ / ↓-Buttons zum Umsortieren (oder `Ctrl+[` / `Ctrl+]`, oder eine Zeile ziehen), Blend-Modes, Opazität, Suche, Vektor-Layern, 1-bit-Layern, **Layer-Masken** (hinzufügen / aus Auswahl / invertieren / anwenden), **Clipping-Masken**, **Layer-Effekten** (Schlagschatten / Outer Glow / Stroke). Layer-nach-Farbe-Aufteilen, Gradient-Map-Presets.
 
 ### Auswahl
 

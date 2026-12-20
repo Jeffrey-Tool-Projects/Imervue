@@ -21,6 +21,30 @@ class LayerEditHandlersMixin:
         if 0 <= layer_idx < self._document.layer_count:
             self._document.set_active_layer(layer_idx)
 
+    def _on_rows_moved(self, *_args) -> None:
+        """A row was dragged: restack once the drop has finished with the list.
+
+        Restacking rebuilds the list, which must not happen while the view is
+        still inside its drop handling.
+        """
+        if self._suspend or self._document is None:
+            return
+        from Imervue.system.qt_timers import call_later
+        call_later(0, self, self._apply_row_order)
+
+    def _apply_row_order(self) -> None:
+        """Restack the layers in the order the list shows; a filtered list is put back."""
+        if self._document is None:
+            return
+        from Imervue.paint.document_layer_order import stack_order_from_rows
+        rows = [int(self._list.item(row).data(Qt.ItemDataRole.UserRole))
+                for row in range(self._list.count())]
+        order = stack_order_from_rows(rows)
+        if order is not None and self._document.reorder_layers(order):
+            self.edit_committed.emit()
+        else:
+            self.refresh()
+
     def _on_item_changed(self, item: QListWidgetItem) -> None:
         if self._suspend or self._document is None:
             return

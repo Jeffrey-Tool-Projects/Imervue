@@ -798,7 +798,7 @@ Capas
 ^^^^^
 
 El **dock Layer** ofrece miniaturas, alternancia de visibilidad, renombrado en línea,
-reordenación con los botones ↑ / ↓ (o ``Ctrl + ]`` / ``Ctrl + [``), y el modo de fusión y
+reordenación con los botones ↑ / ↓ (o ``Ctrl + ]`` / ``Ctrl + [``, o arrastra una fila), y el modo de fusión y
 opacidad de la capa activa. El menú ``Layer`` añade:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /

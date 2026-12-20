@@ -146,6 +146,10 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
             QAbstractItemView.EditTrigger.EditKeyPressed
             | QAbstractItemView.EditTrigger.SelectedClicked,
         )
+        # Drag a row to restack the layers.
+        layer_list.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        layer_list.setDefaultDropAction(Qt.DropAction.MoveAction)
+        layer_list.model().rowsMoved.connect(self._on_rows_moved)
         return layer_list
 
     def _build_action_row(self, lang) -> QHBoxLayout:

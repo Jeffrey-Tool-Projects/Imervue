@@ -790,7 +790,7 @@ Layer
 ^^^^^
 
 Der **Layer-Dock** bietet Miniaturansichten, Sichtbarkeitsschalter, Inline-Umbenennung,
-Neuanordnen mit den Buttons ↑ / ↓ (oder ``Ctrl + ]`` / ``Ctrl + [``) sowie Mischmodus +
+Neuanordnen mit den Buttons ↑ / ↓ (oder ``Ctrl + ]`` / ``Ctrl + [``, oder eine Zeile ziehen) sowie Mischmodus +
 Deckkraft des aktiven Layers. Das ``Layer``-Menü ergänzt:
 
 - **Neu / Vektor / Duplizieren / Nach unten zusammenführen** (``Ctrl + Shift + N`` /

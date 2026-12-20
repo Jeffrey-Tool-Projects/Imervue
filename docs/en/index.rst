@@ -784,7 +784,7 @@ Layers
 ^^^^^^
 
 The **Layer dock** offers thumbnails, visibility toggles, inline rename,
-reordering with the ↑ / ↓ buttons (or ``Ctrl + ]`` / ``Ctrl + [``), and the
+reordering with the ↑ / ↓ buttons (or ``Ctrl + ]`` / ``Ctrl + [``, or drag a row), and the
 active-layer blend mode + opacity. The ``Layer`` menu adds:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
