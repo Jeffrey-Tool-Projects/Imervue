@@ -571,7 +571,7 @@ Ajustes de Imagem (Painel Direito, Inferior)
 Esses ajustes são **não destrutivos**. Cada slider grava em uma receita de edição armazenada
 por imagem; pressione ``Reset`` a qualquer momento para restaurar o original, ou ``Undo`` / ``Redo``
 abaixo dos sliders para percorrer as alterações individuais. As receitas sobrevivem a reinicializações
-e podem ser exportadas / sincronizadas via o fluxo de sidecar XMP descrito na seção Metadados.
+e podem ser exportadas / sincronizadas via o fluxo de sidecar XMP descrito na seção Metadados. Segure ``\`` na tela para ver a foto sem os ajustes (mesma rotação e recorte); solte para voltar.
 
 O arquivo em disco só muda quando você pede. **Apply Crop** e o **Save** de anotações gravam o resultado sobre o arquivo e mantêm seu EXIF (câmera, data de captura, GPS), XMP e DPI. Um RAW de câmera, um HEIC ou um arquivo animado / de várias páginas nunca é sobrescrito: o recorte pede que você exporte e o salvamento de anotações pede um arquivo novo. As ferramentas de uso único (CLAHE, mixer HSL, moldura, endireitamento
 automático…) salvam o resultado ao lado do original como ``photo_clahe.png``;

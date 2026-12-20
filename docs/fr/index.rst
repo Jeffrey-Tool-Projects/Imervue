@@ -569,7 +569,7 @@ Ajustements d'image (panneau de droite, partie basse)
 Ces ajustements sont **non destructifs**. Chaque curseur écrit dans une recette d'édition stockée
 par image ; appuyez sur ``Réinitialiser`` à tout moment pour restaurer l'original, ou sur ``Annuler`` / ``Rétablir``
 sous les curseurs pour parcourir les modifications une à une. Les recettes survivent aux redémarrages et peuvent être exportées / synchronisées
-via le flux de fichiers annexes XMP décrit dans la section Métadonnées.
+via le flux de fichiers annexes XMP décrit dans la section Métadonnées. Maintenez ``\`` sur le canevas pour voir la photo sans ses réglages (même rotation et même recadrage) ; relâchez pour revenir.
 
 Le fichier sur disque ne change que si vous le demandez. **Apply Crop** et le **Save** des annotations réécrivent le résultat dans le fichier en conservant ses EXIF (appareil, date de prise de vue, GPS), son XMP et sa résolution (DPI). Un RAW d'appareil, un HEIC ou un fichier animé / multipage n'est jamais écrasé : le recadrage vous propose d'exporter, et l'enregistrement des annotations demande un nouveau fichier. Les outils à usage unique (CLAHE, mélangeur TSL, cadre photo, redressement
 automatique…) enregistrent leur résultat à côté de l'original sous

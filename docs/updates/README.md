@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-40 | 2026-12-20 | Modify: hold the backslash key to compare with the unadjusted photo | #done #ux #modify | [2026-12](2026-12.md) |
 | U-20261220-39 | 2026-12-20 | Support bundle carries the previous run's log and asks where to save | #done #ux #support | [2026-12](2026-12.md) |
 | U-20261220-38 | 2026-12-20 | The first run starts in the system's language | #done #ux #i18n #startup | [2026-12](2026-12.md) |
 | U-20261220-37 | 2026-12-20 | One Imervue at a time: later launches hand their files to the running window | #done #ux #startup | [2026-12](2026-12.md) |
@@ -146,6 +147,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 60 |
+| [2026-12.md](2026-12.md) | 2026-12 | 61 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

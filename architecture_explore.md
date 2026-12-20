@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 953 | 175,615 |
+| `tests/` | 953 | 175,652 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,632 |
-| `Imervue/gui/` | 260 | 41,454 |
+| `Imervue/gui/` | 260 | 41,527 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,616 |
 | `Imervue/multi_language/` | 9 | 17,097 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,862 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,028** | **360,378** |
+| **總計** | **2,028** | **360,488** |
 
-其中 `Imervue/` 套件本身 967 檔 / 165,692 行。
+其中 `Imervue/` 套件本身 967 檔 / 165,765 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -649,7 +649,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-260 個檔、41,454 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+260 個檔、41,527 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -658,21 +658,21 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `develop_panel.py` | 397 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
 | `develop_annotation_drafts.py` | 94 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解依圖片保留，畫布換圖時暫存、回到該圖時放回；覆寫／裁切後忘記、另存副本後在改動前算已存、刪圖時丟棄；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時直接寫入仍在防抖中的調整 |
 | `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
-| `develop_canvas_lifecycle.py` | 214 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
+| `develop_canvas_lifecycle.py` | 219 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
 | `develop_canvas_save.py` | 158 | `DevelopCanvasSaveMixin`：套用裁切、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
 | `develop_save_controls.py` | 93 | `DevelopSaveControlsMixin`：共用覆寫／副本操作、目的路徑與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
 | `paint_menu_visibility.py` | 62 | Paint 分頁隱藏視窗選單列（`main_menu_visible`、`sync_main_menu_bar`；設定 `paint_shows_main_menu` 由 Paint「View > Show Imervue Menu Bar」切換），每個工作階段第一次開 Paint 以附「顯示」按鈕的 toast 說明怎麼叫回來 |
 | `develop_adjustments.py` | 130 | `DevelopAdjustmentsMixin`：顯影／進階滑桿對應 recipe 與標籤、抑制回授、旋轉／翻轉／重設（僅預覽，重設才提交） |
 | `develop_preview.py` | 169 | `PreviewScheduler`：每面板至多一個低解析與一個完整 worker，最新請求覆蓋等待項目，版本與取消雙重守衛；QImage 在背景準備，UI queued signal 安装；sender 由 application 持有至 queued delete |
-| `develop_preview_panel.py` | 132 | `DevelopPreviewMixin`：拖曳低解析／防抖完整品質、幾何座標與狀態、過期結果檢查；儲存／破壞性效果先取得完整像素，避免保存暫時預覽 |
+| `develop_preview_panel.py` | 172 | `DevelopPreviewMixin`：拖曳低解析／防抖完整品質、幾何座標與狀態、過期結果檢查；按住反斜線比較未調整的相片（`geometry_only`、`_hold_to_compare`）；儲存／破壞性效果先取得完整像素，避免保存暫時預覽 |
 | `develop_right_panel.py` | 374 | `DevelopRightPanelMixin`（繼承 `DevelopSaveControlsMixin`）：顯影／註解分類、可展開進階滑桿、裁切控制與提示；共用覆寫／副本入口，Reset 與 Undo/Redo 分列適應窄欄；單層可捲動面板 |
-| `annotation_canvas.py` | 220 | 註解畫布的 Qt 訊號、狀態與公開 API；組合輸入、選取、樣式、視埠與既有繪製／裁切功能，保留舊 helper／undo command 匯入位置；建立時注入可替換的完整品質 resolver，保護烘焙／存檔 |
+| `annotation_canvas.py` | 233 | 註解畫布的 Qt 訊號、狀態與公開 API（`compare_requested`、`show_compare`）；組合輸入、選取、樣式、視埠與既有繪製／裁切功能，保留舊 helper／undo command 匯入位置；建立時注入可替換的完整品質 resolver，保護烘焙／存檔 |
 | `annotation_commands.py` | 86 | 新增、刪除與移動／縮放的 undo commands；保留順序、選取狀態與獨立座標快照 |
 | `annotation_geometry.py` | 110 | 原生尺寸 fit、線段距離、八方向控點、端點縮放與文字字型邊界的座標運算 |
 | `annotation_style.py` | 46 | 工具預設樣式與選取項樣式共用更新政策；字型只改文字、筆刷只改自由手繪，保留值域限制 |
-| `annotation_viewport.py` | 75 | 圖像／widget 座標互換與畫布圖層合成；底圖、效果預覽、標註、選取及裁切遮罩依序繪製 |
-| `annotation_input.py` | 132 | inline 文字編輯生命週期、可重入提交防護、鍵盤快捷鍵（Ctrl+S 存檔、Ctrl+Shift+S 另存副本）、圖片導覽與右鍵選單事件 |
+| `annotation_viewport.py` | 80 | 圖像／widget 座標互換與畫布圖層合成；底圖、效果預覽、標註、選取及裁切遮罩依序繪製 |
+| `annotation_input.py` | 142 | inline 文字編輯生命週期、可重入提交防護、鍵盤快捷鍵（Ctrl+S 存檔、Ctrl+Shift+S 另存副本）、圖片導覽與右鍵選單事件 |
 | `annotation_hit_test.py` | 81 | 最上層標註與選取控點命中；線段及自由手繪共用距離判斷，文字使用字型邊界 |
 | `annotation_selection_drag.py` | 75 | 選取、移動及縮放手勢；拖曳以起始快照計算，放開時僅提交一筆 undo command |
 | `annotation_creation.py` | 59 | 形狀與自由手繪建立／提交、退化筆畫判斷、馬賽克及模糊確認後的處理 |

@@ -109,6 +109,8 @@ class DevelopCanvasLifecycleMixin:
         # Overwrite button; Ctrl+Shift+S saves a copy, like everywhere else.
         self._canvas.save_requested.connect(self._save_annotation)
         self._canvas.save_copy_requested.connect(self._save_copy)
+        # Hold the backslash key to see the photo without its adjustments.
+        self._canvas.compare_requested.connect(self._hold_to_compare)
         # Right-click → image operations (save / navigate / delete).
         self._canvas.context_menu_requested.connect(self._show_canvas_menu)
         # Delete (no annotation selected) trashes the current image, matching
@@ -159,6 +161,8 @@ class DevelopCanvasLifecycleMixin:
             with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.save_copy_requested.disconnect(self._save_copy)
             with contextlib.suppress(RuntimeError, TypeError):
+                self._canvas.compare_requested.disconnect(self._hold_to_compare)
+            with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.context_menu_requested.disconnect(self._show_canvas_menu)
             # Cancel any in-flight text editor (its deleteLater would
             # otherwise outlive the canvas).
@@ -168,6 +172,7 @@ class DevelopCanvasLifecycleMixin:
             # are freed deterministically right now.
             self._canvas._base_qimg = None
             self._canvas._preview_qimg = None
+            self._canvas._compare_qimg = None
             self._canvas.hide()
             self._canvas.setParent(None)
             self._canvas = None

@@ -57,6 +57,11 @@ class AnnotationViewportMixin:
 
 
     def _paint_image_and_annotations(self, painter: QPainter, rect: QRectF) -> None:
+        compare = getattr(self, "_compare_qimg", None)
+        if compare is not None:
+            # Hold-to-compare shows the photo as it was, without the drawing on top.
+            painter.drawImage(rect, compare)
+            return
         painter.drawImage(rect, self._base_qimg)
         painter.save()
         painter.translate(rect.x(), rect.y())

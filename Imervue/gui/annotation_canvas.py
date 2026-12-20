@@ -69,6 +69,8 @@ class AnnotationCanvas(
     navigate_image = Signal(int)
     save_requested = Signal()
     save_copy_requested = Signal()
+    # True while the backslash key is held (show the unadjusted photo), False when let go.
+    compare_requested = Signal(bool)
     context_menu_requested = Signal(object)   # a QPoint in global coordinates
     # Emitted when Delete is pressed with no annotation selected — the Modify
     # tab wires this to trash the current image, matching the Imervue tab.
@@ -110,6 +112,7 @@ class AnnotationCanvas(
         # 畫到 base image 上面，所以使用者調 slider 的時候可以即時看到
         # 效果。None 表示沒有預覽。
         self._preview_qimg: QImage | None = None
+        self._compare_qimg: QImage | None = None   # the unadjusted photo while comparing
         self._preview_rect_image: tuple[int, int, int, int] | None = None
 
         # Drawing / drag state
@@ -185,6 +188,16 @@ class AnnotationCanvas(
         self._base_qimg = qimage if qimage is not None else pil_to_qimage(self._base)
         self.update()
         self.base_changed.emit()
+
+    def show_compare(self, qimage: QImage | None) -> None:
+        """Show *qimage* (the photo without colour adjustments) in place of the result, or stop."""
+        self._compare_qimg = qimage
+        self.update()
+
+    @property
+    def comparing(self) -> bool:
+        """Whether the unadjusted photo is on screen (hold-to-compare)."""
+        return self._compare_qimg is not None
 
     def get_annotations(self) -> list[Annotation]:
         return list(self._annotations)

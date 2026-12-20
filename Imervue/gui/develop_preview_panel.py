@@ -14,6 +14,17 @@ def _geometry_key(recipe: Recipe) -> tuple:
     return recipe.rotate_steps, recipe.flip_h, recipe.flip_v, recipe.crop
 
 
+def geometry_only(recipe: Recipe) -> Recipe:
+    """*recipe*'s rotation, flips and crop without any tone or colour change.
+
+    Hold-to-compare shows the photo through this, so the "before" lines up
+    with the adjusted result on screen.
+    """
+    return Recipe(rotate_steps=recipe.rotate_steps, flip_h=recipe.flip_h,
+                  flip_v=recipe.flip_v, crop=recipe.crop,
+                  exif_oriented=recipe.exif_oriented)
+
+
 class DevelopPreviewMixin:
     """Versioned asynchronous display; canonical full pixels for save/destructive tools."""
 
@@ -76,6 +87,35 @@ class DevelopPreviewMixin:
             self._canvas.setEnabled(True)
         finally:
             self._installing_preview = False
+
+    def _hold_to_compare(self, on: bool) -> None:
+        """While the backslash key is held, show the photo without its adjustments."""
+        canvas = self._canvas
+        if canvas is None:
+            return
+        if not on:
+            canvas.show_compare(None)
+            return
+        before = self._unadjusted_qimage()
+        if before is not None:
+            canvas.show_compare(before)
+
+    def _unadjusted_qimage(self):
+        """The source with only the recipe's geometry, sized like the canvas, or None."""
+        import numpy as np
+        from PIL import Image
+
+        from Imervue.system.qimage_convert import pil_to_qimage
+        path = self._canvas_source_path
+        source = self._decode_source(path) if path else None
+        if source is None:
+            return None
+        geometry = geometry_only(self._current)
+        if not geometry.is_identity():
+            source = Image.fromarray(geometry.apply(np.array(source)), "RGBA")
+        if source.size != self._canvas._base.size:
+            return None     # a preview of another geometry is on screen; nothing to line up
+        return pil_to_qimage(source)
 
     def _on_preview_failure(self, error: str) -> None:
         message = language_wrapper.language_word_dict.get(

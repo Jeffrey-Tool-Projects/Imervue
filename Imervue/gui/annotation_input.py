@@ -104,6 +104,9 @@ class AnnotationInputMixin:
     def keyPressEvent(self, event):
         key = event.key()
         mods = event.modifiers()
+        if key == Qt.Key.Key_Backslash and not event.isAutoRepeat() and self._text_edit is None:
+            self.compare_requested.emit(True)
+            return
         if mods & Qt.KeyboardModifier.ControlModifier and self._handle_ctrl_key(
                 key, bool(mods & Qt.KeyboardModifier.ShiftModifier)):
             return
@@ -130,3 +133,10 @@ class AnnotationInputMixin:
             self.navigate_image.emit(direction)
             return
         super().keyPressEvent(event)
+
+    def keyReleaseEvent(self, event):
+        """Letting go of "\\" ends hold-to-compare."""
+        if event.key() == Qt.Key.Key_Backslash and not event.isAutoRepeat():
+            self.compare_requested.emit(False)
+            return
+        super().keyReleaseEvent(event)
