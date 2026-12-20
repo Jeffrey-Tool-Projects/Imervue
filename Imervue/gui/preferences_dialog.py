@@ -248,6 +248,16 @@ class PreferencesDialog(QDialog):
         self._hover_delay_spin.setEnabled(hover_on)
         self._hover_check.toggled.connect(self._hover_delay_spin.setEnabled)
 
+        # Also in Filter > Stack RAW+JPEG pairs and File > Auto-annotate
+        # Clipboard Images; gathered here so every setting has one home.
+        self._stack_check = QCheckBox(lang.get("filter_stack_raw_jpeg", "Stack RAW+JPEG pairs"))
+        self._stack_check.setChecked(bool(user_setting_dict.get("stack_raw_jpeg_pairs")))
+        monitor = getattr(self.parent(), "clipboard_monitor", None)
+        self._clipboard_check = QCheckBox(lang.get(
+            "file_menu_clipboard_monitor", "Auto-annotate Clipboard Images"))
+        self._clipboard_check.setChecked(bool(monitor is not None and monitor.is_enabled()))
+        self._clipboard_check.setEnabled(monitor is not None)
+
         hint = QLabel(
             lang.get("preferences_browsing_hint",
                      "Deep-zoom browsing aids — applied immediately.")
@@ -260,6 +270,8 @@ class PreferencesDialog(QDialog):
         form.addRow("", self._smooth_nav_check)
         form.addRow("", self._hover_check)
         form.addRow(lang.get("preferences_hover_delay", "Preview delay:"), self._hover_delay_spin)
+        form.addRow("", self._stack_check)
+        form.addRow("", self._clipboard_check)
         form.addRow(hint)
         return form
 
@@ -334,6 +346,8 @@ class PreferencesDialog(QDialog):
         from Imervue.gui.hover_preview import HOVER_DELAY_MS
         self._hover_check.setChecked(True)
         self._hover_delay_spin.setValue(HOVER_DELAY_MS)
+        self._stack_check.setChecked(False)
+        self._clipboard_check.setChecked(False)
 
     def _accept(self) -> None:
         user_setting_dict["vram_limit_auto"] = bool(self._auto_vram.isChecked())
@@ -350,7 +364,23 @@ class PreferencesDialog(QDialog):
         user_setting_dict[HOVER_DELAY_KEY] = int(self._hover_delay_spin.value())
         schedule_save()
         self._apply_browse_settings_live()
+        self._apply_gathered_settings()
         self.accept()
+
+    def _apply_gathered_settings(self) -> None:
+        """Apply the settings that also live in the Filter and File menus, if changed."""
+        window = self.parent()
+        stack = bool(self._stack_check.isChecked())
+        if stack != bool(user_setting_dict.get("stack_raw_jpeg_pairs")):
+            if getattr(window, "viewer", None) is None:
+                user_setting_dict["stack_raw_jpeg_pairs"] = stack
+            else:
+                from Imervue.menu.filter_menu import _toggle_stack_mode
+                _toggle_stack_mode(window, stack)     # also reloads the folder
+        monitor = getattr(window, "clipboard_monitor", None)
+        clipboard = bool(self._clipboard_check.isChecked())
+        if monitor is not None and clipboard != monitor.is_enabled():
+            monitor.set_enabled(clipboard)
 
     def _apply_browse_settings_live(self) -> None:
         """Push the browsing flags to the live viewer so they apply without a

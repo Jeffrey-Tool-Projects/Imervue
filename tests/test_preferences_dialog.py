@@ -245,3 +245,54 @@ def test_cancel_without_a_theme_change_applies_nothing(qapp, monkeypatch):
         assert applied == []
     finally:
         dlg.deleteLater()
+
+
+# ---------------------------------------------------------------------------
+# The RAW+JPEG stacking and clipboard settings are gathered here too
+# ---------------------------------------------------------------------------
+
+def test_stacking_is_saved_from_preferences(qapp):
+    user_setting_dict.pop("stack_raw_jpeg_pairs", None)
+    dlg = PreferencesDialog()
+    try:
+        assert not dlg._stack_check.isChecked()
+        assert not dlg._clipboard_check.isEnabled()        # no window, no monitor
+        dlg._stack_check.setChecked(True)
+        dlg._accept()
+        assert user_setting_dict["stack_raw_jpeg_pairs"] is True
+    finally:
+        dlg.deleteLater()
+
+
+def test_clipboard_monitor_follows_preferences(qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    class _Monitor:
+        def __init__(self):
+            self.enabled = False
+
+        def is_enabled(self):
+            return self.enabled
+
+        def set_enabled(self, value):
+            self.enabled = value
+
+    # The dialog reads the window it was opened from; give it one without
+    # parenting it to a transient widget.
+    host = SimpleNamespace(clipboard_monitor=_Monitor())
+    monkeypatch.setattr(PreferencesDialog, "parent", lambda self: host)
+    dlg = PreferencesDialog()
+    again = None
+    try:
+        assert dlg._clipboard_check.isEnabled() and not dlg._clipboard_check.isChecked()
+        dlg._clipboard_check.setChecked(True)
+        dlg._accept()
+        assert host.clipboard_monitor.enabled is True
+        again = PreferencesDialog()
+        assert again._clipboard_check.isChecked()
+        again.restore_defaults()
+        assert not again._clipboard_check.isChecked() and not again._stack_check.isChecked()
+    finally:
+        dlg.deleteLater()
+        if again is not None:
+            again.deleteLater()

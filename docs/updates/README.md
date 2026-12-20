@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-38 | 2026-12-21 | Preferences gathers the menu-only settings: RAW+JPEG stacking and clipboard auto-annotate | #done #ux #preferences | [2026-12](2026-12.md) |
 | U-20261221-37 | 2026-12-21 | File > Collections gathers favourites, bookmarks, albums and the staging tray | #done #ux #library | [2026-12](2026-12.md) |
 | U-20261221-36 | 2026-12-21 | E and Modify > Annotate open the Modify tab's Annotate page | #done #ux #modify | [2026-12](2026-12.md) |
 | U-20261221-35 | 2026-12-21 | One browse filter: the Filter menu's choices become filter-row conditions | #done #ux #browse | [2026-12](2026-12.md) |
@@ -187,6 +188,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 101 |
+| [2026-12.md](2026-12.md) | 2026-12 | 102 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
