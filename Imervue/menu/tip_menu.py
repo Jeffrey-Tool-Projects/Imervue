@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
@@ -187,9 +188,9 @@ def build_tip_menu(ui_we_want_to_set: ImervueMainWindow):
         language_wrapper.language_word_dict.get("main_window_tip_menu", "Instructions")
     )
 
-    action = tip_menu.addAction(
+    action = tip_menu.addAction(mnemonic_safe(
         language_wrapper.language_word_dict.get("tip_show_shortcuts", "Keyboard & Mouse Shortcuts")
-    )
+    ))
     action.triggered.connect(lambda: _show_dialog(ui_we_want_to_set))
 
     whats_new_action = tip_menu.addAction(

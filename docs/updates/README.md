@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261220-12 | 2026-12-20 | Menus and buttons show a literal ampersand | #done #fix #ux #menu | [2026-12](2026-12.md) |
 | U-20261220-11 | 2026-12-20 | Welcome tour closes for good and tells the truth; What's New stops nagging | #done #fix #ux #startup | [2026-12](2026-12.md) |
 | U-20261220-10 | 2026-12-20 | Plugin delete goes to the Recycle Bin and reports failures | #done #fix #ux #plugin | [2026-12](2026-12.md) |
 | U-20261220-09 | 2026-12-20 | EXIF Strip makes copies by default and keeps JPEG compression | #done #fix #ux #metadata | [2026-12](2026-12.md) |
@@ -118,6 +119,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 32 |
+| [2026-12.md](2026-12.md) | 2026-12 | 33 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

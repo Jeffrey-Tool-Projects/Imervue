@@ -34,6 +34,7 @@ from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_p
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.healing import HealingSpot, apply_healing
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -174,7 +175,7 @@ class HealingBrushDialog(WorkerHostMixin, QDialog):
             QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel,
         )
         self._run_btn = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        self._run_btn.setText(lang.get("heal_run", "Apply & Save"))
+        self._run_btn.setText(mnemonic_safe(lang.get("heal_run", "Apply & Save")))
         buttons.accepted.connect(self._run)
         buttons.rejected.connect(self.reject)
 

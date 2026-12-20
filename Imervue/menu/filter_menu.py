@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from Imervue.image.formats import JPEG_EXTENSIONS, RAW_EXTENSIONS
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 if TYPE_CHECKING:
@@ -240,7 +241,7 @@ def _build_tag_filter(ui: ImervueMainWindow, menu):
         return
     for tag_name in sorted(tags.keys()):
         count = len(tags[tag_name])
-        action = menu.addAction(f"{tag_name}  ({count})")
+        action = menu.addAction(mnemonic_safe(f"{tag_name}  ({count})"))
         action.triggered.connect(
             lambda checked, t=tag_name: _apply_tag_filter(ui, t))
 
@@ -269,7 +270,7 @@ def _build_album_filter(ui: ImervueMainWindow, menu):
         return
     for album_name in sorted(albums.keys()):
         count = len(albums[album_name])
-        action = menu.addAction(f"{album_name}  ({count})")
+        action = menu.addAction(mnemonic_safe(f"{album_name}  ({count})"))
         action.triggered.connect(
             lambda checked, a=album_name: _apply_album_filter(ui, a))
 

@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 941 | 173,740 |
+| `tests/` | 941 | 173,775 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 235 | 45,448 |
-| `Imervue/gui/` | 258 | 40,753 |
+| `Imervue/gui/` | 258 | 40,763 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 94 | 15,201 |
-| `Imervue/multi_language/` | 9 | 16,929 |
+| `Imervue/multi_language/` | 9 | 16,942 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 51 | 5,292 |
-| `Imervue/menu/` | 25 | 4,090 |
+| `Imervue/menu/` | 25 | 4,096 |
 | `Imervue/` 根層 | 17 | 2,113 |
 | `Imervue/plugin/` | 23 | 3,390 |
 | `Imervue/system/` | 35 | 3,748 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,831 |
 | `scripts/`（開發與發佈工具） | 14 | 2,179 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,007** | **356,255** |
+| **總計** | **2,007** | **356,319** |
 
-其中 `Imervue/` 套件本身 958 檔 / 163,505 行。
+其中 `Imervue/` 套件本身 958 檔 / 163,534 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -306,7 +306,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `chinese.py` | 3289 | 簡體中文 |
 | `japanese.py` | 3305 | 日文 |
 | `korean.py` | 3308 | 韓文 |
-| `retranslation.py` | 93 | 即時換語言的純邏輯：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
+| `retranslation.py` | 106 | 即時換語言的純邏輯：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
 > 第 6 個語言（西班牙文）以 `plugins/spanish_translation/` 形式提供，示範外掛語言註冊流程。
@@ -644,7 +644,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-258 個檔、40,753 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+258 個檔、40,763 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -751,7 +751,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_issue_panel.py` | 142 | 圖片載入問題面板（dock） |
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
 | `command_palette.py` | 238 | 選單 QAction 模糊搜尋、停用原因與不中斷回饋；依穩定識別碼保存最多 64 個最近／常用命令 |
-| `menu_tree.py` | 59 | 不經 `QAction.menu()` 走訪選單樹（`submenu_index` / `iter_menu_actions`），見 §10.10 |
+| `menu_tree.py` | 64 | 不經 `QAction.menu()` 走訪選單樹（`submenu_index` / `iter_menu_actions`），見 §10.10 |
 | `modify_actions_widget.py` | 206 | 共用的 Modify 動作按鈕組（選單與右鍵共用）；按鈕用 `uniform_button_size` 依標籤定尺寸 |
 | `tab_sizing.py` | 38 | 主工作區、檢視器圖片、繪圖文件和側欄分頁共用字級調整，依視窗寬度與介面縮放更新並保留捲動按鈕 |
 | `main_tab_nav.py` | 47 | Modify/Paint 分頁左右鍵的純路由決策 |
@@ -765,7 +765,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `background_jobs_rows.py` | 105 | `JobRowsMixin`：工作摘要列（未 settle 的 terminal 顯示 finishing）、選取工作的 bounded 500 筆明細列（重建後保留選取的輸出列）與按鈕啟用狀態（activity 顯示 Stop） |
 | `job_indicator.py` | 40 | 常駐狀態列工作／失敗數量入口；開啟共享工作記錄與輸出結果 |
 | `close_guard.py` | 80 | 關閉視窗前的確認：`busy_reasons()` 列出執行中的背景工作（只在最後一個視窗）與 Video Edit 匯出，`confirm_close_work()` 先問「仍有工作在執行」（預設繼續工作），再列出 Modify 未存註解的圖片（預設取消）；`_ask_*` 兩個問題函式供測試替換 |
-| `_apply_save.py` | 260 | **共用的「載入 → 套用 → 另存副本」骨架**（`EffectWorker(QThread)`），約 30 個單圖工具對話框與外掛的 `ToolDialogMixin` 共用；`load_rgba()` 回傳檢視器看到的陣列（RAW 全尺寸顯像、sRGB、依 EXIF 轉正）；`copy_suffix()` 讓副本沿用 Pillow 寫得出的來源副檔名（否則 `.png`）、`save_rgba()` 依副檔名存檔（JPEG／BMP 去 alpha、品質 95、一步取代）；`output_path(s)` 給出原圖旁不存在的檔名（`photo_clahe.png` → `_1` …，一組共用編號，由 `system/free_names` 挑名），工具再跑一次不會蓋掉上次結果；`finalize_worker()` 在 custom done 提前送達時 passive 背景退場，保留 owner／actual worker lifetime；`show_toast()` / `notify_saved()`（成功字串可換鍵）回報結果（外掛也 import，見 architecture.md §6） |
+| `_apply_save.py` | 261 | **共用的「載入 → 套用 → 另存副本」骨架**（`EffectWorker(QThread)`），約 30 個單圖工具對話框與外掛的 `ToolDialogMixin` 共用；`load_rgba()` 回傳檢視器看到的陣列（RAW 全尺寸顯像、sRGB、依 EXIF 轉正）；`copy_suffix()` 讓副本沿用 Pillow 寫得出的來源副檔名（否則 `.png`）、`save_rgba()` 依副檔名存檔（JPEG／BMP 去 alpha、品質 95、一步取代）；`output_path(s)` 給出原圖旁不存在的檔名（`photo_clahe.png` → `_1` …，一組共用編號，由 `system/free_names` 挑名），工具再跑一次不會蓋掉上次結果；`finalize_worker()` 在 custom done 提前送達時 passive 背景退場，保留 owner／actual worker lifetime；`show_toast()` / `notify_saved()`（成功字串可換鍵）回報結果（外掛也 import，見 architecture.md §6） |
 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）
 
@@ -786,13 +786,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `kaleidoscope_dialog.py`(81) · `pixel_sort_dialog.py`(107) · `meme_dialog.py`(95) ·
 `photo_frame_dialog.py`(120) · `scale_bar_dialog.py`(107) · `anaglyph_dialog.py`(112) ·
 `frequency_separation_dialog.py`(144) 輸出兩個圖層檔 · `binarize_dialog.py`(101) · `otsu_dialog.py`(90) ·
-`flatten_field_dialog.py`(96) · `test_charts_dialog.py`(101) · `steganography_dialog.py`(125)
+`flatten_field_dialog.py`(96) · `test_charts_dialog.py`(102) · `steganography_dialog.py`(126)
 
 #### 幾何 / 修補 / 多圖
 
 `crop_straighten_dialog.py`(206) · `auto_straighten_dialog.py`(191) · `lens_correction_dialog.py`(152) ·
 `smart_crop_dialog.py`(123) 顯著性裁切建議 · `tiny_planet_dialog.py`(113) ·
-`clone_stamp_dialog.py`(205) · `healing_brush_dialog.py`(241) · `sky_replace_dialog.py`(139) ·
+`clone_stamp_dialog.py`(205) · `healing_brush_dialog.py`(242) · `sky_replace_dialog.py`(139) ·
 `portrait_retouch_dialog.py`(163) · `noise_sharpen_dialog.py`(151) · `face_detection_dialog.py`(237) ·
 `hdr_merge_dialog.py`(148) · `panorama_dialog.py`(160) · `focus_stack_dialog.py`(148) ·
 `stack_blend_dialog.py`(168) · `collage_dialog.py`(87) · `deflicker_dialog.py`(241) 縮時去閃（檢視器解碼；輸出到 `deflickered/`，可寫回的格式沿用並帶 EXIF，RAW 存 PNG） ·
@@ -810,7 +810,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 相片庫 / 中繼資料 / 搜尋
 
 `library_search_dialog.py`(263) 多選或全部加入 Photo Workflow，重新開啟保留條件與結果 · `smart_albums_dialog.py`(298) · `semantic_search_dialog.py`(221) ·
-`similar_search_dialog.py`(104) · `advanced_filter_dialog.py`(286) · `tag_album_dialog.py`(128) Tags & Albums 外殼（新增／改名檢查名稱、Clean Up… 清掉已不存在的檔案並合併只差大小寫的名稱；re-export 右鍵子選單 `build_*`） · `tag_album_tags.py`(178) `TagTabMixin` Tags 分頁（建立／改名／刪除、移除圖片後保留選取、Show in Viewer） · `tag_album_albums.py`(169) `AlbumTabMixin` Albums 分頁 · `tag_album_menus.py`(179) 右鍵 Tags／Albums 子選單與批次加入（切換、+ New…、toast） · `tag_album_logic.py`(66) 純邏輯：列標籤、名稱輸入、可檢視檔案、Clean Up 摘要與共用翻譯鍵 ·
+`similar_search_dialog.py`(104) · `advanced_filter_dialog.py`(286) · `tag_album_dialog.py`(128) Tags & Albums 外殼（新增／改名檢查名稱、Clean Up… 清掉已不存在的檔案並合併只差大小寫的名稱；re-export 右鍵子選單 `build_*`） · `tag_album_tags.py`(178) `TagTabMixin` Tags 分頁（建立／改名／刪除、移除圖片後保留選取、Show in Viewer） · `tag_album_albums.py`(169) `AlbumTabMixin` Albums 分頁 · `tag_album_menus.py`(180) 右鍵 Tags／Albums 子選單與批次加入（切換、+ New…、toast） · `tag_album_logic.py`(66) 純邏輯：列標籤、名稱輸入、可檢視檔案、Clean Up 摘要與共用翻譯鍵 ·
 `tag_filter_dialog.py`(165) · `hierarchical_tags_dialog.py`(190) · `auto_tag_dialog.py`(157，WorkerHost 非阻塞關閉與逐張取消) ·
 `keyword_editor_dialog.py`(217) · `keyword_vocabulary_dialog.py`(70) · `exif_editor.py`(216) EXIF 編輯對話框（外殼；讀寫在 `image/exif_fields`，不支援的格式顯示說明；Describe 以 `CaptionWorker`〔QRunnable〕向本機 Ollama 要描述填入 Description） ·
 `gps_geotag_dialog.py`(90) · `gpx_geotag_dialog.py`(184) 用 GPX 軌跡對整批相片寫 GPS（時區、間隔上限、內插） · `capture_time_dialog.py`(193) 整批位移 EXIF 拍攝時間（輸入位移或第一張的正確時間） · `metadata_template_dialog.py`(178) 把記住的標題／描述／關鍵字範本（含 `{token}`）蓋到整批相片 · `map_view_dialog.py`(180) OSM 底圖 · `calendar_view_dialog.py`(108) ·
@@ -832,7 +832,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `extra_tools_menu.py` | 441 | **最大的選單**：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop / Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
+| `extra_tools_menu.py` | 442 | **最大的選單**：Workspaces（Puppet、Desktop Pet，呼叫主視窗的 `open_*_tab`）/ Batch / Library / Views / CVD / Workflow / Export / Develop / Retouch / Multi-image 九個子選單的完整樹（順序、標籤 key、分隔線、CVD 預覽），各項目接到 `extra_tools_open_*.py` 的 `_open_*` 進入點。子選單帶 `extra_tools.<key>` object name（`submenu_object_name`），外掛靠它 `findChild` 放入口，是對 Imervue_Plugins 的契約 |
 | `extra_tools_open_library.py` | 141 | Batch 與 Library & Metadata 子選單的 `_open_*` 進入點，各自延遲匯入對話框 |
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
@@ -848,11 +848,11 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `right_click_metadata.py` | 133 | Run metadata, culling, orientation and dated-import batches with count reporting. |
 | `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
 | `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
-| `file_menu.py` | 586 | 開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
-| `tip_menu.py` | 291 | 操作說明選單 + 快捷鍵速查對話框 |
-| `filter_menu.py` | 285 | Filter 選單：依副檔名 / 色彩標籤 / 星等 / 標籤 / 相簿 / 分揀狀態過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
+| `file_menu.py` | 588 | 開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
+| `tip_menu.py` | 292 | 操作說明選單 + 快捷鍵速查對話框 |
+| `filter_menu.py` | 286 | Filter 選單：依副檔名 / 色彩標籤 / 星等 / 標籤 / 相簿 / 分揀狀態過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
 | `plugin_menu.py` | 380 | 外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、下載、開啟資料夾；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
-| `recent_menu.py` | 194 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
+| `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
 | `sort_menu.py` | 185 | 依名稱 / 修改日期 / 建立日期 / 拍攝日期（`library.calendar_index.capture_datetime`：EXIF 拍攝時間，沒有就用修改時間；同一秒的連拍依檔名）/ 大小 / 解析度排序 |
 | `language_menu.py` | 56 | 語言選單；選擇後經 `gui/live_language.switch_language` 立即套用到所有開著的視窗，不需重啟；選單 object name `language_menu` |
 | `modify_menu.py` | 29 | Deep-Zoom 專用的「修改」選單動作 |

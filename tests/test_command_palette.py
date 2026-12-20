@@ -148,3 +148,10 @@ class TestFuzzyScore:
 
     def test_no_match_returns_negative(self, cp):
         assert cp.fuzzy_score("xyzqq", "open file") == -1
+
+
+def test_palette_labels_keep_a_literal_ampersand():
+    """The palette stripped every "&", so "Tags & Albums" read "Tags  Albums"."""
+    from Imervue.gui.menu_tree import shown_text
+    assert shown_text("Tags && Albums") == "Tags & Albums"
+    assert shown_text("&Open Folder") == "Open Folder"

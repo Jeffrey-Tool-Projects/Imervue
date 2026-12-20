@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QLineEdit, QListWidget, QListWidgetItem, QLabel,
 )
 
-from Imervue.gui.menu_tree import iter_menu_actions, submenu_index
+from Imervue.gui.menu_tree import iter_menu_actions, shown_text, submenu_index
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.user_settings import user_setting_dict as settings
 
@@ -43,7 +43,7 @@ def _command_identity(action: QAction, path: tuple[str, ...], keys: dict[str, st
     """Prefer explicit command IDs; translated labels use their language keys."""
     if action.objectName():
         return action.objectName()
-    parts = (*path, action.text().replace("&", "").strip())
+    parts = (*path, shown_text(action.text()))
     return "/".join(keys.get(part, part) for part in parts)
 
 
@@ -88,10 +88,10 @@ def _collect_all_entries(ui: ImervueMainWindow) -> list[_Entry]:
     """
     entries: list[_Entry] = []
     occurrences: dict[str, int] = {}
-    keys = {str(value).replace("&", "").strip(): key for key, value in
+    keys = {str(value).strip(): key for key, value in
             sorted(language_wrapper.language_word_dict.items(), reverse=True)}
     for path, action in iter_menu_actions(ui.menuBar(), submenu_index(ui)):
-        text = action.text().replace("&", "").strip()
+        text = shown_text(action.text())
         if not path or not text:
             continue
         label = " > ".join(part for part in (*path, text) if part)

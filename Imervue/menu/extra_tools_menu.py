@@ -116,6 +116,7 @@ from Imervue.menu.extra_tools_open_effects import (  # dialog openers wired belo
     _open_stack_blend,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 # Plugins place their entries with ``main_window.findChild(QMenu, name)`` using
 # these object names, so they are a contract with Imervue_Plugins
@@ -146,13 +147,13 @@ def build_extra_tools_menu(ui: ImervueMainWindow):
 
 def _add_submenu(menu, lang: dict, key: str, fallback: str):
     """Add the submenu titled ``lang[key]`` and give it a stable object name."""
-    sub = menu.addMenu(lang.get(key, fallback))
+    sub = menu.addMenu(mnemonic_safe(lang.get(key, fallback)))
     sub.setObjectName(submenu_object_name(key))
     return sub
 
 
 def _add_action(submenu, lang: dict, key: str, fallback: str, callback) -> None:
-    action = submenu.addAction(lang.get(key, fallback))
+    action = submenu.addAction(mnemonic_safe(lang.get(key, fallback)))
     action.triggered.connect(callback)
 
 

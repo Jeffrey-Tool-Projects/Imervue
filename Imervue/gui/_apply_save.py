@@ -18,6 +18,7 @@ from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.system.free_names import free_names
 from Imervue.system.job_state import JobState
 from Imervue.plugin.status import status_registry
@@ -215,7 +216,7 @@ def apply_save_buttons(reject: Callable[[], None], apply_: Callable[[], None]) -
     row.addStretch(1)
     cancel = QPushButton(lang.get("export_cancel", "Cancel"))
     cancel.clicked.connect(reject)
-    apply_btn = QPushButton(lang.get("local_contrast_apply", "Apply & Save"))
+    apply_btn = QPushButton(mnemonic_safe(lang.get("local_contrast_apply", "Apply & Save")))
     apply_btn.clicked.connect(apply_)
     row.addWidget(cancel)
     row.addWidget(apply_btn)

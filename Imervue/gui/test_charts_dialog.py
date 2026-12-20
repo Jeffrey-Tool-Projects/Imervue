@@ -28,6 +28,7 @@ from Imervue.image.test_charts import (
     generate_chart,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -74,7 +75,7 @@ class TestChartsDialog(QDialog):
         row.addStretch(1)
         cancel = QPushButton(lang.get("export_cancel", "Cancel"))
         cancel.clicked.connect(self.reject)
-        generate = QPushButton(lang.get("testchart_generate", "Generate & Save"))
+        generate = QPushButton(mnemonic_safe(lang.get("testchart_generate", "Generate & Save")))
         generate.clicked.connect(self._generate)
         row.addWidget(cancel)
         row.addWidget(generate)

@@ -70,7 +70,8 @@ def test_file_menu_entries_in_order(window):
         _lang("main_window_open_image"), _lang("main_window_open_folder"),
         _lang("file_open_in_paint", "Open Current Image in Paint"),
         _lang("recent_menu_title", "Recent"),
-        _lang("bookmark_title", "Bookmarks"), _lang("tag_album_title", "Tags & Albums"), "",
+        _lang("bookmark_title", "Bookmarks"),
+        _lang("tag_album_title", "Tags & Albums").replace("&", "&&"), "",
         _lang("recycle_bin_title", "Recycle Bin"),
         _lang("file_menu_commit_pending", "Empty Pending Deletions to Recycle Bin ({count})…").format(
             count=0), "",

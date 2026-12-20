@@ -95,3 +95,16 @@ def test_real_dictionaries_round_trip_most_menu_strings():
     to_simplified = text_lookup(traditional_chinese_word_dict, chinese_word_dict,
                                 english_word_dict)
     assert all(isinstance(v, str) and v for v in to_simplified.values())
+
+
+def test_mnemonic_safe_doubles_every_ampersand():
+    from Imervue.multi_language.retranslation import mnemonic_safe
+    assert mnemonic_safe("Tags & Albums") == "Tags && Albums"
+    assert mnemonic_safe("No ampersand") == "No ampersand"
+
+
+def test_an_escaped_label_is_translated_and_escaped_again():
+    from Imervue.multi_language.retranslation import translate_text
+    lookup = {"Tags & Albums": "標籤 & 相簿", "Library & Metadata: ": "x"}
+    assert translate_text("Tags && Albums", lookup) == "標籤 && 相簿"
+    assert translate_text("Unknown && Thing", lookup) is None

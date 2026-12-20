@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 
 def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
@@ -84,7 +85,8 @@ def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, la
     bookmark_action.triggered.connect(lambda: _open_bookmarks(ui_we_want_to_set))
 
     # 標籤與相簿管理
-    tag_album_action = file_menu.addAction(lang.get("tag_album_title", "Tags & Albums"))
+    tag_album_action = file_menu.addAction(
+        mnemonic_safe(lang.get("tag_album_title", "Tags & Albums")))
     tag_album_action.triggered.connect(lambda: _open_tag_album(ui_we_want_to_set))
 
 

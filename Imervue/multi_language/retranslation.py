@@ -46,6 +46,15 @@ def merge_lookups(*lookups: Mapping[str, str]) -> dict[str, str]:
     return merged
 
 
+def mnemonic_safe(text: str) -> str:
+    """*text* for a menu, action or button label, its ``&`` shown as written.
+
+    Qt reads a single ``&`` as the mnemonic marker and hides it, so
+    "Tags & Albums" rendered as "Tags  Albums". Doubling it shows one ``&``.
+    """
+    return text.replace("&", "&&")
+
+
 def translate_text(text: str | None, lookup: Mapping[str, str]) -> str | None:
     """Return *text* in the new language, or ``None`` when it is not a known UI string.
 
@@ -59,6 +68,10 @@ def translate_text(text: str | None, lookup: Mapping[str, str]) -> str | None:
     exact = lookup.get(text)
     if exact is not None:
         return exact
+    if "&&" in text:
+        # A label shown through mnemonic_safe: translate it as written, escape again.
+        unescaped = translate_text(text.replace("&&", "&"), lookup)
+        return None if unescaped is None else mnemonic_safe(unescaped)
     core = text.strip()
     if not core:
         return None

@@ -16,6 +16,7 @@ from Imervue.gui.tag_album_logic import (
     TAG_CREATE, TAG_CREATE_FALLBACK, TAG_CREATE_PROMPT, TAG_NAME_FALLBACK, entered_name,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.user_settings.tags import (
     add_tag, add_to_album, create_album, create_tag, get_all_albums, get_all_tags,
     get_tags_for_image, remove_from_album, remove_tag,
@@ -34,7 +35,7 @@ def build_tag_submenu(main_gui: GPUImageView, path: str, parent_menu: QMenu):
     current_tags = get_tags_for_image(path)
 
     for tag_name in sorted(tags.keys()):
-        action = tag_menu.addAction(tag_name)
+        action = tag_menu.addAction(mnemonic_safe(tag_name))
         action.setCheckable(True)
         action.setChecked(tag_name in current_tags)
         action.triggered.connect(
@@ -57,7 +58,7 @@ def build_album_submenu(main_gui: GPUImageView, path: str, parent_menu: QMenu):
 
     for album_name in sorted(albums.keys()):
         in_album = path in albums[album_name]
-        action = album_menu.addAction(album_name)
+        action = album_menu.addAction(mnemonic_safe(album_name))
         action.setCheckable(True)
         action.setChecked(in_album)
         action.triggered.connect(
@@ -79,7 +80,7 @@ def build_batch_tag_album_submenu(main_gui: GPUImageView, paths: list[str], pare
     tag_menu = parent_menu.addMenu(lang.get("batch_tag_title", "Add to Tag"))
     tags = get_all_tags()
     for tag_name in sorted(tags.keys()):
-        action = tag_menu.addAction(tag_name)
+        action = tag_menu.addAction(mnemonic_safe(tag_name))
         action.triggered.connect(
             lambda checked, t=tag_name: _batch_add_tag(main_gui, t, paths)
         )
@@ -92,7 +93,7 @@ def build_batch_tag_album_submenu(main_gui: GPUImageView, paths: list[str], pare
     album_menu = parent_menu.addMenu(lang.get("batch_album_title", "Add to Album"))
     albums = get_all_albums()
     for album_name in sorted(albums.keys()):
-        action = album_menu.addAction(album_name)
+        action = album_menu.addAction(mnemonic_safe(album_name))
         action.triggered.connect(
             lambda checked, a=album_name: _batch_add_album(main_gui, a, paths)
         )

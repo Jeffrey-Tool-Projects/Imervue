@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMenu
 
 from Imervue.gpu_image_view.images.image_loader import open_path
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.user_settings.recent_image import clear_recent, add_recent_folder, add_recent_image
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
@@ -97,7 +98,7 @@ def _populate_recent(ui_we_want_to_set, folder_menu, image_menu):
             # surface the full path in the tooltip / status tip so the
             # user can disambiguate two folders with the same name.
             label = Path(path).name or path
-            action = folder_menu.addAction(icon, label)
+            action = folder_menu.addAction(icon, mnemonic_safe(label))
             action.setToolTip(path)
             action.setStatusTip(path)
             action.triggered.connect(
@@ -119,7 +120,7 @@ def _populate_recent(ui_we_want_to_set, folder_menu, image_menu):
             valid_images.append(path)
 
             label = Path(path).name or path
-            action = image_menu.addAction(label)
+            action = image_menu.addAction(mnemonic_safe(label))
             action.setToolTip(path)
             action.setStatusTip(path)
             action.triggered.connect(
