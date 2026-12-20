@@ -173,7 +173,7 @@ After opening a folder, all images are displayed as thumbnails.
    * - Enter full-size view
      - Left-click any thumbnail
    * - Change thumbnail size
-     - Menu ``Thumbnail Size`` > choose 128 / 256 / 512 / 1024
+     - Menu ``Thumbnail Size`` > choose 128 / 256 / 512 / 1024, or ``Ctrl`` + mouse wheel over the thumbnails
    * - Thumbnail density
      - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Hover preview popup

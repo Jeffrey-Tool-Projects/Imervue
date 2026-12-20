@@ -48,6 +48,14 @@ class ViewMouseMixin:
 
     def wheelEvent(self, event):  # NOSONAR - Qt event override
         delta = event.angleDelta().y()
+        if self.tile_grid_mode and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            # Ctrl+wheel resizes the thumbnails, as in file browsers.
+            if delta:
+                from Imervue.gpu_image_view.tile_layout import step_thumbnail_size
+                new_size = step_thumbnail_size(self.thumbnail_size, larger=delta > 0)
+                if new_size != self.thumbnail_size:
+                    self.main_window.change_tile_size(new_size if new_size is not None else "None")
+            return
         if self.tile_grid_mode:
             # 滾輪 → 上下捲動縮圖列表
             scroll_amount = delta / 2  # angleDelta 通常 ±120，/2 → ±60 px

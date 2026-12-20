@@ -122,3 +122,34 @@ def test_alt_up_opens_the_parent_folder(tmp_path):
     assert opened == [str(tmp_path)]
     window.breadcrumb = SimpleNamespace(current_path=lambda: "")
     assert MainWindowNavigationMixin.open_parent_folder(window) is False
+
+
+@pytest.mark.parametrize(("current", "larger", "expected"), [
+    (256, True, 512), (256, False, 128), (128, False, 128), (1024, True, None),
+    (None, True, None), (None, False, 1024), (300, True, 1024),
+])
+def test_ctrl_wheel_steps_the_thumbnail_size(current, larger, expected):
+    from Imervue.gpu_image_view.tile_layout import step_thumbnail_size
+    assert step_thumbnail_size(current, larger=larger) == expected
+
+
+def test_ctrl_wheel_on_the_wall_resizes_instead_of_scrolling():
+    from PySide6.QtCore import QPoint, Qt
+
+    from Imervue.gpu_image_view.view_mouse import ViewMouseMixin
+    sizes: list = []
+    view = SimpleNamespace(tile_grid_mode=True, thumbnail_size=256, grid_offset_y=0,
+                           main_window=SimpleNamespace(change_tile_size=sizes.append))
+    event = SimpleNamespace(angleDelta=lambda: QPoint(0, 120),
+                            modifiers=lambda: Qt.KeyboardModifier.ControlModifier)
+    ViewMouseMixin.wheelEvent(view, event)
+    assert sizes == [512] and view.grid_offset_y == 0
+
+
+@pytest.mark.parametrize(("shown", "title"), [
+    ("C:/photos/beach.jpg", "beach.jpg — Imervue"), ("C:/photos", "photos — Imervue"),
+    ("", "Imervue"),
+])
+def test_the_window_title_names_what_is_open(shown, title):
+    from Imervue.gpu_image_view.status_info import window_title
+    assert window_title(shown) == title

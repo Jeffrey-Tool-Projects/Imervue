@@ -239,6 +239,15 @@ def _add_tile_size_entries(ui_we_want_to_set: ImervueMainWindow, view_menu: QMen
     """Exclusive thumbnail-size choices, the active one checked."""
     tile_group = QActionGroup(ui_we_want_to_set)
     tile_group.setExclusive(True)
+    sizes_by_action: list = []
+
+    def sync_checks() -> None:
+        # Ctrl+wheel can change the size without this menu: tick the current one on opening.
+        current = ui_we_want_to_set.viewer.thumbnail_size
+        for action, size in sizes_by_action:
+            action.setChecked(is_active_thumbnail_choice(size, current))
+
+    view_menu.aboutToShow.connect(sync_checks)
 
     thumbnail_size = [128, 256, 512, 1024, "None"]
 
@@ -254,6 +263,7 @@ def _add_tile_size_entries(ui_we_want_to_set: ImervueMainWindow, view_menu: QMen
             action.setChecked(True)
 
         tile_group.addAction(action)
+        sizes_by_action.append((action, size))
 
         action.triggered.connect(
             lambda checked, s=size: ui_we_want_to_set.change_tile_size(s)

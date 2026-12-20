@@ -918,7 +918,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 | Left Drag | Rectangle multi-select in grid |
 | Long Press (500 ms) | Enter tile selection mode |
 | Middle Drag | Pan in deep zoom (a plain left drag pans too, as does a two-finger touchpad scroll; Ctrl+left drag zooms into the framed region) |
-| Scroll Wheel | Zoom in/out or scroll |
+| Scroll Wheel | Zoom in/out or scroll (Ctrl+wheel on the thumbnail wall changes the thumbnail size) |
 | Right Click | Context menu for the image or the tile under the pointer (the Menu key or Shift+F10 opens it from the keyboard) |
 | Pinch | Zoom in/out in deep zoom |
 | Horizontal Swipe | Previous / next image |

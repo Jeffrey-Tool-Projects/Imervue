@@ -169,7 +169,7 @@ Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas.
    * - Entrar em visualização em tamanho real
      - Clique com o botão esquerdo em qualquer miniatura
    * - Alterar tamanho da miniatura
-     - Menu ``Tamanho da Miniatura`` > escolha 128 / 256 / 512 / 1024
+     - Menu ``Tamanho da Miniatura`` > escolha 128 / 256 / 512 / 1024, ou ``Ctrl`` + roda do mouse sobre as miniaturas
    * - Densidade das miniaturas
      - ``Tamanho da Miniatura`` > ``Densidade da Miniatura`` > Compacta / Padrão / Espaçada
    * - Pop-up de pré-visualização ao passar o mouse

@@ -170,7 +170,7 @@ Une fois un dossier ouvert, toutes les images s'affichent sous forme de vignette
    * - Passer en vue pleine taille
      - Clic gauche sur une vignette
    * - Modifier la taille des vignettes
-     - Menu ``Taille des vignettes`` > choisir 128 / 256 / 512 / 1024
+     - Menu ``Taille des vignettes`` > choisir 128 / 256 / 512 / 1024, ou ``Ctrl`` + molette de la souris sur les vignettes
    * - Densité des vignettes
      - ``Taille des vignettes`` > ``Densité des vignettes`` > Compacte / Standard / Aérée
    * - Aperçu au survol

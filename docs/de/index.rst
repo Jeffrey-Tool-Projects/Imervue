@@ -170,7 +170,7 @@ Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeig
    * - In Vollansicht wechseln
      - Linksklick auf eine Miniaturansicht
    * - Miniaturansichtgröße ändern
-     - Menü ``Miniaturansichtgröße`` > 128 / 256 / 512 / 1024 wählen
+     - Menü ``Miniaturansichtgröße`` > 128 / 256 / 512 / 1024 wählen, oder ``Ctrl`` + Mausrad über den Vorschaubildern
    * - Miniaturansichtdichte
      - ``Miniaturansichtgröße`` > ``Dichte`` > Kompakt / Standard / Locker
    * - Hover-Vorschau-Popup

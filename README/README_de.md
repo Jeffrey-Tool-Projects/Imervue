@@ -909,7 +909,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 | Linksdrag | Rechteck-Mehrfachauswahl im Grid |
 | Long Press (500 ms) | Tile-Selektionsmodus betreten |
 | Mitteldrag | Pan in Deep Zoom (auch Ziehen mit der linken Taste und Zwei-Finger-Scrollen auf dem Touchpad schwenken; Ctrl+Ziehen zoomt in den eingerahmten Bereich) |
-| Scrollrad | Zoomen oder Scrollen |
+| Scrollrad | Zoomen oder Scrollen (Ctrl+Mausrad auf der Vorschauwand ändert die Vorschaugröße) |
 | Rechtsklick | Kontextmenü für das Bild oder das Tile unter dem Zeiger (die Menütaste oder Shift+F10 öffnet es per Tastatur) |
 | Pinch | Zoomen in Deep Zoom |
 | Horizontaler Swipe | Voriges / nächstes Bild |

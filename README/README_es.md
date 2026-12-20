@@ -910,7 +910,7 @@ En un vídeo, las mismas teclas reproducen / pausan, saltan 5 segundos atrás / 
 | Arrastre izquierdo | Selección rectangular múltiple en cuadrícula |
 | Pulsación larga (500 ms) | Entrar en modo de selección de mosaicos |
 | Arrastre del botón medio | Paneo en deep zoom (arrastrar con el botón izquierdo y desplazar con dos dedos en el touchpad también desplazan; Ctrl+arrastrar amplía la zona enmarcada) |
-| Rueda de desplazamiento | Acercar/alejar o desplazar |
+| Rueda de desplazamiento | Acercar/alejar o desplazar (Ctrl+rueda en el muro de miniaturas cambia su tamaño) |
 | Clic derecho | Menú contextual de la imagen o del mosaico bajo el puntero (la tecla Menú o Shift+F10 lo abre desde el teclado) |
 | Pellizco | Acercar/alejar en deep zoom |
 | Deslizamiento horizontal | Imagen anterior / siguiente |

@@ -171,7 +171,7 @@ Tras abrir una carpeta, todas las imágenes se muestran como miniaturas.
    * - Entrar en vista a tamaño completo
      - Clic izquierdo en cualquier miniatura
    * - Cambiar el tamaño de las miniaturas
-     - Menú ``Thumbnail Size`` > elija 128 / 256 / 512 / 1024
+     - Menú ``Thumbnail Size`` > elija 128 / 256 / 512 / 1024, o ``Ctrl`` + rueda del ratón sobre las miniaturas
    * - Densidad de miniaturas
      - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Vista previa al pasar el cursor

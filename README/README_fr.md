@@ -862,7 +862,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | Glisser gauche | Multi-sélection rectangulaire dans la grille |
 | Appui long (500 ms) | Entrer en mode sélection de tuiles |
 | Glisser milieu | Panoramique en deep zoom (un glisser au bouton gauche et un défilement à deux doigts sur le pavé tactile déplacent aussi ; Ctrl+glisser agrandit la zone encadrée) |
-| Molette | Zoom avant/arrière ou défilement |
+| Molette | Zoom avant/arrière ou défilement (Ctrl+molette sur le mur de vignettes change leur taille) |
 | Clic droit | Menu contextuel de l'image ou de la tuile sous le pointeur (la touche Menu ou Shift+F10 l'ouvre au clavier) |
 | Pincement | Zoom avant/arrière en deep zoom |
 | Balayage horizontal | Image précédente / suivante |

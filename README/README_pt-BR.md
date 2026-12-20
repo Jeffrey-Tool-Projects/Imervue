@@ -890,7 +890,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 | Arrasto esquerdo | Multi-seleção retangular na grade |
 | Pressionar e segurar (500 ms) | Entrar no modo de seleção de tiles |
 | Arrasto do meio | Pan em deep zoom (arrastar com o botão esquerdo e rolar com dois dedos no touchpad também deslocam; Ctrl+arrastar amplia a área enquadrada) |
-| Roda de rolagem | Zoom in/out ou rolagem |
+| Roda de rolagem | Zoom in/out ou rolagem (Ctrl+roda no mural de miniaturas muda o tamanho delas) |
 | Clique direito | Menu de contexto da imagem ou do tile sob o ponteiro (a tecla Menu ou Shift+F10 o abre pelo teclado) |
 | Pinça | Zoom in/out em deep zoom |
 | Deslizar horizontal | Imagem anterior / próxima |
