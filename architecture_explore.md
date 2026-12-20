@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-21 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `ux-menus` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-21 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 979 | 180,027 |
+| `tests/` | 979 | 180,055 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
 | `Imervue/gui/` | 274 | 43,816 |
 | `Imervue/image/` | 154 | 16,381 |
@@ -85,9 +85,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
 | `plugins/`（19 個外掛） | 94 | 17,052 |
-| `scripts/`（開發與發佈工具） | 14 | 2,209 |
+| `scripts/`（開發與發佈工具） | 14 | 2,227 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,081** | **370,328** |
+| **總計** | **2,081** | **370,374** |
 
 其中 `Imervue/` 套件本身 994 檔 / 171,040 行。
 
