@@ -6,6 +6,9 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 ## Open
 
+- `tests/test_modern_remaining_tabs.py` fails 3 cases locally (CI skips the file): the Desktop Pet panels are Rigora's `PanelScrollArea`, not Imervue's, and a Puppet slider is 280 px wide where the test wants `scaled_px(200)` at 150 %. Already failing at 8b0d6b8e, before the UX overhaul; it follows the installed Rigora version.
+  Next: decide whether the test should accept Rigora's scroll area and its slider width, or Imervue should wrap the Rigora panels.
+
 - [BLOCKED] Codacy file-complexity threshold: every runtime file that scored 80 or more is split (PR #111, fix/main-quality). Hosted Codacy still flags files above the current threshold of 20; at 60 about 50 files would remain, at 50 about 88.
   Next: the owner raises the threshold in the Codacy repository quality settings (the environment Codacy token returns HTTP 401 here), then decide whether the 60-80 band needs another pass. canvas_render.py remains at 68.
 
