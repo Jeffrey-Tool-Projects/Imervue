@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 956 | 176,195 |
+| `tests/` | 957 | 176,223 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 236 | 45,659 |
-| `Imervue/gui/` | 263 | 41,777 |
+| `Imervue/gui/` | 264 | 41,817 |
 | `Imervue/image/` | 154 | 16,330 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,617 |
 | `Imervue/multi_language/` | 9 | 17,167 |
@@ -87,9 +87,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 16,878 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,036** | **361,677** |
+| **總計** | **2,038** | **361,745** |
 
-其中 `Imervue/` 套件本身 972 檔 / 166,395 行。
+其中 `Imervue/` 套件本身 973 檔 / 166,435 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -651,7 +651,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 456 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-263 個檔、41,777 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+264 個檔、41,817 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -664,6 +664,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `develop_canvas_save.py` | 158 | `DevelopCanvasSaveMixin`：套用裁切、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
 | `develop_save_controls.py` | 93 | `DevelopSaveControlsMixin`：共用覆寫／副本操作、目的路徑與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
+| `modeless.py` | 35 | 非強制回應面板：`show_modeless` 每個視窗每種面板一個，已開則帶到前面，關閉即刪除（Tags & Albums、Staging Tray、Auto-Tag） |
 | `muted_text.py` | 60 | 提示文字顏色：把主題文字色往視窗背景淡化，但保持至少 4.5:1 對比（`faded_text`、`contrast_ratio`、`hint_style`）；取代各處寫死的 `#888` |
 | `paint_recovery_notice.py` | 60 | 啟動時由主視窗提示 Paint 有可還原的自動存檔（`offer_paint_recovery`，20 秒、附「還原」按鈕開 Paint 並 `restore_all_autosaves`）；工作區不再重複提示 |
 | `paint_menu_visibility.py` | 62 | Paint 分頁隱藏視窗選單列（`main_menu_visible`、`sync_main_menu_bar`；設定 `paint_shows_main_menu` 由 Paint「View > Show Imervue Menu Bar」切換），每個工作階段第一次開 Paint 以附「顯示」按鈕的 toast 說明怎麼叫回來 |
@@ -821,12 +822,12 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 相片庫 / 中繼資料 / 搜尋
 
 `library_search_dialog.py`(264) 多選或全部加入 Photo Workflow，重新開啟保留條件與結果 · `smart_albums_dialog.py`(298) · `semantic_search_dialog.py`(221) ·
-`similar_search_dialog.py`(104) · `advanced_filter_dialog.py`(286) · `tag_album_dialog.py`(128) Tags & Albums 外殼（新增／改名檢查名稱、Clean Up… 清掉已不存在的檔案並合併只差大小寫的名稱；re-export 右鍵子選單 `build_*`） · `tag_album_tags.py`(178) `TagTabMixin` Tags 分頁（建立／改名／刪除、移除圖片後保留選取、Show in Viewer） · `tag_album_albums.py`(169) `AlbumTabMixin` Albums 分頁 · `tag_album_menus.py`(180) 右鍵 Tags／Albums 子選單與批次加入（切換、+ New…、toast） · `tag_album_logic.py`(66) 純邏輯：列標籤、名稱輸入、可檢視檔案、Clean Up 摘要與共用翻譯鍵 ·
-`tag_filter_dialog.py`(165) · `hierarchical_tags_dialog.py`(190) · `auto_tag_dialog.py`(157，WorkerHost 非阻塞關閉與逐張取消) ·
+`similar_search_dialog.py`(104) · `advanced_filter_dialog.py`(286) · `tag_album_dialog.py`(129) Tags & Albums 外殼（新增／改名檢查名稱、Clean Up… 清掉已不存在的檔案並合併只差大小寫的名稱；re-export 右鍵子選單 `build_*`） · `tag_album_tags.py`(178) `TagTabMixin` Tags 分頁（建立／改名／刪除、移除圖片後保留選取、Show in Viewer） · `tag_album_albums.py`(169) `AlbumTabMixin` Albums 分頁 · `tag_album_menus.py`(180) 右鍵 Tags／Albums 子選單與批次加入（切換、+ New…、toast） · `tag_album_logic.py`(66) 純邏輯：列標籤、名稱輸入、可檢視檔案、Clean Up 摘要與共用翻譯鍵 ·
+`tag_filter_dialog.py`(165) · `hierarchical_tags_dialog.py`(190) · `auto_tag_dialog.py`(159，WorkerHost 非阻塞關閉與逐張取消) ·
 `keyword_editor_dialog.py`(217) · `keyword_vocabulary_dialog.py`(70) · `exif_editor.py`(217) EXIF 編輯對話框（外殼；讀寫在 `image/exif_fields`，不支援的格式顯示說明；Describe 以 `CaptionWorker`〔QRunnable〕向本機 Ollama 要描述填入 Description） ·
 `gps_geotag_dialog.py`(90) · `gpx_geotag_dialog.py`(184) 用 GPX 軌跡對整批相片寫 GPS（時區、間隔上限、內插） · `capture_time_dialog.py`(193) 整批位移 EXIF 拍攝時間（輸入位移或第一張的正確時間） · `metadata_template_dialog.py`(179) 把記住的標題／描述／關鍵字範本（含 `{token}`）蓋到整批相片 · `map_view_dialog.py`(180) OSM 底圖 · `calendar_view_dialog.py`(108) ·
 `events_dialog.py`(50) · `metadata_export_dialog.py`(94) · `xmp_sidecar_dialog.py`(125) ·
-`bookmark_dialog.py`(345) · `staging_tray_dialog.py`(180) · `reference_panel_dialog.py`(299) ·
+`bookmark_dialog.py`(345) · `staging_tray_dialog.py`(182) · `reference_panel_dialog.py`(299) ·
 `image_statistics_dialog.py`(90) · `quality_report_dialog.py`(61) · `image_inspector_dialog.py`(84) 波形/parade/false colour/focus peaking ·
 `ocr_dialog.py`(118)
 

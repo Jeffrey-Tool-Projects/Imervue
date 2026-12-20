@@ -143,18 +143,17 @@ def test_the_submenu_builders_are_reexported():
         assert name in mod.__all__
 
 
-def test_open_tag_album_dialog_execs_the_dialog(monkeypatch):
-    built = []
+def test_open_tag_album_dialog_shows_one_modeless_panel(monkeypatch):
+    """It was modal, so the wall could not be used while tagging."""
+    from types import SimpleNamespace
 
-    class _Fake:
-        def __init__(self, gui):
-            built.append(gui)
-
-        def exec(self):
-            built.append("exec")
-    monkeypatch.setattr(mod, "TagAlbumDialog", _Fake)
-    mod.open_tag_album_dialog("gui")
-    assert built == ["gui", "exec"]
+    from Imervue.gui import modeless
+    shown = []
+    monkeypatch.setattr(modeless, "show_modeless",
+                        lambda owner, key, factory: shown.append((owner, key)) or factory)
+    window = object()
+    mod.open_tag_album_dialog(SimpleNamespace(main_window=window))
+    assert shown == [(window, "tag_album")]
 
 
 # ---------------------------------------------------------------------------

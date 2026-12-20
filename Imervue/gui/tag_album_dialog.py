@@ -46,8 +46,9 @@ __all__ = [
 
 
 def open_tag_album_dialog(main_gui: GPUImageView):
-    dlg = TagAlbumDialog(main_gui)
-    dlg.exec()
+    """Open Tags & Albums beside the wall, which stays usable (one per window)."""
+    from Imervue.gui.modeless import show_modeless
+    return show_modeless(main_gui.main_window, "tag_album", lambda: TagAlbumDialog(main_gui))
 
 
 class TagAlbumDialog(TagTabMixin, AlbumTabMixin, QDialog):
