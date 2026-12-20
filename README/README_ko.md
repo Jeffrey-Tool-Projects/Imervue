@@ -917,6 +917,7 @@ Modern Dark와 Modern Light는 더 명확한 탐색, 패널 구분 및 키보드
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — 명명된 창 레이아웃 저장 / 로드 / 이름 변경
+- **Restore Overwritten Files…** — Imervue가 덮어쓴 사진(원본에 저장한 편집이나 주석, 제거하거나 다시 쓴 메타데이터, 다시 인코딩한 회전)을 되돌립니다. 복원도 되돌릴 수 있습니다
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (커스터마이즈 가능한 바인딩)
 - Exit

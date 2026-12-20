@@ -2220,6 +2220,8 @@ caixa de diálogo suporta Salvar Atual, Carregar, Renomear e Excluir. Espaços
 de trabalho persistem em ``user_setting.json`` (sob a chave ``workspaces``)
 e sobrevivem entre sessões.
 
+Antes de o Imervue sobrescrever uma foto — uma edição ou anotações salvas sobre o original, metadados removidos ou reescritos no lugar, uma rotação que precisa ser recodificada —, ele guarda uma cópia. ``Arquivo`` > ``Restore Overwritten Files…`` lista as cópias, da mais recente para a mais antiga, e devolve uma; a foto como estava também é guardada, então uma restauração pode ser desfeita. As 200 cópias mais recentes são mantidas, até 2 GB.
+
 .. tip::
    Construa um espaço de trabalho **Browse** com uma árvore larga ao lado
    do visualizador, e um espaço **Focus** separado com a árvore arrastada

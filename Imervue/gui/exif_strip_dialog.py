@@ -29,6 +29,7 @@ from Imervue.image.in_place_save import can_rewrite_in_place, in_place_format
 from Imervue.image.recipe_store import carry_recipe
 from Imervue.image.shown import as_shown
 from Imervue.system.atomic_write import replace_atomically
+from Imervue.system.overwrite_journal import OP_STRIP, keep_before_overwrite
 from Imervue.system.free_names import free_names
 from Imervue.gui.dialog_rows import confirm, folder_picker_row
 from Imervue.plugin.worker_host import WorkerHostMixin
@@ -111,6 +112,7 @@ def strip_exif(path: str, *, remove_all: bool = True,
         # Modify recipe stays with it (it applies to the upright pixels baked
         # in here, and the rewrite changes the identity it is keyed by).
         def write() -> bool:
+            keep_before_overwrite(path, OP_STRIP)
             replace_atomically(path, lambda tmp: clean.save(tmp, **save_kwargs))
             return True
 

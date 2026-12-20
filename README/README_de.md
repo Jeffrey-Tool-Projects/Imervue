@@ -966,6 +966,7 @@ Bei einem Video spielen / pausieren dieselben Tasten, springen 5 Sekunden zurüc
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — benannte Fenster-Layouts speichern / laden / umbenennen
+- **Restore Overwritten Files…** — stellt ein Foto wieder her, das Imervue überschrieben hat (über das Original gespeicherte Bearbeitung oder Anmerkungen, entfernte oder geänderte Metadaten, neu kodierte Drehung); auch die Wiederherstellung lässt sich rückgängig machen
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (anpassbare Bindings)
 - Exit

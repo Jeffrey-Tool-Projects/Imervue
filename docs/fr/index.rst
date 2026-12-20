@@ -2260,6 +2260,8 @@ pas. La boîte de dialogue prend en charge Enregistrer l'actuel, Charger, Renomm
 et Supprimer. Les espaces de travail sont conservés dans ``user_setting.json`` (sous la clé
 ``workspaces``) et survivent aux sessions.
 
+Avant qu'Imervue n'écrase une photo — une modification ou des annotations enregistrées sur l'original, des métadonnées supprimées ou réécrites sur place, une rotation à réencoder —, il en garde une copie. ``Fichier`` > ``Restore Overwritten Files…`` liste les copies, la plus récente d'abord, et en remet une ; la photo telle qu'elle était est gardée aussi, donc une restauration peut être annulée. Les 200 copies les plus récentes sont conservées, dans la limite de 2 Go.
+
 .. tip::
    Construisez un espace de travail **Browse** avec un arbre large à côté de la visionneuse, et un
    espace de travail **Focus** distinct avec l'arbre resserré et les docks inutiles

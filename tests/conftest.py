@@ -420,6 +420,18 @@ def _answer_yes_once(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_overwrite_journal(tmp_path_factory, monkeypatch):
+    """Keep the copies Imervue makes before writing over a photo in a folder of the test's own.
+
+    Every in-place save copies the file aside first; without this a test
+    would fill the developer's own restore list. The folder is not under
+    ``tmp_path``, which tests list to check what a tool wrote.
+    """
+    folder = tmp_path_factory.mktemp("overwritten")
+    monkeypatch.setattr("Imervue.system.overwrite_journal.journal_dir", lambda: folder)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_paint_autosave_dir(tmp_path, monkeypatch):
     """Point Paint's default autosave folder at the test's own directory.
 

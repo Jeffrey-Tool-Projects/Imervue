@@ -965,6 +965,7 @@ Modern Dark и Modern Light отличаются более ясной нави�
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — сохранение / загрузка / переименование именованных макетов окон
+- **Restore Overwritten Files…** — возвращает фото, которое Imervue перезаписал (правка или аннотации, сохранённые поверх оригинала, удалённые или изменённые метаданные, перекодированный поворот); восстановление тоже можно отменить
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (настраиваемые привязки)
 - Exit

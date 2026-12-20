@@ -2189,6 +2189,8 @@ you flip between saved layouts. The dock layouts of the Imervue and Modify tabs 
 ``user_setting.json`` (under the ``workspaces`` key) and survive across
 sessions.
 
+Before Imervue writes over a photo — an edit or annotations saved over the original, metadata stripped or rewritten in place, a rotation it has to re-encode — it keeps a copy. ``File`` > ``Restore Overwritten Files…`` lists the copies, newest first, and puts one back; the photo as it was is kept as well, so a restore can be undone. The newest 200 copies are kept, within 2 GB.
+
 .. tip::
    Build a **Browse** workspace with a wide tree beside the viewer, and a
    separate **Focus** workspace with the tree dragged narrow and the docks you

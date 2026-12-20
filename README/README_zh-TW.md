@@ -918,6 +918,7 @@ Modern Dark 與 Modern Light 採用更清楚的導覽、面板層次與鍵盤焦
 - File Association（Windows）
 - **Session** — Save / Load
 - **Window Layouts…** — 儲存 / 載入 / 重命名命名視窗佈局
+- **Restore Overwritten Files…** — 還原被 Imervue 覆寫的照片（存回原檔的編輯或註解、移除或改寫的中繼資料、重新編碼的旋轉）；還原本身也可以復原
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts（可自訂綁定）
 - Exit

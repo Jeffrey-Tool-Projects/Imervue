@@ -916,6 +916,7 @@ Modern Dark と Modern Light は、わかりやすいナビゲーション、パ
 - File Association(Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — 名前付きウィンドウレイアウトを保存 / 読み込み / リネーム
+- **Restore Overwritten Files…** — Imervue が上書きした写真（元ファイルに保存した編集や注釈、削除・書き換えたメタデータ、再エンコードした回転）を元に戻します。復元も元に戻せます
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts(カスタマイズ可能なバインディング)
 - Exit

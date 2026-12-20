@@ -2256,6 +2256,8 @@ Presets de diseño de espacio de trabajo
 espacios de trabajo persisten en ``user_setting.json`` (bajo la clave ``workspaces``) y
 sobreviven entre sesiones.
 
+Antes de que Imervue sobrescriba una foto —una edición o anotaciones guardadas sobre el original, metadatos eliminados o reescritos en el sitio, un giro que tiene que recodificar— guarda una copia. ``File`` > ``Restore Overwritten Files…`` enumera las copias, la más reciente primero, y devuelve una; la foto tal como estaba también se guarda, así que una restauración se puede deshacer. Se conservan las 200 copias más recientes, hasta 2 GB.
+
 .. tip::
    Construya un espacio de trabajo **Browse** con un árbol ancho junto al visor, y un
    espacio de trabajo **Focus** separado con el árbol arrastrado hasta quedar estrecho y

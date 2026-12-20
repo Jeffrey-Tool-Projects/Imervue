@@ -919,6 +919,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — enregistrer / charger / renommer des mises en page de fenêtre nommées
+- **Restore Overwritten Files…** — remet une photo qu'Imervue a écrasée (modification ou annotations enregistrées sur l'original, métadonnées supprimées ou réécrites, rotation réencodée) ; la restauration peut elle aussi être annulée
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (raccourcis personnalisables)
 - Exit

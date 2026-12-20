@@ -947,6 +947,7 @@ Em um vídeo, as mesmas teclas tocam / pausam, voltam / avançam 5 segundos e mu
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — salvar / carregar / renomear layouts de janela nomeados
+- **Restore Overwritten Files…** — devolve uma foto que o Imervue sobrescreveu (edição ou anotações salvas sobre o original, metadados removidos ou reescritos, rotação recodificada); a restauração também pode ser desfeita
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (vinculações customizáveis)
 - Exit

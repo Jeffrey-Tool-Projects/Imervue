@@ -975,6 +975,7 @@ On a video the same keys play / pause, seek 5 seconds back / forward and change 
 - File Association (Windows)
 - **Session** — Save / Load
 - **Window Layouts…** — save / load / rename named window layouts
+- **Restore Overwritten Files…** — puts back a photo Imervue wrote over (an edit or annotations saved over the original, metadata stripped or rewritten, a re-encoded rotation); the restore can be undone too
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (customisable bindings)
 - Exit

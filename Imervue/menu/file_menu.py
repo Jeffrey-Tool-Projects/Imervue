@@ -196,6 +196,10 @@ def _add_session_and_editor_entries(
         lang.get("workspace_menu", "Window Layouts…"))
     workspace_action.triggered.connect(
         lambda: _open_workspaces(ui_we_want_to_set))
+    journal_action = file_menu.addAction(
+        lang.get("journal_menu", "Restore Overwritten Files…"))
+    journal_action.triggered.connect(
+        lambda: _open_overwrite_journal(ui_we_want_to_set))
 
     # 外部編輯器
     editors_action = file_menu.addAction(
@@ -555,6 +559,11 @@ def _load_session(ui: ImervueMainWindow) -> None:
 def _open_workspaces(ui: ImervueMainWindow) -> None:
     from Imervue.gui.workspace_dialog import open_workspace_dialog
     open_workspace_dialog(ui)
+
+
+def _open_overwrite_journal(ui: ImervueMainWindow) -> None:
+    from Imervue.gui.overwrite_journal_dialog import open_overwrite_journal
+    open_overwrite_journal(ui)
 
 
 def _open_external_editors_settings(ui: ImervueMainWindow) -> None:

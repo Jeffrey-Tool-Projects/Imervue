@@ -2287,6 +2287,8 @@ werden ebenfalls gespeichert, der aktive Tab nicht. Der Dialog unterstützt Aktu
 Laden, Umbenennen und Löschen. Workspaces bleiben in ``user_setting.json``
 (unter dem Schlüssel ``workspaces``) erhalten und überstehen Sitzungen hinweg.
 
+Bevor Imervue ein Foto überschreibt — eine Bearbeitung oder Anmerkungen über dem Original, Metadaten, die an Ort und Stelle entfernt oder geändert werden, eine Drehung, die neu kodiert werden muss —, legt es eine Kopie ab. ``Datei`` > ``Restore Overwritten Files…`` listet die Kopien, die neueste zuerst, und legt eine zurück; das Foto im aktuellen Zustand wird ebenfalls aufbewahrt, sodass sich eine Wiederherstellung rückgängig machen lässt. Die neuesten 200 Kopien bleiben erhalten, bis zu 2 GB.
+
 .. tip::
    Bauen Sie einen **Browse**-Workspace mit breitem Baum neben dem Betrachter,
    und einen separaten **Focus**-Workspace mit schmal gezogenem Baum und
