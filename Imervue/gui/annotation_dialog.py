@@ -184,6 +184,12 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         self._undo_stack = QUndoStack(self)
         self._canvas = AnnotationCanvas(base, self._undo_stack, self)
 
+        # ---------- Style ----------
+        # 不強制黑底（會跟使用者整體 theme 打架），只對幾個關鍵區塊加背景色
+        # 與邊框，讓它看起來有 "多面板編輯器" 的分區感。Set before the panels are
+        # built: the tool buttons are measured for their labels as the sheet draws them.
+        self.setStyleSheet(_EDITOR_STYLE_SHEET)
+
         # ---------- Root layout ----------
         root = QVBoxLayout(self)
         root.setContentsMargins(0, 0, 0, 0)
@@ -201,10 +207,6 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         self._status_bar = self._build_status_bar()
         root.addWidget(self._status_bar)
 
-        # ---------- Style ----------
-        # 不強制黑底（會跟使用者整體 theme 打架），只對幾個關鍵區塊加背景色
-        # 與邊框，讓它看起來有 "多面板編輯器" 的分區感。
-        self.setStyleSheet(_EDITOR_STYLE_SHEET)
 
         # Connect canvas signals to status bar / property panel updates.
         self._canvas.cursor_image_pos.connect(self._on_cursor_moved)
