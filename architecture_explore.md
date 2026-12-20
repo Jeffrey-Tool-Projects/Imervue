@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 978 | 179,978 |
+| `tests/` | 979 | 180,027 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
-| `Imervue/gui/` | 274 | 43,814 |
+| `Imervue/gui/` | 274 | 43,816 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
 | `Imervue/multi_language/` | 9 | 18,047 |
@@ -81,15 +81,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/plugin/` | 24 | 3,526 |
 | `Imervue/system/` | 38 | 4,145 |
 | `Imervue/export/` | 8 | 1,036 |
-| `Imervue/user_settings/` | 10 | 1,301 |
+| `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
 | `plugins/`（19 個外掛） | 94 | 17,052 |
 | `scripts/`（開發與發佈工具） | 14 | 2,209 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,079** | **370,242** |
+| **總計** | **2,081** | **370,328** |
 
-其中 `Imervue/` 套件本身 993 檔 / 171,003 行。
+其中 `Imervue/` 套件本身 994 檔 / 171,040 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -291,7 +291,8 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `user_setting_dict.py` | 382 | **全域設定字典**。多帳號（profile）容器、v1→v2 自動遷移、去抖非同步存檔；RLock 序列化 profile 快照、CRUD／切換與持久化，寫入成功才更新記憶體狀態；atomic JSON writer（`.tmp` + `os.replace`）；啟動時讀不到的設定檔交給 `UnreadableFileGuard` 看守（所有寫設定檔的路徑都走 `_save_settings`）；`unreadable_settings_file()` 給啟動時的警告用 |
+| `user_setting_dict.py` | 292 | **全域設定字典**。多帳號（profile）容器、v1→v2 自動遷移、去抖非同步存檔；RLock 序列化 profile 快照、建立／刪除／改名／切換移到 `profiles.py`（此處以模組 `__getattr__` 延遲轉出）與持久化，寫入成功才更新記憶體狀態；atomic JSON writer（`.tmp` + `os.replace`）；啟動時讀不到的設定檔交給 `UnreadableFileGuard` 看守（所有寫設定檔的路徑都走 `_save_settings`）；`unreadable_settings_file()` 給啟動時的警告用 |
+| `profiles.py` | 125 | 設定 profile 的建立／刪除／改名／切換（自 `user_setting_dict` 拆出）：先存目前 profile、再改寫多 profile 檔，檔案寫成功才改記憶體中的清單；經 `_store.<name>` 呼叫，測試替換的存檔函式同樣生效 |
 | `bookmark.py` | 90 | 跨資料夾書籤 / 收藏集合 |
 | `code_replacements.py` | 69 | 片語展開（caption、keyword 用的縮寫） |
 | `color_labels.py` | 120 | 每圖色標籤（紅/黃/綠/藍/紫），與五星評分獨立 |
@@ -652,7 +653,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-274 個檔、43,814 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+274 個檔、43,816 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -841,7 +842,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 設定 / 系統
 
-`preferences_dialog.py`(397) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(527) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(206) 多帳號 ·
+`preferences_dialog.py`(397) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(527) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
 `workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)

@@ -12,8 +12,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] Interpreter verification can block inside Windows process creation for an invalid executable, before its subprocess timeout applies.
   Next: find a reproducer first. On 2026-12-09 `_verify_python` returned False within 40 ms, on the main thread and on a worker thread, for a text file, 64 zero bytes, a truncated `MZ` header, `MZ` plus garbage and an empty file, all named `.exe`. Without a case that blocks, a thread-bounded probe would only add a leaked thread; no OS dialog cause has been established.
 
-- After the dev merge, user_setting_dict.py measures 83 locally; hosted Codacy previously scored it 76. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
-  Next: check their hosted scores once the merge lands on main and split the remaining Imervue module if it reaches 80.
+- user_setting_dict.py now measures 45 locally after the profile changes moved to profiles.py (38); it scored 76 on hosted Codacy before. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
+  Next: once the dev merge lands on main, confirm the hosted scores of both files are under 80.
 
 - [UNVERIFIED] C++ kernels, macOS x86_64 wheels: they are cross-built on an arm64 runner and were never loaded; the other 14 native wheels load on their runners, and `Imervue` 1.0.110 shipped all 16.
   Next: on an Intel Mac or an x86_64 Python under Rosetta, put the x86_64 wheels in a folder and run `python scripts/native_wheels.py check <folder>`, which loads the one that Python can install.
