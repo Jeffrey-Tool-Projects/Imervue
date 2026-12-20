@@ -30,7 +30,8 @@ class TabStripMixin:
         self._new_tab_btn.setText("+")
         self._new_tab_btn.setAutoRaise(True)
         self._new_tab_btn.setToolTip(
-            lang.get("paint_tab_new_tooltip", "New tab of the default size; {shortcut} asks for the size").format(
+            lang.get("paint_tab_new_tooltip",
+                     "New tab of the default size; {shortcut} asks for the size").format(
                 shortcut=NEW_CANVAS_SHORTCUT,
             ),
         )
