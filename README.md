@@ -451,7 +451,7 @@ The **Bucket** dock's **Base colours on a new layer** gives every closed region 
 
 The **Gradient** tool paints foreground → background, or a gradient of your own: pick it under **Colours** in the Options bar, and **Edit…** there opens the gradient editor, where each gradient has a name and colour stops (each with a position and a colour with opacity) that you add, move, recolour and remove. Your gradients are kept between sessions.
 
-Single-letter shortcuts: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` for shape variants. Hold `Shift` while dragging a rectangle, ellipse or rectangular selection to make it square / round, or a line to keep it at a 45° step; `Esc` drops the shape, selection or crop being dragged.
+Single-letter shortcuts: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` for shape variants. Hold `Shift` while dragging a rectangle, ellipse or rectangular selection to make it square / round, or a line to keep it at a 45° step; `Esc` drops the shape, selection or crop being dragged. Hold a tool key (say `E` while drawing) to borrow that tool; letting go returns to the one before, and a quick tap switches as usual.
 
 ### Brushes
 

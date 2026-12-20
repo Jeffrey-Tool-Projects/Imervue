@@ -2599,7 +2599,7 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Aba Paint seguinte / anterior
 
-As teclas das ferramentas estão listadas em *Paleta de Ferramentas (Tira Esquerda)*. ``Settings`` >
+As teclas das ferramentas estão listadas em *Paleta de Ferramentas (Tira Esquerda)*; segurar uma (por exemplo ``E`` enquanto desenha) empresta a ferramenta até soltar a tecla, e um toque rápido troca como sempre. ``Settings`` >
 ``Shortcuts…`` na aba Paint remapeia as teclas de ferramenta, tamanho do pincel, camada, desfazer /
 refazer, área de transferência, selecionar tudo, desmarcar, visualização e cor (``Ctrl + Y`` continua como segunda tecla de Refazer).
 

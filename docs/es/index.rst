@@ -2642,7 +2642,7 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Pestaña Paint siguiente / anterior
 
-Las teclas de herramientas se enumeran en *Paleta de herramientas (Banda izquierda)*.
+Las teclas de herramientas se enumeran en *Paleta de herramientas (Banda izquierda)*; mantener una pulsada (por ejemplo ``E`` mientras dibujas) toma prestada la herramienta hasta soltarla, y una pulsación corta cambia como siempre.
 ``Settings`` > ``Shortcuts…`` en la pestaña Paint reasigna las teclas de herramientas, tamaño de
 pincel, capas, deshacer / rehacer, portapapeles, seleccionar todo, deseleccionar, vista y color (``Ctrl + Y`` se mantiene como
 segunda tecla de Rehacer).

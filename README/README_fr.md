@@ -440,7 +440,7 @@ Le trio de virage de chambre noire — **Dodge** (éclaircir), **Burn** (assombr
 
 L'outil **Dégradé** peint premier plan → arrière-plan, ou un dégradé personnalisé : choisissez-le sous **Couleurs** dans la barre d'options, et **Modifier…** y ouvre l'éditeur de dégradés, où chaque dégradé a un nom et des points de couleur (chacun avec une position et une couleur avec opacité) que vous ajoutez, déplacez, recolorez et supprimez. Vos dégradés sont conservés d'une session à l'autre.
 
-Raccourcis à une lettre : `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H` ; `Shift+R/E/I/P` pour les variantes de forme. Maintenez `Shift` en traçant un rectangle, une ellipse ou une sélection rectangulaire pour les rendre carrés / ronds, ou une ligne pour la garder par pas de 45° ; `Esc` abandonne la forme, la sélection ou le recadrage en cours.
+Raccourcis à une lettre : `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H` ; `Shift+R/E/I/P` pour les variantes de forme. Maintenez `Shift` en traçant un rectangle, une ellipse ou une sélection rectangulaire pour les rendre carrés / ronds, ou une ligne pour la garder par pas de 45° ; `Esc` abandonne la forme, la sélection ou le recadrage en cours. Maintenez la touche d'un outil (par exemple `E` en dessinant) pour l'emprunter ; en la relâchant, l'outil précédent revient, et un appui bref change d'outil comme d'habitude.
 
 ### Pinceaux
 

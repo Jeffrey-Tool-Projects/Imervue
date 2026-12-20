@@ -440,7 +440,7 @@ Das Dunkelkammer-Toning-Trio — **Dodge** (Aufhellen), **Burn** (Abdunkeln) und
 
 Das **Gradient**-Tool malt Vordergrund → Hintergrund oder einen eigenen Verlauf: Wählen Sie ihn unter **Colours** in der Options-Bar; **Edit…** dort öffnet den Verlaufseditor, in dem jeder Verlauf einen Namen und Farbstopps hat (jeder mit einer Position und einer Farbe mit Opazität), die Sie hinzufügen, verschieben, umfärben und entfernen. Ihre Verläufe bleiben zwischen Sitzungen erhalten.
 
-Einzelbuchstaben-Shortcuts: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` für Shape-Varianten. Mit gehaltener `Shift`-Taste wird ein gezogenes Rechteck, eine Ellipse oder eine Rechteckauswahl quadratisch / rund und eine Linie bleibt in 45°-Schritten; `Esc` verwirft die gerade gezogene Form, Auswahl oder den Zuschnitt.
+Einzelbuchstaben-Shortcuts: `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H`; `Shift+R/E/I/P` für Shape-Varianten. Mit gehaltener `Shift`-Taste wird ein gezogenes Rechteck, eine Ellipse oder eine Rechteckauswahl quadratisch / rund und eine Linie bleibt in 45°-Schritten; `Esc` verwirft die gerade gezogene Form, Auswahl oder den Zuschnitt. Eine gehaltene Werkzeugtaste (etwa `E` beim Malen) leiht das Werkzeug aus; beim Loslassen kehrt das vorige zurück, ein kurzes Antippen wechselt wie gewohnt.
 
 ### Brushes
 

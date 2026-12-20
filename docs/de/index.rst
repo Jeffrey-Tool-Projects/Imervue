@@ -2676,7 +2676,7 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Nächster / vorheriger Paint-Tab
 
-Die Werkzeugtasten stehen unter *Werkzeugpalette (linke Leiste)*. ``Settings`` > ``Shortcuts…`` im
+Die Werkzeugtasten stehen unter *Werkzeugpalette (linke Leiste)*; eine gehaltene Taste (etwa ``E`` beim Malen) leiht das Werkzeug bis zum Loslassen aus, ein kurzes Antippen wechselt wie gewohnt. ``Settings`` > ``Shortcuts…`` im
 Paint-Tab belegt die Tasten für Werkzeuge, Pinselgröße, Layer, Rückgängig / Wiederholen, Zwischenablage,
 Alles auswählen, Auswahl aufheben, Ansicht und Farben neu (``Ctrl + Y`` bleibt eine zweite Taste für Wiederholen).
 
