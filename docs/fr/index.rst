@@ -182,7 +182,7 @@ Une fois un dossier ouvert, toutes les images s'affichent sous forme de vignette
 
 Chaque vignette affiche des badges de statut : une bande colorée sur le bord gauche (étiquette de couleur),
 un cœur en haut à gauche (favori), une étoile en haut à droite (signet) et des étoiles de notation
-en bas à gauche. Un indicateur rotatif fait office d'espace réservé pour les vignettes en cours de chargement.
+en bas à gauche. Un indicateur rotatif fait office d'espace réservé pour les vignettes en cours de chargement. Une vignette choisie porte un ✓ vert en haut, une vignette rejetée une ✕ rouge et est assombrie, et la bande de couleur affiche son initiale (R / Y / G / B / P), lisible sans la couleur.
 
 Mode liste (détails)
 ^^^^^^^^^^^^^^^^^^^^

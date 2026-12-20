@@ -291,7 +291,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 - **듀얼 페인 파일 관리자** — 듀얼 페인 양 트리 뷰
 - **세션 / 워크스페이스 레이아웃** — 탭 / 선택 / 필터 / 도크 좌표를 `.imervue-session.json`으로 스냅샷; Browse / Develop / Export 같은 명명된 레이아웃 저장
 - **매크로** — 별점 / 즐겨찾기 / 색상 / 태그 동작 배치를 녹화 / 재생 (`Alt+M`은 마지막 매크로 재생)
-- **썸네일 배지 + 밀도** — 컬러 스트립 / 즐겨찾기 / 북마크 / 별점 별표; Compact / Standard / Relaxed 패딩
+- **썸네일 배지 + 밀도** — 컬러 스트립 / 즐겨찾기 / 북마크 / 별점 별표; Compact / Standard / Relaxed 패딩. pick은 초록 ✓, reject는 어둡게 한 타일에 빨간 ✕로 표시하며, 색 라벨에 머리글자(R / Y / G / B / P)를 붙여 색 없이도 구분됩니다
 - **외부 앱으로 드래그 아웃** — 타일을 Explorer / Chrome / Discord에 바로 끌어넣기
 - **최근 폴더 / 이미지** 추적; 시작 시 마지막 폴더 자동 복원
 

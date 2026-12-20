@@ -52,8 +52,14 @@ def test_play_badge_is_centred(qapp):
 @pytest.mark.parametrize("label, drawn", [("red", True), ("blue", True), (None, False),
                                           ("", False), ("chartreuse", False)])
 def test_color_strip_left_edge(qapp, label, drawn):
+    from Imervue.system.ui_scale import scaled_px
     box = _changed_box(_paint(lambda p: tb.paint_color_strip(p, 0, 0, _H, label)))
-    assert (box == (0, 0, 5, _H - 1)) if drawn else box is None
+    if not drawn:
+        assert box is None
+        return
+    # The full-height strip at the left edge, widened only by the initial's disc.
+    assert box[0] == 0 and box[1] == 0 and box[3] == _H - 1
+    assert box[2] <= scaled_px(16)
 
 
 @pytest.mark.parametrize("label, left", [(None, 4), ("red", 10)])
@@ -99,3 +105,36 @@ def test_mtime_date_label(tmp_path):
     os.utime(path, (stamp, stamp))
     assert tb.mtime_date_label(str(path)) == "2024-02-29"
     assert tb.mtime_date_label(str(tmp_path / "missing.png")) == ""
+
+
+# ---------------------------------------------------------------------------
+# Pick / reject badge and the lettered colour label
+# ---------------------------------------------------------------------------
+
+def test_no_cull_flag_paints_nothing():
+    img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, None))
+    assert img.pixelColor(_W // 2, 10) == _BG
+
+
+def test_a_pick_paints_a_green_badge_at_the_top_centre():
+    """P changed nothing on the wall; the pick showed only after filtering."""
+    img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, "pick"))
+    top = img.pixelColor(_W // 2 - 7, 6)
+    assert top.green() > top.red()
+    assert img.pixelColor(5, _H - 5) == _BG          # the rest of the tile is untouched
+
+
+def test_a_reject_dims_the_tile_and_paints_a_red_badge():
+    img = _paint(lambda p: tb.paint_cull_badge(p, 0, 0, _W, _H, "reject"))
+    corner = img.pixelColor(5, _H - 5)
+    assert corner.value() < _BG.value()              # dimmed
+    top = img.pixelColor(_W // 2 - 7, 6)
+    assert top.red() > top.green()
+
+
+def test_the_colour_label_carries_its_initial():
+    assert tb.color_label_initial("red") == "R"
+    assert tb.color_label_initial("purple") == "P"
+    img = _paint(lambda p: tb.paint_color_strip(p, 0, 0, _H, "green"))
+    mid = img.pixelColor(4, _H // 2)
+    assert mid != _BG

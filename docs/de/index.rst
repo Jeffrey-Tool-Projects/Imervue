@@ -182,7 +182,7 @@ Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeig
 
 Jede Miniaturansicht zeigt Status-Badges: einen farbigen Streifen am linken Rand (Farbetikett),
 ein Herz oben links (Favorit), einen Stern oben rechts (Lesezeichen) und Bewertungssterne
-unten links. Für noch ladende Miniaturansichten wird ein Spinner-Platzhalter gezeichnet.
+unten links. Für noch ladende Miniaturansichten wird ein Spinner-Platzhalter gezeichnet. Ein gepicktes Vorschaubild trägt oben ein grünes ✓, ein verworfenes ein rotes ✕ und wird abgedunkelt; der Farbstreifen zeigt seinen Anfangsbuchstaben (R / Y / G / B / P), lesbar auch ohne Farbe.
 
 Listenmodus (Detailansicht)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^

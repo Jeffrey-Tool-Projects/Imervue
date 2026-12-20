@@ -295,7 +295,7 @@ A pré-carga de imagens vizinhas soma os bytes reais das pirâmides e as reserva
 - **Gerenciador de arquivos de painel duplo** — visualização em duas árvores em painel duplo
 - **Sessões / Layouts de Workspace** — captura snapshot de abas / seleção / filtro / geometria das docks para `.imervue-session.json`; salva layouts nomeados para arranjos de Navegação / Revelação / Exportação
 - **Macros** — grava / reproduz lotes de ações de avaliação / favorito / cor / tag (`Alt+M` reproduz o último macro)
-- **Badges + densidade de miniaturas** — faixa de cor, favorito, marcador, estrelas de avaliação; padding Compacto / Padrão / Relaxado
+- **Badges + densidade de miniaturas** — faixa de cor, favorito, marcador, estrelas de avaliação; padding Compacto / Padrão / Relaxado; uma escolha mostra um ✓ verde, uma rejeição um ✕ vermelho sobre um tile escurecido, e a faixa de cor traz a inicial (R / Y / G / B / P) para ser lida sem a cor
 - **Arrastar para fora para apps externos** — arraste um tile direto para o Explorer / Chrome / Discord
 - **Pastas / imagens recentes** rastreadas; última pasta restaurada automaticamente na inicialização
 

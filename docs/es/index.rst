@@ -184,7 +184,7 @@ Tras abrir una carpeta, todas las imágenes se muestran como miniaturas.
 Cada miniatura muestra distintivos de estado: una franja de color en el borde izquierdo
 (etiqueta de color), un corazón en la esquina superior izquierda (favorito), una estrella
 en la esquina superior derecha (marcador) y estrellas de valoración en la esquina inferior
-izquierda. Se dibuja un marcador giratorio para las miniaturas que aún se están cargando.
+izquierda. Se dibuja un marcador giratorio para las miniaturas que aún se están cargando. Una miniatura elegida lleva un ✓ verde arriba, una rechazada una ✕ roja y se atenúa, y la franja de color muestra su inicial (R / Y / G / B / P) para leerse sin color.
 
 Modo lista (detalle)
 ^^^^^^^^^^^^^^^^^^^^

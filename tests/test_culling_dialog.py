@@ -330,3 +330,14 @@ def test_auto_cull_leaves_hand_made_flags_alone(qapp, fake_ui, tmp_path):
     assert image_index.get_cull_state(paths[1]) == image_index.CULL_REJECT
     assert image_index.get_cull_state(paths[2]) == image_index.CULL_REJECT
     dlg.deleteLater()
+
+
+def test_cull_states_follow_each_write_and_stay_cached_between():
+    image_index.forget_cull_cache()
+    assert image_index.cull_states() == {}
+    image_index.set_cull_state("x.png", image_index.CULL_PICK)
+    assert image_index.cull_states() == {"x.png": "pick"}
+    cached = image_index.cull_states()
+    assert image_index.cull_states() is cached          # no query until the next write
+    image_index.set_cull_state("x.png", image_index.CULL_REJECT)
+    assert image_index.cull_states() == {"x.png": "reject"}

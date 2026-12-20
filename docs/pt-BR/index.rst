@@ -182,7 +182,7 @@ Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas.
 Cada miniatura mostra emblemas de status: uma faixa colorida na borda esquerda (rótulo de cor),
 um coração no canto superior esquerdo (favorito), uma estrela no canto superior direito (marcador) e
 estrelas de avaliação no canto inferior esquerdo. Um indicador de carregamento é desenhado para
-miniaturas que ainda estão sendo carregadas.
+miniaturas que ainda estão sendo carregadas. Uma miniatura escolhida leva um ✓ verde no topo, uma rejeitada um ✕ vermelho e fica escurecida, e a faixa de cor mostra a inicial (R / Y / G / B / P) para ser lida sem a cor.
 
 Modo Lista (Detalhes)
 ^^^^^^^^^^^^^^^^^^^^^

@@ -291,7 +291,7 @@ La precarga de imágenes vecinas suma los bytes reales de las pirámides y las r
 - **Gestor de archivos de doble panel** — vista con dos árboles en panel doble
 - **Sesiones / Diseños de espacio de trabajo** — toma una instantánea de las pestañas / selección / filtro / geometría de docks en `.imervue-session.json`; guarda diseños con nombre para configuraciones Browse / Develop / Export
 - **Macros** — graba / reproduce lotes de acciones de calificación / favorito / color / etiqueta (`Alt+M` reproduce la última macro)
-- **Insignias y densidad de miniaturas** — franja de color, favorito, marcador, estrellas de calificación; relleno Compacto / Estándar / Relajado
+- **Insignias y densidad de miniaturas** — franja de color, favorito, marcador, estrellas de calificación; relleno Compacto / Estándar / Relajado; una selección muestra un ✓ verde, un rechazo una ✕ roja sobre un mosaico atenuado, y la franja de color lleva su inicial (R / Y / G / B / P) para leerse sin color
 - **Arrastrar a aplicaciones externas** — arrastra un mosaico directamente al Explorer / Chrome / Discord
 - **Carpetas / imágenes recientes** rastreadas; la última carpeta se restaura automáticamente al iniciar
 

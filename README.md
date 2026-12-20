@@ -299,7 +299,7 @@ Neighbor prefetch budgets actual pyramid bytes together with in-flight decode re
 - **Dual-Pane File Manager** — dual-pane two-tree view
 - **Sessions / Workspace Layouts** — snapshot tabs / selection / filter / dock geometry to `.imervue-session.json`; save named layouts for Browse / Develop / Export arrangements
 - **Macros** — record / replay batches of rating / favorite / color / tag actions (`Alt+M` replays the last macro)
-- **Thumbnail badges + density** — colour strip, favorite, bookmark, rating stars; Compact / Standard / Relaxed padding
+- **Thumbnail badges + density** — colour strip, favorite, bookmark, rating stars; Compact / Standard / Relaxed padding; a pick shows a green ✓, a reject a red ✕ on a dimmed tile, and the colour strip carries its initial (R / Y / G / B / P) so it reads without colour
 - **Drag-out to external apps** — drag a tile straight into Explorer / Chrome / Discord
 - **Recent folders / images** tracked; last folder auto-restored on startup
 

@@ -288,7 +288,7 @@ Le préchargement des images voisines comptabilise les octets réels des pyramid
 - **Gestionnaire de fichiers à deux volets** — vue à deux arborescences
 - **Sessions / Mises en page d'espace de travail** — capture des onglets / sélection / filtre / géométrie des docks dans `.imervue-session.json` ; enregistrement de mises en page nommées pour les arrangements Browse / Develop / Export
 - **Macros** — enregistrement / relecture de lots d'actions de note / favori / couleur / étiquette (`Alt+M` relance la dernière macro)
-- **Badges de vignette + densité** — bandeau de couleur, favori, marque-page, étoiles de note ; espacement Compact / Standard / Relaxed
+- **Badges de vignette + densité** — bandeau de couleur, favori, marque-page, étoiles de note ; espacement Compact / Standard / Relaxed ; un choix affiche un ✓ vert, un rejet une ✕ rouge sur une tuile assombrie, et la bande de couleur porte son initiale (R / Y / G / B / P), lisible sans la couleur
 - **Glisser-déposer vers des applications externes** — faire glisser une tuile directement dans Explorer / Chrome / Discord
 - **Dossiers / images récents** suivis ; le dernier dossier est restauré automatiquement au démarrage
 

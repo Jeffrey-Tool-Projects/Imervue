@@ -185,7 +185,7 @@ After opening a folder, all images are displayed as thumbnails.
 
 Each thumbnail shows status badges: a coloured strip on the left edge (colour label),
 a heart at the top-left (favourite), a star at the top-right (bookmark), and rating stars
-at the bottom-left. A spinner placeholder is drawn for thumbnails that are still loading.
+at the bottom-left. A spinner placeholder is drawn for thumbnails that are still loading. A picked thumbnail carries a green ✓ at the top, a rejected one a red ✕ and is dimmed, and the colour strip shows its initial (R / Y / G / B / P) so it reads without colour.
 
 List (Detail) Mode
 ^^^^^^^^^^^^^^^^^^

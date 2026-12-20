@@ -288,7 +288,7 @@ Das Vorladen benachbarter Bilder berücksichtigt tatsächliche Pyramidenbytes un
 - **Dual-Pane File Manager** — Zweispaltige Doppelbaumansicht
 - **Sessions / Workspace Layouts** — Snapshots von Tabs / Auswahl / Filter / Dock-Geometrie in `.imervue-session.json`; benannte Layouts für Browse-/Develop-/Export-Arrangements speichern
 - **Macros** — Stapel von Rating- / Favorit- / Color- / Tag-Aktionen aufzeichnen / abspielen (`Alt+M` spielt das letzte Macro ab)
-- **Thumbnail-Badges + Dichte** — Farbstreifen, Favorit, Bookmark, Rating-Sterne; Compact- / Standard- / Relaxed-Padding
+- **Thumbnail-Badges + Dichte** — Farbstreifen, Favorit, Bookmark, Rating-Sterne; Compact- / Standard- / Relaxed-Padding; ein Pick zeigt ein grünes ✓, ein Reject ein rotes ✕ auf abgedunkeltem Tile, und der Farbstreifen trägt seinen Anfangsbuchstaben (R / Y / G / B / P), lesbar auch ohne Farbe
 - **Drag-out zu externen Apps** — Tile direkt in Explorer / Chrome / Discord ziehen
 - **Recent Folders / Images** werden verfolgt; letzter Ordner wird beim Start automatisch wiederhergestellt
 

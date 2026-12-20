@@ -287,7 +287,7 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 - **双面板文件管理器** — 双窗格的双树视图
 - **Session / 工作区布局** — 将标签 / 选择 / 过滤 / 浮动坐标快照成 `.imervue-session.json`；可保存命名布局（Browse / Develop / Export 排列）
 - **宏** — 录制 / 重放评级 / 收藏 / 颜色 / 标签动作批次（`Alt+M` 重放上一个宏）
-- **缩图徽章 + 密度** — 颜色条 / 收藏 / 书签 / 评级星；Compact / Standard / Relaxed 内边距
+- **缩图徽章 + 密度** — 颜色条 / 收藏 / 书签 / 评级星；Compact / Standard / Relaxed 内边距；保留显示绿色 ✓，拒绝显示红色 ✕ 并把磁砖调暗，色条附上首字母（R / Y / G / B / P），不靠颜色也能分辨
 - **拖出到外部 App** — 直接把磁砖拖进 Explorer / Chrome / Discord
 - **最近文件夹 / 图片** 追踪；上次文件夹启动时自动还原
 
