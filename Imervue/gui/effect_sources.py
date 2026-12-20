@@ -50,6 +50,7 @@ class SourceChoice:
             return
         lang = language_wrapper.language_word_dict
         self.combo = QComboBox()
+        self.combo.setProperty("remember", False)   # this run's photos, not a setting
         self.combo.addItem(lang.get("effect_source_this", "This photo"), "one")
         self.combo.addItem(lang.get("effect_source_selection", "The {count} selected photos")
                            .format(count=len(self._selection)), "selection")

@@ -3508,4 +3508,11 @@ korean_word_dict = {
     "effect_source_selection": "선택한 사진 {count}장",
     "effect_batch_saved": "사본 {count}개를 저장했습니다",
     "effect_batch_failed": "{count}개 실패",
+    "batch_source_label": "사진:",
+    "batch_source_selection": "선택한 사진 ({count})",
+    "batch_source_view": "보기의 모든 사진 ({count})",
+    "batch_source_folder": "폴더…",
+    "batch_open_output": "출력 폴더 열기",
+    "batch_show_failures": "실패 항목 보기 ({count})",
+    "batch_run_in_background": "백그라운드에서 실행",
 }

@@ -3489,4 +3489,11 @@ traditional_chinese_word_dict = {
     "effect_source_selection": "選取的 {count} 張照片",
     "effect_batch_saved": "已儲存 {count} 份副本",
     "effect_batch_failed": "{count} 張失敗",
+    "batch_source_label": "照片：",
+    "batch_source_selection": "選取的照片（{count}）",
+    "batch_source_view": "目前檢視的全部照片（{count}）",
+    "batch_source_folder": "資料夾…",
+    "batch_open_output": "開啟輸出資料夾",
+    "batch_show_failures": "顯示失敗項目（{count}）",
+    "batch_run_in_background": "轉到背景執行",
 }

@@ -3533,4 +3533,11 @@ english_word_dict = {
     "effect_source_selection": "The {count} selected photos",
     "effect_batch_saved": "Saved {count} copies",
     "effect_batch_failed": "{count} failed",
+    "batch_source_label": "Photos:",
+    "batch_source_selection": "Selected photos ({count})",
+    "batch_source_view": "All photos in view ({count})",
+    "batch_source_folder": "A folder…",
+    "batch_open_output": "Open Output Folder",
+    "batch_show_failures": "Show Failures ({count})",
+    "batch_run_in_background": "Run in Background",
 }

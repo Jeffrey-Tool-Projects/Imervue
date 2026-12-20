@@ -25,7 +25,17 @@ from Imervue.gui.export_metadata_combo import metadata_row
 from Imervue.gui.export_source import open_export_source
 from Imervue.image.export_metadata import DEFAULT_METADATA_POLICY, export_save_options
 from Imervue.image.output_policy import OutputPolicy, free_output_path, write_output
+from Imervue.gui.batch_shell import (
+    BatchResultRow,
+    BatchSourceCombo,
+    open_batch_dialog,
+    open_folder,
+    run_in_background_button,
+    show_background_jobs,
+    source_choices,
+)
 from Imervue.gui.dialog_rows import action_button_row, path_browse_row, quality_slider
+from Imervue.gui.remembered_options import remember_options, restore_options
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image import develop_backends, export_presets
 from Imervue.image.save_formats import (
@@ -176,26 +186,40 @@ def _build_output_path(src: Path, output_dir: str, ext: str) -> Path:
 
 
 class BatchExportDialog(WorkerHostMixin, QDialog):
-    def __init__(self, main_gui: GPUImageView, paths: list[str]):
+    """Export the selection or the photos in view with one format, size and watermark."""
+
+    _OPTIONS_KEY = "batch_export"
+
+    def __init__(self, main_gui: GPUImageView, paths: list[str] | None = None):
         super().__init__(main_gui.main_window)
         self._gui = main_gui
-        self._paths = paths
         self._lang = language_wrapper.language_word_dict
         self._worker = None
+        self._source = BatchSourceCombo(main_gui, preset=paths, allow_folder=False)
+        self._paths = self._source.paths()
 
         self.setWindowTitle(self._lang.get("batch_export_title", "Batch Export"))
         self.setMinimumWidth(480)
 
         self._build_ui()
+        restore_options(self, self._OPTIONS_KEY)
+        self._source.chosen.connect(self._on_source)
+        self._on_source(self._source.key, self._source.paths())
+
+    def _on_source(self, _key: str, paths: list) -> None:
+        """Take the chosen photos; the output folder starts beside the first one."""
+        self._paths = list(paths)
+        if self._paths and not self._dir_edit.text().strip():
+            self._dir_edit.setText(str(Path(self._paths[0]).parent))
+        self._export_btn.setEnabled(bool(self._paths) and self._worker is None)
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
 
-        # File count
-        layout.addWidget(QLabel(
-            self._lang.get("batch_export_count", "{count} image(s) selected").format(
-                count=len(self._paths))
-        ))
+        source_row = QHBoxLayout()
+        source_row.addWidget(QLabel(self._lang.get("batch_source_label", "Photos:")))
+        source_row.addWidget(self._source, 1)
+        layout.addLayout(source_row)
         layout.addLayout(self._build_preset_row())
 
         # Format
@@ -235,13 +259,16 @@ class BatchExportDialog(WorkerHostMixin, QDialog):
 
         self._status_label = QLabel("")
         layout.addWidget(self._status_label)
+        self._result_row = BatchResultRow(lambda: show_background_jobs(self._gui))
+        layout.addWidget(self._result_row)
 
         # Buttons
         cancel_btn = QPushButton(self._lang.get("export_cancel", "Cancel"))
         cancel_btn.clicked.connect(self._on_cancel)
+        self._background_btn = run_in_background_button(self)
         self._export_btn = QPushButton(self._lang.get("batch_export_start", "Export"))
         self._export_btn.clicked.connect(self._do_export)
-        layout.addLayout(action_button_row(cancel_btn, self._export_btn))
+        layout.addLayout(action_button_row(cancel_btn, self._background_btn, self._export_btn))
 
         self._on_format_changed()
 
@@ -362,10 +389,15 @@ class BatchExportDialog(WorkerHostMixin, QDialog):
 
     def _do_export(self):
         output_dir = self._dir_edit.text().strip()
-        if not output_dir or not Path(output_dir).is_dir():
+        if not self._paths or not output_dir or not Path(output_dir).is_dir():
             return
+        remember_options(self, self._OPTIONS_KEY)
+        self._output_used = output_dir
+        self._result_row.setVisible(False)
 
         self._export_btn.setEnabled(False)
+        self._background_btn.setEnabled(True)
+        self._source.setEnabled(False)
         self._progress.setVisible(True)
         self._progress.setMaximum(len(self._paths))
         self._progress.setValue(0)
@@ -416,6 +448,8 @@ class BatchExportDialog(WorkerHostMixin, QDialog):
 
     def _cleanup_worker(self):
         self._worker = None
+        self._background_btn.setEnabled(False)
+        self._source.setEnabled(True)
 
     def _on_cancel(self):
         """Stop an in-flight export before rejecting.
@@ -438,19 +472,20 @@ class BatchExportDialog(WorkerHostMixin, QDialog):
             "batch_export_done", "Exported {success}/{total} image(s)"
         ).format(success=success, total=success + failed)
         self._status_label.setText(msg)
+        folder = getattr(self, "_output_used", "")
+        self._result_row.show_result(folder, failed)
 
-        if hasattr(self._gui.main_window, "toast"):
-            if failed:
-                self._gui.main_window.toast.info(msg)
-            else:
-                self._gui.main_window.toast.success(msg)
-
-        call_later(0, self, self.accept)
+        from Imervue.gui._apply_save import show_toast
+        show_toast(self._gui, msg, error=bool(failed),
+                   action=(self._lang.get("batch_open_output", "Open Output Folder"),
+                           lambda: open_folder(folder)) if folder else None)
+        # With failures the dialog stays, so Show Failures can be read.
+        if not failed:
+            call_later(0, self, self.accept)
 
 
 def open_batch_export(main_gui: GPUImageView):
-    paths = list(main_gui.selected_tiles)
-    if not paths:
-        return
-    dlg = BatchExportDialog(main_gui, paths)
-    dlg.exec()
+    """Open Batch Export beside the window, on the selection or the photos in view."""
+    if not source_choices(main_gui):
+        return None
+    return open_batch_dialog(main_gui, "batch_export", lambda: BatchExportDialog(main_gui))

@@ -24,11 +24,16 @@ _KINDS = (("slider", QSlider), ("spin", QSpinBox), ("dspin", QDoubleSpinBox),
 
 
 def _controls(dialog: QWidget) -> list[tuple[str, QWidget]]:
-    """``(name, control)`` for every input, named by kind and order (``slider:0`` …)."""
+    """``(name, control)`` for every input, named by kind and order (``slider:0`` …).
+
+    A control whose ``remember`` property is False (which photos to run on)
+    belongs to one run and is left out.
+    """
     found: list[tuple[str, QWidget]] = []
     for kind, cls in _KINDS:
         controls = [w for w in dialog.findChildren(cls)
-                    if not (kind == "spin" and isinstance(w, QDoubleSpinBox))]
+                    if not (kind == "spin" and isinstance(w, QDoubleSpinBox))
+                    and w.property("remember") is not False]
         found += [(f"{kind}:{index}", control) for index, control in enumerate(controls)]
     return found
 

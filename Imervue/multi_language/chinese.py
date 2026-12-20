@@ -3489,4 +3489,11 @@ chinese_word_dict = {
     "effect_source_selection": "选中的 {count} 张照片",
     "effect_batch_saved": "已保存 {count} 份副本",
     "effect_batch_failed": "{count} 张失败",
+    "batch_source_label": "照片：",
+    "batch_source_selection": "选中的照片（{count}）",
+    "batch_source_view": "当前视图的全部照片（{count}）",
+    "batch_source_folder": "文件夹…",
+    "batch_open_output": "打开输出文件夹",
+    "batch_show_failures": "显示失败项目（{count}）",
+    "batch_run_in_background": "转到后台运行",
 }

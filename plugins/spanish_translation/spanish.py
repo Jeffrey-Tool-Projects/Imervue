@@ -2166,4 +2166,11 @@ spanish_word_dict.update({
     "effect_source_selection": "Las {count} fotos seleccionadas",
     "effect_batch_saved": "Se guardaron {count} copias",
     "effect_batch_failed": "{count} fallaron",
+    "batch_source_label": "Fotos:",
+    "batch_source_selection": "Fotos seleccionadas ({count})",
+    "batch_source_view": "Todas las fotos de la vista ({count})",
+    "batch_source_folder": "Una carpeta…",
+    "batch_open_output": "Abrir carpeta de salida",
+    "batch_show_failures": "Ver fallos ({count})",
+    "batch_run_in_background": "Ejecutar en segundo plano",
 })

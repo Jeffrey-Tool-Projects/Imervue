@@ -58,7 +58,7 @@ Modify 以較低解析度的背景預覽保持調整時的操作回應，停止�
 
 使用 ``Extra Tools`` > ``Workflow`` > ``Photo Workflow`` 串接搜尋 → 比較 → 保留／拒絕 → 顯影預設 → 批次匯出。Library Search 可加入反白結果，未反白時加入全部結果；重新開啟搜尋會保留查詢與結果。每個視窗的流程在關閉或返回後保留跨資料夾的排序集合、勾選、過濾及預設名稱。過濾只改變顯示：隱藏但勾選的照片仍是批次目標，數量會明示。保留會勾選，拒絕會取消勾選而不刪檔。比較反白照片的預覽長邊最多 800 像素。顯影沿用具名預設；Batch Export 接收相同的已勾選、非拒絕來源與匯出預設。每頁顯示 500 筆，套用／匯出前同步外部挑片狀態；清除流程才會明確重設。
 
-單張匯出、批次匯出與批次轉換共用原子影像寫入，已完成路徑與錯誤保留在 ``Background Jobs``。批次遇同名自動改名，相同格式轉換也另存；單張取代須確認。GUI 保留 metadata 時附上正確的 sRGB ICC；轉換保留描述資訊，匯出預設移除位置。CLI 逐張輸出支援 ``--output-conflict``（``rename``、``skip``、``replace``）、``--export-metadata``（``all``、``no_location``、``none``）及含輸出連結的 JSON ``--result-report``。預設沿用跳過／``--overwrite`` 與編碼行為；指定 metadata 可能重新編碼。``strip`` 一律移除 metadata。Ctrl+C 保留已完成輸出並回報取消。PDF、MP4 與圖庫檔案完成後才原子替換；圖庫原檔副本保留 metadata。
+單張匯出、批次匯出與批次轉換共用原子影像寫入，已完成路徑與錯誤保留在 ``Background Jobs``。批次遇同名自動改名，相同格式轉換也另存；單張取代須確認。GUI 保留 metadata 時附上正確的 sRGB ICC；轉換保留描述資訊，匯出預設移除位置。CLI 逐張輸出支援 ``--output-conflict``（``rename``、``skip``、``replace``）、``--export-metadata``（``all``、``no_location``、``none``）及含輸出連結的 JSON ``--result-report``。預設沿用跳過／``--overwrite`` 與編碼行為；指定 metadata 可能重新編碼。``strip`` 一律移除 metadata。Ctrl+C 保留已完成輸出並回報取消。PDF、MP4 與圖庫檔案完成後才原子替換；圖庫原檔副本保留 metadata。Batch Convert 與 Batch Export 會在視窗旁開啟，從選取的照片開始（未選取時為目前檢視的全部照片；Batch Convert 也可選資料夾）；**Run in Background** 可在工作繼續時隱藏對話框，結束後 **Open Output Folder** 與 **Show Failures** 會顯示副本位置及失敗的檔案。兩者都會記住設定。
 
 ``Manage Plugins`` 顯示各視窗的載入失敗，以及共用的相依、下載、模型與後端狀態和原因。已載入表示選用能力在使用時檢查；共用工具結果保留所選模型／後端及 CPU 降級原因。下載與重試保留正常安裝、模型及素材，同一外掛／直譯器的並行安裝會被拒絕。相依視窗取消不阻塞，匯入失敗不會誤報成功。``Reload Plugins`` 會重新讀取各視窗的程式碼；GPU Develop 保留其他視窗仍使用的後端，需要外掛 API 3。下載或重試後，請在每個視窗重載，或重新啟動。在那裡取消勾選外掛即可停止載入而不必刪除（在 **重新載入外掛** 或重新啟動後生效）；載入失敗的外掛會在視窗開啟時以附 **詳細資訊** 的通知列出。
 

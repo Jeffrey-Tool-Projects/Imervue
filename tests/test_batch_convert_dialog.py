@@ -51,17 +51,17 @@ def _describe(x):
 
 def test_top_level_order(dialog):
     assert [_describe(x) for x in _items(dialog)] == [
-        ("QLabel", "Source folder:"), "QHBoxLayout", ("QLabel", ""),
+        "QHBoxLayout", ("QLabel", "Source folder:"), "QHBoxLayout", ("QLabel", "0 image(s) found"),
         "QHBoxLayout", ("QLabel", "Quality: 85"), "QSlider",
         ("QCheckBox", "Skip images already in target format"),
         ("QCheckBox", "Delete original files after conversion"),
         ("QCheckBox", "Save to same folder as source"), ("QLabel", "Output folder:"),
-        "QHBoxLayout", "QProgressBar", ("QLabel", ""), "QHBoxLayout",
+        "QHBoxLayout", "QProgressBar", ("QLabel", ""), "BatchResultRow", "QHBoxLayout",
     ]
 
 
 def test_source_row(dialog):
-    row = _items(dialog)[1]
+    row = _items(dialog)[2]
     edit, browse = _row(row)
     assert edit is dialog._src_edit  # noqa: SLF001
     assert edit.placeholderText() == "Choose a folder with images..."
@@ -74,7 +74,7 @@ def test_source_browse_scans_and_fills_output(dialog, monkeypatch, tmp_path):
         Image.new("RGB", (4, 4)).save(tmp_path / name)
     monkeypatch.setattr(mod.QFileDialog, "getExistingDirectory",
                         staticmethod(lambda *_a, **_k: str(tmp_path)))
-    _row(_items(dialog)[1])[1].click()
+    _row(_items(dialog)[2])[1].click()
     assert dialog._src_edit.text() == str(tmp_path)  # noqa: SLF001
     assert len(dialog._paths) == 2  # noqa: SLF001
     assert dialog._count_label.text() == "2 image(s) found"  # noqa: SLF001
@@ -83,7 +83,7 @@ def test_source_browse_scans_and_fills_output(dialog, monkeypatch, tmp_path):
 
 
 def test_format_row(dialog):
-    label, combo = _row(_items(dialog)[3])
+    label, combo = _row(_items(dialog)[4])
     assert label.text() == "Convert to:"
     assert combo is dialog._fmt_combo  # noqa: SLF001
     assert combo.currentText() == "WebP"
@@ -113,7 +113,7 @@ def test_option_boxes(dialog):
 
 def test_same_dir_toggle_shows_output_row(dialog, monkeypatch):
     check = dialog._same_dir_check  # noqa: SLF001
-    edit, browse = _row(_items(dialog)[10])
+    edit, browse = _row(_items(dialog)[11])
     assert (edit, browse) == (dialog._out_edit, dialog._out_browse)  # noqa: SLF001
     widgets = (dialog._out_label, edit, browse)  # noqa: SLF001
     assert check.isChecked()
@@ -129,13 +129,14 @@ def test_same_dir_toggle_shows_output_row(dialog, monkeypatch):
 
 
 def test_progress_and_buttons(dialog):
-    bar = _items(dialog)[11]
+    bar = _items(dialog)[12]
     assert bar is dialog._progress and bar.isHidden()  # noqa: SLF001
     assert bar.format() == "%v / %m  (%p%)"
-    stretch, cancel, start = _row(_items(dialog)[13])
+    stretch, cancel, background, start = _row(_items(dialog)[15])
     assert stretch is None
     assert cancel.text() == "Cancel"
     assert start is dialog._start_btn and start.text() == "Convert"  # noqa: SLF001
+    assert background.text() == "Run in Background" and not background.isEnabled()
     dialog.show()
     cancel.click()
     assert not dialog.isVisible()
@@ -173,6 +174,7 @@ def test_edited_source_invalidates_selection_and_confirms_actual_inputs(qapp, tm
     monkeypatch.setattr(mod._ConvertWorker, "start", lambda worker: started.append(worker))
     try:
         dlg._delete_orig.setChecked(True)
+        assert dlg._source.choose("folder")
         dlg._src_edit.setText(str(folder))
         assert not dlg._start_btn.isEnabled()
         dlg._do_convert()
@@ -190,7 +192,7 @@ def test_edited_source_invalidates_selection_and_confirms_actual_inputs(qapp, tm
         assert started[0]._paths == [str(new)]
         assert started[0]._output_dir == str(folder)
         assert started[0]._delete_originals
-        assert not dlg._src_edit.isEnabled() and not _row(_items(dlg)[1])[1].isEnabled()
+        assert not dlg._src_edit.isEnabled() and not _row(_items(dlg)[2])[1].isEnabled()
         dlg._do_convert()
         assert len(started) == 1
         started[0].finished.emit()

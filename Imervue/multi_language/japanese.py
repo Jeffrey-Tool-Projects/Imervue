@@ -3505,4 +3505,11 @@ japanese_word_dict = {
     "effect_source_selection": "選択した {count} 枚の写真",
     "effect_batch_saved": "{count} 件のコピーを保存しました",
     "effect_batch_failed": "{count} 件失敗",
+    "batch_source_label": "写真：",
+    "batch_source_selection": "選択した写真（{count}）",
+    "batch_source_view": "表示中のすべての写真（{count}）",
+    "batch_source_folder": "フォルダー…",
+    "batch_open_output": "出力フォルダーを開く",
+    "batch_show_failures": "失敗を表示（{count}）",
+    "batch_run_in_background": "バックグラウンドで実行",
 }

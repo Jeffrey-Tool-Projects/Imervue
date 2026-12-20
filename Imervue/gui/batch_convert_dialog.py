@@ -31,7 +31,18 @@ from Imervue.image.export_metadata import METADATA_ALL, export_save_options
 from Imervue.image.formats import JPEG_EXTENSIONS, RAW_EXTENSIONS, STILL_IMAGE_EXTENSIONS
 from Imervue.image.in_place_save import frame_count
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
+from Imervue.gui.batch_shell import (
+    FOLDER,
+    BatchResultRow,
+    BatchSourceCombo,
+    common_folder,
+    open_batch_dialog,
+    open_folder,
+    run_in_background_button,
+    show_background_jobs,
+)
 from Imervue.gui.dialog_rows import action_button_row, path_browse_row, quality_slider
+from Imervue.gui.remembered_options import remember_options, restore_options
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.save_formats import (
     FORMAT_EXTENSIONS,
@@ -140,7 +151,9 @@ class _ConvertWorker(QThread):
         return self.isInterruptionRequested() or self.job_state.cancelled
 
     def _resolve_output_path(self, src: str, target_ext: str) -> Path:
-        return free_output_path(Path(self._output_dir) / (Path(src).stem + target_ext))
+        # No output folder: beside each photo (a selection can span folders).
+        folder = Path(self._output_dir) if self._output_dir else Path(src).parent
+        return free_output_path(folder / (Path(src).stem + target_ext))
 
     def _may_delete(self, src: str, out_path: str) -> bool:
         """Whether the original may go to the trash once *out_path* holds its conversion.
@@ -178,38 +191,45 @@ class _ConvertWorker(QThread):
 
 
 class BatchConvertDialog(WorkerHostMixin, QDialog):
+    """Convert the selection, the photos in view, or a folder to another format."""
+
+    _OPTIONS_KEY = "batch_convert"
+
     def __init__(self, main_gui: GPUImageView, paths: list[str] | None = None):
         super().__init__(main_gui.main_window)
         self._gui = main_gui
-        self._paths = list(paths or [])
+        self._paths: list[str] = []
         self._lang = language_wrapper.language_word_dict
         self._worker = None
+        self._output_used = ""
 
         self.setWindowTitle(
             self._lang.get("batch_convert_title", "Batch Format Conversion"))
         self.setMinimumWidth(500)
-        self._build_ui()
-
-        if self._paths:
-            folder = str(Path(self._paths[0]).parent)
-            self._src_edit.setText(folder)
-            self._out_edit.setText(folder)
-            self._update_count()
-        else:
-            self._start_btn.setEnabled(False)
-
         self._scan_timer = QTimer(self, singleShot=True, interval=250)
         self._scan_timer.timeout.connect(self._scan_source)
+        self._source = BatchSourceCombo(main_gui, preset=paths)
+        self._build_ui()
+        restore_options(self, self._OPTIONS_KEY)
+
         self._src_edit.textChanged.connect(self._invalidate_source)
         self._src_edit.editingFinished.connect(self._finish_source_edit)
+        self._source.chosen.connect(self._on_source)
+        self._on_source(self._source.key, self._source.paths())
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
         browse_text = self._lang.get("export_browse", "Browse...")
 
+        source_row = QHBoxLayout()
+        source_row.addWidget(QLabel(self._lang.get("batch_source_label", "Photos:")))
+        source_row.addWidget(self._source, 1)
+        layout.addLayout(source_row)
+
         # Source folder
-        layout.addWidget(QLabel(
-            self._lang.get("batch_convert_source", "Source folder:")))
+        self._src_label = QLabel(
+            self._lang.get("batch_convert_source", "Source folder:"))
+        layout.addWidget(self._src_label)
         src_row, self._src_edit, self._src_browse = path_browse_row(
             self._browse_src, browse_text=browse_text)
         self._src_edit.setPlaceholderText(
@@ -243,14 +263,17 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
 
         self._status_label = QLabel("")
         layout.addWidget(self._status_label)
+        self._result_row = BatchResultRow(lambda: show_background_jobs(self._gui))
+        layout.addWidget(self._result_row)
 
         # Buttons
         cancel_btn = QPushButton(self._lang.get("export_cancel", "Cancel"))
         cancel_btn.clicked.connect(self.reject)
+        self._background_btn = run_in_background_button(self)
         self._start_btn = QPushButton(
             self._lang.get("batch_convert_start", "Convert"))
         self._start_btn.clicked.connect(self._do_convert)
-        layout.addLayout(action_button_row(cancel_btn, self._start_btn))
+        layout.addLayout(action_button_row(cancel_btn, self._background_btn, self._start_btn))
 
         self._on_format_changed()
 
@@ -295,6 +318,8 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
             "convert. Off (default) keeps them so a botched convert "
             "doesn't lose data.",
         ))
+        # Never carried over to the next run: deleting stays a choice made each time.
+        self._delete_orig.setProperty("remember", False)
         layout.addWidget(self._delete_orig)
 
     def _add_output_rows(self, layout: QVBoxLayout, browse_text: str) -> None:
@@ -323,7 +348,29 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
             self._src_edit.setText(folder)
             self._scan_source()
 
+    def _folder_mode(self) -> bool:
+        return self._source.key == FOLDER
+
+    def _on_source(self, key: str, paths: list) -> None:
+        """Show the folder row for a folder; otherwise take the chosen photos."""
+        folder_mode = key == FOLDER
+        for widget in (self._src_label, self._src_edit, self._src_browse):
+            widget.setVisible(folder_mode)
+        if folder_mode:
+            self._scan_source()
+            return
+        self._scan_timer.stop()
+        self._paths = list(paths)
+        self._src_edit.blockSignals(True)
+        self._src_edit.setText(common_folder(self._paths))
+        self._src_edit.blockSignals(False)
+        if self._same_dir_check.isChecked():
+            self._out_edit.setText(common_folder(self._paths))
+        self._update_count()
+
     def _invalidate_source(self):
+        if not self._folder_mode():
+            return
         self._paths = []
         self._update_count()
         self._scan_timer.start()
@@ -334,6 +381,8 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
 
     def _scan_source(self):
         self._scan_timer.stop()
+        if not self._folder_mode():
+            return
         folder = self._src_edit.text().strip()
         self._paths = _scan_folder(folder) if folder else []
         self._update_count()
@@ -385,19 +434,22 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         if self._worker is not None or not self._paths:
             return
 
-        if self._same_dir_check.isChecked():
-            output_dir = self._src_edit.text().strip()
-        else:
-            output_dir = self._out_edit.text().strip()
-        if not output_dir:
+        output_dir = self._chosen_output_dir()
+        if output_dir is None:
             return
         paths = self._paths.copy()
         delete = self._delete_orig.isChecked()
         if delete and not self._confirm_trash(paths):
             return
-        Path(output_dir).mkdir(parents=True, exist_ok=True)
+        if output_dir:
+            Path(output_dir).mkdir(parents=True, exist_ok=True)
+        remember_options(self, self._OPTIONS_KEY)
+        self._output_used = output_dir or common_folder(paths)
+        self._result_row.setVisible(False)
 
         self._start_btn.setEnabled(False)
+        self._background_btn.setEnabled(True)
+        self._source.setEnabled(False)
         self._src_edit.setEnabled(False)
         self._src_browse.setEnabled(False)
         self._progress.setMaximum(len(paths))
@@ -425,8 +477,18 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         self._progress.setValue(current)
         self._status_label.setText(f"{current + 1}/{total}  {name}")
 
+    def _chosen_output_dir(self) -> str | None:
+        """The output folder; ``""`` beside each photo; None when one is needed but missing."""
+        if not self._same_dir_check.isChecked():
+            return self._out_edit.text().strip() or None
+        if self._folder_mode():
+            return self._src_edit.text().strip() or None
+        return ""
+
     def _cleanup(self):
         self._worker = None
+        self._background_btn.setEnabled(False)
+        self._source.setEnabled(True)
         self._src_edit.setEnabled(True)
         self._src_browse.setEnabled(True)
         self._update_count()
@@ -446,11 +508,12 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
         ).format(success=success, skipped=skipped, failed=failed)
         self._status_label.setText(msg)
 
-        if hasattr(self._gui.main_window, "toast"):
-            if failed:
-                self._gui.main_window.toast.info(msg)
-            else:
-                self._gui.main_window.toast.success(msg)
+        self._result_row.show_result(self._output_used, failed)
+        from Imervue.gui._apply_save import show_toast
+        folder = self._output_used
+        show_toast(self._gui, msg, error=bool(failed),
+                   action=(self._lang.get("batch_open_output", "Open Output Folder"),
+                           lambda: open_folder(folder)) if folder else None)
 
         # Reload viewer if converted in-place
         if self._same_dir_check.isChecked():
@@ -461,7 +524,6 @@ class BatchConvertDialog(WorkerHostMixin, QDialog):
 
 
 def open_batch_convert(main_gui: GPUImageView):
-    """Open batch convert from current folder images."""
-    paths = list(main_gui.model.images) if main_gui.model.images else None
-    dlg = BatchConvertDialog(main_gui, paths=paths)
-    dlg.exec()
+    """Open Batch Convert beside the window, on the selection or the photos in view."""
+    return open_batch_dialog(main_gui, "batch_convert",
+                             lambda: BatchConvertDialog(main_gui))
