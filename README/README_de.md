@@ -850,7 +850,7 @@ Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie 
 | T | Tags & Albums öffnen |
 | Ctrl+Shift+P | Command Palette öffnen |
 | Alt+M | Letztes Macro auf aktueller Auswahl wiederholen |
-| S | Slideshow-Dialog öffnen |
+| S | Slideshow-Dialog öffnen (auf der Wand beginnt sie bei der ausgewählten oder fokussierten Kachel, merkt sich Intervall und Überblendung, und Leertaste pausiert sie) |
 | Ctrl+Z | Undo |
 | Ctrl+Shift+Z / Ctrl+Y | Redo |
 

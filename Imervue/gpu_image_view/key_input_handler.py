@@ -22,7 +22,7 @@ from Imervue.gpu_image_view.actions.select import (
     switch_to_previous_folder,
     switch_to_previous_image,
 )
-from Imervue.gpu_image_view.actions.slideshow import stop_slideshow
+from Imervue.gpu_image_view.actions.slideshow import stop_slideshow, toggle_slideshow_pause
 from Imervue.gpu_image_view.tile_focus import (
     DOWN,
     LEFT,
@@ -122,6 +122,9 @@ class KeyInputHandler:
             self._view._apply_color_label(COLOR_LABEL_KEYS[key])
             return True
         if key == Qt.Key.Key_Escape and self._handle_escape():
+            return True
+        if (key == Qt.Key.Key_Space and not modifiers
+                and toggle_slideshow_pause(self._view)):
             return True
         if key in _ENTER_KEYS and self._activate_focused_tile():
             return True

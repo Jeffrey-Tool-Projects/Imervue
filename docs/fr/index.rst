@@ -2105,7 +2105,7 @@ Diaporama
 Appuyez sur ``S`` ou clic droit > ``Diaporama`` pour démarrer un diaporama automatique.
 
 - Intervalle par image ajustable
-- Transition en fondu optionnelle entre les images
+- Transition en fondu optionnelle entre les images (les deux sont retenus pour le prochain diaporama). Lancé depuis le mur, il commence sur la vignette sélectionnée ou ciblée ; ``Space`` met en pause et reprend, ``Esc`` l'arrête.
 
 ----
 

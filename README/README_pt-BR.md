@@ -831,7 +831,7 @@ Passe o mouse sobre controles, abas, menus e itens de listas ou tabelas para ver
 | T | Abrir Tags & Albums |
 | Ctrl+Shift+P | Abrir Paleta de Comandos |
 | Alt+M | Reproduzir último macro na seleção atual |
-| S | Abrir diálogo de slideshow |
+| S | Abrir diálogo de slideshow (no mural começa na miniatura selecionada ou em foco, lembra o intervalo e o esmaecimento, e Espaço pausa) |
 | Ctrl+Z | Desfazer |
 | Ctrl+Shift+Z / Ctrl+Y | Refazer |
 

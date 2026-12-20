@@ -803,7 +803,7 @@ Survolez les commandes, onglets, menus et éléments de listes ou de tableaux po
 | T | Ouvrir Tags & Albums |
 | Ctrl+Shift+P | Ouvrir la palette de commandes |
 | Alt+M | Rejouer la dernière macro sur la sélection actuelle |
-| S | Ouvrir la boîte de dialogue diaporama |
+| S | Ouvrir la boîte de dialogue diaporama (depuis le mur, il commence sur la vignette sélectionnée ou ciblée, retient l'intervalle et le fondu, et Espace le met en pause) |
 | Ctrl+Z | Annuler |
 | Ctrl+Shift+Z / Ctrl+Y | Refaire |
 

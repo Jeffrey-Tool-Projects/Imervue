@@ -3323,4 +3323,7 @@ japanese_word_dict = {
     "paint_view_show_main_menu": "Imervue メニューバーを表示",
     "paint_main_menu_hidden_hint": "Paint タブでは Imervue メニューバーを隠しています。「表示 > Imervue メニューバーを表示」で戻せます。",
     "paint_main_menu_show": "表示する",
+    "slideshow_started": "スライドショー — Space で一時停止、Esc で終了",
+    "slideshow_paused": "スライドショーを一時停止しました — Space で再開",
+    "slideshow_resumed": "スライドショーを再開しました",
 }

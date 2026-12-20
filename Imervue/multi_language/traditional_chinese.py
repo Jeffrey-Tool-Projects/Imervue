@@ -3307,4 +3307,7 @@ traditional_chinese_word_dict = {
     "paint_view_show_main_menu": "顯示 Imervue 選單列",
     "paint_main_menu_hidden_hint": "Paint 分頁會隱藏 Imervue 選單列。可用「檢視 > 顯示 Imervue 選單列」叫回來。",
     "paint_main_menu_show": "顯示",
+    "slideshow_started": "幻燈片放映 — 空白鍵暫停，Esc 停止",
+    "slideshow_paused": "幻燈片已暫停 — 按空白鍵繼續",
+    "slideshow_resumed": "幻燈片繼續播放",
 }

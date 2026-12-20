@@ -3351,4 +3351,7 @@ english_word_dict = {
     "paint_view_show_main_menu": "Show Imervue Menu Bar",
     "paint_main_menu_hidden_hint": "The Imervue menu bar is hidden on the Paint tab. Bring it back with View > Show Imervue Menu Bar.",
     "paint_main_menu_show": "Show It",
+    "slideshow_started": "Slideshow — Space pauses, Esc stops",
+    "slideshow_paused": "Slideshow paused — Space to resume",
+    "slideshow_resumed": "Slideshow resumed",
 }

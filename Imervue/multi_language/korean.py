@@ -3326,4 +3326,7 @@ korean_word_dict = {
     "paint_view_show_main_menu": "Imervue 메뉴 막대 표시",
     "paint_main_menu_hidden_hint": "Paint 탭에서는 Imervue 메뉴 막대가 숨겨집니다. 보기 > Imervue 메뉴 막대 표시로 다시 볼 수 있습니다.",
     "paint_main_menu_show": "표시",
+    "slideshow_started": "슬라이드쇼 — Space로 일시 정지, Esc로 중지",
+    "slideshow_paused": "슬라이드쇼 일시 정지 — Space로 계속",
+    "slideshow_resumed": "슬라이드쇼를 계속합니다",
 }

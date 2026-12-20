@@ -859,7 +859,7 @@ Hover over controls, workspace tabs, menus and list or table items for tips. Mis
 | T | Open Tags & Albums |
 | Ctrl+Shift+P | Open Command Palette |
 | Alt+M | Replay last macro on current selection |
-| S | Open slideshow dialog |
+| S | Open slideshow dialog (from the wall it starts on the selected or focused tile, remembers its interval and fade, and Space pauses it) |
 | Ctrl+Z | Undo |
 | Ctrl+Shift+Z / Ctrl+Y | Redo |
 

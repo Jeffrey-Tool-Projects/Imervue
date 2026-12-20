@@ -2127,7 +2127,7 @@ Diashow
 Drücken Sie ``S`` oder Rechtsklick > ``Diashow``, um eine automatische Diashow zu starten.
 
 - Einstellbares Intervall pro Bild
-- Optionaler Fade-Übergang zwischen Bildern
+- Optionaler Fade-Übergang zwischen Bildern (beides wird für die nächste Diashow gemerkt). Auf der Wand gestartet, beginnt sie bei der ausgewählten oder fokussierten Kachel; ``Space`` pausiert und setzt fort, ``Esc`` beendet.
 
 ----
 

@@ -851,7 +851,7 @@ Al situar el cursor sobre controles, pestañas, menús y elementos de listas o t
 | T | Abrir Tags & Albums |
 | Ctrl+Shift+P | Abrir Paleta de comandos |
 | Alt+M | Reproducir la última macro sobre la selección actual |
-| S | Abrir diálogo de presentación |
+| S | Abrir diálogo de presentación (desde el muro empieza en la miniatura seleccionada o enfocada, recuerda el intervalo y el fundido, y Espacio la pausa) |
 | Ctrl+Z | Deshacer |
 | Ctrl+Shift+Z / Ctrl+Y | Rehacer |
 

@@ -2037,7 +2037,7 @@ Slideshow
 Press ``S`` or right-click > ``Slideshow`` to start an automatic slideshow.
 
 - Adjustable interval per image
-- Optional fade transition between images
+- Optional fade transition between images (both remembered for the next slideshow). Started from the wall, it begins on the selected or focused tile; ``Space`` pauses and resumes, ``Esc`` stops.
 
 ----
 

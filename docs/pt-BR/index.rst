@@ -2066,7 +2066,7 @@ Slideshow
 Pressione ``S`` ou clique com o botão direito > ``Slideshow`` para iniciar um slideshow automático.
 
 - Intervalo ajustável por imagem
-- Transição opcional de fade entre imagens
+- Transição opcional de fade entre imagens (ambos lembrados para a próxima apresentação). Iniciada no mural, começa na miniatura selecionada ou em foco; ``Space`` pausa e retoma, ``Esc`` encerra.
 
 ----
 

@@ -2096,7 +2096,7 @@ Presentación de diapositivas
 Pulse ``S`` o clic derecho > ``Slideshow`` para iniciar una presentación automática.
 
 - Intervalo ajustable por imagen
-- Transición opcional con fundido entre imágenes
+- Transición opcional con fundido entre imágenes (ambos se recuerdan para la próxima presentación). Iniciada desde el muro, empieza en la miniatura seleccionada o enfocada; ``Space`` pausa y reanuda, ``Esc`` la detiene.
 
 ----
 

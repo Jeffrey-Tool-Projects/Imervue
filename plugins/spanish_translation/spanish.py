@@ -1981,4 +1981,7 @@ spanish_word_dict.update({
     "paint_view_show_main_menu": "Mostrar la barra de menús de Imervue",
     "paint_main_menu_hidden_hint": "La barra de menús de Imervue se oculta en la pestaña Paint. Recupérala con Ver > Mostrar la barra de menús de Imervue.",
     "paint_main_menu_show": "Mostrarla",
+    "slideshow_started": "Presentación — Espacio pausa, Esc detiene",
+    "slideshow_paused": "Presentación en pausa — Espacio para continuar",
+    "slideshow_resumed": "Presentación reanudada",
 })
