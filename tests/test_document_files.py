@@ -484,3 +484,33 @@ def test_psd_tabs_named_and_fitted_with_safe_suffix(host, tmp_path, monkeypatch)
     assert bridge.open_psd_at(str(tmp_path / "new.jpg.psd"))
     assert host._tabs.count() == 3 and host._tabs.currentWidget() is edited
     assert host._tab_dirty[edited] and edited.document().layer_count == 2
+
+
+# --- where Save As starts --------------------------------------------------------------
+
+def test_save_as_starts_beside_the_source_photo(tmp_path):
+    from types import SimpleNamespace
+
+    from Imervue.paint.document_files import suggested_save_path
+    photo = tmp_path / "trip" / "beach.jpg"
+    photo.parent.mkdir()
+    photo.write_bytes(b"x")
+    state = SimpleNamespace(saved_path="", source=str(photo))
+    assert suggested_save_path(state, "beach.jpg") == str(photo.parent / "beach_edit")
+
+
+def test_save_as_returns_to_the_last_save(tmp_path):
+    from types import SimpleNamespace
+
+    from Imervue.paint.document_files import suggested_save_path
+    state = SimpleNamespace(saved_path=str(tmp_path / "out" / "art.imervue"), source="ignored")
+    assert suggested_save_path(state, "art") == str(tmp_path / "out" / "art")
+
+
+def test_save_as_falls_back_to_the_tab_name(tmp_path):
+    from types import SimpleNamespace
+
+    from Imervue.paint.document_files import suggested_save_path
+    gone = SimpleNamespace(saved_path="", source=str(tmp_path / "missing" / "a.png"))
+    assert suggested_save_path(gone, "a.png") == "a"
+    assert suggested_save_path(SimpleNamespace(saved_path="", source=""), "Untitled") == "Untitled"
