@@ -13,13 +13,15 @@ from PySide6.QtCore import Qt, QThread
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QPushButton,
     QTreeWidget, QTreeWidgetItem, QLabel, QProgressBar,
-    QMessageBox, QHeaderView,
+    QHeaderView,
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gui.background_jobs import job_registry
 from Imervue.plugin.worker_host import WorkerHostMixin
-from Imervue.plugin.plugin_downloader_installed import PluginDownloaderInstalledMixin
+from Imervue.plugin.plugin_downloader_installed import (
+    PluginDownloaderInstalledMixin, format_size, state_text,
+)
 from Imervue.plugin.plugin_downloader_workers import (
     DownloadPluginWorker,
     FetchPluginListWorker,
@@ -59,9 +61,11 @@ class PluginDownloaderDialog(PluginDownloaderInstalledMixin, WorkerHostMixin, QD
         self.tree.setHeaderLabels([
             lang.get("plugin_dl_col_name", "Plugin"),
             lang.get("plugin_dl_col_status", "Status"),
+            lang.get("plugin_dl_col_size", "Size"),
         ])
         self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        self.tree.header().setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
         self.tree.setRootIsDecorated(True)
         self.tree.setSelectionMode(QTreeWidget.SelectionMode.SingleSelection)
         layout.addWidget(self.tree)
@@ -136,8 +140,6 @@ class PluginDownloaderDialog(PluginDownloaderInstalledMixin, WorkerHostMixin, QD
         self._plugin_data = results
         self.tree.clear()
 
-        installed = self._get_installed_plugins()
-
         # Group by category
         categories: dict[str, list] = {}
         for cat, name, files in results:
@@ -151,13 +153,9 @@ class PluginDownloaderDialog(PluginDownloaderInstalledMixin, WorkerHostMixin, QD
             cat_item.setFont(0, font)
 
             for plugin_name, files in plugins:
-                is_installed = plugin_name in installed
-                status = (
-                    lang.get("plugin_dl_installed", "Installed")
-                    if is_installed
-                    else lang.get("plugin_dl_not_installed", "Not Installed")
-                )
-                child = QTreeWidgetItem(cat_item, [plugin_name, status])
+                status = state_text(self._plugin_state(plugin_name, files))
+                size = format_size(sum(int(info.get("size") or 0) for info in files))
+                child = QTreeWidgetItem(cat_item, [plugin_name, status, size])
                 child.setData(0, Qt.ItemDataRole.UserRole, (plugin_name, files))
 
             cat_item.setExpanded(True)
@@ -228,16 +226,10 @@ class PluginDownloaderDialog(PluginDownloaderInstalledMixin, WorkerHostMixin, QD
 
         # Refresh tree status
         self._refresh_installed_status()
-
-        QMessageBox.information(
-            self,
-            lang.get("plugin_dl_title", "Download Plugins"),
-            lang.get(
-                "plugin_dl_restart_hint",
-                "Plugin '{name}' downloaded. Restart Imervue to activate it.",
-            ).format(name=plugin_name),
-        )
         self.accept()
+        # Load it now instead of asking for a restart (Reload Plugins asks first).
+        from Imervue.menu.plugin_menu import _reload_plugins
+        _reload_plugins(self.main_window)
 
     def _on_download_error(self, error_msg: str):
         lang = language_wrapper.language_word_dict

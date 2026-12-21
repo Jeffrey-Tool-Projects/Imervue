@@ -181,8 +181,11 @@ class _Recorder:
         self.accepted = False
         self.running = True
         self.progress_shown = True
-        toast = SimpleNamespace(info=lambda m: self.toasts.append(("info", m)),
-                                error=lambda m: self.toasts.append(("error", m)))
+        self.actions: list = []
+        toast = SimpleNamespace(
+            info=lambda m, action=None: (self.toasts.append(("info", m)),
+                                         self.actions.append(action)),
+            error=lambda m, action=None: self.toasts.append(("error", m)))
         self._viewer = SimpleNamespace(main_window=SimpleNamespace(toast=toast))
         self._progress = SimpleNamespace(setVisible=self._set_progress)
         self._run_btn = SimpleNamespace(setEnabled=self._set_enabled)
@@ -251,3 +254,181 @@ def test_a_one_shot_tool_names_the_file_it_wrote(module, cls, slot, label):
     getattr(dialog_cls, slot)(dialog, True, str(Path("out") / "photo_edit.png"))
     assert dialog.toasts == [("info", "Saved photo_edit.png")]
     assert dialog.accepted
+
+
+# ----------------------------------------------------------------------
+# copy_suffix / save_rgba: a tool's copy in a format Pillow can write
+# ----------------------------------------------------------------------
+
+@pytest.mark.parametrize(("source", "expected"), [
+    ("a.JPG", ".jpg"), ("a.png", ".png"), ("a.tif", ".tif"), ("a.webp", ".webp"),
+    ("a.cr2", ".png"), ("a.heic", ".png"), ("a.svg", ".png"), ("noext", ".png"),
+])
+def test_copy_suffix_keeps_writable_formats_only(source, expected):
+    from Imervue.gui._apply_save import copy_suffix
+    assert copy_suffix(source) == expected
+
+
+def test_save_rgba_drops_alpha_for_jpeg(tmp_path):
+    """Six tools failed on every JPEG: ``cannot write mode RGBA as JPEG``."""
+    from Imervue.gui._apply_save import save_rgba
+    out = tmp_path / "copy.jpg"
+    save_rgba(np.full((4, 6, 4), 200, dtype=np.uint8), str(out))
+    with Image.open(out) as saved:
+        assert saved.format == "JPEG"
+        assert saved.mode == "RGB"
+        assert saved.size == (6, 4)
+
+
+def test_save_rgba_keeps_alpha_for_png(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    arr = np.zeros((3, 3, 4), dtype=np.uint8)
+    arr[..., 3] = 128
+    out = tmp_path / "copy.png"
+    save_rgba(arr, str(out))
+    with Image.open(out) as saved:
+        assert saved.mode == "RGBA"
+        assert saved.getpixel((1, 1))[3] == 128
+
+
+def test_save_rgba_takes_the_format_from_the_real_target(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    stage = tmp_path / "stage.tmp"
+    save_rgba(np.zeros((2, 2, 4), dtype=np.uint8), str(stage), format_from="final.jpg")
+    with Image.open(stage) as saved:
+        assert saved.format == "JPEG"
+
+
+def test_save_rgba_refuses_an_unwritable_extension(tmp_path):
+    from Imervue.gui._apply_save import save_rgba
+    with pytest.raises(ValueError, match="cr2"):
+        save_rgba(np.zeros((2, 2, 4), dtype=np.uint8), str(tmp_path / "copy.cr2"))
+
+
+def test_a_saved_copy_toast_opens_the_copy(tmp_path):
+    """The copy landed beside the original with only its name in a toast; now a button shows it."""
+    from Imervue.gui._apply_save import finish_save
+    out = tmp_path / "photo_clahe.png"
+    out.write_bytes(b"x")
+    rec = _Recorder()
+    opened: list = []
+    rec._viewer.main_window.navigate_to_path = opened.append
+    finish_save(rec, True, str(out), "k", "failed")
+    label, open_it = rec.actions[-1]
+    assert label == "Open"
+    open_it()
+    assert opened == [str(out)]
+
+
+def test_open_result_refuses_a_missing_file(tmp_path):
+    from types import SimpleNamespace
+
+    from Imervue.gui._apply_save import open_result
+    viewer = SimpleNamespace(main_window=SimpleNamespace(navigate_to_path=lambda _p: None))
+    assert open_result(viewer, str(tmp_path / "gone.png")) is False
+
+
+# ---------------------------------------------------------------------------
+# A tool's copy keeps the photo's descriptive metadata
+# ---------------------------------------------------------------------------
+
+def _tagged_jpeg(path):
+    import numpy as np
+    from PIL import Image
+    exif = Image.Exif()
+    exif[0x010F] = "MakerCo"                 # Make
+    exif[0x0112] = 6                         # Orientation: turned
+    Image.fromarray(np.full((8, 12, 3), 120, dtype=np.uint8)).save(path, exif=exif)
+
+
+@pytest.mark.parametrize("ext", [".jpg", ".png", ".webp"])
+def test_metadata_from_keeps_the_camera_and_drops_the_orientation(tmp_path, ext):
+    import numpy as np
+    from PIL import Image
+
+    from Imervue.gui._apply_save import save_rgba
+    source = tmp_path / "photo.jpg"
+    _tagged_jpeg(source)
+    out = tmp_path / f"copy{ext}"
+    save_rgba(np.zeros((8, 12, 4), dtype=np.uint8), str(out), metadata_from=str(source))
+    with Image.open(out) as img:
+        exif = img.getexif()
+        assert exif.get(0x010F) == "MakerCo"
+        assert exif.get(0x0112) in (None, 1)
+
+
+def test_without_metadata_from_the_copy_is_plain(tmp_path):
+    import numpy as np
+    from PIL import Image
+
+    from Imervue.gui._apply_save import save_rgba
+    out = tmp_path / "plain.jpg"
+    save_rgba(np.zeros((8, 12, 4), dtype=np.uint8), str(out))
+    with Image.open(out) as img:
+        assert not img.getexif().get(0x010F)
+
+
+@pytest.mark.parametrize(("module", "worker", "args"), [
+    ("auto_straighten_dialog", "_ApplyWorker", (0.0,)),
+    ("clone_stamp_dialog", "_StampWorker", ([],)),
+    ("healing_brush_dialog", "_HealWorker", ([],)),
+    ("crop_straighten_dialog", "_Worker", (0.0, None)),
+    ("noise_sharpen_dialog", "_Worker", (0.0, True, 0.0, 1.0)),
+    ("lens_correction_dialog", "_LensWorker", ("options",)),
+])
+def test_the_retouch_workers_pass_their_source(tmp_path, monkeypatch, module, worker, args):
+    import importlib
+    mod = importlib.import_module(f"Imervue.gui.{module}")
+    source = tmp_path / "photo.jpg"
+    _tagged_jpeg(source)
+    seen = {}
+    monkeypatch.setattr(mod, "save_rgba",
+                        lambda arr, out, **kw: seen.update(out=out, **kw))
+    cls = getattr(mod, worker)
+    if args == ("options",):
+        from Imervue.image.lens_correction import LensCorrectionOptions
+        args = (LensCorrectionOptions(),)
+    instance = cls(str(source), str(tmp_path / "out.png"), *args)
+    instance.run()
+    assert seen.get("metadata_from") == str(source)
+
+
+# ---------------------------------------------------------------------------
+# The output row shows where the copy goes, and can change it
+# ---------------------------------------------------------------------------
+
+def test_the_output_row_shows_the_copys_name(qapp, tmp_path):
+    from PySide6.QtWidgets import QWidget
+
+    from Imervue.gui._apply_save import chosen_output, output_row
+    source = tmp_path / "photo.jpg"
+    source.write_bytes(b"x")
+    host = QWidget()
+    try:
+        row, edit = output_row(host, str(source), "velvia")
+        assert edit.text() == str(tmp_path / "photo_velvia.png")
+        assert chosen_output(edit, str(source), "velvia") == edit.text()
+        edit.setText(str(tmp_path / "elsewhere.jpg"))
+        assert chosen_output(edit, str(source), "velvia") == str(tmp_path / "elsewhere.jpg")
+        edit.setText("  ")
+        assert chosen_output(edit, str(source), "velvia") == str(tmp_path / "photo_velvia.png")
+        assert chosen_output(None, str(source), "velvia") == str(tmp_path / "photo_velvia.png")
+    finally:
+        host.deleteLater()
+
+
+def test_an_effect_saves_where_its_output_row_says(qapp, tmp_path, monkeypatch):
+    from Imervue.gui import velvia_dialog
+    source = tmp_path / "photo.png"
+    from PIL import Image
+    Image.new("RGB", (4, 4)).save(source)
+    dialog = velvia_dialog.VelviaDialog(None, str(source))
+    started = []
+    monkeypatch.setattr(velvia_dialog.EffectWorker, "start", lambda self: started.append(self._out))
+    try:
+        dialog._out_edit.setText(str(tmp_path / "chosen.png"))
+        dialog._commit()
+        assert started == [str(tmp_path / "chosen.png")]
+    finally:
+        dialog._worker = None
+        dialog.deleteLater()

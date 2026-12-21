@@ -73,6 +73,8 @@ def switch_language(language: str) -> bool:
         for wrapper, old_words in previous
     ))
     changed = retranslate_widgets(app.topLevelWidgets(), lookup)
+    from Imervue.menu.menu_mnemonics import refresh_menu_mnemonics
+    refresh_menu_mnemonics(app.topLevelWidgets())
     logger.info("Switched language to %s; %d text(s) retranslated", language, changed)
     return True
 

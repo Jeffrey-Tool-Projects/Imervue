@@ -221,3 +221,18 @@ def test_commit_garbage_params_returns_false(workspace):
         "width": 0, "placement": "outside",
     })
     assert ok is False
+
+
+def test_commit_marks_the_tab_modified_and_can_be_undone(workspace):
+    """It left the tab clean, so closing threw the stroke away without asking."""
+    document = workspace.canvas().document()
+    h, w = document.shape
+    sel = np.zeros((h, w), dtype=np.bool_)
+    sel[h // 4: 3 * h // 4, w // 4: 3 * w // 4] = True
+    document.set_selection(sel)
+    workspace.state().set_foreground((255, 128, 0))
+    before = document.active_layer().image.copy()
+    assert commit_stroke_selection(workspace, {"width": 3, "placement": "outside"})
+    assert workspace._tab_dirty.get(workspace.canvas()) is True  # noqa: SLF001
+    workspace.undo()
+    assert np.array_equal(document.active_layer().image, before)

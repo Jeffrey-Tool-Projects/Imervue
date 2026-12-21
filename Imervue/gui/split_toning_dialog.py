@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -91,7 +92,7 @@ class SplitToningDialog(QDialog):
         return row
 
     def _save(self) -> None:
-        existing = recipe_store.get_for_path(self._path) or Recipe()
+        existing = working_recipe(self._path)
         existing.extra["split_toning"] = {
             "shadow_hue": float(self._shadow_hue.value()),
             "shadow_sat": self._shadow_sat.value() / _SAT_STEPS,
@@ -99,11 +100,7 @@ class SplitToningDialog(QDialog):
             "highlight_sat": self._highlight_sat.value() / _SAT_STEPS,
             "balance": self._balance.value() / _BAL_STEPS,
         }
-        recipe_store.set_for_path(self._path, existing)
-        viewer = self._viewer
-        reload_fn = getattr(viewer, "reload_current_image", None)
-        if callable(reload_fn):
-            reload_fn()
+        commit_recipe(self._viewer, self._path, existing, "Split Toning")
         self.accept()
 
 

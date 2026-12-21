@@ -128,4 +128,5 @@ class HslMixerDialog(WorkerHostMixin, QDialog):
 def open_hsl_mixer(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        HslMixerDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, HslMixerDialog)

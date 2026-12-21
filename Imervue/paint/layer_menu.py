@@ -52,6 +52,15 @@ def populate_layer_menu(workspace: PaintWorkspace) -> None:
         ("paint_layer_merge_down", "Merge Down",
          bridge.merge_down, "Ctrl+E"),
         (None, None, None, None),
+        ("paint_layer_group", "Group Layer",
+         bridge.group_layer, "Ctrl+G"),
+        ("paint_layer_ungroup", "Ungroup Layer",
+         bridge.ungroup_layer, "Ctrl+Shift+G"),
+        ("paint_layer_toggle_group", "Show / Hide Group",
+         bridge.toggle_group, ""),
+        ("paint_layer_edit_text", "Edit Text…",
+         bridge.edit_text, ""),
+        (None, None, None, None),
         ("paint_layer_add_mask", "Add Mask",
          bridge.add_mask, "Ctrl+Shift+M"),
         ("paint_layer_add_mask_from_selection", "Add Mask From Selection",
@@ -314,6 +323,65 @@ class _LayerMenuBridge:
             return
         if document.set_layer_clip(clip=not layer.clip):
             self._refresh_canvas()
+
+    def group_layer(self) -> bool:
+        """Ctrl+G: put the active layer in a new group, as one undo step."""
+        from Imervue.paint.layer_grouping import group_active_layer
+        base = language_wrapper.language_word_dict.get("paint_layer_group_base", "Group")
+        return self._commit_if(group_active_layer(self._document(), base) is not None,
+                               "paint_layer_group", "Group Layer")
+
+    def ungroup_layer(self) -> bool:
+        """Ctrl+Shift+G: take the active layer out of its group, as one undo step."""
+        from Imervue.paint.layer_grouping import ungroup_active_layer
+        return self._commit_if(ungroup_active_layer(self._document()),
+                               "paint_layer_ungroup", "Ungroup Layer")
+
+    def toggle_group(self) -> bool:
+        """Show or hide every layer of the active layer's group, as one undo step."""
+        from Imervue.paint.layer_grouping import toggle_active_group
+        return self._commit_if(toggle_active_group(self._document()) is not None,
+                               "paint_layer_toggle_group", "Show / Hide Group")
+
+    def edit_text(self) -> bool:  # pragma: no cover - opens the text dialog
+        """Reopen the active text layer's words and settings; render it again on OK."""
+        from dataclasses import replace
+
+        from PySide6.QtWidgets import QDialog
+
+        from Imervue.paint.text_tool import TextToolDialog
+        document = self._document()
+        layer = document.active_layer()
+        data = getattr(layer, "text_data", None)
+        if data is None:
+            toast = getattr(self._workspace, "toast", None)
+            if toast is not None:
+                toast.info(language_wrapper.language_word_dict.get(
+                    "paint_layer_not_text", "The active layer is not a text layer."))
+            return False
+        dialog = TextToolDialog(initial_color=data.options.color, parent=self._workspace)
+        dialog.set_options(data.options)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return False
+        options = replace(dialog.options(), line_spacing=data.options.line_spacing)
+        return self.apply_text_edit(replace(data, options=options))
+
+    def apply_text_edit(self, data) -> bool:
+        """Render the active text layer from *data*, as one undo step."""
+        from Imervue.paint.text_layer import edit_text_layer
+        document = self._document()
+        return self._commit_if(edit_text_layer(document, document.active_layer_index(), data),
+                               "paint_layer_edit_text", "Edit Text…")
+
+    def _document(self):
+        return self._workspace.canvas().document()
+
+    def _commit_if(self, changed: bool, key: str, fallback: str) -> bool:
+        if changed:
+            from Imervue.paint.workspace_history import commit_document_edit
+            commit_document_edit(self._workspace,
+                                 language_wrapper.language_word_dict.get(key, fallback))
+        return changed
 
     # ---- internals ------------------------------------------------------
 

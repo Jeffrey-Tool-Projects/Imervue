@@ -19,10 +19,11 @@ if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 
 def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
-    """Add the File menu and the Tile Size (view) menu to the menu bar.
+    """Add the File, Edit and View menus to the menu bar.
 
     Returns the File menu. Side effect: stores the browse-mode actions on the
     window as ``_mode_action_grid`` / ``_mode_action_list``.
@@ -40,8 +41,15 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
     file_menu.addSeparator()
     _add_settings_and_exit_entries(ui_we_want_to_set, file_menu, lang)
 
-    # ===== Tile Size 選單 =====
-    view_menu = ui_we_want_to_set.menuBar().addMenu(lang.get("main_window_tile_size"))
+    # ===== 編輯 =====
+    from Imervue.menu.edit_menu import build_edit_menu
+    build_edit_menu(ui_we_want_to_set)
+
+    # ===== 檢視（縮圖大小、瀏覽模式、密度、面板）=====
+    view_menu = ui_we_want_to_set.menuBar().addMenu(lang.get("menu_view_title", "View"))
+    view_menu.setObjectName("menu.view")
+    # The window adds Language at the end of View (Imervue_main_window.create_menu).
+    ui_we_want_to_set._view_menu = view_menu
     _add_tile_size_entries(ui_we_want_to_set, view_menu)
     view_menu.addSeparator()
     _add_browse_mode_entries(ui_we_want_to_set, view_menu, lang)
@@ -54,7 +62,7 @@ def build_file_menu(ui_we_want_to_set: ImervueMainWindow) -> QMenu:
 
 
 def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, lang) -> None:
-    """New window, open image/folder, Recent, bookmarks, tags & albums."""
+    """New window, open image/folder, open in Paint, and Recent."""
     # 新視窗
     new_window_action = file_menu.addAction(lang.get("menu_new_window", "New Window"))
     new_window_action.triggered.connect(lambda: _open_new_window(ui_we_want_to_set))
@@ -79,13 +87,65 @@ def _add_open_entries(ui_we_want_to_set: ImervueMainWindow, file_menu: QMenu, la
 
     build_recent_menu(ui_we_want_to_set=ui_we_want_to_set, menu=file_menu)
 
-    # 書籤管理
-    bookmark_action = file_menu.addAction(lang.get("bookmark_title", "Bookmarks"))
-    bookmark_action.triggered.connect(lambda: _open_bookmarks(ui_we_want_to_set))
 
-    # 標籤與相簿管理
-    tag_album_action = file_menu.addAction(lang.get("tag_album_title", "Tags & Albums"))
-    tag_album_action.triggered.connect(lambda: _open_tag_album(ui_we_want_to_set))
+def add_collections_menu(ui: ImervueMainWindow, parent: QMenu) -> QMenu:
+    """Library > Collections: the places photos are gathered by hand, in one submenu.
+
+    Bookmarks, Tags & Albums, the Staging Tray and the favourites used to sit
+    in three different menus.
+    """
+    lang = language_wrapper.language_word_dict
+    collections = parent.addMenu(lang.get("collections_menu", "Collections"))
+    collections.setObjectName("file.collections")
+    for key, fallback, slot in (
+        ("collections_favourites", "Show Favourites", lambda: _show_favourites(ui)),
+        ("bookmark_title", "Bookmarks", lambda: _open_bookmarks(ui)),
+        ("tag_album_title", "Tags & Albums", lambda: _open_tag_album(ui)),
+        ("staging_tray_title", "Staging Tray", lambda: _open_staging_tray(ui)),
+    ):
+        action = collections.addAction(mnemonic_safe(lang.get(key, fallback)))
+        action.triggered.connect(slot)
+    return collections
+
+
+def _show_favourites(ui: ImervueMainWindow) -> None:
+    """Narrow the thumbnails to favourites: the filter row's Favorited rating."""
+    from Imervue.image.browser_state_query import FAVOURITES
+    ui.set_filter_condition("rating", FAVOURITES)
+
+
+def _open_staging_tray(ui: ImervueMainWindow) -> None:
+    from Imervue.menu.extra_tools_open_views import _open_staging_tray as open_tray
+    open_tray(ui)
+
+
+def _pending_count(window) -> int:
+    """How many files wait in the viewer's undo list for their trip to the Recycle Bin."""
+    from Imervue.gpu_image_view.actions.delete import pending_deletion_list
+    stack = getattr(getattr(window, "viewer", None), "undo_stack", None) or []
+    return len(pending_deletion_list(stack))
+
+
+def _commit_pending_label(count: int) -> str:
+    return language_wrapper.language_word_dict.get(
+        "file_menu_commit_pending",
+        "Empty Pending Deletions to Recycle Bin ({count})…").format(count=count)
+
+
+def confirm_commit_pending(window) -> bool:
+    """Ask, with the count, before the pending deletions leave the undo list; True when sent."""
+    from Imervue.gui.dialog_rows import confirm
+    count = _pending_count(window)
+    if count == 0:
+        return False
+    lang = language_wrapper.language_word_dict
+    if not confirm(window, lang.get("file_menu_commit_pending_title", "Empty Pending Deletions"),
+                   lang.get("file_menu_commit_pending_text",
+                            "Move {count} deleted file(s) to the Recycle Bin now? "
+                            "Undo can't bring them back afterwards.").format(count=count)):
+        return False
+    commit_pending_in_background(window)
+    return True
 
 
 def _add_delete_and_clipboard_entries(
@@ -96,9 +156,19 @@ def _add_delete_and_clipboard_entries(
         lang.get("recycle_bin_title", "Recycle Bin"))
     recycle_action.triggered.connect(lambda: _open_recycle_bin(ui_we_want_to_set))
 
-    # 立即清空所有待刪除（保留原行為以便從選單觸發 commit）
-    delete_action = file_menu.addAction(lang.get("main_window_remove_undo_stack"))
-    delete_action.triggered.connect(lambda: commit_pending_in_background(ui_we_want_to_set))
+    # Send the pending (still undoable) deletions to the Recycle Bin now. The
+    # label used to read "Remove temp undo files", which hid that the files
+    # go to the Recycle Bin and Undo can no longer bring them back.
+    commit_action = file_menu.addAction(_commit_pending_label(0))
+
+    def refresh_commit_action() -> None:
+        count = _pending_count(ui_we_want_to_set)
+        commit_action.setText(_commit_pending_label(count))
+        commit_action.setEnabled(count > 0)
+
+    file_menu.aboutToShow.connect(refresh_commit_action)
+    refresh_commit_action()
+    commit_action.triggered.connect(lambda: confirm_commit_pending(ui_we_want_to_set))
 
     file_menu.addSeparator()
 
@@ -152,9 +222,13 @@ def _add_session_and_editor_entries(
         lambda: _load_session(ui_we_want_to_set))
 
     workspace_action = file_menu.addAction(
-        lang.get("workspace_menu", "Workspaces…"))
+        lang.get("workspace_menu", "Window Layouts…"))
     workspace_action.triggered.connect(
         lambda: _open_workspaces(ui_we_want_to_set))
+    journal_action = file_menu.addAction(
+        lang.get("journal_menu", "Restore Overwritten Files…"))
+    journal_action.triggered.connect(
+        lambda: _open_overwrite_journal(ui_we_want_to_set))
 
     # 外部編輯器
     editors_action = file_menu.addAction(
@@ -198,6 +272,15 @@ def _add_tile_size_entries(ui_we_want_to_set: ImervueMainWindow, view_menu: QMen
     """Exclusive thumbnail-size choices, the active one checked."""
     tile_group = QActionGroup(ui_we_want_to_set)
     tile_group.setExclusive(True)
+    sizes_by_action: list = []
+
+    def sync_checks() -> None:
+        # Ctrl+wheel can change the size without this menu: tick the current one on opening.
+        current = ui_we_want_to_set.viewer.thumbnail_size
+        for action, size in sizes_by_action:
+            action.setChecked(is_active_thumbnail_choice(size, current))
+
+    view_menu.aboutToShow.connect(sync_checks)
 
     thumbnail_size = [128, 256, 512, 1024, "None"]
 
@@ -213,6 +296,7 @@ def _add_tile_size_entries(ui_we_want_to_set: ImervueMainWindow, view_menu: QMen
             action.setChecked(True)
 
         tile_group.addAction(action)
+        sizes_by_action.append((action, size))
 
         action.triggered.connect(
             lambda checked, s=size: ui_we_want_to_set.change_tile_size(s)
@@ -504,6 +588,11 @@ def _load_session(ui: ImervueMainWindow) -> None:
 def _open_workspaces(ui: ImervueMainWindow) -> None:
     from Imervue.gui.workspace_dialog import open_workspace_dialog
     open_workspace_dialog(ui)
+
+
+def _open_overwrite_journal(ui: ImervueMainWindow) -> None:
+    from Imervue.gui.overwrite_journal_dialog import open_overwrite_journal
+    open_overwrite_journal(ui)
 
 
 def _open_external_editors_settings(ui: ImervueMainWindow) -> None:

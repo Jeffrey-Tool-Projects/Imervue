@@ -65,6 +65,11 @@ def plugin_hooks() -> list[str]:
     return [*hooks, "register_languages", "get_translations"]
 
 
+def shown_text(label: str) -> str:
+    from Imervue.gui.menu_tree import shown_text as menu_text
+    return menu_text(label)
+
+
 class _RecordingMenu:
     """Stands in for a QMenu: remembers every action label under its menu path."""
 
@@ -73,18 +78,20 @@ class _RecordingMenu:
         self._path = path
 
     def addMenu(self, title: str) -> _RecordingMenu:  # noqa: N802 - Qt API
-        return _RecordingMenu(self._labels, (*self._path, title))
+        return _RecordingMenu(self._labels, (*self._path, shown_text(title)))
 
     def addAction(self, text: str) -> SimpleNamespace:  # noqa: N802 - Qt API
-        self._labels.append((*self._path, text))
-        return SimpleNamespace(triggered=SimpleNamespace(connect=lambda _slot: None))
+        # As the menu shows it: a "&&" escaped for Qt reads as one "&".
+        self._labels.append((*self._path, shown_text(text)))
+        return SimpleNamespace(triggered=SimpleNamespace(connect=lambda _slot: None),
+                               setToolTip=lambda _tip: None, setStatusTip=lambda _tip: None)
 
     def __getattr__(self, _name):   # setObjectName, addSeparator, ...
         return lambda *_args, **_kwargs: None
 
 
 def extra_tools_entries() -> list[tuple[str, ...]]:
-    """``(Extra Tools, submenu, …, label)`` for every entry, with the English labels."""
+    """``(Image | Library | Tools, submenu, …, label)`` for every tool entry, in English."""
     from Imervue.menu import extra_tools_menu
     from Imervue.multi_language.english import english_word_dict
     from Imervue.multi_language.language_wrapper import language_wrapper
@@ -153,9 +160,10 @@ def test_the_inventories_are_not_empty():
 
 def test_the_menu_labels_are_the_english_ones():
     entries = extra_tools_entries()
-    assert ("Extra Tools", "Batch", "Deflicker (Time-lapse)") in entries
-    assert ("Extra Tools", "Views", "Color blindness preview", "Off") in entries
-    assert ("Extra Tools", "Views", "Timeline View", "By day") in entries
+    assert ("Image", "Multi-Image", "Deflicker (Time-lapse)") in entries
+    assert ("Tools", "Views", "Color blindness preview", "Off") in entries
+    assert ("Tools", "Views", "Timeline View", "By day") in entries
+    assert ("Library", "Workflow", "Background Jobs") in entries
 
 
 # --- the Sphinx guide, every language -------------------------------------------

@@ -810,3 +810,23 @@ def test_open_for_path_hands_the_dialog_an_upright_image(qapp, tmp_path, monkeyp
     mod.open_annotation_for_path(MagicMock(), str(path))
     assert seen == [(20, 40)]
 
+
+
+# ---------------------------------------------------------------------------
+# E and Modify > Annotate open the Modify tab, not a second editor
+# ---------------------------------------------------------------------------
+
+def test_annotate_in_modify_uses_the_modify_tab(monkeypatch):
+    from types import SimpleNamespace
+
+    from Imervue.gui import annotation_dialog as mod
+    calls = []
+    viewer = SimpleNamespace(_develop_panel=object(),
+                             open_develop_panel=lambda **kw: calls.append(("modify", kw)))
+    monkeypatch.setattr(mod, "open_annotation_for_path",
+                        lambda gui, path: calls.append(("dialog", path)))
+    mod.annotate_in_modify(viewer, "a.png")
+    assert calls == [("modify", {"annotate": True})]
+    calls.clear()
+    mod.annotate_in_modify(SimpleNamespace(_develop_panel=None), "a.png")
+    assert calls == [("dialog", "a.png")]

@@ -71,17 +71,22 @@ class AnnotationInputMixin:
         consumed.
 
         The inline Modify panel has no menu bar, so these chords reach the
-        canvas; the host wires ``save_requested`` to its save + toast. In the
+        canvas; the host wires ``save_requested`` (Ctrl+S) to its save + toast and
+        ``save_copy_requested`` (Ctrl+Shift+S) to its save-a-copy. In the
         standalone dialog the Save/Undo/Redo QActions claim the chords first,
         so this only takes effect where nothing else does.
         """
+        # The Modify tab hands in its own Undo / Redo (strokes and develop
+        # edits in one order); the standalone editor keeps the stroke stack.
+        undo = getattr(self, "undo_handler", None) or self._undo_stack.undo
+        redo = getattr(self, "redo_handler", None) or self._undo_stack.redo
         actions = {
             (Qt.Key.Key_S, False): self.save_requested.emit,
-            (Qt.Key.Key_S, True): self.save_requested.emit,
-            (Qt.Key.Key_Z, False): self._undo_stack.undo,
-            (Qt.Key.Key_Z, True): self._undo_stack.redo,
-            (Qt.Key.Key_Y, False): self._undo_stack.redo,
-            (Qt.Key.Key_Y, True): self._undo_stack.redo,
+            (Qt.Key.Key_S, True): self.save_copy_requested.emit,
+            (Qt.Key.Key_Z, False): undo,
+            (Qt.Key.Key_Z, True): redo,
+            (Qt.Key.Key_Y, False): redo,
+            (Qt.Key.Key_Y, True): redo,
         }
         action = actions.get((key, shift))
         if action is None:
@@ -103,6 +108,9 @@ class AnnotationInputMixin:
     def keyPressEvent(self, event):
         key = event.key()
         mods = event.modifiers()
+        if key == Qt.Key.Key_Backslash and not event.isAutoRepeat() and self._text_edit is None:
+            self.compare_requested.emit(True)
+            return
         if mods & Qt.KeyboardModifier.ControlModifier and self._handle_ctrl_key(
                 key, bool(mods & Qt.KeyboardModifier.ShiftModifier)):
             return
@@ -129,3 +137,10 @@ class AnnotationInputMixin:
             self.navigate_image.emit(direction)
             return
         super().keyPressEvent(event)
+
+    def keyReleaseEvent(self, event):
+        """Letting go of "\\" ends hold-to-compare."""
+        if event.key() == Qt.Key.Key_Backslash and not event.isAutoRepeat():
+            self.compare_requested.emit(False)
+            return
+        super().keyReleaseEvent(event)

@@ -12,7 +12,7 @@
 Imervue is a PySide6 + OpenGL desktop application (Python >= 3.11; Windows, macOS, Linux) that
 puts six workspaces behind one main window: a GPU-accelerated image browser and photo library,
 a non-destructive "develop" editor (Modify tab), a raster paint / comic workspace, a video cutter
-that exports through ffmpeg (Video Edit tab), and — opened on demand from Extra Tools >
+that exports through ffmpeg (Video Edit tab), and — opened on demand from Tools >
 Workspaces — a 2D rigged puppet animator compatible with Live2D Cubism and a desktop-pet overlay
 driven by the puppet runtime. Two non-GUI surfaces reuse the same image algorithms: a headless batch CLI and a Model
 Context Protocol (MCP) stdio server. Heavy or crash-prone optional dependencies (ONNX runtime,
@@ -50,9 +50,9 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 
 | Path | Responsibility |
 | --- | --- |
-| `Imervue/__main__.py` | Process entry: frozen-build fixes (default OpenGL nt backend only on Windows), UTF-8 I/O, settings/theme/UI-scale before any widget, main window |
+| `Imervue/__main__.py` | Process entry: frozen-build fixes (default OpenGL nt backend only on Windows), UTF-8 I/O, single-instance hand-over, settings/theme/UI-scale before any widget, main window |
 | `Imervue/Imervue_main_window.py` | `ImervueMainWindow`: owns the tab widget and coordinates the six workspaces (Puppet and Desktop Pet tabs are added on demand by `main_window_feature_tabs.py`); its filter row, missing-file handling, folder watching, folder tabs, screen handling, view modes, status bar, browse modes, dock panels, workspace-tab switching and folder/file navigation with drag-and-drop come from the `Imervue/gui/main_window_*.py` mixins. The Imervue and Modify tabs are each a nested `QMainWindow` whose side panels are docks (`main_window_docks.py`) |
-| `Imervue/menu/` | Menu construction only; `extra_tools_menu.py` builds the Extra Tools tree, `extra_tools_open_*.py` hold the `_open_<feature>()` entry points |
+| `Imervue/menu/` | Menu construction only; `extra_tools_menu.py` builds the Image, Library and Tools menus (the former Extra Tools tree), `extra_tools_open_*.py` hold the `_open_<feature>()` entry points |
 | `Imervue/gui/` | Qt dialogs and main-window widgets (develop panel, file tree, list/dual views, EXIF sidebar); most dialogs are shells over `Imervue/image/` |
 | `Imervue/gpu_image_view/` | `GPUImageView` (tile wall + deep zoom) and its collaborators; `images/` is the load path, `actions/` the viewer actions |
 | `Imervue/image/` | Pure image algorithms: develop `Recipe`, tone/colour, geometry, effects, I/O, metadata, caches |
@@ -61,10 +61,10 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `Imervue/export/` | Contact-sheet PDF, static web gallery, slideshow MP4 |
 | `Imervue/paint/` | Paint tab: document model, canvas, brush engine, `tools/`, `docks/`, comic and animation features |
 | `Imervue/video_edit/` | Video Edit tab: segment list and export settings, the ffmpeg command line, ffmpeg workers, timeline, settings form and the workspace |
-| `rigora.puppet` (external) | Puppet tab (opened from Extra Tools > Workspaces): `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
-| `rigora.desktop_pet` (external) | Desktop Pet tab (control panel, opened from Extra Tools > Workspaces) plus the separate top-level `PetWindow`; reuses the puppet runtime |
+| `rigora.puppet` (external) | Puppet tab (opened from Tools > Workspaces): `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
+| `rigora.desktop_pet` (external) | Desktop Pet tab (control panel, opened from Tools > Workspaces) plus the separate top-level `PetWindow`; reuses the puppet runtime |
 | `Imervue/system/` | App/OS infrastructure: frozen-safe paths (`app_paths.py`), logging, themes, UI scale, file association, batched trash |
-| `Imervue/user_settings/` | Global settings dict (profiles, migration, debounced atomic save), tags, bookmarks, colour labels |
+| `Imervue/user_settings/` | Global settings dict (profiles, migration, debounced atomic save), the tag API (tags themselves live in the library index), albums, bookmarks, colour labels |
 | `Imervue/multi_language/` | `language_wrapper` singleton and built-in dictionaries (`english.py` is the canonical key set) |
 | `scripts/performance_*.py`, `docs/performance/` | Checkout-only benchmark entry point, isolated fixture/profile and native RSS helpers, actual GL frames; raw fixed-hardware baseline and acceptance targets. These tools are not shipped application commands |
 | `Imervue/sessions/`, `Imervue/macros/`, `Imervue/external/` | Session/workspace save-restore, macro record/replay, external-editor launcher |
@@ -78,7 +78,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `Imervue.spec`, `Imervue_mac.spec`, `packaging/`, `exe/` | PyInstaller specs, AppImage / auto-py-to-exe config, frozen launch shim (`nuitka.md`, `pyinstaller.md` document builds) |
 | `.github/workflows/` | `test.yml` (ruff + bandit lint job, Sphinx docs build with `-W`, pytest by layer with the C++ kernels built in place, the native wheels on pull requests, then `dev-version`, `native-wheels` and `publish-dev` on a push to `dev`), `release.yml` (stable release on a pull request merged into `main`), `native-wheels.yml` (reusable: the 16 platform wheels that carry the C++ kernels, built with cibuildwheel; never sees the PyPI token) |
 | `.github/requirements/` | `publish.in` and the hash-locked `publish.txt` generated from it: the only thing the two jobs that hold the PyPI token install (the regenerating command is at the top of `publish.in`). `native-wheels.in` / `.txt` (cibuildwheel, delvewheel) and `native-build.in` / `.txt` (the setuptools inside every native build and the EXE job, the version `publish.txt` locks), also hash-locked |
-| `scripts/` | Checkout-only helpers, never shipped in the wheel; `frozen_startup_probe.py` exercises frozen entry/native OpenGL import without Qt or a GL context. `dev_release.py` numbers the `Imervue_dev` release and decides whether a build differs from the published one (its pure-Python wheel, or native wheels the newest release lacks); `native_wheels.py` checks each runner's native wheels and loads one, and checks the whole release set before upload |
+| `scripts/` | Checkout-only helpers, never shipped in the wheel; `frozen_startup_probe.py` exercises frozen entry/native OpenGL import without Qt or a GL context. `dev_release.py` numbers the `Imervue_dev` release and decides whether a build differs from the published one (its pure-Python wheel, or native wheels the newest release lacks); `native_wheels.py` checks each runner's native wheels and loads one (`load` on an Intel Mac for the cross-built macOS x86_64 wheels), and checks the whole release set before upload |
 
 Modern Dark/Light share palette-based surfaces, focus states and workspace navigation.
 Paint embeds as `Qt.Widget` when parented, with a scrollable two-column `ToolPalette`
@@ -101,7 +101,7 @@ Material drops keep their existing placement behavior.
 
 | Entry | File | Notes |
 | --- | --- | --- |
-| `py -m Imervue [--debug] [--software_opengl] [file]` | `Imervue/__main__.py` | GUI application |
+| `py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]` | `Imervue/__main__.py` | GUI application; a later launch hands its files to the running one (`system/single_instance.py`) |
 | `py -m Imervue.cli <subcommand>` | `Imervue/cli.py` | Headless batch; `list-ops` lists subcommands; every MCP tool is also a subcommand (`Imervue/cli_tools.py`) |
 | `py -m Imervue.mcp_server` | `Imervue/mcp_server/__main__.py` | Calls `run()` from `Imervue/mcp_server/server.py` (defined in `server_transport.py`) |
 | `exe/start_Imervue.py` | — | Launch shim for frozen builds |
@@ -191,11 +191,15 @@ folder-icon queries before enumeration to reduce competing disk work.
    default once) → `ImervueMainWindow` (`apply_saved_language()` registers
    plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
    Video Edit tabs, the last two as empty pages whose workspace is built when the tab is first opened;
-   Puppet and Desktop Pet get no tab until Extra Tools > Workspaces opens one
+   Puppet and Desktop Pet get no tab until Tools > Workspaces opens one
    (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
    at once without a tab; `create_menu()`) →
-   `_init_plugin_system_example()` (`Imervue/integration_guide.py`) →
-   `PluginManager.discover_and_load()` → optional `open_path()` for a file given on the command line.
+   a 50 ms timer (`_finish_startup`, so the window is on screen first) →
+   `_init_plugin_system_example()` (`Imervue/integration_guide.py`) → the last folder opens → a notice offers
+   Paint documents left by a crash (`gui/paint_recovery_notice.py`) →
+   `PluginManager.discover_and_load()` → `InstanceServer` listens for later launches → optional
+   `open_launch_paths()` for the files given on the command line (each in a tab). A launch while
+   another Imervue runs (no `--new-window`) hands its paths to it over a per-user local socket and exits.
 2. **Browse and view** — `open_path()` (`gpu_image_view/images/image_loader.py`) →
    `FolderScanWorker` + `gpu_image_view/tile_loader.py` fill the tile wall → selecting an image
    starts `LoadDeepZoomWorker` with the stored recipe (`recipe_store.get_for_path()`) →
@@ -344,7 +348,7 @@ The `.puppet` MIME and published Imervue schema identifiers remain stable.
   manifest ignore it, so on them such a plugin fails at import time and is skipped (logged). Keep the
   file name, the key and every name an API version lists, or raise the version and change the
   plugins in the same round.
-- **Extra Tools submenu names.** Plugins in Imervue_Plugins place menu entries with
+- **Tool submenu names** (the submenus of Image, Library and Tools, once Extra Tools). Plugins in Imervue_Plugins place menu entries with
   `main_window.findChild(QMenu, "extra_tools.<key>")` (`develop_submenu`, `retouch_submenu`, ...;
   names set by `Imervue/menu/extra_tools_menu.py` `submenu_object_name`). Never rename or drop one;
   `tests/test_plugin_menu_placement.py` covers the plugins that use them.

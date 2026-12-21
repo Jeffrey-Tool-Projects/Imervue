@@ -21,12 +21,17 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QApplication,
     QFormLayout,
+    QGroupBox,
     QLabel,
+    QLineEdit,
+    QPushButton,
     QSpinBox,
     QVBoxLayout,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.best_effort import best_effort
 from Imervue.system.themes import DEFAULT_THEME_NAME, list_themes, theme_label
@@ -40,7 +45,6 @@ from Imervue.user_settings.user_setting_dict import (
     schedule_save,
     user_setting_dict,
 )
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -54,7 +58,7 @@ VRAM_STEP_MB = 128
 # centralised so a single edit recolours every hint.
 def _hint_label_style() -> str:
     """Small grey text, sized for the UI scale in effect when the dialog is built."""
-    return f"color: #888; {font_px(11)}"
+    return hint_style(11)
 
 
 class PreferencesDialog(QDialog):
@@ -68,12 +72,50 @@ class PreferencesDialog(QDialog):
         self.resize(440, 320)
 
         layout = QVBoxLayout(self)
-        layout.addLayout(self._build_vram_form())
-        layout.addLayout(self._build_ui_scale_form())
-        layout.addLayout(self._build_theme_form())
-        layout.addLayout(self._build_browsing_form())
+        self._search = QLineEdit()
+        self._search.setPlaceholderText(lang.get("preferences_search", "Search settings…"))
+        self._search.setClearButtonEnabled(True)
+        layout.addWidget(self._search)
+        self._sections: list[tuple[QGroupBox, QFormLayout]] = []
+        for key, fallback, build in (
+                ("preferences_section_performance", "Performance", self._build_vram_form),
+                ("preferences_section_interface", "Interface", self._build_ui_scale_form),
+                ("preferences_section_theme", "Theme", self._build_theme_form),
+                ("preferences_section_browsing", "Browsing", self._build_browsing_form),
+                ("preferences_section_confirmations", "Confirmations",
+                 self._build_confirmations_form)):
+            box = QGroupBox(lang.get(key, fallback))
+            form = build()
+            box.setLayout(form)
+            layout.addWidget(box)
+            self._sections.append((box, form))
+        self._search.textChanged.connect(self._filter_sections)
         layout.addStretch(1)
         layout.addWidget(self._build_button_box())
+        # The theme applies as it is picked; Cancel puts the one in use back.
+        self._theme_at_open = str(self._theme_combo.currentData())
+        self._theme_combo.currentIndexChanged.connect(self._preview_theme)
+
+    def _filter_sections(self, query: str) -> None:
+        from Imervue.gui.preferences_search import filter_section
+        for box, form in self._sections:
+            filter_section(box, form, query)
+
+    def _preview_theme(self, _index: int) -> None:
+        """Show the picked theme at once instead of after a restart."""
+        from Imervue.system.themes import apply_theme
+        app = QApplication.instance()
+        if app is not None:
+            apply_theme(app, str(self._theme_combo.currentData()))
+
+    def reject(self) -> None:
+        """Cancel: put back the theme that was in use when the dialog opened."""
+        if str(self._theme_combo.currentData()) != self._theme_at_open:
+            from Imervue.system.themes import apply_theme
+            app = QApplication.instance()
+            if app is not None:
+                apply_theme(app, self._theme_at_open)
+        super().reject()
 
     # ------------------------------------------------------------------
     # Form sections
@@ -160,7 +202,7 @@ class PreferencesDialog(QDialog):
         hint = QLabel(
             lang.get(
                 "preferences_theme_hint",
-                "Restart required for the new theme to fully apply.",
+                "The theme applies as you pick it; Cancel goes back to the one in use.",
             )
         )
         hint.setStyleSheet(_hint_label_style())
@@ -193,6 +235,29 @@ class PreferencesDialog(QDialog):
         self._smooth_nav_check.setChecked(
             bool(user_setting_dict.get("smooth_navigation_enabled", False)))
 
+        from Imervue.gui.hover_preview import HOVER_DELAY_RANGE, hover_preview_settings
+        hover_on, hover_delay = hover_preview_settings()
+        self._hover_check = QCheckBox(lang.get(
+            "preferences_hover_preview", "Show a larger preview when resting on a thumbnail"))
+        self._hover_check.setChecked(hover_on)
+        self._hover_delay_spin = QSpinBox()
+        self._hover_delay_spin.setRange(*HOVER_DELAY_RANGE)
+        self._hover_delay_spin.setSingleStep(100)
+        self._hover_delay_spin.setSuffix(" ms")
+        self._hover_delay_spin.setValue(hover_delay)
+        self._hover_delay_spin.setEnabled(hover_on)
+        self._hover_check.toggled.connect(self._hover_delay_spin.setEnabled)
+
+        # Also in Filter > Stack RAW+JPEG pairs and File > Auto-annotate
+        # Clipboard Images; gathered here so every setting has one home.
+        self._stack_check = QCheckBox(lang.get("filter_stack_raw_jpeg", "Stack RAW+JPEG pairs"))
+        self._stack_check.setChecked(bool(user_setting_dict.get("stack_raw_jpeg_pairs")))
+        monitor = getattr(self.parent(), "clipboard_monitor", None)
+        self._clipboard_check = QCheckBox(lang.get(
+            "file_menu_clipboard_monitor", "Auto-annotate Clipboard Images"))
+        self._clipboard_check.setChecked(bool(monitor is not None and monitor.is_enabled()))
+        self._clipboard_check.setEnabled(monitor is not None)
+
         hint = QLabel(
             lang.get("preferences_browsing_hint",
                      "Deep-zoom browsing aids — applied immediately.")
@@ -203,8 +268,43 @@ class PreferencesDialog(QDialog):
         form.addRow("", self._filmstrip_check)
         form.addRow("", self._transition_check)
         form.addRow("", self._smooth_nav_check)
+        form.addRow("", self._hover_check)
+        form.addRow(lang.get("preferences_hover_delay", "Preview delay:"), self._hover_delay_spin)
+        form.addRow("", self._stack_check)
+        form.addRow("", self._clipboard_check)
         form.addRow(hint)
         return form
+
+    def _build_confirmations_form(self) -> QFormLayout:
+        """A button that asks every "Don't ask again" confirmation again."""
+        from Imervue.gui.dialog_rows import SKIPPED_CONFIRMATIONS_KEY
+        lang = language_wrapper.language_word_dict
+        form = QFormLayout()
+        skipped = user_setting_dict.get(SKIPPED_CONFIRMATIONS_KEY)
+        count = len(skipped) if isinstance(skipped, list) else 0
+        self._reset_confirmations_btn = QPushButton(
+            lang.get("preferences_reset_confirmations", "Ask again ({count} skipped)").format(
+                count=count))
+        self._reset_confirmations_btn.setEnabled(count > 0)
+        self._reset_confirmations_btn.clicked.connect(self._reset_confirmations)
+        hint = QLabel(lang.get(
+            "preferences_confirmations_hint",
+            "Questions you turned off with \"Don't ask again\" are asked again."))
+        hint.setStyleSheet(_hint_label_style())
+        hint.setWordWrap(True)
+        form.addRow(lang.get("preferences_confirmations_label", "Confirmations:"),
+                    self._reset_confirmations_btn)
+        form.addRow(hint)
+        return form
+
+    def _reset_confirmations(self) -> None:
+        from Imervue.gui.dialog_rows import reset_skipped_confirmations
+        reset_skipped_confirmations()
+        lang = language_wrapper.language_word_dict
+        self._reset_confirmations_btn.setText(
+            lang.get("preferences_reset_confirmations", "Ask again ({count} skipped)").format(
+                count=0))
+        self._reset_confirmations_btn.setEnabled(False)
 
     def _build_button_box(self) -> QDialogButtonBox:
         buttons = QDialogButtonBox(
@@ -243,6 +343,11 @@ class PreferencesDialog(QDialog):
         self._filmstrip_check.setChecked(True)
         self._transition_check.setChecked(True)
         self._smooth_nav_check.setChecked(False)
+        from Imervue.gui.hover_preview import HOVER_DELAY_MS
+        self._hover_check.setChecked(True)
+        self._hover_delay_spin.setValue(HOVER_DELAY_MS)
+        self._stack_check.setChecked(False)
+        self._clipboard_check.setChecked(False)
 
     def _accept(self) -> None:
         user_setting_dict["vram_limit_auto"] = bool(self._auto_vram.isChecked())
@@ -254,9 +359,28 @@ class PreferencesDialog(QDialog):
             self._transition_check.isChecked())
         user_setting_dict["smooth_navigation_enabled"] = bool(
             self._smooth_nav_check.isChecked())
+        from Imervue.gui.hover_preview import HOVER_DELAY_KEY, HOVER_ENABLED_KEY
+        user_setting_dict[HOVER_ENABLED_KEY] = bool(self._hover_check.isChecked())
+        user_setting_dict[HOVER_DELAY_KEY] = int(self._hover_delay_spin.value())
         schedule_save()
         self._apply_browse_settings_live()
+        self._apply_gathered_settings()
         self.accept()
+
+    def _apply_gathered_settings(self) -> None:
+        """Apply the settings that also live in the Filter and File menus, if changed."""
+        window = self.parent()
+        stack = bool(self._stack_check.isChecked())
+        if stack != bool(user_setting_dict.get("stack_raw_jpeg_pairs")):
+            if getattr(window, "viewer", None) is None:
+                user_setting_dict["stack_raw_jpeg_pairs"] = stack
+            else:
+                from Imervue.menu.filter_menu import _toggle_stack_mode
+                _toggle_stack_mode(window, stack)     # also reloads the folder
+        monitor = getattr(window, "clipboard_monitor", None)
+        clipboard = bool(self._clipboard_check.isChecked())
+        if monitor is not None and clipboard != monitor.is_enabled():
+            monitor.set_enabled(clipboard)
 
     def _apply_browse_settings_live(self) -> None:
         """Push the browsing flags to the live viewer so they apply without a

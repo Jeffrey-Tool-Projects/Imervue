@@ -31,7 +31,7 @@ from Imervue.paint.file_menu_transfer import (
     write_export_image,
 )
 from Imervue.paint.paint_menu_bar import menu_for
-from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
+from Imervue.paint.shortcut_registry import NEW_CANVAS_SHORTCUT
 
 if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
@@ -67,9 +67,9 @@ def populate_file_menu(workspace: PaintWorkspace) -> None:
     from PySide6.QtGui import QKeySequence
     for key, fallback, slot, shortcut in (
         ("paint_file_new_tab", "New Tab",
-         bridge.new_tab, NEW_TAB_SHORTCUT),
+         bridge.new_tab, ""),
         ("paint_file_new_canvas", "New Canvas…",
-         bridge.new_canvas, ""),
+         bridge.new_canvas, NEW_CANVAS_SHORTCUT),
         ("paint_file_new_project", "New Comic Project…",
          bridge.new_comic_project, "Ctrl+Alt+N"),
         ("paint_file_open_project", "Open Comic Project…",

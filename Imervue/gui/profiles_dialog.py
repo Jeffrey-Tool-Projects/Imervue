@@ -25,14 +25,16 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui.dialog_rows import confirm
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.user_settings.user_setting_dict import (
-    DEFAULT_PROFILE,
+from Imervue.user_settings.profiles import (
     create_profile,
-    current_profile,
     delete_profile,
-    list_profiles,
     rename_profile,
     switch_profile,
+)
+from Imervue.user_settings.user_setting_dict import (
+    DEFAULT_PROFILE,
+    current_profile,
+    list_profiles,
 )
 
 if TYPE_CHECKING:

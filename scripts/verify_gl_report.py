@@ -26,12 +26,42 @@ def verify_report(path: Path, *, minimum_cases: int = 1) -> int:
     return len(cases)
 
 
+def verify_reports(paths: list[Path], *, minimum_cases: int = 1) -> int:
+    """Verify one report per case (the job runs each case in its own process); return the total.
+
+    Each report must hold passing, unskipped cases; the renderer evidence and
+    the case minimum apply to all of them together.
+    """
+    if minimum_cases < 1:
+        raise ValueError("minimum GL case count must be positive")
+    if not paths:
+        raise ValueError("No GL reports were given")
+    total, renderer = 0, False
+    for path in paths:
+        root = ElementTree.parse(path).getroot()
+        cases = list(root.iter("testcase"))
+        if not cases:
+            raise ValueError(f"GL report {path} contains no executed tests")
+        if any(case.find(tag) is not None for case in cases
+               for tag in ("skipped", "failure", "error")):
+            raise ValueError("GL job must pass every selected case without skips")
+        total += len(cases)
+        renderer = renderer or any(
+            p.get("value", "").strip() for p in root.iter("property")
+            if p.get("name") == "gl_renderer")
+    if total < minimum_cases:
+        raise ValueError("GL report contains fewer cases than the dedicated suite requires")
+    if not renderer:
+        raise ValueError("No actual OpenGL renderer was recorded")
+    return total
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("report", type=Path)
+    parser.add_argument("reports", type=Path, nargs="+")
     parser.add_argument("--minimum-cases", type=int, default=10)
     args = parser.parse_args()
-    print(f"Verified {verify_report(args.report, minimum_cases=args.minimum_cases)} "
+    print(f"Verified {verify_reports(args.reports, minimum_cases=args.minimum_cases)} "
           "actual GL regression cases")
 
 

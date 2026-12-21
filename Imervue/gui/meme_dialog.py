@@ -92,4 +92,5 @@ class MemeDialog(WorkerHostMixin, QDialog):
 def open_meme(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        MemeDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, MemeDialog)

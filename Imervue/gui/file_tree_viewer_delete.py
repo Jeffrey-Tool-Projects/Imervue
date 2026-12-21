@@ -29,7 +29,9 @@ def _delete_from_viewer_list(self, path: str, viewer, images: list[str]) -> None
 def _apply_removed_entries(self, viewer, images: list[str], removed: list[tuple[int, str]]) -> None:
     """Record the exact removed positions and update the viewer once."""
     indices, paths = zip(*removed, strict=True)
-    viewer.undo_stack.append(
+    from Imervue.gpu_image_view.actions.delete import record_delete_undo
+    record_delete_undo(
+        viewer,
         {
             "mode": "delete",
             "deleted_paths": list(paths),

@@ -116,6 +116,9 @@ class AutosaveRecoveryMixin:
         toast — users in a hurry can ignore it; users who lost
         work can act on it via the recovery dialog.
         """
+        owner = self.window() if hasattr(self, "window") else None
+        if getattr(owner, "_paint_recovery_offered", False):
+            return      # the main window already offered it at start-up, with a button
         try:
             snapshots = self.pending_autosaves()
         except (OSError, ValueError):

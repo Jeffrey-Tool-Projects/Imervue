@@ -150,3 +150,40 @@ def test_benchmark_waits_for_full_result_instead_of_timing_enqueue(panel, real_i
     assert len(measurements["modify_full_compute"]["samples_ms"]) == 3
     assert measurements["modify_reduced_ready"] is None
     assert measurements["modify_preview"]["median_ms"] >= measurements["modify_full_compute"]["median_ms"]
+
+
+def test_geometry_only_keeps_rotation_flip_and_crop():
+    from Imervue.gui.develop_preview_panel import geometry_only
+    recipe = Recipe(rotate_steps=1, flip_h=True, crop=(1, 2, 3, 4), exposure=.5, saturation=.3)
+    plain = geometry_only(recipe)
+    assert (plain.rotate_steps, plain.flip_h, plain.flip_v, plain.crop) == (1, True, False, (1, 2, 3, 4))
+    assert plain.exposure == 0 and plain.saturation == 0
+    assert geometry_only(Recipe(exposure=1)).is_identity()
+
+
+def test_holding_backslash_shows_the_unadjusted_photo(panel, real_image, pump_until):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    p, _ = panel
+    p.bind_to_path(str(real_image))
+    p._current = Recipe(exposure=.6, rotate_steps=1)
+    p._refresh_canvas_base()
+    pump_until(lambda: p._canvas_recipe == p._current)
+    canvas = p._canvas
+    QTest.keyPress(canvas, Qt.Key.Key_Backslash)
+    assert canvas.comparing
+    before = canvas._compare_qimg
+    assert (before.width(), before.height()) == canvas._base.size      # lines up with the result
+    expected = Recipe(rotate_steps=1).apply(np.array(p._decoded_source))
+    pixel = before.pixelColor(0, 0)
+    assert (pixel.red(), pixel.green(), pixel.blue()) == tuple(int(v) for v in expected[0, 0, :3])
+    QTest.keyRelease(canvas, Qt.Key.Key_Backslash)
+    assert not canvas.comparing
+
+
+def test_nothing_to_compare_when_the_geometry_differs(panel, real_image, pump_until):
+    p, _ = panel
+    p.bind_to_path(str(real_image))
+    p._current = Recipe(crop=(0, 0, 4, 4))           # not rendered yet: the canvas has the old size
+    p._hold_to_compare(True)
+    assert not p._canvas.comparing

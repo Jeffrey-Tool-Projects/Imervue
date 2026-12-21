@@ -53,7 +53,7 @@ class _Window:
         self._main_tabs = SimpleNamespace(setCurrentIndex=lambda idx: self.tab_changes.append(idx))
         self.tab_changes = []
         self.errors = []
-        self.toast = SimpleNamespace(error=self.errors.append)
+        self.toast = SimpleNamespace(error=self.errors.append, info=lambda *_a, **_k: None)
 
 
 @pytest.fixture

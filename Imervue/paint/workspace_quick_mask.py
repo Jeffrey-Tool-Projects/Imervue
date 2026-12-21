@@ -8,6 +8,13 @@ composed into :class:`ContentOpsMixin` via :class:`QuickMaskMixin`.
 from __future__ import annotations
 
 
+
+def _show_quick_mask_cursor(host, active: bool) -> None:
+    """Keep the tool state's cursor flag in step with the mode (hosts without one skip it)."""
+    state = getattr(host, "state", None)
+    if callable(state):
+        state().quick_mask_active = active
+
 class QuickMaskMixin:
     """Enter / exit quick-mask mode on the active layer.
 
@@ -52,6 +59,8 @@ class QuickMaskMixin:
         # against the wrong document fails the identity guard and drops the saved
         # original pixels, leaving this layer as the red proxy (artwork lost).
         self._quick_mask_document = document
+        # The brush cursor turns to the mask colour while the mode is on.
+        _show_quick_mask_cursor(self, True)
         document.invalidate_composite()
         canvas.update()
         return True
@@ -81,6 +90,7 @@ class QuickMaskMixin:
         self._quick_mask_state = None
         self._quick_mask_layer = None
         self._quick_mask_document = None
+        _show_quick_mask_cursor(self, False)
         document.invalidate_composite()
         self.canvas().update()
         return True

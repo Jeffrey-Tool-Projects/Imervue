@@ -72,15 +72,15 @@ class RectSelectTool:
             })
             return True
         if evt.phase == "move" and self._start is not None:
+            x1, y1 = self._corner(evt)
             self._overlay_setter({
                 "kind": "rect",
-                "x0": self._start[0], "y0": self._start[1],
-                "x1": int(round(evt.x)), "y1": int(round(evt.y)),
+                "x0": self._start[0], "y0": self._start[1], "x1": x1, "y1": y1,
             })
             return True
         if evt.phase == "release" and self._start is not None:
             x0, y0 = self._start
-            x1, y1 = int(round(evt.x)), int(round(evt.y))
+            x1, y1 = self._corner(evt)
             self._start = None
             self._overlay_setter(None)
             # Click without drag → clear the selection so the user can
@@ -94,6 +94,12 @@ class RectSelectTool:
             self._sel.write(mask)
             return True
         return False
+
+    def _corner(self, evt: PointerEvent) -> tuple[int, int]:
+        """The dragged corner; Shift makes the selection square."""
+        from Imervue.paint.drag_constraints import constrained
+        x1, y1 = constrained(self._start, (float(evt.x), float(evt.y)), evt.modifiers)
+        return (int(round(x1)), int(round(y1)))
 
     def cancel(self) -> None:
         self._start = None

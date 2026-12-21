@@ -20,6 +20,7 @@ from Imervue.user_settings.tag_validator import (
     plan_cleanup,
 )
 from Imervue.user_settings.user_setting_dict import user_setting_dict
+from Imervue.user_settings.tags import get_all_tags
 
 
 @pytest.mark.parametrize(("name", "current", "problem"), [
@@ -69,7 +70,7 @@ def test_a_tag_differing_only_in_case_is_refused(dialog, monkeypatch):
     user_setting_dict["image_tags"] = {"Holiday": ["x.jpg"]}
     _answer(monkeypatch, "holiday")
     dlg._create_tag()  # noqa: SLF001
-    assert list(user_setting_dict["image_tags"]) == ["Holiday"]
+    assert list(get_all_tags()) == ["Holiday"]
     assert "differs from an existing name only in case" in warnings[0]
 
 
@@ -77,7 +78,7 @@ def test_a_new_distinct_tag_is_created(dialog, monkeypatch):
     dlg, warnings, _ = dialog
     _answer(monkeypatch, "  Summer ")
     dlg._create_tag()  # noqa: SLF001
-    assert "Summer" in user_setting_dict["image_tags"] and warnings == []
+    assert "Summer" in get_all_tags() and warnings == []
 
 
 def _select_album(dlg, name: str) -> None:
@@ -112,7 +113,7 @@ def test_clean_up_forgets_missing_files_and_merges_case_twins(dialog, monkeypatc
     monkeypatch.setattr(mod, "confirm", lambda parent, title, q: questions.append(q) or True)
     dlg._clean_up()  # noqa: SLF001
     assert "Forget 3 entries" in questions[0] and "foo → Foo" in questions[0]
-    assert user_setting_dict["image_tags"] == {"Foo": [str(kept)]}
+    assert get_all_tags() == {"Foo": [str(kept)]}
     assert user_setting_dict["albums"] == {"Trip": []}
 
 
@@ -121,7 +122,7 @@ def test_clean_up_changes_nothing_when_declined(dialog, monkeypatch, tmp_path):
     user_setting_dict["image_tags"] = {"A": [str(tmp_path / "gone.jpg")]}
     monkeypatch.setattr(mod, "confirm", lambda *a: False)
     dlg._clean_up()  # noqa: SLF001
-    assert user_setting_dict["image_tags"] == {"A": [str(tmp_path / "gone.jpg")]}
+    assert get_all_tags() == {"A": [str(tmp_path / "gone.jpg")]}
 
 
 def test_clean_up_says_when_there_is_nothing_to_do(dialog, monkeypatch, tmp_path):

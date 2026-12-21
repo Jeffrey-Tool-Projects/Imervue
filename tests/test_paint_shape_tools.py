@@ -285,3 +285,68 @@ def test_drag_tool_leave_clears_press(state, canvas, tool_cls):
 ])
 def test_shape_tool_in_catalogue(name):
     assert name in ts.TOOLS
+
+
+# ---------------------------------------------------------------------------
+# Shift squares a box and snaps a line; Esc drops the drag
+# ---------------------------------------------------------------------------
+
+_SHIFT = 0x02000000
+
+
+def _shift_move(x, y):
+    return PointerEvent(phase="move", x=x, y=y, button=1, modifiers=_SHIFT, pressure=1.0)
+
+
+def _shift_release(x, y):
+    return PointerEvent(phase="release", x=x, y=y, button=0, modifiers=_SHIFT, pressure=1.0)
+
+
+def _painted_box(canvas):
+    ys, xs = np.nonzero(canvas[..., 3])
+    return (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
+
+
+def test_shift_draws_a_square_rectangle(state, canvas):
+    overlays = []
+    tool = _RectShapeTool(state, overlays.append)
+    tool.handle(_press(5, 5), canvas)
+    tool.handle(_shift_move(25, 15), canvas)
+    assert (overlays[-1]["x1"], overlays[-1]["y1"]) == (25, 25)
+    assert tool.handle(_shift_release(25, 15), canvas)
+    x0, y0, x1, y1 = _painted_box(canvas)
+    assert x1 - x0 == y1 - y0
+
+
+def test_shift_draws_a_circle(state, canvas):
+    overlays = []
+    tool = _EllipseShapeTool(state, overlays.append)
+    tool.handle(_press(5, 5), canvas)
+    tool.handle(_shift_move(35, 15), canvas)
+    assert overlays[-1]["rx"] == overlays[-1]["ry"]
+
+
+def test_shift_snaps_a_line_to_45_degrees(state, canvas):
+    overlays = []
+    tool = _LineShapeTool(state, overlays.append)
+    tool.handle(_press(5, 5), canvas)
+    tool.handle(_shift_move(30, 8), canvas)
+    assert overlays[-1]["y1"] == pytest.approx(5.0)
+
+
+def test_esc_drops_a_shape_being_dragged(state, canvas):
+    commits = []
+    from Imervue.paint.tool_dispatcher import DispatcherHooks
+    disp = ToolDispatcher(state, image_provider=lambda: canvas,
+                          hooks=DispatcherHooks(commit_undo=lambda: commits.append(1)))
+    state.set_tool("shape_rect")
+    disp(_press(5, 5))
+    assert disp.cancel_drag() is True
+    disp(_release(30, 30))
+    assert not canvas.any() and commits == []
+
+
+def test_esc_leaves_painting_tools_alone(state, canvas):
+    disp = ToolDispatcher(state, image_provider=lambda: canvas)
+    state.set_tool("brush")
+    assert disp.cancel_drag() is False

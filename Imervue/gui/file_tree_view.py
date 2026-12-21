@@ -6,6 +6,7 @@ functions retain normal method dispatch, including instance and subclass overrid
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 from PySide6.QtCore import QSignalBlocker, QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import QFileSystemModel, QTreeView
@@ -28,6 +29,17 @@ __all__ = [
 ]
 
 
+
+
+def keeps_root(root: str, target: str) -> bool:
+    """Whether showing *target* keeps the tree rooted at *root* (it is the root or inside it)."""
+    if not root or not target:
+        return False
+    try:
+        return Path(target).resolve().is_relative_to(Path(root).resolve())
+    except (OSError, ValueError):
+        return False
+
 class _FileTreeView(FileTreeSortMixin, QTreeView):
     """File-tree widget with selection-aware commands and queued deletion.
 
@@ -37,6 +49,9 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
 
     tree_sort_changed = Signal(str, bool)
     search_path_activated = Signal(str)
+    # Enter opens the current row (a click already does); Alt+Up goes to the parent folder.
+    open_requested = Signal(str)
+    parent_requested = Signal()
 
     _ZOOM_STEP = 8  # px per Ctrl+wheel notch when resizing folder thumbnails
 
@@ -162,6 +177,28 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
         model.setRootPath(path)
         self.setRootIndex(model.index(path))
 
+    def show_folder(self, path: str) -> None:
+        """Open *path* in the tree: select it under the current root, or root the tree there.
+
+        Every folder click used to make that folder the root, so its siblings
+        and parents vanished from the tree and the way back was the path bar.
+        A folder inside the current root is now expanded to and selected; only
+        one outside it moves the root.
+        """
+        if not keeps_root(self._tree_state.root, path):
+            self.set_root_path(path)
+            return
+        index = self.model().index(path)
+        if not index.isValid():
+            self.set_root_path(path)
+            return
+        parent = index.parent()
+        while parent.isValid() and parent != self.rootIndex():
+            self.expand(parent)
+            parent = parent.parent()
+        self.setCurrentIndex(index)
+        self.scrollTo(index)
+
     def setRootIndex(self, index) -> None:
         super().setRootIndex(index)
         self._tree_state.set_root(self.model().filePath(index) if index.isValid() else "")
@@ -212,6 +249,14 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
 
     def keyPressEvent(self, event):
         key = event.key()
+        if key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            index = self.currentIndex()
+            if index.isValid():
+                self.open_requested.emit(self.model().filePath(index))
+                return
+        if key == Qt.Key.Key_Up and event.modifiers() & Qt.KeyboardModifier.AltModifier:
+            self.parent_requested.emit()
+            return
         if key == Qt.Key.Key_Delete:
             self._delete_selected()
             return

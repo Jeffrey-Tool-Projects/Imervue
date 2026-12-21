@@ -206,10 +206,14 @@ def test_recipe_commit_pushes_an_edit_command(monkeypatch):
 class _Panel:
     def __init__(self, visible=True):
         self.bound = []
+        self.adopted = []
         self.visible = visible
 
     def bind_to_path(self, path):
         self.bound.append(path)
+
+    def reload_from_store(self, path):
+        self.adopted.append(path)
 
     def isVisible(self):  # noqa: N802 - mirrors Qt's camelCase API
         return self.visible
@@ -256,6 +260,16 @@ def test_open_develop_panel_binds_current_image_and_switches_tab():
     assert tabs.index == 1
 
 
+def test_open_develop_panel_can_turn_to_the_annotate_page():
+    panel, tabs = _Panel(), _Tabs(3)
+    pages = []
+    panel.show_annotate_page = lambda: pages.append("annotate")
+    GPUImageView.open_develop_panel(_panel_host(["a"], 0, panel, tabs), annotate=True)
+    assert tabs.index == 1 and pages == ["annotate"]
+    GPUImageView.open_develop_panel(_panel_host(["a"], 0, panel, tabs))
+    assert pages == ["annotate"]
+
+
 @pytest.mark.parametrize("index", [-1, 2])
 def test_open_develop_panel_out_of_range_binds_none(index):
     panel, tabs = _Panel(), _Tabs(1)
@@ -291,21 +305,23 @@ def test_reload_without_path_and_no_current_image_does_nothing(images, index):
     assert calls == []
 
 
-def test_reload_current_image_runs_teardown_then_load_and_rebinds_panel():
+def test_reload_current_image_runs_teardown_then_load_and_refreshes_panel():
     panel = _Panel(visible=True)
     host, calls = _reload_host(["a", "b"], 1, panel)
     GPUImageView.reload_current_image_with_recipe(host)
     assert [c[0] for c in calls] == ["discard", "save", "cancel", "clear", "load"]
     assert calls[0][1] == ("b",)
     assert calls[-1][1] == ("b",)
-    assert panel.bound == ["b"]
+    assert panel.adopted == ["b"]
+    assert panel.bound == []   # adopting the stored recipe, not a rebind
 
 
-def test_reload_with_hidden_panel_does_not_rebind():
+def test_reload_with_hidden_panel_still_hands_it_the_stored_recipe():
+    """A hidden Modify panel kept a stale recipe and committed it over the dialog's edit."""
     panel = _Panel(visible=False)
     host, _calls = _reload_host(["a"], 0, panel)
     GPUImageView.reload_current_image_with_recipe(host, "a")
-    assert panel.bound == []
+    assert panel.adopted == ["a"]
 
 
 def test_reload_of_a_non_current_path_only_drops_its_prefetch():

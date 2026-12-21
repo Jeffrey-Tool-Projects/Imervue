@@ -22,7 +22,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.image.recipe import Recipe
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -105,7 +105,7 @@ class VirtualCopiesDialog(QDialog):
                 lang.get("vcopies_exists", "A snapshot with that name already exists."),
             )
             return
-        recipe = recipe_store.get_for_path(self._path) or Recipe()
+        recipe = working_recipe(self._path)
         recipe_store.save_variant_for_path(self._path, name, recipe)
         self._reload()
 
@@ -116,10 +116,7 @@ class VirtualCopiesDialog(QDialog):
         recipe = recipe_store.get_variant_for_path(self._path, name)
         if recipe is None:
             return
-        recipe_store.set_for_path(self._path, recipe)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, recipe, "Apply virtual copy")
 
     def _rename(self) -> None:
         lang = language_wrapper.language_word_dict

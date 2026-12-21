@@ -5,7 +5,6 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PIL import Image
 from PySide6.QtCore import Qt, QThread, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -17,7 +16,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.gui._apply_save import finish_save, load_rgba, output_path
+from Imervue.gui._apply_save import copy_suffix, finish_save, load_rgba, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.denoise import reduce_noise, sharpen
@@ -53,7 +52,7 @@ class _Worker(QThread):
                 )
             if self._sharp_amount > 1e-4:
                 arr = sharpen(arr, self._sharp_amount, self._sharp_radius)
-            Image.fromarray(arr).save(self._out)
+            save_rgba(arr, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # A cv2-backed transform raises ImportError (opencv is optional) or
@@ -118,7 +117,7 @@ class NoiseSharpenDialog(WorkerHostMixin, QDialog):
 
     def _default_output_path(self) -> str:
         p = Path(self._path)
-        return output_path(str(p), "nr", p.suffix or ".png")
+        return output_path(str(p), "nr", copy_suffix(str(p)))
 
     def _pick_out(self) -> None:
         lang = language_wrapper.language_word_dict

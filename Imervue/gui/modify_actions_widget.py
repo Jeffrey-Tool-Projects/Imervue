@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from Imervue.gui.annotation_dialog import open_annotation_for_path
+from Imervue.gui.annotation_dialog import annotate_in_modify
 from Imervue.gpu_image_view.actions.keyboard_actions import rotate_current_image
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.ui_scale import uniform_button_size
@@ -159,7 +159,7 @@ class ModifyActionsWidget(QWidget):
         path = self._current_path()
         if not path:
             return
-        open_annotation_for_path(self._main_gui, path)
+        annotate_in_modify(self._main_gui, path)
 
     def _do_rotate(self, clockwise: bool) -> None:
         if self._current_path() is None:

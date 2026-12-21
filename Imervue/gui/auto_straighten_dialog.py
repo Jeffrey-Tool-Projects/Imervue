@@ -5,7 +5,6 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PIL import Image
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtWidgets import (
     QDialog,
@@ -18,7 +17,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.gui._apply_save import load_rgba, notify_saved, output_path
+from Imervue.gui._apply_save import copy_suffix, load_rgba, notify_saved, output_path, save_rgba
 from Imervue.gui.dialog_rows import image_save_filter, folder_picker_row, save_path_into
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.image.auto_straighten import detect_horizon_angle
@@ -64,7 +63,7 @@ class _ApplyWorker(QThread):
         try:
             arr = load_rgba(self._src)
             out = straighten(arr, self._angle)
-            Image.fromarray(out).save(self._out)
+            save_rgba(out, self._out, metadata_from=self._src)
             self.done.emit(True, self._out)
         except Exception as exc:  # worker must always report
             # See the detect worker above — cv2's ImportError/cv2.error must not
@@ -123,7 +122,7 @@ class AutoStraightenDialog(WorkerHostMixin, QDialog):
 
     def _default_output_path(self) -> str:
         p = Path(self._path)
-        return output_path(str(p), "straight", p.suffix or ".png")
+        return output_path(str(p), "straight", copy_suffix(str(p)))
 
     def _pick_out(self) -> None:
         lang = language_wrapper.language_word_dict

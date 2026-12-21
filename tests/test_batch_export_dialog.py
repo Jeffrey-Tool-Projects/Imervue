@@ -54,11 +54,17 @@ def _describe(x):
 
 def test_top_level_order(dialog):
     assert [_describe(x) for x in _items(dialog)] == [
-        ("QLabel", "2 image(s) selected"), "QHBoxLayout", "QHBoxLayout",
+        "QHBoxLayout", "QHBoxLayout", "QHBoxLayout",
         ("QLabel", "Quality: 85"), "QSlider", "QHBoxLayout", ("QGroupBox", "Resize"),
         ("QGroupBox", "Watermark"), "QHBoxLayout", "QProgressBar", ("QLabel", ""),
-        "QHBoxLayout",
+        "BatchResultRow", "QHBoxLayout",
     ]
+
+
+def test_source_row_names_the_photos(dialog):
+    label, combo = _row(_items(dialog)[0])
+    assert label.text() == "Photos:" and combo is dialog._source  # noqa: SLF001
+    assert combo.count() == 1 and combo.itemText(0) == "Selected photos (2)"
 
 
 def test_preset_row(dialog):
@@ -131,8 +137,9 @@ def test_output_row(dialog, monkeypatch, tmp_path):
 def test_progress_and_buttons(dialog):
     bar = _items(dialog)[9]
     assert bar is dialog._progress and bar.isHidden()  # noqa: SLF001
-    stretch, cancel, export = _row(_items(dialog)[11])
+    stretch, cancel, background, export = _row(_items(dialog)[12])
     assert stretch is None and cancel.text() == "Cancel"
+    assert background.text() == "Run in Background" and not background.isEnabled()
     assert export is dialog._export_btn and export.text() == "Export"  # noqa: SLF001
     dialog.show()
     cancel.click()
@@ -153,7 +160,8 @@ def test_empty_paths_leave_output_blank(qapp):
     dlg = BatchExportDialog(SimpleNamespace(main_window=None), [])
     try:
         assert dlg._dir_edit.text() == ""  # noqa: SLF001
-        assert _items(dlg)[0].text() == "0 image(s) selected"
+        assert dlg._source.count() == 0  # noqa: SLF001
+        assert not dlg._export_btn.isEnabled()  # noqa: SLF001
     finally:
         dlg.deleteLater()
 

@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.image.shown import as_shown_8bit
 from Imervue.gui.file_filters import image_filter
@@ -82,7 +83,7 @@ class ReferencePanelDialog(QDialog):
         )
         label = QLabel(msg)
         label.setWordWrap(True)
-        label.setStyleSheet("color: #888;")
+        label.setStyleSheet(hint_style())
         return label
 
     @staticmethod

@@ -407,6 +407,43 @@ def _keep_what_the_bin_refused(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _answer_yes_once(monkeypatch):
+    """Answer Yes (without "Don't ask again") to every ``confirm_once`` question.
+
+    Overwriting the original in the Modify tab asks first; without this every
+    test that saves there would wait forever on the modal. Tests of the
+    question itself patch ``_ask_with_dont_ask_again`` with their own answer.
+    """
+    from Imervue.gui import dialog_rows
+    monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again",
+                        lambda _parent, _title, _text: (True, False))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_overwrite_journal(tmp_path_factory, monkeypatch):
+    """Keep the copies Imervue makes before writing over a photo in a folder of the test's own.
+
+    Every in-place save copies the file aside first; without this a test
+    would fill the developer's own restore list. The folder is not under
+    ``tmp_path``, which tests list to check what a tool wrote.
+    """
+    folder = tmp_path_factory.mktemp("overwritten")
+    monkeypatch.setattr("Imervue.system.overwrite_journal.journal_dir", lambda: folder)
+
+
+@pytest.fixture(autouse=True)
+def _isolate_paint_autosave_dir(tmp_path, monkeypatch):
+    """Point Paint's default autosave folder at the test's own directory.
+
+    The main window looks there at start-up to offer crash recovery, so a
+    test building one would otherwise read the developer's own snapshots
+    (and grow an attribute or a notice only on that machine).
+    """
+    monkeypatch.setattr("Imervue.paint.auto_save.default_autosave_dir",
+                        lambda: tmp_path / ".imervue_autosave")
+
+
+@pytest.fixture(autouse=True)
 def _isolate_library_db(tmp_path):
     """Point the library index at a throw-away DB, never the real ``library.db``.
 

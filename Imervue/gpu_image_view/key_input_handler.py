@@ -22,7 +22,7 @@ from Imervue.gpu_image_view.actions.select import (
     switch_to_previous_folder,
     switch_to_previous_image,
 )
-from Imervue.gpu_image_view.actions.slideshow import stop_slideshow
+from Imervue.gpu_image_view.actions.slideshow import stop_slideshow, toggle_slideshow_pause
 from Imervue.gpu_image_view.tile_focus import (
     DOWN,
     LEFT,
@@ -123,6 +123,9 @@ class KeyInputHandler:
             return True
         if key == Qt.Key.Key_Escape and self._handle_escape():
             return True
+        if (key == Qt.Key.Key_Space and not modifiers
+                and toggle_slideshow_pause(self._view)):
+            return True
         if key in _ENTER_KEYS and self._activate_focused_tile():
             return True
         if key not in _ARROW_KEYS or _bound_in_settings(key, modifiers):
@@ -148,6 +151,11 @@ class KeyInputHandler:
             return True
         if view.main_window.isFullScreen():
             toggle_fullscreen(view)
+            return True
+        is_theater = getattr(view.main_window, "is_theater_mode", None)
+        if callable(is_theater) and is_theater():
+            # The menu bar is hidden there, so Esc is the way out the user tries.
+            view.main_window.toggle_theater_mode()
             return True
         if view.tile_grid_mode and view.selected_tiles:
             view.tile_selection_mode = False

@@ -63,3 +63,35 @@ class EditRecipeCommand(QUndoCommand):
 
     def undo(self) -> None:
         self._apply(self._old)
+
+
+def commit_recipe(
+    main_gui: object | None, path: str, new_recipe: Recipe, text: str,
+) -> bool:
+    """Store *new_recipe* for *path* as one undoable step; return whether anything changed.
+
+    Every dialog that edits the recipe goes through here, so its edit lands on
+    the viewer's undo stack (Ctrl+Z takes it back) and the Modify panel picks
+    it up instead of committing its stale copy over it later. Without an undo
+    stack (a bare viewer in a test) the recipe is stored and the view reloaded.
+    """
+    old = recipe_store.get_for_path(path) or Recipe()
+    if old.to_dict() == new_recipe.to_dict():
+        return False
+    command = EditRecipeCommand(main_gui, path, old, new_recipe, text=text)  # type: ignore[arg-type]
+    stack = getattr(main_gui, "undo_manager", None)
+    if stack is not None:
+        stack.push(command)
+    else:
+        command.redo()
+    return True
+
+
+def working_recipe(path: str) -> Recipe:
+    """Return an independent copy of *path*'s stored recipe (a blank one when none is stored).
+
+    Edit the copy, then hand it to :func:`commit_recipe`. Editing the store's
+    own object in place would make the undo step's "before" equal its "after".
+    """
+    return Recipe.from_dict((recipe_store.get_for_path(path) or Recipe()).to_dict())
+

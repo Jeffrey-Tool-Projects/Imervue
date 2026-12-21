@@ -33,6 +33,7 @@ from Imervue.gui._apply_save import (
 )
 from Imervue.image.steganography import capacity_bytes, hide_message, reveal_message
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -83,7 +84,7 @@ class SteganographyDialog(WorkerHostMixin, QDialog):
         row = QHBoxLayout()
         reveal = QPushButton(lang.get("stego_reveal", "Reveal"))
         reveal.clicked.connect(self._reveal)
-        hide = QPushButton(lang.get("stego_hide", "Hide & Save"))
+        hide = QPushButton(mnemonic_safe(lang.get("stego_hide", "Hide & Save")))
         hide.clicked.connect(self._hide)
         close = QPushButton(lang.get("export_cancel", "Close"))
         close.clicked.connect(self.reject)
@@ -122,4 +123,5 @@ class SteganographyDialog(WorkerHostMixin, QDialog):
 def open_steganography(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        SteganographyDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, SteganographyDialog)

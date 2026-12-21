@@ -40,6 +40,16 @@ def _plugin_candidates(plugin_dirs: list[Path]) -> Iterator[Path]:
         yield from filter(_is_plugin_candidate, sorted(plugin_dir.iterdir()))
 
 
+def plugin_name_of(candidate: Path) -> str:
+    """The name a plugin is turned on or off by: its folder, or its file without ``.py``."""
+    return candidate.stem if candidate.is_file() else candidate.name
+
+
+def plugin_names(plugin_dirs: list[Path]) -> list[str]:
+    """Every plugin found under *plugin_dirs*, loaded or not, in name order."""
+    return [plugin_name_of(candidate) for candidate in _plugin_candidates(plugin_dirs)]
+
+
 def _is_plugin_candidate(path: Path) -> bool:
     """A package directory with an ``__init__.py``, or a ``.py`` file other than ``__init__``."""
     if path.is_dir():
@@ -119,7 +129,14 @@ def _plugin_classes(plugin_dirs: list[Path], *,
     (``Imervue.plugin.plugin_api``), is logged and skipped, so one broken plugin
     never stops the others from loading.
     """
+    from Imervue.plugin.plugin_switches import disabled_plugins
+    turned_off = disabled_plugins()
     for candidate in _plugin_candidates(plugin_dirs):
+        name = plugin_name_of(candidate)
+        if name in turned_off:
+            status_registry.publish(scope + ":" + candidate.name, candidate.name, "unloaded",
+                                    "Turned off in Manage Plugins", scope=scope)
+            continue
         if not _api_compatible(candidate):
             status_registry.publish(scope + ":" + candidate.name, candidate.name, "failed",
                                     "Incompatible plugin API; update Imervue or the plugin",

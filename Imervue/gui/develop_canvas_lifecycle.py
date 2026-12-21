@@ -105,13 +105,23 @@ class DevelopCanvasLifecycleMixin:
 
         # Allow Left/Right arrow keys to switch images
         self._canvas.navigate_image.connect(self._on_navigate_image)
-        # Ctrl+S saves (with a toast), matching the Save button.
+        # Ctrl+S overwrites (after the one-time confirmation), matching the
+        # Overwrite button; Ctrl+Shift+S saves a copy, like everywhere else.
         self._canvas.save_requested.connect(self._save_annotation)
+        # Ctrl+Z / Ctrl+Y take back strokes and develop edits in one order.
+        self._canvas.undo_handler = self.undo_last_edit
+        self._canvas.redo_handler = self.redo_last_edit
+        self._canvas.save_copy_requested.connect(self._save_copy)
+        # Hold the backslash key to see the photo without its adjustments.
+        self._canvas.compare_requested.connect(self._hold_to_compare)
         # Right-click → image operations (save / navigate / delete).
         self._canvas.context_menu_requested.connect(self._show_canvas_menu)
         # Delete (no annotation selected) trashes the current image, matching
         # the Imervue tab — the viewer is hidden here so it can't receive keys.
         self._canvas.delete_image_requested.connect(self._delete_current_image)
+
+        # Annotations left unsaved on this image come back with it.
+        self._restore_annotation_draft(path)
 
         # Show the canvas in the centre of the Modify tab, between its docks.
         host = getattr(self._main_gui.main_window, "_modify_canvas_host", None)
@@ -138,6 +148,8 @@ class DevelopCanvasLifecycleMixin:
            the wrapper; shiboken sees no parent → deletes the C++ QWidget
            deterministically, all within normal execution.
         """
+        # Keep unsaved annotations for their image before the canvas goes away.
+        self._stash_annotation_draft()
         self._preview.cancel()
         self._set_preview_status("")
         self._canvas_undo_stack.clear()
@@ -150,6 +162,10 @@ class DevelopCanvasLifecycleMixin:
             with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.save_requested.disconnect(self._save_annotation)
             with contextlib.suppress(RuntimeError, TypeError):
+                self._canvas.save_copy_requested.disconnect(self._save_copy)
+            with contextlib.suppress(RuntimeError, TypeError):
+                self._canvas.compare_requested.disconnect(self._hold_to_compare)
+            with contextlib.suppress(RuntimeError, TypeError):
                 self._canvas.context_menu_requested.disconnect(self._show_canvas_menu)
             # Cancel any in-flight text editor (its deleteLater would
             # otherwise outlive the canvas).
@@ -159,6 +175,7 @@ class DevelopCanvasLifecycleMixin:
             # are freed deterministically right now.
             self._canvas._base_qimg = None
             self._canvas._preview_qimg = None
+            self._canvas._compare_qimg = None
             self._canvas.hide()
             self._canvas.setParent(None)
             self._canvas = None

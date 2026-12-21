@@ -1,6 +1,7 @@
 """View-menu actions for the Paint workspace.
 
-Six checkable toggles + two canvas-rotation actions:
+Checkable toggles + two canvas-rotation actions (Quick Mask lives in the
+Edit menu, where Q enters the mode itself):
 
 * Pixel Grid (Ctrl+Shift+') — toggles the per-pixel grid overlay
   (only renders past PIXEL_GRID_MIN_ZOOM regardless of the toggle).
@@ -8,8 +9,6 @@ Six checkable toggles + two canvas-rotation actions:
   centre on integer pixels.
 * Onion Skin — flips a workspace-level flag that the canvas
   consults when blitting the animation overlay.
-* Quick Mask (Q) — flips ToolState.quick_mask_active so the cursor
-  switches to the documented red.
 * Bleed Guides — toggles the trim/bleed/safe overlay on comic
   pages.
 * Rotate Canvas CCW (Ctrl+Shift+H) — bumps the canvas view
@@ -27,6 +26,7 @@ from typing import TYPE_CHECKING
 from PySide6.QtGui import QKeySequence
 
 from Imervue.system.qt_timers import call_later
+from Imervue.gui.paint_menu_visibility import main_menu_on_paint, set_main_menu_on_paint
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.paint_menu_bar import menu_for
 
@@ -56,16 +56,13 @@ def populate_view_menu(workspace: PaintWorkspace) -> None:
         ("paint_view_onion_skin", "Onion Skin",
          bridge.toggle_onion_skin, "", True,
          bridge.onion_skin_active()),
-        # No shortcut here: the Edit menu's "Quick Mask Mode" owns Q. Binding it
-        # in both menus made Qt report an ambiguous overload and fire neither.
-        ("paint_view_quick_mask", "Quick Mask",
-         bridge.toggle_quick_mask, "", True,
-         bridge.quick_mask_active()),
         ("paint_view_bleed_guides", "Bleed Guides",
          bridge.toggle_bleed_guides, "", True,
          bridge.bleed_guides_active()),
         ("paint_view_toggle_all_docks", "Hide / Show All Docks",
          bridge.toggle_all_docks, "Tab", False, False),
+        ("paint_view_show_main_menu", "Show Imervue Menu Bar",
+         bridge.toggle_main_menu, "", True, main_menu_on_paint()),
         (None, None, None, None, None, None),
         ("paint_view_rotate_ccw", "Rotate Canvas CCW",
          bridge.rotate_canvas_ccw, "Ctrl+Shift+H", False, False),
@@ -83,6 +80,9 @@ def populate_view_menu(workspace: PaintWorkspace) -> None:
             action.setChecked(initial)
         action.triggered.connect(slot)
         bridge._actions[key] = action   # noqa: SLF001
+    # The notice's Show It button changes the setting too, so re-read it when the menu opens.
+    show_main = bridge._actions["paint_view_show_main_menu"]   # noqa: SLF001
+    menu.aboutToShow.connect(lambda: show_main.setChecked(main_menu_on_paint()))
     # Reflect zoom changes in the pixel-grid label so a checked
     # toggle still annotates "(zoom in)" when the current zoom is
     # below the visibility threshold. ``populate_view_menu`` runs
@@ -114,6 +114,10 @@ class _ViewMenuBridge:
         if not hasattr(workspace, "_pixel_grid_visible"):
             workspace._pixel_grid_visible = False   # noqa: SLF001
 
+    def toggle_main_menu(self, checked: bool) -> None:
+        """Keep the window's Imervue menu bar on the Paint tab, or hide it there again."""
+        set_main_menu_on_paint(self._workspace.window(), checked)
+
     # ---- accessors used by the action initial state --------------------
 
     def pixel_grid_active(self) -> bool:
@@ -127,9 +131,6 @@ class _ViewMenuBridge:
 
     def onion_skin_active(self) -> bool:
         return bool(getattr(self._workspace, "_onion_skin_visible", False))
-
-    def quick_mask_active(self) -> bool:
-        return bool(self._workspace.state().quick_mask_active)
 
     def bleed_guides_active(self) -> bool:
         return bool(getattr(self._workspace, "_bleed_guides_visible", False))
@@ -256,13 +257,6 @@ class _ViewMenuBridge:
             canvas.set_onion_skin_visible(bool(checked))
         else:   # pragma: no cover - older canvas builds
             canvas.update()
-
-    def toggle_quick_mask(self, checked: bool) -> None:
-        state = self._workspace.state()
-        state.quick_mask_active = bool(checked)
-        state._persist()  # noqa: SLF001
-        # Repaint so the cursor colour follows the new mode.
-        self._workspace.canvas().update()
 
     def toggle_bleed_guides(self, checked: bool) -> None:
         self._workspace._bleed_guides_visible = bool(checked)   # noqa: SLF001

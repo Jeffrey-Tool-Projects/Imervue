@@ -13,6 +13,8 @@ import time
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPolygonF
 
+from Imervue.system.ui_scale import scaled_px
+
 _VIDEO_BADGE_DISC_RGBA = (0, 0, 0, 150)
 _VIDEO_BADGE_TRI_RGBA = (255, 255, 255, 235)
 
@@ -27,12 +29,51 @@ def paint_play_badge(painter, badge) -> None:
 
 
 def paint_color_strip(painter, x0, y0, y1, color_name) -> None:
-    """Left-edge 6 px colour-label strip; skipped when no label is set."""
+    """Left-edge colour-label strip with the label's initial, so it reads without colour.
+
+    Red and green looked alike to colour-blind users with the strip alone.
+    Skipped when no label is set.
+    """
     from Imervue.user_settings.color_labels import COLOR_RGB
     if not color_name or color_name not in COLOR_RGB:
         return
     r, g, b = COLOR_RGB[color_name]
-    painter.fillRect(int(x0), int(y0), 6, int(y1 - y0), QColor(r, g, b, 230))
+    width = scaled_px(6)
+    painter.fillRect(int(x0), int(y0), width, int(y1 - y0), QColor(r, g, b, 230))
+    size = scaled_px(16)
+    cy = int((y0 + y1) / 2)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(r, g, b, 240))
+    painter.drawEllipse(int(x0), cy - size // 2, size, size)
+    painter.setPen(QColor(0, 0, 0) if sum((r, g, b)) > 450 else QColor(255, 255, 255))
+    painter.drawText(int(x0), cy - size // 2, size, size, Qt.AlignmentFlag.AlignCenter,
+                     color_label_initial(color_name))
+
+
+def color_label_initial(color_name: str) -> str:
+    """The one-letter mark drawn on a colour label (R, Y, G, B, P)."""
+    return color_name[:1].upper()
+
+
+def paint_cull_badge(painter, x0, y0, x1, y1, state: str | None) -> None:
+    """Pick ✓ / reject ✕ badge at the top centre; a rejected tile is also dimmed.
+
+    Pressing P or Shift+X used to change nothing on the wall, so the user had
+    to filter to see which photos were picked or rejected.
+    """
+    if state not in ("pick", "reject"):
+        return
+    if state == "reject":
+        painter.fillRect(int(x0), int(y0), int(x1 - x0), int(y1 - y0), QColor(0, 0, 0, 120))
+    size = scaled_px(18)
+    x = int((x0 + x1) / 2 - size / 2)
+    y = int(y0 + scaled_px(4))
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(40, 150, 70, 225) if state == "pick" else QColor(190, 40, 40, 225))
+    painter.drawRoundedRect(x, y, size, size, 4, 4)
+    painter.setPen(QColor(255, 255, 255))
+    painter.drawText(x, y, size, size, Qt.AlignmentFlag.AlignCenter,
+                     "✓" if state == "pick" else "✕")
 
 
 def paint_favorite_badge(painter, x0, y0, is_fav: bool,

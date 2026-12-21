@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication
 
 from Imervue.gpu_image_view.actions.select import select_tiles_in_rect
@@ -64,7 +65,6 @@ class InputTileMixin:
             view._pan_momentum.start(*view._last_pan_velocity)
 
     def handle_left_drag_select(self, event) -> None:
-        from PySide6.QtCore import Qt
         view = self._view
         if not (
             view.tile_grid_mode
@@ -111,11 +111,26 @@ class InputTileMixin:
         clicked_tile = self.tile_at(mx, my)
         if not clicked_tile:
             return False
-        if not view.tile_selection_mode:
+        modifiers = event.modifiers()
+        ctrl = bool(modifiers & Qt.KeyboardModifier.ControlModifier)
+        shift = bool(modifiers & Qt.KeyboardModifier.ShiftModifier)
+        if not (view.tile_selection_mode or ctrl or shift):
             self.enter_deep_zoom(clicked_tile)
             return True
-        self.toggle_tile_selection(clicked_tile)
+        self.click_select(clicked_tile, ctrl=ctrl, shift=shift)
         return True
+
+    def click_select(self, path: str, *, ctrl: bool, shift: bool) -> None:
+        """Ctrl+click toggles a tile, Shift+click selects the run from the last one."""
+        from Imervue.gpu_image_view.tile_selection import click_selection
+        view = self._view
+        view.tile_selection_mode = True
+        view.selected_tiles, view._selection_anchor = click_selection(
+            set(view.selected_tiles), list(view.model.images), path,
+            ctrl=ctrl, shift=shift, anchor=getattr(view, "_selection_anchor", None))
+        if not view.selected_tiles:
+            view.tile_selection_mode = False
+        view.update()
 
     def finish_drag_select(self) -> None:
         view = self._view

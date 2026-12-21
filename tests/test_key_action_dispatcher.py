@@ -368,3 +368,68 @@ def test_inactive_video_leaves_keys_to_the_animation():
     _past_the_other_tables(KeyActionDispatcher(view)).dispatch("anim_toggle")
     assert video.calls == []
     assert anim.calls == ["toggle"]
+
+
+# ---------------------------------------------------------------
+# Ctrl+Z — the most recent of a delete and a recipe command
+# ---------------------------------------------------------------
+@pytest.fixture
+def undo_order(rotate_view, monkeypatch):
+    """The rotate view with a delete list; ``undo_delete`` records what it restored."""
+    from Imervue.gpu_image_view import key_action_dispatcher as dispatcher_mod
+    from Imervue.gpu_image_view.actions.delete import record_delete_undo
+    view, steps = rotate_view
+    view.undo_stack = []
+    restored: list[str] = []
+    monkeypatch.setattr(dispatcher_mod, "undo_delete",
+                        lambda main_gui: restored.append(main_gui.undo_stack.pop()["deleted_paths"][0]))
+
+    def delete(path: str) -> None:
+        record_delete_undo(view, {"mode": "delete", "deleted_paths": [path],
+                                  "indices": [0], "restored": False})
+
+    return view, steps, delete, restored
+
+
+def test_ctrl_z_after_rotate_then_delete_restores_the_delete_first(undo_order):
+    """The rotate came back first, and the deleted photo only on a second Ctrl+Z."""
+    view, steps, delete, restored = undo_order
+    dispatcher = KeyActionDispatcher(view)
+    dispatcher._push_rotate(True)  # noqa: SLF001
+    delete("gone.png")
+    dispatcher._do_undo()  # noqa: SLF001
+    assert (restored, steps()) == (["gone.png"], 1)
+    dispatcher._do_undo()  # noqa: SLF001
+    assert steps() == 0
+
+
+def test_ctrl_z_after_delete_then_rotate_undoes_the_rotate_first(undo_order):
+    view, steps, delete, restored = undo_order
+    dispatcher = KeyActionDispatcher(view)
+    delete("gone.png")
+    dispatcher._push_rotate(True)  # noqa: SLF001
+    dispatcher._do_undo()  # noqa: SLF001
+    assert (restored, steps()) == ([], 0)
+    dispatcher._do_undo()  # noqa: SLF001
+    assert restored == ["gone.png"]
+
+
+def test_an_unstamped_delete_waits_for_the_recipe_commands(undo_order):
+    """An entry recorded without a stamp keeps the old order: recipe commands first."""
+    view, steps, _delete, restored = undo_order
+    dispatcher = KeyActionDispatcher(view)
+    dispatcher._push_rotate(True)  # noqa: SLF001
+    view.undo_stack.append({"mode": "delete", "deleted_paths": ["old.png"], "restored": False})
+    dispatcher._do_undo()  # noqa: SLF001
+    assert (restored, steps()) == ([], 0)
+    dispatcher._do_undo()  # noqa: SLF001
+    assert restored == ["old.png"]
+
+
+def test_delete_is_latest_without_a_recipe_stack():
+    from Imervue.gpu_image_view.actions.delete import delete_is_latest, record_delete_undo
+    view = SimpleNamespace(undo_stack=[])
+    assert delete_is_latest(view) is False
+    record_delete_undo(view, {"mode": "delete", "deleted_paths": ["a"], "restored": False})
+    assert view.undo_stack[0]["undo_index"] == 0
+    assert delete_is_latest(view) is True

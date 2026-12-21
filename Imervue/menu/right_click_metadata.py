@@ -39,33 +39,18 @@ def _index_keywords(main_gui: GPUImageView) -> None:
 
 
 def _auto_cull_blurry(main_gui: GPUImageView) -> None:
-    from Imervue.library.auto_cull import auto_cull_blurry
-
-    count = auto_cull_blurry(list(main_gui.selected_tiles))
-    main_gui.update()
-    _report_count(
-        main_gui,
-        count,
-        "batch_auto_cull_done",
-        "Flagged {n} blurry photo(s) as reject",
-        "batch_auto_cull_none",
-        "No blurry photos found",
-    )
+    """Auto-cull the selection's blurry photos in the Culling dialog, off the GUI thread."""
+    from Imervue.gui.culling_dialog import open_culling
+    from Imervue.library.cull_plans import METHOD_BLURRY
+    open_culling(main_gui.main_window, paths=list(main_gui.selected_tiles), method=METHOD_BLURRY)
 
 
 def _auto_cull_low_quality(main_gui: GPUImageView) -> None:
-    from Imervue.library.quality_cull import auto_cull_low_quality
-
-    count = auto_cull_low_quality(list(main_gui.selected_tiles))
-    main_gui.update()
-    _report_count(
-        main_gui,
-        count,
-        "batch_quality_cull_done",
-        "Flagged {n} low-quality photo(s) as reject",
-        "batch_quality_cull_none",
-        "No images to cull",
-    )
+    """Auto-cull the selection's weakest photos in the Culling dialog, off the GUI thread."""
+    from Imervue.gui.culling_dialog import open_culling
+    from Imervue.library.cull_plans import METHOD_LOW_QUALITY
+    open_culling(main_gui.main_window, paths=list(main_gui.selected_tiles),
+                 method=METHOD_LOW_QUALITY)
 
 
 def _auto_orient(main_gui: GPUImageView) -> None:

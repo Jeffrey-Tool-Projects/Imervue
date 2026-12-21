@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QPushButton, QLabel, QGroupBox,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.image.exif_fields import (
     EDITABLE_FIELDS, can_edit, load_exif, read_fields, save_fields,
 )
@@ -87,7 +88,7 @@ class ExifEditorDialog(QDialog):
         layout.addWidget(self._build_fields_group(lang, read_fields(exif)))
         self._caption_note = QLabel("")
         self._caption_note.setWordWrap(True)
-        self._caption_note.setStyleSheet("color: #888;")
+        self._caption_note.setStyleSheet(hint_style())
         layout.addWidget(self._caption_note)
         self._append_gps_label(layout, exif)
         layout.addLayout(self._build_button_row(lang))
@@ -167,7 +168,7 @@ class ExifEditorDialog(QDialog):
         if not gps:
             return
         gps_label = QLabel(f"GPS: {len(gps)} tag(s) present")
-        gps_label.setStyleSheet("color: #888;")
+        gps_label.setStyleSheet(hint_style())
         layout.addWidget(gps_label)
 
     def _build_button_row(self, lang) -> QHBoxLayout:

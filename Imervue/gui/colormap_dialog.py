@@ -89,4 +89,5 @@ class ColormapDialog(WorkerHostMixin, QDialog):
 def open_colormap(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        ColormapDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, ColormapDialog)

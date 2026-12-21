@@ -11,14 +11,17 @@ from PySide6.QtWidgets import QCheckBox, QDialog, QFormLayout, QVBoxLayout, QWid
 
 from Imervue.gui.color_swatch import ColorSwatchButton, Rgb
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.effect_sources import EffectBatchWorker, SourceChoice, finish_batch
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
+    chosen_output,
+    output_row,
     finalize_worker,
     EffectWorker,
     apply_save_buttons,
     current_image_path,
     labeled_slider,
     notify_saved,
-    output_path,
 )
 from Imervue.image.graduated_density import apply_graduated_density
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -79,21 +82,39 @@ class GraduatedDensityDialog(WorkerHostMixin, QDialog):
         self._tint_check.toggled.connect(self._tint_color.setEnabled)
         form.addRow(self._tint_check, self._tint_color)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
-        layout.addLayout(apply_save_buttons(self.reject, self._commit))
+        self._sources = SourceChoice(self._viewer, self._path)
+        if self._sources.row is not None:
+            layout.addLayout(self._sources.row)
+        out_row, self._out_edit = output_row(self, self._path, "gradnd")
+        layout.addLayout(out_row)
+        layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
 
-    def _commit(self) -> None:  # pragma: no cover - Qt UI
-        if self._worker is not None:
-            return
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
         angle = float(self._angle.value())
         density = self._density.value() / _SCALE
         hardness = self._hardness.value() / _SCALE
         offset = self._offset.value() / _SCALE
         tint = tint_multiplier(self._tint_check.isChecked(), self._tint_color.rgb())
+        return lambda arr: apply_graduated_density(arr, angle, density, hardness, offset, tint)
+
+    def _commit(self) -> None:  # pragma: no cover - Qt UI
+        if self._worker is not None:
+            return
+        if self._sources.is_batch():
+            self._worker = EffectBatchWorker(
+                self._sources.paths(), self._transform(), "gradnd")
+            self._worker.done.connect(lambda ok, text: finish_batch(self, ok, text))
+            self._worker.start()
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_graduated_density(arr, angle, density, hardness, offset, tint),
-            output_path(self._path, "gradnd"),
+            self._transform(),
+            chosen_output(self._out_edit, self._path, "gradnd"),
         )
         self._worker.done.connect(self._on_done)
         self._worker.start()
@@ -110,4 +131,5 @@ class GraduatedDensityDialog(WorkerHostMixin, QDialog):
 def open_graduated_density(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        GraduatedDensityDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, GraduatedDensityDialog)

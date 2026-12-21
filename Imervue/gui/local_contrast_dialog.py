@@ -118,4 +118,5 @@ class LocalContrastDialog(WorkerHostMixin, QDialog):
 def open_local_contrast(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        LocalContrastDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, LocalContrastDialog)

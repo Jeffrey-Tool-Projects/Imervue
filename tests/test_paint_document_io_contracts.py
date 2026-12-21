@@ -32,7 +32,7 @@ _H, _W = 6, 8
 _LAYER_KEYS = (
     "name", "opacity", "blend_mode", "visible", "locked", "lock_alpha",
     "mask_enabled", "clip", "has_mask", "group", "adjustment", "effects",
-    "tone", "binary", "blend_if", "vector_strokes", "color_label",
+    "tone", "binary", "blend_if", "vector_strokes", "color_label", "text",
 )
 
 
@@ -175,7 +175,7 @@ def test_layer_metadata_entries_are_pinned():
         "adjustment": Adjustment.from_dict({"kind": "hsv"}).to_dict(),
         "effects": [LayerEffect.from_dict({"kind": "stroke"}).to_dict()],
         "tone": None, "binary": None, "blend_if": None,
-        "vector_strokes": None, "color_label": "blue",
+        "vector_strokes": None, "color_label": "blue", "text": None,
     }
     assert base["has_mask"] is False and base["group"] is None
     assert base["adjustment"] is None and base["effects"] == []

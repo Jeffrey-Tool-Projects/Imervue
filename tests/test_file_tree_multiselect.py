@@ -572,3 +572,22 @@ def test_a_tree_delete_of_a_loose_file_does_not_reach_the_plugins(qapp, tmp_path
     tree._delete_paths(files)  # noqa: SLF001
     assert deleted == []
     tree.deleteLater()
+
+
+def test_enter_opens_the_current_row_and_alt_up_asks_for_the_parent(qapp, tmp_path):
+    """Enter did nothing in the folder tree; only a click opened a folder."""
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtCore import QEvent
+    folder = tmp_path / "f"
+    folder.mkdir()
+    tree, _main, model = _make_tree([str(folder)])
+    opened: list = []
+    parents: list = []
+    tree.open_requested.connect(opened.append)
+    tree.parent_requested.connect(lambda: parents.append(True))
+    tree.setCurrentIndex(model.index(0, 0))
+    tree.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Return, Qt.KeyboardModifier.NoModifier))
+    tree.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Up, Qt.KeyboardModifier.AltModifier))
+    assert opened == [str(folder)]
+    assert parents == [True]
+    tree.deleteLater()

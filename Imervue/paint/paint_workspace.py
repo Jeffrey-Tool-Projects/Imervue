@@ -101,6 +101,9 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
             self.setWindowFlags(Qt.WindowType.Widget)
         self.setAcceptDrops(True)
         self._state = state if state is not None else ts.load_tool_state()
+        # Quick mask is a mode of this session; a flag saved by an older build
+        # would paint the cursor in the mask colour with no mask active.
+        self._state.quick_mask_active = False
         self._seed_default_brush_presets()
         self._build_menu_bar()
         self._build_status_bar()

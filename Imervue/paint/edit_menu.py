@@ -1,8 +1,8 @@
 """Edit-menu actions for the Paint workspace.
 
-Phase 24e introduces the Edit menu with a single Quick Mask Mode
-toggle — future selection / clipboard verbs (Cut, Copy, Paste,
-Select All) plug in here too.
+Undo / Redo, the clipboard and selection verbs (Cut, Copy, Paste, Select
+All, Deselect — see :mod:`Imervue.paint.edit_clipboard`), Quick Mask Mode
+and the selection-based commands.
 """
 from __future__ import annotations
 
@@ -53,6 +53,8 @@ def populate_edit_menu(workspace: PaintWorkspace) -> None:
     redo_action.triggered.connect(bridge.redo)
     tag_registry_shortcut(redo_action, "paint.edit.redo")
     menu.addSeparator()
+    _add_clipboard_actions(menu, workspace, lang)
+    menu.addSeparator()
 
     quick_mask_action = menu.addAction(
         lang.get("paint_edit_quick_mask", "Quick Mask Mode"),
@@ -76,6 +78,29 @@ def populate_edit_menu(workspace: PaintWorkspace) -> None:
         lang.get("paint_edit_save_material", "Save Selection as Material…"),
     )
     material_action.triggered.connect(bridge.save_selection_as_material)
+
+
+# Edit-menu entries of the clipboard and selection verbs: (text key, English,
+# registry id, function name in :mod:`Imervue.paint.edit_clipboard`).
+CLIPBOARD_ACTIONS = (
+    ("paint_edit_cut", "Cut", "paint.edit.cut", "cut_selection"),
+    ("paint_edit_copy", "Copy", "paint.edit.copy", "copy_selection"),
+    ("paint_edit_paste", "Paste", "paint.edit.paste", "paste_as_layer"),
+    ("paint_edit_select_all", "Select All", "paint.edit.select_all", "select_all"),
+    ("paint_edit_deselect", "Deselect", "paint.edit.deselect", "deselect"),
+)
+
+
+def _add_clipboard_actions(menu, workspace: PaintWorkspace, lang: dict) -> None:
+    """Cut / Copy / Paste / Select All / Deselect, each on its registry key."""
+    from Imervue.paint import edit_clipboard
+    from Imervue.paint.shortcut_registry import default_key
+    for text_key, english, action_id, func_name in CLIPBOARD_ACTIONS:
+        action = menu.addAction(lang.get(text_key, english))
+        action.setShortcut(QKeySequence(default_key(action_id)))
+        func = getattr(edit_clipboard, func_name)
+        action.triggered.connect(lambda _checked=False, f=func: f(workspace))
+        tag_registry_shortcut(action, action_id)
 
 
 # ---------------------------------------------------------------------------
@@ -322,6 +347,7 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
     except ValueError:
         return False
     if ok:
-        document.invalidate_composite()
-        workspace.canvas().update()
+        from Imervue.paint.workspace_history import commit_document_edit
+        commit_document_edit(workspace, language_wrapper.language_word_dict.get(
+            "paint_edit_stroke_selection", "Stroke Selection…").rstrip("…."))
     return ok

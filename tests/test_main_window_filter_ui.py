@@ -90,6 +90,7 @@ def test_reversed_date_range_is_explained_and_ignored(host):
 
 
 def test_filter_inputs_fit_a_narrow_viewer_and_have_accessible_names(host, qapp):
+    host.bar.set_expanded(True)          # every input showing, as More Filters opens them
     host.bar.resize(520, host.bar.sizeHint().height())
     host.bar.show()
     qapp.processEvents()
@@ -147,6 +148,7 @@ def test_scaled_translated_filters_fit_with_long_tags(qapp, monkeypatch, percent
     try:
         width = round(520 * percent / 100)
         widget.tag_filter.setEditText("long-tag-" * 50)
+        widget.bar.set_expanded(True)
         widget.bar.resize(width, widget.bar.sizeHint().height())
         widget.bar.show()
         qapp.processEvents()
@@ -157,3 +159,108 @@ def test_scaled_translated_filters_fit_with_long_tags(qapp, monkeypatch, percent
     finally:
         widget.bar.deleteLater()
         widget.deleteLater()
+
+
+
+def test_more_filters_folds_the_extra_inputs_and_is_remembered(host):
+    """All six inputs stood above the wall at all times; the name search is enough by default."""
+    from Imervue.gui.image_filter_bar import EXPANDED_KEY
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    bar = host.bar
+    assert not bar.expanded
+    assert bar.filename.isHidden() is False
+    assert all(widget.isHidden() for widget in (bar.tag, bar.rating, bar.date_from,
+                                                 bar.date_to, bar.reset))
+    bar.more.click()
+    assert bar.expanded and not bar.tag.isHidden() and not bar.reset.isHidden()
+    assert user_setting_dict[EXPANDED_KEY] is True
+    other = FilterHost()
+    try:
+        assert other.bar.expanded                     # the choice carries to the next bar
+    finally:
+        other.bar.deleteLater()
+        other.deleteLater()
+    bar.set_expanded(False)
+    assert bar.tag.isHidden() and user_setting_dict[EXPANDED_KEY] is False
+
+
+def test_folded_filters_still_show_as_chips(host):
+    host.rating_filter.setCurrentIndex(3)
+    host.bar.update_conditions({"filename": "", "tag": "", "rating": ">=3",
+                                "date_from": "", "date_to": ""}, lambda field: None)
+    assert not host.bar.expanded and list(host.bar.condition_buttons) == ["rating"]
+
+
+def test_a_date_can_be_picked_from_a_calendar(host):
+    """Dates had to be typed as YYYY-MM-DD; the field now carries a calendar button."""
+    from PySide6.QtCore import QDate
+    field = host.date_from_filter
+    assert len(field.actions()) >= 1
+    calendar = host.bar.pick_date(field)
+    calendar.clicked.emit(QDate(2024, 5, 17))
+    assert field.text() == "2024-05-17"
+    again = host.bar.pick_date(field)                 # opens on the date already set
+    assert again.selectedDate() == QDate(2024, 5, 17)
+    again.parent().close()
+
+
+def test_missing_is_offered_only_when_files_are_gone(host, tmp_path):
+    """The Missing button stood in the bar for every folder, which seldom has missing files."""
+    from Imervue.gui.image_filter_bar import missing_count
+    here = tmp_path / "a.png"
+    here.write_bytes(b"x")
+    gone = str(tmp_path / "gone.png")
+    assert missing_count([str(here)]) == 0
+    assert missing_count([str(here), gone]) == 1
+    assert missing_count([gone] * 5, limit=3) is None
+    bar = host.bar
+    assert bar.missing.isHidden()
+    bar.show_missing(0)
+    assert bar.missing.isHidden()
+    bar.show_missing(2)
+    assert not bar.missing.isHidden() and bar.missing.text().endswith("(2)")
+    bar.show_missing(None)                  # too many to check: offered without a count
+    assert not bar.missing.isHidden() and "(" not in bar.missing.text()
+
+
+# ---------------------------------------------------------------------------
+# The Filter menu's conditions share the filter row's state
+# ---------------------------------------------------------------------------
+
+def test_menu_conditions_combine_with_the_row_and_show_as_chips(host):
+    host.image_filter.setText("cat")
+    host.set_filter_condition("color", "red")
+    host.set_filter_condition("kind", "raw")
+    host.set_filter_condition("cull", "pick")
+    spec = host.applied[-1]
+    assert (spec.filename, spec.color, spec.kind, spec.cull) == ("cat", "red", "raw", "pick")
+    assert {"filename", "color", "kind", "cull"} <= set(host.bar.condition_buttons)
+    assert host.bar.condition_buttons["kind"].text().endswith("raw \u00d7")
+
+
+def test_a_menu_chip_removes_only_its_condition(host):
+    host.set_filter_condition("color", "red")
+    host.set_filter_condition("cull", "reject")
+    host.bar.condition_buttons["color"].click()
+    spec = host.applied[-1]
+    assert spec.color == "" and spec.cull == "reject"
+
+
+def test_menu_conditions_survive_a_session_and_reset_clears_them(host):
+    host.set_filter_condition("kind", "png")
+    state = host._filter_state()
+    assert state["kind"] == "png"
+    host._restore_filter_state({})
+    assert host._current_filter_spec().kind == ""
+    host._restore_filter_state(state)
+    assert host._current_filter_spec().kind == "png"
+    host._reset_image_filters()
+    assert host._filter_state()["kind"] == ""
+
+
+def test_the_rating_chip_reads_as_its_list_entry(host):
+    host.set_filter_condition("rating", "fav")
+    assert host.rating_filter.currentData() == "fav"
+    assert "Favorited" in host.bar.condition_buttons["rating"].text()
+    host.set_filter_condition("rating", ">=3")
+    assert "\u2265 3" in host.bar.condition_buttons["rating"].text()

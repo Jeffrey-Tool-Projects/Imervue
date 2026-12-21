@@ -24,6 +24,7 @@ from Imervue.image.levels import (
     LEVELS_MIN,
     LevelsOptions,
 )
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -137,17 +138,14 @@ class LevelsDialog(QDialog):
         return buttons
 
     def _commit(self) -> None:
-        recipe = recipe_store.get_for_path(self._path) or Recipe()
+        recipe = working_recipe(self._path)
         recipe.extra["levels"] = LevelsOptions(
             enabled=self._enable.isChecked(),
             black=int(self._black.value()),
             white=int(self._white.value()),
             gamma=self._step_to_gamma(self._gamma.value()),
         ).to_dict()
-        recipe_store.set_for_path(self._path, recipe)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, recipe, "Levels")
         self.accept()
 
 

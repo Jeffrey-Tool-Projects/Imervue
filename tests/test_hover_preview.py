@@ -114,3 +114,73 @@ class TestController:
         ctrl.arm("a.png", QPoint(0, 0))
         ctrl.arm("b.png", QPoint(5, 5))
         assert ctrl._pending_path == "b.png"
+
+
+# --- settings and the background decode ------------------------------------------
+
+def test_hover_settings_defaults_and_malformed_values(hover_mod):
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    assert hover_mod.hover_preview_settings() == (True, 500)
+    user_setting_dict[hover_mod.HOVER_ENABLED_KEY] = False
+    user_setting_dict[hover_mod.HOVER_DELAY_KEY] = 900
+    assert hover_mod.hover_preview_settings() == (False, 900)
+    for bad in (50, 5000, True, "900"):
+        user_setting_dict[hover_mod.HOVER_DELAY_KEY] = bad
+        assert hover_mod.hover_preview_settings()[1] == 500
+    user_setting_dict[hover_mod.HOVER_ENABLED_KEY] = "no"
+    assert hover_mod.hover_preview_settings()[0] is True
+
+
+def test_a_turned_off_preview_never_arms(hover_mod, qapp):
+    from PySide6.QtCore import QPoint
+
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    user_setting_dict[hover_mod.HOVER_ENABLED_KEY] = False
+    ctrl = hover_mod.HoverPreviewController()
+    ctrl.arm("a.png", QPoint(0, 0))
+    assert not ctrl._timer.isActive() and ctrl._pending_path is None
+
+
+def test_the_preview_is_decoded_off_the_gui_thread_and_shown(hover_mod, qapp, tmp_path,
+                                                             pump_until, monkeypatch):
+    import threading
+
+    from PIL import Image
+    from PySide6.QtCore import QPoint
+    path = tmp_path / "big.png"
+    Image.new("RGB", (1200, 800), (10, 20, 30)).save(path)
+    threads: list = []
+    real = hover_mod.load_preview_image
+
+    def spy(p, max_edge=hover_mod.PREVIEW_MAX_EDGE):
+        threads.append(threading.current_thread() is threading.main_thread())
+        return real(p, max_edge)
+
+    monkeypatch.setattr(hover_mod, "load_preview_image", spy)
+    ctrl = hover_mod.HoverPreviewController()
+    shown: list = []
+    monkeypatch.setattr(ctrl._popup, "show_pixmap",
+                        lambda p, pm, dims, pos: shown.append((p, pm.width(), dims)))
+    ctrl.arm(str(path), QPoint(0, 0))
+    ctrl._on_timer()
+    assert pump_until(lambda: shown, timeout=5.0)
+    assert threads == [False]
+    assert shown == [(str(path), 512, (1200, 800))]
+    ctrl.disarm()
+    ctrl.arm(str(path), QPoint(0, 0))
+    ctrl._on_timer()                       # cached: shown at once, no second decode
+    assert len(shown) == 2 and threads == [False]
+
+
+def test_a_decode_that_lands_after_the_cursor_left_is_not_shown(hover_mod, qapp, tmp_path):
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QImage
+    ctrl = hover_mod.HoverPreviewController()
+    shown: list = []
+    ctrl._popup.show_pixmap = lambda *a: shown.append(a)
+    ctrl.arm("a.png", QPoint(0, 0))
+    token = ctrl._token
+    ctrl.disarm()
+    ctrl._on_decoded(token, "a.png", (QImage(4, 4, QImage.Format.Format_RGBA8888), (4, 4)))
+    ctrl._on_decoded(token, "b.png", None)
+    assert shown == []

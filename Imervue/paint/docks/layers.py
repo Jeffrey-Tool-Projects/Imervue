@@ -21,9 +21,9 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.docks._helpers import (
     _array_to_icon,
     _blend_mode_combo,
-    _label_with_color_chip,
     _make_glyph_button,
     _slider,
+    layer_row_label,
 )
 from Imervue.paint.docks.layers_edits import LayerEditHandlersMixin
 from Imervue.paint.docks.layers_stack import LayerStackActionsMixin
@@ -146,6 +146,10 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
             QAbstractItemView.EditTrigger.EditKeyPressed
             | QAbstractItemView.EditTrigger.SelectedClicked,
         )
+        # Drag a row to restack the layers.
+        layer_list.setDragDropMode(QAbstractItemView.DragDropMode.InternalMove)
+        layer_list.setDefaultDropAction(Qt.DropAction.MoveAction)
+        layer_list.model().rowsMoved.connect(self._on_rows_moved)
         return layer_list
 
     def _build_action_row(self, lang) -> QHBoxLayout:
@@ -260,7 +264,8 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
                 # top of the visual list, matching raster paint apps / Photoshop.
                 # The displayed row index ignores filtered-out rows so
                 # the search produces a tight list rather than gappy.
-                item = QListWidgetItem(_label_with_color_chip(layer))
+                group = self._document.group(layer.group) if layer.group else None
+                item = QListWidgetItem(layer_row_label(layer, group is None or group.visible))
                 item.setFlags(
                     item.flags()
                     | Qt.ItemFlag.ItemIsUserCheckable

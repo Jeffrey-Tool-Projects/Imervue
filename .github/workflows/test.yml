@@ -196,6 +196,8 @@ jobs:
                 raise SystemExit("Qt platform runtime has missing shared libraries")
         PY
     - name: Run real rendering and workspace lifecycle regressions
+      # All cases in one process, so a window built after another is torn down is
+      # covered too (that is how the VRAM probe's heap overrun showed itself).
       run: >-
         xvfb-run -a -s "-screen 0 1920x1080x24 +extension GLX"
         python -X faulthandler -u -m pytest

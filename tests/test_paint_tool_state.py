@@ -808,3 +808,58 @@ def test_set_pressure_curve_persists_and_emits():
 def test_a_missing_or_malformed_saved_curve_is_the_identity(raw):
     from Imervue.paint.pressure_curve import PressureCurve
     assert ts.ToolState.from_dict({"pressure_curve": raw}).pressure_curve == PressureCurve()
+
+
+# ---------------------------------------------------------------------------
+# Each sized tool keeps its own size and opacity
+# ---------------------------------------------------------------------------
+
+def test_each_sized_tool_keeps_its_own_size_and_opacity():
+    state = ts.load_tool_state()
+    state.set_tool("brush")
+    state.set_brush(size=10, opacity=0.5)
+    state.set_tool("eraser")                 # first use: starts from the brush's pair
+    assert (state.brush.size, state.brush.opacity) == (10, 0.5)
+    state.set_brush(size=80, opacity=1.0)
+    state.set_tool("brush")
+    assert (state.brush.size, state.brush.opacity) == (10, 0.5)
+    state.set_tool("eraser")
+    assert (state.brush.size, state.brush.opacity) == (80, 1.0)
+
+
+def test_unsized_tools_neither_save_nor_restore_a_pair():
+    state = ts.load_tool_state()
+    state.set_tool("brush")
+    state.set_brush(size=30)
+    state.set_tool("fill")
+    assert "fill" not in state.tool_brush and state.brush.size == 30
+    state.set_brush(size=5)                  # changed while on a tool without a size
+    state.set_tool("brush")
+    assert state.brush.size == 30
+
+
+def test_the_pairs_survive_a_save_and_load():
+    state = ts.load_tool_state()
+    state.set_tool("brush")
+    state.set_brush(size=14, opacity=0.25)
+    state.set_tool("eraser")
+    raw = state.to_dict()
+    assert raw["tool_brush"]["brush"] == [14, 0.25]
+    again = ts.ToolState.from_dict(raw)
+    assert again.tool_brush == state.tool_brush
+    assert again.to_dict() == raw
+
+
+@pytest.mark.parametrize(("raw", "expected"), [
+    (None, {}),
+    ({"brush": [12, 0.5]}, {"brush": (12, 0.5)}),
+    ({"fill": [12, 0.5]}, {}),                       # not a sized tool
+    ({"brush": [0, 0.5]}, {}),                        # no size
+    ({"brush": [12, 1.5]}, {}),                       # opacity out of range
+    ({"brush": ["x", 0.5]}, {}),
+    ({"brush": [12]}, {}),
+    ({"brush": "12"}, {}),
+])
+def test_saved_pairs_are_checked(raw, expected):
+    from Imervue.paint.tool_state_options import tool_brush_from_dict
+    assert tool_brush_from_dict(raw) == expected

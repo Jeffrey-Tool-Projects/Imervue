@@ -18,6 +18,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_browse_empty_state': ('BrowserEmptyState',),
  '_browse_window': ('QMainWindow',),
  '_deep_zoom_chrome': ('DeepZoomChrome',),
+ '_error_notifier': ('ErrorNotifier',),
  '_dual_active': ('bool', False),
  '_filter_menu': ('QMenu',),
  '_filter_bar': ('ImageFilterBar',),
@@ -29,6 +30,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_folder_view_sessions': ('dict',),
  '_folder_watcher': ('FolderPoller',),
  '_follows_app_state': ('bool', True),
+ '_help_menu': ('QMenu',),
  '_image_issue_dock': ('QDockWidget',),
  '_image_metadata_index': ('ImageMetadataIndex',),
  '_image_tabs': ('list',),
@@ -37,6 +39,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_info_dock': ('QDockWidget',),
  '_main_tabs': ('QTabWidget',),
  '_memory_pressure': ('MemoryPressureIndicator',),
+ '_menu_mnemonics': ('bool', True),
  '_mode_action_grid': ('QAction',),
  '_mode_action_list': ('QAction',),
  '_modify_menu_action': ('QAction',),
@@ -45,6 +48,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_modify_tools_dock': ('QDockWidget',),
  '_modify_window': ('QMainWindow',),
  '_paint_page': ('QWidget',),
+ '_palette_shortcut': ('QShortcut',),
  '_pet_page': ('NoneType', None),
  '_pet_tray': ('NoneType', None),
  '_plugin_menu': ('QMenu',),
@@ -60,6 +64,8 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_screen_adapt_timer': ('QTimer', 300, True),
  '_screen_signal_connected': ('bool', False),
  '_sort_menu': ('QMenu',),
+ '_startup_finished': ('bool', True),
+ '_startup_folder': ('str', ''),
  '_status_bar': ('QStatusBar',),
  '_status_fields': ('ViewerStatusFields',),
  '_status_info_cursor': ('QLabel',),
@@ -75,6 +81,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_tree_panel': ('QWidget',),
  '_video_edit': ('NoneType', None),
  '_video_page': ('QWidget',),
+ '_view_menu': ('QMenu',),
  '_view_stack': ('QStackedWidget',),
  '_workspace_tab_bar': ('QTabBar',),
  'breadcrumb': ('BreadcrumbBar',),
@@ -128,6 +135,7 @@ def window(qapp, monkeypatch):
     from Imervue.Imervue_main_window import ImervueMainWindow
     monkeypatch.setattr(ImervueMainWindow, "_maybe_show_whats_new", lambda self: None)
     win = ImervueMainWindow()
+    win._finish_startup()  # noqa: SLF001 - plugins load just after the window shows
     yield win
     win._release_for_close()  # noqa: SLF001 - stops the watchdog and tree workers
     ImervueMainWindow._live_windows.discard(win)  # noqa: SLF001
@@ -627,3 +635,25 @@ def test_closing_in_deep_zoom_saves_the_unfolded_panels(window, qapp, sample_png
         assert not window._info_dock.isHidden()  # noqa: SLF001
     finally:
         window.hide()
+
+
+def test_the_menu_bar_reads_file_edit_view_image_library_tools_plugins_help(window):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.menu_mnemonics import strip_mnemonic
+    from Imervue.menu.plugin_menu import PLUGIN_MENU_OBJECT_NAME, build_plugin_menu
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    lang = language_wrapper.language_word_dict
+    if window.findChild(QMenu, PLUGIN_MENU_OBJECT_NAME) is None:
+        build_plugin_menu(window)      # built after the plugins load; it goes before Help
+    titles = [strip_mnemonic(a.text()) for a in window.menuBar().actions() if a.menu()]
+    keys = ["main_window_current_file", "menu_edit_title", "menu_view_title", "menu_image_title",
+            "menu_library_title", "menu_tools_title", "plugin_menu_title", "menu_help_title"]
+    assert titles == [lang[key] for key in keys]
+    # Language closes View; Modify opens Image; Collections, Sort and Filter open Library.
+    assert window.language_menu.menuAction() is window._view_menu.actions()[-1]
+    image = window.findChild(QMenu, "menu.image")
+    assert image.actions()[0] is window._modify_menu_action  # noqa: SLF001
+    library = window.findChild(QMenu, "menu.library")
+    heads = [a.menu().title() for a in library.actions()[:3]]
+    assert heads == [lang["collections_menu"], lang["sort_menu_title"], lang["filter_menu_title"]]

@@ -9,7 +9,7 @@ collision-free set of EXIF rewrites is planned for the writer to consume.
 The arithmetic is pure ``datetime`` work, trivially unit-testable on synthetic
 ``(path, datetime)`` lists; :func:`exif_capture_time` and
 :func:`write_capture_time` read and rewrite the three EXIF dates of one JPEG or
-WebP in place. **Extra Tools > Library & Metadata > Edit Capture Time** drives them.
+WebP in place. **Library > Library & Metadata > Edit Capture Time** drives them.
 """
 from __future__ import annotations
 

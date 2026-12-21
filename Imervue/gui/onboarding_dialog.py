@@ -18,13 +18,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.onboarding import ONBOARDING_STEPS, step_count
 from Imervue.user_settings.user_setting_dict import (
     schedule_save,
     user_setting_dict,
 )
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -54,7 +54,7 @@ class OnboardingDialog(QDialog):
         self._body_label.setWordWrap(True)
 
         self._progress_label = QLabel()
-        self._progress_label.setStyleSheet(f"color: #888; {font_px(11)}")
+        self._progress_label.setStyleSheet(hint_style(11))
 
         self._back_btn = QPushButton(lang.get("onboarding_back", "Back"))
         self._next_btn = QPushButton(lang.get("onboarding_next", "Next"))
@@ -97,8 +97,16 @@ class OnboardingDialog(QDialog):
         self._refresh()
 
     def _skip(self) -> None:
-        self._mark_completed()
         self.reject()
+
+    def reject(self) -> None:
+        """Skip, Esc and the title-bar close all count as seen.
+
+        Only Skip used to: closing the tour any other way brought it back on
+        every launch.
+        """
+        self._mark_completed()
+        super().reject()
 
     @staticmethod
     def _mark_completed() -> None:

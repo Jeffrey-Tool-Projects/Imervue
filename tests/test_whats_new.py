@@ -142,15 +142,55 @@ def test_show_whats_new_runs_on_upgrade(qapp, monkeypatch):
     shown = mod.show_whats_new_if_upgraded(parent=None)
     assert shown is True
     # And the seen-version is updated so we don't nag again
-    assert user_setting_dict[mod._LAST_SEEN_KEY] == mod.current_app_version()
+    assert user_setting_dict[mod._LAST_SEEN_KEY] == mod.seen_marker()
+    assert mod.show_whats_new_if_upgraded(parent=None) is False
 
 
 def test_open_whats_new_dialog_shows_full_history(qapp, monkeypatch):
     """Manual entry point always opens the dialog regardless of last-seen."""
     from Imervue.gui import whats_new_dialog as mod
-    user_setting_dict[mod._LAST_SEEN_KEY] = mod.current_app_version()
+    user_setting_dict[mod._LAST_SEEN_KEY] = mod.seen_marker()
     called = {"value": 0}
     monkeypatch.setattr(mod.WhatsNewDialog, "exec",
                         lambda self: called.update(value=1) or 1)
     mod.open_whats_new_dialog(parent=None)
     assert called["value"] == 1
+
+
+
+@pytest.mark.parametrize("running", ["0.0.0", "1.0.9", "1.0.1"])
+def test_a_version_below_the_newest_notes_is_not_nagged_again(qapp, monkeypatch, running):
+    """A source checkout ("0.0.0") or the dev channel re-opened the notes on every launch."""
+    from Imervue.gui import whats_new_dialog as mod
+    from Imervue.system import release_notes
+    if not RELEASE_HISTORY:
+        pytest.skip("Release history is empty in this build")
+    monkeypatch.setattr(release_notes, "current_app_version", lambda: running)
+    user_setting_dict[mod._LAST_SEEN_KEY] = ""
+    monkeypatch.setattr(mod.WhatsNewDialog, "exec", lambda self: 1)
+    assert mod.show_whats_new_if_upgraded(parent=None) is True
+    assert user_setting_dict[mod._LAST_SEEN_KEY] == RELEASE_HISTORY[0].version
+    assert mod.show_whats_new_if_upgraded(parent=None) is False
+
+
+def test_seen_marker_keeps_a_newer_running_version(monkeypatch):
+    from Imervue.system import release_notes
+    monkeypatch.setattr(release_notes, "current_app_version", lambda: "9.9.9")
+    assert release_notes.seen_marker() == "9.9.9"
+
+
+def test_current_app_version_falls_back_to_the_dev_package(monkeypatch):
+    from importlib.metadata import PackageNotFoundError
+
+    from Imervue.system import release_notes
+
+    def fake_version(name):
+        if name == "Imervue_dev":
+            return "1.0.9"
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr(release_notes, "version", fake_version)
+    assert release_notes.current_app_version() == "1.0.9"
+    monkeypatch.setattr(release_notes, "version",
+                        lambda name: (_ for _ in ()).throw(PackageNotFoundError(name)))
+    assert release_notes.current_app_version() == "0.0.0"

@@ -45,6 +45,23 @@ def _needs_layers(document) -> bool:
     return not layer.visible or layer.opacity < 1.0 or layer.blend_mode != "normal"
 
 
+
+def suggested_save_path(state, tab_name: str) -> str:
+    """Where Save As starts: the last save, else beside the photo it came from, else the name.
+
+    The dialog opened in whatever folder Qt last used, so a photo brought in
+    from the viewer had to be walked back to its own folder. Beside the
+    source the name gains ``_edit``, so accepting it never replaces the photo.
+    """
+    if state.saved_path:
+        saved = Path(state.saved_path)
+        return str(saved.with_suffix(""))
+    if state.source:
+        source = Path(state.source)
+        if source.parent.is_dir():
+            return str(source.parent / f"{source.stem}_edit")
+    return Path(tab_name).stem
+
 class DocumentFiles:
     """Reuse the file-menu bridge's notices while preserving per-tab save targets."""
 
@@ -104,8 +121,9 @@ class DocumentFiles:
         if not native_only:
             filters.update(IMAGE_FILTERS)
             filters[PSD_FILTER] = ".psd"
+        suggested = suggested_save_path(document_status(canvas), name)
         path, selected = QFileDialog.getSaveFileName(
-            self.workspace, f"{title} — {name}", Path(name).stem, ";;".join(filters),
+            self.workspace, f"{title} — {name}", suggested, ";;".join(filters),
         )
         if not path:
             return ""

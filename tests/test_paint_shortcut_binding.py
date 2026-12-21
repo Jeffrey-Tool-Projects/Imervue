@@ -246,5 +246,5 @@ def test_new_layer_and_deselect_shortcuts_drive_the_document(workspace):
     assert calls == [True, False]
     cleared = []
     document.set_selection = cleared.append
-    owners["paint.edit.deselect"][0].activated.emit()
+    owners["paint.edit.deselect"][0].trigger()          # an Edit-menu action now
     assert cleared == [None]

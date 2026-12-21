@@ -58,4 +58,5 @@ class QualityReportDialog(QDialog):
 def open_quality_report(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        QualityReportDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, QualityReportDialog)

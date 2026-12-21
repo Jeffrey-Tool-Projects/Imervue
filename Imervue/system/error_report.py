@@ -1,7 +1,8 @@
 """One-click support-bundle generator.
 
 Zips up the things a maintainer typically asks for when triaging a bug:
-the current log, system info (Python / Qt / OS / GPU vendor), and the
+the current log and the previous run's (which holds the traceback when the
+last run crashed), system info (Python / Qt / OS / GPU vendor), and the
 *sanitised* user settings JSON. Personal data is stripped — recent file
 paths, bookmarks, and clipboard content never leave the user's machine.
 
@@ -38,6 +39,10 @@ _SENSITIVE_KEYS = frozenset({
     "external_editors",
     "window_geometry",
     "window_state",
+    # Tag and album members are file paths.
+    "image_tags",
+    "image_tags_before_library",
+    "albums",
 })
 
 
@@ -121,7 +126,6 @@ def build_report(out_path: Path | str | None = None) -> Path:
 
     info = collect_system_info()
     settings = _read_user_settings()
-    log_text = _read_log_file()
 
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("system_info.json", json.dumps(info, indent=2, ensure_ascii=False))
@@ -129,10 +133,29 @@ def build_report(out_path: Path | str | None = None) -> Path:
             "user_settings_sanitised.json",
             json.dumps(sanitise_settings(settings), indent=2, ensure_ascii=False),
         )
-        if log_text:
-            zf.writestr("imervue.log", log_text)
+        for name, path in log_files():
+            text = _read_text(path)
+            if text:
+                zf.writestr(name, text)
     logger.info("Built error report at %s", target)
     return target
+
+
+def log_files() -> list[tuple[str, Path]]:
+    """The logs a bundle carries: this run's and the previous run's, as (name in zip, path).
+
+    The log is wherever logging was set up (``current_log_file``), not
+    necessarily the app folder the bundle used to read from.
+    """
+    from Imervue.system.log_setup import current_log_file
+    current = current_log_file() or app_dir() / "imervue.log"
+    return [("imervue.log", current),
+            ("imervue.previous.log", current.parent / "imervue.previous.log")]
+
+
+def default_report_path() -> Path:
+    """Where a bundle goes unless the user picks another place: the app folder, timestamped."""
+    return _default_report_path()
 
 
 def _default_report_path() -> Path:
@@ -169,9 +192,8 @@ def _jsonable(value):
     return value
 
 
-def _read_log_file() -> str:
-    log_path = app_dir() / "imervue.log"
+def _read_text(path: Path) -> str:
     try:
-        return log_path.read_text(encoding="utf-8", errors="replace")
-    except (OSError, UnicodeDecodeError):
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
         return ""

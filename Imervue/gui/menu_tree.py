@@ -14,6 +14,7 @@ found with ``findChildren`` instead, which leaves existing wrappers alone.
 """
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 import shiboken6
@@ -21,6 +22,10 @@ from PySide6.QtCore import QObject
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMenu
 
+
+def shown_text(label: str) -> str:
+    """*label* as a menu shows it: mnemonic markers dropped, a doubled ``&`` shown once."""
+    return re.sub(r"&(?!&)", "", label).replace("&&", "&").strip()
 
 def _address(obj: QObject) -> int:
     return shiboken6.getCppPointer(obj)[0]
@@ -56,4 +61,4 @@ def iter_menu_actions(
         if sub is None:
             yield path, action
             continue
-        yield from iter_menu_actions(sub, index, (*path, action.text().replace("&", "").strip()))
+        yield from iter_menu_actions(sub, index, (*path, shown_text(action.text())))

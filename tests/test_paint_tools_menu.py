@@ -319,3 +319,52 @@ def test_clone_stamp_paints_after_source_is_set(qapp):
         assert int(canvas[30, 30, 2]) <= 200
     finally:
         ws.deleteLater()
+
+
+def test_holding_a_tool_key_borrows_the_tool(qapp, monkeypatch):
+    from Imervue.paint import tools_menu
+    ws = PaintWorkspace()
+    try:
+        bridge = ws._tools_menu_bridge  # noqa: SLF001
+        clock = iter([1000.0, 1000.0 + 400.0, 2000.0, 2050.0])
+        monkeypatch.setattr(tools_menu, "_now_ms", lambda: next(clock))
+        ws.state().set_tool("brush")
+        bridge.activate("eraser")                       # E pressed and held …
+        assert ws.state().tool == "eraser"
+        bridge.key_released("E")                        # … 400 ms later, let go
+        assert ws.state().tool == "brush"
+        bridge.activate("eraser")                       # a tap
+        bridge.key_released("E")
+        assert ws.state().tool == "eraser"
+    finally:
+        ws.deleteLater()
+
+
+def test_tool_for_key_reads_the_menu_actions(qapp):
+    ws = PaintWorkspace()
+    try:
+        bridge = ws._tools_menu_bridge  # noqa: SLF001
+        assert bridge.tool_for_key("E") == "eraser"
+        assert bridge.tool_for_key("") is None
+        assert bridge.tool_for_key("Ctrl+Alt+F12") is None
+    finally:
+        ws.deleteLater()
+
+
+def test_a_key_release_on_the_canvas_reaches_the_bridge(qapp, monkeypatch):
+    from PySide6.QtCore import QEvent, Qt
+    from PySide6.QtGui import QKeyEvent
+    from PySide6.QtWidgets import QApplication
+
+    from Imervue.paint import tools_menu
+    ws = PaintWorkspace()
+    try:
+        clock = iter([0.0, 1000.0])
+        monkeypatch.setattr(tools_menu, "_now_ms", lambda: next(clock))
+        ws.state().set_tool("brush")
+        ws._tools_menu_bridge.activate("eraser")  # noqa: SLF001
+        release = QKeyEvent(QEvent.Type.KeyRelease, Qt.Key.Key_E, Qt.KeyboardModifier.NoModifier)
+        QApplication.sendEvent(ws.canvas(), release)
+        assert ws.state().tool == "brush"
+    finally:
+        ws.deleteLater()

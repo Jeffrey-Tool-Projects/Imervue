@@ -220,110 +220,6 @@ def list_profiles() -> list[str]:
         return list(_profile_state["available"])
 
 
-def create_profile(name: str, copy_from_current: bool = False) -> bool:
-    """Create a new profile. Empty by default; ``copy_from_current`` clones the active one."""
-    with _lock:
-        name = (name or "").strip()
-        if not name or name in _profile_state["available"]:
-            return False
-        cancel_pending_save()
-        path = _user_settings_path()
-        if not _save_current_profile(path):
-            return False
-        payload = read_json(str(path)) if path.exists() else None
-        if not isinstance(payload, dict) or "profiles" not in payload:
-            payload = {"current_profile": current_profile(), "profiles": {}}
-        seed = dict(user_setting_dict) if copy_from_current else {}
-        payload["profiles"][name] = seed
-        if not _save_settings(path, payload):
-            return False
-        _profile_state["available"].append(name)
-        return True
-
-
-def delete_profile(name: str) -> bool:
-    """Remove a profile from disk. The default + active profiles cannot be deleted."""
-    with _lock:
-        if name == DEFAULT_PROFILE or name == current_profile():
-            return False
-        if name not in _profile_state["available"]:
-            return False
-        cancel_pending_save()
-        path = _user_settings_path()
-        if not _save_current_profile(path):
-            return False
-        if path.exists():
-            payload = read_json(str(path))
-            if isinstance(payload, dict) and "profiles" in payload:
-                payload["profiles"].pop(name, None)
-                if not _save_settings(path, payload):
-                    return False
-        _profile_state["available"].remove(name)
-        return True
-
-
-def rename_profile(old: str, new: str) -> bool:
-    """Rename ``old`` to ``new``. Default and active profiles can be renamed."""
-    with _lock:
-        new = (new or "").strip()
-        if (
-            not new
-            or new in _profile_state["available"]
-            or old not in _profile_state["available"]
-            or old == new
-        ):
-            return False
-        cancel_pending_save()
-        path = _user_settings_path()
-        if not _save_current_profile(path):
-            return False
-        if not path.exists():
-            return False
-        payload = read_json(str(path))
-        if not isinstance(payload, dict) or "profiles" not in payload:
-            return False
-        profiles = payload["profiles"]
-        if old not in profiles:
-            return False
-        profiles[new] = profiles.pop(old)
-        if payload.get("current_profile") == old:
-            payload["current_profile"] = new
-        if not _save_settings(path, payload):
-            return False
-        _profile_state["current"] = payload["current_profile"]
-        available = _profile_state["available"]
-        available[available.index(old)] = new
-        return True
-
-
-def switch_profile(name: str) -> bool:
-    """Activate ``name``: persist the current profile, load the new one's data."""
-    with _lock:
-        if name not in _profile_state["available"]:
-            return False
-        if name == current_profile():
-            return True
-        cancel_pending_save()
-        path = _user_settings_path()
-        if not _save_current_profile(path):
-            return False
-        if not path.exists():
-            return False
-        payload = read_json(str(path))
-        if not isinstance(payload, dict) or "profiles" not in payload:
-            return False
-        new_data = payload["profiles"].get(name, {})
-        if not isinstance(new_data, dict):
-            new_data = {}
-        payload["current_profile"] = name
-        if not _save_settings(path, payload):
-            return False
-        user_setting_dict.clear()
-        user_setting_dict.update(new_data)
-        _profile_state["current"] = name
-        return True
-
-
 # ---------------------------------------------------------------------------
 # Low-level JSON I/O
 # ---------------------------------------------------------------------------
@@ -380,3 +276,17 @@ def write_json(json_save_path: str, data_to_output: dict | list) -> bool:
             except OSError:
                 pass
         _lock.release()
+
+
+# Creating, deleting, renaming and switching profiles live in profiles.py; they
+# stay importable from here, looked up on first use (profiles.py imports this
+# module, so importing it eagerly here would be circular).
+_PROFILE_CHANGES = frozenset({"create_profile", "delete_profile", "rename_profile",
+                              "switch_profile"})
+
+
+def __getattr__(name: str):
+    if name in _PROFILE_CHANGES:
+        from Imervue.user_settings import profiles
+        return getattr(profiles, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

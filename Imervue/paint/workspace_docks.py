@@ -42,6 +42,10 @@ _DOCK_OBJECT_NAMES = {
 
 _CLUSTER_ORDER = ("drawing", "canvas", "library")
 
+# The panels a fresh (or reset) layout opens; the other ten stay one tick away
+# in the Window menu. Fourteen tabs at once left each name a few letters wide.
+LEAN_DOCKS = ("_color_dock", "_brush_dock", "_layer_dock", "_history_dock")
+
 
 class DockBuilder:
     """Constructs and lays out every right-side dock for a workspace.
@@ -90,6 +94,7 @@ class DockBuilder:
         ws._layer_dock = LayerDock(ws._canvas.document(), ws)
         ws._navigator_dock = NavigatorDock(ws)
         ws._history_dock = HistoryDock(ws)
+        ws._history_dock.state_selected.connect(ws.jump_to_history_state)
         self._create_library_docks()
         self._create_extra_docks()
 
@@ -123,6 +128,8 @@ class DockBuilder:
         ws._animation_dock.frame_selected.connect(
             ws._on_animation_frame_selected,
         )
+        ws._animation_dock.playback_frame.connect(ws._on_animation_playback_frame)
+        ws._animation_dock.playback_stopped.connect(ws._on_animation_playback_stopped)
         from Imervue.paint.page_dock import PageDock
         ws._page_dock = PageDock(ws, parent=ws)
         ws._page_dock.page_selected.connect(ws._on_page_selected)
@@ -186,19 +193,25 @@ class DockLayoutMixin:
     DOCK_STATE_SETTING_KEY = DOCK_STATE_SETTING_KEY
 
     def _install_dock_clusters(self, clusters: tuple) -> None:
-        """One full-height inspector, with Color, Brush, Layers and Materials first."""
+        """One full-height inspector, with Color, Brush, Layers and Materials first.
+
+        Only :data:`LEAN_DOCKS` are shown; the rest keep their tab place for
+        when the Window menu shows them.
+        """
         all_docks = tuple(dock for cluster in clusters for dock in cluster)
         priority = tuple(dock for index, cluster in enumerate(clusters)
                          for dock in cluster[:2 if index == 0 else 1])
         ordered = priority + tuple(dock for dock in all_docks if dock not in priority)
         if not ordered:
             return
+        lean = {id(dock) for dock in (getattr(self, name, None) for name in LEAN_DOCKS)
+                if dock is not None}
         anchor = ordered[0]
         for dock in ordered:
             self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
             if dock is not anchor:
                 self.tabifyDockWidget(anchor, dock)
-            dock.show()
+            dock.setVisible(not lean or id(dock) in lean)
         anchor.raise_()
 
     def _save_dock_state(self) -> None:
@@ -373,16 +386,20 @@ class DockLayoutMixin:
     def _add_dock_toggle(self, submenu, key, fallback, dock, lang) -> None:
         action = submenu.addAction(lang.get(key, fallback))
         action.setCheckable(True)
-        action.setChecked(dock.isVisible() or True)
+        # isHidden, not isVisible: the workspace is not shown yet, and a
+        # panel behind another tab is open though not visible.
+        action.setChecked(not dock.isHidden())
         action.triggered.connect(
             lambda checked, d=dock: self._set_dock_visibility(d, checked),
         )
         # Reflect external close (dock corner X). Wrap the setChecked
         # call so a teardown that frees the QAction's C++ side before
         # the dock's signal fully disconnects doesn't leave a dangling
-        # RuntimeError-raising slot in the queue.
+        # RuntimeError-raising slot in the queue. visibilityChanged also
+        # fires when another tab is raised, so read isHidden instead of
+        # the signal's argument.
         dock.visibilityChanged.connect(
-            lambda visible, a=action: _safe_set_checked(a, visible),
+            lambda _visible, a=action, d=dock: _safe_set_checked(a, not d.isHidden()),
         )
         self._window_dock_actions[key] = action
 

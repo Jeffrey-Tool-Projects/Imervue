@@ -1,4 +1,4 @@
-"""Extra Tools > Library & Metadata > Geotag from GPX Track: GPS from a recorded track.
+"""Library > Library & Metadata > Geotag from GPX Track: GPS from a recorded track.
 
 Pick the ``.gpx`` a phone or GPS logger recorded, say how far the camera's
 clock runs from UTC, and every selected photo whose EXIF capture time falls on

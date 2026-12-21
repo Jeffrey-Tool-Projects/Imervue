@@ -87,4 +87,5 @@ class OtsuDialog(WorkerHostMixin, QDialog):
 def open_otsu(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        OtsuDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, OtsuDialog)

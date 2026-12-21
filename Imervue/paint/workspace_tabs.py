@@ -275,6 +275,8 @@ class TabManagerMixin:
         self._canvas.set_tool_dispatcher(self._dispatcher)
         if hasattr(self, "_layer_dock"):
             self._layer_dock.set_document(self._canvas.document())
+        if hasattr(self, "_animation_dock"):
+            self._document_timeline()      # each tab's document keeps its own frames
         if hasattr(self, "_navigator_dock"):
             self._navigator_dock.set_zoom(self._canvas.zoom_factor())
         self._refresh_cursor_for_tool()
@@ -282,6 +284,8 @@ class TabManagerMixin:
         self._refresh_navigator_preview()
         self._refresh_tab_title(new_canvas)
         self._refresh_status_line()
+        if hasattr(self, "_refresh_history_dock"):
+            self._refresh_history_dock()
 
     def _rebind_canvas_signals(self, old_canvas, new_canvas) -> None:
         """Move the per-canvas hover / zoom / document hooks from the

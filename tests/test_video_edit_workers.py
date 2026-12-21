@@ -246,3 +246,69 @@ def test_an_unexpected_export_error_is_still_reported(qapp, monkeypatch, tmp_pat
     worker.run()
     assert done == [(False, "MemoryError")]
     assert list(folder.iterdir()) == []
+
+
+# --- Background Jobs: state, progress and cancel from the panel ------------------------
+
+def test_the_job_state_reports_success_and_progress(qapp, sample_video_clip, tmp_path,
+                                                    pump_until):
+    output = _out_dir(tmp_path) / "out.mp4"
+    worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.start()
+    try:
+        assert pump_until(lambda: bool(done), timeout=60)
+    finally:
+        worker.wait()
+    snap = worker.job_state.snapshot()
+    assert snap.status == "succeeded" and (snap.current, snap.total) == (100, 100)
+    assert snap.items[0].output == str(output)
+
+
+def test_the_job_state_reports_a_failure(qapp, monkeypatch, tmp_path):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: None)
+    worker = vw.ExportWorker("in.mp4", str(tmp_path / "o.mp4"), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    worker.run()
+    snap = worker.job_state.snapshot()
+    assert snap.status == "failed" and snap.items[0].error == vw.NO_FFMPEG
+    assert worker.job_state.failed_paths() == ("in.mp4",)
+
+
+def test_cancel_from_background_jobs_stops_the_export(qapp, sample_video_clip, tmp_path,
+                                                      pump_until):
+    folder = _out_dir(tmp_path)
+    worker = vw.ExportWorker(sample_video_clip, str(folder / "out.mp4"), (Segment(0, 2000),),
+                             VideoExportSettings(speed=0.25, quality="high"), _AV)
+    done = _collect(worker.done)
+    worker.job_state.request_cancel()            # what the panel's Cancel does
+    worker.start()
+    try:
+        assert pump_until(lambda: bool(done), timeout=60)
+    finally:
+        worker.wait()
+    assert done == [(False, vw.CANCELLED)]
+    assert worker.job_state.snapshot().status == "cancelled"
+    assert list(folder.iterdir()) == []
+
+
+def test_a_started_export_is_listed_in_background_jobs(qapp, monkeypatch, tmp_path):
+    from Imervue.gui import background_jobs
+    added: list = []
+    monkeypatch.setattr(background_jobs, "job_registry",
+                        lambda: type("R", (), {"add": lambda self, w, title: added.append(title)})())
+    from Imervue.video_edit.workspace import VideoEditWorkspace
+    monkeypatch.setattr(VideoEditWorkspace, "_start_probe",
+                        lambda self, path: self._on_probed(path, _AV, ""))
+    monkeypatch.setattr(vw.ExportWorker, "start", lambda self: None)
+    widget = VideoEditWorkspace(None, current_video=lambda: None)
+    widget._player._audio.setMuted(True)
+    try:
+        widget.load(str(tmp_path / "clip.mp4"))
+        assert widget.export_to(str(tmp_path / "clip_edit.mp4"))
+        assert added == ["Export video: clip_edit.mp4"]
+        widget._export_worker = None
+    finally:
+        widget.shutdown()
+        widget.deleteLater()

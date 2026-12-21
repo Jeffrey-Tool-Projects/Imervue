@@ -11,14 +11,17 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QDialog, QFormLayout, QSlider, QVBoxLayout, QWidget
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.effect_sources import EffectBatchWorker, SourceChoice, finish_batch
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
+    chosen_output,
+    output_row,
     finalize_worker,
     EffectWorker,
     apply_save_buttons,
     current_image_path,
     labeled_slider,
     notify_saved,
-    output_path,
 )
 from Imervue.image.detail_equalizer import apply_detail_equalizer
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -62,17 +65,35 @@ class DetailEqualizerDialog(WorkerHostMixin, QDialog):
             form.addRow(lang.get(key, fallback), row)
 
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
-        layout.addLayout(apply_save_buttons(self.reject, self._commit))
+        self._sources = SourceChoice(self._viewer, self._path)
+        if self._sources.row is not None:
+            layout.addLayout(self._sources.row)
+        out_row, self._out_edit = output_row(self, self._path, "detaileq")
+        layout.addLayout(out_row)
+        layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        gains = tuple(slider.value() / _SCALE for slider in self._bands)
+        return lambda arr: apply_detail_equalizer(arr, gains)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        gains = tuple(slider.value() / _SCALE for slider in self._bands)
+        if self._sources.is_batch():
+            self._worker = EffectBatchWorker(
+                self._sources.paths(), self._transform(), "detaileq")
+            self._worker.done.connect(lambda ok, text: finish_batch(self, ok, text))
+            self._worker.start()
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_detail_equalizer(arr, gains),
-            output_path(self._path, "detaileq"),
+            self._transform(),
+            chosen_output(self._out_edit, self._path, "detaileq"),
         )
         self._worker.done.connect(self._on_done)
         self._worker.start()
@@ -88,4 +109,5 @@ class DetailEqualizerDialog(WorkerHostMixin, QDialog):
 def open_detail_equalizer(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        DetailEqualizerDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, DetailEqualizerDialog)

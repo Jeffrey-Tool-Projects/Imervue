@@ -19,6 +19,7 @@ from Imervue.gpu_image_view.osd_text import (
 )
 from Imervue.gpu_image_view.overlay_style import _FONT_CONSOLAS, _FONT_SEGOE_UI
 from Imervue.image.histogram import compute_clipping, compute_histogram
+from Imervue.system.ui_scale import scaled_px
 
 
 class OverlayHudMixin:
@@ -29,7 +30,7 @@ class OverlayHudMixin:
         view = self.view
         pct = f"{view.zoom * 100:.0f}%"
         font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(15)
+        font.setPixelSize(scaled_px(15))
         font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
         fm = painter.fontMetrics()
@@ -94,7 +95,7 @@ class OverlayHudMixin:
         if clip.under_fraction > 0:
             painter.fillRect(hx, hy, 3, hh, QColor(80, 130, 255, 200))
         font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(11)
+        font.setPixelSize(scaled_px(11))
         painter.setFont(font)
         painter.setPen(QColor(235, 235, 235, 220))
         painter.drawText(
@@ -114,7 +115,7 @@ class OverlayHudMixin:
         text = anim_indicator_text(anim, view.main_window.language_wrapper.language_word_dict)
 
         font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(13)
+        font.setPixelSize(scaled_px(13))
         painter.setFont(font)
         fm = painter.fontMetrics()
         tw = fm.horizontalAdvance(text)
@@ -140,7 +141,7 @@ class OverlayHudMixin:
         lines = osd_lines(path, w, h) + self._exif_osd_lines(path)
 
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(13)
+        font.setPixelSize(scaled_px(13))
         painter.setFont(font)
         fm = painter.fontMetrics()
         pad_x, pad_y = 10, 6
@@ -184,7 +185,7 @@ class OverlayHudMixin:
         lines = debug_hud_lines(stats)
 
         font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(12)
+        font.setPixelSize(scaled_px(12))
         painter.setFont(font)
         fm = painter.fontMetrics()
         pad_x, pad_y = 8, 5
@@ -212,7 +213,7 @@ class OverlayHudMixin:
             self.view._quick_meta_hud = None
             return
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(22)
+        font.setPixelSize(scaled_px(22))
         font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
         fm = painter.fontMetrics()

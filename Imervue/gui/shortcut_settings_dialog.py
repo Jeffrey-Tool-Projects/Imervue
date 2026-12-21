@@ -100,6 +100,9 @@ DEFAULT_SHORTCUTS: dict[str, tuple[int, int]] = {
     "macro_replay":     (_k(Qt.Key.Key_M), _ALT),
     "loupe":            (_k(Qt.Key.Key_L), _NONE),
     "reading_mode":     (_k(Qt.Key.Key_V), _NONE),
+    "select_all":       (_k(Qt.Key.Key_A), _CTRL),
+    "toggle_selection": (_k(Qt.Key.Key_Space), _CTRL),
+    "parent_folder":    (_k(Qt.Key.Key_Up), _ALT),
 }
 
 # Translation key for each action (displayed in the dialog)
@@ -155,6 +158,9 @@ ACTION_DISPLAY_KEYS: dict[str, str] = {
     "macro_replay":     "shortcut_action_macro_replay",
     "loupe":            "shortcut_action_loupe",
     "reading_mode":     "shortcut_action_reading_mode",
+    "select_all":       "shortcut_action_select_all",
+    "toggle_selection": "shortcut_action_toggle_selection",
+    "parent_folder":    "shortcut_action_parent_folder",
 }
 
 # English fallback names
@@ -194,6 +200,9 @@ ACTION_FALLBACKS: dict[str, str] = {
     "macro_replay": "Replay Last Macro",
     "loupe": "Loupe Magnifier",
     "reading_mode": "Reading Mode",
+    "select_all": "Select All Images",
+    "toggle_selection": "Select / Deselect Image",
+    "parent_folder": "Open Parent Folder",
 }
 
 
@@ -314,6 +323,34 @@ class _KeyCaptureEdit(QLineEdit):
 # Settings dialog
 # ---------------------------------------------------------------------------
 
+# Keys the viewer handles itself. They were missing from this list, so nothing
+# said why binding one did nothing. (label key, English, keys shown, overridable)
+FIXED_KEYS = (
+    ("shortcut_fixed_color_labels", "Colour labels red / yellow / green / blue / purple",
+     "F1 – F5", True),
+    ("shortcut_fixed_hud", "Show or hide the info overlay (Ctrl: debug overlay)", "F8", True),
+    ("shortcut_fixed_escape",
+     "Stop a slideshow, leave full screen or theater mode, drop the selection", "Esc", False),
+    ("shortcut_fixed_enter", "Open the focused thumbnail", "Enter", False),
+    ("shortcut_fixed_arrows", "Move between images or thumbnails", "← ↑ → ↓", False),
+)
+_RESERVED = frozenset((
+    _k(Qt.Key.Key_Escape), _k(Qt.Key.Key_Return), _k(Qt.Key.Key_Enter),
+    _k(Qt.Key.Key_Left), _k(Qt.Key.Key_Right), _k(Qt.Key.Key_Up), _k(Qt.Key.Key_Down),
+))
+
+
+def reserved_key(key: int, modifiers: int) -> bool:
+    """Whether the viewer keeps (key, modifiers) for itself: a bare Esc, Enter or arrow."""
+    return not modifiers and key in _RESERVED
+
+
+def shortcut_row_matches(query: str, *texts: str) -> bool:
+    """Whether a shortcut row (its action name and key texts) matches a search, case-blind."""
+    needle = query.strip().casefold()
+    return not needle or any(needle in text.casefold() for text in texts)
+
+
 class ShortcutSettingsDialog(QDialog):
     """Table-based dialog for remapping keyboard shortcuts."""
 
@@ -335,43 +372,33 @@ class ShortcutSettingsDialog(QDialog):
         info.setWordWrap(True)
         layout.addWidget(info)
 
+        # Fifty-odd rows: find one by name or key instead of scrolling.
+        self._search = QLineEdit()
+        self._search.setPlaceholderText(self._lang.get(
+            "shortcut_search", "Search actions or keys…"))
+        self._search.setClearButtonEnabled(True)
+        self._search.textChanged.connect(self._filter_rows)
+        layout.addWidget(self._search)
+
         # Table
         actions = list(DEFAULT_SHORTCUTS.keys())
-        self._table = QTableWidget(len(actions), 3)
+        self._row_actions = actions
+        self._table = QTableWidget(len(actions), 4)
         self._table.setHorizontalHeaderLabels([
             self._lang.get("shortcut_col_action", "Action"),
             self._lang.get("shortcut_col_shortcut", "Shortcut"),
             self._lang.get("shortcut_col_default", "Default"),
+            "",
         ])
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
 
         for row, action_id in enumerate(actions):
-            # Action name
-            display_key = ACTION_DISPLAY_KEYS.get(action_id, action_id)
-            name = self._lang.get(display_key,
-                                  ACTION_FALLBACKS.get(action_id, action_id))
-            name_item = QTableWidgetItem(name)
-            name_item.setFlags(name_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            self._table.setItem(row, 0, name_item)
-
-            # Current shortcut (editable capture widget)
-            key, mods = shortcut_manager.get_key(action_id)
-            edit = _KeyCaptureEdit()
-            edit.set_key(key, mods)
-            edit.key_captured.connect(partial(self._assign, action_id))
-            self._edits[action_id] = edit
-            self._table.setCellWidget(row, 1, edit)
-
-            # Default (read-only)
-            dk, dm = DEFAULT_SHORTCUTS[action_id]
-            default_item = QTableWidgetItem(
-                ShortcutManager.key_to_string(dk, dm))
-            default_item.setFlags(
-                default_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
-            self._table.setItem(row, 2, default_item)
+            self._fill_row(row, action_id)
+        self._add_fixed_rows()
 
         layout.addWidget(self._table, 1)
 
@@ -391,8 +418,29 @@ class ShortcutSettingsDialog(QDialog):
         btn_row.addWidget(save_btn)
         layout.addLayout(btn_row)
 
+    def _add_fixed_rows(self) -> None:
+        """Read-only rows for the keys the viewer handles itself (see ``FIXED_KEYS``)."""
+        overridable = self._lang.get("shortcut_fixed_overridable", "Built in (a binding wins)")
+        kept = self._lang.get("shortcut_fixed_kept", "Built in (always)")
+        self._fixed_rows: list[int] = []
+        for label_key, english, keys, can_override in FIXED_KEYS:
+            row = self._table.rowCount()
+            self._table.insertRow(row)
+            for column, text in enumerate((self._lang.get(label_key, english), keys,
+                                           overridable if can_override else kept)):
+                item = QTableWidgetItem(text)
+                item.setFlags(Qt.ItemFlag.ItemIsEnabled)
+                self._table.setItem(row, column, item)
+            self._fixed_rows.append(row)
+
     def _assign(self, action_id: str, key: int, mods: int) -> None:
         """Resolve a conflict in the dialog's draft before changing either row."""
+        if reserved_key(key, mods):
+            QMessageBox.information(self, self.windowTitle(), self._lang.get(
+                "shortcut_reserved",
+                "{key} is kept by the viewer and cannot be assigned. Add Ctrl, Shift or Alt.",
+            ).format(key=ShortcutManager.key_to_string(key, mods)))
+            return
         for other, edit in self._edits.items():
             if other == action_id or (edit._key, edit._mods) != (key, mods):
                 continue
@@ -412,6 +460,53 @@ class ShortcutSettingsDialog(QDialog):
             break
         self._edits[action_id].set_key(key, mods)
 
+    def _fill_row(self, row: int, action_id: str) -> None:
+        """One row: the action's name, its key capture field, its default and Clear."""
+        # Action name
+        display_key = ACTION_DISPLAY_KEYS.get(action_id, action_id)
+        name = self._lang.get(display_key,
+                              ACTION_FALLBACKS.get(action_id, action_id))
+        name_item = QTableWidgetItem(name)
+        name_item.setFlags(name_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self._table.setItem(row, 0, name_item)
+
+        # Current shortcut (editable capture widget)
+        key, mods = shortcut_manager.get_key(action_id)
+        edit = _KeyCaptureEdit()
+        edit.set_key(key, mods)
+        edit.key_captured.connect(partial(self._assign, action_id))
+        self._edits[action_id] = edit
+        self._table.setCellWidget(row, 1, edit)
+
+        # Default (read-only)
+        dk, dm = DEFAULT_SHORTCUTS[action_id]
+        default_item = QTableWidgetItem(
+            ShortcutManager.key_to_string(dk, dm))
+        default_item.setFlags(
+            default_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+        self._table.setItem(row, 2, default_item)
+
+        # A binding could only be replaced, never removed.
+        clear = QPushButton(self._lang.get("shortcut_clear", "Clear"))
+        clear.setToolTip(self._lang.get(
+            "shortcut_clear_tip", "Leave this action without a shortcut"))
+        clear.clicked.connect(partial(self._clear, action_id))
+        self._table.setCellWidget(row, 3, clear)
+
+    def _clear(self, action_id: str) -> None:
+        """Leave *action_id* without a shortcut (applied on Save)."""
+        self._edits[action_id].set_key(0, 0)
+
+    def _filter_rows(self, query: str) -> None:
+        """Show only the rows whose action name or shortcut contains *query*."""
+        for row, action_id in enumerate(self._row_actions):
+            name = self._table.item(row, 0).text()
+            keys = (self._edits[action_id].text(), self._table.item(row, 2).text())
+            self._table.setRowHidden(row, not shortcut_row_matches(query, name, *keys))
+        for row in self._fixed_rows:
+            texts = [self._table.item(row, column).text() for column in range(3)]
+            self._table.setRowHidden(row, not shortcut_row_matches(query, *texts))
+
     def _reset_all(self):
         for action_id, edit in self._edits.items():
             dk, dm = DEFAULT_SHORTCUTS[action_id]
@@ -425,5 +520,8 @@ class ShortcutSettingsDialog(QDialog):
 
 
 def open_shortcut_settings(parent):
+    """Edit the shortcuts; the window's palette key follows a change made here."""
     dlg = ShortcutSettingsDialog(parent)
     dlg.exec()
+    from Imervue.gui.commands import refresh_palette_shortcut
+    refresh_palette_shortcut(getattr(parent, "_palette_shortcut", None))

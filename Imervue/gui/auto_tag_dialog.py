@@ -153,5 +153,7 @@ class AutoTagDialog(WorkerHostMixin, QDialog):
 
 
 
-def open_auto_tag(ui: ImervueMainWindow) -> None:
-    AutoTagDialog(ui).exec()
+def open_auto_tag(ui: ImervueMainWindow):
+    """Open Auto-Tag beside the wall, which stays usable (one per window)."""
+    from Imervue.gui.modeless import show_modeless
+    return show_modeless(ui, "auto_tag", lambda: AutoTagDialog(ui))

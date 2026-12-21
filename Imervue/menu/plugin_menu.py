@@ -12,7 +12,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QMessageBox, QDialog, QVBoxLayout, QHBoxLayout,
     QPushButton, QLabel, QTreeWidget, QTreeWidgetItem,
-    QHeaderView, QTextEdit, QMenu,
+    QHeaderView, QTextEdit, QMenu, QListWidget, QListWidgetItem,
 )
 
 from Imervue.plugin.status import status_registry
@@ -50,9 +50,14 @@ def _get_plugin_dir() -> Path:
 def build_plugin_menu(ui: ImervueMainWindow):
     lang = language_wrapper.language_word_dict
 
-    plugin_menu = ui.menuBar().addMenu(
-        lang.get("plugin_menu_title", "Plugins")
-    )
+    # A child of the bar, like addMenu's: the plugin-entry bookkeeping searches the bar.
+    plugin_menu = QMenu(lang.get("plugin_menu_title", "Plugins"), ui.menuBar())
+    # Before Help, which is built first and stays last on the menu bar.
+    help_menu = getattr(ui, "_help_menu", None)
+    if isinstance(help_menu, QMenu) and help_menu.menuAction() in ui.menuBar().actions():
+        ui.menuBar().insertMenu(help_menu.menuAction(), plugin_menu)
+    else:
+        ui.menuBar().addMenu(plugin_menu)
     plugin_menu.setObjectName(PLUGIN_MENU_OBJECT_NAME)
 
     # ===== 插件管理對話框 =====
@@ -107,7 +112,7 @@ def _menu_entries(ui: ImervueMainWindow) -> list[tuple[QMenu, QAction]]:
 def dispatch_plugin_menus(ui: ImervueMainWindow, manager: PluginManager, plugin_menu) -> None:
     """Run every plugin's menu hook and remember the entries it added.
 
-    Plugins may add to the Plugins menu, to an Extra Tools submenu or to the
+    Plugins may add to the Plugins menu, to a submenu of Image, Library or Tools or to the
     bar itself; the entries that were not there before the hooks ran are
     stored on ``ui`` so :func:`remove_plugin_menu_entries` can take exactly
     those out again on reload.
@@ -187,8 +192,8 @@ class _PluginManageDialog(QDialog):
         self._tree = QTreeWidget()
         self._tree.setHeaderLabels([
             lang.get("plugin_dl_col_name", "Plugin"),
-            lang.get("plugin_info_version", "Version").split(":")[0].strip(),
-            lang.get("plugin_info_author", "Author").split(":")[0].strip(),
+            lang.get("plugin_col_version", "Version"),
+            lang.get("plugin_col_author", "Author"),
         ])
         self._tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self._tree.header().setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
@@ -207,18 +212,46 @@ class _PluginManageDialog(QDialog):
         )
         layout.addWidget(self._detail)
 
-        # 按鈕列
-        btn_row = QHBoxLayout()
-        btn_row.addStretch()
+        self._populate()
+        self._build_switches(layout)
+        self._build_status_panel(layout)
 
+        # Buttons at the bottom: Close used to sit between the two lists.
+        btn_row = QHBoxLayout()
+        btn_row.addWidget(self._reload_btn)
+        btn_row.addStretch()
         self._close_btn = QPushButton(lang.get("plugin_dl_close", "Close"))
         self._close_btn.clicked.connect(self.accept)
         btn_row.addWidget(self._close_btn)
-
         layout.addLayout(btn_row)
 
-        self._populate()
-        self._build_status_panel(layout)
+    def _build_switches(self, layout) -> None:
+        """A ticked list of every plugin found: untick one to stop loading it."""
+        from Imervue.plugin.plugin_discovery import plugin_names
+        from Imervue.plugin.plugin_switches import is_plugin_enabled
+        lang = self._lang
+        title = QLabel(lang.get("plugin_switches_title", "Load these plugins:"))
+        layout.addWidget(title)
+        self._switches = QListWidget()
+        manager = getattr(self._ui, "plugin_manager", None)
+        dirs = list(getattr(manager, "_plugin_dirs", []) or [])
+        for name in plugin_names(dirs):
+            item = QListWidgetItem(name)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Checked if is_plugin_enabled(name)
+                               else Qt.CheckState.Unchecked)
+            self._switches.addItem(item)
+        self._switches.itemChanged.connect(self._on_switch_changed)
+        self._switches.setMaximumHeight(140)
+        layout.addWidget(self._switches)
+        hint = QLabel(lang.get("plugin_switches_hint",
+                               "A change applies after Reload Plugins or a restart."))
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+
+    def _on_switch_changed(self, item) -> None:
+        from Imervue.plugin.plugin_switches import set_plugin_enabled
+        set_plugin_enabled(item.text(), item.checkState() == Qt.CheckState.Checked)
 
     def _build_status_panel(self, layout) -> None:
         self._status_tree = QTreeWidget()
@@ -230,7 +263,6 @@ class _PluginManageDialog(QDialog):
         layout.addWidget(self._status_tree)
         self._reload_btn = QPushButton(self._lang.get(_RELOAD_KEY, _RELOAD_TEXT))
         self._reload_btn.clicked.connect(self._reload_and_refresh)
-        layout.addWidget(self._reload_btn)
         self._last_status = None
         self._status_timer = QTimer(self)
         self._status_timer.setInterval(500)

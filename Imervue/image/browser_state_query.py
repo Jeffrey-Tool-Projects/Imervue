@@ -30,12 +30,18 @@ def _token_matches(path: str, token: str, meta: ImageMeta) -> bool:
     return token.lower() in meta.name
 
 
+# The rating condition Filter > Rating > Favourites sets: a favourite or any rating.
+FAVOURITES = "fav"
+
+
 def _rating_matches(path: str, expr: str) -> bool:
     from Imervue.user_settings.user_setting_dict import user_setting_dict
     try:
         rating = int((user_setting_dict.get("image_ratings") or {}).get(path, 0))
     except (TypeError, ValueError):
         rating = 0
+    if expr == FAVOURITES:
+        return rating > 0 or path in (user_setting_dict.get("image_favorites") or ())
     for op in (">=", "<=", ">", "<"):
         if expr.startswith(op):
             try:

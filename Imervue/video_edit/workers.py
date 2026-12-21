@@ -32,6 +32,7 @@ from Imervue.video_edit.ffmpeg_command import (
     progress_fraction,
 )
 from Imervue.video_edit.project import Segment, VideoExportSettings
+from Imervue.system.job_state import JobState
 
 logger = logging.getLogger("Imervue.video_edit")
 
@@ -135,6 +136,8 @@ class ExportWorker(QThread):
         self._probe = probe
         self._aborted = False
         self._proc: subprocess.Popen | None = None
+        # Background Jobs shows the export, its progress and result, and can cancel it.
+        self.job_state = JobState([source])
 
     @property
     def output(self) -> str:
@@ -144,7 +147,14 @@ class ExportWorker(QThread):
     def abort(self) -> None:
         """Stop the export; the run then reports ``done(False, CANCELLED)``."""
         self._aborted = True
+        self.job_state.request_cancel()
         terminate_process(self._proc)
+
+    def _cancel_requested(self) -> bool:
+        """Cancel from the tab, or from Background Jobs (which only asks)."""
+        if not self._aborted and (self.job_state.cancelled or self.isInterruptionRequested()):
+            self.abort()
+        return self._aborted
 
     def run(self) -> None:
         """Encode to a temporary file, then move it over the target on success."""
@@ -163,8 +173,13 @@ class ExportWorker(QThread):
             error = move_into_place(partial, self._output)
         if error is not None:
             Path(partial).unlink(missing_ok=True)
+            if error != CANCELLED:
+                self.job_state.record(self._source, error=error)
+            self.job_state.finish(error=error)
             self.done.emit(False, error)
             return
+        self.job_state.record(self._source, output=self._output)
+        self.job_state.finish()
         self.done.emit(True, self._output)
 
     def _encode(self, partial: str) -> str | None:
@@ -195,7 +210,7 @@ class ExportWorker(QThread):
     def _follow_progress(self, proc: subprocess.Popen, duration_s: float) -> None:
         last = -1
         for line in proc.stdout:
-            if self._aborted:
+            if self._cancel_requested():
                 return
             fraction = progress_fraction(line, duration_s)
             if fraction is None:
@@ -203,4 +218,5 @@ class ExportWorker(QThread):
             percent = int(fraction * _PERCENT)
             if percent != last:
                 last = percent
+                self.job_state.progress(min(percent, _PERCENT), _PERCENT)
                 self.progress.emit(percent)

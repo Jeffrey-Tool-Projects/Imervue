@@ -47,6 +47,9 @@ class _ToastSpy:
     def info(self, msg):
         self.calls.append(("info", msg))
 
+    def warning(self, msg):
+        self.calls.append(("warning", msg))
+
 
 class _FakeViewer:
     def __init__(self, images):
@@ -60,6 +63,9 @@ class _FakeViewer:
 
     def load_tile_grid_async(self, paths):
         self.loaded = list(paths)
+
+    def update(self):
+        """The wall repaints after an auto-cull flags photos."""
 
 
 @pytest.fixture(autouse=True)
@@ -93,11 +99,23 @@ def _make_images(tmp_path, count):
     return paths
 
 
+def _answer_list(monkeypatch, accepted: bool, shown: list | None = None):
+    """Answer the file-list confirmation; record the files it listed."""
+    from PySide6.QtWidgets import QDialog
+
+    from Imervue.gui import dialog_rows
+
+    def fake_exec(dialog):
+        if shown is not None:
+            shown.extend(dialog.file_list.item(i).toolTip()
+                         for i in range(dialog.file_list.count()))
+        return QDialog.DialogCode.Accepted if accepted else QDialog.DialogCode.Rejected
+
+    monkeypatch.setattr(dialog_rows.PathListConfirmation, "exec", fake_exec)
+
+
 def _confirm_yes(monkeypatch):
-    monkeypatch.setattr(
-        QMessageBox, "question",
-        lambda *a, **kw: QMessageBox.StandardButton.Yes,
-    )
+    _answer_list(monkeypatch, True)
 
 
 def _drain(dlg):
@@ -195,10 +213,7 @@ def test_declining_the_confirmation_deletes_nothing(
     for path in paths:
         image_index.set_cull_state(path, image_index.CULL_REJECT)
     fake_ui.viewer.model.images = paths
-    monkeypatch.setattr(
-        QMessageBox, "question",
-        lambda *a, **kw: QMessageBox.StandardButton.No,
-    )
+    _answer_list(monkeypatch, False)
 
     dlg = CullingDialog(fake_ui)
     dlg._delete_rejects()
@@ -270,3 +285,93 @@ def test_undeletable_reject_keeps_its_tile_and_flag(
     assert fake_ui.viewer.loaded == [str(stubborn)]
     assert image_index.filter_by_cull(rejects, "reject") == [str(stubborn)]
     dlg.deleteLater()
+
+
+def test_the_confirmation_lists_every_reject(qapp, fake_ui, tmp_path, monkeypatch):
+    """A count alone hid which files were about to be deleted for good."""
+    paths = _make_images(tmp_path, 3)
+    for path in paths[:2]:
+        image_index.set_cull_state(path, image_index.CULL_REJECT)
+    fake_ui.viewer.model.images = paths
+    shown: list[str] = []
+    _answer_list(monkeypatch, False, shown)
+
+    dlg = CullingDialog(fake_ui)
+    dlg._delete_rejects()
+
+    assert shown == paths[:2]
+    dlg.deleteLater()
+
+
+def test_undeletable_rejects_are_named_in_a_warning(qapp, fake_ui, tmp_path, monkeypatch):
+    stubborn = tmp_path / "locked_dir"
+    stubborn.mkdir()
+    image_index.set_cull_state(str(stubborn), image_index.CULL_REJECT)
+    fake_ui.viewer.model.images = [str(stubborn)]
+    _confirm_yes(monkeypatch)
+
+    dlg = CullingDialog(fake_ui)
+    dlg._delete_rejects()
+    _drain(dlg)
+
+    warnings = [msg for kind, msg in fake_ui.toast.calls if kind == "warning"]
+    assert len(warnings) == 1
+    assert "locked_dir" in warnings[0]
+    dlg.deleteLater()
+
+
+def test_auto_cull_leaves_hand_made_flags_alone(qapp, fake_ui, tmp_path):
+    """The sharpest-per-group plan turned a hand-picked photo into a reject."""
+    paths = _make_images(tmp_path, 3)
+    image_index.set_cull_state(paths[0], image_index.CULL_PICK)
+    image_index.set_cull_state(paths[1], image_index.CULL_REJECT)
+
+    dlg = CullingDialog(fake_ui)
+    dlg._on_auto_cull_done([paths[1]], [paths[0], paths[2]])
+
+    assert image_index.get_cull_state(paths[0]) == image_index.CULL_PICK
+    assert image_index.get_cull_state(paths[1]) == image_index.CULL_REJECT
+    assert image_index.get_cull_state(paths[2]) == image_index.CULL_REJECT
+    dlg.deleteLater()
+
+
+def test_cull_states_follow_each_write_and_stay_cached_between():
+    image_index.forget_cull_cache()
+    assert image_index.cull_states() == {}
+    image_index.set_cull_state("x.png", image_index.CULL_PICK)
+    assert image_index.cull_states() == {"x.png": "pick"}
+    cached = image_index.cull_states()
+    assert image_index.cull_states() is cached          # no query until the next write
+    image_index.set_cull_state("x.png", image_index.CULL_REJECT)
+    assert image_index.cull_states() == {"x.png": "reject"}
+
+
+def test_the_dialog_offers_three_methods_and_a_selection_scope(qapp, fake_ui):
+    from Imervue.library.cull_plans import METHOD_BLURRY, METHODS
+    dlg = CullingDialog(fake_ui, paths=["a.png", "b.png"])
+    try:
+        assert [dlg._method.itemData(i) for i in range(dlg._method.count())] == list(METHODS)
+        dlg.select_method(METHOD_BLURRY)
+        assert dlg._method.currentData() == METHOD_BLURRY
+        from PySide6.QtWidgets import QLabel
+        labels = [label.text() for label in dlg.findChildren(QLabel)]
+        assert "On the 2 selected photo(s)" in labels
+    finally:
+        dlg.deleteLater()
+
+
+def test_a_blurry_run_flags_only_unflagged_photos_and_says_so(qapp, fake_ui, tmp_path):
+    from Imervue.library.cull_plans import METHOD_BLURRY
+    paths = _make_images(tmp_path, 2)
+    image_index.set_cull_state(paths[0], image_index.CULL_PICK)
+    dlg = CullingDialog(fake_ui, paths=paths)
+    toasts: list = []
+    dlg._toast = lambda key, fallback, **fmt: toasts.append(fallback.format(**fmt))
+    try:
+        dlg.select_method(METHOD_BLURRY)
+        dlg._on_auto_cull_done([], list(paths))
+        assert image_index.get_cull_state(paths[0]) == image_index.CULL_PICK
+        assert image_index.get_cull_state(paths[1]) == image_index.CULL_REJECT
+        assert toasts == ["Flagged 1 blurry photo(s) as reject"]
+    finally:
+        dlg.deleteLater()

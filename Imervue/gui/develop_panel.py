@@ -31,11 +31,13 @@ from PySide6.QtGui import QUndoStack
 from PySide6.QtWidgets import QMenu, QWidget
 
 from Imervue.gui.develop_adjustments import DevelopAdjustmentsMixin
+from Imervue.gui.develop_annotation_drafts import DevelopAnnotationDraftsMixin
 from Imervue.gui.develop_canvas_lifecycle import DevelopCanvasLifecycleMixin
 from Imervue.gui.develop_canvas_save import DevelopCanvasSaveMixin
 from Imervue.gui.develop_drawing_tools import DevelopDrawingToolsMixin
 from Imervue.gui.develop_preview_panel import DevelopPreviewMixin
 from Imervue.gui.develop_right_panel import DevelopRightPanelMixin
+from Imervue.gui.develop_unified_undo import UnifiedUndoMixin
 from Imervue.image.in_place_save import can_rewrite_in_place
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
@@ -68,6 +70,8 @@ class DevelopPanel(
     DevelopCanvasLifecycleMixin,
     DevelopCanvasSaveMixin,
     DevelopAdjustmentsMixin,
+    DevelopAnnotationDraftsMixin,
+    UnifiedUndoMixin,
     QWidget,
 ):
     """Controller that builds the left/right panels for the Modify tab.
@@ -145,7 +149,9 @@ class DevelopPanel(
         # Inline annotation canvas — created lazily when an image is bound.
         self._canvas: AnnotationCanvas | None = None
         self._canvas_undo_stack = QUndoStack(self)
+        self._init_unified_undo()
         self._canvas_source_path: str | None = None
+        self._init_annotation_drafts()
         # Save-feedback toast, parented to (and freed with) the current canvas.
         self._canvas_toast = None
 
@@ -190,6 +196,7 @@ class DevelopPanel(
             return
 
         if self._canvas_source_path != path:
+            self._reset_edit_history()
             # New image — load the saved recipe from the store.
             self._current = recipe_store.get_for_path(path) or Recipe()
             self._committed = Recipe.from_dict(self._current.to_dict())
@@ -201,6 +208,26 @@ class DevelopPanel(
             self._set_enabled(True)
 
         self._sync_save_controls()
+
+    def reload_from_store(self, path: str) -> None:
+        """Adopt *path*'s stored recipe after something outside the panel changed it.
+
+        A dialog (Levels, Tone Curve, …) or an undo step can rewrite the
+        recipe while this panel holds its own copy; without this the next
+        slider tick would commit that stale copy over the dialog's edit. A
+        no-op for another picture, or when the store already matches what the
+        panel shows (the panel's own commit coming back).
+        """
+        if self._path is None or path != self._path:
+            return
+        stored = recipe_store.get_for_path(path) or Recipe()
+        if stored == self._current:
+            return
+        self._debounce.stop()
+        self._current = stored
+        self._committed = Recipe.from_dict(stored.to_dict())
+        self._sync_sliders()
+        self._refresh_canvas_base()
 
     def current_recipe(self) -> Recipe:
         return Recipe.from_dict(self._current.to_dict())
@@ -335,6 +362,8 @@ class DevelopPanel(
         images = list(getattr(viewer.model, "images", []) or [])
         if not (0 <= viewer.current_index < len(images)):
             return
+        # Annotations on a deleted image go with it; closing must not ask about them.
+        self._forget_annotations(images[viewer.current_index])
         with best_effort("make the viewer GL context current", logger):
             viewer.makeCurrent()
         try:
@@ -370,3 +399,4 @@ class DevelopPanel(
             self.recipe_committed.emit(self._path, old_recipe, new_recipe)
         finally:
             self._committing = False
+        self._note_recipe_commit()

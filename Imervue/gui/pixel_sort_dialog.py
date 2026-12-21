@@ -104,4 +104,5 @@ class PixelSortDialog(WorkerHostMixin, QDialog):
 def open_pixel_sort(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        PixelSortDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, PixelSortDialog)

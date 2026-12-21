@@ -94,6 +94,8 @@ class CanvasEventsMixin:
         self._dismiss_welcome_hint()
         # Fresh content, no edits yet, so the tab is clean.
         self._set_tab_dirty(self._canvas, False)
+        if hasattr(self, "_animation_dock"):
+            self._document_timeline()      # the new document's own frames
 
     # ---- navigator preview ---------------------------------------------
 

@@ -281,3 +281,71 @@ def test_preview_caps_size_at_preview_constant(qapp):
         assert dialog._preview.font().pointSize() == FONT_PREVIEW_POINT_SIZE  # noqa: SLF001
     finally:
         dialog.deleteLater()
+
+
+def _accepting(options):
+    class _AcceptingDialog:
+        def __init__(self, *a, **kw):
+            return
+
+        def exec(self):
+            from PySide6.QtWidgets import QDialog
+            return QDialog.DialogCode.Accepted
+
+        def options(self):
+            return options
+
+    return _AcceptingDialog
+
+
+def test_with_a_workspace_the_text_goes_on_its_own_editable_layer(qapp, monkeypatch):
+    from types import SimpleNamespace
+
+    from Imervue.paint.canvas import PointerEvent
+    from Imervue.paint.document import PaintDocument
+    from Imervue.paint.text_tool import TextTool
+    document = PaintDocument()
+    document.load_image(np.zeros((80, 80, 4), dtype=np.uint8))
+    workspace = SimpleNamespace(canvas=lambda: SimpleNamespace(document=lambda: document))
+    monkeypatch.setattr("Imervue.paint.text_tool.TextToolDialog",
+                        _accepting(TextRenderOptions(text="Yo", size=20, color=(0, 0, 255))))
+    tool = TextTool(ts.load_tool_state(), lambda: None, workspace)
+    canvas = document.active_layer().image
+    evt = PointerEvent(phase="press", x=7, y=9, button=1, modifiers=0, pressure=1.0)
+    assert tool.handle(evt, canvas) is True
+    assert not canvas.any()                                   # the active layer is untouched
+    layer = document.active_layer()
+    assert layer.text_data.options.text == "Yo" and (layer.text_data.x, layer.text_data.y) == (7, 9)
+
+
+def test_text_is_one_undo_step_through_the_dispatcher(qapp, monkeypatch):
+    from Imervue.paint.canvas import PointerEvent
+    from Imervue.paint.tool_dispatcher import DispatcherHooks, ToolDispatcher
+    monkeypatch.setattr("Imervue.paint.text_tool.TextToolDialog",
+                        _accepting(TextRenderOptions(text="Hi", size=20)))
+    state = ts.load_tool_state()
+    canvas = np.zeros((40, 40, 4), dtype=np.uint8)
+    commits = []
+    disp = ToolDispatcher(state, image_provider=lambda: canvas,
+                          hooks=DispatcherHooks(commit_undo=lambda: commits.append(1)))
+    state.set_tool("text")
+    assert disp(PointerEvent(phase="press", x=2, y=2, button=1, modifiers=0, pressure=1.0))
+    assert commits == [1]
+
+
+def test_painting_on_a_text_layer_makes_it_pixels():
+    from types import SimpleNamespace
+
+    from Imervue.paint import workspace_undo
+    layer = SimpleNamespace(text_data=object())
+    document = SimpleNamespace(active_layer=lambda: layer)
+    host = SimpleNamespace(_state=SimpleNamespace(tool="brush"),
+                           canvas=lambda: SimpleNamespace(document=lambda: document))
+    workspace_undo._rasterise_painted_text(host)
+    assert layer.text_data is None
+    layer.text_data = kept = object()
+    host._state.tool = "select_rect"                         # a selection does not touch pixels
+    workspace_undo._rasterise_painted_text(host)
+    host._state.tool = "text"
+    workspace_undo._rasterise_painted_text(host)
+    assert layer.text_data is kept

@@ -31,14 +31,6 @@
 
 ---
 
-Les résultats de recherche de l’arborescence s’ouvrent avec Entrée ou un double-clic ; leur localisation reste une action distincte. Les noms et chemins relatifs sont séparés, et les résultats se replient sans effacer la requête. Les commandes supérieures indiquent si le tri est global ou propre au dossier, avec des sens explicites pour les dates et tailles et une réinitialisation visible. La recherche affiche le dossier et la portée des sous-dossiers ; les filtres d’images indépendants affichent les conditions supprimables, le nombre de correspondances et signalent une image ouverte explicitement conservée malgré les filtres.
-
-Modify distingue l’écrasement de l’original de l’enregistrement d’une copie et affiche la destination. Le recadrage précise aussi quand il écrit dans l’original. Les formats source en lecture seule utilisent une copie ; un échec d’écriture conserve les modifications et un enregistrement réussi affiche le chemin réel. L’envoi vers Paint propose l’original ou le résultat développé actuel en pleine qualité, avec un choix explicite des annotations, dans un nouveau document. Les documents Paint existants et leurs historiques d’annulation sont conservés.
-
-La barre d’état ouvre Background Jobs et affiche les tâches actives et échouées. Les captures et enregistrements Puppet y conservent les chemins de sortie ou les détails d’échec ; le résultat ou son dossier reste accessible ensuite. Les enregistrements ne proposent pas de nouvelle tentative inadaptée. La webcam affiche ses états réels de démarrage, fonctionnement, arrêt et erreur, avec choix du périphérique, nouvelle tentative et diagnostic ; l’installation est proposée si des dépendances manquent. La palette explique les commandes indisponibles et privilégie les commandes récentes ou fréquentes.
-
-Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue les ouvre comme onglets depuis **Extra Tools > Workspaces** et conserve les commandes CLI/MCP existantes, mais n'embarque pas de second moteur d'animation. Rigora est publié depuis son dépôt public (https://github.com/Jeffrey-Tool-Projects/Rigora), sans version sur PyPI. S'il manque, les onglets Puppet et Desktop Pet affichent un avis avec le bouton **Installer Rigora** : il télécharge Rigora 0.1.1, épinglé sur le commit de sa version, l'installe avec `--no-deps` (Imervue dépend déjà de tous les paquets dont Rigora a besoin) et ouvre les onglets dès la fin de l'installation. Le bouton fonctionne dans une installation depuis les sources et dans l'exécutable empaqueté, où Rigora est installé dans `lib/site-packages` à côté du programme. Depuis un checkout, vous pouvez aussi exécuter `python -m pip install "../Rigora[gui]"` dans le même environnement Python puis redémarrer Imervue. Sans Rigora, le reste d'Imervue reste disponible. Rigora gère ses propres réglages et son cache de modèles ; le premier lancement intégré importe les préférences existantes utiles sans partager le fichier de réglages.
-
 ## Table des matières
 
 - [Aperçu](#aperçu)
@@ -50,6 +42,7 @@ Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue les ouvre comm
 - [Video Edit — découper et exporter des vidéos](#video-edit--découper-et-exporter-des-vidéos)
 - [Puppet — Animation 2D avec squelette](#puppet--animation-2d-avec-squelette)
 - [Desktop Pet — superposition sans cadre](#desktop-pet--superposition-sans-cadre)
+- [Flux de travail, tâches et fiabilité](#flux-de-travail-tâches-et-fiabilité)
 - [Raccourcis clavier et souris](#raccourcis-clavier-et-souris)
 - [Structure des menus](#structure-des-menus)
 - [Système de plugins](#système-de-plugins)
@@ -64,7 +57,7 @@ Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue les ouvre comm
 
 ## Aperçu
 
-Imervue est une station de travail image accélérée par GPU qui propose **quatre onglets principaux**, plus deux espaces de travail ouverts depuis **Extra Tools > Workspaces** :
+Imervue est une station de travail image accélérée par GPU qui propose **quatre onglets principaux**, plus deux espaces de travail ouverts depuis **Tools > Workspaces** :
 
 | Onglet | Rôle |
 |---|---|
@@ -72,10 +65,10 @@ Imervue est une station de travail image accélérée par GPU qui propose **quat
 | **Modify** | Pipeline de développement non destructif — curseurs, courbes, LUT, masques, retouche, multi-image |
 | **Paint** | Studio de peinture raster complet avec pinceaux, calques, animation, outils manga, E/S PSD |
 | **Video Edit** | Découper une vidéo en segments et l'exporter en MP4, WebM, GIF ou audio — vitesse, rotation, taille, fondus et volume |
-| **Puppet** (Extra Tools > Workspaces) | Animateur de marionnettes 2D avec squelette conçu de zéro — maillages, déformeurs, paramètres, mouvements, physique |
-| **Desktop Pet** (Extra Tools > Workspaces) | Superposition de bureau sans cadre, transparente et toujours au premier plan qui exécute n'importe quel rig `.puppet` — glisser-déposer / accrochage aux bords / clic traversant / réduction en plein écran / pilotes en direct / bulle de dialogue / icône de barre d'état système |
+| **Puppet** (Tools > Workspaces) | Animateur de marionnettes 2D avec squelette conçu de zéro — maillages, déformeurs, paramètres, mouvements, physique |
+| **Desktop Pet** (Tools > Workspaces) | Superposition de bureau sans cadre, transparente et toujours au premier plan qui exécute n'importe quel rig `.puppet` — glisser-déposer / accrochage aux bords / clic traversant / réduction en plein écran / pilotes en direct / bulle de dialogue / icône de barre d'état système |
 
-**Puppet** et **Desktop Pet** ne sont pas des onglets au démarrage : **Extra Tools > Workspaces** ouvre l'un ou l'autre comme onglet, construit la première fois. Le bouton de fermeture de son onglet ne fait que retirer l'onglet — l'espace de travail, un puppet non enregistré et un compagnon de bureau en cours d'exécution restent, et le menu ramène le même onglet. Aucun des deux n'est chargé avant que vous ne l'ouvriez, si bien qu'Imervue démarre plus vite et consomme moins de mémoire ; un compagnon de bureau réglé pour s'afficher au lancement apparaît toujours au démarrage. L'ancien réglage **File > Preferences > Optional tabs** n'existe plus.
+**Puppet** et **Desktop Pet** ne sont pas des onglets au démarrage : **Tools > Workspaces** ouvre l'un ou l'autre comme onglet, construit la première fois. Le bouton de fermeture de son onglet ne fait que retirer l'onglet — l'espace de travail, un puppet non enregistré et un compagnon de bureau en cours d'exécution restent, et le menu ramène le même onglet. Aucun des deux n'est chargé avant que vous ne l'ouvriez, si bien qu'Imervue démarre plus vite et consomme moins de mémoire ; un compagnon de bureau réglé pour s'afficher au lancement apparaît toujours au démarrage. L'ancien réglage **File > Preferences > Optional tabs** n'existe plus.
 
 Principes de conception :
 
@@ -85,41 +78,9 @@ Principes de conception :
 - **Développement non destructif** — Chaque ajustement vit dans une recette par image ; le fichier sur disque n'est jamais écrasé tant que vous n'avez pas explicitement exporté
 - **Extensible** — Système de plugins complet avec hooks de cycle de vie / menu / image / entrée ; le serveur MCP expose aux assistants IA des outils de logique pure sans dépendance Qt
 
+**Statut :** en développement actif et marqué Pre-Alpha sur PyPI. Les versions sont publiées sur PyPI sous le nom `Imervue` ; le travail arrive sur la branche `dev` avant d’atteindre `main`.
+
 ---
-
-Annuler ou fermer un outil en cours en arrière-plan rend la main immédiatement. Le dialogue affiche l’annulation et désactive ses commandes jusqu’à la fin du travail non interruptible et du nettoyage, puis se ferme avec le résultat initial. Une phase de finalisation peut brièvement apparaître à la fin normale. Une réouverture ne reçoit aucun ancien résultat. À la fermeture finale, l’application attend la fin sûre des travaux restants.
-
-Ouvrez `Extra Tools` > `Workflow` > `Background Jobs` pour consulter les exports par lots, analyses de bibliothèque, agrandissements IA/transformations partagées des plugins et téléchargements de plugins de toutes les fenêtres. Les sorties enregistrées et les erreurs restent disponibles après fermeture du dialogue initial. L’annulation est coopérative ; les opérations restent en vie jusqu’à leur fin réelle. Réessayer lance une nouvelle tentative uniquement pour les éléments en échec et conserve les sorties réussies. Un téléchargement de plugin constitue une installation atomique. Le panneau affiche au plus 500 détails, erreurs en premier ; le rapport complet enregistre tous les résultats en JSON. Effacer les tâches terminées libère leur historique.
-
-Dans Paint, `Ctrl + O` ouvre les fichiers PNG, JPEG, WebP, TIFF, BMP, PSD ou `.imervue`. Utilisez `Ctrl + S` pour enregistrer ou `Ctrl + Shift + S` pour choisir le nom et le format. Déposez des fichiers pour les ouvrir dans des onglets séparés ou ajouter un calque centré par fichier. Les grandes images sont réduites aux dimensions de la toile. Enregistrez au format `.imervue` pour conserver toutes les modifications. Tout enregistrer traite les onglets modifiés sans changer l’onglet actif ; annulation ou erreur arrête la séquence et laisse les documents non enregistrés ouverts. Fermer la fenêtre permet de tout enregistrer ; fermer un onglet enregistre cet onglet. Undo/Redo après enregistrement signale à nouveau des modifications. L’export aplati ne les efface pas. Les infobulles indiquent source, destination, export et état/heure/erreur de récupération automatique. Ouverture et dépôt préservent les éditions.
-
-La conversion par lots réanalyse les chemins source modifiés. Vérifiez les dossiers et le nombre de fichiers avant de confirmer la suppression des originaux. La CLI signale les fichiers absents et refuse d’écraser les autres entrées. --dry-run ignore aussi le rapport de résultats.
-
-Confirmez la réaffectation des raccourcis. Les raccourcis personnalisés ont priorité sur les actions intégrées de F1–F5 et F8. Le montage vidéo conserve le décalage audio et bloque les coupes pendant l’exportation. Les commandes d’exportation restent visibles pendant le défilement.
-
-`Extra Tools` > `Workflow` > `Photo Workflow` relie recherche, comparaison, sélection/rejet, préréglage de développement et export par lots. Library Search ajoute les résultats surlignés, ou tous sans surlignage ; requête et résultats restent à la réouverture. Chaque fenêtre conserve ordre entre dossiers, cases, filtre et préréglages. Le filtre ne change que l’affichage : les photos cochées masquées restent ciblées et comptées. Sélectionner coche ; rejeter décoche sans supprimer. Comparaison limitée à 800 pixels sur le grand côté. Les préréglages existants et mêmes sources cochées non rejetées alimentent Batch Export. Pages de 500 lignes ; changements externes synchronisés avant application/export. Vider réinitialise explicitement le flux.
-
-Export simple, par lots et conversion écrivent atomiquement ; `Background Jobs` conserve chemins/erreurs. Les lots renomment les conflits, même au même format ; remplacement individuel confirmé. La GUI inclut ICC sRGB avec les métadonnées ; conversion conserve descriptions, export retire par défaut la position. CLI par image : `--output-conflict` (`rename`, `skip`, `replace`), `--export-metadata` (`all`, `no_location`, `none`), JSON `--result-report` avec liens. Saut/`--overwrite` et encodeur restent par défaut ; métadonnées explicites peuvent réencoder. `strip` retire toujours les métadonnées. Ctrl+C conserve les sorties terminées et signale l’annulation. PDF, MP4 et fichiers galerie sont publiés atomiquement ; copies originales gardent les métadonnées.
-
-`Manage Plugins` affiche échecs par fenêtre et états communs des dépendances, téléchargements, modèles et backends avec raisons. Chargé signifie vérification optionnelle à l’usage ; résultats gardent modèle/backend et repli CPU. Téléchargement/reprise préserve installation, modèles et ressources ; installation simultanée du même plugin/interpréteur refusée. Annulation sans blocage ; import échoué sans faux succès. `Reload Plugins` relit le code par fenêtre ; GPU Develop conserve les autres fournisseurs et exige API 3. Après téléchargement/reprise, rechargez chaque fenêtre ou redémarrez.
-
-L’inventaire des miniatures passe en arrière-plan ; lecture/écriture immédiate. Écritures atomiques et modifications prioritaires sur données périmées ; vider inclut les fichiers non inventoriés. Initialisation supprime anciens NPY et ajuste quota ; totaux provisoires jusqu’à la fin. Fichiers verrouillés lisibles comptent et peuvent empêcher le quota. À 100 000 fichiers, p95 du constructeur sous 10 ms ; durée/coût d’inventaire mesurés séparément.
-
-La bibliothèque utilise une connexion WAL séparée en lecture seule : les données validées restent consultables pendant un lot de scan. Notes, tags hiérarchiques, sélection et albums partagent un instantané par appel. Écritures sérialisées ; un rollback ne perd pas une modification de tag ultérieure. Les pages d’empreintes libèrent le lecteur ; fermeture attend les requêtes actives. Schéma 2 et fichiers existants compatibles.
-
-GPU Develop reste un accélérateur optionnel d’export par lots. Les nouveaux dialogues choisissent CPU ; GPU à sélectionner explicitement sous Render on. Les opérations couleur mixtes peuvent différer en octets ; seuil ou postérisation activés rendent toute la recette sur CPU pour éviter l’amplification des arrondis. Modify et export CPU partagent sRGB 8 bits ; profils incorporés normalisés une fois, export avec sRGB sauf suppression des métadonnées. Pas d’édition HDR linéaire ni large gamut. wgpu optionnel dans le plugin, sans poids de modèle ; appareil absent/erreur utilisent CPU. Rapports 640k/24MP/60MP justifient les aperçus CPU.
-
-Les filtres de navigation ont des champs libellés sur deux lignes et un bouton pour les effacer. Les dates utilisent YYYY-MM-DD ; les dates invalides et les plages inversées sont expliquées puis ignorées. Les tags saisis sont conservés au retour dans un dossier. Au démarrage d’une autre analyse, son indicateur de progression reste visible. Faites glisser la poignée en haut de la barre d’outils gauche de Paint pour la déplacer, l’ancrer sur un autre bord ou la rendre flottante. Sa position est enregistrée ; Reset Workspace Layout la remet à gauche.
-
-Modern Dark et Modern Light offrent une navigation, des surfaces de panneau et un focus clavier plus clairs. Paint utilise une palette d’icônes défilante sur deux colonnes ; le survol affiche les noms traduits et les raccourcis, et l’ancrage horizontal la réorganise sur deux lignes. L’inspecteur pleine hauteur présente d’abord Couleur, Pinceau, Calques et Matériaux ; Color channels déplie les réglages RGB/HSV. Les vues vides proposent d’ouvrir un dossier ou d’effacer les filtres. Les dispositions enregistrées sont conservées ; Window > Reset Workspace Layout applique le nouvel inspecteur.
-
-Les quatre onglets et les deux espaces de travail utilisent le design moderne des espaces de travail. Modify propose une palette compacte d’icônes, des sections distinctes de développement et d’annotation et des réglages avancés dépliables. Puppet propose une carte de démarrage avec actions, des commandes en direct regroupées et des paramètres lisibles ; la lecture des mouvements apparaît après le chargement d’un rig. Desktop Pet conserve la sélection du rig en haut et répartit les réglages en quatre catégories défilantes : fenêtre, pilotes en direct, script et raccourcis globaux. Ouvrir les réglages seuls ne crée pas de superposition sur le bureau.
-
-Survolez les commandes, onglets, menus et éléments de listes ou de tableaux pour afficher des conseils. Les six espaces de travail et les dialogues ouverts ensuite complètent les conseils manquants en conservant les descriptions et chemins existants. Les commandes numériques indiquent leur plage autorisée et les menus les raccourcis disponibles. Les conseils générés suivent les changements de libellé, de plage et de langue sans recopier les valeurs saisies, y compris les mots de passe. Au retour dans l’application avec Paint ouvert, l’actualisation de l’arborescence, la navigation par onglets et les infobulles restent réactives.
-
-L’ouverture de dossiers regroupe les résultats successifs de l’analyse au lieu de reconstruire la vue à chaque lot. Les comparaisons utilisent des recherches indexées ; la préparation des métadonnées lit les attributs sans ouvrir les en-têtes et la liste masquée ne se remplit qu’à sa sélection. Les premiers résultats restent progressifs, le tri final est conservé et l’indicateur d’activité s’arrête après l’analyse d’un dossier vide. Les aperçus du navigateur choisissent la première image sans trier toute la liste, utilisent au plus deux tâches et évitent les recherches d’icônes système personnalisées pour limiter les accès concurrents au disque.
-
-Un échec d’export d’image Paint ou MCP préserve le fichier de destination existant. Les exports Puppet par lot distinguent les noms de mouvement en conflit et signalent les échecs d’enregistrement. La maintenance supprime uniquement les entrées dont l’absence est confirmée dans les racines lisibles de la bibliothèque. Les sauvegardes en arrière-plan n’écrasent pas les modifications simultanées des profils. Annuler une installation ou Auto-Tag arrête le travail en arrière-plan ; fermer une fenêtre arrête aussi ses services Puppet et Pet. Les galeries web et WebDAV encodent correctement les noms de fichiers. Les documents, sessions et requêtes VTS invalides produisent une erreur. Les cadres MCP respectent la même limite de sortie de 100 millions de pixels que les autres outils d’image limités. Les versions empaquetées conservent la plateforme OpenGL native du système.
 
 ## Installation
 
@@ -128,21 +89,32 @@ Un échec d’export d’image Paint ou MCP préserve le fichier de destination 
 - Python >= 3.11
 - GPU compatible OpenGL (un rendu logiciel de secours est disponible)
 
+### Installation depuis PyPI
+
+```bash
+pip install Imervue
+python -m Imervue
+```
+
 ### Installation depuis les sources
 
 ```bash
-git clone https://github.com/JeffreyChen-s-Utils/Imervue.git
+git clone https://github.com/Jeffrey-Tool-Projects/Imervue.git
 cd Imervue
 pip install -r requirements.txt
 ```
 
 Des noyaux C++ facultatifs accélèrent le travail par pixel de Paint et de plusieurs outils : traits de pinceau, pot de peinture, **Auto-fill closed regions** et couleurs de base, sélection au lasso, vectorisation d'image, agrandir / réduire / affiner la sélection et contours de calque, détection copier-déplacer, inpainting par diffusion (suppression d'objet, outpaint) et seam carving, ainsi que les curseurs de développement de Modify : balance des blancs, exposition, hautes lumières / ombres, blancs / noirs, luminosité / contraste, vibrance / saturation, courbe de tonalité, virage partiel, LUT 3D, masques locaux, niveaux, mélangeur de couches, courbe de dégradé, seuil / postérisation, reflet d'objectif, grain argentique et la pile de calques (3 à 300× sur de grandes images ; une recette de développement 4K environ 20×). Les wheels PyPI pour Windows x64, Linux x86_64 et macOS (Apple silicon et Intel) sous Python 3.11–3.14 et l'exécutable Windows les incluent ; les autres plateformes installent le wheel en Python pur. Dans une copie des sources, compilez-les sur place avec un compilateur C++17 (Visual Studio Build Tools sous Windows) : `IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace`. Sans eux, Imervue exécute le même code Python / NumPy avec des résultats identiques ; définissez `IMERVUE_NATIVE=0` pour l'imposer.
 
-### Installation comme paquet
+### Installer un checkout comme paquet
 
 ```bash
 pip install .
 ```
+
+### Puppet et Desktop Pet (Rigora)
+
+Puppet et Desktop Pet utilisent le paquet externe Rigora. Imervue les ouvre comme onglets depuis **Tools > Workspaces** et conserve les commandes CLI/MCP existantes, mais n'embarque pas de second moteur d'animation. Rigora est publié depuis son dépôt public (https://github.com/Jeffrey-Tool-Projects/Rigora), sans version sur PyPI. S'il manque, les onglets Puppet et Desktop Pet affichent un avis avec le bouton **Installer Rigora** : il télécharge Rigora 0.1.1, épinglé sur le commit de sa version, l'installe avec `--no-deps` (Imervue dépend déjà de tous les paquets dont Rigora a besoin) et ouvre les onglets dès la fin de l'installation. Le bouton fonctionne dans une installation depuis les sources et dans l'exécutable empaqueté, où Rigora est installé dans `lib/site-packages` à côté du programme. Depuis un checkout, vous pouvez aussi exécuter `python -m pip install "../Rigora[gui]"` dans le même environnement Python puis redémarrer Imervue. Sans Rigora, le reste d'Imervue reste disponible. Rigora gère ses propres réglages et son cache de modèles ; le premier lancement intégré importe les préférences existantes utiles sans partager le fichier de réglages.
 
 ### Dépendances
 
@@ -193,7 +165,8 @@ python -m Imervue /path/to/folder
 |--------|-------------|
 | `--debug` | Active le mode débogage |
 | `--software_opengl` | Utilise le rendu OpenGL logiciel (définit `QT_OPENGL=software` et `QT_ANGLE_PLATFORM=warp`) |
-| `file` | (positionnel) Fichier image ou dossier à ouvrir au démarrage |
+| `--new-window` | Lancer une fenêtre distincte même si Imervue est déjà lancé |
+| `files` | (positionnel) Fichiers image ou dossier à ouvrir au démarrage ; chaque fichier s'ouvre dans son propre onglet. Si Imervue est déjà lancé, ils s'ouvrent dans cette fenêtre |
 
 ### CLI de traitement par lots sans interface
 
@@ -245,13 +218,13 @@ py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ## Imervue — Visualiseur d'images et photothèque
 
+L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visualiseur d'images à l'arborescence des dossiers, au panneau d'informations de l'image et aux outils d'organisation de la photothèque. L'arborescence des dossiers, le panneau d'informations et les panneaux Tools et Adjustments de l'onglet Modify sont des docks : faites glisser une barre de titre pour en déplacer, détacher ou empiler un en onglets, affichez-les ou masquez-les dans **View > Panels**, et **Reset Panel Layout** les remet en place. L'apparence par défaut est le thème **Modern Dark** ; **File > Preferences** propose **Modern Light**, l'apparence du système et quatre autres. Ouvrir un dossier situé sous le dossier racine actuel de l'arborescence le sélectionne là au lieu d'en faire la racine, si bien que son parent et ses voisins restent visibles. La barre de menus se compose de File, Edit, View, Image, Library, Tools, Plugins et Help ; Alt avec la lettre soulignée ouvre un menu (Alt+F pour **File**), et **Edit** regroupe Annuler, Rétablir, Copier, Coller, Tout sélectionner, Supprimer, Rechercher et Aller à l'image avec leurs touches actuelles.
+
 La grille de miniatures libère de la place pour les nouvelles textures GPU en retirant d’abord celles hors du champ, tout en conservant les images visibles et en respectant le budget mémoire. Celles qui touchent seulement le bord ne réservent pas de capacité.
 
 Le dessin, les demandes de miniatures et la libération des textures partagent la zone visible avec une ligne/colonne de marge. Les tailles normales sont décodées à la demande, sans dépasser le nombre de workers du pool ; le défilement remplace les demandes non démarrées. Le mode pleine résolution poursuit une découverte en arrière-plan limitée pour les images dépassant leurs cellules. La progression compte la vue actuelle et les demandes explicites. Le retour de Deep Zoom conserve le cache et la position de la grille.
 
 Le préchargement des images voisines comptabilise les octets réels des pyramides et les réservations des décodages en cours. Les fenêtres ouvertes se partagent équitablement 20% de la RAM physique (256 MiB–8 GiB) ; sans détection optionnelle de mémoire, elles partagent un budget de secours de 2 GiB. Les réservations des décodages annulés restent jusqu’à leur fin ; ouvrir une image ignorée faute de budget déclenche son chargement normal au premier plan. Ce budget RAM est distinct de celui des textures GPU et ne limite ni tout le processus ni l’image au premier plan.
-
-L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visualiseur d'images à l'arborescence des dossiers, au panneau d'informations de l'image et aux outils d'organisation de la photothèque. L'arborescence des dossiers, le panneau d'informations et les panneaux Tools et Adjustments de l'onglet Modify sont des docks : faites glisser une barre de titre pour en déplacer, détacher ou empiler un en onglets, affichez-les ou masquez-les dans **Thumbnail Size > Panels**, et **Reset Panel Layout** les remet en place. L'apparence par défaut est le thème **Modern Dark** ; **File > Preferences** propose **Modern Light**, l'apparence du système et quatre autres.
 
 ### Visualiseur
 
@@ -297,7 +270,7 @@ L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visuali
 - Navigation inter-dossiers (`Ctrl+Shift+←/→`)
 - Aller à l'image par index (`Ctrl+G`)
 - Recherche floue (`Ctrl+F` / `/`)
-- **Palette de commandes** (`Ctrl+Shift+P`) — recherche floue de toutes les actions de menu
+- **Palette de commandes** (`Ctrl+Shift+P`) — recherche floue de toutes les actions de menu et des commandes clavier seules, chacune avec sa touche ; les noms anglais marchent dans toutes les langues ; sur tous les onglets sauf Paint
 - Bouclage automatique en fin de dossier
 - Zoom par pincement sur trackpad + balayage horizontal pour naviguer
 
@@ -306,9 +279,9 @@ L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visuali
 - **Marque-pages** — jusqu'à 5000 chemins
 - **Notes** — 0-5 étoiles (`1`–`5`) + cœur favori (`0`); dans la grille, elles s'appliquent aux vignettes sélectionnées, sinon à celle choisie aux flèches, sinon à celle sous la souris
 - **Étiquettes de couleur** — drapeaux rouge/jaune/vert/bleu/violet (`F1`–`F5`)
-- **Tri (Culling)** — drapeau à trois états (`P` = garder, `Shift+X` = rejeter, `U` = retirer) ; filtre par état ; suppression groupée des rejetés ; le tri automatique garde l'image la plus nette de chaque groupe de quasi-doublons et rejette le reste
+- **Tri (Culling)** — drapeau à trois états (`P` = garder, `Shift+X` = rejeter, `U` = retirer) ; filtre par état ; suppression groupée des rejetés ; le tri automatique garde l'image la plus nette de chaque groupe de quasi-doublons et rejette le reste et ne modifie jamais un choix ou un rejet posé à la main ; la suppression groupée est définitive et liste donc d'abord chaque rejet Le tri automatique de la boîte Culling propose trois méthodes — la plus nette de chaque groupe de photos similaires, les photos floues, les photos de faible qualité — et s'exécute en arrière-plan ; les entrées du menu contextuel **Auto-cull Blurry** / **Auto-cull Low Quality** l'ouvrent sur la sélection.
 - **Étiquettes hiérarchiques** — arborescences telles que `animal/cat/british` ; les descendants sont automatiquement reconnus ; clic droit > **Opérations par lots** > **Index Keywords** (vignettes sélectionnées) range une hiérarchie de mots-clés Lightroom / darktable (`Places|Taiwan|Taipei`) sous ses parents
-- **Tags & Albums** avec filtrage multi-étiquettes AND/OR ; un nom nouveau ou renommé qui ne diffère d'un autre que par la casse ou les espaces est refusé, et **Nettoyer…** oublie les fichiers qui n'existent plus et fusionne les noms qui ne diffèrent que par la casse
+- **Tags & Albums** avec filtrage multi-étiquettes AND/OR ; un nom nouveau ou renommé qui ne diffère d'un autre que par la casse ou les espaces est refusé, et **Nettoyer…** oublie les fichiers qui n'existent plus et fusionne les noms qui ne diffèrent que par la casse Les tags vivent dans la bibliothèque avec les tags hiérarchiques : un tag posé n'importe où apparaît dans les deux, dans les filtres et dans l'export XMP, et un nom comme `trip/day1` est un sous-tag ; les tags des versions précédentes sont repris à la première utilisation. Tags & Albums, la Staging Tray et Auto-Tag s'ouvrent à côté de la fenêtre : le mur reste navigable et sélectionnable ; les rouvrir les ramène au premier plan. Les outils « appliquer et enregistrer » (Velvia, CLAHE, Emboss …) s'ouvrent aussi à côté, un par outil et par photo.
 - **Albums intelligents** — enregistrer des requêtes basées sur des règles et les réappliquer en un clic ; les filtres couvrent l'extension, la résolution et le **rapport d'aspect**, la **taille de fichier**, la note **plancher / plafond**, la couleur, le tri, les étiquettes (y compris l'**exclusion**), le **boîtier / objectif**, le **regex / glob de nom de fichier** et l'**ancienneté du fichier**, plus l'**export / import** vers un fichier JSON portable
 - **Empilement des paires RAW+JPEG** — regrouper les captures de même base en une seule tuile ; le RAW reste accessible comme frère
 - **Notes par image** dans la barre latérale EXIF — sauvegarde temporisée, persistante entre sessions
@@ -316,7 +289,7 @@ L'onglet **Imervue** est la surface d'accueil par défaut. Il associe le visuali
 - **Gestionnaire de fichiers à deux volets** — vue à deux arborescences
 - **Sessions / Mises en page d'espace de travail** — capture des onglets / sélection / filtre / géométrie des docks dans `.imervue-session.json` ; enregistrement de mises en page nommées pour les arrangements Browse / Develop / Export
 - **Macros** — enregistrement / relecture de lots d'actions de note / favori / couleur / étiquette (`Alt+M` relance la dernière macro)
-- **Badges de vignette + densité** — bandeau de couleur, favori, marque-page, étoiles de note ; espacement Compact / Standard / Relaxed
+- **Badges de vignette + densité** — bandeau de couleur, favori, marque-page, étoiles de note ; espacement Compact / Standard / Relaxed ; un choix affiche un ✓ vert, un rejet une ✕ rouge sur une tuile assombrie, et la bande de couleur porte son initiale (R / Y / G / B / P), lisible sans la couleur
 - **Glisser-déposer vers des applications externes** — faire glisser une tuile directement dans Explorer / Chrome / Discord
 - **Dossiers / images récents** suivis ; le dernier dossier est restauré automatiquement au démarrage
 
@@ -333,7 +306,7 @@ Les commandes au-dessus de l’arborescence trient par nom, modification, créat
 
 - **Recherche floue par nom de fichier** avec mise en surbrillance des sous-chaînes
 - **Trouver des images similaires** — pHash (DCT 64 bits) avec distance de Hamming ajustable
-- **Recherche dans la photothèque** — index SQLite multi-racines, interrogé par nom de fichier, largeur / hauteur minimales et taille de fichier (jusqu'à 2000 résultats ; double-cliquez sur l'un d'eux pour l'ouvrir) ; un nouveau scan ne lit que les fichiers nouveaux ou modifiés (et, avec **Compute perceptual hash** coché, ceux encore sans hachage), plusieurs à la fois
+- **Recherche dans la photothèque** — index SQLite multi-racines, interrogé par nom de fichier, largeur / hauteur minimales et taille de fichier (jusqu'à 2000 résultats ; double-cliquez sur l'un d'eux pour l'ouvrir) ; un nouveau scan ne lit que les fichiers nouveaux ou modifiés (et, avec **Compute perceptual hash** coché, ceux encore sans hachage), plusieurs à la fois La recherche dans la photothèque, Find Similar Images et Semantic Search affichent une vignette à côté de chaque résultat, chargée en arrière-plan.
 - **Recherche par requête** (clic droit) — un langage de requête compact sur le dossier ouvert : mots-clés, étiquettes (y compris la négation), notes, couleur, extension, lieu, tri, favoris, rapport d'aspect, ancienneté, taille, dimensions, boîtier / objectif, et regex / glob de nom de fichier ; `place:` correspond à une ville, un pays ou les deux, et une valeur avec des espaces se met entre guillemets doubles (`place:"Rio de Janeiro"`)
 - **Trouver des similaires (hachage moyen)** — pHash et dHash sont complétés par un hachage moyen (aHash) optionnel pour une métrique de quasi-doublon complémentaire
 - **Recherche sémantique (CLIP)** — requêtes en langage naturel (« golden retriever dans la neige ») via des embeddings mis en cache, calculés par CLIP ViT-B/32 sur onnxruntime, sans PyTorch : Imervue propose d'installer `onnxruntime` à la première utilisation et télécharge une seule fois le modèle d'environ 150 Mo, à une révision figée ; il s'exécute sur un GPU NVIDIA via CUDA lorsque c'est possible, sinon sur le CPU, jamais sur un GPU intégré
@@ -353,9 +326,9 @@ Les commandes au-dessus de l’arborescence trient par nom, modification, créat
 - **Renommage par lot avec jetons** — modèles avec aperçu en direct comme `{date:yyyymmdd}_{camera}_{counter:04}{ext}`
 - **Exporter les métadonnées CSV / JSON** — une ligne par image avec tri / note / étiquettes / notes
 
-### Outils supplémentaires (onglet Imervue — traitement par lots)
+### Menus Image, Library et Tools (onglet Imervue)
 
-Accessibles depuis le menu **Tools** ; organisés en sous-menus groupés par fonction :
+Accessibles depuis les menus **Image**, **Library** et **Tools** ; organisés en sous-menus groupés par fonction :
 
 - **Batch** — Conversion de format · Suppression EXIF · Image Sanitizer (re-rendu pour effacer les données cachées) · Image Organizer (tri en sous-dossiers par date / résolution / type / taille) · Renommage par lot avec jetons
 - **Retouche et transformation** — Agrandissement d'image IA (Real-ESRGAN x2 / x4 + ONNX Runtime CUDA/DML/CPU) · Détection de visages (cascade Haar) · correcteur, clonage, recadrage / redressement et correction d'objectif
@@ -372,9 +345,9 @@ Accessibles depuis le menu **Tools** ; organisés en sous-menus groupés par fon
 
 ## Modify — Développement non destructif
 
-Modify garde les commandes réactives grâce à un aperçu de moindre résolution en arrière-plan pendant les réglages, puis calcule la pleine qualité après une pause. Les réglages rapides et les changements de photo écartent les anciens résultats ; les annotations gardent les coordonnées de l’image complète. Enregistrer ou appliquer des effets destructifs termine d’abord le calcul en pleine qualité.
+L'onglet **Modify** est la station de développement. Chaque ajustement vit dans une **recette** par image stockée à côté du fichier — les pixels d'origine sur disque ne sont jamais écrasés tant que vous n'avez pas explicitement choisi **Export** ou **Save As**. **Apply Crop** ne fait que régler le recadrage de la recette (un deuxième recadrage resserre le premier ; Ctrl+Z ou Réinitialiser rend le reste), il fonctionne donc aussi sur un RAW d'appareil ou un HEIC. Le **Save** des annotations est la seule exception : il réécrit le résultat dans le fichier en conservant ses EXIF (appareil, date de prise de vue, GPS), son XMP et sa résolution (DPI), et demande un nouveau fichier pour un RAW d'appareil, un HEIC ou un fichier animé / multipage. Les outils à usage unique (CLAHE, mélangeur TSL, cadre photo, redressement automatique…) enregistrent leur résultat à côté de l'original sous `photo_clahe.png` ; une nouvelle exécution enregistre `photo_clahe_1.png` au lieu de remplacer le dernier résultat. La copie garde l'appareil, la date de prise de vue, le GPS et la résolution de la photo. **Auto-Rotate by EXIF**, les copies de **Batch EXIF Strip** et **Split Pages…** numérotent leurs fichiers de la même façon. La recette et les copies virtuelles d'une photo la suivent quand Imervue la fait pivoter sans perte (le recadrage pivote avec elle) ou réécrit son EXIF (géomarquage GPS, éditeur EXIF) ; une recette avec des masques locaux, des calques, un reflet d'objectif ou des étiquettes de visages reste avec la version non pivotée jusqu'à ce qu'on la repivote. La notification d'une copie produite par un outil a un bouton **Open** qui l'affiche dans la visionneuse. Maintenez `\` sur le canevas pour voir la photo sans ses réglages (même rotation et même recadrage) ; relâchez pour revenir. `Ctrl+Z` / `Ctrl+Y` sur le canevas annulent traits et retouches de développement dans l'ordre où vous les avez faits. Les outils ponctuels (Velvia, Emboss, Kaleidoscope, les outils d'IA des plugins …) s'ouvrent avec les réglages de leur dernière utilisation.
 
-L'onglet **Modify** est la station de développement. Chaque ajustement vit dans une **recette** par image stockée à côté du fichier — les pixels d'origine sur disque ne sont jamais écrasés tant que vous n'avez pas explicitement choisi **Export** ou **Save As**. **Apply Crop** et le **Save** des annotations sont les deux exceptions : ils réécrivent le résultat dans le fichier en conservant ses EXIF (appareil, date de prise de vue, GPS), son XMP et sa résolution (DPI). Un RAW d'appareil, un HEIC ou un fichier animé / multipage n'est jamais écrasé : le recadrage vous propose d'exporter, et l'enregistrement des annotations demande un nouveau fichier. Les outils à usage unique (CLAHE, mélangeur TSL, cadre photo, redressement automatique…) enregistrent leur résultat à côté de l'original sous `photo_clahe.png` ; une nouvelle exécution enregistre `photo_clahe_1.png` au lieu de remplacer le dernier résultat. **Auto-Rotate by EXIF**, les copies de **Batch EXIF Strip** et **Split Pages…** numérotent leurs fichiers de la même façon. La recette et les copies virtuelles d'une photo la suivent quand Imervue la fait pivoter sans perte (le recadrage pivote avec elle) ou réécrit son EXIF (géomarquage GPS, éditeur EXIF) ; une recette avec des masques locaux, des calques, un reflet d'objectif ou des étiquettes de visages reste avec la version non pivotée jusqu'à ce qu'on la repivote.
+Modify garde les commandes réactives grâce à un aperçu de moindre résolution en arrière-plan pendant les réglages, puis calcule la pleine qualité après une pause. Les réglages rapides et les changements de photo écartent les anciens résultats ; les annotations gardent les coordonnées de l’image complète. Enregistrer ou appliquer des effets destructifs termine d’abord le calcul en pleine qualité.
 
 ### Curseurs de développement
 
@@ -417,7 +390,7 @@ L'onglet **Modify** est la station de développement. Chaque ajustement vit dans
 
 ### Retouche et transformation
 
-- **Pinceau correcteur** — points circulaires, inpainting OpenCV (Telea ou Navier-Stokes)
+- **Pinceau correcteur** — points circulaires, inpainting OpenCV (Telea ou Navier-Stokes) ; l'aperçu zoome à la molette et se déplace en glissant avec le bouton du milieu ou Espace, comme celui du Clone Stamp
 - **Tampon de clonage** — Shift+clic pour la source, application avec feather à la destination
 - **Recadrage / Redressement** — rectangle de recadrage normalisé plus redressement jusqu'à ±15° qui recadre automatiquement au plus grand rectangle interne
 - **Redressement automatique** — détection d'horizon / verticale par lignes de Hough
@@ -467,7 +440,7 @@ Le trio de virage de chambre noire — **Dodge** (éclaircir), **Burn** (assombr
 
 L'outil **Dégradé** peint premier plan → arrière-plan, ou un dégradé personnalisé : choisissez-le sous **Couleurs** dans la barre d'options, et **Modifier…** y ouvre l'éditeur de dégradés, où chaque dégradé a un nom et des points de couleur (chacun avec une position et une couleur avec opacité) que vous ajoutez, déplacez, recolorez et supprimez. Vos dégradés sont conservés d'une session à l'autre.
 
-Raccourcis à une lettre : `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H` ; `Shift+R/E/I/P` pour les variantes de forme.
+Raccourcis à une lettre : `B / E / G / I / M / L / W / V / T / U / R / P / S / C / Z / H` ; `Shift+R/E/I/P` pour les variantes de forme. Maintenez `Shift` en traçant un rectangle, une ellipse ou une sélection rectangulaire pour les rendre carrés / ronds, ou une ligne pour la garder par pas de 45° ; `Esc` abandonne la forme, la sélection ou le recadrage en cours. Maintenez la touche d'un outil (par exemple `E` en dessinant) pour l'emprunter ; en la relâchant, l'outil précédent revient, et un appui bref change d'outil comme d'habitude. Pinceau, Gomme, Flou, Doigt, Densité −, Densité +, Éponge et Tampon de duplication gardent chacun leur taille et leur opacité.
 
 ### Pinceaux
 
@@ -475,7 +448,7 @@ Six types de pinceaux — Crayon / Stylo / Marqueur / Aérographe / Aquarelle / 
 
 ### Calques
 
-Panneau de calques complet avec miniatures, bascules de visibilité, boutons ↑ / ↓ pour réordonner (ou `Ctrl+[` / `Ctrl+]`), modes de fusion, opacité, recherche, calques vectoriels, calques 1 bit, **masques de calque** (ajouter / depuis la sélection / inverser / appliquer), **masques d'écrêtage**, **effets de calque** (ombre portée / lueur externe / contour). Division de calque par couleur, préréglages de gradient map.
+Panneau de calques complet avec miniatures, bascules de visibilité, boutons ↑ / ↓ pour réordonner (ou `Ctrl+[` / `Ctrl+]`, ou glissez une ligne), modes de fusion, opacité, recherche, calques vectoriels, calques 1 bit, **masques de calque** (ajouter / depuis la sélection / inverser / appliquer), **masques d'écrêtage**, **effets de calque** (ombre portée / lueur externe / contour). Division de calque par couleur, préréglages de gradient map. Layer > Group Layer (`Ctrl+G`) / Ungroup Layer (`Ctrl+Shift+G`) / Show / Hide Group gèrent les groupes de calques ; une ligne groupée se lit `▸ Group 1 / nom`. L'outil Texte place ses mots sur leur propre calque ; Layer > Edit Text… les rouvre, et peindre sur le calque le rend en simples pixels.
 
 ### Sélection
 
@@ -483,17 +456,17 @@ Rect / Lasso / Baguette / Sélection rapide avec modes **Remplacer / Ajouter / S
 
 ### Animation et manga
 
-- **Animation** — dock de timeline d'images : **+ Frame** capture le dessin aplati, lecture à la cadence (FPS) choisie, la pelure d'oignon montre l'image précédente ; **Export…** enregistre les images en GIF animé, WebP (sans perte) ou PNG, chaque image durant un tick de la cadence choisie
+- **Animation** — dock de timeline d'images : **+ Frame** capture le dessin aplati, lecture à la cadence (FPS) choisie, la pelure d'oignon montre l'image précédente ; **Export…** enregistre les images en GIF animé, WebP (sans perte) ou PNG, chaque image durant un tick de la cadence choisie La lecture affiche les images en aperçu par-dessus le canevas et laisse les calques tels quels. Chaque document garde ses propres images, enregistrées dans son fichier `.imervue`.
 - **Outils manga** — Découpe de cases (ensuite, **Aimanter à la case** du pinceau garde chaque trait à l'intérieur de la case où il commence) · Calques de tonalité · Tampon de numéros de page · Lignes de vitesse (Radial / Parallèle / Burst) · Action Flash · Texte le long de la sélection (place le texte que vous saisissez le long du contour de la sélection, sur un nouveau calque) · Outil bulle de dialogue
 
 ### Filtres et aides à la vue
 
 - **Filtres** — Niveaux · Courbes · Posterize · Threshold · Auto Color Balance · Film Grain · Halftone · Match Colour (l'ambiance colorimétrique d'une image de référence que vous choisissez) · Match Swatches (chaque pixel dans sa couleur la plus proche du Nuancier) (les filtres à un seul curseur — Posterize, Threshold, Halftone, Match Colour — affichent un aperçu en direct sur un extrait du calque en taille réelle pendant que vous faites glisser ; les autres ouvrent une boîte de dialogue de paramètres OK / Cancel)
-- **Aides à la vue** — Grille de pixels · Aligner sur le pixel · Aligner sur les bords · Pelure d'oignon · Guides de fond perdu · Rotation du canevas (`Ctrl+Shift+H` tourne dans le sens antihoraire)
+- **Aides à la vue** — Grille de pixels · Aligner sur le pixel · Aligner sur les bords · Pelure d'oignon · Guides de fond perdu · Rotation du canevas (`Ctrl+Shift+H` tourne dans le sens antihoraire) · l'onglet Paint masque la barre de menus d'Imervue (Paint a la sienne) ; **View > Show Imervue Menu Bar** la fait revenir
 
 ### Panneaux (14, inspecteur à onglets)
 
-Le menu Window regroupe les quatorze panneaux par flux de travail :
+Une disposition neuve n'ouvre que Couleur, Pinceau, Calques et Historique ; le menu Window regroupe les quatorze panneaux par flux de travail, et en cocher un l'ajoute à l'inspecteur :
 
 | Groupe | Docks |
 |---|---|
@@ -505,10 +478,10 @@ Le dock Couleur s'ouvre sur un anneau de teinte et un triangle saturation / lumi
 
 ### E/S de fichiers
 
-- **New Canvas…** ouvre un onglet de la taille choisie — un préréglage papier, manga ou écran (A4, page manga B5, 1080p, 4K …), un préréglage enregistré avec **Save as Preset…**, ou n'importe quelles largeur et hauteur — sur fond blanc ou transparent ; **New Tab** (`Ctrl+N`) conserve le format blanc par défaut de 1024 × 1024
+- **New Canvas…** (`Ctrl+N`) ouvre un onglet de la taille choisie — un préréglage papier, manga ou écran (A4, page manga B5, 1080p, 4K …), un préréglage enregistré avec **Save as Preset…**, ou n'importe quelles largeur et hauteur — sur fond blanc ou transparent ; **New Tab** conserve le format blanc par défaut de 1024 × 1024
 - **Open PSD…** / **Save as PSD…** — Rouvrir un document active son onglet. Paint lit les calques et modes de fusion PSD pris en charge. Si des masques ou d’autres modifications risquent de disparaître, enregistrez au format .imervue ou exportez une copie PSD. Les modifications en attente restent signalées après cet export.
 - **Export image…** écrit du PNG, JPEG, WebP, TIFF ou BMP, selon le type de fichier choisi (JPEG et BMP, qui ne gèrent pas la transparence, sur fond blanc) ; les projets BD exportent leurs pages en **CBZ** ou **PDF**. **Save Comic Project…** conserve une BD entière, chaque page avec ses calques, dans un seul fichier `.imervue-proj`, et **Open Comic Project…** la rouvre.
-- **Sauvegarde automatique** — Toutes les 2 minutes, chaque document modifié conserve ses huit derniers instantanés. **File > Restore Autosave** ouvre la dernière version lisible dans un nouvel onglet modifié, en préservant les éditions actuelles ; si elle est endommagée, une version antérieure est essayée. Les instantanés natifs conservent le découpage des cases manga. La barre d’état indique la dernière sauvegarde du document actif, les erreurs d’écriture sont signalées et fermer un onglet supprime seulement ses propres instantanés. Les sauvegardes périodiques utilisent la dernière modification terminée ; reconstruction, compression et écriture s’effectuent en arrière-plan. Chaque espace possède un seul écrivain et uniquement la dernière version en attente par document ; fermer ou remplacer un document annule les sorties tardives. Si l’historique ne peut conserver un état immuable, une copie cohérente du document est capturée sur le thread de l’interface avant l’écriture en arrière-plan.
+- **Sauvegarde automatique** — Toutes les 2 minutes, chaque document modifié conserve ses huit derniers instantanés. **File > Restore Autosave** ouvre la dernière version lisible dans un nouvel onglet modifié, en préservant les éditions actuelles ; si elle est endommagée, une version antérieure est essayée. Les instantanés natifs conservent le découpage des cases manga. La barre d’état indique la dernière sauvegarde du document actif, les erreurs d’écriture sont signalées et fermer un onglet supprime seulement ses propres instantanés. Les sauvegardes périodiques utilisent la dernière modification terminée ; reconstruction, compression et écriture s’effectuent en arrière-plan. Chaque espace possède un seul écrivain et uniquement la dernière version en attente par document ; fermer ou remplacer un document annule les sorties tardives. Si l’historique ne peut conserver un état immuable, une copie cohérente du document est capturée sur le thread de l’interface avant l’écriture en arrière-plan. Quand Imervue démarre après une session interrompue, une notification indique combien de documents peuvent être récupérés et son bouton **Restore** les ouvre dans Paint.
 
 ### UX pour utilisateurs avancés
 
@@ -522,7 +495,7 @@ Le dock Couleur s'ouvre sur un anneau de teinte et un triangle saturation / lumi
 
 Undo / Redo restaure la création, la suppression, l’ordre et la fusion des calques, ainsi que leurs propriétés, masques, vecteurs, groupes, sélections et calque de référence. Les commandes du menu et du panneau des calques, les calques manga et l’insertion de matériaux créent des étapes d’annulation ; chaque document conserve son propre historique.
 
-Chaque document Paint conserve jusqu’à 50 étapes dans une limite de 512 MiB, état de référence actuel et branches Undo/Redo compris. Les pixels inchangés sont partagés ; le pinceau et la gomme ne stockent que les blocs modifiés. Les anciennes étapes sont supprimées lorsque la limite est atteinte. Si un seul instantané dépasse cette limite, l’historique est vidé et le document reste modifiable.
+Chaque document Paint conserve jusqu’à 50 étapes dans une limite de 512 MiB, état de référence actuel et branches Undo/Redo compris. Les pixels inchangés sont partagés ; le pinceau et la gomme ne stockent que les blocs modifiés. Les anciennes étapes sont supprimées lorsque la limite est atteinte. Si un seul instantané dépasse cette limite, l’historique est vidé et le document reste modifiable. Le panneau **History** liste chaque étape selon ce qui l'a produite (l'outil, le filtre ou la commande) ; un clic sur une étape annule ou rétablit jusqu'à elle. Les filtres, les retournements, rotations et redimensionnements du menu Image, Stroke Selection et les remplissages automatiques sont aussi des étapes annulables et marquent l'onglet comme modifié.
 
 Passer à Paint conserve les documents, les calques, les modifications non enregistrées et l’historique d’annulation ; la première visite affiche un canevas vierge. **File > Open Current Image in Paint** ouvre l’image de la visionneuse dans un nouveau document. Gauche/Droite sur la barre des onglets principaux de Paint ouvre aussi l’image précédente/suivante dans un nouveau document. `E` depuis Deep Zoom ouvre l’éditeur d’annotation séparé.
 
@@ -530,17 +503,17 @@ Passer à Paint conserve les documents, les calques, les modifications non enreg
 
 ## Video Edit — découper et exporter des vidéos
 
-L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et exporte le résultat avec ffmpeg — le binaire `imageio-ffmpeg` dont Imervue dépend déjà, ou un `ffmpeg` présent dans le `PATH`. Passer à l'onglet pendant que la visionneuse affiche une vidéo la charge ; **Open Video…** choisit un autre fichier et **Use Viewer's Video** reprend celle de la visionneuse. Le fichier d'origine n'est jamais modifié.
+L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et exporte le résultat avec ffmpeg — le binaire `imageio-ffmpeg` dont Imervue dépend déjà, ou un `ffmpeg` présent dans le `PATH`. Passer à l'onglet pendant que la visionneuse affiche une vidéo la charge ; **Open Video…** choisit un autre fichier et **Use Viewer's Video** reprend celle de la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur une vidéo dans la visionneuse ou sur le mur de vignettes propose **Edit Video**, et une vidéo déposée sur cet onglet s'y ouvre ; une photo déposée sur Modify s'y ouvre pour être développée.
 
 - **Aperçu** — le lecteur de la visionneuse : lecture / pause, barre de progression, volume, vitesse et boucle. La timeline en dessous affiche les segments conservés, les marques In / Out et la tête de lecture ; cliquez ou glissez dessus pour vous déplacer
-- **Découpe** — **Mark In** / **Mark Out** fixent une plage à la tête de lecture et **Add In–Out** la conserve comme segment : le premier remplace la vidéo entière par défaut, les suivants s'ajoutent. **Split at Playhead** coupe en deux le segment sous la tête de lecture. La liste **Segments** les déplace (**Up** / **Down**), les supprime ou les rétablit (**Whole Video**), et l'export les enchaîne dans l'ordre de la liste
+- **Découpe** — **Mark In** / **Mark Out** fixent une plage à la tête de lecture et **Add In–Out** la conserve comme segment : le premier remplace la vidéo entière par défaut, les suivants s'ajoutent. **Split at Playhead** coupe en deux le segment sous la tête de lecture. La liste **Segments** les déplace (**Up** / **Down**), les supprime ou les rétablit (**Whole Video**), et l'export les enchaîne dans l'ordre de la liste La liste de coupes est conservée par vidéo et revient quand le même fichier, inchangé, est rouvert ; **Whole Video** repart de zéro.
 - **Sortie** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (avec une palette générée) ou audio seul (M4A) ; vitesse 0,25×–4× (le son garde sa hauteur), rotation 90° / 180° / 270°, retournement, résolution (jamais agrandie), fréquence d'images, qualité, suppression du son, volume 0–200 % et fondu d'entrée / de sortie. Les réglages sont mémorisés et la durée de sortie est affichée
-- **Export…** — s'exécute en arrière-plan avec une barre de progression et **Cancel**. Il écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ; **Show in Folder** affiche le résultat
+- **Export…** — s'exécute en arrière-plan avec une barre de progression et **Cancel**. Il écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ; **Show in Folder** affiche le résultat Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec **Show in Folder** apparaît à la fin, même depuis un autre onglet. Il figure aussi dans **Background Jobs**, qui affiche sa progression et peut l'annuler.
 - **Save Frame…** — enregistre l'image affichée en PNG à côté de la vidéo (`clip_frame_01-02-345.png`), sans jamais écraser une précédente
 
 ## Puppet — Animation 2D avec squelette
 
-L'onglet **Puppet**, ouvert depuis **Extra Tools > Workspaces > Puppet**, est un système d'animation de marionnettes 2D avec squelette conçu de zéro : rigs de déformation par maillage, paramètres, mouvements, physique, expressions, postures, synchronisation labiale et suivi facial par webcam, **sans SDK propriétaire**, **sans `live2d-py`**, et avec un format de fichier `.puppet` totalement ouvert documenté dans [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
+L'onglet **Puppet**, ouvert depuis **Tools > Workspaces > Puppet**, est un système d'animation de marionnettes 2D avec squelette conçu de zéro : rigs de déformation par maillage, paramètres, mouvements, physique, expressions, postures, synchronisation labiale et suivi facial par webcam, **sans SDK propriétaire**, **sans `live2d-py`**, et avec un format de fichier `.puppet` totalement ouvert documenté dans [`rigora/puppet/FORMAT.md`](https://github.com/Jeffrey-Tool-Projects/Rigora/blob/main/rigora/puppet/FORMAT.md).
 
 > **Tutoriel complet** : [`puppet_guide.md`](../puppet_guide.md) couvre le
 > flux de bout en bout à la fois pour la diffusion en direct (OBS / NDI / caméra
@@ -673,7 +646,7 @@ OBS **Sources > + > Window Capture** peut capter la fenêtre Imervue directement
 
 ## Desktop Pet — superposition sans cadre
 
-Ouvert depuis **Extra Tools > Workspaces > Desktop Pet**, le **Desktop Pet** place n'importe quel personnage `.puppet` sur votre bureau sous forme de superposition sans cadre et transparente. L'onglet lui-même sert de panneau de contrôle ; le personnage flotte au-dessus (ou derrière) de vos autres fenêtres. Tout ce que vous pouvez faire avec un rig dans l'onglet Puppet — mouvements, expressions, physique, pilotes idle, entrée webcam / micro — fonctionne aussi ici.
+Ouvert depuis **Tools > Workspaces > Desktop Pet**, le **Desktop Pet** place n'importe quel personnage `.puppet` sur votre bureau sous forme de superposition sans cadre et transparente. L'onglet lui-même sert de panneau de contrôle ; le personnage flotte au-dessus (ou derrière) de vos autres fenêtres. Tout ce que vous pouvez faire avec un rig dans l'onglet Puppet — mouvements, expressions, physique, pilotes idle, entrée webcam / micro — fonctionne aussi ici.
 
 ### Ce que vous pouvez faire
 
@@ -712,7 +685,7 @@ Choisissez n'importe quelle combinaison depuis l'onglet ou le menu clic-droit. A
 
 ### Comment démarrer
 
-1. Choisissez **Extra Tools > Workspaces > Desktop Pet**.
+1. Choisissez **Tools > Workspaces > Desktop Pet**.
 2. Cliquez sur **Load bundled Imeru** pour utiliser le personnage inclus, ou sur **Open Puppet…** pour choisir votre propre fichier `.puppet`.
 3. Cochez **Show pet on desktop**.
 4. Glissez le personnage là où vous le souhaitez ; choisissez les pilotes voulus ; ajustez l'opacité / la taille.
@@ -761,7 +734,63 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 
 ---
 
+## Flux de travail, tâches et fiabilité
+
+Le comportement d’Imervue pendant les travaux de longue durée, à l’enregistrement et à l’export, et dans l’interface commune. Chaque paragraphe décrit le comportement actuel.
+
+### Tâches d’arrière-plan et flux de travail
+
+Ouvrez `Library` > `Workflow` > `Background Jobs` pour consulter les exports par lots, analyses de bibliothèque, agrandissements IA/transformations partagées des plugins et téléchargements de plugins de toutes les fenêtres. Les sorties enregistrées et les erreurs restent disponibles après fermeture du dialogue initial. L’annulation est coopérative ; les opérations restent en vie jusqu’à leur fin réelle. Réessayer lance une nouvelle tentative uniquement pour les éléments en échec et conserve les sorties réussies. Un téléchargement de plugin constitue une installation atomique. Le panneau affiche au plus 500 détails, erreurs en premier ; le rapport complet enregistre tous les résultats en JSON. Effacer les tâches terminées libère leur historique.
+
+La barre d’état ouvre Background Jobs et affiche les tâches actives et échouées. Les captures et enregistrements Puppet y conservent les chemins de sortie ou les détails d’échec ; le résultat ou son dossier reste accessible ensuite. Les enregistrements ne proposent pas de nouvelle tentative inadaptée. La webcam affiche ses états réels de démarrage, fonctionnement, arrêt et erreur, avec choix du périphérique, nouvelle tentative et diagnostic ; l’installation est proposée si des dépendances manquent. La palette explique les commandes indisponibles et privilégie les commandes récentes ou fréquentes.
+
+Annuler ou fermer un outil en cours en arrière-plan rend la main immédiatement. Le dialogue affiche l’annulation et désactive ses commandes jusqu’à la fin du travail non interruptible et du nettoyage, puis se ferme avec le résultat initial. Une phase de finalisation peut brièvement apparaître à la fin normale. Une réouverture ne reçoit aucun ancien résultat. À la fermeture finale, l’application attend la fin sûre des travaux restants.
+
+`Library` > `Workflow` > `Photo Workflow` relie recherche, comparaison, sélection/rejet, préréglage de développement et export par lots. Library Search ajoute les résultats surlignés, ou tous sans surlignage ; requête et résultats restent à la réouverture. Chaque fenêtre conserve ordre entre dossiers, cases, filtre et préréglages. Le filtre ne change que l’affichage : les photos cochées masquées restent ciblées et comptées. Sélectionner coche ; rejeter décoche sans supprimer. Comparaison limitée à 800 pixels sur le grand côté. Les préréglages existants et mêmes sources cochées non rejetées alimentent Batch Export. Pages de 500 lignes ; changements externes synchronisés avant application/export. Vider réinitialise explicitement le flux.
+
+Export simple, par lots et conversion écrivent atomiquement ; `Background Jobs` conserve chemins/erreurs. Les lots renomment les conflits, même au même format ; remplacement individuel confirmé. La GUI inclut ICC sRGB avec les métadonnées ; conversion conserve descriptions, export retire par défaut la position. CLI par image : `--output-conflict` (`rename`, `skip`, `replace`), `--export-metadata` (`all`, `no_location`, `none`), JSON `--result-report` avec liens. Saut/`--overwrite` et encodeur restent par défaut ; métadonnées explicites peuvent réencoder. `strip` retire toujours les métadonnées. Ctrl+C conserve les sorties terminées et signale l’annulation. PDF, MP4 et fichiers galerie sont publiés atomiquement ; copies originales gardent les métadonnées. Batch Convert et Batch Export s'ouvrent à côté de la fenêtre et partent des photos sélectionnées, ou de toutes les photos de la vue sans sélection (Batch Convert accepte aussi un dossier) ; **Run in Background** masque la boîte de dialogue pendant que la tâche continue, puis **Open Output Folder** et **Show Failures** indiquent où sont les copies et quels fichiers ont échoué. Les deux retiennent leurs réglages.
+
+La conversion par lots réanalyse les chemins source modifiés. Vérifiez les dossiers et le nombre de fichiers avant de confirmer la suppression des originaux. La CLI signale les fichiers absents et refuse d’écraser les autres entrées. --dry-run ignore aussi le rapport de résultats.
+
+Un échec d’export d’image Paint ou MCP préserve le fichier de destination existant. Les exports Puppet par lot distinguent les noms de mouvement en conflit et signalent les échecs d’enregistrement. La maintenance supprime uniquement les entrées dont l’absence est confirmée dans les racines lisibles de la bibliothèque. Les sauvegardes en arrière-plan n’écrasent pas les modifications simultanées des profils. Annuler une installation ou Auto-Tag arrête le travail en arrière-plan ; fermer une fenêtre arrête aussi ses services Puppet et Pet. Les galeries web et WebDAV encodent correctement les noms de fichiers. Les documents, sessions et requêtes VTS invalides produisent une erreur. Les cadres MCP respectent la même limite de sortie de 100 millions de pixels que les autres outils d’image limités. Les versions empaquetées conservent la plateforme OpenGL native du système.
+
+### Navigation, recherche et photothèque
+
+Les résultats de recherche de l’arborescence s’ouvrent avec Entrée ou un double-clic ; leur localisation reste une action distincte. Les noms et chemins relatifs sont séparés, et les résultats se replient sans effacer la requête. Les commandes supérieures indiquent si le tri est global ou propre au dossier, avec des sens explicites pour les dates et tailles et une réinitialisation visible. La recherche affiche le dossier et la portée des sous-dossiers ; les filtres d’images indépendants affichent les conditions supprimables, le nombre de correspondances et signalent une image ouverte explicitement conservée malgré les filtres.
+
+Les filtres de navigation ont des champs libellés sur deux lignes et un bouton pour les effacer. Les dates utilisent YYYY-MM-DD ; les dates invalides et les plages inversées sont expliquées puis ignorées. Les tags saisis sont conservés au retour dans un dossier. Au démarrage d’une autre analyse, son indicateur de progression reste visible. Faites glisser la poignée en haut de la barre d’outils gauche de Paint pour la déplacer, l’ancrer sur un autre bord ou la rendre flottante. Sa position est enregistrée ; Reset Workspace Layout la remet à gauche. Par défaut, seule la recherche par nom est visible : **More Filters** ouvre les champs tag, note et dates (le choix est retenu), et les filtres actifs restent visibles sous forme de puces amovibles. Chaque champ de date a un bouton calendrier pour choisir le jour au lieu de le taper. Le bouton **Missing** n'apparaît que lorsque des photos de la liste n'existent plus, avec leur nombre. Les choix du menu Filter (extension, note, étiquette de couleur, tri, mot-clé) rejoignent la ligne de filtres au-dessus des vignettes comme conditions amovibles et se combinent avec une recherche par nom ; Library > Filter > Clear Filter les retire toutes.
+
+L’ouverture de dossiers regroupe les résultats successifs de l’analyse au lieu de reconstruire la vue à chaque lot. Les comparaisons utilisent des recherches indexées ; la préparation des métadonnées lit les attributs sans ouvrir les en-têtes et la liste masquée ne se remplit qu’à sa sélection. Les premiers résultats restent progressifs, le tri final est conservé et l’indicateur d’activité s’arrête après l’analyse d’un dossier vide. Les aperçus du navigateur choisissent la première image sans trier toute la liste, utilisent au plus deux tâches et évitent les recherches d’icônes système personnalisées pour limiter les accès concurrents au disque.
+
+L’inventaire des miniatures passe en arrière-plan ; lecture/écriture immédiate. Écritures atomiques et modifications prioritaires sur données périmées ; vider inclut les fichiers non inventoriés. Initialisation supprime anciens NPY et ajuste quota ; totaux provisoires jusqu’à la fin. Fichiers verrouillés lisibles comptent et peuvent empêcher le quota. À 100 000 fichiers, p95 du constructeur sous 10 ms ; durée/coût d’inventaire mesurés séparément.
+
+La bibliothèque utilise une connexion WAL séparée en lecture seule : les données validées restent consultables pendant un lot de scan. Notes, tags hiérarchiques, sélection et albums partagent un instantané par appel. Écritures sérialisées ; un rollback ne perd pas une modification de tag ultérieure. Les pages d’empreintes libèrent le lecteur ; fermeture attend les requêtes actives. Schéma 2 et fichiers existants compatibles.
+
+### Édition dans Modify, Paint et Video Edit
+
+Modify distingue l’écrasement de l’original de l’enregistrement d’une copie et affiche la destination. Le recadrage précise aussi quand il écrit dans l’original. Les formats source en lecture seule utilisent une copie ; un échec d’écriture conserve les modifications et un enregistrement réussi affiche le chemin réel. L’envoi vers Paint propose l’original ou le résultat développé actuel en pleine qualité, avec un choix explicite des annotations, dans un nouveau document. Les documents Paint existants et leurs historiques d’annulation sont conservés. Avant d'écraser, Modify demande confirmation ; cochez **Don't ask again** pour ne plus la voir, et **File > Preferences > Confirmations** la rétablit. **Ctrl+S** écrase l'original et **Ctrl+Shift+S** enregistre une copie. Les annotations non encore enregistrées restent attachées à leur image quand vous passez à une autre et reviennent avec elle. À la fermeture, Imervue demande d'abord confirmation si des annotations ne sont pas enregistrées ou si des traitements par lots ou un export vidéo sont encore en cours.
+
+Dans Paint, `Ctrl + O` ouvre les fichiers PNG, JPEG, WebP, TIFF, BMP, PSD ou `.imervue`. Utilisez `Ctrl + S` pour enregistrer ou `Ctrl + Shift + S` pour choisir le nom et le format. Déposez des fichiers pour les ouvrir dans des onglets séparés ou ajouter un calque centré par fichier. Les grandes images sont réduites aux dimensions de la toile. Enregistrez au format `.imervue` pour conserver toutes les modifications. Tout enregistrer traite les onglets modifiés sans changer l’onglet actif ; annulation ou erreur arrête la séquence et laisse les documents non enregistrés ouverts. Fermer la fenêtre permet de tout enregistrer ; fermer un onglet enregistre cet onglet. Undo/Redo après enregistrement signale à nouveau des modifications. L’export aplati ne les efface pas. Les infobulles indiquent source, destination, export et état/heure/erreur de récupération automatique. Ouverture et dépôt préservent les éditions. La boîte d'enregistrement s'ouvre là où le document a été enregistré la dernière fois, ou à côté de la photo d'origine avec `_edit` ajouté au nom, si bien que valider ne remplace jamais cette photo.
+
+Confirmez la réaffectation des raccourcis. Les raccourcis personnalisés ont priorité sur les actions intégrées de F1–F5 et F8. Le montage vidéo conserve le décalage audio et bloque les coupes pendant l’exportation. Les commandes d’exportation restent visibles pendant le défilement. L'éditeur de raccourcis a un champ de recherche pour les actions et les touches, et un bouton **Clear** sur chaque ligne laisse l'action sans raccourci. Il liste aussi les touches gérées par la visionneuse : F1–F5 et F8 cèdent la place à une affectation, tandis qu'Échap, Entrée ou une flèche seuls ne peuvent pas être affectés.
+
+### Plugins
+
+`Manage Plugins` affiche échecs par fenêtre et états communs des dépendances, téléchargements, modèles et backends avec raisons. Chargé signifie vérification optionnelle à l’usage ; résultats gardent modèle/backend et repli CPU. Téléchargement/reprise préserve installation, modèles et ressources ; installation simultanée du même plugin/interpréteur refusée. Annulation sans blocage ; import échoué sans faux succès. `Reload Plugins` relit le code par fenêtre ; GPU Develop conserve les autres fournisseurs et exige API 3. Après téléchargement/reprise, rechargez chaque fenêtre ou redémarrez. Décochez-y un plugin pour ne plus le charger sans le supprimer (après **Reload Plugins** ou un redémarrage) ; les plugins qui n'ont pas pu se charger sont nommés dans une notification avec **Details** à l'ouverture de la fenêtre.
+
+### Apparence et ergonomie
+
+Modern Dark et Modern Light offrent une navigation, des surfaces de panneau et un focus clavier plus clairs. Paint utilise une palette d’icônes défilante sur deux colonnes ; le survol affiche les noms traduits et les raccourcis, et l’ancrage horizontal la réorganise sur deux lignes. L’inspecteur pleine hauteur présente d’abord Couleur, Pinceau, Calques et Matériaux ; Color channels déplie les réglages RGB/HSV. Les vues vides proposent d’ouvrir un dossier ou d’effacer les filtres. Les dispositions enregistrées sont conservées ; Window > Reset Workspace Layout applique le nouvel inspecteur. Les préférences sont regroupées en sections avec un champ de recherche, et un thème s'applique dès qu'on le choisit (Annuler revient en arrière). Le texte d'aide sous les commandes suit la couleur de texte du thème et garde au moins un contraste de 4,5:1 avec la fenêtre, lisible aussi dans les thèmes clairs. La boîte à outils et les panneaux latéraux de l'éditeur d'images prennent aussi les couleurs du thème ; seul le gris autour de l'image reste fixe. Preferences > Browsing réunit aussi Stack RAW+JPEG pairs et Auto-annotate Clipboard Images, que Library > Filter et le menu File gardent également. Les boutons qui n'affichent qu'une icône ou un symbole sont annoncés aux lecteurs d'écran par leur infobulle.
+
+Les quatre onglets et les deux espaces de travail utilisent le design moderne des espaces de travail. Modify propose une palette compacte d’icônes, des sections distinctes de développement et d’annotation et des réglages avancés dépliables. Puppet propose une carte de démarrage avec actions, des commandes en direct regroupées et des paramètres lisibles ; la lecture des mouvements apparaît après le chargement d’un rig. Desktop Pet conserve la sélection du rig en haut et répartit les réglages en quatre catégories défilantes : fenêtre, pilotes en direct, script et raccourcis globaux. Ouvrir les réglages seuls ne crée pas de superposition sur le bureau.
+
+Survolez les commandes, onglets, menus et éléments de listes ou de tableaux pour afficher des conseils. Les six espaces de travail et les dialogues ouverts ensuite complètent les conseils manquants en conservant les descriptions et chemins existants. Les commandes numériques indiquent leur plage autorisée et les menus les raccourcis disponibles. Les conseils générés suivent les changements de libellé, de plage et de langue sans recopier les valeurs saisies, y compris les mots de passe. Au retour dans l’application avec Paint ouvert, l’actualisation de l’arborescence, la navigation par onglets et les infobulles restent réactives.
+
+---
+
 ## Raccourcis clavier et souris
+
+**Help > Keyboard** affiche les touches telles que vous les avez attribuées dans **File > Keyboard Shortcuts** ; une touche réattribuée apparaît avec sa nouvelle combinaison.
 
 ### Navigation (tous les modes)
 
@@ -769,7 +798,7 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 |----------|--------|
 | Touches fléchées | Grille : déplacer le cadre de focus (Enter ouvre l'image) / Deep zoom : Gauche/Droite changent d'image |
 | Ctrl+Shift+←/→ | Aller au dossier frère précédent / suivant contenant des images |
-| Alt+← / Alt+→ | Historique précédent / suivant |
+| Alt+← / Alt+→ | Historique précédent / suivant (Alt+↑ ouvre le dossier parent, depuis la visionneuse ou l'arborescence) |
 | Ctrl+G | Aller à l'image par index |
 | X | Sauter à une image aléatoire |
 | Home | Adapter l'image à la fenêtre (dans la grille : remonter tout en haut) |
@@ -777,7 +806,7 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 | T | Ouvrir Tags & Albums |
 | Ctrl+Shift+P | Ouvrir la palette de commandes |
 | Alt+M | Rejouer la dernière macro sur la sélection actuelle |
-| S | Ouvrir la boîte de dialogue diaporama |
+| S | Ouvrir la boîte de dialogue diaporama (depuis le mur, il commence sur la vignette sélectionnée ou ciblée, retient l'intervalle et le fondu, et Espace le met en pause) |
 | Ctrl+Z | Annuler |
 | Ctrl+Shift+Z / Ctrl+Y | Refaire |
 
@@ -788,7 +817,7 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 | F | Basculer en plein écran |
 | Shift+Tab | Basculer le mode théâtre (masquer toute l'interface) |
 | R / Shift+R | Rotation horaire / antihoraire |
-| E | Ouvrir l'image courante dans l'éditeur d'annotation |
+| E | Annoter l'image courante dans l'onglet Modify |
 | W / Shift+W | Adapter à la largeur / hauteur |
 | Shift+F | Adapter à la fenêtre |
 | - / = | Zoom arrière / avant |
@@ -807,7 +836,7 @@ Un exemple fonctionnel se trouve à [`../Rigora/examples/desktop_pet/imeru.petsc
 | Shift+D / Ctrl+Shift+D | Double page (LTR / RTL) |
 | Ctrl+Shift+M | Fenêtre miroir multi-écrans |
 | Delete | Déplacer vers la corbeille avec ses sidecars `.xmp` / d'annotations (annulable) ; sur un lecteur sans corbeille (carte mémoire, clé USB, partage réseau) le fichier reste jusqu'à ce que vous confirmiez sa suppression définitive |
-| Escape | Quitter le deep zoom / Quitter le plein écran |
+| Escape | Quitter le deep zoom / Quitter le plein écran / Quitter le mode théâtre |
 
 ### Lecture d'animation (GIF / APNG)
 
@@ -824,20 +853,20 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | Raccourci | Action |
 |----------|--------|
 | Ctrl+L | Basculer Grille ↔ Liste |
-| Survol (500 ms) | Aperçu au survol |
-| Delete | Supprimer les tuiles sélectionnées |
-| Escape | Tout désélectionner |
+| Survol (500 ms) | Aperçu au survol ; désactivation / délai dans Preferences |
+| Delete | Supprimer les tuiles sélectionnées (ou, sans sélection, la tuile sous le pointeur ou le cadre de focus) |
+| Escape | Tout désélectionner (Ctrl+A sélectionne tout ; Ctrl+Space sélectionne ou désélectionne la tuile active) |
 
 ### Souris / trackpad
 
 | Action | Comportement |
 |--------|----------|
-| Clic gauche | Sélectionner la tuile ou ouvrir l'image |
+| Clic gauche | Sélectionner la tuile ou ouvrir l'image (Ctrl+clic ajoute ou retire une tuile de la sélection, Shift+clic sélectionne la série depuis la dernière cliquée) |
 | Glisser gauche | Multi-sélection rectangulaire dans la grille |
 | Appui long (500 ms) | Entrer en mode sélection de tuiles |
-| Glisser milieu | Panoramique en deep zoom |
-| Molette | Zoom avant/arrière ou défilement |
-| Clic droit | Menu contextuel |
+| Glisser milieu | Panoramique en deep zoom (un glisser au bouton gauche et un défilement à deux doigts sur le pavé tactile déplacent aussi ; Ctrl+glisser agrandit la zone encadrée) |
+| Molette | Zoom avant/arrière ou défilement (Ctrl+molette sur le mur de vignettes change leur taille) |
+| Clic droit | Menu contextuel de l'image ou de la tuile sous le pointeur (la touche Menu ou Shift+F10 l'ouvre au clavier) |
 | Pincement | Zoom avant/arrière en deep zoom |
 | Balayage horizontal | Image précédente / suivante |
 
@@ -848,7 +877,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | B / E / G / I | Pinceau / Gomme / Remplissage / Pipette |
 | V / T / U / R | Déplacer / Texte / Dégradé / Doigt |
 | M / L / W | Sélection rectangulaire / Lasso / Baguette magique |
-| P / S / C / Z / H | Stylo / Clone / Recadrer / Zoom / Main |
+| P / S / C / Z / H | Stylo / Clone / Recadrer / Zoom / Main (maintenir Espace pour une Main temporaire ; glisser avec le bouton du milieu déplace aussi) |
 | Q | Basculer le mode masque rapide |
 | Tab | Basculer tous les docks |
 | Ctrl+Tab / Ctrl+Shift+Tab | Onglet Paint suivant / précédent |
@@ -856,8 +885,9 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | 0-9 | Opacité du pinceau par pas de 10 % |
 | Alt+[ / Alt+] | Descendre / monter le calque actif |
 | Ctrl+[ / Ctrl+] | Déplacer le calque actif vers le bas / le haut de la pile |
-| Ctrl+D | Désélectionner |
-| [ / ] | Diminuer / augmenter la taille du pinceau de 1 px |
+| Ctrl+X / Ctrl+C / Ctrl+V | Couper / copier les pixels sélectionnés du calque actif (tout le calque sans sélection) ; coller le presse-papiers comme nouveau calque, sélectionné, à l'endroit d'où il a été copié |
+| Ctrl+A / Ctrl+D | Tout sélectionner / Désélectionner |
+| [ / ] | Diminuer / augmenter la taille du pinceau d'environ 15 %, avec l'affichage de la taille sur le canevas |
 | Shift+[ / Shift+] | Diminuer / augmenter la taille du pinceau de 5 px |
 | Ctrl+Shift+N / Ctrl+J / Ctrl+E | Ajouter un calque / Dupliquer le calque / Fusionner avec le calque inférieur |
 | Ctrl+0 / Ctrl+1 | Ajuster à la fenêtre / Taille réelle (100 %) |
@@ -872,7 +902,7 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 | I / O | Mark In / Mark Out à la tête de lecture |
 | A | Ajouter la plage In–Out comme segment |
 | S | Couper le segment sous la tête de lecture |
-| Delete | Supprimer le segment sélectionné |
+| Delete | Supprimer le segment sélectionné (Ctrl+Z / Ctrl+Y annulent et rétablissent toute modification de la liste de coupes) |
 | Left / Right | Image précédente / suivante |
 | Shift+Left / Shift+Right | Reculer / avancer de 5 secondes |
 
@@ -885,31 +915,42 @@ Sur une vidéo, les mêmes touches lancent / mettent en pause, reculent / avance
 - New Window
 - Open File / Open Folder
 - Recent (dossiers + images)
-- Bookmarks / Tags & Albums
 - Commit Pending Deletions
 - Paste from Clipboard / Auto-annotate Clipboard Images
 - File Association (Windows)
 - **Session** — Save / Load
-- **Workspaces…** — enregistrer / charger / renommer des mises en page de fenêtre nommées
+- **Window Layouts…** — enregistrer / charger / renommer des mises en page de fenêtre nommées
+- **Restore Overwritten Files…** — remet une photo qu'Imervue a écrasée (modification ou annotations enregistrées sur l'original, métadonnées supprimées ou réécrites, rotation réencodée) ; la restauration peut elle aussi être annulée
 - **External Editors…** + **Open in External Editor**
 - Keyboard Shortcuts (raccourcis personnalisables)
 - Exit
 
-### Tools (outils supplémentaires — organisés en 9 sous-menus groupés)
+### Edit et View
 
-- **Workspaces** — Puppet · Desktop Pet (chacun s'ouvre comme onglet)
-- **Batch** — Conversion de format · Suppression EXIF · Image Sanitizer · Image Organizer · Renommage par lot avec jetons · Deflicker (time-lapse) · Binarisation de documents · Seuil d'Otsu · Édition d'animation · Optimisation à une taille cible · Légende de mème · Stéganographie
-- **Photothèque et métadonnées** — Recherche dans la photothèque · Albums intelligents · Trouver des images similaires · Recherche sémantique · Trouver les doublons · Auto-Tag · Étiquettes hiérarchiques · Export des métadonnées (CSV / JSON) · Fichiers annexes XMP · Géotag GPS · Géotag depuis une trace GPX · Modifier l'heure de prise de vue · Modèle de métadonnées · Cache des vignettes
-- **Vues** — Timeline (par jour / mois / année) · Calendar · Map · Scopes & Inspector · Tiny Planet (360°) · Statistiques d'image · Rapport de qualité · Mire de test · Aperçu du daltonisme (protanopie / deutéranopie / tritanopie / achromatopsie)
-- **Workflow** — Tri · Plateau de travail · Panneau de référence · Copies virtuelles · Gestionnaire de fichiers à deux volets · Macros · Dossier surveillé
-- **Export** — PDF planche-contact · Galerie web · Diaporama vidéo (MP4) · Mise en page d'impression · Collage · Planche de photos d'identité
-- **Develop (non destructif)** — Comparaison avant / après · Préréglages de développement · Courbe tonale · LUT .cube · Split Toning · Masques d'ajustement local · Calques · Niveaux · Mélangeur de canaux · Gradient Map · Balance automatique des couleurs · Clarity / Dehaze · Mélangeur HSL / couleurs · CLAHE · Aplatir l'arrière-plan · Cadre et légende · Tramage ordonné · Color Map · Distort · Coordonnées polaires · Kaleidoscope · Frosted Glass · Pixel Sort · Grain argentique · Reflet d'objectif · Seuil / Postérisation · Solarize · Diffuse Glow · Graduated Density · Velvia · Emboss · Defringe · Film Negative · Filmic Tone Map · Tone / Detail Equalizer · Soft Proof
-- **Retouche et transformation** — Agrandissement d'image IA · Réduction de bruit / Accentuation · Pinceau correcteur · Tampon de clonage · Séparation de fréquences · Recadrage intelligent · Retouche automatique de portrait · Détection de visages · Ciel / Arrière-plan · Recadrage / Redressement · Redressement automatique · Correction d'objectif · Barre d'échelle
-- **Multi-Image** — Fusion HDR · Assemblage panoramique · Focus Stacking · Empilement d'images · Anaglyphe 3D
+- **Edit** — Undo · Redo · Copy · Paste · Select All · Select / Deselect Image · Delete · Search · Go to Image, chacune avec la touche qui lui est attribuée actuellement
+- **View** — Thumbnail Size · Browse Mode · Thumbnail Density · Panels · Language
 
-### View / Sort / Filter / Language / Plugins / Instructions
+### Image, Library et Tools (10 sous-menus groupés)
 
-(Menus standards — voir l'application pour la liste complète des options.)
+Survoler une entrée affiche ce qu'elle fait.
+
+- **Image** — Modify (lorsqu'une image est ouverte) et les outils qui modifient une image :
+- **Image > Develop (non destructif)** — Comparaison avant / après · Préréglages de développement · Courbe tonale · LUT .cube · Split Toning · Masques d'ajustement local · Calques · Niveaux · Mélangeur de canaux · Gradient Map · Grain argentique · Reflet d'objectif · Seuil / Postérisation · Soft Proof
+- **Image > Effets (enregistrer une copie)** — Balance automatique des couleurs · Clarity / Dehaze · Mélangeur HSL / couleurs · CLAHE · Aplatir l'arrière-plan · Cadre et légende · Tramage ordonné · Color Map · Distort · Coordonnées polaires · Kaleidoscope · Frosted Glass · Pixel Sort · Solarize · Diffuse Glow · Graduated Density · Velvia · Emboss · Defringe · Film Negative · Filmic Tone Map · Tone / Detail Equalizer · Binarisation de documents · Seuil d'Otsu · Légende de mème. La plupart affichent un aperçu en direct qui suit leurs curseurs. Une ligne **Save to** affiche le nom de la copie et permet d'en choisir un autre. Avec plusieurs miniatures sélectionnées, ils peuvent s'appliquer à toutes.
+- **Image > Retouche et transformation** — Agrandissement d'image IA · Réduction de bruit / Accentuation · Pinceau correcteur · Tampon de clonage · Séparation de fréquences · Recadrage intelligent · Retouche automatique de portrait · Détection de visages · Ciel / Arrière-plan · Recadrage / Redressement · Redressement automatique · Correction d'objectif · Barre d'échelle
+- **Image > Multi-Image** — Fusion HDR · Assemblage panoramique · Focus Stacking · Empilement d'images · Anaglyphe 3D · Deflicker (time-lapse) · Édition d'animation
+- **Library** — Collections (Show Favourites / Bookmarks / Tags & Albums / Staging Tray) · Sort · Filter, puis :
+- **Library > Photothèque et métadonnées** — Recherche dans la photothèque · Albums intelligents · Trouver des images similaires · Recherche sémantique · Trouver les doublons · Auto-Tag · Étiquettes hiérarchiques · Export des métadonnées (CSV / JSON) · Fichiers annexes XMP · Géotag GPS · Géotag depuis une trace GPX · Modifier l'heure de prise de vue · Modèle de métadonnées · Cache des vignettes · Stéganographie
+- **Library > Workflow** — Tri · Plateau de travail · Panneau de référence · Copies virtuelles · Gestionnaire de fichiers à deux volets · Macros · Dossier surveillé
+- **Tools > Workspaces** — Puppet · Desktop Pet (chacun s'ouvre comme onglet)
+- **Tools > Batch** — Conversion de format · Suppression EXIF · Image Sanitizer · Image Organizer · Renommage par lot avec jetons
+- **Tools > Vues** — Timeline (par jour / mois / année) · Calendar · Map · Scopes & Inspector · Tiny Planet (360°) · Statistiques d'image · Rapport de qualité · Mire de test · Aperçu du daltonisme (protanopie / deutéranopie / tritanopie / achromatopsie)
+- **Tools > Export** — PDF planche-contact · Galerie web · Diaporama vidéo (MP4) · Mise en page d'impression · Collage · Planche de photos d'identité · Optimisation à une taille cible
+
+### Plugins et Help
+
+- **Plugins** — gérer, télécharger et recharger les plugins, ainsi que les entrées qu'ils ajoutent
+- **Help** — astuces, touches du clavier, What's New et Generate Support Bundle
 
 ### Menu contextuel au clic droit
 
@@ -934,7 +975,7 @@ Imervue prend en charge les plugins tiers. Voir [PLUGIN_DEV_GUIDE.md](../PLUGIN_
 |------|---------|
 | `on_plugin_loaded()` | Après l'instanciation du plugin |
 | `on_plugin_unloaded()` | À la fermeture de sa fenêtre, et avant Reload Plugins |
-| `on_build_menu_bar(plugin_menu)` | Après construction du menu Plugins partagé |
+| `on_build_menu_bar(plugin_menu)` | Après construction du menu Plugins partagé ; avec `menu_section = "develop"` (ou une autre section du menu Image, Library ou Tools) il reçoit ce sous-menu à la place |
 | `on_build_main_tabs(tabs)` | Après ajout des quatre onglets intégrés |
 | `on_build_context_menu(menu, viewer)` | À l'ouverture du menu clic droit |
 | `on_image_loaded(path, viewer)` | Après chargement d'une image en deep zoom |
@@ -953,7 +994,7 @@ Une boîte de dialogue qui applique une transformation d'image sur **OK** peut s
 
 ### Téléchargeur de plugins
 
-**Plugins > Download Plugins** ouvre le téléchargeur en ligne. Dépôt source : [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Un plugin qui nécessite un Imervue plus récent n'est pas installé : la ligne d'état indique la version de l'API de plugins dont il a besoin, et toute copie déjà installée reste telle quelle. Mettez Imervue à jour, puis téléchargez-le à nouveau.
+**Plugins > Download Plugins** ouvre le téléchargeur en ligne. Dépôt source : [Jeffrey-Plugin-Repos/Imervue_Plugins](https://github.com/Jeffrey-Plugin-Repos/Imervue_Plugins). Un plugin qui nécessite un Imervue plus récent n'est pas installé : la ligne d'état indique la version de l'API de plugins dont il a besoin, et toute copie déjà installée reste telle quelle. Mettez Imervue à jour, puis téléchargez-le à nouveau. La liste affiche la taille de téléchargement de chaque plugin et **Update available** quand une copie installée diffère du dépôt ; après un téléchargement les plugins se rechargent (après confirmation), sans redémarrage.
 
 ---
 
@@ -1040,9 +1081,9 @@ Surface complète du protocole dans la section MCP de [docs/en/index.rst](../doc
 | 한국어 (coréen) | `Korean` |
 | 日本語 (japonais) | `Japanese` |
 
-Changement via le menu **Language**. La nouvelle langue s'applique aussitôt à toutes les fenêtres, menus et boîtes de dialogue ouverts ; aucun redémarrage n'est nécessaire.
+Changement via **View > Language**. La nouvelle langue s'applique aussitôt à toutes les fenêtres, menus et boîtes de dialogue ouverts ; aucun redémarrage n'est nécessaire. Chaque entrée porte le nom de sa propre langue (avec son nom dans la langue actuelle entre parenthèses), et la langue utilisée est cochée. Le tout premier lancement démarre dans la langue du système si elle fait partie des cinq intégrées, sinon en anglais.
 
-Les plugins peuvent enregistrer des langues entièrement nouvelles via `language_wrapper.register_language()`, ou compléter les traductions des langues intégrées via `get_translations()` (les clés existantes ne sont jamais écrasées, un plugin ne peut donc pas casser une chaîne livrée). Une chaîne de plugin vide, ou dont les `{placeholders}` diffèrent de ceux de la chaîne anglaise, est écartée et journalisée : le texte intégré s'affiche alors à la place d'un vide ou d'une erreur. **Español** est proposé exactement ainsi : installez le plugin `spanish_translation` depuis le téléchargeur et il apparaît dans le menu Language aux côtés des cinq langues intégrées. Voir [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n).
+Les plugins peuvent enregistrer des langues entièrement nouvelles via `language_wrapper.register_language()`, ou compléter les traductions des langues intégrées via `get_translations()` (les clés existantes ne sont jamais écrasées, un plugin ne peut donc pas casser une chaîne livrée). Une chaîne de plugin vide, ou dont les `{placeholders}` diffèrent de ceux de la chaîne anglaise, est écartée et journalisée : le texte intégré s'affiche alors à la place d'un vide ou d'une erreur. **Español** est proposé exactement ainsi : installez le plugin `spanish_translation` depuis le téléchargeur et il apparaît dans View > Language aux côtés des cinq langues intégrées. Voir [PLUGIN_DEV_GUIDE.md](../PLUGIN_DEV_GUIDE.md#internationalization-i18n).
 
 ---
 
@@ -1052,7 +1093,7 @@ Stocké dans `user_setting.json` à côté de l'application — la racine du pro
 
 Le fichier est un **conteneur multi-profils** : chaque profil détient un dictionnaire de réglages indépendant, si bien qu'une même installation peut porter des configurations séparées (par exemple *Work* et *Personal*). Changez, créez, renommez et supprimez les profils depuis **File > Profiles…**. Un fichier v1 mono-profil hérité d'une version antérieure est migré automatiquement vers le profil `default` à la première lecture. Les écritures sont regroupées quelques secondes après la dernière modification et atterrissent de façon atomique (fichier `.tmp` frère + `os.replace`), de sorte qu'une sauvegarde interrompue ne tronque jamais le fichier. Si le fichier est illisible au démarrage (JSON cassé, ou tenu par un autre programme), Imervue démarre avec les réglages par défaut et, avant la première sauvegarde, en garde une copie à côté sous le nom `user_setting.json.unreadable-<date>-<heure>` ; sans cette copie, il n'écrit jamais par-dessus. Un avertissement au démarrage indique le fichier et comment récupérer les réglages précédents.
 
-Le journal de chaque session, `imervue.log`, est écrit dans ce même dossier (dans `%LOCALAPPDATA%\Imervue`, ou `~/.cache/imervue` hors de Windows, lorsque ce dossier est en lecture seule). Le journal de la session précédente est conservé à côté sous le nom `imervue.previous.log`, si bien qu'après un plantage le journal qui l'explique est toujours là une fois Imervue relancé — joignez les deux lorsque vous signalez un problème.
+Le journal de chaque session, `imervue.log`, est écrit dans ce même dossier (dans `%LOCALAPPDATA%\Imervue`, ou `~/.cache/imervue` hors de Windows, lorsque ce dossier est en lecture seule). Le journal de la session précédente est conservé à côté sous le nom `imervue.previous.log`, si bien qu'après un plantage le journal qui l'explique est toujours là une fois Imervue relancé — joignez les deux lorsque vous signalez un problème. **Help > Generate Support Bundle…** demande où enregistrer un zip contenant les deux journaux, les détails du système et vos réglages, sans chemins personnels ni identifiants.
 
 Entrées clés du profil actif :
 
@@ -1081,7 +1122,8 @@ Entrées clés du profil actif :
 Imervue/
 ├── __main__.py              # Point d'entrée de l'application
 ├── cli.py                   # CLI par lots sans interface (sans Qt)
-├── Imervue_main_window.py   # Fenêtre principale (QMainWindow) — monte les 5 onglets
+├── cli_*.py                 #   analyseur de la CLI, exécuteur par lots, rapports, pipelines et workers
+├── Imervue_main_window.py   # Fenêtre principale (QMainWindow) — accueille les quatre onglets (construite avec gui/main_window_*)
 ├── gpu_image_view/          # ONGLET IMERVUE — visionneuse GPU, zoom profond, mur de tuiles
 │   ├── actions/             #   verbes de la visionneuse (supprimer / sélectionner / comparer / diaporama)
 │   └── images/              #   couche de chargement (workers de décodage, scan de dossier, préchargement)
@@ -1089,8 +1131,8 @@ Imervue/
 ├── paint/                   # ONGLET PAINT — éditeur raster complet
 │   ├── docks/               #   panneaux dock (couleur / brosse / calque / matériau / …)
 │   └── tools/               #   gestionnaires d'outils de pointage
-├── puppet/                  # ONGLET PUPPET — animateur 2D riggé + interopérabilité Cubism
-├── desktop_pet/             # ONGLET DESKTOP PET — superposition sans cadre + drivers et hooks
+├── video_edit/              # ONGLET VIDEO EDIT — timeline, générateur de commandes ffmpeg, workers d'export
+├── native/                  # Noyaux C++ optionnels pour Paint, le développement et les effets
 ├── image/                   # Cœur image pur (sans Qt) — pipeline de recipe, filtres, codecs,
 │                            #   pyramide / gestionnaire de tuiles, XMP, pHash, métadonnées
 ├── library/                 # Index SQLite de bibliothèque, albums intelligents, recherche CLIP, tri
@@ -1103,7 +1145,8 @@ Imervue/
 ├── plugin/                  # Système de plugins (base / manager / downloader / installateur pip)
 ├── sessions/                # Sérialisation session & espace de travail + migration
 ├── system/                  # Intégration OS — thèmes, échelle d'UI, association de fichiers,
-│                            #   moniteur de presse-papiers, veilleur d'arborescence, corbeille par lots, logging
+│                            #   moniteur de presse-papiers, veilleur d'arborescence, corbeille par lots, logging,
+│                            #   l'installeur de Rigora pour Puppet / Desktop Pet
 └── user_settings/           # Configuration multi-profils persistante, tags, notes, favoris
 ```
 
@@ -1129,6 +1172,8 @@ Deux règles valent pour tout l'arbre :
 - **Invalidation** : Automatique lors du changement des métadonnées de fichier
 
 ### Rendu Puppet (onglet Puppet)
+
+Le moteur de rendu de Puppet fait partie de [Rigora](https://github.com/Jeffrey-Tool-Projects/Rigora), qu’Imervue charge pour les onglets Puppet et Desktop Pet :
 
 - `QOpenGLWidget` avec `glDrawElements` + tableaux de sommets côté client
 - Par drawable : sommets au repos mis en cache en numpy float32 ; vertex morphs vectorisés ; tri topologique des déformeurs hissé hors de la boucle par drawable

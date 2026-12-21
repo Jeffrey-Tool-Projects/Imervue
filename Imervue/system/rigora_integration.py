@@ -51,7 +51,7 @@ def require_rigora() -> None:
 
 
 def initialize_embedded_rigora() -> bool:
-    """Load Rigora settings once and apply the host's active language to its widgets."""
+    """Load Rigora settings once and apply the host's language and UI scale to its widgets."""
     global _initialized
     try:
         import_module("rigora")
@@ -74,6 +74,25 @@ def initialize_embedded_rigora() -> bool:
         from Imervue.gui.background_jobs import job_registry
         set_job_registry(job_registry())
     rigora_language.reset_language(language_wrapper.language)
+    sync_host_ui_scale(settings.user_setting_dict, user_setting_dict)
+    return True
+
+
+def sync_host_ui_scale(rigora_settings, host_settings) -> bool:
+    """Give Rigora the host's UI scale; return whether it changed.
+
+    Rigora sizes its panels from its own ``ui_scale_percent``, while the fonts
+    follow Imervue's application font. At 150 % in Imervue the Puppet and
+    Desktop Pet panels kept Rigora's 100 % widths around 150 % text, so labels
+    and sliders were cramped. Like the language, the host's scale wins while
+    Rigora runs inside Imervue.
+    """
+    host = host_settings.get("ui_scale_percent")
+    if not isinstance(host, int) or isinstance(host, bool):
+        return False
+    if rigora_settings.get("ui_scale_percent") == host:
+        return False
+    rigora_settings["ui_scale_percent"] = host
     return True
 
 

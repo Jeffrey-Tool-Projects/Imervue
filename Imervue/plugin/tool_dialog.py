@@ -66,6 +66,9 @@ class ToolDialogMixin(WorkerHostMixin):
         )
         buttons.accepted.connect(self._commit)
         buttons.rejected.connect(self.reject)
+        # The inputs exist by now: open with the settings the tool last ran with.
+        from Imervue.gui.remembered_options import restore_options
+        restore_options(self, type(self).__name__)
         return buttons
 
     def _required_packages(self) -> list[tuple[str, str]]:
@@ -97,6 +100,8 @@ class ToolDialogMixin(WorkerHostMixin):
     def _start_worker(self) -> None:
         if self._worker is not None:
             return
+        from Imervue.gui.remembered_options import remember_options
+        remember_options(self, type(self).__name__)
         self._worker = EffectWorker(
             self._path, self._transform(), output_path(self._path, self.output_suffix))
         self._worker.resource_key = "tool:" + self.output_suffix

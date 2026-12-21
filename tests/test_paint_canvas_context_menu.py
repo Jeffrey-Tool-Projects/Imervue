@@ -64,8 +64,9 @@ def test_build_context_menu_lists_documented_actions(workspace):
     runner) by exercising the construction step directly."""
     menu = workspace._build_canvas_context_menu()  # noqa: SLF001
     labels = [a.text() for a in menu.actions() if not a.isSeparator()]
-    # Six visible actions: undo, redo, select all, deselect, fit, 100%.
-    assert len(labels) == 6
+    # Undo, redo, cut, copy, paste, select all, deselect, fit, 100 %.
+    assert labels == ["Undo", "Redo", "Cut", "Copy", "Paste", "Select All", "Deselect",
+                      "Fit to Window", "100 %"]
 
 
 def test_build_context_menu_disables_undo_when_stack_empty(workspace):

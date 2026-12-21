@@ -18,7 +18,7 @@ from PySide6.QtWidgets import (
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 from Imervue.paint.docks._helpers import (
-    _HINT_LABEL_STYLE,
+    _hint_label_style,
     _slider,
     _make_glyph_button,
 )
@@ -122,7 +122,7 @@ class HistoryDock(QDockWidget):
         self._hint = QLabel(lang.get(
             "paint_history_empty", "(no undo states yet)",
         ))
-        self._hint.setStyleSheet(_HINT_LABEL_STYLE)
+        self._hint.setStyleSheet(_hint_label_style())
         layout.addWidget(self._hint)
         self.setWidget(body)
 

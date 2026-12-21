@@ -16,14 +16,17 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.effect_sources import EffectBatchWorker, SourceChoice, finish_batch
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
+    chosen_output,
+    output_row,
     finalize_worker,
     EffectWorker,
     apply_save_buttons,
     current_image_path,
     labeled_slider,
     notify_saved,
-    output_path,
 )
 from Imervue.image.emboss import apply_emboss
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -65,20 +68,38 @@ class EmbossDialog(WorkerHostMixin, QDialog):
         form.addRow(lang.get("emboss_depth", "Depth:"), depth_row)
         form.addRow("", self._grayscale)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
-        layout.addLayout(apply_save_buttons(self.reject, self._commit))
+        self._sources = SourceChoice(self._viewer, self._path)
+        if self._sources.row is not None:
+            layout.addLayout(self._sources.row)
+        out_row, self._out_edit = output_row(self, self._path, "emboss")
+        layout.addLayout(out_row)
+        layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
 
-    def _commit(self) -> None:  # pragma: no cover - Qt UI
-        if self._worker is not None:
-            return
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
         azimuth = float(self._azimuth.value())
         elevation = float(self._elevation.value())
         depth = self._depth.value() / _DEPTH_SCALE
         grayscale = self._grayscale.isChecked()
+        return lambda arr: apply_emboss(arr, azimuth, elevation, depth, grayscale)
+
+    def _commit(self) -> None:  # pragma: no cover - Qt UI
+        if self._worker is not None:
+            return
+        if self._sources.is_batch():
+            self._worker = EffectBatchWorker(
+                self._sources.paths(), self._transform(), "emboss")
+            self._worker.done.connect(lambda ok, text: finish_batch(self, ok, text))
+            self._worker.start()
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_emboss(arr, azimuth, elevation, depth, grayscale),
-            output_path(self._path, "emboss"),
+            self._transform(),
+            chosen_output(self._out_edit, self._path, "emboss"),
         )
         self._worker.done.connect(self._on_done)
         self._worker.start()
@@ -93,4 +114,5 @@ class EmbossDialog(WorkerHostMixin, QDialog):
 def open_emboss(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        EmbossDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, EmbossDialog)

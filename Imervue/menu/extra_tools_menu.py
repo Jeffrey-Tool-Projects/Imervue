@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import TYPE_CHECKING
+
+from PySide6.QtWidgets import QMenu
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -116,6 +119,7 @@ from Imervue.menu.extra_tools_open_effects import (  # dialog openers wired belo
     _open_stack_blend,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 
 # Plugins place their entries with ``main_window.findChild(QMenu, name)`` using
 # these object names, so they are a contract with Imervue_Plugins
@@ -124,35 +128,76 @@ EXTRA_TOOLS_OBJECT_NAME = "extra_tools"
 
 
 def submenu_object_name(key: str) -> str:
-    """Return the Qt object name of the Extra Tools submenu titled by ``key``."""
+    """Return the Qt object name of the tool submenu titled by ``key`` (kept from Extra Tools)."""
     return f"{EXTRA_TOOLS_OBJECT_NAME}.{key}"
 
 
-def build_extra_tools_menu(ui: ImervueMainWindow):
-    lang = language_wrapper.language_word_dict
-    menu = ui.menuBar().addMenu(lang.get("extra_tools_menu", "Extra Tools"))
-    menu.setObjectName(EXTRA_TOOLS_OBJECT_NAME)
+IMAGE_MENU_OBJECT_NAME = "menu.image"
+LIBRARY_MENU_OBJECT_NAME = "menu.library"
 
-    _build_workspaces_submenu(menu, ui, lang)
-    _build_batch_submenu(menu, ui, lang)
-    _build_library_submenu(menu, ui, lang)
-    _build_views_submenu(menu, ui, lang)
-    _build_workflow_submenu(menu, ui, lang)
-    _build_export_submenu(menu, ui, lang)
-    _build_develop_submenu(menu, ui, lang)
-    _build_retouch_submenu(menu, ui, lang)
-    _build_multi_image_submenu(menu, ui, lang)
+
+def build_extra_tools_menu(ui: ImervueMainWindow, *,
+                           library_head: Callable[[QMenu], None] | None = None,
+                           ) -> tuple[QMenu, QMenu, QMenu]:
+    """Add the **Image**, **Library** and **Tools** menus; return them in that order.
+
+    The tools sat in one Extra Tools menu of ten submenus. They are split by
+    what they work on: Image holds what changes a picture (Develop, Effects,
+    Retouch & Transform, Multi-Image), Library what finds and organises
+    pictures (Library & Metadata, Workflow), Tools the rest (Workspaces,
+    Batch, Views, Export). *library_head* fills the top of Library first (the
+    window puts Collections, Sort and Filter there). The submenus keep their
+    ``extra_tools.<key>`` object names, which plugins look up.
+    """
+    lang = language_wrapper.language_word_dict
+    bar = ui.menuBar()
+    image = bar.addMenu(lang.get("menu_image_title", "Image"))
+    image.setObjectName(IMAGE_MENU_OBJECT_NAME)
+    library = bar.addMenu(lang.get("menu_library_title", "Library"))
+    library.setObjectName(LIBRARY_MENU_OBJECT_NAME)
+    tools = bar.addMenu(lang.get("menu_tools_title", "Tools"))
+    tools.setObjectName(EXTRA_TOOLS_OBJECT_NAME)
+
+    _build_develop_submenu(image, ui, lang)
+    _build_effects_submenu(image, ui, lang)
+    _build_retouch_submenu(image, ui, lang)
+    _build_multi_image_submenu(image, ui, lang)
+
+    if library_head is not None:
+        library_head(library)
+        library.addSeparator()
+    _build_library_submenu(library, ui, lang)
+    _build_workflow_submenu(library, ui, lang)
+
+    _build_workspaces_submenu(tools, ui, lang)
+    _build_batch_submenu(tools, ui, lang)
+    _build_views_submenu(tools, ui, lang)
+    _build_export_submenu(tools, ui, lang)
+    return image, library, tools
 
 
 def _add_submenu(menu, lang: dict, key: str, fallback: str):
-    """Add the submenu titled ``lang[key]`` and give it a stable object name."""
-    sub = menu.addMenu(lang.get(key, fallback))
+    """Add the submenu titled ``lang[key]`` and give it a stable object name.
+
+    Its entries show what they do on hover (``extra_tip_<key>``).
+    """
+    sub = menu.addMenu(mnemonic_safe(lang.get(key, fallback)))
     sub.setObjectName(submenu_object_name(key))
+    sub.setToolTipsVisible(True)
     return sub
 
 
+def tool_description(lang: dict, key: str) -> str:
+    """What the tool entry *key* does, in one sentence; ``""`` when undescribed."""
+    return str(lang.get(f"extra_tip_{key}", "") or "")
+
+
 def _add_action(submenu, lang: dict, key: str, fallback: str, callback) -> None:
-    action = submenu.addAction(lang.get(key, fallback))
+    action = submenu.addAction(mnemonic_safe(lang.get(key, fallback)))
+    tip = tool_description(lang, key)
+    if tip:
+        action.setToolTip(tip)
+        action.setStatusTip(tip)
     action.triggered.connect(callback)
 
 
@@ -178,20 +223,6 @@ def _build_batch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_image_organizer(ui))
     _add_action(sub, lang, "token_rename_title", "Token Batch Rename",
                 lambda: _open_token_rename(ui))
-    _add_action(sub, lang, "deflicker_title", "Deflicker (Time-lapse)",
-                lambda: _open_deflicker(ui))
-    _add_action(sub, lang, "binarize_title", "Document Binarize",
-                lambda: _open_binarize(ui))
-    _add_action(sub, lang, "otsu_title", "Otsu Threshold",
-                lambda: _open_otsu(ui))
-    _add_action(sub, lang, "animedit_title", "Edit Animation (GIF)",
-                lambda: _open_animation_edit(ui))
-    _add_action(sub, lang, "optimize_title", "Optimize to Target Size",
-                lambda: _open_optimize(ui))
-    _add_action(sub, lang, "meme_title", "Meme Caption",
-                lambda: _open_meme(ui))
-    _add_action(sub, lang, "stego_title", "Steganography",
-                lambda: _open_steganography(ui))
 
 
 def _build_library_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -225,6 +256,8 @@ def _build_library_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_metadata_template(ui))
     _add_action(sub, lang, "cache_maintenance_title", "Thumbnail Cache",
                 lambda: _open_cache_maintenance(ui))
+    _add_action(sub, lang, "stego_title", "Steganography",
+                lambda: _open_steganography(ui))
 
 
 def _build_views_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -315,9 +348,12 @@ def _build_export_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_collage(ui))
     _add_action(sub, lang, "idsheet_title", "ID Photo Sheet",
                 lambda: _open_id_photo_sheet(ui))
+    _add_action(sub, lang, "optimize_title", "Optimize to Target Size",
+                lambda: _open_optimize(ui))
 
 
 def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
+    """Adjustments kept in the image's recipe; the original file is never written."""
     sub = _add_submenu(menu, lang, "develop_submenu", "Develop (Non-Destructive)")
     _add_action(sub, lang, "before_after_title", "Before / After Compare",
                 lambda: _open_before_after(ui))
@@ -339,6 +375,23 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_channel_mixer(ui))
     _add_action(sub, lang, "gradient_map_title", "Gradient Map",
                 lambda: _open_gradient_map(ui))
+    _add_action(sub, lang, "film_grain_title", "Film Grain",
+                lambda: _open_film_grain(ui))
+    _add_action(sub, lang, "lens_flare_title", "Lens Flare",
+                lambda: _open_lens_flare(ui))
+    _add_action(sub, lang, "posterize_title", "Threshold / Posterize",
+                lambda: _open_posterize(ui))
+    _add_action(sub, lang, "proof_title", "Soft Proof",
+                lambda: _open_soft_proof(ui))
+
+
+def _build_effects_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
+    """One-shot effects that save a copy beside the original.
+
+    They used to sit in Develop (Non-Destructive) beside the recipe
+    adjustments, though they write a new file instead of editing the recipe.
+    """
+    sub = _add_submenu(menu, lang, "effects_submenu", "Effects (Save a Copy)")
     _add_action(sub, lang, "auto_balance_title", "Auto Color Balance",
                 lambda: _open_auto_balance(ui))
     _add_action(sub, lang, "local_contrast_title", "Clarity / Dehaze",
@@ -365,12 +418,6 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_frosted_glass(ui))
     _add_action(sub, lang, "pixelsort_title", "Pixel Sort",
                 lambda: _open_pixel_sort(ui))
-    _add_action(sub, lang, "film_grain_title", "Film Grain",
-                lambda: _open_film_grain(ui))
-    _add_action(sub, lang, "lens_flare_title", "Lens Flare",
-                lambda: _open_lens_flare(ui))
-    _add_action(sub, lang, "posterize_title", "Threshold / Posterize",
-                lambda: _open_posterize(ui))
     _add_action(sub, lang, "solarize_title", "Solarize",
                 lambda: _open_solarize(ui))
     _add_action(sub, lang, "glow_title", "Diffuse Glow",
@@ -391,8 +438,13 @@ def _build_develop_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_tone_equalizer(ui))
     _add_action(sub, lang, "detail_eq_title", "Detail Equalizer",
                 lambda: _open_detail_equalizer(ui))
-    _add_action(sub, lang, "proof_title", "Soft Proof",
-                lambda: _open_soft_proof(ui))
+    sub.addSeparator()
+    _add_action(sub, lang, "binarize_title", "Document Binarize",
+                lambda: _open_binarize(ui))
+    _add_action(sub, lang, "otsu_title", "Otsu Threshold",
+                lambda: _open_otsu(ui))
+    _add_action(sub, lang, "meme_title", "Meme Caption",
+                lambda: _open_meme(ui))
 
 
 def _build_retouch_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
@@ -438,4 +490,9 @@ def _build_multi_image_submenu(menu, ui: ImervueMainWindow, lang: dict) -> None:
                 lambda: _open_stack_blend(ui))
     _add_action(sub, lang, "anaglyph_title", "Anaglyph 3D",
                 lambda: _open_anaglyph(ui))
+    sub.addSeparator()
+    _add_action(sub, lang, "deflicker_title", "Deflicker (Time-lapse)",
+                lambda: _open_deflicker(ui))
+    _add_action(sub, lang, "animedit_title", "Edit Animation (GIF)",
+                lambda: _open_animation_edit(ui))
 

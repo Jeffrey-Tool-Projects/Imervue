@@ -62,12 +62,31 @@ RELEASE_HISTORY: list[ReleaseEntry] = [
 ]
 
 
+# The release package first, then the dev channel's (published from ``dev``).
+_DISTRIBUTIONS = ("Imervue", "Imervue_dev")
+
+
 def current_app_version() -> str:
-    """Return the installed Imervue version, or "0.0.0" when unavailable."""
-    try:
-        return version("Imervue")
-    except PackageNotFoundError:
-        return "0.0.0"
+    """Return the installed Imervue (or Imervue_dev) version, or "0.0.0" when unavailable."""
+    for name in _DISTRIBUTIONS:
+        try:
+            return version(name)
+        except PackageNotFoundError:
+            continue
+    return "0.0.0"
+
+
+def seen_marker() -> str:
+    """The version to remember as seen once the notes have been shown.
+
+    The newest of the running version and the newest release entry. Storing
+    the running version alone re-opened the dialog on every launch whenever
+    it sorted below the newest entry: a source checkout ("0.0.0") or the dev
+    channel, whose numbers are lower than the release's.
+    """
+    newest = latest_release()
+    candidates = [current_app_version()] + ([newest.version] if newest else [])
+    return max(candidates, key=_parse_version_key)
 
 
 def latest_release() -> ReleaseEntry | None:

@@ -30,6 +30,8 @@ class _Snapshot:
     document: PaintDocument
     layer_refs: tuple[weakref.ReferenceType, ...]
     arrays: tuple[tuple[weakref.ReferenceType, FrozenPixels], ...]
+    # What produced this state ("Brush", "Gaussian Blur"…), shown in the History dock.
+    label: str = ""
 
     def materialize(self) -> PaintDocument:
         """Return an independent editable document, safe to build on a worker."""
@@ -76,9 +78,10 @@ class UndoStack:
         """Already immutable committed state, or None when the history byte cap disabled it."""
         return self._baseline
 
-    def commit(self, *, regions: tuple[tuple[np.ndarray, DamageRect], ...] | None = None) -> None:
-        """Commit content; optional hints must cover EVERY array changed by the edit."""
-        current = self._capture(regions=regions)
+    def commit(self, *, regions: tuple[tuple[np.ndarray, DamageRect], ...] | None = None,
+               label: str = "") -> None:
+        """Commit content as one step named *label*; hints must cover EVERY changed array."""
+        current = self._capture(regions=regions, label=label)
         if self._baseline is not None:
             self._undo.append(self._baseline)
         discarded = bool(self._redo) or len(self._undo) > self._max_levels
@@ -113,10 +116,33 @@ class UndoStack:
         self._compact()
         self._trim()
 
+    def history(self) -> tuple[list[str], int]:
+        """Labels of every state, oldest first, and the index of the current one.
+
+        Empty (and -1) when the byte cap switched history off.
+        """
+        if self._baseline is None:
+            return [], -1
+        labels = [snapshot.label for snapshot in self._undo]
+        labels.append(self._baseline.label)
+        labels.extend(snapshot.label for snapshot in reversed(self._redo))
+        return labels, len(self._undo)
+
+    def jump_to(self, index: int) -> bool:
+        """Step to state *index* of :meth:`history`; False when out of range or already there."""
+        labels, current = self.history()
+        if not 0 <= index < len(labels) or index == current:
+            return False
+        step = self.undo if index < current else self.redo
+        for _ in range(abs(index - current)):
+            if not step():
+                break
+        return True
+
     def _step(self, source: list[_Snapshot], destination: list[_Snapshot]) -> bool:
         if not source:
             return False
-        current = self._capture()
+        current = self._capture(label=self._baseline.label if self._baseline is not None else "")
         snapshot = source[-1]
         self._restore(snapshot)
         source.pop()
@@ -145,7 +171,7 @@ class UndoStack:
             retained.append(self._baseline)
         self._store.compact(pixels for snapshot in retained for _, pixels in snapshot.arrays)
 
-    def _capture(self, *, regions=None) -> _Snapshot:
+    def _capture(self, *, regions=None, label: str = "") -> _Snapshot:
         previous = {id(ref()): (ref, pixels) for ref, pixels in self._baseline.arrays
                     if ref() is not None} if self._baseline is not None else {}
         damage = ({id(array): (array, rect) for array, rect in regions}
@@ -166,6 +192,7 @@ class UndoStack:
             document=copy.deepcopy(self._document, memo),
             layer_refs=tuple(weakref.ref(layer) for layer in self._document.layers()),
             arrays=tuple(arrays),
+            label=label,
         )
 
     def _restore(self, snapshot: _Snapshot) -> None:

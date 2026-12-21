@@ -38,11 +38,28 @@ class _Viewer:
         self.calls.append(("load", list(images)))
 
 
+class _Store:
+    """The settings dict, except that tags are read from the library they now live in.
+
+    Seeding ``store["image_tags"]`` writes the old flat list, which the tag
+    functions move into the library on their next call.
+    """
+
+    def __getitem__(self, key):
+        if key == "image_tags":
+            from Imervue.user_settings.tags import get_all_tags
+            return get_all_tags()
+        return user_setting_dict[key]
+
+    def __setitem__(self, key, value):
+        user_setting_dict[key] = value
+
+
 @pytest.fixture
 def store(monkeypatch):
     for key in ("image_tags", "albums"):
         monkeypatch.setitem(user_setting_dict, key, {})
-    return user_setting_dict
+    return _Store()
 
 
 @pytest.fixture
@@ -126,18 +143,17 @@ def test_the_submenu_builders_are_reexported():
         assert name in mod.__all__
 
 
-def test_open_tag_album_dialog_execs_the_dialog(monkeypatch):
-    built = []
+def test_open_tag_album_dialog_shows_one_modeless_panel(monkeypatch):
+    """It was modal, so the wall could not be used while tagging."""
+    from types import SimpleNamespace
 
-    class _Fake:
-        def __init__(self, gui):
-            built.append(gui)
-
-        def exec(self):
-            built.append("exec")
-    monkeypatch.setattr(mod, "TagAlbumDialog", _Fake)
-    mod.open_tag_album_dialog("gui")
-    assert built == ["gui", "exec"]
+    from Imervue.gui import modeless
+    shown = []
+    monkeypatch.setattr(modeless, "show_modeless",
+                        lambda owner, key, factory: shown.append((owner, key)) or factory)
+    window = object()
+    mod.open_tag_album_dialog(SimpleNamespace(main_window=window))
+    assert shown == [(window, "tag_album")]
 
 
 # ---------------------------------------------------------------------------

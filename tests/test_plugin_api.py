@@ -86,3 +86,31 @@ def test_a_bundled_plugin_using_api_2_declares_it(plugin):
     if _imports(plugin) & set(_API_2_MODULES):
         assert required_api_version(plugin) >= 2
     check_compatible(plugin)
+
+
+def test_a_plugin_menu_section_routes_its_entries_into_extra_tools(qapp):
+    """Plugins looked Extra Tools submenus up by object name; the host now places them."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMainWindow
+
+    from Imervue.menu.extra_tools_menu import submenu_object_name
+    from Imervue.plugin.plugin_dispatch import MENU_SECTIONS, PluginDispatchMixin, section_menu
+    window = QMainWindow()
+    develop = window.menuBar().addMenu("Develop")
+    develop.setObjectName(submenu_object_name("develop_submenu"))
+    plugins_menu = window.menuBar().addMenu("Plugins")
+    got: list = []
+    placed = SimpleNamespace(plugin_name="a", menu_section="develop", on_build_menu_bar=got.append)
+    default = SimpleNamespace(plugin_name="b", on_build_menu_bar=got.append)
+    unknown = SimpleNamespace(plugin_name="c", menu_section="nowhere", on_build_menu_bar=got.append)
+    host = PluginDispatchMixin()
+    host._plugins = [placed, default, unknown]
+    host.main_window = window
+    try:
+        assert "develop" in MENU_SECTIONS and section_menu(window, "develop") is develop
+        assert section_menu(window, "export") is None and section_menu(None, "develop") is None
+        host.dispatch_build_menu_bar(plugins_menu)
+        assert got == [develop, plugins_menu, plugins_menu]
+    finally:
+        window.deleteLater()

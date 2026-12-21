@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.docks._helpers import _make_glyph_button
 
@@ -65,7 +66,7 @@ class PageDock(QDockWidget):
                 "(no project — File ▸ New Project to start)",
             ),
         )
-        self._status.setStyleSheet("color: #888;")
+        self._status.setStyleSheet(hint_style())
         layout.addWidget(self._status)
 
         self._list = QListWidget()

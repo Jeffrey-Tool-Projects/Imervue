@@ -97,6 +97,11 @@ class MainWindowViewsMixin:
             self._info_dock,
             self._image_issue_dock,
         ]
+        # The path bar and the filter bar stayed on screen in theater mode.
+        for name in ("breadcrumb", "_filter_bar"):
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widgets.append(widget)
         main_tab_bar = self._main_tabs.tabBar()
         if main_tab_bar is not None:
             widgets.append(main_tab_bar)
@@ -109,7 +114,7 @@ class MainWindowViewsMixin:
         self._theater_widgets = widgets
         for w in widgets:
             w.setVisible(False)
-        self._theater_toast("theater_on", "Theater mode — Shift+Tab to exit")
+        self._theater_toast("theater_on", "Theater mode — Shift+Tab or Esc to exit")
 
     def _exit_theater_mode(self, fallback_widgets: list) -> None:
         prev = getattr(self, "_theater_prev_visibility", None)
@@ -122,6 +127,9 @@ class MainWindowViewsMixin:
                 w.setVisible(True)
         self._theater_prev_visibility = None
         self._theater_widgets = None
+        # The menu bar stays hidden on the Paint tab even if it showed when theater mode began.
+        from Imervue.gui.paint_menu_visibility import sync_main_menu_bar
+        sync_main_menu_bar(self)
         # Deep Zoom may have opened or closed while theater mode held the panels.
         chrome = getattr(self, "_deep_zoom_chrome", None)
         if chrome is not None:

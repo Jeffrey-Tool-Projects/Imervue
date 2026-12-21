@@ -566,27 +566,32 @@ class TestExifOrientedSource:
 
 
 class TestCropSave:
-    """``_apply_crop`` writes the cropped image atomically and resets state."""
+    """``_apply_crop`` crops through the recipe and leaves the file alone."""
 
-    def test_apply_crop_writes_file_and_cleans_tmp(self, panel, real_image):
-        from PIL import Image
-
-        p, store = panel
+    def test_apply_crop_sets_the_recipe_crop_and_keeps_the_file(self, panel, real_image):
+        p, _store = panel
+        before = real_image.read_bytes()
         p.bind_to_path(str(real_image))
-        # Select a 40x30 crop region.
+        p._current = Recipe(brightness=0.4)
         p._canvas._crop_rect = (10, 5, 40, 30)
-
         p._apply_crop()
+        assert real_image.read_bytes() == before
+        assert p._current.crop == (10, 5, 40, 30)
+        assert p._current.brightness == 0.4                   # the rest of the recipe stays
+        assert p._canvas.get_crop_rect() is None
 
-        saved = Image.open(str(real_image))
-        assert saved.size == (40, 30)
-        # The atomic .tmp sibling must be gone.
-        assert not (real_image.parent / (real_image.name + ".tmp")).exists()
-        # Recipe is reset because the edit is now baked into the pixels.
-        assert p._current.is_identity()
+    def test_a_second_crop_is_offset_by_the_first(self, panel, real_image):
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._current = Recipe(crop=(10, 5, 40, 30))
+        assert p._ensure_full_canvas()                        # the canvas shows the first crop
+        assert p._canvas.get_base_pil().size == (40, 30)
+        p._canvas._crop_rect = (4, 3, 20, 10)
+        p._apply_crop()
+        assert p._current.crop == (14, 8, 20, 10)
 
-    def test_apply_crop_refuses_to_overwrite_a_raw(self, panel, tmp_path, monkeypatch):
-        """With the full RAW now in Modify, a crop would have written PNG bytes into the .cr2."""
+    def test_a_raw_is_cropped_through_the_recipe_too(self, panel, tmp_path, monkeypatch):
+        """A RAW could not be cropped at all: writing over it was refused."""
         import numpy as np
 
         from Imervue.gpu_image_view.images import image_loader
@@ -595,58 +600,19 @@ class TestCropSave:
         raw = tmp_path / "shot.cr2"
         raw.write_bytes(b"RAW-DATA-THAT-MUST-SURVIVE")
         p, _ = panel
-        shown = []
-        from types import SimpleNamespace
-        monkeypatch.setattr(p._main_gui.main_window, "toast",
-                            SimpleNamespace(info=shown.append), raising=False)
         p.bind_to_path(str(raw))
         p._canvas._crop_rect = (0, 0, 30, 20)
         p._apply_crop()
         assert raw.read_bytes() == b"RAW-DATA-THAT-MUST-SURVIVE"
-        assert shown and "overwritten" in shown[0]
+        assert p._current.crop == (0, 0, 30, 20)
 
-    def test_apply_crop_jpeg_converts_rgba_to_rgb(self, panel, tmp_path):
-        from PIL import Image
-
-        from Imervue.image.recipe import clear_identity_cache
-
-        # A .jpg source is loaded into the canvas as RGBA, so the crop save
-        # must take the RGBA->RGB branch before re-encoding as JPEG.
-        rgb = Image.new("RGB", (60, 50), (120, 30, 200))
-        jpg_path = tmp_path / "shot.jpg"
-        rgb.save(str(jpg_path), format="JPEG")
-        clear_identity_cache()
-
-        p, _ = panel
-        p.bind_to_path(str(jpg_path))
-        assert p._canvas.get_base_pil().mode == "RGBA"
-        p._canvas._crop_rect = (0, 0, 30, 20)
-
-        p._apply_crop()
-
-        saved = Image.open(str(jpg_path))
-        assert saved.mode == "RGB"
-        assert saved.size == (30, 20)
-
-    def test_apply_crop_rolls_back_on_write_failure(self, panel, real_image, monkeypatch):
+    def test_a_tiny_or_missing_crop_does_nothing(self, panel, real_image):
         p, _ = panel
         p.bind_to_path(str(real_image))
-        # A non-identity recipe so we can prove it is NOT reset on failure.
-        p._current = Recipe(brightness=0.4)
-        p._canvas._crop_rect = (0, 0, 40, 30)
-
-        import Imervue.system.atomic_write as mod_save
-
-        def _boom(_src, _dst):
-            raise OSError("disk full")
-
-        monkeypatch.setattr(mod_save.os, "replace", _boom)
-
         p._apply_crop()
-
-        # No leftover .tmp, and the recipe survived (no reset on failure).
-        assert not (real_image.parent / (real_image.name + ".tmp")).exists()
-        assert p._current.brightness == pytest.approx(0.4)
+        p._canvas._crop_rect = (0, 0, 1, 40)
+        p._apply_crop()
+        assert p._current.crop is None
 
     def test_apply_crop_ignores_tiny_region(self, panel, real_image):
         from PIL import Image
@@ -796,16 +762,6 @@ class TestSavesKeepMetadata:
             assert exif.get_ifd(0x8825)[1] == "N"
             assert 0x0112 not in exif           # the saved pixels are upright
             return img.size
-
-    def test_crop_keeps_exif_and_drops_the_orientation(self, panel, tmp_path):
-        from Imervue.image.recipe import clear_identity_cache
-        path = self._photo(tmp_path, orientation=6)     # shown 40x60
-        clear_identity_cache()
-        p, _ = panel
-        p.bind_to_path(str(path))
-        p._canvas._crop_rect = (0, 0, 30, 50)
-        p._apply_crop()
-        assert self._assert_kept(path) == (30, 50)
 
     def test_annotation_save_keeps_exif(self, panel, tmp_path):
         from Imervue.gui.annotation_models import Annotation
@@ -1105,3 +1061,155 @@ def test_another_pictures_edit_on_top_is_left_alone(viewer_stack, sample_file, t
     p._btn_undo.click()  # noqa: SLF001
     assert stack.index() == 1
     assert store.get_for_path(other).exposure == pytest.approx(1.0)
+
+
+def test_an_outside_edit_is_adopted_and_survives_the_next_slider_tick(viewer_stack, sample_file):
+    """A dialog's edit was wiped: the panel committed its stale copy on the next slider move."""
+    from Imervue.image.recipe import Recipe
+    p, store, _stack = viewer_stack
+    path = str(sample_file)
+    p.bind_to_path(path)
+    store.set_for_path(path, Recipe(exposure=0.3, extra={"levels": {"enabled": True}}))
+    p.reload_from_store(path)
+    assert p._exposure.value() == 30  # noqa: SLF001
+    p._contrast.setValue(20)  # noqa: SLF001
+    p._debounce.timeout.emit()  # noqa: SLF001 - commit the slider edit now
+    stored = store.get_for_path(path)
+    assert stored.exposure == pytest.approx(0.3)
+    assert stored.contrast == pytest.approx(0.2)
+    assert stored.extra["levels"] == {"enabled": True}
+
+
+def test_reload_from_store_ignores_another_picture(panel, sample_file, tmp_path):
+    from Imervue.image.recipe import Recipe
+    p, store = panel
+    p.bind_to_path(str(sample_file))
+    other = str(tmp_path / "other.png")
+    store.set_for_path(other, Recipe(exposure=0.8))
+    p.reload_from_store(other)
+    assert p._exposure.value() == 0  # noqa: SLF001
+
+
+class TestOverwriteConfirmation:
+    """Ctrl+S / Overwrite / crop write over the original only after a Yes."""
+
+    def test_declining_leaves_the_original_untouched(self, panel, real_image, monkeypatch):
+        from Imervue.gui import dialog_rows
+        from Imervue.gui.annotation_models import Annotation
+        monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again", lambda *_a: (False, False))
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        before = real_image.read_bytes()
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p._save_annotation()
+        p._canvas._crop_rect = (10, 5, 40, 30)
+        p._apply_crop()
+        assert real_image.read_bytes() == before
+
+    def test_dont_ask_again_skips_the_question(self, panel, real_image, monkeypatch):
+        from Imervue.gui import dialog_rows
+        asked: list[str] = []
+
+        def ask(_parent, title, _text):
+            asked.append(title)
+            return True, True
+
+        monkeypatch.setattr(dialog_rows, "_ask_with_dont_ask_again", ask)
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._save_annotation()
+        p._save_annotation()
+        assert asked == ["Overwrite the original?"]
+
+    def test_ctrl_shift_s_saves_a_copy(self, panel, real_image, monkeypatch):
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        copies: list[bool] = []
+        monkeypatch.setattr(p, "_save_annotation_copy", lambda *_a: copies.append(True))
+        overwrites: list[bool] = []
+        monkeypatch.setattr(p, "_write_over_source", lambda *_a: overwrites.append(True))
+        p._canvas._handle_ctrl_key(Qt.Key.Key_S, True)
+        assert copies == [True]
+        assert overwrites == []
+
+
+class TestAnnotationDrafts:
+    """Unsaved annotations come back with their image; closing knows about them."""
+
+    @staticmethod
+    def _second_image(real_image, tmp_path):
+        other = tmp_path / "second.png"
+        other.write_bytes(real_image.read_bytes())
+        return str(other)
+
+    def test_switching_images_keeps_unsaved_annotations(self, panel, real_image, tmp_path):
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        first = str(real_image)
+        p.bind_to_path(first)
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p.bind_to_path(self._second_image(real_image, tmp_path))
+        assert p.unsaved_annotation_paths() == [first]
+        p.bind_to_path(first)
+        assert len(p._canvas.get_annotations()) == 1
+        assert p.unsaved_annotation_paths() == [first]
+
+    def test_overwriting_bakes_them_and_leaves_nothing_unsaved(self, panel, real_image):
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p._save_annotation()
+        assert p.unsaved_annotation_paths() == []
+        assert p._canvas.get_annotations() == []
+
+    def test_a_saved_copy_counts_until_they_change(self, panel, real_image, tmp_path, monkeypatch):
+        from Imervue.gui import annotation_file_actions
+        from Imervue.gui.annotation_models import Annotation
+        p, _ = panel
+        p.bind_to_path(str(real_image))
+        p._canvas.set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        monkeypatch.setattr(annotation_file_actions, "ask_save_as_path",
+                            lambda *_a: str(tmp_path / "copy.png"))
+        p._save_copy()
+        assert p.unsaved_annotation_paths() == []
+        p._canvas.set_annotations([Annotation(kind="ellipse", points=[(1, 1), (9, 9)])])
+        assert p.unsaved_annotation_paths() == [str(real_image)]
+
+    def test_flush_pending_recipe_stores_the_last_slider_move(self, panel, real_image):
+        p, store = panel
+        p.bind_to_path(str(real_image))
+        p._debounce.setInterval(60_000)
+        p._exposure.setValue(40)
+        p.flush_pending_recipe()
+        assert store.get_for_path(str(real_image)).exposure == pytest.approx(0.4)
+        assert not p._debounce.isActive()
+
+
+
+@pytest.mark.parametrize(("current", "rect", "expected"), [
+    (None, (1, 2, 3, 4), (1, 2, 3, 4)),
+    ((10, 20, 100, 80), (5, 5, 30, 30), (15, 25, 30, 30)),
+    ((0, 0, 50, 50), (0.4, 1.6, 10.2, 9.9), (0, 1, 10, 9)),
+])
+def test_composed_crop(current, rect, expected):
+    from Imervue.gui.develop_canvas_save import composed_crop
+    assert composed_crop(current, rect) == expected
+
+
+def test_show_annotate_page_turns_the_properties_to_annotate(panel):
+    p, _ = panel
+    assert p._property_tabs.currentIndex() == 0          # Develop first
+    p.show_annotate_page()
+    assert p._property_tabs.currentIndex() == 1
+
+
+def test_show_annotate_page_without_the_right_panel_is_harmless(qapp):
+    from unittest.mock import MagicMock
+
+    from Imervue.gui.develop_panel import DevelopPanel
+    p = DevelopPanel(MagicMock())
+    try:
+        p.show_annotate_page()                               # no property tabs yet
+    finally:
+        p.deleteLater()

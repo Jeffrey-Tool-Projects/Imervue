@@ -59,7 +59,10 @@ def test_switching_retranslates_menus_tabs_and_labels(window):
     stale = sorted({text for text in _shown_texts(window) if text in english_only})
     assert stale == []
     language_title = traditional_chinese_word_dict["menu_bar_language"]
+    # Language sits in View now, so it has no menu-bar mnemonic of its own;
+    # the top-level menus get theirs back after the switch.
     assert window.language_menu.title() == language_title
+    assert window._view_menu.title() == f"{traditional_chinese_word_dict['menu_view_title']}(&V)"
 
 
 def test_the_language_menu_switches_without_a_dialog(window, monkeypatch):

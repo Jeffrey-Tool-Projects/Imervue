@@ -565,3 +565,17 @@ def test_color_range_returns_correct_shape():
     mask = color_range_mask(canvas_rgba, (0, 0, 0))
     assert mask.shape == (10, 12)
     assert mask.dtype == np.bool_
+
+
+def test_shift_makes_a_rect_selection_square(state, canvas):
+    ctx, holder = _make_ctx(state)
+    overlays = []
+    tool = RectSelectTool(ctx, overlays.append)
+    shift = 0x02000000
+    tool.handle(_press(1, 1), canvas)
+    tool.handle(PointerEvent(phase="move", x=9, y=3, button=1, modifiers=shift, pressure=1.0),
+                canvas)
+    assert (overlays[-1]["x1"], overlays[-1]["y1"]) == (9, 9)
+    tool.handle(PointerEvent(phase="release", x=9, y=3, button=0, modifiers=shift, pressure=1.0),
+                canvas)
+    assert holder[0][8, 8] and holder[0][8, 2]

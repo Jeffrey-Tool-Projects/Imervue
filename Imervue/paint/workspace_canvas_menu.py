@@ -29,8 +29,8 @@ class CanvasMenuMixin:
     def _build_canvas_context_menu(self):
         """Return the QMenu that ``_show_canvas_context_menu`` pops.
 
-        Surfaces the keyboard-frequent actions (undo / redo / select all
-        / deselect / fit / 100 %). Each entry is wired to the same
+        Surfaces the keyboard-frequent actions (undo / redo, cut / copy /
+        paste / select all / deselect, fit / 100 %). Each entry is wired to the same
         workspace methods the menu / shortcut invokes.
         """
         from PySide6.QtWidgets import QMenu
@@ -43,15 +43,15 @@ class CanvasMenuMixin:
         redo_action.triggered.connect(self.redo)
         redo_action.setEnabled(self._undo_stack.can_redo())
         menu.addSeparator()
-        select_all = menu.addAction(
-            lang.get("paint_edit_select_all", "Select All"),
-        )
-        select_all.triggered.connect(self._select_all_canvas)
-        deselect = menu.addAction(
-            lang.get("paint_edit_deselect", "Deselect"),
-        )
-        deselect.triggered.connect(self._deselect_canvas)
-        deselect.setEnabled(self._has_active_selection())
+        from Imervue.paint import edit_clipboard
+        from Imervue.paint.edit_menu import CLIPBOARD_ACTIONS
+        has_selection = self._has_active_selection()
+        for text_key, english, _action_id, func_name in CLIPBOARD_ACTIONS:
+            action = menu.addAction(lang.get(text_key, english))
+            func = getattr(edit_clipboard, func_name)
+            action.triggered.connect(lambda _checked=False, f=func: f(self))
+            if func_name == "deselect":
+                action.setEnabled(has_selection)
         menu.addSeparator()
         fit = menu.addAction(lang.get("paint_view_fit", "Fit to Window"))
         fit.triggered.connect(self._canvas.reset_view)

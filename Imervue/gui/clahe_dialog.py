@@ -98,4 +98,5 @@ class ClaheDialog(WorkerHostMixin, QDialog):
 def open_clahe(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        ClaheDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, ClaheDialog)

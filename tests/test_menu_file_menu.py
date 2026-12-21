@@ -10,7 +10,7 @@ import sys
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtWidgets import QMainWindow
+from PySide6.QtWidgets import QMainWindow, QMenu
 
 from Imervue.menu import file_menu as fm
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -59,7 +59,8 @@ def _lang(key, fallback=None):
 def test_returns_file_menu_and_adds_two_top_level_menus(window):
     menu = fm.build_file_menu(window)
     titles = [a.text() for a in window.menuBar().actions()]
-    assert titles == [_lang("main_window_current_file"), _lang("main_window_tile_size")]
+    assert titles == [_lang("main_window_current_file"), _lang("menu_edit_title"),
+                      _lang("menu_view_title")]
     assert menu.title() == titles[0]
 
 
@@ -69,9 +70,10 @@ def test_file_menu_entries_in_order(window):
         _lang("menu_new_window", "New Window"), "",
         _lang("main_window_open_image"), _lang("main_window_open_folder"),
         _lang("file_open_in_paint", "Open Current Image in Paint"),
-        _lang("recent_menu_title", "Recent"),
-        _lang("bookmark_title", "Bookmarks"), _lang("tag_album_title", "Tags & Albums"), "",
-        _lang("recycle_bin_title", "Recycle Bin"), _lang("main_window_remove_undo_stack"), "",
+        _lang("recent_menu_title", "Recent"), "",
+        _lang("recycle_bin_title", "Recycle Bin"),
+        _lang("file_menu_commit_pending", "Empty Pending Deletions to Recycle Bin ({count})…").format(
+            count=0), "",
         _lang("file_menu_paste_clipboard", "Paste from Clipboard"),
         _lang("file_menu_clipboard_monitor", "Auto-annotate Clipboard Images"), "",
     ]
@@ -79,7 +81,8 @@ def test_file_menu_entries_in_order(window):
         expected.append(_lang("file_assoc_menu", "File Association"))
     expected += [
         "",
-        _lang("session_menu", "Session"), _lang("workspace_menu", "Workspaces…"),
+        _lang("session_menu", "Session"), _lang("workspace_menu", "Window Layouts…"),
+        _lang("journal_menu", "Restore Overwritten Files…"),
         _lang("ext_editor_menu", "External Editors…"),
         _lang("ext_editor_open_in", "Open in External Editor"), "",
         _lang("shortcut_title", "Keyboard Shortcuts"), _lang("preferences_title", "Preferences"),
@@ -110,10 +113,10 @@ def test_file_entries_trigger_their_handlers(window, monkeypatch):
     by_text = {a.text(): a for a in menu.actions()}
     for key in ("main_window_open_image", "main_window_open_folder"):
         by_text[_lang(key)].trigger()
-    by_text[_lang("bookmark_title", "Bookmarks")].trigger()
+    assert _lang("collections_menu", "Collections") not in by_text   # it is in Library now
     by_text[_lang("preferences_title", "Preferences")].trigger()
     assert seen == [("open_image", window), ("open_folder", window),
-                    ("_open_bookmarks", window), ("_open_preferences", window)]
+                    ("_open_preferences", window)]
 
 
 def test_session_submenu_entries(window):
@@ -126,7 +129,7 @@ def test_session_submenu_entries(window):
 
 def _view_menu(window):
     fm.build_file_menu(window)
-    return window.menuBar().actions()[1].menu()
+    return window.menuBar().actions()[2].menu()
 
 
 def test_view_menu_tile_sizes_then_submenus(window):
@@ -180,3 +183,75 @@ def test_density_submenu_checks_current_padding(qapp, padding, checked):
         assert win.calls == [("tile_padding", 16)]
     finally:
         win.deleteLater()
+
+
+
+# ---------------------------------------------------------------------------
+# Empty Pending Deletions: count in the label, disabled when empty, confirmation
+# ---------------------------------------------------------------------------
+
+def _pending(paths):
+    return [{"mode": "delete", "deleted_paths": list(paths), "restored": False}]
+
+
+def _commit_action(menu):
+    prefix = _lang("file_menu_commit_pending",
+                   "Empty Pending Deletions to Recycle Bin ({count})…").split("(")[0]
+    return next(a for a in menu.actions() if a.text().startswith(prefix))
+
+
+def test_commit_pending_entry_shows_the_count_and_is_disabled_when_empty(window):
+    window.viewer.undo_stack = []
+    menu = fm.build_file_menu(window)
+    action = _commit_action(menu)
+    assert not action.isEnabled()
+    window.viewer.undo_stack = _pending(["a.png", "b.png"])
+    menu.aboutToShow.emit()
+    assert action.isEnabled()
+    assert "(2)" in action.text()
+
+
+def test_commit_pending_asks_before_sending(window, monkeypatch):
+    from Imervue.gui import dialog_rows
+    sent: list = []
+    monkeypatch.setattr(fm, "commit_pending_in_background", sent.append)
+    window.viewer.undo_stack = _pending(["a.png"])
+    asked: list[str] = []
+    monkeypatch.setattr(dialog_rows, "confirm", lambda _p, _t, text: asked.append(text) or False)
+    assert fm.confirm_commit_pending(window) is False
+    assert sent == [] and "1" in asked[0]
+    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: True)
+    assert fm.confirm_commit_pending(window) is True
+    assert sent == [window]
+
+
+def test_commit_pending_with_nothing_pending_asks_nothing(window, monkeypatch):
+    from Imervue.gui import dialog_rows
+    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: pytest.fail("asked"))
+    window.viewer.undo_stack = []
+    assert fm.confirm_commit_pending(window) is False
+
+
+def test_collections_gather_bookmarks_albums_tray_and_favourites(window, monkeypatch):
+    seen = []
+    for name in ("_open_bookmarks", "_open_tag_album", "_open_staging_tray", "_show_favourites"):
+        monkeypatch.setattr(fm, name, lambda ui, n=name: seen.append(n))
+    library = QMenu("Library")
+    collections = fm.add_collections_menu(window, library)
+    assert library.actions()[0].menu() is collections
+    assert collections.title() == _lang("collections_menu", "Collections")
+    actions = collections.actions()
+    assert [a.text() for a in actions] == [
+        _lang("collections_favourites", "Show Favourites"), _lang("bookmark_title", "Bookmarks"),
+        _lang("tag_album_title", "Tags & Albums").replace("&", "&&"),
+        _lang("staging_tray_title", "Staging Tray")]
+    for action in actions:
+        action.trigger()
+    assert seen == ["_show_favourites", "_open_bookmarks", "_open_tag_album", "_open_staging_tray"]
+
+
+def test_show_favourites_sets_the_favourite_rating_condition():
+    calls = []
+    ui = type("UI", (), {"set_filter_condition": lambda self, k, v: calls.append((k, v))})()
+    fm._show_favourites(ui)
+    assert calls == [("rating", "fav")]

@@ -11,18 +11,24 @@ through :func:`tool_shortcut` for its tooltips but never binds them:
 two actions on one key in the same window are ambiguous to Qt, which
 then fires neither. The menu, not the toolbar, holds them because the
 user can hide the toolbar and a hidden widget's shortcuts stop working.
+
+Holding a tool key borrows the tool until the key goes up
+(:mod:`Imervue.paint.spring_tool`); a tap picks it as before.
 """
 from __future__ import annotations
 
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import QEvent, QObject
 from PySide6.QtGui import QKeySequence
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.paint_menu_bar import menu_for
 from Imervue.paint.shortcut_binding import tag_registry_shortcut
+from Imervue.paint.spring_tool import SpringTool
 
 if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
@@ -123,6 +129,7 @@ def populate_tools_menu(workspace: PaintWorkspace) -> None:
         tag_registry_shortcut(action, f"{_REGISTRY_PREFIX}{entry.tool_id}")
         bridge._actions[entry.tool_id] = action   # noqa: SLF001
     bridge.refresh_check_states()
+    bridge.watch_key_releases(workspace)
     # Update the check state whenever the user picks a different tool
     # via the toolbar / shortcut so the menu stays in sync.
     unsubscribe = workspace.state().subscribe(bridge._on_state_event)   # noqa: SLF001
@@ -138,15 +145,63 @@ def populate_tools_menu(workspace: PaintWorkspace) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _now_ms() -> float:
+    return time.monotonic() * 1000.0
+
+
+class _KeyReleaseFilter(QObject):
+    """Hands the canvas's key releases to the bridge, which may end a borrowed tool."""
+
+    def __init__(self, bridge: _ToolsMenuBridge, parent: QObject):
+        super().__init__(parent)
+        self._bridge = bridge
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802 - Qt API
+        if event.type() == QEvent.Type.KeyRelease and not event.isAutoRepeat():
+            self._bridge.key_released(QKeySequence(event.keyCombination()).toString())
+        elif event.type() == QEvent.Type.FocusOut:
+            self._bridge.spring.clear()
+        return False
+
+
 class _ToolsMenuBridge:
     """Routes Tools-menu actions to ToolState.set_tool()."""
 
     def __init__(self, workspace: PaintWorkspace):
         self._workspace = workspace
+        self.spring = SpringTool()
+        self._release_filter = None
 
     def activate(self, tool_id: str) -> None:
-        if not self._workspace.state().set_tool(tool_id):
+        state = self._workspace.state()
+        previous = state.tool
+        if not state.set_tool(tool_id):
             self._workspace._raise_dock_for_tool()
+        self.spring.picked(tool_id, previous, _now_ms())
+
+    def watch_key_releases(self, widget) -> None:
+        """Let go of a held tool key in *widget* to return to the previous tool.
+
+        The workspace sees the canvas's key releases: the canvas passes on
+        every key but Space.
+        """
+        if not isinstance(widget, QObject):
+            return
+        self._release_filter = _KeyReleaseFilter(self, widget)
+        widget.installEventFilter(self._release_filter)
+
+    def tool_for_key(self, key: str) -> str | None:
+        """The tool whose menu action carries *key* ("E", "Shift+R"), or ``None``."""
+        for tool_id, action in self._actions.items():
+            if key and action.shortcut().toString() == key:
+                return tool_id
+        return None
+
+    def key_released(self, key: str) -> None:
+        """A key went up: if it was held to borrow a tool, return to the previous one."""
+        previous = self.spring.released(self.tool_for_key(key), _now_ms())
+        if previous is not None:
+            self._workspace.state().set_tool(previous)
 
     def refresh_check_states(self) -> None:
         active = self._workspace.state().tool
@@ -157,3 +212,11 @@ class _ToolsMenuBridge:
         from Imervue.paint.tool_state import EVENT_TOOL
         if channel == EVENT_TOOL:
             self.refresh_check_states()
+
+
+def tool_display_name(tool: str) -> str:
+    """The translated name of *tool* ("Brush", "Gaussian Blur" …); the id itself when unknown."""
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    key = f"paint_tool_{tool}"
+    fallback = _FALLBACKS.get(key, tool.replace("_", " ").title())
+    return language_wrapper.language_word_dict.get(key, fallback)

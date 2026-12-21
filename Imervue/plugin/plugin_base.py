@@ -70,6 +70,15 @@ class ImervuePlugin:
     # Menu Hooks
     # ===========================
 
+    #: Where the host puts this plugin's menu entries: a tool section (a submenu of
+    #: Image, Library or Tools)
+    #: (one of ``plugin_dispatch.MENU_SECTIONS``: "develop", "effects", "retouch", "batch",
+    #: "library", "views", "workflow", "export", "multi_image"), or "" for the
+    #: Plugins menu. :meth:`on_build_menu_bar` then receives that menu, so a
+    #: plugin no longer looks a tool submenu up by its object name.
+    #: Plugin API 4; an older Imervue ignores it and passes the Plugins menu.
+    menu_section: str = ""
+
     def on_build_menu_bar(self, plugin_menu: QMenu) -> None:
         """Called after the Plugin menu is built.
 
@@ -105,7 +114,7 @@ class ImervuePlugin:
         """Called once after the four built-in tabs (Imervue / Modify / Paint /
         Video Edit) are added to the main window's top-level QTabWidget.
 
-        Puppet and Desktop Pet are opened later from Extra Tools > Workspaces
+        Puppet and Desktop Pet are opened later from Tools > Workspaces
         and appended after the plugin tabs, so find a tab by its widget.
 
         Append your own tab here via ``tabs.addTab(widget, label)``. Plugin

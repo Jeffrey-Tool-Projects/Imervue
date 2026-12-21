@@ -18,6 +18,7 @@ from Imervue.image.in_place_save import (
     can_rewrite_in_place, carried_save_kwargs, in_place_format,
 )
 from Imervue.system.atomic_write import replace_atomically
+from Imervue.system.overwrite_journal import OP_ROTATE, keep_before_overwrite
 from Imervue.image.jpeg_orientation import set_jpeg_orientation
 from Imervue.image.orientation import (
     exif_orientation, read_orientation, transpose_for,
@@ -74,6 +75,7 @@ def _rotate_via_pil(file_path: str, clockwise: bool) -> bool:
             rotated = upright.transpose(
                 Image.Transpose.ROTATE_270 if clockwise else Image.Transpose.ROTATE_90)
             save_kwargs = carried_save_kwargs(img, fmt, file_path)
+        keep_before_overwrite(file_path, OP_ROTATE)   # a re-encode, unlike the EXIF turn
         replace_atomically(file_path, lambda tmp: rotated.save(tmp, format=fmt, **save_kwargs))
     except IMAGE_READ_ERRORS:
         logger.warning("PIL rotation failed for %s", file_path, exc_info=True)

@@ -47,6 +47,56 @@ class _UndoStackOwner(Protocol):
     undo_stack: list[dict]
 
 
+def record_delete_undo(view, action: dict) -> None:
+    """Append a soft-delete *action* to *view*'s delete undo list, stamped with its place in time.
+
+    Deletes and recipe edits (rotate, develop) sit on two stacks. The stamp is
+    how many recipe commands were done when the delete happened, so Ctrl+Z
+    can take back whichever came last (:func:`delete_is_latest`).
+    """
+    manager = getattr(view, "undo_manager", None)
+    action["undo_index"] = manager.index() if manager is not None else 0
+    view.undo_stack.append(action)
+
+
+def announce_delete(view, action: dict) -> None:
+    """Say what was deleted, with an Undo button that restores exactly that delete.
+
+    Deleting on the viewer used to show nothing, so a stray Delete went
+    unnoticed. The button restores the delete only while it is still the
+    newest one; a later delete or a commit to the Recycle Bin makes it a no-op.
+    """
+    toast = getattr(getattr(view, "main_window", None), "toast", None)
+    if toast is None:
+        return
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    lang = language_wrapper.language_word_dict
+    count = len(action.get("deleted_paths", ()))
+
+    def undo_this() -> None:
+        stack = getattr(view, "undo_stack", None)
+        if stack and stack[-1] is action and not action.get("committing"):
+            undo_delete(view)
+
+    toast.success(lang.get("delete_toast_deleted", "Deleted {count} image(s)").format(count=count),
+                  action=(lang.get("toast_undo", "Undo"), undo_this))
+
+
+def delete_is_latest(view) -> bool:
+    """Whether Ctrl+Z should restore the last delete before undoing a recipe command.
+
+    True when the last delete came after every recipe command still done; an
+    entry recorded without a stamp counts as older than every command.
+    """
+    stack = getattr(view, "undo_stack", None)
+    if not stack:
+        return False
+    manager = getattr(view, "undo_manager", None)
+    if manager is None or not manager.canUndo():
+        return True
+    return stack[-1].get("undo_index", -1) >= manager.index()
+
+
 def delete_current_image(main_gui: GPUImageView):
     from Imervue.gpu_image_view.tile_textures import free_tile_textures
 
@@ -62,12 +112,14 @@ def delete_current_image(main_gui: GPUImageView):
     images.pop(deleted_index)
 
     # ===== 存入 undo stack（統一格式）=====
-    main_gui.undo_stack.append({
+    action = {
         "mode": "delete",
         "deleted_paths": [path_to_delete],
         "indices": [deleted_index],
         "restored": False,
-    })
+    }
+    record_delete_undo(main_gui, action)
+    announce_delete(main_gui, action)
 
     # Plugin hook: image deleted
     if hasattr(main_gui.main_window, "plugin_manager"):
@@ -104,12 +156,14 @@ def delete_selected_tiles(main_gui):
     deleted_paths = [path for _idx, path in removed]
     images[:] = [path for path in images if path not in doomed]
 
-    main_gui.undo_stack.append({
+    action = {
         "mode": "delete",
         "deleted_paths": deleted_paths,
         "indices": deleted_indices,
         "restored": False,
-    })
+    }
+    record_delete_undo(main_gui, action)
+    announce_delete(main_gui, action)
 
     # Plugin hook: image deleted
     if hasattr(main_gui.main_window, "plugin_manager"):

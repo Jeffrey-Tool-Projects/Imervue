@@ -11,7 +11,7 @@ from PySide6.QtGui import QKeySequence, QShortcut
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.shortcut_binding import apply_registry_bindings, registry_shortcut
-from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
+from Imervue.paint.shortcut_registry import NEW_CANVAS_SHORTCUT
 
 BRUSH_SIZE_MIN = 1
 BRUSH_SIZE_MAX = 500
@@ -64,8 +64,10 @@ class ShortcutMixin:
                 str(digit),
                 lambda d=digit: self.set_brush_opacity_from_digit(d),
             )
-        self._registry_shortcut("paint.brush.size_dec", lambda: self.step_brush_size(-1))
-        self._registry_shortcut("paint.brush.size_inc", lambda: self.step_brush_size(+1))
+        # The canvas's own [ / ] handler never ran: these shortcuts took the
+        # key first and stepped 1 px without the size readout.
+        self._registry_shortcut("paint.brush.size_dec", lambda: self.bump_brush_size(larger=False))
+        self._registry_shortcut("paint.brush.size_inc", lambda: self.bump_brush_size(larger=True))
         self._shortcut(
             "Shift+[", lambda: self.step_brush_size(-_BRUSH_SIZE_BIG_STEP),
         )
@@ -80,13 +82,15 @@ class ShortcutMixin:
         self._registry_shortcut("paint.layer.move_down", lambda: self._move_active_layer(up=False))
 
     def _bind_view_colour_tab_shortcuts(self) -> None:
-        """View (fit / actual-size), colour (swap / reset), deselect and
-        tab-cycle shortcuts, then the user's remaps from the registry."""
+        """View (fit / actual-size), colour (swap / reset) and tab-cycle
+        shortcuts, then the user's remaps from the registry.
+
+        Deselect (Ctrl+D) is an Edit-menu action with the clipboard verbs.
+        """
         self._registry_shortcut("paint.view.fit", self._fit_view)
         self._registry_shortcut("paint.view.actual_size", self._actual_size_view)
         self._registry_shortcut("paint.color.swap", self._state.swap_colors)
         self._registry_shortcut("paint.color.reset", self._state.reset_colors)
-        self._registry_shortcut("paint.edit.deselect", self._deselect_canvas)
         self._shortcut("Ctrl+Tab", lambda: self.cycle_active_tab(+1))
         self._shortcut("Ctrl+Shift+Tab", lambda: self.cycle_active_tab(-1))
 
@@ -144,6 +148,21 @@ class ShortcutMixin:
             state.set_brush(size=new_size)
             self._refresh_status_line()
         return new_size
+
+    def bump_brush_size(self, *, larger: bool) -> int:
+        """``[`` / ``]``: a proportional step (15 %) shown on the canvas's size readout."""
+        state = getattr(self, "_state", None)
+        if state is None:
+            return 0
+        from Imervue.paint.size_hud_bridge import adjust_brush_size, trigger_size_hud
+        size = adjust_brush_size(state, larger=larger)
+        canvas = getattr(self, "_canvas", None)
+        hud = getattr(canvas, "_size_hud", None)
+        if hud is not None:
+            trigger_size_hud(state, hud)
+            canvas.update()
+        self._refresh_status_line()
+        return size
 
     def cycle_active_layer(self, direction: int) -> int | None:
         """Step the document's active layer index by ``direction``.
@@ -305,8 +324,8 @@ def _welcome_translations(lang: dict) -> dict:
         "recent_label": lang.get("paint_welcome_recent", "Recent"),
         "new_tooltip": lang.get(
             "paint_welcome_new_tooltip",
-            "Open an empty canvas in a new tab ({shortcut})",
-        ).format(shortcut=NEW_TAB_SHORTCUT),
+            "Open an empty canvas of the default size; {shortcut} asks for the size",
+        ).format(shortcut=NEW_CANVAS_SHORTCUT),
         "open_tooltip": lang.get(
             "paint_welcome_open_tooltip",
             "Pick an image or .psd from disk to open in this workspace",

@@ -176,5 +176,7 @@ class StagingTrayDialog(QDialog):
         self.accept()
 
 
-def open_staging_tray(ui: ImervueMainWindow) -> None:
-    StagingTrayDialog(ui).exec()
+def open_staging_tray(ui: ImervueMainWindow):
+    """Open the Staging Tray beside the wall, which stays usable (one per window)."""
+    from Imervue.gui.modeless import show_modeless
+    return show_modeless(ui, "staging_tray", lambda: StagingTrayDialog(ui))

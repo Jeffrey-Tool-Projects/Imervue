@@ -37,6 +37,22 @@ def resolve_thumbnail_size(stored, *, default: int = DEFAULT_THUMBNAIL_SIZE):
     return value if value in VALID_THUMBNAIL_SIZES else default
 
 
+def step_thumbnail_size(current, *, larger: bool):
+    """The next thumbnail size up or down (Ctrl+wheel on the wall); full resolution tops the list.
+
+    Stays put at either end, so a long scroll does not wrap around.
+    """
+    if current is None:
+        return None if larger else VALID_THUMBNAIL_SIZES[-1]
+    sizes = VALID_THUMBNAIL_SIZES
+    if current not in sizes:
+        current = DEFAULT_THUMBNAIL_SIZE
+    index = sizes.index(current) + (1 if larger else -1)
+    if index >= len(sizes):
+        return None
+    return sizes[max(0, index)]
+
+
 def is_active_thumbnail_choice(option, current) -> bool:
     """True if a menu *option* matches the viewer's *current* thumbnail size.
 

@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gpu_image_view.actions.delete import (
     delete_current_image,
+    delete_is_latest,
     delete_selected_tiles,
     undo_delete,
 )
@@ -25,7 +26,7 @@ from Imervue.gpu_image_view.actions.keyboard_actions import (
 )
 from Imervue.gpu_image_view.actions.search_dialog import open_search_dialog
 from Imervue.gpu_image_view.actions.slideshow import open_slideshow_dialog
-from Imervue.gui.annotation_dialog import open_annotation_for_path
+from Imervue.gui.annotation_dialog import annotate_in_modify
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -128,6 +129,9 @@ class KeyActionDispatcher:
             "favorite": lambda: toggle_favorite(view),
             "history_back": self._history_back_toast,
             "history_forward": self._history_forward_toast,
+            "select_all": self._select_all_tiles,
+            "toggle_selection": self._toggle_focused_selection,
+            "parent_folder": self._open_parent_folder,
         }.get(action)
         if handler is None:
             return False
@@ -135,11 +139,12 @@ class KeyActionDispatcher:
         return True
 
     def _do_undo(self) -> None:
+        """Take back the most recent of the last delete and the last recipe command."""
         view = self.view
-        if view.undo_manager.canUndo():
-            view.undo_manager.undo()
-        else:
+        if delete_is_latest(view):
             undo_delete(main_gui=view)
+        elif view.undo_manager.canUndo():
+            view.undo_manager.undo()
 
     def _open_command_palette(self) -> None:
         from Imervue.gui.command_palette import open_command_palette
@@ -318,7 +323,7 @@ class KeyActionDispatcher:
             return
         images = view.model.images
         if images and 0 <= view.current_index < len(images):
-            open_annotation_for_path(view, images[view.current_index])
+            annotate_in_modify(view, images[view.current_index])
 
     def _toggle_histogram(self) -> None:
         view = self.view
@@ -344,11 +349,51 @@ class KeyActionDispatcher:
             view._toggle_bookmark()
 
     def _delete_current(self) -> None:
+        """Delete the selection, the open image, or the tile the keys or pointer are on.
+
+        On the wall Delete needed selection mode; the focused or hovered tile
+        (the same target the rating and label keys use) is deleted now.
+        """
         view = self.view
-        if view.tile_grid_mode and view.tile_selection_mode:
+        if view.tile_grid_mode and view.tile_selection_mode and view.selected_tiles:
             delete_selected_tiles(view)
         elif view.deep_zoom:
             delete_current_image(view)
+        elif view.tile_grid_mode:
+            from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+            targets = resolve_cull_targets(view)
+            if targets:
+                view.selected_tiles = set(targets)
+                delete_selected_tiles(view)
+
+    def _open_parent_folder(self) -> None:
+        """Alt+Up: browse the folder above the current one."""
+        opener = getattr(self.view.main_window, "open_parent_folder", None)
+        if callable(opener):
+            opener()
+
+    def _select_all_tiles(self) -> None:
+        """Ctrl+A on the wall: select every image."""
+        view = self.view
+        if not view.tile_grid_mode:
+            return
+        view.selected_tiles = set(view.model.images)
+        view.tile_selection_mode = bool(view.selected_tiles)
+        view.update()
+
+    def _toggle_focused_selection(self) -> None:
+        """Ctrl+Space on the wall: add or remove the focused (or hovered) tile."""
+        view = self.view
+        if not view.tile_grid_mode:
+            return
+        from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+        selection = set(view.selected_tiles)
+        view.selected_tiles = set()   # resolve the focused / hovered tile itself
+        targets = resolve_cull_targets(view)
+        view.selected_tiles = selection
+        if not targets:
+            return
+        view._input.click_select(targets[0], ctrl=True, shift=False)
 
     # ------------------------------------------------------------------
     # Animation

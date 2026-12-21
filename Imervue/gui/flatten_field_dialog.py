@@ -93,4 +93,5 @@ class FlattenFieldDialog(WorkerHostMixin, QDialog):
 def open_flatten_field(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        FlattenFieldDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, FlattenFieldDialog)

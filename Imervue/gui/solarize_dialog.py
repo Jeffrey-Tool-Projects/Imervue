@@ -137,4 +137,5 @@ def _slider_row(slider: QSlider, label: QLabel) -> QWidget:
 def open_solarize(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        SolarizeDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, SolarizeDialog)

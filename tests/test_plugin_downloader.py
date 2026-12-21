@@ -50,7 +50,15 @@ def test_parse_groups_flat_files_per_plugin():
         "name": "__init__.py",
         "path": "plugins/demo/__init__.py",
         "download_url": f"{pd.RAW_BASE_URL}/plugins/demo/__init__.py",
+        "sha": "",          # the listing entry carried none
+        "size": 0,
     }
+
+
+def test_parse_keeps_the_blob_id_and_size():
+    entry = dict(_blob("plugins/demo/__init__.py"), sha="abc123", size=42)
+    results = pd.parse_plugin_tree(_listing(_tree_entry("plugins/demo"), entry))
+    assert (results[0][2][0]["sha"], results[0][2][0]["size"]) == ("abc123", 42)
 
 
 def test_parse_ignores_other_top_level_directories_and_root_files():
@@ -230,3 +238,46 @@ def test_parse_skips_plugins_and_files_with_unsafe_names():
     ))
     assert _names(results) == [("plugins", "good")]
     assert [f["name"] for f in results[0][2]] == ["__init__.py"]
+
+
+# --- installed state: up to date, update available, missing; sizes ----------------------
+
+from Imervue.plugin import plugin_downloader_installed as pdi  # noqa: E402
+
+
+def test_git_blob_sha_matches_git():
+    # `printf 'hello\n' | git hash-object --stdin`
+    assert pdi.git_blob_sha(b"hello\n") == "ce013625030ba8dba906f756967f9e9ca394464a"
+
+
+def _install(folder, **files):
+    folder.mkdir()
+    for name, data in files.items():
+        (folder / name).write_bytes(data)
+
+
+def test_plugin_state_compares_every_listed_file(tmp_path):
+    folder = tmp_path / "demo"
+    listing = [{"name": "__init__.py", "sha": pdi.git_blob_sha(b"x")},
+               {"name": "demo.py", "sha": pdi.git_blob_sha(b"v2")},
+               {"name": "readme.txt", "sha": ""}]                  # no id: not compared
+    assert pdi.plugin_state(folder, listing) == pdi.STATE_MISSING
+    _install(folder, **{"__init__.py": b"x", "demo.py": b"v1"})
+    assert pdi.plugin_state(folder, listing) == pdi.STATE_UPDATE
+    (folder / "demo.py").write_bytes(b"v2")
+    assert pdi.plugin_state(folder, listing) == pdi.STATE_INSTALLED
+    listing.append({"name": "new.py", "sha": pdi.git_blob_sha(b"n")})  # a file added upstream
+    assert pdi.plugin_state(folder, listing) == pdi.STATE_UPDATE
+
+
+@pytest.mark.parametrize(("total", "expected"), [
+    (0, ""), (100, "1 KB"), (5 * 1024, "5 KB"), (3 * 1024 * 1024 + 400_000, "3.4 MB"),
+])
+def test_format_size(total, expected):
+    assert pdi.format_size(total) == expected
+
+
+def test_state_text():
+    assert pdi.state_text(pdi.STATE_UPDATE) == "Update available"
+    assert pdi.state_text(pdi.STATE_INSTALLED) == "Installed"
+    assert pdi.state_text(pdi.STATE_MISSING) == "Not Installed"

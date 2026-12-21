@@ -110,4 +110,5 @@ def _safe_is_equirect(path: str) -> bool:
 def open_tiny_planet(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        TinyPlanetDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, TinyPlanetDialog)

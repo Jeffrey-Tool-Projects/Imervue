@@ -1,8 +1,10 @@
 """Text tool for the Paint workspace.
 
 A click on the canvas opens a small dialog. The user types the text,
-picks font / size / colour / bold / italic, and on OK the rendered
-glyphs are alpha-composited onto the canvas at the click point.
+picks font / size / colour / bold / italic, and on OK the text goes on a
+new, editable text layer at the click point (:mod:`Imervue.paint.text_layer`;
+Layer > Edit Text… reopens it). Without a workspace it is stamped onto the
+canvas as before.
 """
 from __future__ import annotations
 
@@ -70,18 +72,29 @@ class TextTool:
         options = dialog.options()
         if not options.text:
             return False
-        rendered = render_text(options)
-        composite_onto(
-            canvas, rendered,
-            int(round(evt.x)), int(round(evt.y)),
-            selection=self._selection_provider(),
-        )
+        if not self._add_as_layer(options, evt):
+            rendered = render_text(options)
+            composite_onto(
+                canvas, rendered,
+                int(round(evt.x)), int(round(evt.y)),
+                selection=self._selection_provider(),
+            )
         # Match the foreground state to the colour the user picked so
         # subsequent paint strokes pick up the same shade. Text-tool
         # commit (the dialog OK action) counts as a deliberate pick,
         # so push it into recents.
         self._state.set_foreground(options.color, commit=True)
         return True
+
+    def _add_as_layer(self, options: TextRenderOptions, evt: PointerEvent) -> bool:
+        """Put the text on a new, editable text layer; False without a document to add to."""
+        canvas_widget = getattr(self._parent, "canvas", None)
+        if not callable(canvas_widget):
+            return False
+        from Imervue.paint.text_layer import TextLayerData, add_text_layer
+        data = TextLayerData(options=options, x=int(round(evt.x)), y=int(round(evt.y)))
+        layer = add_text_layer(canvas_widget().document(), data, self._selection_provider())
+        return layer is not None
 
     def cancel(self) -> None:
         # Text commit is a single dialog round-trip — there is no
@@ -165,6 +178,17 @@ class TextToolDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         layout.addWidget(buttons)
+
+    def set_options(self, options: TextRenderOptions) -> None:
+        """Fill the dialog from *options* (Layer > Edit Text…)."""
+        self._text_edit.setPlainText(options.text)
+        self._font_box.setCurrentFont(QFont(options.family))
+        self._size.setValue(int(options.size))
+        self._color = tuple(options.color)
+        self._update_color_button()
+        self._bold.setChecked(bool(options.bold))
+        self._italic.setChecked(bool(options.italic))
+        self._vertical.setChecked(bool(options.vertical))
 
     def options(self) -> TextRenderOptions:
         font = self._font_box.currentFont()

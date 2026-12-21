@@ -39,6 +39,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint import tool_state as ts
 from Imervue.paint.docks._helpers import _make_swatch_button, _paint_swatch
@@ -474,7 +475,7 @@ class PaintOptionsBar(QToolBar):
             "paint_options_no_options",
             "(no options for this tool)",
         ))
-        hint.setStyleSheet("color: #888;")
+        hint.setStyleSheet(hint_style())
         row.addWidget(hint)
         row.addStretch(1)
         return widget

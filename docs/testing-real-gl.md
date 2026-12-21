@@ -20,10 +20,16 @@ closing during a write, damaged image handoff, disk-full and permission errors.
 Failure injection uses real workers/native snapshots and preserves the previous
 valid snapshot and live dirty document.
 
-`scripts/verify_gl_report.py` requires at least ten executed successful cases,
-no skipped/failed/error cases, and a recorded actual GL renderer. The job keeps
-its JUnit report in `real-gl-linux-python312` for seven days and gates dev
-publication. Missing GL support is a failure, not a successful skip. Mesa CI
+All cases run in one process, so a window built after another was torn down is
+covered too. That is how this job found the VRAM probe's heap overrun: PyOpenGL
+gave `glGetIntegerv(TEXTURE_FREE_MEMORY_ATI)` room for one integer, Mesa wrote
+four, and the interpreter crashed later in garbage collection, usually while
+the next window was built. `vram_detect` now reads into a four-integer buffer.
+
+`scripts/verify_gl_report.py` takes one or more reports and requires at least
+ten executed successful cases in all, no skipped/failed/error case in any, and
+a recorded actual GL renderer. The job keeps its JUnit report in
+`real-gl-linux-python312` for seven days and gates dev publication. Missing GL support is a failure, not a successful skip. Mesa CI
 does not substitute for testing a vendor driver's behavior on a local desktop.
 
 Run the same selection locally with a real desktop GL context:

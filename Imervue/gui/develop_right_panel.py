@@ -86,6 +86,12 @@ class DevelopRightPanelMixin(DevelopSaveControlsMixin):
         ))
         return scroll
 
+    def show_annotate_page(self) -> None:
+        """Turn the properties to the Annotate page (E, Modify > Annotate)."""
+        tabs = getattr(self, "_property_tabs", None)
+        if tabs is not None and tabs.count() > 1:
+            tabs.setCurrentIndex(1)
+
     def _refresh_property_page_geometry(self, _index=0):
         """Only the active section contributes to the outer scroll area's height."""
         tabs = self._property_tabs

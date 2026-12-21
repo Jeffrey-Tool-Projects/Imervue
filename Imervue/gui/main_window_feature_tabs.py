@@ -26,6 +26,11 @@ def _blank_page() -> QWidget:
     return page
 
 
+def video_tab_title(base: str, percent: int) -> str:
+    """The Video Edit tab text: "<base> 42%" while an export runs (``percent`` >= 0)."""
+    return f"{base} {percent}%" if percent >= 0 else base
+
+
 class MainWindowFeatureTabsMixin:
     """On-demand workspace tabs of the main window; see the module docstring."""
 
@@ -55,7 +60,18 @@ class MainWindowFeatureTabsMixin:
             self._video_edit = VideoEditWorkspace(
                 self._video_page, current_video=self._viewer_current_path)
             self._video_page.layout().addWidget(self._video_edit)
+            self._video_edit.export_progress.connect(self._show_video_export_progress)
         return self._video_edit
+
+    def _show_video_export_progress(self, percent: int) -> None:
+        """Show a running export's percentage on the Video Edit tab, so it is seen from any tab."""
+        index = self._main_tabs.indexOf(self._video_page)
+        if index < 0:
+            return
+        base = getattr(self, "_video_tab_title", None)
+        if base is None:
+            base = self._video_tab_title = self._main_tabs.tabText(index)
+        self._main_tabs.setTabText(index, video_tab_title(base, percent))
 
     def _viewer_current_path(self) -> str | None:
         """The file the viewer has open in Deep Zoom, or None on the thumbnail wall."""
@@ -64,6 +80,17 @@ class MainWindowFeatureTabsMixin:
         if viewer.tile_grid_mode or not 0 <= viewer.current_index < len(images):
             return None
         return images[viewer.current_index]
+
+    def edit_video(self, path: str) -> None:
+        """Open *path* in the Video Edit tab (right-click "Edit Video", or a drop on that tab)."""
+        self._main_tabs.setCurrentWidget(self._video_page)
+        workspace = self.video_edit_workspace
+        if workspace.source != str(path):
+            workspace.load(str(path))
+
+    def video_tab_is_current(self) -> bool:
+        """Whether the Video Edit tab is the one showing."""
+        return self._main_tabs.currentWidget() is self._video_page
 
     def _on_video_tab_shown(self) -> None:
         """Build the workspace, and pick up the viewer's video when nothing is loaded yet."""
@@ -116,7 +143,7 @@ class MainWindowFeatureTabsMixin:
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.setIcon(button.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
         button.setToolTip(language_wrapper.language_word_dict.get(
-            "feature_tab_close", "Close this tab (reopen it from Extra Tools > Workspaces)"))
+            "feature_tab_close", "Close this tab (reopen it from Tools > Workspaces)"))
         button.clicked.connect(lambda: self.close_feature_tab(page))
         return button
 

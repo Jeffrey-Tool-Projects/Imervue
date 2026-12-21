@@ -4,6 +4,7 @@ Instructions menu with a shortcut cheat-sheet dialog.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
@@ -35,61 +37,83 @@ def _mouse_shortcuts() -> list[tuple[str, str]]:
     ]
 
 
+# The Keyboard tab: a tuple names the remappable actions (``DEFAULT_SHORTCUTS``
+# of the shortcut editor) whose current keys the row shows; a string is a key
+# the viewer handles itself. Ordered so related keys cluster: core →
+# rating / label → navigation → view modes → advanced → animation.
+KEYBOARD_ROWS: tuple[tuple[tuple[str, ...] | str, str], ...] = (
+    # --- Core ---
+    ("Esc", "keyboard_control_esc_tip"),
+    (("fullscreen",), "keyboard_f_tip"),
+    (("rotate_cw", "rotate_ccw"), "keyboard_r_tip"),
+    (("reset_view",), "keyboard_home_tip"),
+    (("edit",), "keyboard_e_tip"),
+    (("slideshow",), "keyboard_slideshow_tip"),
+    (("tags",), "keyboard_t_tip"),
+    (("histogram",), "keyboard_h_tip"),
+    (("fit_width", "fit_height"), "keyboard_w_tip"),
+    (("bookmark",), "keyboard_b_tip"),
+    (("delete",), "keyboard_control_delete_tip"),
+    (("copy",), "keyboard_ctrl_c_tip"),
+    (("paste",), "keyboard_ctrl_v_tip"),
+    (("undo",), "keyboard_undo_tip"),
+    (("redo_alt",), "keyboard_redo_tip"),
+    (("search", "search_alt"), "keyboard_search_tip"),
+    # --- Rating + colour labels ---
+    ("1 ~ 5", "keyboard_rating_tip"),
+    (("favorite",), "keyboard_favorite_tip"),
+    ("F1 ~ F5", "keyboard_color_label_tip"),
+    # --- Navigation ---
+    ("\u2190 \u2192", "keyboard_arrow_lr_tip"),
+    ("\u2191 \u2193 \u2190 \u2192", "keyboard_arrow_tile_tip"),
+    ("Ctrl+Shift+\u2190 / \u2192", "keyboard_cross_folder_tip"),
+    (("history_back", "history_forward"), "keyboard_history_tip"),
+    (("goto",), "keyboard_goto_tip"),
+    (("random_image",), "keyboard_random_tip"),
+    # --- View modes ---
+    (("theater",), "keyboard_theater_tip"),
+    ("Ctrl+L", "keyboard_list_mode_tip"),
+    (("split_view",), "keyboard_split_view_tip"),
+    (("dual_page", "dual_page_rtl"), "keyboard_dual_page_tip"),
+    (("multi_monitor",), "keyboard_multi_monitor_tip"),
+    # --- Advanced overlays ---
+    ("F8  /  Ctrl+F8", "keyboard_osd_tip"),
+    (("pixel_view",), "keyboard_pixel_view_tip"),
+    (("color_mode_cycle",), "keyboard_color_mode_tip"),
+    # --- Culling (Pick / Reject / Unflag) ---
+    (("cull_pick",), "keyboard_cull_pick_tip"),
+    (("cull_reject",), "keyboard_cull_reject_tip"),
+    (("cull_unflag",), "keyboard_cull_unflag_tip"),
+    # --- Productivity ---
+    (("command_palette",), "keyboard_command_palette_tip"),
+    (("macro_replay",), "keyboard_macro_replay_tip"),
+    # --- Animation ---
+    (("anim_toggle",), "keyboard_anim_play_tip"),
+    (("anim_prev", "anim_next"), "keyboard_anim_frame_tip"),
+    (("anim_slower", "anim_faster"), "keyboard_anim_speed_tip"),
+)
+
+
+def keys_text(spec: tuple[str, ...] | str, key_of) -> str:
+    """What the Keys column shows for *spec*: the fixed text, or each action's key.
+
+    *key_of* maps an action id to its current key text ("" when unbound); an
+    unbound action is left out, and a row with none left shows an en dash.
+    """
+    if isinstance(spec, str):
+        return spec
+    keys = [key for key in (key_of(action) for action in spec) if key]
+    return "  /  ".join(keys) if keys else "\u2013"
+
+
 def _keyboard_shortcuts() -> list[tuple[str, str]]:
-    # Ordered so related shortcuts cluster: core → rating/label → navigation
-    # → view modes → advanced → animation. Keep this in sync with
-    # DEFAULT_SHORTCUTS in shortcut_settings_dialog.py.
-    return [
-        # --- Core ---
-        ("Esc", "keyboard_control_esc_tip"),
-        ("F", "keyboard_f_tip"),
-        ("R / Shift+R", "keyboard_r_tip"),
-        ("Home", "keyboard_home_tip"),
-        ("E", "keyboard_e_tip"),
-        ("S", "keyboard_slideshow_tip"),
-        ("T", "keyboard_t_tip"),
-        ("H", "keyboard_h_tip"),
-        ("W / Shift+W", "keyboard_w_tip"),
-        ("B", "keyboard_b_tip"),
-        ("Delete", "keyboard_control_delete_tip"),
-        ("Ctrl+C", "keyboard_ctrl_c_tip"),
-        ("Ctrl+V", "keyboard_ctrl_v_tip"),
-        ("Ctrl+Z", "keyboard_undo_tip"),
-        ("Ctrl+Shift+Z", "keyboard_redo_tip"),
-        ("Ctrl+F  /  /", "keyboard_search_tip"),
-        # --- Rating + colour labels ---
-        ("1 ~ 5", "keyboard_rating_tip"),
-        ("0", "keyboard_favorite_tip"),
-        ("F1 ~ F5", "keyboard_color_label_tip"),
-        # --- Navigation ---
-        ("\u2190 \u2192", "keyboard_arrow_lr_tip"),
-        ("\u2191 \u2193 \u2190 \u2192", "keyboard_arrow_tile_tip"),
-        ("Ctrl+Shift+\u2190 / \u2192", "keyboard_cross_folder_tip"),
-        ("Alt+\u2190 / \u2192", "keyboard_history_tip"),
-        ("Ctrl+G", "keyboard_goto_tip"),
-        ("X", "keyboard_random_tip"),
-        # --- View modes ---
-        ("Shift+Tab", "keyboard_theater_tip"),
-        ("Ctrl+L", "keyboard_list_mode_tip"),
-        ("Shift+S", "keyboard_split_view_tip"),
-        ("Shift+D  /  Ctrl+Shift+D", "keyboard_dual_page_tip"),
-        ("Ctrl+Shift+M", "keyboard_multi_monitor_tip"),
-        # --- Advanced overlays ---
-        ("F8  /  Ctrl+F8", "keyboard_osd_tip"),
-        ("Shift+P", "keyboard_pixel_view_tip"),
-        ("Shift+M", "keyboard_color_mode_tip"),
-        # --- Culling (Pick / Reject / Unflag) ---
-        ("P", "keyboard_cull_pick_tip"),
-        ("Shift+X", "keyboard_cull_reject_tip"),
-        ("U", "keyboard_cull_unflag_tip"),
-        # --- Productivity ---
-        ("Ctrl+Shift+P", "keyboard_command_palette_tip"),
-        ("Alt+M", "keyboard_macro_replay_tip"),
-        # --- Animation ---
-        ("Space", "keyboard_anim_play_tip"),
-        (",  /  .", "keyboard_anim_frame_tip"),
-        ("[  /  ]", "keyboard_anim_speed_tip"),
-    ]
+    """The Keyboard tab's rows, with the keys as the user has bound them now."""
+    from Imervue.gui.shortcut_settings_dialog import shortcut_manager
+
+    def key_of(action: str) -> str:
+        return shortcut_manager.key_to_string(*shortcut_manager.get_key(action))
+
+    return [(keys_text(spec, key_of), tip) for spec, tip in KEYBOARD_ROWS]
 
 
 # ===========================
@@ -169,7 +193,7 @@ class ShortcutDialog(QDialog):
             if row < len(shortcuts) - 1:
                 line = QFrame()
                 line.setFrameShape(QFrame.Shape.HLine)
-                line.setStyleSheet("QFrame { color: #333; }")
+                line.setStyleSheet("QFrame { color: palette(mid); }")
                 grid.addWidget(line, row, 0, 1, 2,
                                Qt.AlignmentFlag.AlignBottom)
 
@@ -184,12 +208,15 @@ class ShortcutDialog(QDialog):
 
 def build_tip_menu(ui_we_want_to_set: ImervueMainWindow):
     tip_menu = ui_we_want_to_set.menuBar().addMenu(
-        language_wrapper.language_word_dict.get("main_window_tip_menu", "Instructions")
+        language_wrapper.language_word_dict.get("menu_help_title", "Help")
     )
+    tip_menu.setObjectName("menu.help")
+    # Plugins goes before Help when it is built later (plugin_menu.build_plugin_menu).
+    ui_we_want_to_set._help_menu = tip_menu
 
-    action = tip_menu.addAction(
+    action = tip_menu.addAction(mnemonic_safe(
         language_wrapper.language_word_dict.get("tip_show_shortcuts", "Keyboard & Mouse Shortcuts")
-    )
+    ))
     action.triggered.connect(lambda: _show_dialog(ui_we_want_to_set))
 
     whats_new_action = tip_menu.addAction(
@@ -240,11 +267,21 @@ def _show_onboarding(ui: ImervueMainWindow) -> None:
 
 
 def _generate_error_report(ui: ImervueMainWindow) -> None:
-    from Imervue.system.error_report import build_report
+    """Ask where to save the bundle (it used to land silently in the app folder), then build it."""
+    from PySide6.QtWidgets import QFileDialog
+
+    from Imervue.gui.file_filters import name_filter
+    from Imervue.system.error_report import build_report, default_report_path
+    from Imervue.system.file_manager import reveal_or_warn
 
     lang = language_wrapper.language_word_dict
+    chosen, _ = QFileDialog.getSaveFileName(
+        ui, lang.get("error_report_action", "Generate Support Bundle…"),
+        str(Path.home() / default_report_path().name), name_filter("ZIP", [".zip"]))
+    if not chosen:
+        return
     try:
-        path = build_report()
+        path = build_report(chosen)
     except (OSError, ValueError) as exc:
         if hasattr(ui, "toast"):
             ui.toast.error(
@@ -252,11 +289,13 @@ def _generate_error_report(ui: ImervueMainWindow) -> None:
             )
         return
     if hasattr(ui, "toast"):
-        ui.toast.info(
+        ui.toast.success(
             lang.get(
                 "error_report_done",
                 "Support bundle saved to {path}",
             ).format(path=path),
+            action=(lang.get("video_edit_show_in_folder", "Show in Folder"),
+                    lambda: reveal_or_warn(str(path))),
         )
 
 

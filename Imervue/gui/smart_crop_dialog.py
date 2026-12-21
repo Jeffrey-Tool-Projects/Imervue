@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.gui.export_source import recipe_base_image
-from Imervue.image.recipe import Recipe
+from Imervue.gpu_image_view.actions.recipe_commands import commit_recipe, working_recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.image.saliency import CropSuggestion, suggest_crops
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -96,12 +96,9 @@ class SmartCropDialog(QDialog):
         if suggestion is None:
             self.reject()
             return
-        recipe = recipe_store.get_for_path(self._path) or Recipe()
+        recipe = working_recipe(self._path)
         recipe.crop = (suggestion.x, suggestion.y, suggestion.w, suggestion.h)
-        recipe_store.set_for_path(self._path, recipe)
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook(self._path)
+        commit_recipe(self._viewer, self._path, recipe, "Smart Crop")
         self.accept()
 
 

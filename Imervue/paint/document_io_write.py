@@ -53,11 +53,23 @@ def _document_to_arrays(document: PaintDocument) -> dict[str, np.ndarray]:
             else int(document.reference_layer_index())
         ),
     }
+    _add_animation(document, arrays, metadata)
     arrays["_metadata"] = np.array(json.dumps(metadata))
     selection = document.selection()
     if selection is not None:
         arrays["selection"] = selection
     return arrays
+
+
+def _add_animation(document: PaintDocument, arrays: dict, metadata: dict) -> None:
+    """The Animation dock's frames, as ``anim_frame_<i>`` arrays; nothing without frames."""
+    timeline = getattr(document, "animation", None)
+    if timeline is None or not timeline.frames:
+        return
+    for i, frame in enumerate(timeline.frames):
+        arrays[f"anim_frame_{i}"] = frame.image
+    metadata["animation"] = {"frames": len(timeline.frames), "fps": int(timeline.fps),
+                             "current": int(timeline.current_index)}
 
 
 def _layer_meta(layer) -> dict:
@@ -95,6 +107,8 @@ def _layer_meta(layer) -> dict:
             if layer.vector_data is not None else None
         ),
         "color_label": layer.color_label,
+        # The words of a text layer, so Layer > Edit Text… still works after a reload.
+        "text": layer.text_data.to_dict() if layer.text_data is not None else None,
     }
 
 

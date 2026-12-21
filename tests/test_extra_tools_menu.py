@@ -53,6 +53,7 @@ def test_cvd_off_action_clears_the_mode(monkeypatch):
 _SUBMENU_KEYS = (
     "batch_submenu", "library_submenu", "views_submenu", "workflow_submenu",
     "export_submenu", "develop_submenu", "retouch_submenu", "multi_image_submenu",
+    "workspaces_submenu", "effects_submenu",
 )
 
 
@@ -66,6 +67,9 @@ def test_add_submenu_titles_and_names_the_submenu():
     class _Sub:
         def setObjectName(self, name):  # noqa: N802 - Qt API
             self.name = name
+
+        def setToolTipsVisible(self, visible):  # noqa: N802 - Qt API
+            self.tips = visible
 
     def add_menu(title):
         sub = _Sub()
@@ -91,15 +95,36 @@ def test_built_menu_exposes_every_submenu_by_object_name(qapp):
 
     window = QMainWindow()
     try:
-        extra_tools_menu.build_extra_tools_menu(window)
+        image, library, tools = extra_tools_menu.build_extra_tools_menu(window)
         lang = language_wrapper.language_word_dict
-        top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
-        assert top is not None
-        assert top.title() == lang.get("extra_tools_menu", "Extra Tools")
+        assert [a.text() for a in window.menuBar().actions()] == [
+            lang.get("menu_image_title", "Image"), lang.get("menu_library_title", "Library"),
+            lang.get("menu_tools_title", "Tools")]
+        assert window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME) is tools
+        assert image.objectName() == extra_tools_menu.IMAGE_MENU_OBJECT_NAME
+        assert library.objectName() == extra_tools_menu.LIBRARY_MENU_OBJECT_NAME
+        homes = {"develop_submenu": image, "effects_submenu": image, "retouch_submenu": image,
+                 "multi_image_submenu": image, "library_submenu": library,
+                 "workflow_submenu": library, "workspaces_submenu": tools,
+                 "batch_submenu": tools, "views_submenu": tools, "export_submenu": tools}
+        assert set(homes) == set(_SUBMENU_KEYS)
         for key in _SUBMENU_KEYS:
             sub = window.findChild(QMenu, extra_tools_menu.submenu_object_name(key))
             assert sub is not None, key
-            assert sub.parent() is top
+            assert sub.parent() is homes[key], key
             assert sub.actions(), key
+    finally:
+        window.deleteLater()
+
+
+def test_library_head_fills_the_top_of_library(qapp):
+    from PySide6.QtWidgets import QMainWindow
+
+    window = QMainWindow()
+    try:
+        _image, library, _tools = extra_tools_menu.build_extra_tools_menu(
+            window, library_head=lambda menu: menu.addAction("Collections"))
+        texts = [a.text() for a in library.actions()]
+        assert texts[0] == "Collections" and library.actions()[1].isSeparator()
     finally:
         window.deleteLater()

@@ -9,6 +9,7 @@ from Imervue.menu.right_click_library import _bookmark_action
 from Imervue.menu.right_click_navigation import _compare_action
 from Imervue.menu.right_click_current import _copy_image_action
 from Imervue.menu.right_click_current import _copy_path_action
+from Imervue.menu.right_click_current import _edit_video_action
 from Imervue.menu.right_click_edit import _delete_action
 from Imervue.menu.right_click_library import _events_action
 from Imervue.menu.right_click_current import _export_action
@@ -138,6 +139,7 @@ def right_click_context_menu(main_gui: GPUImageView, global_pos, local_pos):
     build_right_click_menu.addSeparator()
 
     _modify_submenu(main_gui, build_right_click_menu)
+    _edit_video_action(main_gui, build_right_click_menu)
     _batch_actions(main_gui, build_right_click_menu)
     _staging_tray_actions(main_gui, build_right_click_menu)
     _delete_action(main_gui, build_right_click_menu)

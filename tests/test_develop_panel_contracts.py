@@ -7,7 +7,6 @@ navigation, deletion, slider handlers and commit guard of
 """
 from __future__ import annotations
 
-from types import SimpleNamespace
 
 import pytest
 from PySide6.QtGui import QColor, QFont
@@ -238,19 +237,6 @@ class TestCommitGuard:
 class TestOverwriteReloads:
     """Crop and save bake the recipe into the file, reset it and reload the viewer."""
 
-    def test_crop_resets_the_patched_store_and_reloads(self, panel, real_image, opened):
-        p, store = panel
-        store.set_for_path(str(real_image), Recipe(brightness=0.2))
-        p.bind_to_path(str(real_image))
-        p._canvas._crop_rect = (0, 0, 50, 40)
-        p._apply_crop()
-        assert store.get_for_path(str(real_image)) in (None, Recipe())
-        assert p._committed.is_identity() and p._current.is_identity()
-        assert opened == [str(real_image)]
-        p._main_gui._clear_deep_zoom.assert_called_once_with()
-        assert p._canvas_source_path == str(real_image)
-        assert p._canvas.get_crop_rect() is None
-
     def test_crop_without_a_region_writes_nothing(self, panel, real_image, opened):
         p, _ = panel
         p.bind_to_path(str(real_image))
@@ -275,11 +261,6 @@ class TestOverwriteReloads:
         monkeypatch.setattr(image_loader, "open_path", _boom)
         p, _ = panel
         p.bind_to_path(str(real_image))
-        p._canvas._crop_rect = (0, 0, 50, 40)
-        with caplog.at_level("ERROR", logger="Imervue.develop_panel"):
-            p._apply_crop()
-        assert "Viewer reload after crop failed" in caplog.text
-        caplog.clear()
         with caplog.at_level("ERROR", logger="Imervue.develop_panel"):
             p._save_annotation()
         assert "Viewer reload after annotation save failed" in caplog.text
@@ -292,11 +273,6 @@ class TestOverwriteReloads:
         assert store.get_for_path(str(real_image)) in (None, Recipe())
         assert p._current.is_identity()
         assert opened == [str(real_image)]
-
-    def test_cannot_overwrite_warning_needs_a_window_toast(self, panel, monkeypatch):
-        p, _ = panel
-        monkeypatch.setattr(p, "_main_gui", SimpleNamespace(main_window=None))
-        p._warn_cannot_overwrite()                    # no toast: silently skipped
 
 
 class TestNavigationAndDelete:

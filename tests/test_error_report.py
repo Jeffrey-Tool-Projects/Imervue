@@ -200,3 +200,48 @@ def test_build_report_never_contains_pet_credentials(tmp_path):
         blob = b"".join(zf.read(name) for name in zf.namelist())
     assert _FAKE_TOKEN.encode() not in blob
     assert _FAKE_OAUTH.encode() not in blob
+
+
+def test_the_bundle_carries_this_run_and_the_previous_run_log(tmp_path, monkeypatch):
+    """A crash's traceback is in the previous run's log; the bundle had only the current one."""
+    from Imervue.system import error_report, log_setup
+    logs = tmp_path / "logs"
+    logs.mkdir()
+    (logs / "imervue.log").write_text("now running", encoding="utf-8")
+    (logs / "imervue.previous.log").write_text("Traceback: crashed last time", encoding="utf-8")
+    monkeypatch.setattr(log_setup, "current_log_file", lambda: logs / "imervue.log")
+    assert error_report.log_files() == [("imervue.log", logs / "imervue.log"),
+                                        ("imervue.previous.log", logs / "imervue.previous.log")]
+    out = build_report(tmp_path / "bundle.zip")
+    with zipfile.ZipFile(out) as zf:
+        assert zf.read("imervue.log").decode() == "now running"
+        assert "crashed last time" in zf.read("imervue.previous.log").decode()
+
+
+def test_a_missing_previous_log_is_left_out(tmp_path, monkeypatch):
+    from Imervue.system import log_setup
+    (tmp_path / "imervue.log").write_text("only this run", encoding="utf-8")
+    monkeypatch.setattr(log_setup, "current_log_file", lambda: tmp_path / "imervue.log")
+    out = build_report(tmp_path / "bundle.zip")
+    with zipfile.ZipFile(out) as zf:
+        assert "imervue.previous.log" not in zf.namelist()
+
+
+def test_the_help_menu_asks_where_to_save_and_offers_the_folder(qapp, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QFileDialog
+
+    from Imervue.menu import tip_menu
+    calls: list = []
+    toast = SimpleNamespace(success=lambda text, action=None: calls.append((text, action)),
+                            error=lambda text: calls.append(("error", text)))
+    ui = SimpleNamespace(toast=toast)
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: ("", ""))
+    tip_menu._generate_error_report(ui)                  # cancelled: nothing written
+    assert calls == [] and not list(tmp_path.glob("*.zip"))
+    target = tmp_path / "mine.zip"
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *a, **k: (str(target), ""))
+    tip_menu._generate_error_report(ui)
+    (text, (label, _reveal)), = calls
+    assert target.exists() and str(target) in text and label == "Show in Folder"

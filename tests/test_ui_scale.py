@@ -207,7 +207,8 @@ def test_no_stylesheet_in_the_app_hard_codes_a_pixel_font_size():
     import re
     from pathlib import Path
     root = Path(__file__).resolve().parents[1] / "Imervue"
-    literal = re.compile(r"font-size:\s*\d+px")
+    # A literal ``QFont.setPixelSize(N)`` has the same problem (the viewer overlays had 12).
+    literal = re.compile(r"font-size:\s*\d+px|setPixelSize\(\d+\)")
     offenders = [
         f"{path.relative_to(root)}:{number}"
         for path in sorted(root.rglob("*.py"))
@@ -219,7 +220,8 @@ def test_no_stylesheet_in_the_app_hard_codes_a_pixel_font_size():
 
 def test_a_hint_label_built_at_a_larger_scale_gets_larger_text(qapp):
     from Imervue.gui.preferences_dialog import _hint_label_style
+    from Imervue.gui.muted_text import muted_text_color
     user_setting_dict["ui_scale_percent"] = 100
-    assert _hint_label_style() == "color: #888; font-size: 11px;"
+    assert _hint_label_style() == f"color: {muted_text_color()}; font-size: 11px;"
     user_setting_dict["ui_scale_percent"] = 200
-    assert _hint_label_style() == "color: #888; font-size: 22px;"
+    assert _hint_label_style() == f"color: {muted_text_color()}; font-size: 22px;"

@@ -60,6 +60,7 @@ class Layer:
     color_label: str | None = None   # one of LAYER_LABELS or None for "no label"
     tone: Any = None             # ToneSettings | None — render layer as halftone at composite
     binary: Any = None           # BinarySettings | None — 1-bit ink-or-transparent render
+    text_data: Any = None        # TextLayerData | None — editable text; image is the render
 
     @property
     def effective_mask(self) -> np.ndarray | None:

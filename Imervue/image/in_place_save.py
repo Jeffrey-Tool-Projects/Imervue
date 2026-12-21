@@ -28,6 +28,7 @@ from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.image.recipe_store import carry_recipe
 from Imervue.image.webp_exif import update_webp_exif
 from Imervue.system.atomic_write import replace_atomically
+from Imervue.system.overwrite_journal import OP_EDIT, OP_METADATA, keep_before_overwrite
 
 _IN_PLACE_FORMATS: dict[str, str] = {
     ".png": "PNG",
@@ -199,16 +200,20 @@ def save_over_source(path: str | Path, edited: Image.Image) -> None:
     *edited* holds pixels as the viewer decodes them — upright and in sRGB —
     so the source's orientation and ICC profile are not carried; its EXIF
     (camera, capture date, GPS), DPI, XMP, PNG text and compression are. The
-    file is replaced in one step, so a failed save leaves it whole. Raises
+    file is replaced in one step, so a failed save leaves it whole, and a copy
+    of it goes to the overwrite journal first (File > Restore Overwritten
+    Files…). Raises
     ``ValueError`` for a file :func:`can_rewrite_in_place` refuses, and what
     Pillow raises (``IMAGE_READ_ERRORS``) when the save fails.
     """
     if not can_rewrite_in_place(path):
         raise ValueError(f"{path} can't be saved back whole")
+    keep_before_overwrite(path, OP_EDIT)
     save_edited_copy(path, edited, path)
 
 
-def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str | Path) -> None:
+def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str | Path,
+                     *, format_from: str | Path | None = None) -> None:
     """Write *edited*, made from *source_path*, to *target* with the source's metadata.
 
     The format follows *target*'s extension. A target in the source's own
@@ -216,11 +221,12 @@ def save_edited_copy(source_path: str | Path, edited: Image.Image, target: str |
     gets the descriptive EXIF and DPI, which every writable format can hold.
     An unreadable source just contributes nothing. Written in one step.
     Raises ``ValueError`` for a *target* extension Imervue can't write, and
-    what Pillow raises when the save fails.
+    what Pillow raises when the save fails. *format_from* names the real
+    target when *target* is a staging file.
     """
-    fmt = in_place_format(target)
+    fmt = in_place_format(format_from or target)
     if fmt is None:
-        raise ValueError(f"can't write {target}: unsupported extension")
+        raise ValueError(f"can't write {format_from or target}: unsupported extension")
     kwargs = _edited_save_kwargs(source_path, fmt)
     out = edited
     if fmt == "JPEG":
@@ -295,6 +301,7 @@ def rewrite_exif(path: str | Path, update: Callable[[Image.Exif], None]) -> None
     rewritten = rewriter(Path(path).read_bytes(), update)
 
     def write() -> bool:
+        keep_before_overwrite(path, OP_METADATA)
         replace_atomically(path, lambda tmp: tmp.write_bytes(rewritten))
         return True
 

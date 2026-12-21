@@ -58,6 +58,108 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261221-59 | 2026-12-21 | Closed: the interpreter-check hang and the C++ port list | #done #housekeeping | [2026-12](2026-12.md) |
+| U-20261221-58 | 2026-12-21 | The macOS x86_64 wheels are loaded on an Intel Mac in CI | #done #ci #native | [2026-12](2026-12.md) |
+| U-20261221-57 | 2026-12-21 | Settings profiles split out of user_setting_dict | #quality #settings | [2026-12](2026-12.md) |
+| U-20261221-56 | 2026-12-21 | Menu bar: File, Edit, View, Image, Library, Tools, Plugins, Help | #done #ux #menus | [2026-12](2026-12.md) |
+| U-20261221-55 | 2026-12-21 | Puppet and Desktop Pet follow Imervue's UI scale | #done #bug #rigora #a11y | [2026-12](2026-12.md) |
+| U-20261221-54 | 2026-12-21 | Extra Tools regrouped by task: Batch holds only batch tools | #done #ux #menus | [2026-12](2026-12.md) |
+| U-20261221-53 | 2026-12-21 | Menu bar: an Edit menu, View instead of Thumbnail Size, Alt-key mnemonics | #done #ux #menus #a11y | [2026-12](2026-12.md) |
+| U-20261221-52 | 2026-12-21 | Command Palette: keyboard-only commands, keys, English names, every tab | #done #ux #commands | [2026-12](2026-12.md) |
+| U-20261221-51 | 2026-12-21 | One shape for the batch dialogs: which photos, run in background, failures, output folder | #done #ux #batch | [2026-12](2026-12.md) |
+| U-20261221-50 | 2026-12-21 | Apply an effect to every selected photo | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-49 | 2026-12-21 | Effect dialogs show where the copy goes, and let you change it | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-48 | 2026-12-21 | A live preview in the effect dialogs | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-47 | 2026-12-21 | The apply-and-save tools open beside the window | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-46 | 2026-12-21 | Tool copies keep the photo's camera, capture date, GPS and DPI | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-45 | 2026-12-21 | Healing Brush and Clone Stamp share a zoomable, pannable canvas | #done #ux #retouch | [2026-12](2026-12.md) |
+| U-20261221-44 | 2026-12-21 | Modify: one Undo order for strokes and develop edits | #done #ux #modify | [2026-12](2026-12.md) |
+| U-20261221-43 | 2026-12-21 | Paint: each document keeps its own animation frames, saved in its .imervue file | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-42 | 2026-12-21 | Paint: animation playback previews frames over the canvas instead of overwriting the layer | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-41 | 2026-12-21 | Paint: editable text layers (and text is now an undo step) | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-40 | 2026-12-21 | A tab-order check over 27 dialogs | #done #ux #a11y #tests | [2026-12](2026-12.md) |
+| U-20261221-39 | 2026-12-21 | Every Extra Tools entry says what it does on hover | #done #ux #menu | [2026-12](2026-12.md) |
+| U-20261221-38 | 2026-12-21 | Preferences gathers the menu-only settings: RAW+JPEG stacking and clipboard auto-annotate | #done #ux #preferences | [2026-12](2026-12.md) |
+| U-20261221-37 | 2026-12-21 | File > Collections gathers favourites, bookmarks, albums and the staging tray | #done #ux #library | [2026-12](2026-12.md) |
+| U-20261221-36 | 2026-12-21 | E and Modify > Annotate open the Modify tab's Annotate page | #done #ux #modify | [2026-12](2026-12.md) |
+| U-20261221-35 | 2026-12-21 | One browse filter: the Filter menu's choices become filter-row conditions | #done #ux #browse | [2026-12](2026-12.md) |
+| U-20261221-34 | 2026-12-21 | Paint: Group Layer / Ungroup Layer / Show or Hide Group, and grouped rows say so | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-33 | 2026-12-21 | Paint: each brush-sized tool keeps its own size and opacity | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-32 | 2026-12-21 | Fix the Paint new-tab tooltip test left behind by the Ctrl+N move | #done #tests #paint | [2026-12](2026-12.md) |
+| U-20261221-31 | 2026-12-21 | Instructions > Keyboard shows the keys as the user bound them | #done #ux #shortcuts | [2026-12](2026-12.md) |
+| U-20261221-30 | 2026-12-21 | The image editor's panels follow the theme; a rule against bare text colours | #done #ux #theme | [2026-12](2026-12.md) |
+| U-20261221-29 | 2026-12-21 | Search results show a thumbnail beside each photo | #done #ux #library | [2026-12](2026-12.md) |
+| U-20261221-28 | 2026-12-21 | A copy before every in-place write, and File > Restore Overwritten Files… | #done #ux #safety | [2026-12](2026-12.md) |
+| U-20261221-27 | 2026-12-21 | File > Workspaces… is now Window Layouts… | #done #ux #naming | [2026-12](2026-12.md) |
+| U-20261221-26 | 2026-12-21 | Paint: drag a row in the Layers panel to restack the layers | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-25 | 2026-12-21 | Paint: a fresh layout opens four panels; the Window menu ticks follow open panels | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-24 | 2026-12-21 | Paint: hold a tool key to borrow the tool, let go to return | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-23 | 2026-12-21 | Paint: Shift squares shapes and snaps lines; Esc drops the drag in progress | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-22 | 2026-12-21 | Paint: Cut / Copy / Paste on the system clipboard and Select All on Ctrl+A | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-21 | 2026-12-21 | Paint: the Transform tool draws its box and handles; Enter applies, Esc drops | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-20 | 2026-12-21 | Modify: Apply Crop sets the recipe's crop instead of overwriting the photo | #done #ux #modify | [2026-12](2026-12.md) |
+| U-20261221-19 | 2026-12-21 | Extra Tools: Develop keeps recipe adjustments, Effects holds the save-a-copy tools | #done #ux #menu | [2026-12](2026-12.md) |
+| U-20261221-18 | 2026-12-21 | The host places a plugin's menu entries by its menu_section | #done #ux #plugin #api | [2026-12](2026-12.md) |
+| U-20261221-17 | 2026-12-21 | Missing appears only when listed photos are gone | #done #ux #browse | [2026-12](2026-12.md) |
+| U-20261221-16 | 2026-12-21 | Annotate's tool buttons are measured with their style sheet | #done #bug #testing | [2026-12](2026-12.md) |
+| U-20261221-15 | 2026-12-21 | One-shot tools open with the settings they last ran with | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261221-14 | 2026-12-21 | Viewer overlays and canvas labels follow the UI scale | #done #ux #accessibility | [2026-12](2026-12.md) |
+| U-20261221-13 | 2026-12-21 | Icon-only buttons get a spoken name | #done #ux #accessibility | [2026-12](2026-12.md) |
+| U-20261221-12 | 2026-12-21 | Filter > By Tag / By Album list what exists when opened | #done #ux #bug #browse | [2026-12](2026-12.md) |
+| U-20261221-11 | 2026-12-21 | Shortcut editor lists the viewer's built-in keys and refuses reserved ones | #done #ux #shortcuts | [2026-12](2026-12.md) |
+| U-20261221-10 | 2026-12-21 | Filter dates can be picked from a calendar | #done #ux #browse | [2026-12](2026-12.md) |
+| U-20261221-09 | 2026-12-21 | Browse filter bar folds away all but the name search | #done #ux #browse | [2026-12](2026-12.md) |
+| U-20261221-08 | 2026-12-21 | Tags & Albums, Staging Tray and Auto-Tag open beside the window | #done #ux #library | [2026-12](2026-12.md) |
+| U-20261221-07 | 2026-12-21 | One auto-cull: three methods in the Culling dialog, all off the GUI thread | #done #ux #culling | [2026-12](2026-12.md) |
+| U-20261221-06 | 2026-12-21 | Hint text keeps WCAG AA contrast on every theme | #done #ux #accessibility | [2026-12](2026-12.md) |
+| U-20261221-05 | 2026-12-21 | Preferences: titled sections, a search field and a theme that applies at once | #done #ux #preferences | [2026-12](2026-12.md) |
+| U-20261221-04 | 2026-12-21 | Paint crash recovery is offered at start-up with a Restore button | #done #ux #paint #recovery | [2026-12](2026-12.md) |
+| U-20261221-03 | 2026-12-21 | Paint's Save As starts beside the photo it came from | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-02 | 2026-12-21 | Paint: Ctrl+N asks for the canvas size | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261221-01 | 2026-12-21 | Plugin downloader shows sizes and updates, and loads a plugin without a restart | #done #ux #plugin | [2026-12](2026-12.md) |
+| U-20261220-43 | 2026-12-20 | The window shows before the plugins load | #done #ux #startup #plugin | [2026-12](2026-12.md) |
+| U-20261220-42 | 2026-12-20 | Video exports appear in Background Jobs and can be cancelled there | #done #ux #video #jobs | [2026-12](2026-12.md) |
+| U-20261220-41 | 2026-12-20 | One tag store: Tags & Albums tags live in the library with the hierarchical tags | #done #ux #library #tags | [2026-12](2026-12.md) |
+| U-20261220-40 | 2026-12-20 | Modify: hold the backslash key to compare with the unadjusted photo | #done #ux #modify | [2026-12](2026-12.md) |
+| U-20261220-39 | 2026-12-20 | Support bundle carries the previous run's log and asks where to save | #done #ux #support | [2026-12](2026-12.md) |
+| U-20261220-38 | 2026-12-20 | The first run starts in the system's language | #done #ux #i18n #startup | [2026-12](2026-12.md) |
+| U-20261220-37 | 2026-12-20 | One Imervue at a time: later launches hand their files to the running window | #done #ux #startup | [2026-12](2026-12.md) |
+| U-20261220-36 | 2026-12-20 | Shortcut editor: search and a Clear button per row | #done #ux #shortcuts | [2026-12](2026-12.md) |
+| U-20261220-35 | 2026-12-20 | Language menu names each language in its own script and ticks the one in use | #done #ux #i18n | [2026-12](2026-12.md) |
+| U-20261220-34 | 2026-12-20 | Edit Video in the context menu; drops open on the tab they land on | #done #ux #video #browse | [2026-12](2026-12.md) |
+| U-20261220-33 | 2026-12-20 | VRAM probe no longer overruns its buffer (Mesa / AMD heap corruption) | #done #bug #gl #ci | [2026-12](2026-12.md) |
+| U-20261220-32 | 2026-12-20 | Video Edit keeps each video's cut list between sessions | #done #ux #video | [2026-12](2026-12.md) |
+| U-20261220-31 | 2026-12-20 | The folder tree keeps its root when a folder inside it is opened | #done #ux #browse | [2026-12](2026-12.md) |
+| U-20261220-30 | 2026-12-20 | Real GL job runs each case in its own process | #ci #testing | [2026-12](2026-12.md) |
+| U-20261220-29 | 2026-12-20 | Hover preview decodes off the GUI thread and can be turned off or delayed | #done #ux #viewer #performance | [2026-12](2026-12.md) |
+| U-20261220-28 | 2026-12-20 | Slideshow remembers its options, starts on the focused tile, Space pauses | #done #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-27 | 2026-12-20 | The Paint tab hides the Imervue menu bar and says how to bring it back | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261220-26 | 2026-12-20 | Plugins can be turned off in Manage Plugins | #done #ux #plugin | [2026-12](2026-12.md) |
+| U-20261220-25 | 2026-12-20 | Video exports announce themselves and show progress on the tab | #done #ux #video | [2026-12](2026-12.md) |
+| U-20261220-24 | 2026-12-20 | A tool's saved copy can be opened from its toast | #done #ux #tools | [2026-12](2026-12.md) |
+| U-20261220-23 | 2026-12-20 | Video Edit cut list can be undone; another video asks first | #done #ux #video | [2026-12](2026-12.md) |
+| U-20261220-22 | 2026-12-20 | Paint History dock lists labelled steps and jumps to them | #done #ux #paint | [2026-12](2026-12.md) |
+| U-20261220-21 | 2026-12-20 | Ctrl+wheel resizes thumbnails; the title bar names what is open | #done #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-20 | 2026-12-20 | Thumbnails show pick and reject; colour labels carry a letter; badges scale | #done #ux #viewer #accessibility | [2026-12](2026-12.md) |
+| U-20261220-19 | 2026-12-20 | Keyboard navigation: tree Enter, Alt+Up, Esc out of theater, Menu key | #done #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-18 | 2026-12-20 | Deep zoom pans with a left drag; Ctrl+drag zooms to a region | #done #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-17 | 2026-12-20 | Thumbnail wall: Ctrl/Shift multi-select, Ctrl+A, Delete and menu on the pointed tile | #done #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-16 | 2026-12-20 | Deletes offer Undo; unexpected errors and plugin failures are shown | #done #ux #feedback | [2026-12](2026-12.md) |
+| U-20261220-15 | 2026-12-20 | Toasts stack, carry an action and show on every tab | #done #ux #feedback | [2026-12](2026-12.md) |
+| U-20261220-14 | 2026-12-20 | Paint pan ends reliably, Space is a temporary hand, [ ] show the size | #done #fix #ux #paint | [2026-12](2026-12.md) |
+| U-20261220-13 | 2026-12-20 | Docs coverage reads escaped menu labels as shown | #incident #docs #menu | [2026-12](2026-12.md) |
+| U-20261220-12 | 2026-12-20 | Menus and buttons show a literal ampersand | #done #fix #ux #menu | [2026-12](2026-12.md) |
+| U-20261220-11 | 2026-12-20 | Welcome tour closes for good and tells the truth; What's New stops nagging | #done #fix #ux #startup | [2026-12](2026-12.md) |
+| U-20261220-10 | 2026-12-20 | Plugin delete goes to the Recycle Bin and reports failures | #done #fix #ux #plugin | [2026-12](2026-12.md) |
+| U-20261220-09 | 2026-12-20 | EXIF Strip makes copies by default and keeps JPEG compression | #done #fix #ux #metadata | [2026-12](2026-12.md) |
+| U-20261220-08 | 2026-12-20 | Closing asks about running work; Modify keeps unsaved annotations | #done #fix #ux #develop | [2026-12](2026-12.md) |
+| U-20261220-07 | 2026-12-20 | File menu names the pending-deletion commit and asks first | #done #fix #ux #menu | [2026-12](2026-12.md) |
+| U-20261220-06 | 2026-12-20 | Paint filters, transforms and inserts are undoable and mark the tab | #done #fix #ux #paint | [2026-12](2026-12.md) |
+| U-20261220-05 | 2026-12-20 | Ctrl+Z takes back the latest of a delete and a recipe edit | #done #fix #ux #viewer | [2026-12](2026-12.md) |
+| U-20261220-04 | 2026-12-20 | Delete-rejects lists the files; auto-cull keeps hand-made flags | #done #fix #ux #library | [2026-12](2026-12.md) |
+| U-20261220-03 | 2026-12-20 | Modify asks once before overwriting the original | #done #fix #ux #develop | [2026-12](2026-12.md) |
+| U-20261220-02 | 2026-12-20 | Tool copies of JPEG and RAW sources save again | #done #fix #ux | [2026-12](2026-12.md) |
+| U-20261220-01 | 2026-12-20 | Recipe dialogs commit through one undoable step | #done #fix #ux #develop | [2026-12](2026-12.md) |
 | U-20261213-02 | 2026-12-13 | Paint image files, drawing controls and responsive layouts | #feature #paint #ui | [2026-12.md](2026-12.md) |
 | U-20261213-01 | 2026-12-13 | Batch inputs, Paint saves, keyboard shortcuts and video export | #done #fix #video #paint #cli | [2026-12.md](2026-12.md) |
 | U-20261210-04 | 2026-12-10 | Video Edit export over the edited video, and locked targets | #done #fix #video | [2026-12.md](2026-12.md) |
@@ -107,6 +209,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 21 |
+| [2026-12.md](2026-12.md) | 2026-12 | 123 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

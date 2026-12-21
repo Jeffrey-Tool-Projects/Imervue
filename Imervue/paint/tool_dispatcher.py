@@ -299,7 +299,7 @@ class ToolDispatcher:
     # Tools whose press alone commits the gesture (no follow-up
     # release expected to mutate). Single-shot mutations.
     _SINGLE_SHOT_TOOLS = frozenset({
-        "fill", "select_wand",
+        "fill", "select_wand", "text",
     })
     # Tools that mutate canvas pixels — used to gate undo snapshots
     # so a hover / hand / eyedropper interaction never burns a slot.
@@ -309,7 +309,7 @@ class ToolDispatcher:
         "shape_rect", "shape_ellipse", "shape_line", "shape_polygon",
         "speech_bubble", "clone_stamp",
         "select_rect", "select_lasso", "select_wand", "select_quick",
-        "move",
+        "move", "text",
     })
 
     def _maybe_commit_undo(
@@ -343,6 +343,42 @@ class ToolDispatcher:
         # work was silently discarded on close.
         if evt.phase in ("press", "move") and handled:
             self._gesture_pending_commit = True
+
+    def commit_transform(self) -> bool:
+        """Enter: apply the Transform tool's box as one undo step; False when none is open."""
+        canvas = self._image_provider()
+        handler = self._handlers.get("transform")
+        if canvas is None or self._state.tool != "transform" or handler is None:
+            return False
+        if not handler.commit(canvas):
+            return False
+        self._last_damage = _EMPTY_DAMAGE
+        self._history_regional = False
+        self._commit_gesture()
+        return True
+
+    def cancel_drag(self) -> bool:
+        """Esc: drop the shape, selection or crop being dragged; False for other tools.
+
+        These tools only preview until they are let go, so nothing has been
+        painted and no undo step is pending.
+        """
+        from Imervue.paint.drag_constraints import ESC_CANCELS
+        tool = self._state.tool
+        handler = self._handlers.get(tool)
+        cancel = getattr(handler, "cancel", None)
+        if tool not in ESC_CANCELS or not callable(cancel):
+            return False
+        cancel()
+        self._gesture_pending_commit = False
+        return True
+
+    def discard_transform(self) -> bool:
+        """Esc: drop the Transform tool's box; False when none is open."""
+        handler = self._handlers.get("transform")
+        if self._state.tool != "transform" or handler is None:
+            return False
+        return handler.discard()
 
     def commit_external_edit(self) -> None:
         """Commit an explicit canvas edit, such as inserting a dropped material."""
@@ -450,7 +486,9 @@ class ToolDispatcher:
             "sponge": _SpongeTool(self._state, self._selection_provider),
             "bezier_pen": _BezierPenTool(self._state, self._overlay_setter),
             "clone_stamp": _CloneStampTool(self._state, self._overlay_setter),
-            "transform": _TransformHandleTool(self._state),
+            "transform": _TransformHandleTool(
+                self._state, self._overlay_setter, self._selection_provider, self._set_selection,
+            ),
             "speech_bubble": _SpeechBubbleTool(self._state),
             "shape_rect": _RectShapeTool(self._state, self._overlay_setter),
             "shape_ellipse": _EllipseShapeTool(self._state, self._overlay_setter),

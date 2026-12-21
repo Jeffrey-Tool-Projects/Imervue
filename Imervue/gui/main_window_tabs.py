@@ -99,6 +99,49 @@ class MainWindowTabsMixin:
             moved = self._image_tabs.pop(from_idx)
             self._image_tabs.insert(to_idx, moved)
 
+    def open_launch_paths(self, paths: list[str]) -> None:
+        """Open what a launch asked for: each file in a tab of its own, or a folder.
+
+        Used for the files given on the command line and for those a later
+        launch hands over (``system/single_instance``); the window comes to the front.
+        """
+        if self.isMinimized():
+            self.showNormal()
+        self.raise_()
+        self.activateWindow()
+        existing = [path for path in paths if Path(path).exists()]
+        if not existing:
+            return
+        if self._main_tabs.currentIndex() != 0:
+            self._main_tabs.setCurrentIndex(0)
+        files = [path for path in existing if Path(path).is_file()]
+        if not files:
+            self.navigate_to_path(existing[0])
+            return
+        last = -1
+        self._tab_switching = True
+        try:
+            for path in files:
+                last = self._place_in_tab(path)
+        finally:
+            self._tab_switching = False
+        self._tab_bar.setCurrentIndex(last)
+        self._on_tab_changed(last)
+
+    def _place_in_tab(self, path: str) -> int:
+        """Put *path* in the empty current tab, or in a new one; return that tab's index."""
+        idx = self._tab_bar.currentIndex()
+        title = Path(path).name
+        if 0 <= idx < len(self._image_tabs) and not self._image_tabs[idx]["path"]:
+            self._image_tabs[idx] = {"path": path, "title": title}
+            self._tab_bar.setTabText(idx, title)
+        else:
+            self._image_tabs.append({"path": path, "title": title})
+            idx = self._tab_bar.addTab(title)
+        self._tab_bar.setTabToolTip(idx, path)
+        self._tab_bar.setCurrentIndex(idx)
+        return idx
+
     def _new_tab(self) -> None:
         """Ctrl+T — open an empty placeholder tab.
 

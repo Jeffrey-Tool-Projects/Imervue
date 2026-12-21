@@ -164,3 +164,41 @@ def test_metadata_read_propagates_an_unexpected_reader_error(tmp_path, monkeypat
     monkeypatch.setattr(Image, "open", broken)
     with pytest.raises(RuntimeError, match="reader bug"):
         ImageMetadataIndex()._read(str(p))
+
+
+# ---------------------------------------------------------------------------
+# The Filter menu's colour label, file type, cull state and favourites
+# ---------------------------------------------------------------------------
+
+def test_kind_keeps_one_file_type(tmp_path):
+    from Imervue.image.browser_state_filter import ImageFilterSpec, filter_paths
+    paths = [str(tmp_path / n) for n in ("a.JPG", "b.png", "c.cr2", "noext")]
+    for p in paths:
+        open(p, "wb").close()
+    assert filter_paths(paths, ImageFilterSpec(kind="jpg")) == paths[:1]
+    assert filter_paths(paths, ImageFilterSpec(kind="raw")) == paths[2:3]
+    assert filter_paths(paths, ImageFilterSpec(kind="all")) == paths
+
+
+def test_colour_and_cull_narrow_the_list(tmp_path, monkeypatch):
+    from Imervue.image import browser_state_filter as mod
+    paths = [str(tmp_path / n) for n in ("a.png", "b.png", "c.png")]
+    for p in paths:
+        open(p, "wb").close()
+    monkeypatch.setattr("Imervue.user_settings.color_labels.filter_by_color",
+                        lambda ps, c: [p for p in ps if not p.endswith("b.png")])
+    monkeypatch.setattr("Imervue.library.index_culling.filter_by_cull",
+                        lambda ps, s: [p for p in ps if not p.endswith("c.png")])
+    assert mod.filter_paths(paths, mod.ImageFilterSpec(color="red")) == paths[::2]
+    assert mod.filter_paths(paths, mod.ImageFilterSpec(color="red", cull="pick")) == paths[:1]
+    assert not mod.ImageFilterSpec(cull="pick").is_empty()
+
+
+def test_favourites_keep_rated_or_favourite_images():
+    from Imervue.image.browser_state_query import FAVOURITES, _rating_matches
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    user_setting_dict["image_ratings"] = {"rated.png": 2}
+    user_setting_dict["image_favorites"] = {"fav.png"}
+    assert _rating_matches("rated.png", FAVOURITES)
+    assert _rating_matches("fav.png", FAVOURITES)
+    assert not _rating_matches("plain.png", FAVOURITES)

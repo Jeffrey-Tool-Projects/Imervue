@@ -53,6 +53,8 @@ from Imervue.gui.main_window_workspaces import MainWindowWorkspacesMixin
 
 # 拖曳視窗時 moveEvent 連續觸發；停止移動這麼久後才檢查螢幕是否改變。
 _SCREEN_ADAPT_DEBOUNCE_MS = 300
+# Long enough for the first paint of the window, short enough not to be noticed.
+STARTUP_PLUGIN_DELAY_MS = 50
 
 
 _logger = logging.getLogger("Imervue.main_window")
@@ -91,9 +93,8 @@ class ImervueMainWindow(
 
         read_user_setting()
         last_folder = user_setting_dict.get("user_last_folder", "")
-
-        if last_folder and Path(last_folder).is_dir():
-            call_later(0, self, lambda: self._open_startup_folder(last_folder))
+        # Opened by _finish_startup, once the window shows and the plugins are in.
+        self._startup_folder = last_folder if last_folder and Path(last_folder).is_dir() else ""
 
         self._init_language_and_icon()
 
@@ -142,6 +143,17 @@ class ImervueMainWindow(
             self.debug_timer.timeout.connect(self.debug_close)
             self.debug_timer.start()
 
+    def _finish_startup(self) -> None:
+        """Load the plugins, then open the last folder (so plugins see that first load). Once."""
+        if getattr(self, "_startup_finished", False):
+            return
+        self._startup_finished = True
+        _init_plugin_system_example(self)
+        if self._startup_folder:
+            self._open_startup_folder(self._startup_folder)
+        from Imervue.gui.paint_recovery_notice import offer_paint_recovery
+        offer_paint_recovery(self)
+
     def _init_language_and_icon(self) -> None:
         """Language, per-folder state stores and the window / application icon."""
         # 語言支援
@@ -168,7 +180,11 @@ class ImervueMainWindow(
     def _init_services(self) -> None:
         """Toasts, clipboard monitor, menus, What's New, tab shortcuts, folder / screen watching."""
         # ===== Toast 通知 =====
-        self.toast = ToastManager(self.viewer)
+        # Over the central widget, so a message shows on every tab and view.
+        self.toast = ToastManager(self)
+        # Unhandled exceptions become an error toast instead of only a log line.
+        from Imervue.gui.error_notifier import ErrorNotifier
+        self._error_notifier = ErrorNotifier(self)
 
         # ===== 剪貼簿監聽（ShareX 風格 PrintScreen → 註解視窗） =====
         from Imervue.system.clipboard_monitor import ClipboardMonitor
@@ -178,7 +194,9 @@ class ImervueMainWindow(
         # ===== 選單列 =====
         self.create_menu()
 
-        _init_plugin_system_example(self)
+        # Plugins load once the window is on screen: an ML plugin importing its
+        # runtime kept the window from appearing at all until it was done.
+        call_later(STARTUP_PLUGIN_DELAY_MS, self, self._finish_startup)
 
         # ===== What's New 自動彈出（升級後第一次啟動）=====
         # 延遲到主視窗顯示後再跑,避免遮住啟動畫面
@@ -199,6 +217,12 @@ class ImervueMainWindow(
             QShortcut(QKeySequence("Ctrl+Shift+Tab"), self, activated=self._prev_tab),
         ]
         QShortcut(QKeySequence("Ctrl+L"), self, activated=self.toggle_browse_mode)
+        # The Command Palette key works on every tab but Paint, whose Panel Cutter
+        # uses Ctrl+Shift+P (two window shortcuts on one key both stay silent).
+        from Imervue.gui.command_palette import open_command_palette
+        from Imervue.gui.commands import install_palette_shortcut
+        self._palette_shortcut = install_palette_shortcut(
+            self, lambda: open_command_palette(self))
 
         # ===== 資料夾監控 =====
         # Polled, not watched: a change-notification handle on the open folder
@@ -243,20 +267,32 @@ class ImervueMainWindow(
     # 選單
     # ==========================
     def create_menu(self):
+        # File, Edit, View, Image, Library, Tools, (Plugins), Help.
         build_file_menu(self)
-        build_extra_tools_menu(self)
-        build_sort_menu(self)
-        build_filter_menu(self)
-        build_language_menu(self)
-        # Plugin menu is built after plugin system init (in integration_guide.py)
+        self._view_menu.addSeparator()
+        build_language_menu(self, self._view_menu)
+        image_menu, _library, _tools = build_extra_tools_menu(
+            self, library_head=self._fill_library_head)
+        # Plugin menu is built after plugin system init (in integration_guide.py),
+        # and goes before Help.
         build_tip_menu(self)
-        # 「修改」選單 — 建立時隱藏，deep zoom 進入時由 viewer 顯示。
-        build_modify_menu(self)
+        # 「修改」— 建立時隱藏，deep zoom 進入時由 viewer 顯示；放在 Image 選單最上方。
+        build_modify_menu(self, image_menu)
+        # Alt+F, Alt+E … open the top-level menus.
+        from Imervue.menu.menu_mnemonics import apply_menu_mnemonics
+        apply_menu_mnemonics(self)
         # QMenu hides per-action tooltips by default; enable on every
         # top-level menu so any setToolTip() on its actions surfaces
         # on hover. Walks the bar once at construction time so future
         # builders don't have to remember the flag.
         self._enable_tooltips_on_all_menus()
+
+    def _fill_library_head(self, library) -> None:
+        """Collections, Sort and Filter, at the top of the Library menu."""
+        from Imervue.menu.file_menu import add_collections_menu
+        add_collections_menu(self, library)
+        build_sort_menu(self, library)
+        build_filter_menu(self, library)
 
     def _enable_tooltips_on_all_menus(self) -> None:
         """Enable per-action tooltips on every menu of the window.
@@ -310,6 +346,11 @@ class ImervueMainWindow(
             from Imervue.gui.onboarding_dialog import show_onboarding_if_first_run
             from Imervue.gui.whats_new_dialog import show_whats_new_if_upgraded
         except ImportError:
+            return
+        from Imervue.user_settings.user_setting_dict import unreadable_settings_file
+        if unreadable_settings_file() is not None:
+            # The "settings could not be read" warning shows instead: with the
+            # defaults loaded, the welcome tour would stack on top of it.
             return
         with best_effort("show onboarding or What's New at startup", _logger):
             shown = show_onboarding_if_first_run(self)
@@ -365,6 +406,16 @@ class ImervueMainWindow(
             event.ignore()
             return
 
+        # Running exports / jobs and unsaved Modify annotations: ask before
+        # closing stops or drops them.
+        from Imervue.gui.close_guard import confirm_close_work
+        last_window = not _other_live_windows_remain(ImervueMainWindow._live_windows, self)
+        if not confirm_close_work(self, last_window=last_window):
+            event.ignore()
+            return
+
+        with best_effort("stop showing unexpected errors", _logger):
+            self._error_notifier.detach()
         self._release_for_close()
         self._persist_for_close()
 
@@ -449,9 +500,10 @@ class ImervueMainWindow(
             flush_rigora_settings()
 
         # --- 安全關閉修改面板 ---
-        # 停止預覽防抖計時器 — 未儲存的 recipe 變更在關閉時丟棄
-        with best_effort("stop the Modify panel's preview debounce", _logger):
-            self.modify_panel._debounce.stop()
+        # A develop edit still waiting for its debounce is written, not dropped.
+        with best_effort("store the Modify panel's pending edit", _logger):
+            self.modify_panel.flush_pending_recipe()
+        with best_effort("disconnect the Modify panel's commits", _logger):
             self.modify_panel.recipe_committed.disconnect()
         with best_effort("destroy the Modify canvas", _logger):
             self.modify_panel._destroy_canvas()

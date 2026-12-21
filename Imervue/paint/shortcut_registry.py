@@ -20,7 +20,8 @@ from Imervue.user_settings.user_setting_dict import (
 )
 
 _USER_SETTING_KEY = "paint_shortcuts"
-NEW_TAB_SHORTCUT = "Ctrl+N"
+# Ctrl+N asks for the size, as in other paint programs; New Tab opens the default size.
+NEW_CANVAS_SHORTCUT = "Ctrl+N"
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,10 @@ DEFAULT_SHORTCUTS: tuple[ShortcutEntry, ...] = (
     ShortcutEntry("paint.layer.move_down", "paint_shortcut_layer_move_down", "Ctrl+["),
     ShortcutEntry("paint.edit.undo", "paint_shortcut_undo", "Ctrl+Z"),
     ShortcutEntry("paint.edit.redo", "paint_shortcut_redo", "Ctrl+Shift+Z"),
+    ShortcutEntry("paint.edit.cut", "paint_shortcut_cut", "Ctrl+X"),
+    ShortcutEntry("paint.edit.copy", "paint_shortcut_copy", "Ctrl+C"),
+    ShortcutEntry("paint.edit.paste", "paint_shortcut_paste", "Ctrl+V"),
+    ShortcutEntry("paint.edit.select_all", "paint_shortcut_select_all", "Ctrl+A"),
     ShortcutEntry("paint.edit.deselect", "paint_shortcut_deselect", "Ctrl+D"),
     ShortcutEntry("paint.view.fit", "paint_shortcut_view_fit", "Ctrl+0"),
     ShortcutEntry("paint.view.actual_size", "paint_shortcut_view_actual_size", "Ctrl+1"),

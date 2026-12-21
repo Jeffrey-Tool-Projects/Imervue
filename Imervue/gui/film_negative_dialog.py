@@ -10,14 +10,17 @@ from typing import TYPE_CHECKING
 from PySide6.QtWidgets import QDialog, QFormLayout, QVBoxLayout, QWidget
 
 from Imervue.plugin.worker_host import WorkerHostMixin
+from Imervue.gui.effect_sources import EffectBatchWorker, SourceChoice, finish_batch
+from Imervue.gui.live_preview import LivePreview
 from Imervue.gui._apply_save import (
+    chosen_output,
+    output_row,
     finalize_worker,
     EffectWorker,
     apply_save_buttons,
     current_image_path,
     labeled_slider,
     notify_saved,
-    output_path,
 )
 from Imervue.image.film_negative import apply_film_negative
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -52,17 +55,35 @@ class FilmNegativeDialog(WorkerHostMixin, QDialog):
         form = QFormLayout()
         form.addRow(lang.get("film_negative_gamma", "Gamma:"), gamma_row)
         layout = QVBoxLayout(self)
+        self._live = LivePreview(self._path, self._transform, self)
+        layout.addWidget(self._live)
         layout.addLayout(form)
-        layout.addLayout(apply_save_buttons(self.reject, self._commit))
+        self._sources = SourceChoice(self._viewer, self._path)
+        if self._sources.row is not None:
+            layout.addLayout(self._sources.row)
+        out_row, self._out_edit = output_row(self, self._path, "positive")
+        layout.addLayout(out_row)
+        layout.addLayout(apply_save_buttons(self.reject, self._commit, remember=self))
+        self._live.watch(self)
+
+    def _transform(self):
+        """The effect with the dialog's current settings, as an RGBA -> RGBA function."""
+        gamma = self._gamma.value() / _GAMMA_SCALE
+        return lambda arr: apply_film_negative(arr, None, gamma)
 
     def _commit(self) -> None:  # pragma: no cover - Qt UI
         if self._worker is not None:
             return
-        gamma = self._gamma.value() / _GAMMA_SCALE
+        if self._sources.is_batch():
+            self._worker = EffectBatchWorker(
+                self._sources.paths(), self._transform(), "positive")
+            self._worker.done.connect(lambda ok, text: finish_batch(self, ok, text))
+            self._worker.start()
+            return
         self._worker = EffectWorker(
             self._path,
-            lambda arr: apply_film_negative(arr, None, gamma),
-            output_path(self._path, "positive"),
+            self._transform(),
+            chosen_output(self._out_edit, self._path, "positive"),
         )
         self._worker.done.connect(self._on_done)
         self._worker.start()
@@ -78,4 +99,5 @@ class FilmNegativeDialog(WorkerHostMixin, QDialog):
 def open_film_negative(viewer: GPUImageView) -> None:
     path = current_image_path(viewer)
     if path:
-        FilmNegativeDialog(viewer, path).exec()
+        from Imervue.gui.modeless import show_tool_dialog
+        show_tool_dialog(viewer, path, FilmNegativeDialog)

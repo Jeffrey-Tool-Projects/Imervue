@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.gui._apply_save import load_rgba, output_paths
 from Imervue.image.frequency_separation import (
@@ -31,7 +32,6 @@ from Imervue.image.frequency_separation import (
     separate_frequencies,
 )
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -62,7 +62,7 @@ class FrequencySeparationDialog(QDialog):
             )
         )
         hint.setWordWrap(True)
-        hint.setStyleSheet(f"color: #888; {font_px(11)}")
+        hint.setStyleSheet(hint_style(11))
 
         form = QFormLayout()
         form.addRow(

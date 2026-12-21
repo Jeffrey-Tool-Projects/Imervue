@@ -21,8 +21,8 @@ from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 # Every File-menu row in order: (label, shortcut, bridge slot), ``None`` = separator.
 EXPECTED_TREE = [
-    ("New Tab", "Ctrl+N", "new_tab"),
-    ("New Canvas…", "", "new_canvas"),
+    ("New Tab", "", "new_tab"),
+    ("New Canvas…", "Ctrl+N", "new_canvas"),   # Ctrl+N asks for the size, as elsewhere
     ("New Comic Project…", "Ctrl+Alt+N", "new_comic_project"),
     ("Open Comic Project…", "", "open_comic_project"),
     ("Save Comic Project…", "", "save_comic_project"),
@@ -168,7 +168,8 @@ def test_new_tab_hints_match_file_action_without_gl(qapp, monkeypatch, localized
         host = SimpleNamespace(_file_menu=menu, _tabs=tabs, new_tab=lambda: None)
         fm.populate_file_menu(host)
         TabStripMixin._install_new_tab_corner_button(host)
-        shortcut = menu.actions()[0].shortcut().toString()
+        # The hints name New Canvas's key (Ctrl+N asks for the size).
+        shortcut = menu.actions()[1].shortcut().toString()
         assert shortcut and shortcut in host._new_tab_btn.toolTip()
         welcome = WelcomeHint(tabs)
         welcome.set_translations(**_welcome_translations(lang))

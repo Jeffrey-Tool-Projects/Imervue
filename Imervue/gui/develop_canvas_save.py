@@ -1,39 +1,58 @@
-"""The Modify tab's destructive saves: apply a crop, save annotations, show toasts.
+"""The Modify tab's crop (into the recipe) and annotation saves, and their toasts.
 
-:class:`DevelopCanvasSaveMixin` writes the cropped or annotated full-resolution
-image over its source on the owning
+:class:`DevelopCanvasSaveMixin` turns a drawn crop into the recipe's crop, and
+writes the annotated full-resolution image over its source on the owning
 :class:`~Imervue.gui.develop_panel.DevelopPanel` (or to a chosen copy when the
-format cannot be rewritten in place) and reports the result on a toast parented
+format cannot be rewritten in place), reporting the result on a toast parented
 to the visible canvas.
 """
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
 from PIL import Image
 
 from Imervue.image.in_place_save import can_rewrite_in_place, save_over_source
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
+from Imervue.image.recipe import Recipe
 from Imervue.multi_language.language_wrapper import language_wrapper
+
+# The "Don't ask again" key of the confirmation before writing over the original.
+OVERWRITE_CONFIRMATION = "modify_overwrite_original"
 
 # Shares the panel's logger so save failures keep reporting under it.
 logger = logging.getLogger("Imervue.develop_panel")
 
-_CROP_CANNOT_OVERWRITE = (
-    "This file can't be overwritten in place (camera RAW, HEIC, animated or "
-    "multi-page). Export the crop instead."
-)
+
+def composed_crop(current: tuple[int, int, int, int] | None,
+                  rect: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    """The recipe crop after cropping *rect* out of what the canvas shows.
+
+    The canvas shows the photo after the recipe's rotation, flips and crop,
+    which are applied in that order, so a rectangle drawn on it is offset by
+    the crop already in the recipe.
+    """
+    x, y, w, h = (int(v) for v in rect)
+    if current is None:
+        return (x, y, w, h)
+    return (int(current[0]) + x, int(current[1]) + y, w, h)
 
 
 class DevelopCanvasSaveMixin:
     """Crop and annotation saves of :class:`DevelopPanel`."""
 
-    def _warn_cannot_overwrite(self) -> None:
-        toast = getattr(getattr(self._main_gui, "main_window", None), "toast", None)
-        if toast is None:
-            return
-        toast.info(language_wrapper.language_word_dict.get(
-            "modify_crop_cannot_overwrite", _CROP_CANNOT_OVERWRITE))
+    def _confirm_overwrite(self, path: str) -> bool:
+        """Ask once before writing over the original; the user may turn the question off."""
+        from Imervue.gui.dialog_rows import confirm_once
+        lang = language_wrapper.language_word_dict
+        return confirm_once(
+            self._canvas, OVERWRITE_CONFIRMATION,
+            lang.get("modify_confirm_overwrite_title", "Overwrite the original?"),
+            lang.get("modify_confirm_overwrite_text",
+                     "{name} will be replaced by the edited image. The adjustments are "
+                     "baked into its pixels and the original can't be restored.").format(
+                         name=Path(path).name))
 
     @staticmethod
     def _write_over_source(path: str, img: Image.Image) -> bool:
@@ -46,38 +65,46 @@ class DevelopCanvasSaveMixin:
         return True
 
     def _apply_crop(self) -> None:
+        """Crop through the recipe: the photo on disk is left as it is.
+
+        Apply Crop used to write the cropped (and developed) pixels over the
+        original after a confirmation. It now becomes the recipe's crop,
+        composed with any crop already there, so Ctrl+Z, Reset or a wider
+        crop later brings the rest back; Save still writes the result.
+        """
         if self._canvas is None or self._canvas_source_path is None:
             return
+        # The rectangle is in the canvas's pixels: they must be full size, not
+        # the reduced drag preview, to map onto the photo.
         if not self._ensure_full_canvas():
             return
         crop_rect = self._canvas.get_crop_rect()
         if crop_rect is None:
             return
-        x, y, w, h = crop_rect
-        if w < 2 or h < 2:
+        if crop_rect[2] < 2 or crop_rect[3] < 2:
             return
-        base = self._canvas.get_base_pil()
-        cropped = base.crop((x, y, x + w, y + h))
-        path = self._canvas_source_path
-        if not can_rewrite_in_place(path):
-            # RAW, HEIC, animated or multi-page: a save over it would destroy it.
-            self._warn_cannot_overwrite()
-            return
-        if not self._write_over_source(path, cropped):
-            self._show_save_failure(path)
-            return
+        recipe = Recipe.from_dict(self._current.to_dict())
+        recipe.crop = composed_crop(recipe.crop, crop_rect)
         self._canvas.clear_crop()
-        self._reload_after_overwrite(path, "Viewer reload after crop failed")
-        self._show_save_result(path)
+        # The crop moves every pixel: annotations drawn before it no longer fit.
+        self._forget_annotations(self._canvas_source_path)
+        self._current = recipe
+        self._commit_recipe()
+        self._refresh_canvas_base()
+        lang = language_wrapper.language_word_dict
+        self._toast(lang.get("modify_crop_in_recipe",
+                             "Cropped without touching the file — Ctrl+Z or Reset brings it back"))
 
     def _toast(self, message: str, level: str = "info") -> None:
-        """Show a status toast on the (visible) Modify canvas.
+        """Show a status toast where the user is looking.
 
-        The shared window toast is parented to the viewer, which is hidden
-        while the Modify tab is active, so its notifications wouldn't be seen
-        here. Parent our own toast to the canvas instead — a plain widget on
-        the active tab — so save feedback is actually visible.
+        The window's toast stack sits over every tab; a panel without a window
+        (a test, a detached host) falls back to a toast on its own canvas.
         """
+        window_toast = getattr(getattr(self._main_gui, "main_window", None), "toast", None)
+        if window_toast is not None and hasattr(window_toast, "show"):
+            window_toast.show(message, level)
+            return
         canvas = self._canvas
         if canvas is None:
             return
@@ -101,10 +128,14 @@ class DevelopCanvasSaveMixin:
             # it, so the annotated image goes to a new file instead.
             self._save_annotation_copy(path, img)
             return
+        if not self._confirm_overwrite(path):
+            return
         if not self._write_over_source(path, img):
             self._show_save_failure(path)
             return
 
+        # The annotations are in the pixels now; nothing is left unsaved.
+        self._forget_annotations(path)
         self._reload_after_overwrite(path, "Viewer reload after annotation save failed")
         self._show_save_result(path)
 
@@ -128,4 +159,5 @@ class DevelopCanvasSaveMixin:
             logger.exception("Failed to save the annotated copy to %s", target)
             self._show_save_failure(target)
             return
+        self._mark_annotations_saved(source_path)
         self._show_save_result(target)

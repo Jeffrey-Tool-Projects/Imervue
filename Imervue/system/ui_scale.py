@@ -92,6 +92,9 @@ def uniform_button_size(buttons, base):
     from PySide6.QtCore import QSize
     size = QSize(scaled_px(base.width()), scaled_px(base.height()))
     for button in buttons:
+        # Measure as the style sheet will draw it: an unpolished button's hint
+        # came out a pixel short under the app theme and clipped its label.
+        button.ensurePolished()
         size = size.expandedTo(button.sizeHint())
     for button in buttons:
         button.setFixedSize(size)

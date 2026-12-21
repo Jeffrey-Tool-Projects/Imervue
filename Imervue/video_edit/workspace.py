@@ -16,7 +16,7 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt
+from PySide6.QtCore import QObject, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -48,6 +48,7 @@ from Imervue.video_edit.ffmpeg_command import (
     same_file,
     snapshot_name,
 )
+from Imervue.video_edit.segment_history import SegmentHistory
 from Imervue.video_edit.project import (
     SETTINGS_KEY,
     Segment,
@@ -84,6 +85,15 @@ def segment_label(index: int, segment: Segment) -> str:
             f"{format_time_ms(segment.end_ms)}  ({segment.duration_ms / 1000:.1f} s)")
 
 
+def _ask_replace_cut_list(parent, name: str) -> bool:
+    """Ask before another video replaces the cut list built for *name* (No is the default)."""
+    from Imervue.gui.dialog_rows import confirm
+    return confirm(parent, _tr("video_edit_replace_title", "Replace the Cut List?"),
+                   _tr("video_edit_replace_text",
+                       "Opening another video discards the segments you made for {name}.").format(
+                           name=name))
+
+
 def video_file_filter() -> str:
     """The Open dialog's filter: every video extension the viewer lists."""
     patterns = " ".join(f"*{ext}" for ext in sorted(VIDEO_EXTENSIONS))
@@ -93,6 +103,9 @@ def video_file_filter() -> str:
 class VideoEditWorkspace(QWidget):
     """The Video Edit tab body; see the module docstring."""
 
+    # Export progress 0-100 while one runs, -1 once it ends (the main window shows it on the tab).
+    export_progress = Signal(int)
+
     def __init__(self, parent: QWidget | None = None, *,
                  current_video: Callable[[], str | None] | None = None) -> None:
         super().__init__(parent)
@@ -101,6 +114,8 @@ class VideoEditWorkspace(QWidget):
         self._source: str | None = None
         self._probe: ProbeResult | None = None
         self._segments: tuple[Segment, ...] = ()
+        self._kept_segments: tuple[Segment, ...] = ()   # what cut_lists holds for the source
+        self._history = SegmentHistory()
         # True while the list is still the whole-video default: the first
         # added In-Out range then replaces it instead of joining it.
         self._pristine = True
@@ -141,7 +156,7 @@ class VideoEditWorkspace(QWidget):
             "video_edit_empty", "Open a video, or show one in the Imervue tab, to edit it here."))
         self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._placeholder.setWordWrap(True)
-        self._placeholder.setStyleSheet("color: #bbb;")
+        self._placeholder.setStyleSheet("color: #bbb; background: black;")   # on the black preview
         placeholder_layout.addWidget(self._placeholder)
         self._player = VideoPlayerOverlay(self._preview)
         self._player.position_changed.connect(self._on_position)
@@ -254,6 +269,9 @@ class VideoEditWorkspace(QWidget):
             ("A", self.add_in_out_segment),
             ("S", self.split_at_playhead),
             ("Delete", self.remove_selected),
+            ("Ctrl+Z", self.undo),
+            ("Ctrl+Y", self.redo),
+            ("Ctrl+Shift+Z", self.redo),
             ("Left", lambda: self.step(-frame())),
             ("Right", lambda: self.step(frame())),
             ("Shift+Left", lambda: self.step(-_LONG_SEEK_MS)),
@@ -325,13 +343,22 @@ class VideoEditWorkspace(QWidget):
         return True
 
     def load(self, path: str) -> None:
-        """Start editing ``path``: preview it, and read its streams with ffmpeg."""
+        """Start editing ``path``: preview it, and read its streams with ffmpeg.
+
+        A cut list the user built is replaced only after a Yes; it used to be
+        wiped by Open, "Use Viewer's Video" or the tab's auto-load.
+        """
         if self.export_running:
             self._set_status(_tr("video_edit_busy", "Wait for the export to finish."))
             return
+        if self._source and not self._pristine and str(path) != self._source \
+                and not _ask_replace_cut_list(self, Path(self._source).name):
+            return
+        self._history.clear()
         self._source = str(path)
         self._probe = None
         self._segments = ()
+        self._kept_segments = ()
         self._pristine = True
         self._in_ms = self._out_ms = None
         self._last_output = None
@@ -366,9 +393,18 @@ class VideoEditWorkspace(QWidget):
             self._refresh()
             return
         self._probe = probe
+        status = ""
         if self._pristine:
-            self._segments = whole_video(self._duration_ms())
-        self._set_status("")
+            from Imervue.video_edit.cut_lists import remembered_cut_list
+            kept = remembered_cut_list(path, self._duration_ms())
+            if kept:
+                self._segments, self._pristine = kept, False
+                status = _tr("video_edit_cut_list_restored",
+                             "Restored this video's cut list from last time; "
+                             "Whole Video starts over.")
+            else:
+                self._segments = whole_video(self._duration_ms())
+        self._set_status(status)
         self._refresh()
 
     def _on_player_duration(self, duration_ms: int) -> None:
@@ -412,6 +448,7 @@ class VideoEditWorkspace(QWidget):
         if segment is None:
             self._set_status(_tr("video_edit_too_short", "That range is too short."))
             return False
+        self._remember()
         self._segments = (segment,) if self._pristine else self._segments + (segment,)
         self._pristine = False
         self._in_ms = self._out_ms = None
@@ -424,9 +461,11 @@ class VideoEditWorkspace(QWidget):
         if not self._can_edit():
             return False
         before = self._segments
-        self._segments = split_segments(before, self._player.position_ms())
-        if self._segments == before:
+        after = split_segments(before, self._player.position_ms())
+        if after == before:
             return False
+        self._remember()
+        self._segments = after
         self._pristine = False
         self._refresh()
         return True
@@ -436,6 +475,7 @@ class VideoEditWorkspace(QWidget):
         row = self._segment_list.currentRow()
         if row < 0 or not self._can_edit():
             return
+        self._remember()
         self._segments = remove_segment(self._segments, row)
         self._pristine = False
         self._refresh(select=min(row, len(self._segments) - 1))
@@ -445,6 +485,7 @@ class VideoEditWorkspace(QWidget):
         row = self._segment_list.currentRow()
         if row < 0 or not self._can_edit():
             return
+        self._remember()
         self._segments, row = move_segment(self._segments, row, delta)
         self._pristine = False
         self._refresh(select=row)
@@ -453,10 +494,37 @@ class VideoEditWorkspace(QWidget):
         """Go back to one segment holding the whole video."""
         if not self._can_edit():
             return
+        if not self._pristine:
+            self._remember()
         self._segments = whole_video(self._duration_ms())
         self._pristine = True
         self._in_ms = self._out_ms = None
         self._refresh()
+
+    def _remember(self) -> None:
+        """Record the cut list before an edit, so Ctrl+Z can bring it back."""
+        self._history.record((self._segments, self._pristine))
+
+    def undo(self) -> bool:
+        """Ctrl+Z: bring back the cut list before the last edit."""
+        if not self._can_edit():
+            return False
+        state = self._history.undo((self._segments, self._pristine))
+        return self._apply_history_state(state)
+
+    def redo(self) -> bool:
+        """Ctrl+Y / Ctrl+Shift+Z: re-apply the edit undone last."""
+        if not self._can_edit():
+            return False
+        state = self._history.redo((self._segments, self._pristine))
+        return self._apply_history_state(state)
+
+    def _apply_history_state(self, state) -> bool:
+        if state is None:
+            return False
+        self._segments, self._pristine = state
+        self._refresh()
+        return True
 
     def step(self, delta_ms: int) -> None:
         """Move the playhead ``delta_ms`` (negative goes back)."""
@@ -540,8 +608,12 @@ class VideoEditWorkspace(QWidget):
         self._player.pause()
         worker = ExportWorker(self._source, output, self._segments, self._settings, probe)
         worker.progress.connect(self._progress.setValue)
+        worker.progress.connect(self.export_progress)
         worker.done.connect(self._on_exported)
         self._export_worker = worker
+        from Imervue.gui.background_jobs import job_registry
+        job_registry().add(worker, _tr("video_edit_job_title", "Export video: {name}")
+                           .format(name=Path(output).name))
         self._last_output = None
         self._progress.setValue(0)
         self._set_status(_tr("video_edit_exporting", "Exporting…"))
@@ -561,9 +633,11 @@ class VideoEditWorkspace(QWidget):
             worker.deleteLater()
             self._export_worker = None
         self._progress.setValue(100 if ok else 0)
+        self.export_progress.emit(-1)
         if ok:
             self._last_output = message
             self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
+            self._announce_export(message)
         elif message == CANCELLED:
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
         elif message == TARGET_LOCKED:
@@ -575,6 +649,21 @@ class VideoEditWorkspace(QWidget):
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))
         self._refresh()
+
+    def _announce_export(self, path: str) -> None:
+        """Tell the user an export finished, even from another tab, with a way to the file.
+
+        The result was only written into this tab's status line, so an export
+        that ended while the user browsed elsewhere went unnoticed.
+        """
+        toast = getattr(self.window(), "toast", None)
+        if toast is None:
+            return
+        from Imervue.system.file_manager import reveal_or_warn
+        toast.success(_tr("video_edit_export_done", "Video exported: {name}").format(
+                          name=Path(path).name),
+                      action=(_tr("video_edit_show_in_folder", "Show in Folder"),
+                              lambda: reveal_or_warn(path)))
 
     def _reveal_output(self) -> None:
         if self._last_output:
@@ -610,7 +699,19 @@ class VideoEditWorkspace(QWidget):
         self._status.setToolTip(text)
         self._status.setText(text)
 
+    def _keep_cut_list(self) -> None:
+        """Save the cut list for this video, or forget it once back to the whole video."""
+        if self._source is None or self._probe is None or self.export_running:
+            return
+        segments = () if self._pristine else self._segments
+        if segments == self._kept_segments:
+            return
+        from Imervue.video_edit.cut_lists import remember_cut_list
+        remember_cut_list(self._source, segments)
+        self._kept_segments = segments
+
     def _refresh(self, *, select: int | None = None) -> None:
+        self._keep_cut_list()
         loaded = self._source is not None
         editable = self._can_edit()
         self._placeholder.setVisible(not loaded)

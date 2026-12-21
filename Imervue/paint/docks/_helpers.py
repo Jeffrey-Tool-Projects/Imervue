@@ -24,7 +24,10 @@ DEFAULT_BG_FALLBACK = (255, 255, 255)
 # Style sheet shared by the dim "hint" / placeholder labels in
 # multiple docks. Module-level so a future palette change updates
 # every callsite at once.
-_HINT_LABEL_STYLE = "color: #888;"
+def _hint_label_style() -> str:
+    """The readable muted hint colour of the theme in use (see ``gui/muted_text``)."""
+    from Imervue.gui.muted_text import hint_style
+    return hint_style()
 
 def _slider(lo: int, hi: int, value: int) -> QSlider:
     s = QSlider(Qt.Orientation.Horizontal)
@@ -157,6 +160,30 @@ def _strip_color_chip(text: str) -> str:
         if text.startswith(prefix):
             return text[len(prefix):]
     return text
+
+
+# A grouped layer's row starts with its group: "▸ Sky / clouds", or "▹ …" while
+# the group is hidden.
+GROUP_MARK_SHOWN = "\u25b8 "
+GROUP_MARK_HIDDEN = "\u25b9 "
+_GROUP_SEPARATOR = " / "
+
+
+def layer_row_label(layer, group_visible: bool = True) -> str:
+    """The Layers list text: the group (if any), the colour chip, then the name."""
+    label = _label_with_color_chip(layer)
+    group = getattr(layer, "group", None)
+    if not group:
+        return label
+    mark = GROUP_MARK_SHOWN if group_visible else GROUP_MARK_HIDDEN
+    return f"{mark}{group}{_GROUP_SEPARATOR}{label}"
+
+
+def strip_row_label(text: str) -> str:
+    """The layer name in a row's text: the group prefix and colour chip taken off."""
+    if text.startswith((GROUP_MARK_SHOWN, GROUP_MARK_HIDDEN)) and _GROUP_SEPARATOR in text:
+        text = text.split(_GROUP_SEPARATOR, 1)[1]
+    return _strip_color_chip(text)
 
 
 def _array_to_icon(thumb: np.ndarray) -> QIcon:

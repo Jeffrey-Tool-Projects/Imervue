@@ -51,6 +51,12 @@ def windows(qapp, monkeypatch, pump_until, record_property):
         ImervueMainWindow._live_windows.discard(window)
         window.hide()
         window.deleteLater()
+    # Delete the windows (and their GL widgets) now: the next test builds a new
+    # window's QOpenGLWidget, and Mesa's llvmpipe crashed in that constructor
+    # while the previous window's contexts were still waiting for the event loop.
+    from PySide6.QtCore import QCoreApplication, QEvent
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete)
+    QCoreApplication.processEvents()
 
 
 def _edit(workspace, value):

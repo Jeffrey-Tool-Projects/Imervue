@@ -25,7 +25,35 @@ def _current_image_path(main_gui: GPUImageView) -> str | None:
         return main_gui._deep_zoom_error[0]
     if main_gui.deep_zoom and 0 <= main_gui.current_index < len(images):
         return images[main_gui.current_index]
+    if getattr(main_gui, "tile_grid_mode", False) and not getattr(main_gui, "selected_tiles", None):
+        # On the wall: the tile under the pointer (or the keyboard focus), the
+        # one the rating keys act on. Show in Explorer, Copy Path, Export and
+        # the rest used to be missing from a tile's menu.
+        from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
+        targets = resolve_cull_targets(main_gui)
+        return targets[0] if len(targets) == 1 else None
     return None
+
+
+def video_to_edit(main_gui: GPUImageView) -> str | None:
+    """The video a right-click names: the one playing, or the video tile pointed at."""
+    from Imervue.image.video_frames import is_video_path
+    path = _current_image_path(main_gui)
+    if path is None:
+        viewer_path = getattr(main_gui.main_window, "_viewer_current_path", None)
+        path = viewer_path() if callable(viewer_path) else None
+    return path if path and is_video_path(path) else None
+
+
+def _edit_video_action(main_gui: GPUImageView, menu: QMenu):
+    """"Edit Video": open the video in the Video Edit tab (it was reachable only by the tab)."""
+    path = video_to_edit(main_gui)
+    edit = getattr(main_gui.main_window, "edit_video", None)
+    if path is None or edit is None:
+        return
+    lang = language_wrapper.language_word_dict
+    action = menu.addAction(lang.get("right_click_edit_video", "Edit Video"))
+    action.triggered.connect(lambda: edit(path))
 
 
 def _show_in_explorer_action(main_gui: GPUImageView, menu: QMenu):

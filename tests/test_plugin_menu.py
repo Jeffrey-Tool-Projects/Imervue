@@ -157,3 +157,25 @@ def test_live_plugin_menu_falls_back_to_the_cached_wrapper(qapp):
         assert plugin_menu._live_plugin_menu(win) is None
     finally:
         win.deleteLater()
+
+
+@pytest.mark.parametrize("language", ["English", "Traditional_Chinese", "Japanese"])
+def test_manage_dialog_column_headers_have_no_format_placeholder(qapp, language, monkeypatch):
+    """zh / ja use a full-width colon, so ``.split(":")`` showed "版本：{version}" as a header."""
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    words = language_wrapper.language_word_dict
+    if language != "English":
+        from Imervue.multi_language import japanese, traditional_chinese
+        words = (traditional_chinese.traditional_chinese_word_dict if language.startswith("Trad")
+                 else japanese.japanese_word_dict)
+    monkeypatch.setattr(language_wrapper, "language_word_dict", words)
+    host = QMainWindow()
+    host.plugin_manager = SimpleNamespace(plugins=[])
+    dialog = plugin_menu._PluginManageDialog(host)
+    try:
+        header = dialog._tree.headerItem()
+        labels = [header.text(i) for i in range(header.columnCount())]
+        assert all("{" not in label and "：" not in label for label in labels)
+    finally:
+        dialog.deleteLater()
+        host.deleteLater()

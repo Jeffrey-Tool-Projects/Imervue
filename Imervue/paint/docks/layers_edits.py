@@ -4,7 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QListWidgetItem
 
-from Imervue.paint.docks._helpers import _strip_color_chip
+from Imervue.paint.docks._helpers import strip_row_label
 
 
 class LayerEditHandlersMixin:
@@ -21,15 +21,39 @@ class LayerEditHandlersMixin:
         if 0 <= layer_idx < self._document.layer_count:
             self._document.set_active_layer(layer_idx)
 
+    def _on_rows_moved(self, *_args) -> None:
+        """A row was dragged: restack once the drop has finished with the list.
+
+        Restacking rebuilds the list, which must not happen while the view is
+        still inside its drop handling.
+        """
+        if self._suspend or self._document is None:
+            return
+        from Imervue.system.qt_timers import call_later
+        call_later(0, self, self._apply_row_order)
+
+    def _apply_row_order(self) -> None:
+        """Restack the layers in the order the list shows; a filtered list is put back."""
+        if self._document is None:
+            return
+        from Imervue.paint.document_layer_order import stack_order_from_rows
+        rows = [int(self._list.item(row).data(Qt.ItemDataRole.UserRole))
+                for row in range(self._list.count())]
+        order = stack_order_from_rows(rows)
+        if order is not None and self._document.reorder_layers(order):
+            self.edit_committed.emit()
+        else:
+            self.refresh()
+
     def _on_item_changed(self, item: QListWidgetItem) -> None:
         if self._suspend or self._document is None:
             return
         layer_idx = int(item.data(Qt.ItemDataRole.UserRole))
         new_visible = item.checkState() == Qt.CheckState.Checked
-        # Editing the row inline writes back the displayed text — strip
-        # the colour-chip glyph prefix (added by ``_label_with_color_chip``)
-        # so the persisted layer name doesn't accumulate emoji.
-        new_name = _strip_color_chip(item.text())
+        # Editing the row inline writes back the displayed text — strip the
+        # group prefix and colour-chip glyph (``layer_row_label``) so the
+        # persisted layer name doesn't accumulate them.
+        new_name = strip_row_label(item.text())
         layer = self._document.layer_at(layer_idx)
         if layer.name == new_name and layer.visible == new_visible:
             return

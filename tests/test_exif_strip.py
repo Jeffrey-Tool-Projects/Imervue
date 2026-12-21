@@ -269,3 +269,66 @@ def test_overwrite_refuses_an_animated_webp_and_keeps_its_frames(tmp_path):
     with Image.open(path) as img:
         assert img.n_frames == 3
 
+
+
+# ---------------------------------------------------------------------------
+# Safer defaults: copies first, overwrite only after a question, JPEG tables kept
+# ---------------------------------------------------------------------------
+
+def test_a_jpeg_keeps_its_quantisation_tables(tmp_path):
+    """A fixed quality 95 re-compressed photos that only lost their tags."""
+    src = str(tmp_path / "photo.jpg")
+    Image.fromarray(np.random.default_rng(1).integers(0, 255, (32, 32, 3), np.uint8)).save(
+        src, quality=60, exif=Image.Exif().tobytes())
+    with Image.open(src) as before:
+        tables = before.quantization
+    out = strip_exif(src, overwrite=False)
+    with Image.open(out) as after:
+        assert after.quantization == tables
+
+
+def _dialog(qapp):
+    from types import SimpleNamespace
+
+    from Imervue.gui.exif_strip_dialog import ExifStripDialog
+    return ExifStripDialog(SimpleNamespace(main_window=None))
+
+
+def test_the_dialog_makes_copies_by_default(qapp):
+    dlg = _dialog(qapp)
+    try:
+        assert not dlg._overwrite_check.isChecked()  # noqa: SLF001
+        assert not dlg._out_edit.isHidden()  # noqa: SLF001
+    finally:
+        dlg.deleteLater()
+
+
+def test_overwriting_asks_with_the_count_first(qapp, tmp_path, monkeypatch):
+    from Imervue.gui import exif_strip_dialog as mod
+    _make_jpeg_with_exif(str(tmp_path / "a.jpg"))
+    asked: list[str] = []
+    monkeypatch.setattr(mod, "confirm", lambda _p, _t, text: asked.append(text) or False)
+    dlg = _dialog(qapp)
+    try:
+        dlg._src_edit.setText(str(tmp_path))  # noqa: SLF001
+        dlg._overwrite_check.setChecked(True)  # noqa: SLF001
+        dlg._do_start()  # noqa: SLF001
+        assert "1" in asked[0]
+        assert dlg._worker is None  # noqa: SLF001
+        assert _has_exif(str(tmp_path / "a.jpg"))
+    finally:
+        dlg.deleteLater()
+
+
+def test_an_empty_output_folder_puts_copies_beside_the_originals(qapp, tmp_path, monkeypatch):
+    from Imervue.gui import exif_strip_dialog as mod
+    _make_jpeg_with_exif(str(tmp_path / "a.jpg"))
+    started: list = []
+    monkeypatch.setattr(mod._StripWorker, "start", lambda worker: started.append(worker))
+    dlg = _dialog(qapp)
+    try:
+        dlg._src_edit.setText(str(tmp_path))  # noqa: SLF001
+        dlg._do_start()  # noqa: SLF001
+        assert started and started[0]._output_dir is None  # noqa: SLF001
+    finally:
+        dlg.deleteLater()

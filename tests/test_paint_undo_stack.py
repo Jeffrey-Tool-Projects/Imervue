@@ -85,41 +85,54 @@ def test_undo_survives_a_dimension_change_after_snapshot():
     assert tuple(document.active_layer().image[0, 0]) == (0, 0, 0, 0)
 
 
-def test_reset_undo_stack_clears_and_is_guarded():
-    from types import SimpleNamespace
+class _CommitWorkspace:
+    """A Paint workspace stand-in: one document, its real undo stack, a dirty flag."""
 
-    from Imervue.paint.image_menu import _reset_undo_stack
+    def __init__(self, document):
+        self._document = document
+        self.stack = UndoStack(document)
+        self.dirty = False
+        self.updates = 0
 
-    cleared: list = []
-    ws = SimpleNamespace(
-        _undo_stack=SimpleNamespace(clear=lambda: cleared.append(True)))
-    _reset_undo_stack(ws)
-    assert cleared == [True]
-    # A workspace with no undo stack (or mid-teardown) is a safe no-op.
-    _reset_undo_stack(SimpleNamespace())
+    def canvas(self):
+        return self
 
+    def document(self):
+        return self._document
 
-def test_reset_undo_stack_tolerates_a_deleted_canvas():
-    from Imervue.paint.image_menu import _reset_undo_stack
+    def update(self):
+        self.updates += 1
 
-    class _Dead:
-        @property
-        def _undo_stack(self):
-            raise RuntimeError("Internal C++ object already deleted")
-
-    _reset_undo_stack(_Dead())   # canvas gone mid-teardown -> no-op
+    def _on_dispatcher_commit(self, label=None):
+        self.stack.commit()
+        self.dirty = True
 
 
-def test_reset_undo_stack_propagates_an_unexpected_error():
-    from types import SimpleNamespace
+@pytest.mark.parametrize("verb", ["flip_horizontal", "flip_vertical", "rotate_90_cw",
+                                  "rotate_90_ccw", "rotate_180"])
+def test_image_menu_transforms_are_one_undoable_modified_step(verb):
+    """They cleared the history and left the tab clean, so closing lost them silently."""
+    from Imervue.paint.image_menu import _ImageMenuBridge
+    document = _doc(4, 6)
+    document.active_layer().image[0, 0] = (255, 0, 0, 255)
+    workspace = _CommitWorkspace(document)
+    getattr(_ImageMenuBridge(workspace), verb)()
+    assert workspace.dirty
+    assert workspace.updates == 1
+    assert workspace.stack.undo() is True
+    assert document.shape == (4, 6)
+    assert tuple(document.active_layer().image[0, 0]) == (255, 0, 0, 255)
 
-    from Imervue.paint.image_menu import _reset_undo_stack
 
-    def broken():
-        raise ValueError("history bug")
-
-    with pytest.raises(ValueError, match="history bug"):
-        _reset_undo_stack(SimpleNamespace(_undo_stack=SimpleNamespace(clear=broken)))
+def test_image_resize_is_one_undoable_modified_step():
+    from Imervue.paint.image_menu import commit_image_resize
+    document = _doc(4, 6)
+    workspace = _CommitWorkspace(document)
+    assert commit_image_resize(workspace, {"width": 12, "height": 8}) is True
+    assert document.shape == (8, 12)
+    assert workspace.dirty
+    assert workspace.stack.undo() is True
+    assert document.shape == (4, 6)
 
 
 def test_undo_returns_false_when_stack_empty():
@@ -278,3 +291,40 @@ def test_clear_drops_both_stacks():
     stack.clear()
     assert stack.can_undo() is False
     assert stack.can_redo() is False
+
+
+def test_history_lists_labelled_states_and_jumps_between_them():
+    """The History dock was never filled; each step now carries what produced it."""
+    document = _doc()
+    stack = UndoStack(document)
+    for value, label in ((10, "Brush"), (20, "Gaussian Blur"), (30, "Flip Horizontal")):
+        document.active_layer().image[0, 0] = (value, 0, 0, 255)
+        stack.commit(label=label)
+    assert stack.history() == (["", "Brush", "Gaussian Blur", "Flip Horizontal"], 3)
+    assert stack.jump_to(1)
+    assert int(document.active_layer().image[0, 0, 0]) == 10
+    assert stack.history() == (["", "Brush", "Gaussian Blur", "Flip Horizontal"], 1)
+    assert stack.jump_to(3)
+    assert int(document.active_layer().image[0, 0, 0]) == 30
+    assert not stack.jump_to(3) and not stack.jump_to(9)
+
+
+def test_a_new_step_after_an_undo_drops_the_redo_labels():
+    document = _doc()
+    stack = UndoStack(document)
+    stack.commit(label="A")
+    stack.commit(label="B")
+    stack.undo()
+    stack.commit(label="C")
+    assert stack.history() == (["", "A", "C"], 2)
+
+
+def test_commit_document_edit_names_the_step():
+    from Imervue.paint.workspace_history import commit_document_edit
+    document = _doc()
+    workspace = _CommitWorkspace(document)
+    calls: list = []
+    workspace._on_dispatcher_commit = lambda label=None: calls.append(label)
+    commit_document_edit(workspace, "Rotate 180°")
+    commit_document_edit(workspace)
+    assert calls == ["Rotate 180°", "Edit"]

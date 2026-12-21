@@ -92,10 +92,17 @@ def _target(window, log: list, cvd_log: list, before: int):
     return (module.removeprefix(_DIALOG_PREFIX), func, *kinds)
 
 
-def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
+_TOP_NAMES = (extra_tools_menu.IMAGE_MENU_OBJECT_NAME, extra_tools_menu.LIBRARY_MENU_OBJECT_NAME,
+              extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
+
+
+def _tops(window):
     from PySide6.QtWidgets import QMenu
-    top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
-    rows: list[tuple] = [("menu", top.title(), top.objectName())]
+    return [window.findChild(QMenu, name) for name in _TOP_NAMES]
+
+
+def _rows(top, window, log: list, cvd_log: list) -> list[tuple]:
+    rows: list[tuple] = []
     for path, action, kind in _walk(top):
         where = " > ".join(path)
         assert action.isEnabled()
@@ -112,84 +119,18 @@ def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
     return rows
 
 
+def _snapshot(window, log: list, cvd_log: list) -> list[tuple]:
+    rows: list[tuple] = []
+    for top in _tops(window):
+        rows.append(("menu", top.title(), top.objectName()))
+        rows.extend(_rows(top, window, log, cvd_log))
+    return rows
+
+
 _V, _U = "viewer", "ui"
 
 EXPECTED_TREE = [
-    ('menu', 'Extra Tools', 'extra_tools'),
-    ('', 'menu', 'Workspaces', 'extra_tools.workspaces_submenu'),
-    ('Workspaces', 'Puppet', 'tab', 'puppet'),
-    ('Workspaces', 'Desktop Pet', 'tab', 'desktop_pet'),
-    ('', 'menu', 'Batch', 'extra_tools.batch_submenu'),
-    ('Batch', 'Batch Format Conversion', 'batch_convert_dialog', 'open_batch_convert', _V),
-    ('Batch', 'Batch EXIF Strip', 'exif_strip_dialog', 'open_exif_strip', _V),
-    ('Batch', 'Image Sanitizer', 'image_sanitize_dialog', 'open_image_sanitize', _V),
-    ('Batch', 'Image Organizer', 'image_organizer_dialog', 'open_image_organizer', _V),
-    ('Batch', 'Token Batch Rename', 'token_rename_dialog', 'open_token_rename', _U),
-    ('Batch', 'Deflicker (Time-lapse)', 'deflicker_dialog', 'open_deflicker_dialog', _V),
-    ('Batch', 'Document Binarize', 'binarize_dialog', 'open_binarize', _V),
-    ('Batch', 'Otsu Threshold', 'otsu_dialog', 'open_otsu', _V),
-    ('Batch', 'Edit Animation', 'animation_edit_dialog', 'open_animation_edit', _V),
-    ('Batch', 'Optimize to Target Size', 'optimize_dialog', 'open_optimize', _V),
-    ('Batch', 'Meme Caption', 'meme_dialog', 'open_meme', _V),
-    ('Batch', 'Steganography', 'steganography_dialog', 'open_steganography', _V),
-    ('', 'menu', 'Library & Metadata', 'extra_tools.library_submenu'),
-    ('Library & Metadata', 'Library Search', 'library_search_dialog', 'open_library_search', _U),
-    ('Library & Metadata', 'Smart Albums', 'smart_albums_dialog', 'open_smart_albums', _U),
-    ('Library & Metadata',
-     'Find Similar Images', 'similar_search_dialog', 'open_similar_search', _U),
-    ('Library & Metadata',
-     'Semantic Search', 'semantic_search_dialog', 'open_semantic_search_dialog', _V),
-    ('Library & Metadata',
-     'Find Duplicate Images', 'duplicate_detection_dialog', 'open_duplicate_detection', _V),
-    ('Library & Metadata', 'Auto-Tag Images', 'auto_tag_dialog', 'open_auto_tag', _U),
-    ('Library & Metadata',
-     'Hierarchical Tags', 'hierarchical_tags_dialog', 'open_hierarchical_tags', _U),
-    ('Library & Metadata', '---'),
-    ('Library & Metadata',
-     'Export Metadata (CSV / JSON)', 'metadata_export_dialog', 'open_metadata_export', _U),
-    ('Library & Metadata', 'XMP Sidecars', 'xmp_sidecar_dialog', 'open_xmp_sidecar', _U),
-    ('Library & Metadata', 'GPS Geotag', 'gps_geotag_dialog', 'open_gps_geotag', _V),
-    ('Library & Metadata', 'Geotag from GPX Track', 'gpx_geotag_dialog', 'open_gpx_geotag', _U),
-    ('Library & Metadata', 'Edit Capture Time', 'capture_time_dialog', 'open_capture_time', _U),
-    ('Library & Metadata',
-     'Metadata Template', 'metadata_template_dialog', 'open_metadata_template', _U),
-    ('Library & Metadata',
-     'Thumbnail Cache', 'cache_maintenance_dialog', 'open_cache_maintenance', _U),
-    ('', 'menu', 'Views', 'extra_tools.views_submenu'),
-    ('Views', 'menu', 'Timeline View', ''),
-    ('Views > Timeline View', 'By day', 'timeline_view', 'open_timeline', _U, 'day'),
-    ('Views > Timeline View', 'By month', 'timeline_view', 'open_timeline', _U, 'month'),
-    ('Views > Timeline View', 'By year', 'timeline_view', 'open_timeline', _U, 'year'),
-    ('Views', 'Calendar View', 'calendar_view_dialog', 'open_calendar_view', _U),
-    ('Views', 'Map View', 'map_view_dialog', 'open_map_view', _U),
-    ('Views', 'Scopes & Inspector', 'image_inspector_dialog', 'open_image_inspector', _V),
-    ('Views', 'Tiny Planet (360°)', 'tiny_planet_dialog', 'open_tiny_planet', _V),
-    ('Views', 'Image Statistics', 'image_statistics_dialog', 'open_image_statistics', _V),
-    ('Views', 'Quality Report', 'quality_report_dialog', 'open_quality_report', _V),
-    ('Views', 'Test Chart', 'test_charts_dialog', 'open_test_charts', _V),
-    ('Views', 'menu', 'Color blindness preview', ''),
-    ('Views > Color blindness preview', 'Off', 'cvd', None),
-    ('Views > Color blindness preview', 'Protanopia (red-blind)', 'cvd', 'protanopia'),
-    ('Views > Color blindness preview', 'Deuteranopia (green-blind)', 'cvd', 'deuteranopia'),
-    ('Views > Color blindness preview', 'Tritanopia (blue-blind)', 'cvd', 'tritanopia'),
-    ('Views > Color blindness preview', 'Achromatopsia (greyscale)', 'cvd', 'achromatopsia'),
-    ('', 'menu', 'Workflow', 'extra_tools.workflow_submenu'),
-    ('Workflow', 'Background Jobs', 'background_jobs', 'open_background_jobs', _U),
-    ('Workflow', 'Photo Workflow', 'photo_workflow_dialog', 'open_photo_workflow', _U),
-    ('Workflow', 'Culling', 'culling_dialog', 'open_culling', _U),
-    ('Workflow', 'Staging Tray', 'staging_tray_dialog', 'open_staging_tray', _U),
-    ('Workflow', 'Reference Panel', 'reference_panel_dialog', 'open_reference_panel', _U),
-    ('Workflow', 'Virtual Copies', 'virtual_copies_dialog', 'open_virtual_copies', _V),
-    ('Workflow', 'Dual-Pane File Manager', 'dual_pane_dialog', 'open_dual_pane', _U),
-    ('Workflow', 'Macros', 'macro_manager_dialog', 'open_macro_manager_dialog', _U),
-    ('Workflow', 'Watched Folder', 'watch_folder_dialog', 'open_watch_folder', _V),
-    ('', 'menu', 'Export', 'extra_tools.export_submenu'),
-    ('Export', 'Contact Sheet PDF', 'contact_sheet_dialog', 'open_contact_sheet_dialog', _U),
-    ('Export', 'Web Gallery', 'web_gallery_dialog', 'open_web_gallery_dialog', _U),
-    ('Export', 'Slideshow Video', 'slideshow_mp4_dialog', 'open_slideshow_mp4_dialog', _U),
-    ('Export', 'Print Layout', 'print_layout_dialog', 'open_print_layout', _U),
-    ('Export', 'Collage', 'collage_dialog', 'open_collage', _V),
-    ('Export', 'ID Photo Sheet', 'id_photo_sheet_dialog', 'open_id_photo_sheet', _V),
+    ('menu', 'Image', 'menu.image'),
     ('', 'menu', 'Develop (Non-Destructive)', 'extra_tools.develop_submenu'),
     ('Develop (Non-Destructive)',
      'Before / After Compare', 'before_after_dialog', 'open_before_after_dialog', _V),
@@ -205,70 +146,149 @@ EXPECTED_TREE = [
      'Channel Mixer', 'channel_mixer_dialog', 'open_channel_mixer_dialog', _V),
     ('Develop (Non-Destructive)',
      'Gradient Map', 'gradient_map_dialog', 'open_gradient_map_dialog', _V),
-    ('Develop (Non-Destructive)',
-     'Auto Color Balance', 'auto_color_balance_dialog', 'open_auto_color_balance_dialog', _V),
-    ('Develop (Non-Destructive)',
-     'Clarity / Dehaze', 'local_contrast_dialog', 'open_local_contrast', _V),
-    ('Develop (Non-Destructive)', 'HSL / Color Mixer', 'hsl_mixer_dialog', 'open_hsl_mixer', _V),
-    ('Develop (Non-Destructive)', 'CLAHE (Local Equalize)', 'clahe_dialog', 'open_clahe', _V),
-    ('Develop (Non-Destructive)',
-     'Flatten Background', 'flatten_field_dialog', 'open_flatten_field', _V),
-    ('Develop (Non-Destructive)', 'Frame & Caption', 'photo_frame_dialog', 'open_photo_frame', _V),
-    ('Develop (Non-Destructive)', 'Ordered Dither', 'dither_dialog', 'open_dither', _V),
-    ('Develop (Non-Destructive)', 'Color Map', 'colormap_dialog', 'open_colormap', _V),
-    ('Develop (Non-Destructive)', 'Distort', 'distort_dialog', 'open_distort', _V),
-    ('Develop (Non-Destructive)', 'Polar Coordinates', 'polar_dialog', 'open_polar', _V),
-    ('Develop (Non-Destructive)', 'Kaleidoscope', 'kaleidoscope_dialog', 'open_kaleidoscope', _V),
-    ('Develop (Non-Destructive)',
-     'Frosted Glass', 'frosted_glass_dialog', 'open_frosted_glass', _V),
-    ('Develop (Non-Destructive)', 'Pixel Sort', 'pixel_sort_dialog', 'open_pixel_sort', _V),
     ('Develop (Non-Destructive)', 'Film Grain', 'film_grain_dialog', 'open_film_grain_dialog', _V),
     ('Develop (Non-Destructive)', 'Lens Flare', 'lens_flare_dialog', 'open_lens_flare_dialog', _V),
     ('Develop (Non-Destructive)',
      'Threshold / Posterize', 'posterize_dialog', 'open_posterize_dialog', _V),
-    ('Develop (Non-Destructive)', 'Solarize', 'solarize_dialog', 'open_solarize', _V),
-    ('Develop (Non-Destructive)', 'Diffuse Glow', 'glow_dialog', 'open_glow', _V),
-    ('Develop (Non-Destructive)',
-     'Graduated Density', 'graduated_density_dialog', 'open_graduated_density', _V),
-    ('Develop (Non-Destructive)', 'Velvia', 'velvia_dialog', 'open_velvia', _V),
-    ('Develop (Non-Destructive)', 'Emboss', 'emboss_dialog', 'open_emboss', _V),
-    ('Develop (Non-Destructive)', 'Defringe', 'defringe_dialog', 'open_defringe', _V),
-    ('Develop (Non-Destructive)',
-     'Film Negative', 'film_negative_dialog', 'open_film_negative', _V),
-    ('Develop (Non-Destructive)',
-     'Filmic Tone Map', 'filmic_tonemap_dialog', 'open_filmic_tonemap', _V),
-    ('Develop (Non-Destructive)',
-     'Tone Equalizer', 'tone_equalizer_dialog', 'open_tone_equalizer', _V),
-    ('Develop (Non-Destructive)',
-     'Detail Equalizer', 'detail_equalizer_dialog', 'open_detail_equalizer', _V),
     ('Develop (Non-Destructive)', 'Soft Proof', 'soft_proof_dialog', 'open_soft_proof', _V),
-    ('', 'menu', 'Retouch & Transform', 'extra_tools.retouch_submenu'),
-    ('Retouch & Transform', 'AI Image Upscale', 'ai_upscale_dialog', 'open_ai_upscale', _V),
-    ('Retouch & Transform',
+    ('', 'menu', 'Effects (Save a Copy)', 'extra_tools.effects_submenu'),
+    ('Effects (Save a Copy)',
+     'Auto Color Balance', 'auto_color_balance_dialog', 'open_auto_color_balance_dialog', _V),
+    ('Effects (Save a Copy)',
+     'Clarity / Dehaze', 'local_contrast_dialog', 'open_local_contrast', _V),
+    ('Effects (Save a Copy)', 'HSL / Color Mixer', 'hsl_mixer_dialog', 'open_hsl_mixer', _V),
+    ('Effects (Save a Copy)', 'CLAHE (Local Equalize)', 'clahe_dialog', 'open_clahe', _V),
+    ('Effects (Save a Copy)',
+     'Flatten Background', 'flatten_field_dialog', 'open_flatten_field', _V),
+    ('Effects (Save a Copy)', 'Frame && Caption', 'photo_frame_dialog', 'open_photo_frame', _V),
+    ('Effects (Save a Copy)', 'Ordered Dither', 'dither_dialog', 'open_dither', _V),
+    ('Effects (Save a Copy)', 'Color Map', 'colormap_dialog', 'open_colormap', _V),
+    ('Effects (Save a Copy)', 'Distort', 'distort_dialog', 'open_distort', _V),
+    ('Effects (Save a Copy)', 'Polar Coordinates', 'polar_dialog', 'open_polar', _V),
+    ('Effects (Save a Copy)', 'Kaleidoscope', 'kaleidoscope_dialog', 'open_kaleidoscope', _V),
+    ('Effects (Save a Copy)',
+     'Frosted Glass', 'frosted_glass_dialog', 'open_frosted_glass', _V),
+    ('Effects (Save a Copy)', 'Pixel Sort', 'pixel_sort_dialog', 'open_pixel_sort', _V),
+    ('Effects (Save a Copy)', 'Solarize', 'solarize_dialog', 'open_solarize', _V),
+    ('Effects (Save a Copy)', 'Diffuse Glow', 'glow_dialog', 'open_glow', _V),
+    ('Effects (Save a Copy)',
+     'Graduated Density', 'graduated_density_dialog', 'open_graduated_density', _V),
+    ('Effects (Save a Copy)', 'Velvia', 'velvia_dialog', 'open_velvia', _V),
+    ('Effects (Save a Copy)', 'Emboss', 'emboss_dialog', 'open_emboss', _V),
+    ('Effects (Save a Copy)', 'Defringe', 'defringe_dialog', 'open_defringe', _V),
+    ('Effects (Save a Copy)',
+     'Film Negative', 'film_negative_dialog', 'open_film_negative', _V),
+    ('Effects (Save a Copy)',
+     'Filmic Tone Map', 'filmic_tonemap_dialog', 'open_filmic_tonemap', _V),
+    ('Effects (Save a Copy)',
+     'Tone Equalizer', 'tone_equalizer_dialog', 'open_tone_equalizer', _V),
+    ('Effects (Save a Copy)',
+     'Detail Equalizer', 'detail_equalizer_dialog', 'open_detail_equalizer', _V),
+    ('Effects (Save a Copy)', '---'),
+    ('Effects (Save a Copy)', 'Document Binarize', 'binarize_dialog', 'open_binarize', _V),
+    ('Effects (Save a Copy)', 'Otsu Threshold', 'otsu_dialog', 'open_otsu', _V),
+    ('Effects (Save a Copy)', 'Meme Caption', 'meme_dialog', 'open_meme', _V),
+    ('', 'menu', 'Retouch && Transform', 'extra_tools.retouch_submenu'),
+    ('Retouch && Transform', 'AI Image Upscale', 'ai_upscale_dialog', 'open_ai_upscale', _V),
+    ('Retouch && Transform',
      'Noise Reduction / Sharpening', 'noise_sharpen_dialog', 'open_noise_sharpen', _V),
-    ('Retouch & Transform', 'Healing Brush', 'healing_brush_dialog', 'open_healing_brush', _V),
-    ('Retouch & Transform', 'Clone Stamp', 'clone_stamp_dialog', 'open_clone_stamp', _V),
-    ('Retouch & Transform',
+    ('Retouch && Transform', 'Healing Brush', 'healing_brush_dialog', 'open_healing_brush', _V),
+    ('Retouch && Transform', 'Clone Stamp', 'clone_stamp_dialog', 'open_clone_stamp', _V),
+    ('Retouch && Transform',
      'Frequency Separation', 'frequency_separation_dialog', 'open_frequency_separation_dialog', _V),
-    ('Retouch & Transform', 'Smart Crop', 'smart_crop_dialog', 'open_smart_crop_dialog', _V),
-    ('Retouch & Transform',
+    ('Retouch && Transform', 'Smart Crop', 'smart_crop_dialog', 'open_smart_crop_dialog', _V),
+    ('Retouch && Transform',
      'Portrait Auto-Retouch', 'portrait_retouch_dialog', 'open_portrait_retouch_dialog', _V),
-    ('Retouch & Transform', 'Face Detection', 'face_detection_dialog', 'open_face_detection', _V),
-    ('Retouch & Transform', 'Sky / Background', 'sky_replace_dialog', 'open_sky_replace', _V),
-    ('Retouch & Transform', '---'),
-    ('Retouch & Transform',
+    ('Retouch && Transform', 'Face Detection', 'face_detection_dialog', 'open_face_detection', _V),
+    ('Retouch && Transform', 'Sky / Background', 'sky_replace_dialog', 'open_sky_replace', _V),
+    ('Retouch && Transform', '---'),
+    ('Retouch && Transform',
      'Crop / Straighten', 'crop_straighten_dialog', 'open_crop_straighten', _V),
-    ('Retouch & Transform',
+    ('Retouch && Transform',
      'Auto-Straighten', 'auto_straighten_dialog', 'open_auto_straighten', _V),
-    ('Retouch & Transform',
+    ('Retouch && Transform',
      'Lens Correction', 'lens_correction_dialog', 'open_lens_correction', _V),
-    ('Retouch & Transform', 'Scale Bar', 'scale_bar_dialog', 'open_scale_bar', _V),
+    ('Retouch && Transform', 'Scale Bar', 'scale_bar_dialog', 'open_scale_bar', _V),
     ('', 'menu', 'Multi-Image', 'extra_tools.multi_image_submenu'),
     ('Multi-Image', 'HDR Merge', 'hdr_merge_dialog', 'open_hdr_merge', _V),
     ('Multi-Image', 'Panorama Stitch', 'panorama_dialog', 'open_panorama', _V),
     ('Multi-Image', 'Focus Stacking', 'focus_stack_dialog', 'open_focus_stack', _V),
     ('Multi-Image', 'Image Stack', 'stack_blend_dialog', 'open_stack_blend', _V),
     ('Multi-Image', 'Anaglyph 3D', 'anaglyph_dialog', 'open_anaglyph', _V),
+    ('Multi-Image', '---'),
+    ('Multi-Image', 'Deflicker (Time-lapse)', 'deflicker_dialog', 'open_deflicker_dialog', _V),
+    ('Multi-Image', 'Edit Animation', 'animation_edit_dialog', 'open_animation_edit', _V),
+    ('menu', 'Library', 'menu.library'),
+    ('', 'menu', 'Library && Metadata', 'extra_tools.library_submenu'),
+    ('Library && Metadata', 'Library Search', 'library_search_dialog', 'open_library_search', _U),
+    ('Library && Metadata', 'Smart Albums', 'smart_albums_dialog', 'open_smart_albums', _U),
+    ('Library && Metadata',
+     'Find Similar Images', 'similar_search_dialog', 'open_similar_search', _U),
+    ('Library && Metadata',
+     'Semantic Search', 'semantic_search_dialog', 'open_semantic_search_dialog', _V),
+    ('Library && Metadata',
+     'Find Duplicate Images', 'duplicate_detection_dialog', 'open_duplicate_detection', _V),
+    ('Library && Metadata', 'Auto-Tag Images', 'auto_tag_dialog', 'open_auto_tag', _U),
+    ('Library && Metadata',
+     'Hierarchical Tags', 'hierarchical_tags_dialog', 'open_hierarchical_tags', _U),
+    ('Library && Metadata', '---'),
+    ('Library && Metadata',
+     'Export Metadata (CSV / JSON)', 'metadata_export_dialog', 'open_metadata_export', _U),
+    ('Library && Metadata', 'XMP Sidecars', 'xmp_sidecar_dialog', 'open_xmp_sidecar', _U),
+    ('Library && Metadata', 'GPS Geotag', 'gps_geotag_dialog', 'open_gps_geotag', _V),
+    ('Library && Metadata', 'Geotag from GPX Track', 'gpx_geotag_dialog', 'open_gpx_geotag', _U),
+    ('Library && Metadata', 'Edit Capture Time', 'capture_time_dialog', 'open_capture_time', _U),
+    ('Library && Metadata',
+     'Metadata Template', 'metadata_template_dialog', 'open_metadata_template', _U),
+    ('Library && Metadata',
+     'Thumbnail Cache', 'cache_maintenance_dialog', 'open_cache_maintenance', _U),
+    ('Library && Metadata', 'Steganography', 'steganography_dialog', 'open_steganography', _V),
+    ('', 'menu', 'Workflow', 'extra_tools.workflow_submenu'),
+    ('Workflow', 'Background Jobs', 'background_jobs', 'open_background_jobs', _U),
+    ('Workflow', 'Photo Workflow', 'photo_workflow_dialog', 'open_photo_workflow', _U),
+    ('Workflow', 'Culling', 'culling_dialog', 'open_culling', _U),
+    ('Workflow', 'Staging Tray', 'staging_tray_dialog', 'open_staging_tray', _U),
+    ('Workflow', 'Reference Panel', 'reference_panel_dialog', 'open_reference_panel', _U),
+    ('Workflow', 'Virtual Copies', 'virtual_copies_dialog', 'open_virtual_copies', _V),
+    ('Workflow', 'Dual-Pane File Manager', 'dual_pane_dialog', 'open_dual_pane', _U),
+    ('Workflow', 'Macros', 'macro_manager_dialog', 'open_macro_manager_dialog', _U),
+    ('Workflow', 'Watched Folder', 'watch_folder_dialog', 'open_watch_folder', _V),
+    ('menu', 'Tools', 'extra_tools'),
+    ('', 'menu', 'Workspaces', 'extra_tools.workspaces_submenu'),
+    ('Workspaces', 'Puppet', 'tab', 'puppet'),
+    ('Workspaces', 'Desktop Pet', 'tab', 'desktop_pet'),
+    ('', 'menu', 'Batch', 'extra_tools.batch_submenu'),
+    ('Batch', 'Batch Format Conversion', 'batch_convert_dialog', 'open_batch_convert', _V),
+    ('Batch', 'Batch EXIF Strip', 'exif_strip_dialog', 'open_exif_strip', _V),
+    ('Batch', 'Image Sanitizer', 'image_sanitize_dialog', 'open_image_sanitize', _V),
+    ('Batch', 'Image Organizer', 'image_organizer_dialog', 'open_image_organizer', _V),
+    ('Batch', 'Token Batch Rename', 'token_rename_dialog', 'open_token_rename', _U),
+    ('', 'menu', 'Views', 'extra_tools.views_submenu'),
+    ('Views', 'menu', 'Timeline View', ''),
+    ('Views > Timeline View', 'By day', 'timeline_view', 'open_timeline', _U, 'day'),
+    ('Views > Timeline View', 'By month', 'timeline_view', 'open_timeline', _U, 'month'),
+    ('Views > Timeline View', 'By year', 'timeline_view', 'open_timeline', _U, 'year'),
+    ('Views', 'Calendar View', 'calendar_view_dialog', 'open_calendar_view', _U),
+    ('Views', 'Map View', 'map_view_dialog', 'open_map_view', _U),
+    ('Views', 'Scopes && Inspector', 'image_inspector_dialog', 'open_image_inspector', _V),
+    ('Views', 'Tiny Planet (360°)', 'tiny_planet_dialog', 'open_tiny_planet', _V),
+    ('Views', 'Image Statistics', 'image_statistics_dialog', 'open_image_statistics', _V),
+    ('Views', 'Quality Report', 'quality_report_dialog', 'open_quality_report', _V),
+    ('Views', 'Test Chart', 'test_charts_dialog', 'open_test_charts', _V),
+    ('Views', 'menu', 'Color blindness preview', ''),
+    ('Views > Color blindness preview', 'Off', 'cvd', None),
+    ('Views > Color blindness preview', 'Protanopia (red-blind)', 'cvd', 'protanopia'),
+    ('Views > Color blindness preview', 'Deuteranopia (green-blind)', 'cvd', 'deuteranopia'),
+    ('Views > Color blindness preview', 'Tritanopia (blue-blind)', 'cvd', 'tritanopia'),
+    ('Views > Color blindness preview', 'Achromatopsia (greyscale)', 'cvd', 'achromatopsia'),
+    ('', 'menu', 'Export', 'extra_tools.export_submenu'),
+    ('Export', 'Contact Sheet PDF', 'contact_sheet_dialog', 'open_contact_sheet_dialog', _U),
+    ('Export', 'Web Gallery', 'web_gallery_dialog', 'open_web_gallery_dialog', _U),
+    ('Export', 'Slideshow Video', 'slideshow_mp4_dialog', 'open_slideshow_mp4_dialog', _U),
+    ('Export', 'Print Layout', 'print_layout_dialog', 'open_print_layout', _U),
+    ('Export', 'Collage', 'collage_dialog', 'open_collage', _V),
+    ('Export', 'ID Photo Sheet', 'id_photo_sheet_dialog', 'open_id_photo_sheet', _V),
+    ('Export', 'Optimize to Target Size', 'optimize_dialog', 'open_optimize', _V),
 ]
 
 
@@ -303,9 +323,8 @@ def test_dialog_modules_are_imported_only_when_triggered(qapp, english, dialog_c
 
 
 def _find_action(window, text):
-    from PySide6.QtWidgets import QMenu
-    top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
-    return next(a for _p, a, k in _walk(top) if k is None and a.text() == text)
+    return next(a for top in _tops(window) for _p, a, k in _walk(top)
+                if k is None and a.text() == text)
 
 
 class _RecipeStoreSpy:
@@ -401,3 +420,53 @@ def test_cvd_mode_is_ignored_without_a_capable_viewer(qapp, english, dialog_call
             _find_action(window, "Protanopia (red-blind)").trigger()
         finally:
             window.deleteLater()
+
+
+def test_no_menu_label_loses_its_ampersand(qapp, english, dialog_calls):
+    """Qt read the single "&" in "Library & Metadata" as a mnemonic and hid it."""
+    import re
+    window = _build(_viewer([]))
+    try:
+        from PySide6.QtWidgets import QMenu
+        top = window.findChild(QMenu, extra_tools_menu.EXTRA_TOOLS_OBJECT_NAME)
+        texts = [a.text() for _p, a, _k in _walk(top)]
+        assert texts
+        assert not [text for text in texts if re.search(r"(?<!&)&(?!&)", text)]
+    finally:
+        window.deleteLater()
+
+
+# ---------------------------------------------------------------------------
+# Every built-in entry says what it does on hover
+# ---------------------------------------------------------------------------
+
+def test_every_entry_carries_its_description(qapp):
+    import re
+    from pathlib import Path
+
+    from Imervue.menu.extra_tools_menu import tool_description
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    src = Path(__file__).resolve().parent.parent / "Imervue" / "menu" / "extra_tools_menu.py"
+    keys = re.findall(r'_add_action\(\s*sub,\s*lang,\s*"([a-z0-9_]+)"',
+                      src.read_text(encoding="utf-8"))
+    lang = language_wrapper.language_word_dict
+    assert keys and [k for k in keys if not tool_description(lang, k)] == []
+    assert tool_description({}, "nope") == ""
+
+
+def test_descriptions_show_as_tooltips(qapp):
+    from PySide6.QtWidgets import QMenu
+
+    from Imervue.menu.extra_tools_menu import _add_action, _add_submenu
+    root = QMenu()
+    try:
+        sub = _add_submenu(root, {}, "develop_submenu", "Develop")
+        assert sub.toolTipsVisible()
+        lang = {"clahe_title": "CLAHE", "extra_tip_clahe_title": "Boosts local contrast."}
+        _add_action(sub, lang, "clahe_title", "CLAHE", lambda: None)
+        _add_action(sub, {}, "undescribed", "Plain", lambda: None)
+        described, plain = sub.actions()
+        assert described.toolTip() == described.statusTip() == "Boosts local contrast."
+        assert plain.statusTip() == ""
+    finally:
+        root.deleteLater()

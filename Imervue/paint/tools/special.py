@@ -213,74 +213,78 @@ class _CloneStampTool:
 
 
 class _TransformHandleTool:
-    """Routes pointer events through :mod:`transform_handles`.
+    """Scale, turn and move the selection (or the layer) with on-canvas handles.
 
-    State lives on the workspace (``_transform_box``) so the tool can
-    survive across press / move / release without being attached to
-    a per-press object. The first activation sizes the box around the
-    full active layer; the user then drags handles to scale / rotate.
-
-    Commit is the responsibility of a separate workspace verb (e.g.
-    pressing Enter in the canvas key handler) — this tool only
-    mutates the box, never the layer pixels.
+    The first event (a hover is enough) puts a box with eight handles and a
+    rotation handle around the selection, or around the layer's visible
+    pixels. Dragging a handle or the inside only changes the box; nothing is
+    painted until :meth:`commit` (Enter) warps the pixels into it as one undo
+    step. :meth:`discard` (Esc) and switching tools drop the box.
     """
 
-    def __init__(self, state: ToolState):
+    def __init__(self, state: ToolState, overlay_setter=None, selection_provider=None,
+                 set_selection=None):
         self._state = state
-        self._workspace = None
+        self._overlay_setter = overlay_setter or (lambda _overlay: None)
+        self._selection_provider = selection_provider or (lambda: None)
+        self._set_selection = set_selection or (lambda _mask: None)
+        self._session = None
         self._active_handle: str | None = None
         self._last_pos: tuple[float, float] | None = None
 
-    def attach_workspace(self, workspace) -> None:
-        self._workspace = workspace
+    @property
+    def session(self):
+        """The box being edited, or ``None`` before the tool has seen the canvas."""
+        return self._session
 
     def handle(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
-        from Imervue.paint.transform_handles import (
-            HANDLE_BODY,
-            apply_handle_drag,
-            from_rect,
-            hit_test,
-        )
-        ws = self._workspace
-        if ws is None:
-            return False
-        # Lazily seed the transform box around the layer's full extent
-        # the first time the tool sees an event.
-        if not hasattr(ws, "_transform_box"):
-            h, w = canvas.shape[:2]
-            ws._transform_box = from_rect(0.0, 0.0, float(w), float(h))
+        from Imervue.paint.transform_handles import apply_handle_drag, hit_test
+        from Imervue.paint.transform_session import TransformSession
+        if self._session is None:
+            self._session = TransformSession.begin(canvas, self._selection_provider())
+            self._show()
         if evt.phase == "press":
-            handle = hit_test(ws._transform_box, (evt.x, evt.y))
-            if handle is None:
-                self._active_handle = None
-                self._last_pos = None
-                return False
-            self._active_handle = handle if handle != HANDLE_BODY else HANDLE_BODY
+            self._active_handle = hit_test(self._session.box, (evt.x, evt.y))
+            self._last_pos = (float(evt.x), float(evt.y)) if self._active_handle else None
+            return False
+        if evt.phase == "move" and self._active_handle and self._last_pos is not None:
+            delta = (float(evt.x) - self._last_pos[0], float(evt.y) - self._last_pos[1])
+            self._session.box = apply_handle_drag(self._session.box, self._active_handle, delta)
             self._last_pos = (float(evt.x), float(evt.y))
-            return True
-        if (
-            evt.phase == "move"
-            and self._active_handle is not None
-            and self._last_pos is not None
-        ):
-            delta = (
-                float(evt.x) - self._last_pos[0],
-                float(evt.y) - self._last_pos[1],
-            )
-            ws._transform_box = apply_handle_drag(
-                ws._transform_box, self._active_handle, delta,
-            )
-            self._last_pos = (float(evt.x), float(evt.y))
-            return True
+            self._show()
+            return False
         if evt.phase in ("release", "leave"):
             self._active_handle = None
             self._last_pos = None
-            return False
         return False
 
-    def cancel(self) -> None:
+    def _show(self) -> None:
+        self._overlay_setter(self._session.overlay() if self._session is not None else None)
+
+    def commit(self, canvas: np.ndarray) -> bool:
+        """Warp the pixels into the box (Enter); False when there is nothing to apply."""
+        session = self._session
+        self.discard()
+        if session is None or not session.changed:
+            return False
+        image, moved = session.apply(canvas)
+        canvas[...] = image
+        if moved is not None:
+            self._set_selection(moved)
+        return True
+
+    def discard(self) -> bool:
+        """Drop the box without touching the pixels (Esc); False when there was none."""
+        had_box = self._session is not None
+        self._session = None
         self._active_handle = None
         self._last_pos = None
+        self._overlay_setter(None)
+        return had_box
+
+    def cancel(self) -> None:
+        """Another tool was picked: the box goes with it."""
+        self.discard()
 
 
 # ---------------------------------------------------------------------------

@@ -15,6 +15,44 @@ from PySide6.QtWidgets import (
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
 
+INTERVAL_KEY = "slideshow_interval_s"
+FADE_KEY = "slideshow_fade"
+_DEFAULT_INTERVAL_S = 3
+_INTERVAL_RANGE = (1, 60)
+
+
+def saved_slideshow_options() -> tuple[int, bool]:
+    """The interval (seconds) and fade the last slideshow used; defaults for bad values."""
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    interval = user_setting_dict.get(INTERVAL_KEY)
+    if (not isinstance(interval, int) or isinstance(interval, bool)
+            or not _INTERVAL_RANGE[0] <= interval <= _INTERVAL_RANGE[1]):
+        interval = _DEFAULT_INTERVAL_S
+    fade = user_setting_dict.get(FADE_KEY)
+    return interval, fade if isinstance(fade, bool) else True
+
+
+def remember_slideshow_options(interval_s: int, fade: bool) -> None:
+    """Keep the slideshow's interval and fade for the next one."""
+    from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
+    user_setting_dict[INTERVAL_KEY] = int(interval_s)
+    user_setting_dict[FADE_KEY] = bool(fade)
+    schedule_save()
+
+
+def slideshow_start_index(images: list[str], focused_index: int,
+                          selected: set[str] | frozenset[str]) -> int:
+    """Where a slideshow from the wall starts: the first selected tile, else the focused one.
+
+    It always started on the first image of the folder, whichever tile the
+    user was on.
+    """
+    if selected:
+        for index, path in enumerate(images):
+            if path in selected:
+                return index
+    return focused_index if 0 <= focused_index < len(images) else 0
+
 
 class SlideshowController:
     """管理幻燈片播放狀態"""
@@ -26,6 +64,7 @@ class SlideshowController:
         self._timer.timeout.connect(self._advance)
         self._fade = fade
         self._running = False
+        self._paused = False
         self._anim = None
         # Remember whether the slideshow was launched from the thumbnail wall so
         # stopping it returns the user there instead of stranding them in deep
@@ -36,6 +75,22 @@ class SlideshowController:
     def running(self) -> bool:
         return self._running
 
+    @property
+    def paused(self) -> bool:
+        """Whether a running slideshow is holding on the current image."""
+        return self._paused
+
+    def toggle_pause(self) -> bool:
+        """Hold on the current image, or carry on; returns whether it is now paused."""
+        if not self._running:
+            return False
+        self._paused = not self._paused
+        if self._paused:
+            self._timer.stop()
+        else:
+            self._timer.start()
+        return self._paused
+
     def start(self):
         gui = self._gui
         if not gui.model.images:
@@ -44,16 +99,22 @@ class SlideshowController:
         # 如果目前在 tile grid，進入第一張 DeepZoom
         self._resume_to_grid = bool(gui.tile_grid_mode)
         if gui.tile_grid_mode:
+            start = slideshow_start_index(
+                gui.model.images, getattr(gui, "focused_tile_index", -1),
+                getattr(gui, "selected_tiles", set()))
             gui.tile_grid_mode = False
-            gui.current_index = 0
-            gui.load_deep_zoom_image(gui.model.images[0])
+            gui.current_index = start
+            gui.load_deep_zoom_image(gui.model.images[start])
 
         self._running = True
+        self._paused = False
         self._timer.start()
+        _toast(gui, "slideshow_started", "Slideshow — Space pauses, Esc stops")
 
     def stop(self):
         self._timer.stop()
         self._running = False
+        self._paused = False
         if self._anim:
             self._anim.stop()
             self._anim = None
@@ -158,15 +219,16 @@ class SlideshowDialog(QDialog):
         # 間隔
         interval_row = QHBoxLayout()
         interval_row.addWidget(QLabel(lang.get("slideshow_interval", "Interval (sec):")))
+        interval_s, fade = saved_slideshow_options()
         self._interval_spin = QSpinBox()
-        self._interval_spin.setRange(1, 60)
-        self._interval_spin.setValue(3)
+        self._interval_spin.setRange(*_INTERVAL_RANGE)
+        self._interval_spin.setValue(interval_s)
         interval_row.addWidget(self._interval_spin)
         layout.addLayout(interval_row)
 
         # 淡入淡出
         self._fade_check = QCheckBox(lang.get("slideshow_fade", "Fade transition"))
-        self._fade_check.setChecked(True)
+        self._fade_check.setChecked(fade)
         layout.addWidget(self._fade_check)
 
         # 按鈕
@@ -184,6 +246,7 @@ class SlideshowDialog(QDialog):
         gui = self._main_gui
         interval_ms = self._interval_spin.value() * 1000
         fade = self._fade_check.isChecked()
+        remember_slideshow_options(self._interval_spin.value(), fade)
 
         # 建立或更新 controller
         if not hasattr(gui, '_slideshow') or gui._slideshow is None:
@@ -204,6 +267,27 @@ def open_slideshow_dialog(main_gui: GPUImageView):
 
     dlg = SlideshowDialog(main_gui)
     dlg.exec()
+
+
+def _toast(gui, key: str, fallback: str) -> None:
+    """Show a short notice on the window, if it has one."""
+    toast = getattr(getattr(gui, "main_window", None), "toast", None)
+    if toast is None:
+        return
+    from Imervue.multi_language.language_wrapper import language_wrapper
+    toast.info(language_wrapper.language_word_dict.get(key, fallback))
+
+
+def toggle_slideshow_pause(main_gui: GPUImageView) -> bool:
+    """Space during a slideshow: pause or resume it. Returns False when none is running."""
+    show = getattr(main_gui, "_slideshow", None)
+    if show is None or not show.running:
+        return False
+    if show.toggle_pause():
+        _toast(main_gui, "slideshow_paused", "Slideshow paused — Space to resume")
+    else:
+        _toast(main_gui, "slideshow_resumed", "Slideshow resumed")
+    return True
 
 
 def stop_slideshow(main_gui: GPUImageView):

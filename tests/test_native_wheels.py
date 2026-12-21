@@ -307,3 +307,31 @@ def test_the_test_jobs_require_the_extension():
     dev = _text("test.yml")
     assert dev.count("IMERVUE_BUILD_NATIVE: require") == 2
     assert dev.count('python -c "from Imervue.native import _core"') == 2
+
+
+def test_load_needs_a_wheel_for_this_interpreter_and_machine(tmp_path, monkeypatch):
+    python = f"cp{sys.version_info.major}{sys.version_info.minor}"
+    monkeypatch.setattr(nw.platform, "machine", lambda: "x86_64")
+    _wheel(tmp_path / f"imervue-1-{python}-{python}-macosx_11_0_arm64.whl")
+    with pytest.raises(nw.WheelError, match="no wheel"):
+        nw.load_own(tmp_path)
+    mine = _wheel(tmp_path / f"imervue-1-{python}-{python}-macosx_10_13_x86_64.whl")
+    monkeypatch.setattr(nw, "smoke_test", lambda wheel: f"ran {wheel.name}")
+    assert nw.load_own(tmp_path) == [f"loaded from {mine.name}: ran {mine.name}"]
+
+
+def test_load_is_a_command(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(nw, "load_own", lambda directory: [f"loaded {directory.name}"])
+    assert nw.main(["load", str(tmp_path)]) == 0
+    assert capsys.readouterr().out.strip() == f"loaded {tmp_path.name}"
+
+
+def test_an_intel_mac_loads_every_python_s_x86_64_wheel():
+    text = _text("native-wheels.yml")
+    job = text[text.index("  intel-mac:"):]
+    assert "needs: wheels" in job and "runs-on: macos-15-intel" in job
+    versions = re.findall(r'"3\.(\d+)"', re.search(r"python: \[([^\]]+)\]", job).group(1))
+    assert {f"cp3{minor}" for minor in versions} == set(nw.PYTHONS)
+    assert "name: native-wheels-macOS" in job
+    assert job.index("download-artifact") < job.index("native_wheels.py load wheelhouse")
+    assert "secrets." not in job

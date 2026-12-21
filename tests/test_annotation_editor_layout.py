@@ -28,7 +28,6 @@ _STYLE_SELECTORS = [
     "QFrame#annotationLeftToolbox QToolButton:checked",
     "QFrame#annotationRightPanel QLabel",
     "QFrame#annotationRightPanel QLabel#panelSection",
-    "QFrame#annotationRightPanel QSpinBox,\nQFrame#annotationRightPanel QSlider",
 ]
 
 
@@ -84,7 +83,10 @@ def test_canvas_frame(editor):
 def test_style_sheet_rules(editor):
     style = editor.styleSheet()
     assert _selectors(style) == _STYLE_SELECTORS
-    assert "#0a6cbc" in style and "#9cdcfe" in style and "#1e1e1e" in style
+    # The panels follow the theme; only the canvas surround keeps a fixed grey.
+    assert "palette(highlight)" in style and "palette(link)" in style and "#1e1e1e" in style
+    import re
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", style) == ["#1e1e1e"]
 
 
 def test_construction_wiring(editor):

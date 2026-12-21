@@ -11,7 +11,7 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.paint.shortcut_registry import NEW_TAB_SHORTCUT
+from Imervue.paint.shortcut_registry import NEW_CANVAS_SHORTCUT
 
 
 class TabStripMixin:
@@ -30,8 +30,9 @@ class TabStripMixin:
         self._new_tab_btn.setText("+")
         self._new_tab_btn.setAutoRaise(True)
         self._new_tab_btn.setToolTip(
-            lang.get("paint_tab_new_tooltip", "New tab ({shortcut})").format(
-                shortcut=NEW_TAB_SHORTCUT,
+            lang.get("paint_tab_new_tooltip",
+                     "New tab of the default size; {shortcut} asks for the size").format(
+                shortcut=NEW_CANVAS_SHORTCUT,
             ),
         )
         self._new_tab_btn.clicked.connect(self.new_tab)

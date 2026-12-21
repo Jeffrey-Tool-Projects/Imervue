@@ -1,20 +1,20 @@
 Imervue User Guide
 ==================
 
-Puppet and Desktop Pet use the external Rigora package. Imervue opens them as tabs from ``Extra Tools`` > ``Workspaces`` and keeps its existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is published from its public repository (https://github.com/Jeffrey-Tool-Projects/Rigora) without a PyPI release. When it is missing, the Puppet and Desktop Pet tabs show a notice with an **Install Rigora** button: it downloads Rigora 0.1.1, pinned to its release commit, installs it with ``--no-deps`` (Imervue already depends on every package Rigora needs), and opens the tabs as soon as it finishes. The button works in a source installation and in the packaged executable, where Rigora goes into ``lib/site-packages`` beside the program. From a checkout you can instead run ``python -m pip install "../Rigora[gui]"`` in the same Python environment and restart Imervue. Without Rigora the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file.
+Puppet and Desktop Pet use the external Rigora package. Imervue opens them as tabs from ``Tools`` > ``Workspaces`` and keeps its existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is published from its public repository (https://github.com/Jeffrey-Tool-Projects/Rigora) without a PyPI release. When it is missing, the Puppet and Desktop Pet tabs show a notice with an **Install Rigora** button: it downloads Rigora 0.1.1, pinned to its release commit, installs it with ``--no-deps`` (Imervue already depends on every package Rigora needs), and opens the tabs as soon as it finishes. The button works in a source installation and in the packaged executable, where Rigora goes into ``lib/site-packages`` beside the program. From a checkout you can instead run ``python -m pip install "../Rigora[gui]"`` in the same Python environment and restart Imervue. Without Rigora the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file.
 
 Optional C++ kernels speed up the per-pixel work of Paint and several tools: brush strokes, bucket fill, **Auto-fill closed regions** and base colours, lasso selection, image trace, selection grow / shrink / refine and layer strokes, copy-move detection, diffusion inpainting (object removal, outpaint) and seam carving, and the Modify develop sliders — white balance, exposure, highlights / shadows, whites / blacks, brightness / contrast, vibrance / saturation, the tone curve, split toning, 3D LUTs, local masks, levels, channel mixer, gradient map, threshold / posterize, lens flare, film grain and the layer stack (3–300× on large images; a 4K develop recipe about 20×). The PyPI wheels for Windows x64, Linux x86_64 and macOS (Apple silicon and Intel) on Python 3.11–3.14 and the Windows executable include them; other platforms install the pure-Python wheel. In a source checkout, build them in place with a C++17 compiler (Visual Studio Build Tools on Windows): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Without them Imervue runs the same Python / NumPy code with identical results; set ``IMERVUE_NATIVE=0`` to force that.
 
 File-tree search results open with Enter or a double-click; Locate remains a separate action. Results distinguish filenames from relative paths and can be collapsed without clearing the query. The controls above the tree show whether sorting applies globally or to this folder, with meaningful date/size directions and a visible reset. Search shows its folder and descendant scope; the independent image filters show removable conditions, matching counts and when an explicitly opened image is kept despite not matching.
 
-Modify distinguishes overwriting the original from saving a copy and shows the destination. Crop also states when it writes the original. Read-only source formats use a copy; failed writes preserve edits, and successful saves report the actual path. Sending an image to Paint offers the original or the current full-quality developed result, with an explicit annotation choice, in a new document. Existing Paint documents and Undo histories remain intact.
+Modify distinguishes overwriting the original from saving a copy and shows the destination. Crop also states when it writes the original. Read-only source formats use a copy; failed writes preserve edits, and successful saves report the actual path. Sending an image to Paint offers the original or the current full-quality developed result, with an explicit annotation choice, in a new document. Existing Paint documents and Undo histories remain intact. Overwriting asks first; tick **Don't ask again** to skip the question, and ``File`` > ``Preferences`` > **Confirmations** asks it again. ``Ctrl+S`` overwrites and ``Ctrl+Shift+S`` saves a copy. Annotations not yet saved stay with their image when you move to another one and come back with it. Closing Imervue asks first when annotations are unsaved or when batch jobs or a video export are still running.
 
 The status bar opens Background Jobs and shows running and failed counts. Puppet captures and recordings retain output paths or failure details there; open the output or its folder later. Recordings do not offer a misleading retry action. Webcam controls show actual startup, running, stopping and error states, with device selection, retry and diagnostics; installation is offered for missing dependencies. The command palette explains unavailable commands and prioritizes recently or frequently used commands.
 
 Failed Paint and MCP image exports preserve the previous destination. Puppet batch exports keep colliding motion names separate and report recording failures. Library maintenance removes only confirmed missing entries within readable library roots. Background saves cannot overwrite concurrent profile changes. Cancelling installation or Auto-Tag retires background work; closing a window also shuts down its Puppet and Pet services. Web galleries and WebDAV encode filenames correctly. Invalid documents, sessions and VTS requests return errors, and MCP frames enforce the same 100-million-pixel output limit as other bounded image tools. Frozen builds retain the host OpenGL platform.
 
 A GPU-accelerated image workstation that ships **four top-level tabs**, plus two
-workspaces opened from ``Extra Tools`` > ``Workspaces``. Most of this guide is organised
+workspaces opened from ``Tools`` > ``Workspaces``. Most of this guide is organised
 around those six sections.
 
 .. list-table::
@@ -37,19 +37,19 @@ around those six sections.
        rotation, size, fades and volume. See *Video Edit Workspace (Video Edit Tab)*.
    * - **Puppet**
      - From-scratch 2D rigged-puppet animator — meshes, deformers, parameters,
-       motions, physics; opened from ``Extra Tools`` > ``Workspaces``. See
+       motions, physics; opened from ``Tools`` > ``Workspaces``. See
        *Puppet Workspace (Puppet Tab)*.
    * - **Desktop Pet**
      - Frameless, transparent, always-on-top overlay that runs the same
        ``.puppet`` rigs on your desktop with live drivers (idle / blink / mic /
-       webcam / drag-track); opened from ``Extra Tools`` > ``Workspaces``. See
+       webcam / drag-track); opened from ``Tools`` > ``Workspaces``. See
        *Desktop Pet Workspace (Desktop Pet Tab)*.
 
-The *Getting Started*, *Keyboard Shortcuts Reference*, *Extra Tools Menu Reference*,
+The *Getting Started*, *Keyboard Shortcuts Reference*, *Image, Library and Tools Menu Reference*,
 *Plugin System*, *Command-Line Usage* and *MCP Server* sections are cross-cutting — they apply
 across all of them.
 
-**Puppet** and **Desktop Pet** are not tabs at startup: ``Extra Tools`` > ``Workspaces`` opens either one as a tab, built the first time. The close button on its tab only takes the tab away — the workspace, an unsaved puppet and a running desktop pet stay, and the menu brings the same tab back. Neither is loaded until you open it, so Imervue starts faster and uses less memory; a desktop pet set to show on launch still appears at startup. The former ``File`` > ``Preferences`` > **Optional tabs** setting is gone.
+**Puppet** and **Desktop Pet** are not tabs at startup: ``Tools`` > ``Workspaces`` opens either one as a tab, built the first time. The close button on its tab only takes the tab away — the workspace, an unsaved puppet and a running desktop pet stay, and the menu brings the same tab back. Neither is loaded until you open it, so Imervue starts faster and uses less memory; a desktop pet set to show on launch still appears at startup. The former ``File`` > ``Preferences`` > **Optional tabs** setting is gone.
 
 The thumbnail wall makes room for new GPU textures by evicting tiles outside the viewport first, while preserving visible tiles and staying within its memory budget. Tiles touching only the viewport edge do not reserve capacity.
 
@@ -61,19 +61,19 @@ Modify keeps controls responsive with a background preview at a lower resolution
 
 Cancelling or closing a running worker-based tool returns immediately. The dialog shows Cancelling and pauses its controls until current uninterruptible work and cleanup finish, then closes with the original result. Normal completion can briefly show Finishing. Reopening starts clean. Final application exit waits for outstanding work to finish safely.
 
-Open ``Extra Tools`` > ``Workflow`` > ``Background Jobs`` to inspect batch export, library scans, AI upscale/shared plugin transforms and plugin downloads across windows. Results retain committed outputs and failure reasons after the original dialog closes. Cancel is cooperative; active operations remain alive until they finish. Retry starts a separate attempt for failed items only and preserves successful outputs. A plugin download is one atomic install item. The panel shows at most 500 detailed results, with failures first; Save full report writes all item results as JSON. Clear finished releases completed histories.
+Open ``Library`` > ``Workflow`` > ``Background Jobs`` to inspect batch export, library scans, AI upscale/shared plugin transforms and plugin downloads across windows. Results retain committed outputs and failure reasons after the original dialog closes. Cancel is cooperative; active operations remain alive until they finish. Retry starts a separate attempt for failed items only and preserves successful outputs. A plugin download is one atomic install item. The panel shows at most 500 detailed results, with failures first; Save full report writes all item results as JSON. Clear finished releases completed histories.
 
-In Paint, press ``Ctrl + O`` to open PNG, JPEG, WebP, TIFF, BMP, PSD or ``.imervue`` files. Use ``Ctrl + S`` to save or ``Ctrl + Shift + S`` to choose a new name and format. Drop files to open separate tabs or add one centered layer per file. Large layers shrink to fit. Save as ``.imervue`` to keep every edit. Save All processes modified tabs without changing the active tab; cancellation or failure stops the sequence and leaves unsaved documents open. The window-close prompt offers Save All, while a tab-close save targets that tab. Undo/Redo after saving marks the document modified again. Flat image exports remain separate and do not clear modifications. Tab and status tooltips show source, document destination, flat export and recovery autosave state/time/error. Native open and drops preserve existing edits.
+In Paint, press ``Ctrl + O`` to open PNG, JPEG, WebP, TIFF, BMP, PSD or ``.imervue`` files. Use ``Ctrl + S`` to save or ``Ctrl + Shift + S`` to choose a new name and format. Drop files to open separate tabs or add one centered layer per file. Large layers shrink to fit. Save as ``.imervue`` to keep every edit. Save All processes modified tabs without changing the active tab; cancellation or failure stops the sequence and leaves unsaved documents open. The window-close prompt offers Save All, while a tab-close save targets that tab. Undo/Redo after saving marks the document modified again. Flat image exports remain separate and do not clear modifications. Tab and status tooltips show source, document destination, flat export and recovery autosave state/time/error. Native open and drops preserve existing edits. The save dialog starts where the document was last saved, or beside the photo it came from with ``_edit`` added to the name, so accepting it never replaces that photo.
 
 Batch conversion rescans edited source paths. Check the folders and count before confirming removal of originals. The CLI reports missing files and rejects outputs that overwrite other inputs. --dry-run also skips the result report.
 
-Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll.
+Confirm before reassigning a shortcut. Custom bindings take priority over built-in F1–F5 and F8 actions. Video Edit preserves audio delays, locks cuts during export and keeps the export controls visible while you scroll. The shortcut editor has a search field for actions and keys, and a **Clear** button on each row leaves that action without a shortcut. It also lists the keys the viewer handles itself: F1–F5 and F8 give way to a binding, while a bare Esc, Enter or arrow cannot be assigned.
 
-Use ``Extra Tools`` > ``Workflow`` > ``Photo Workflow`` for search → compare → pick/reject → develop preset → batch export. Library Search can append highlighted results (all results if none are highlighted); reopening search retains its query and results. The per-window workflow keeps an ordered cross-folder cohort, checked choices, filter and preset names after closing or returning. Filters only change visibility: hidden checked photos remain bulk targets, shown in the count. Pick checks a photo; Reject unchecks it without deleting it. Compare highlighted photos at a maximum preview edge of 800 pixels. Develop uses existing named presets; Batch Export receives the same checked non-rejected sources and export preset. Pages show 500 rows; external cull changes are reconciled before apply/export. Clear workflow resets it explicitly.
+Use ``Library`` > ``Workflow`` > ``Photo Workflow`` for search → compare → pick/reject → develop preset → batch export. Library Search can append highlighted results (all results if none are highlighted); reopening search retains its query and results. The per-window workflow keeps an ordered cross-folder cohort, checked choices, filter and preset names after closing or returning. Filters only change visibility: hidden checked photos remain bulk targets, shown in the count. Pick checks a photo; Reject unchecks it without deleting it. Compare highlighted photos at a maximum preview edge of 800 pixels. Develop uses existing named presets; Batch Export receives the same checked non-rejected sources and export preset. Pages show 500 rows; external cull changes are reconciled before apply/export. Clear workflow resets it explicitly.
 
-Single Export, Batch Export and Batch Convert share atomic image writes and retain committed paths/errors in ``Background Jobs``. Batches rename conflicts, including same-format conversions; single export confirms replacement. GUI metadata preservation embeds normalized sRGB ICC; conversion preserves descriptive metadata, while export defaults to no location. Per-image CLI writers accept ``--output-conflict`` (``rename``, ``skip``, ``replace``), ``--export-metadata`` (``all``, ``no_location``, ``none``) and ``--result-report`` for JSON with output links. Defaults keep existing skip/``--overwrite`` and encoder behavior; explicit metadata may re-encode. ``strip`` always removes metadata. Ctrl+C preserves completed outputs and reports cancellation. PDF, MP4 and gallery files publish atomically; copied gallery originals retain their metadata.
+Single Export, Batch Export and Batch Convert share atomic image writes and retain committed paths/errors in ``Background Jobs``. Batches rename conflicts, including same-format conversions; single export confirms replacement. GUI metadata preservation embeds normalized sRGB ICC; conversion preserves descriptive metadata, while export defaults to no location. Per-image CLI writers accept ``--output-conflict`` (``rename``, ``skip``, ``replace``), ``--export-metadata`` (``all``, ``no_location``, ``none``) and ``--result-report`` for JSON with output links. Defaults keep existing skip/``--overwrite`` and encoder behavior; explicit metadata may re-encode. ``strip`` always removes metadata. Ctrl+C preserves completed outputs and reports cancellation. PDF, MP4 and gallery files publish atomically; copied gallery originals retain their metadata. Batch Convert and Batch Export open beside the window and start on the selected photos, or on all photos in view when none are selected (Batch Convert can also take a folder); **Run in Background** hides the dialog while the job goes on, and afterwards **Open Output Folder** and **Show Failures** list where the copies went and which files failed. Both remember their settings.
 
-``Manage Plugins`` shows per-window load failures and shared dependency, download, model and backend states with reasons. Loaded means optional capabilities are checked on use; shared tool results retain selected model/backend options and CPU fallback reasons. Downloads and retries preserve working installations, models and assets; concurrent installs of the same plugin/interpreter are refused. Dependency dialogs cancel without blocking, and failed imports cannot report success. ``Reload Plugins`` reads fresh code in each window; GPU Develop retains providers used by other windows and requires plugin API 3. After downloading or retrying, reload each open window (or restart).
+``Manage Plugins`` shows per-window load failures and shared dependency, download, model and backend states with reasons. Loaded means optional capabilities are checked on use; shared tool results retain selected model/backend options and CPU fallback reasons. Downloads and retries preserve working installations, models and assets; concurrent installs of the same plugin/interpreter are refused. Dependency dialogs cancel without blocking, and failed imports cannot report success. ``Reload Plugins`` reads fresh code in each window; GPU Develop retains providers used by other windows and requires plugin API 3. After downloading or retrying, reload each open window (or restart). Untick a plugin there to stop loading it without deleting it (after **Reload Plugins** or a restart); plugins that failed to load are named in a notice with **Details** when the window opens.
 
 Thumbnail disk-cache inventory now runs in the background; browsing can read or write thumbnails immediately. Writes are atomic, foreground changes win over stale scan data, and Clear Cache includes files not yet scanned. Background initialization cleans legacy NPY files and reconciles quota; byte totals are provisional until it ends. Locked files remain accounted when readable and may prevent reaching quota. Fixed 100,000-file measurements put constructor p95 below 10 ms; inventory completion and its extra work are measured separately.
 
@@ -81,9 +81,9 @@ Library search now uses a separate query-only WAL connection: it sees committed 
 
 GPU Develop remains an optional batch-export accelerator. New Batch Export dialogs default to CPU; choose the GPU explicitly under Render on. Mixed GPU color stages may differ from CPU byte values; enabled threshold or posterize now render the entire recipe on CPU to avoid amplified rounding differences. Modify previews and canonical CPU exports share the same 8-bit sRGB pipeline; embedded wider-gamut profiles are normalized once and exports carry an sRGB profile unless metadata is removed. This is not a linear HDR or wide-gamut editing pipeline. wgpu stays optional in the plugin, which has no model weights; missing devices or runtime failures fall back to CPU. Fixed 640k/24MP/60MP timing and pixel reports document the decision to keep CPU previews.
 
-Browse filters use labelled fields in two rows and a Clear filters button. Dates use YYYY-MM-DD; invalid dates and reversed ranges are explained and ignored. Typed tags persist when returning to a folder. Starting another scan keeps its progress indicator visible. Drag the handle at the top of the left Paint tool bar to move it, dock it on another edge or float it. Its position is saved; Reset Workspace Layout returns it to the left.
+Browse filters use labelled fields in two rows and a Clear filters button. Dates use YYYY-MM-DD; invalid dates and reversed ranges are explained and ignored. Typed tags persist when returning to a folder. Starting another scan keeps its progress indicator visible. Drag the handle at the top of the left Paint tool bar to move it, dock it on another edge or float it. Its position is saved; Reset Workspace Layout returns it to the left. By default only the name search shows: **More Filters** opens the tag, rating and date fields (the choice is remembered), and active filters stay visible as removable chips either way. Each date field has a calendar button to pick the day instead of typing it. The **Missing** button appears only when photos in the list no longer exist, with their count.
 
-Modern Dark and Modern Light now share clearer navigation, panel surfaces and keyboard focus. Paint uses a scrollable two-column icon palette; hover for translated tool names and shortcuts, or dock horizontally for two rows. The full-height inspector puts Color, Brush, Layers and Materials first; expand Color channels for RGB/HSV sliders. Empty browser states offer Open Folder or Clear filters. Saved layouts are preserved; Window > Reset Workspace Layout adopts the new inspector.
+Modern Dark and Modern Light now share clearer navigation, panel surfaces and keyboard focus. Paint uses a scrollable two-column icon palette; hover for translated tool names and shortcuts, or dock horizontally for two rows. The full-height inspector puts Color, Brush, Layers and Materials first; expand Color channels for RGB/HSV sliders. Empty browser states offer Open Folder or Clear filters. Saved layouts are preserved; Window > Reset Workspace Layout adopts the new inspector. Preferences is grouped into sections with a search field, and a theme applies as you pick it (Cancel goes back). Hint text under controls follows the theme's text colour and keeps at least 4.5:1 contrast with the window, so it stays readable on the light themes too. The image editor's toolbox and side panels take the theme's colours as well; only the grey around the picture stays fixed. Preferences > Browsing also holds Stack RAW+JPEG pairs and Auto-annotate Clipboard Images, which Library > Filter and the File menu keep as well. Buttons that show only an icon or a symbol are announced to screen readers by their tooltip.
 
 All four tabs and both workspaces use the modern workspace design. Modify has a compact icon palette, separate Develop/Annotate sections and expandable advanced adjustments. Puppet offers an actionable start card, grouped live controls and a readable parameter inspector; motion playback appears after a rig is loaded. Desktop Pet keeps rig selection above four scrollable settings categories: Window, Live drivers, Pet script and Global hotkeys. Opening its settings alone does not create the desktop overlay.
 
@@ -110,15 +110,16 @@ When you open Imervue, you will see three areas:
    |            |                      |          |
    +------------+----------------------+----------+
 
-- **Left**: Folder tree. Click a folder to browse the images inside.
+- **Left**: Folder tree. Click a folder to browse the images inside. A folder inside the tree's current top folder is selected there rather than becoming the top, so its parent and siblings stay in view.
 - **Center**: Image display area. Shows all images as a thumbnail grid.
-- **Right**: Image Info panel. It shows the shooting information, rating and notes of the picture that is open. The folder tree and this panel are docks: drag a title bar to move, float or tab one, show or hide them under ``Thumbnail Size`` > ``Panels``, and ``Reset Panel Layout`` there puts every panel back. The default look is the **Modern Dark** theme; ``File`` > ``Preferences`` offers **Modern Light**, the system look and four more.
+- **Right**: Image Info panel. It shows the shooting information, rating and notes of the picture that is open. The folder tree and this panel are docks: drag a title bar to move, float or tab one, show or hide them under ``View`` > ``Panels``, and ``Reset Panel Layout`` there puts every panel back. The default look is the **Modern Dark** theme; ``File`` > ``Preferences`` offers **Modern Light**, the system look and four more.
+- **Menu bar**: it reads ``File``, ``Edit``, ``View``, ``Image``, ``Library``, ``Tools``, ``Plugins`` and ``Help``. Alt with a menu's underlined letter opens it (Alt+F for ``File``; in Chinese, Japanese and Korean the letter follows the name, as in ``檔案(F)``). ``Edit`` lists Undo, Redo, Copy, Paste, Select All, Delete, Search and Go to Image with the keys they are bound to now, and runs them on the Imervue tab.
 
 Imervue writes a log of each session to ``imervue.log`` next to the program (in
 ``%LOCALAPPDATA%\Imervue``, or ``~/.cache/imervue`` outside Windows, when that folder is
 read-only). The previous session's log is kept as ``imervue.previous.log``, so after a crash
 the log that explains it is still there once Imervue is running again — attach both when
-reporting a problem.
+reporting a problem. ``Help`` > ``Generate Support Bundle…`` asks where to save a zip holding both logs, system details and your settings with personal paths and credentials removed.
 
 ----
 
@@ -173,19 +174,19 @@ After opening a folder, all images are displayed as thumbnails.
    * - Enter full-size view
      - Left-click any thumbnail
    * - Change thumbnail size
-     - Menu ``Thumbnail Size`` > choose 128 / 256 / 512 / 1024
+     - Menu ``View`` > choose 128 / 256 / 512 / 1024, or ``Ctrl`` + mouse wheel over the thumbnails
    * - Thumbnail density
-     - ``Thumbnail Size`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
+     - ``View`` > ``Thumbnail Density`` > Compact / Standard / Relaxed
    * - Hover preview popup
-     - Rest the cursor on a thumbnail for 500 ms to see a larger preview
+     - Rest the cursor on a thumbnail for 500 ms to see a larger preview; turn it off or change the delay in ``Preferences``
    * - Select multiple images
-     - Left-click and drag to draw a selection rectangle
+     - Left-click and drag to draw a selection rectangle ; ``Ctrl``-click adds or removes one thumbnail, ``Shift``-click selects the run from the last one clicked, ``Ctrl + A`` selects all and ``Ctrl + Space`` the focused one. ``Delete`` deletes the selection, or the thumbnail under the pointer when none is selected, and right-clicking a thumbnail opens its own menu
    * - Move between thumbnails with the keyboard
      - Arrow keys move a focus ring and scroll it into view; ``Enter`` opens the picture
 
 Each thumbnail shows status badges: a coloured strip on the left edge (colour label),
 a heart at the top-left (favourite), a star at the top-right (bookmark), and rating stars
-at the bottom-left. A spinner placeholder is drawn for thumbnails that are still loading.
+at the bottom-left. A spinner placeholder is drawn for thumbnails that are still loading. A picked thumbnail carries a green ✓ at the top, a rejected one a red ✕ and is dimmed, and the colour strip shows its initial (R / Y / G / B / P) so it reads without colour.
 
 List (Detail) Mode
 ^^^^^^^^^^^^^^^^^^
@@ -225,7 +226,7 @@ Files Windows marks hidden — hidden in Explorer and the folder tree too — an
    * - Zoom in/out
      - Mouse wheel or touchpad pinch
    * - Pan
-     - Hold middle mouse button
+     - Hold middle mouse button, or drag with the left button, or scroll with two fingers on a touchpad; ``Ctrl``-drag frames a region to zoom into
    * - Previous image
      - ``Left Arrow`` (or swipe right on touchpad)
    * - Next image
@@ -233,7 +234,7 @@ Files Windows marks hidden — hidden in Explorer and the folder tree too — an
    * - Cross-folder jump
      - ``Ctrl + Shift + Left`` / ``Right`` to previous/next sibling folder with images
    * - History back / forward
-     - ``Alt + Left`` / ``Alt + Right`` (browser-style)
+     - ``Alt + Left`` / ``Alt + Right`` (browser-style); ``Alt + Up`` opens the parent folder, from the viewer or the folder tree, where ``Enter`` opens the selected row. ``Esc`` also leaves theater mode, and the ``Menu`` key or ``Shift + F10`` opens the viewer's context menu from the keyboard
    * - Jump to image by number
      - ``Ctrl + G``
    * - Random image
@@ -327,7 +328,7 @@ quick categorisation (e.g. red = reject candidates, green = selects, blue = to r
    * - Batch apply to selection
      - Select multiple thumbnails, then press the corresponding F key
    * - Filter by colour
-     - ``Filter`` > ``By Color Label`` > pick a colour / Any label / No label
+     - ``Library`` > ``Filter`` > ``By Color Label`` > pick a colour / Any label / No label
 
 The status bar shows a coloured chip for the current image. Thumbnails display a coloured strip on
 the left edge. The **List view** has dedicated **Label** and **Rating** columns that you can
@@ -347,12 +348,12 @@ Save frequently used images as bookmarks for quick access later.
    * - Add / remove bookmark
      - Press ``B`` in Deep Zoom mode
    * - Manage bookmarks
-     - ``File`` > ``Bookmarks``
+     - ``Library`` > ``Collections`` > ``Bookmarks``
 
 Tags & Albums
 ^^^^^^^^^^^^^
 
-Categorise your images with tags and albums.
+Categorise your images with tags and albums. Tags live in the library together with the hierarchical tags, so a tag set anywhere shows in both, the filters and XMP export, and a name like ``trip/day1`` is a sub-tag; tags from earlier versions move over the first time they are used. Tags & Albums, the Staging Tray and Auto-Tag open beside the window, so the wall can still be browsed and selected while they are up; opening one again brings it forward. The apply-and-save tools (Velvia, CLAHE, Emboss …) open beside it too, one per tool and photo.
 
 .. list-table::
    :header-rows: 1
@@ -361,7 +362,7 @@ Categorise your images with tags and albums.
    * - Action
      - Method
    * - Open manager
-     - Press ``T`` or ``File`` > ``Tags & Albums``
+     - Press ``T`` or ``Library`` > ``Collections`` > ``Tags & Albums``
    * - Tag an image
      - In Deep Zoom, right-click > ``Tags``; for selected thumbnails, right-click >
        ``Batch Operations`` > ``Add to Tag``
@@ -369,9 +370,9 @@ Categorise your images with tags and albums.
      - In Deep Zoom, right-click > ``Albums``; for selected thumbnails, right-click >
        ``Batch Operations`` > ``Add to Album``
    * - Filter by a single tag / album
-     - ``Filter`` > ``By Tag`` / ``By Album``
+     - ``Library`` > ``Filter`` > ``By Tag`` / ``By Album``
    * - Multi-tag filter (AND / OR)
-     - ``Filter`` > ``Multi-Tag Filter…`` — check multiple tags or albums, choose Any (OR) or All (AND)
+     - ``Library`` > ``Filter`` > ``Multi-Tag Filter…`` — check multiple tags or albums, choose Any (OR) or All (AND)
    * - Clean up
      - **Clean Up…** in the manager forgets the entries of files that no longer exist and merges
        names that differ only in case (the one with more images keeps its spelling), after you
@@ -390,27 +391,27 @@ Use the controls above the file tree to sort by name, modified time, creation ti
    * - Feature
      - Menu Location
    * - Sort by name (natural order: ``img2`` before ``img10``)
-     - ``Sort`` > ``By Name``
+     - ``Library`` > ``Sort`` > ``By Name``
    * - Sort by date modified
-     - ``Sort`` > ``By Modified Date``
+     - ``Library`` > ``Sort`` > ``By Modified Date``
    * - Sort by date taken (the camera's EXIF time; the modified date when there is none)
-     - ``Sort`` > ``By Date Taken``
+     - ``Library`` > ``Sort`` > ``By Date Taken``
    * - Sort by file size
-     - ``Sort`` > ``By File Size``
+     - ``Library`` > ``Sort`` > ``By File Size``
    * - Sort by resolution
-     - ``Sort`` > ``By Resolution``
+     - ``Library`` > ``Sort`` > ``By Resolution``
    * - Ascending / Descending
-     - ``Sort`` > ``Ascending`` / ``Descending``
+     - ``Library`` > ``Sort`` > ``Ascending`` / ``Descending``
    * - Filter by extension
-     - ``Filter`` > ``By Extension`` > ``JPEG`` / ``PNG`` / ``RAW`` etc.
+     - ``Library`` > ``Filter`` > ``By Extension`` > ``JPEG`` / ``PNG`` / ``RAW`` etc.
    * - Filter by rating
-     - ``Filter`` > ``By Rating``
+     - ``Library`` > ``Filter`` > ``By Rating``
    * - Filter by colour label
-     - ``Filter`` > ``By Color Label`` (All / Any label / No label / Red / Yellow / Green / Blue / Purple)
+     - ``Library`` > ``Filter`` > ``By Color Label`` (All / Any label / No label / Red / Yellow / Green / Blue / Purple)
    * - Advanced filter
-     - ``Filter`` > ``Advanced Filter…`` — resolution range, file size range, orientation (landscape / portrait / square), modified-date range
+     - ``Library`` > ``Filter`` > ``Advanced Filter…`` — resolution range, file size range, orientation (landscape / portrait / square), modified-date range
    * - Clear filters
-     - ``Filter`` > ``Clear Filter``
+     - ``Library`` > ``Filter`` > ``Clear Filter`` — clears every condition. The extension, rating, colour-label, cull and tag entries join the filter row above the thumbnails as removable conditions, so they combine with each other and with a name search
 
 Browse Mode (Grid / List)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -418,7 +419,7 @@ Browse Mode (Grid / List)
 Switch the image browser between the tile grid and a sortable detail list:
 
 - ``Ctrl + L`` — toggle Grid ↔ List
-- Menu: ``Thumbnail Size`` > ``Browse Mode`` > Grid / List
+- Menu: ``View`` > ``Browse Mode`` > Grid / List
 - In List mode, any column (including Label) is sortable; double-click a row or press ``Enter`` to open Deep Zoom.
 
 ----
@@ -428,7 +429,7 @@ Editing Images (Modify Tab)
 
 Switch to the **Modify** tab at the top of the window to enter editing mode.
 In Deep Zoom, right-click > ``Modify`` > ``Develop`` also opens the current image here;
-``E`` (or right-click > ``Modify`` > ``Annotate``) opens it in the separate annotation editor instead.
+``E`` (or right-click > ``Modify`` > ``Annotate``) opens it here with the Annotate page showing; the separate annotation editor is left for clipboard images, which have no file.
 
 ::
 
@@ -571,14 +572,14 @@ Image Adjustments (Right Panel, Lower)
 These adjustments are **non-destructive**. Every slider writes into an edit recipe stored
 per-image; press ``Reset`` at any time to restore the original, or ``Undo`` / ``Redo`` under the
 sliders to step through individual changes. Recipes survive restarts and can be exported / synced
-via the XMP sidecar flow described in the Metadata section.
+via the XMP sidecar flow described in the Metadata section. Hold ``\`` on the canvas to see the photo without its adjustments (same rotation and crop); let go to return. ``Ctrl + Z`` / ``Ctrl + Y`` on the canvas take back strokes and develop edits (sliders, crop, presets) in the order you made them.
 
-The file on disk changes only when you ask for it. **Apply Crop** and the annotation **Save** write the result back over the file, keeping its EXIF (camera, capture date, GPS), XMP and DPI. A camera RAW, HEIC or animated / multi-page file is never overwritten: the crop asks you to export instead, and the annotation save asks for a new file. The one-shot tools (CLAHE, HSL Mixer, Photo Frame, Auto Straighten …) save their
+The file on disk changes only when you ask for it. **Apply Crop** only sets the recipe's crop (a second crop narrows the first; Ctrl+Z or Reset brings the rest back), so it works on a camera RAW or HEIC too. The annotation **Save** writes the result back over the file, keeping its EXIF (camera, capture date, GPS), XMP and DPI, and asks for a new file for a camera RAW, HEIC or animated / multi-page file. The one-shot tools (CLAHE, HSL Mixer, Photo Frame, Auto Straighten …) save their
 result beside the original as ``photo_clahe.png``; running one again saves
-``photo_clahe_1.png`` rather than replacing the last result. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
+``photo_clahe_1.png`` rather than replacing the last result. The copy keeps the photo's camera, capture date, GPS and DPI. **Auto-Rotate by EXIF**, the copies from **Batch EXIF Strip** and **Split Pages…** number their files the same way. A photo's recipe and virtual copies stay with it when Imervue
 rotates it losslessly (the crop turns with the photo) or rewrites its EXIF (GPS
 Geotag, the EXIF editor); a recipe with local masks, layers, a lens flare or face
-tags stays with the unrotated version until it is turned back.
+tags stays with the unrotated version until it is turned back. The toast announcing a tool's copy has an **Open** button that shows it in the viewer. One-shot tools (Velvia, Emboss, Kaleidoscope, the plugins' AI tools …) open with the settings they were last run with.
 
 Save & Undo
 ^^^^^^^^^^^^
@@ -607,7 +608,7 @@ The third top-level tab — **Paint** — is a full-featured painting workspace
 with multi-tab documents, vector and raster layers, manga tools, animation
 Undo / Redo restores layer creation, deletion, ordering and merging, as well as layer properties, masks, vectors, groups, selections and reference-layer state. Layer-menu, Layers-panel, manga-layer and material-insertion commands create undo steps; each document keeps its own history.
 
-Each Paint document keeps up to 50 history steps within a 512 MiB history budget, including its current baseline and Undo/Redo branches. Unchanged pixels are shared; brush and eraser strokes store only changed tiles. Older steps are removed when the budget is reached. If one document snapshot exceeds the budget, its history is cleared while the editable document is preserved.
+Each Paint document keeps up to 50 history steps within a 512 MiB history budget, including its current baseline and Undo/Redo branches. Unchanged pixels are shared; brush and eraser strokes store only changed tiles. Older steps are removed when the budget is reached. If one document snapshot exceeds the budget, its history is cleared while the editable document is preserved. The **History** panel lists each step by what made it (the tool, filter or command); clicking a step undoes or redoes to it. Filters, Image-menu flips, rotations and resizes, Stroke Selection and the automatic fills are undoable steps too and mark the tab as modified.
 
 frames, and PSD import/export. Switching to Paint preserves its documents, layers, unsaved changes and undo history; the first visit starts with a blank canvas. Use ``File > Open Current Image in Paint`` to open the viewer image in a new document. Left/Right on the Paint main-tab bar opens the previous/next viewer image in a new document too. ``E`` from Deep Zoom opens the separate annotation editor.
 
@@ -644,7 +645,7 @@ one of your own. **Save as Palette…** keeps the recent colours under a name,
    |      |                      | Material · …   |
    +------+----------------------+----------------+
 
-The Window menu groups all fourteen panels by workflow:
+A fresh layout opens only Color, Brush, Layers and History; the Window menu groups all fourteen panels by workflow, and ticking one there adds it to the inspector:
 
 - **Drawing** — Color, Brush, Bucket, Swatches
 - **Canvas** — Layers, Navigator, History, Pages, Animation, Histogram
@@ -694,7 +695,8 @@ Tool Palette (Left Strip)
    * - Text
      - ``T``
      - Click opens the **Add Text** dialog (font / size / colour / bold /
-       italic); the text is drawn into the layer's pixels
+       italic); the text goes on its own layer, which Layer > Edit Text… reopens to change
+       the words or their look (painting on it makes it plain pixels)
    * - Gradient
      - ``U``
      - Linear / Radial / Angle / Diamond gradient fill, from the foreground to
@@ -723,16 +725,16 @@ Tool Palette (Left Strip)
      - Drag a box to draw a comic / manga balloon (drawn without a tail)
    * - Rectangle / Ellipse / Line / Polygon
      - ``Shift + R/E/I/P``
-     - Vector shape primitives with stroke + fill
+     - Vector shape primitives with stroke + fill; hold ``Shift`` for a square / circle or a line at a 45° step, ``Esc`` drops the shape being dragged
    * - Crop
      - ``C``
      - Free crop — drag a rectangle; the canvas is cropped on release
    * - Transform
      - ``Ctrl + T``
-     - Eight scale handles and one rotate handle
+     - A box around the selection (or the layer's visible pixels) with eight scale handles, a rotate handle and a draggable inside; ``Enter`` applies it as one undo step, ``Esc`` drops it
    * - Hand
      - ``H``
-     - Pan the canvas with cursor drag
+     - Pan the canvas with cursor drag ; hold ``Space`` for a temporary hand with any tool, and middle-drag also pans
    * - Zoom
      - ``Z``
      - Click to zoom in, Alt-click to zoom out
@@ -784,11 +786,12 @@ Layers
 ^^^^^^
 
 The **Layer dock** offers thumbnails, visibility toggles, inline rename,
-reordering with the ↑ / ↓ buttons (or ``Ctrl + ]`` / ``Ctrl + [``), and the
+reordering with the ↑ / ↓ buttons (or ``Ctrl + ]`` / ``Ctrl + [``, or drag a row), and the
 active-layer blend mode + opacity. The ``Layer`` menu adds:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+- **Groups** — Group Layer (``Ctrl + G``) puts the active layer in a new group, Ungroup Layer (``Ctrl + Shift + G``) takes it out (an emptied group goes), Show / Hide Group toggles the whole group; a grouped row reads ``▸ Group 1 / name`` (``▹`` while hidden)
 - **Masks** — Add Mask / From Selection / Invert / Apply / Delete
   (``Ctrl + Shift + M`` adds; ``Ctrl + Alt + Shift + M`` adds from selection)
 - **Clipping Mask** — toggle clipping on the active layer, clipping it to
@@ -819,7 +822,7 @@ The **Animation dock** turns the document into a frame strip:
 - ``+ Frame`` snapshots the flattened picture into a new frame.
 - Click a frame thumbnail to load it into the active layer.
 - ``Onion Skin`` (View menu) overlays the previous frame at low alpha.
-- ``▶ Play`` cycles the frames at the chosen FPS.
+- ``▶ Play`` cycles the frames at the chosen FPS as a preview over the canvas; the layers are left as they are, and clicking a frame still loads it into the active layer. Each document (tab) keeps its own frames, saved in its ``.imervue`` file.
 - ``Export…`` saves the frames as an animated GIF, WebP or PNG — the file
   type you pick sets the format, a name without one becomes a GIF — each
   frame lasting one tick of the chosen FPS. WebP is written without loss;
@@ -876,16 +879,17 @@ View Aids
 - **Onion Skin** — overlays the previous animation frame
 - **Bleed Guides** — print bleed / safe-zone guides
 - **Rotate Canvas** (``Ctrl + Shift + H``) — view rotation without rasterising
+- The Paint tab hides the Imervue menu bar, since Paint has its own; **View > Show Imervue Menu Bar** brings it back, and the first visit of a session says so in a notice with **Show It**.
 
 File I/O
 ^^^^^^^^
 
-- **New Canvas…** — a new tab of the size you pick: a paper, manga or screen preset (A4, B5 manga page, 1080p, 4K …), one you saved with **Save as Preset…**, or any width and height up to 16384 px, on a white or transparent background (**New Tab**, ``Ctrl + N``, keeps the 1024 × 1024 white default)
+- **New Canvas…** (``Ctrl + N``) — a new tab of the size you pick: a paper, manga or screen preset (A4, B5 manga page, 1080p, 4K …), one you saved with **Save as Preset…**, or any width and height up to 16384 px, on a white or transparent background (**New Tab** keeps the 1024 × 1024 white default)
 - **Open PSD…** / **Save as PSD…** — Reopening a document selects its existing tab. Paint reads supported PSD layers and blend modes. If a PSD would lose edits such as masks, save the document as .imervue or export a PSD copy. Exporting a copy leaves unsaved changes marked.
 - **Export image…** — flatten and save as PNG, JPEG, WebP, TIFF or BMP, by the file type you pick (JPEG and BMP, which have no transparency, on white).
 - **Export pages → CBZ** / **→ PDF** — export the pages of a comic project; **Save Comic Project…** keeps the whole comic, every page with its layers, in one ``.imervue-proj`` file, and **Open Comic Project…** brings it back
 - **Import brush preset…**, **Import palette…** — bring in brushes and palettes from other installs or apps
-- **Autosave** — Every 2 minutes, each modified document keeps its own eight latest snapshots. **File > Restore Autosave** opens each document’s newest readable version in a new modified tab, preserving current edits and trying an older snapshot if the newest is damaged. Native snapshots preserve manga panel clipping. The status bar shows the active document’s last autosave, write failures are reported, and closing a tab removes only its own snapshots. Periodic saves use the latest completed edit, with snapshot reconstruction, compression and writing on a background worker. Each workspace has one writer and only the latest pending version per document; closing or replacing a document cancels late output. When history cannot retain an immutable state, a coherent document copy is captured on the UI thread before background writing.
+- **Autosave** — Every 2 minutes, each modified document keeps its own eight latest snapshots. **File > Restore Autosave** opens each document’s newest readable version in a new modified tab, preserving current edits and trying an older snapshot if the newest is damaged. Native snapshots preserve manga panel clipping. The status bar shows the active document’s last autosave, write failures are reported, and closing a tab removes only its own snapshots. Periodic saves use the latest completed edit, with snapshot reconstruction, compression and writing on a background worker. Each workspace has one writer and only the latest pending version per document; closing or replacing a document cancels late output. When history cannot retain an immutable state, a coherent document copy is captured on the UI thread before background writing. When Imervue starts after a session that ended early, a notice says how many documents can be recovered and its **Restore** button opens them in Paint.
 
 Workspace Layouts
 ^^^^^^^^^^^^^^^^^
@@ -906,7 +910,7 @@ The **Video Edit** tab (after Paint) cuts a video into segments and exports the 
 ffmpeg — the ``imageio-ffmpeg`` binary Imervue already depends on, or an ``ffmpeg`` on
 ``PATH``. Switching to the tab while the viewer shows a video loads it; ``Open Video…`` picks
 another file and ``Use Viewer's Video`` takes the viewer's current one. The original file is
-never changed.
+never changed. Right-clicking a video in the viewer or on the thumbnail wall offers ``Edit Video``, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed.
 
 * **Preview** — the viewer's own player: play / pause, seek bar, volume, speed and loop. The
   timeline under it shows the kept segments, the In / Out marks and the playhead; click or
@@ -915,14 +919,14 @@ never changed.
   as a segment: the first one replaces the whole-video default, later ones add up.
   ``Split at Playhead`` cuts the segment under the playhead in two. The **Segments** list
   moves (``Up`` / ``Down``), removes or restores (``Whole Video``) them, and the export joins
-  them in list order.
+  them in list order. The cut list is kept per video and comes back when the same, unchanged file is opened again; ``Whole Video`` starts over.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio
   only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip,
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
   out. The settings are remembered, and the output length is shown.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
   temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
-  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result.
+  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. It is also listed in ``Background Jobs``, which shows its progress and can cancel it.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.
 
@@ -933,7 +937,7 @@ The keys are listed under *Keyboard Shortcuts Reference*.
 Puppet Workspace (Puppet Tab)
 -----------------------------
 
-The **Puppet** tab, opened from ``Extra Tools`` > ``Workspaces`` > ``Puppet``, is a
+The **Puppet** tab, opened from ``Tools`` > ``Workspaces`` > ``Puppet``, is a
 from-scratch 2D rigged-puppet animation system: mesh-deformation rigs, parameters, motions, physics,
 expressions, pose groups, lip-sync and webcam tracking, with **no proprietary SDK**, **no** ``live2d-py``, and a fully
 open ``.puppet`` file format.
@@ -1007,7 +1011,7 @@ dock — single-click binds the motion and starts playback immediately.
    ``examples/`` directory is bundled into the Nuitka and PyInstaller
    builds; a pip / wheel install does not include it (from a source
    checkout the rigs are in ``../Rigora/examples/puppet/``).
-2. Choose ``Extra Tools`` > ``Workspaces`` > ``Puppet``.
+2. Choose ``Tools`` > ``Workspaces`` > ``Puppet``.
 3. **File > Examples > Imeru** (or the toolbar's
    **Examples ▾** dropdown). The rig loads centred and the
    parameter dock fills with its sliders.
@@ -1268,7 +1272,7 @@ every Python optional package in one go.
 Desktop Pet Workspace (Desktop Pet Tab)
 ---------------------------------------
 
-Opened from ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``, the **Desktop Pet** puts any ``.puppet`` character on
+Opened from ``Tools`` > ``Workspaces`` > ``Desktop Pet``, the **Desktop Pet** puts any ``.puppet`` character on
 your desktop as a frameless, transparent overlay. The tab itself
 is a control panel; the actual character is a separate top-level
 window that shares the entire Puppet runtime (motions,
@@ -1305,7 +1309,7 @@ chapter is organised as:
 Quick start
 ^^^^^^^^^^^
 
-1. Choose ``Extra Tools`` > ``Workspaces`` > ``Desktop Pet``.
+1. Choose ``Tools`` > ``Workspaces`` > ``Desktop Pet``.
 2. Click **Load bundled Imeru** to use the included character,
    or **Open Puppet…** to pick your own ``.puppet`` file.
 3. The overlay appears on your desktop and the **Show pet on
@@ -2036,7 +2040,7 @@ Slideshow
 Press ``S`` or right-click > ``Slideshow`` to start an automatic slideshow.
 
 - Adjustable interval per image
-- Optional fade transition between images
+- Optional fade transition between images (both remembered for the next slideshow). Started from the wall, it begins on the selected or focused tile; ``Space`` pauses and resumes, ``Esc`` stops.
 
 ----
 
@@ -2092,7 +2096,7 @@ Deleting Images
 Images are moved to the system Recycle Bin / Trash and can be recovered from there. A drive
 without a Recycle Bin — a memory card, USB stick or network share, where Windows
 would delete the file for good — keeps the file instead: on closing, Imervue lists
-such files and asks whether to delete them permanently.
+such files and asks whether to delete them permanently. Until then a deleted image waits in the undo list, where ``Ctrl+Z`` brings it back; ``File`` > **Empty Pending Deletions to Recycle Bin** sends the waiting files now, after showing how many there are.
 
 Their sidecars go with them: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` and
 ``IMG.xmp``, unless the RAW of a RAW + JPEG pair still uses that last one. A
@@ -2182,11 +2186,13 @@ Multi-Window
 Workspace Layout Presets
 ------------------------
 
-``File`` > ``Workspaces…`` captures the current window geometry, dock / toolbar
+``File`` > ``Window Layouts…`` captures the current window geometry, dock / toolbar
 arrangement, the tree / viewer split, and active root folder under a name — then lets
 you flip between saved layouts. The dock layouts of the Imervue and Modify tabs are stored too; the active tab is not. The dialog supports Save Current, Load, Rename, and Delete. Workspaces persist in
 ``user_setting.json`` (under the ``workspaces`` key) and survive across
 sessions.
+
+Before Imervue writes over a photo — an edit or annotations saved over the original, metadata stripped or rewritten in place, a rotation it has to re-encode — it keeps a copy. ``File`` > ``Restore Overwritten Files…`` lists the copies, newest first, and puts one back; the photo as it was is kept as well, so a restore can be undone. The newest 200 copies are kept, within 2 GB.
 
 .. tip::
    Build a **Browse** workspace with a wide tree beside the viewer, and a
@@ -2237,7 +2243,7 @@ Imervue supports plugins for extended functionality.
    * - View installed plugins
      - ``Plugins`` > ``Manage Plugins``
    * - Download new plugins
-     - ``Plugins`` > ``Download Plugins``
+     - ``Plugins`` > ``Download Plugins`` — The list shows each plugin's download size, and ``Update available`` when an installed copy differs from the repository; after a download the plugins reload (once you confirm), so no restart is needed.
    * - Open plugins folder
      - ``Plugins`` > ``Open Plugin Folder``
    * - Reload plugins
@@ -2305,7 +2311,7 @@ the status line; the plugin loader skips it with the reason in the log, without 
    * - ``on_build_menu_bar(plugin_menu)``
      - Once after the shared ``Plugins`` menu is built, and again after ``Reload Plugins``
      - ``plugin_menu``: the ``Plugins`` ``QMenu`` (not the ``QMenuBar``). Entries a plugin adds
-       anywhere in the menu bar here are removed on reload. Return value ignored
+       anywhere in the menu bar here are removed on reload. Return value ignored; with ``menu_section = "develop"`` (or another section of the Image, Library or Tools menu) it receives that submenu instead
    * - ``on_build_context_menu(menu, viewer)``
      - Each time the viewer's right-click menu is built, after the built-in entries and just
        before it opens
@@ -2359,7 +2365,7 @@ the status line; the plugin loader skips it with the reason in the log, without 
 Language
 --------
 
-Switch the interface language from the ``Language`` menu:
+Switch the interface language from ``View`` > ``Language``:
 
 - English
 - Traditional Chinese (繁體中文)
@@ -2368,11 +2374,11 @@ Switch the interface language from the ``Language`` menu:
 - Japanese (日本語)
 
 The new language applies at once to every open window, menu and dialog; no
-restart is needed.
+restart is needed. Each entry is named in its own language (with the current language's name for it in brackets), and the language in use is ticked. The very first run starts in the system's language when it is one of the five built-ins, otherwise in English.
 
 Plugins can add languages of their own. **Español** ships this way — install the
 ``spanish_translation`` plugin from the plugin downloader and it appears in the
-``Language`` menu alongside the five built-ins. A plugin can also contribute
+``View`` > ``Language`` alongside the five built-ins. A plugin can also contribute
 translations to an existing language; keys that already exist are never
 overwritten, so a plugin cannot break a shipped string.
 
@@ -2380,6 +2386,8 @@ overwritten, so a plugin cannot break a shipped string.
 
 Keyboard Shortcuts Reference
 -----------------------------
+
+**Help > Keyboard** lists the keys as you have bound them in **File > Keyboard Shortcuts**, so a remapped key shows its new combination.
 
 Browsing
 ^^^^^^^^
@@ -2445,7 +2453,7 @@ Editing
    * - Key
      - Action
    * - ``E``
-     - Open the annotation editor
+     - Annotate the current image in the Modify tab
    * - ``R``
      - Rotate clockwise
    * - ``Shift + R``
@@ -2511,7 +2519,7 @@ Tools & Overlays
    * - ``S``
      - Slideshow
    * - ``Ctrl + Shift + P``
-     - Command Palette
+     - Command Palette — every menu action plus the keyboard-only commands (**Keyboard > …**), each with its key; an English name finds a command in any language; works on every tab but Paint
    * - ``Alt + M``
      - Replay the last macro on the selection
 
@@ -2545,15 +2553,17 @@ Paint
    * - Key
      - Action
    * - ``[`` / ``]``
-     - Decrease / increase the brush size by 1 px
+     - Decrease / increase brush size by about 15 %, with an on-canvas size readout
    * - ``Shift + [`` / ``Shift + ]``
      - Decrease / increase the brush size by 5 px
    * - ``Ctrl + Z``
      - Undo
    * - ``Ctrl + Shift + Z`` / ``Ctrl + Y``
      - Redo
-   * - ``Ctrl + D``
-     - Deselect
+   * - ``Ctrl + X`` / ``Ctrl + C`` / ``Ctrl + V``
+     - Cut / copy the active layer's selected pixels (the whole layer when nothing is selected); paste the clipboard as a new layer, selected, back where it was copied from
+   * - ``Ctrl + A`` / ``Ctrl + D``
+     - Select all / Deselect
    * - ``Ctrl + 0`` / ``Ctrl + 1``
      - Fit to window / Actual size (100 %)
    * - ``X``
@@ -2563,8 +2573,8 @@ Paint
    * - ``Ctrl + Tab`` / ``Ctrl + Shift + Tab``
      - Next / previous Paint tab
 
-Tool keys are listed under *Tool Palette*. ``Settings`` > ``Shortcuts…`` in the Paint tab remaps
-the tool, brush-size, layer, undo / redo, deselect, view and colour keys (``Ctrl + Y`` stays as a
+Tool keys are listed under *Tool Palette*; holding one (say ``E`` while drawing) borrows that tool until the key goes up, and a quick tap switches as usual. Brush, Eraser, Blur, Smudge, Dodge, Burn, Sponge and Clone Stamp each keep their own size and opacity. ``Settings`` > ``Shortcuts…`` in the Paint tab remaps
+the tool, brush-size, layer, undo / redo, clipboard, select-all, deselect, view and colour keys (``Ctrl + Y`` stays as a
 second Redo key).
 
 Video Edit
@@ -2585,7 +2595,7 @@ Video Edit
    * - ``S``
      - Split the segment under the playhead
    * - ``Delete``
-     - Remove the selected segment
+     - Remove the selected segment; ``Ctrl + Z`` / ``Ctrl + Y`` undo and redo any cut-list edit, and opening another video asks before it drops the segments you made
    * - ``Left`` / ``Right``
      - Previous / next frame
    * - ``Shift + Left`` / ``Shift + Right``
@@ -2599,28 +2609,30 @@ Library & Metadata Management
 Imervue keeps a SQLite-backed index at ``%LOCALAPPDATA%/Imervue/library.db``
 (Windows) or ``~/.cache/imervue/library.db`` (POSIX) for cross-folder search,
 hierarchical tags, smart albums, perceptual hashes, notes, and cull flags.
-Everything below lives under ``Extra Tools`` unless noted. As of the latest
-version, the menu is organised into eight function-grouped submenus —
-``Batch``, ``Library & Metadata``, ``Views``, ``Workflow``, ``Export``,
-``Develop (Non-Destructive)``, ``Retouch & Transform``, and ``Multi-Image`` —
-so each path below is shown as ``Extra Tools`` > ``<submenu>`` > ``<tool>``.
+Everything below lives under the ``Image``, ``Library`` and ``Tools`` menus unless noted. They hold
+the tools in function-grouped submenus — ``Image``: ``Develop (Non-Destructive)``,
+``Effects (Save a Copy)``, ``Retouch & Transform`` and ``Multi-Image``; ``Library``: ``Collections``,
+``Sort`` and ``Filter``, then ``Library & Metadata`` and ``Workflow``; ``Tools``: ``Workspaces``,
+``Batch``, ``Views`` and ``Export`` — so each path below is shown as ``<menu>`` > ``<submenu>`` > ``<tool>``.
 
 Library Search
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Library Search`` lets you add one or more **root folders**
+``Library`` > ``Library & Metadata`` > ``Library Search`` lets you add one or more **root folders**
 to a global index that is crawled in a background thread. Once a root is
 indexed you can search it by file name, minimum width / height and file size
 (up to 2000 results); double-click a result to open it. A rescan only reads files that are new or changed since the last one, and, with **Compute
 perceptual hash** ticked, files indexed earlier without a hash; the files it reads are decoded
 on several threads at once.
 
+Library Search, Find Similar Images and Semantic Search show a thumbnail beside each result, loaded in the background.
+
 Right-click > ``Search by Query…`` filters the current folder with a compact query language, for example ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` takes a city, a country or both (``Paris``, ``France``, ``Paris, France``); a value with spaces goes in double quotes (``place:"Rio de Janeiro"``).
 
 Smart Albums
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Smart Albums`` persists filter rules (extensions, minimum
+``Library`` > ``Library & Metadata`` > ``Smart Albums`` persists filter rules (extensions, minimum
 dimensions, colour labels, rating, favourites, cull state, hierarchical tags,
 name substring) under a friendly name. Reapplying an album filters the active
 folder by the saved rules.
@@ -2628,7 +2640,7 @@ folder by the saved rules.
 Similar-Image Search
 ^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Find Similar Images`` runs a 64-bit DCT pHash on the
+``Library`` > ``Library & Metadata`` > ``Find Similar Images`` runs a 64-bit DCT pHash on the
 current deep-zoom image (or the first selected tile) and lists near matches
 from the index sorted by Hamming distance. Adjust the ``Max Hamming distance`` spin to
 widen or tighten the net.
@@ -2636,7 +2648,7 @@ widen or tighten the net.
 Semantic Search (CLIP)
 ^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Semantic Search`` lets you type a natural-language phrase
+``Library`` > ``Library & Metadata`` > ``Semantic Search`` lets you type a natural-language phrase
 (for example *"golden retriever in snow"* or *"neon street at night"*) and
 returns the pictures of the open folder, ranked. Each image is embedded with a
 CLIP vision/language encoder and stored alongside its path; a text query is
@@ -2655,7 +2667,7 @@ Embeddings are cached to ``%LOCALAPPDATA%/Imervue/clip_cache.npz`` (Windows) or 
 Auto-Tag
 ^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Auto-Tag Images`` applies heuristic tags under
+``Library`` > ``Library & Metadata`` > ``Auto-Tag Images`` applies heuristic tags under
 ``auto/...`` (``photo`` / ``document`` / ``screenshot`` / ``graphic`` / ``landscape`` /
 ``portrait``), read from the colour saturation, edges and shape of the picture as the
 viewer shows it. Runs on a worker thread with a live progress bar.
@@ -2669,7 +2681,7 @@ Auto-Tag never starts the download itself.
 Hierarchical Tags
 ^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Hierarchical Tags`` manages tree-structured tags such as
+``Library`` > ``Library & Metadata`` > ``Hierarchical Tags`` manages tree-structured tags such as
 ``animal/cat/british``. Select a tag to see every image beneath that branch
 (descendants included). Tag or untag the current selection with one click.
 Hierarchical tags live in the library index and are complementary to the flat
@@ -2684,7 +2696,7 @@ levels are not added again.
 Token Batch Rename
 ^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Batch`` > ``Token Batch Rename`` opens a live-preview table where you
+``Tools`` > ``Batch`` > ``Token Batch Rename`` opens a live-preview table where you
 type a template like ``{date:yyyymmdd}_{camera}_{counter:04}{ext}`` and see
 exactly what every file will be renamed to. Conflicts are highlighted so
 nothing is overwritten. Supported tokens: ``{name} {ext} {counter[:NN]}
@@ -2696,7 +2708,7 @@ two names renames the whole selection. Batch Rename does the same.
 Metadata Export
 ^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` writes a row per image in
+``Library`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` writes a row per image in
 the current view covering EXIF, dimensions, color label, rating, favourite,
 hierarchical tags, cull state, and notes. Useful for feeding cull decisions
 into a spreadsheet or external workflow.
@@ -2726,7 +2738,7 @@ XMP packet (JPEG, PNG, WebP, TIFF, CR3, RW2, RWL, ORF, RAF), then its EXIF ``Rat
 That is where Lightroom keeps a JPEG's rating and keywords, and where Windows
 Explorer and some cameras keep their stars. A sidecar, when there is one, wins.
 
-``Extra Tools`` > ``Library & Metadata`` > ``XMP Sidecars`` has two buttons that apply to every
+``Library`` > ``Library & Metadata`` > ``XMP Sidecars`` has two buttons that apply to every
 image in the current view:
 
 - **Export sidecars** — writes each image's rating / title / description / keywords /
@@ -2743,18 +2755,18 @@ Culling (Pick / Reject)
 ^^^^^^^^^^^^^^^^^^^^^^^
 
 A three-state cull flag. Press ``P`` to pick the current image
-or every selected tile, ``Shift + X`` to reject, ``U`` to unflag. ``Filter`` >
-``By Cull State`` shows only picks, rejects, or unflagged. ``Extra Tools`` >
+or every selected tile, ``Shift + X`` to reject, ``U`` to unflag. ``Library`` > ``Filter`` >
+``By Cull State`` shows only picks, rejects, or unflagged. ``Library`` >
 ``Workflow`` > ``Culling`` applies the filter via a dialog and also exposes a **Delete all
 rejects** button that permanently removes the flagged files from disk. The same
 dialog's **Pick sharpest per similar group** button groups the folder's
 near-duplicates by perceptual hash, scores each by sharpness, and marks the
-sharpest frame of every group as a pick and the rest as rejects.
+sharpest frame of every group as a pick and the rest as rejects. The Culling dialog's auto-cull offers three methods — sharpest per similar group, blurry photos, low-quality photos — and runs in the background; the right-click ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` entries open it on the selection.
 
 Staging Tray
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Staging Tray`` is a cross-folder basket. Add any set of
+``Library`` > ``Workflow`` > ``Staging Tray`` is a cross-folder basket. Add any set of
 tiles to the tray (the list survives restarts), then move or copy the entire
 tray into a destination folder in one click. Useful for gathering picks from
 many shoots before export.
@@ -2762,14 +2774,14 @@ many shoots before export.
 Dual-Pane File Manager
 ^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Dual-Pane File Manager`` opens a dual-pane
+``Library`` > ``Workflow`` > ``Dual-Pane File Manager`` opens a dual-pane
 two-tree view. Choose a folder in each pane and move/copy the selection
 between them without leaving Imervue.
 
 Timeline View
 ^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Timeline View`` groups the current image set by day,
+``Tools`` > ``Views`` > ``Timeline View`` groups the current image set by day,
 month, or year (date-grouped). The date comes from EXIF ``DateTimeOriginal``, then
 ``DateTimeDigitized``, then ``DateTime``, and otherwise from the file modification time.
 Double-click any image to open it in Deep Zoom.
@@ -2796,7 +2808,7 @@ Advanced Develop & Compositing
 Tone Curve
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` opens a draggable-points curve editor with
+``Image`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` opens a draggable-points curve editor with
 four channels (RGB, R, G, B). Left-click on empty canvas to add a point;
 drag to move; right-click to delete. Points are interpolated with a
 monotone cubic spline and stored on the image's recipe, so the curve applies
@@ -2805,7 +2817,7 @@ non-destructively at render time.
 Apply .cube LUT
 ^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` lets you pick any Adobe ``.cube`` file
+``Image`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` lets you pick any Adobe ``.cube`` file
 (3D up to 65³, 1D up to 65,536 points). DaVinci Resolve's ``LUT_1D_INPUT_RANGE`` /
 ``LUT_3D_INPUT_RANGE`` sets the input domain the way ``DOMAIN_MIN`` /
 ``DOMAIN_MAX`` do, and a file saved with a BOM loads too. The LUT is parsed with an ``lru_cache`` keyed by
@@ -2816,7 +2828,7 @@ the recipe.
 Virtual Copies
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Workflow`` > ``Virtual Copies`` gives each image named recipe
+``Library`` > ``Workflow`` > ``Virtual Copies`` gives each image named recipe
 snapshots. Snap the current edit, continue experimenting, and swap back to
 any earlier variant later. Variants sit alongside the master recipe in the
 recipe store and survive resetting the master to identity.
@@ -2824,7 +2836,7 @@ recipe store and survive resetting the master to identity.
 HDR Merge
 ^^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``HDR Merge`` combines two or more bracketed exposures
+``Image`` > ``Multi-Image`` > ``HDR Merge`` combines two or more bracketed exposures
 into a single image via OpenCV's Mertens exposure fusion. The optional
 "Align exposures" checkbox runs ``cv2.AlignMTB`` first to compensate for
 hand-held shake. Output is saved to a user-chosen file — it does not touch
@@ -2833,7 +2845,7 @@ any source image.
 Panorama Stitch
 ^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``Panorama Stitch`` wraps OpenCV's high-level
+``Image`` > ``Multi-Image`` > ``Panorama Stitch`` wraps OpenCV's high-level
 ``Stitcher`` API. Choose **Panorama** mode for landscapes / cityscapes or
 **Scans** mode for flat documents and artwork. Black edges produced by the
 warp can be auto-cropped.
@@ -2841,7 +2853,7 @@ warp can be auto-cropped.
 Focus Stacking
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Multi-Image`` > ``Focus Stacking`` fuses multiple shots taken at
+``Image`` > ``Multi-Image`` > ``Focus Stacking`` fuses multiple shots taken at
 different focus distances. For each pixel the algorithm picks whichever
 input frame has the highest local sharpness (Laplacian variance), then
 smooths the selection mask with a gaussian blend to avoid seams. ECC
@@ -2850,8 +2862,9 @@ alignment is on by default for slight hand-held offsets.
 Healing Brush
 ^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Healing Brush`` shows the current image at up to
-720 px longest side. Left-click adds a circular spot; right-click on an
+``Image`` > ``Retouch & Transform`` > ``Healing Brush`` shows the current image fitted to the
+window: the wheel zooms in around the cursor, middle-drag or Space + drag pans and a
+double-click fits it again (the Clone Stamp works the same). Left-click adds a circular spot; right-click on an
 existing spot removes it; the radius slider sets new-spot size. On apply,
 OpenCV inpainting (Telea for speed, Navier-Stokes for smoother blending)
 fills each masked region from surrounding pixels and the result is saved
@@ -2860,7 +2873,7 @@ to a new file.
 Lens Correction
 ^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Lens Correction`` exposes four pure-numpy sliders:
+``Image`` > ``Retouch & Transform`` > ``Lens Correction`` exposes four pure-numpy sliders:
 radial distortion ``k1`` (barrel / pincushion), vignette lift, and
 per-channel chromatic-aberration radial scale for red and blue. The
 corrected image, the same size as the original, is saved as a new file.
@@ -2868,7 +2881,7 @@ corrected image, the same size as the original, is saved as a new file.
 Map View
 ^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Map View`` plots the geotagged images of the open folder
+``Tools`` > ``Views`` > ``Map View`` plots the geotagged images of the open folder
 on an interactive Leaflet + OpenStreetMap map, one marker per nearest city with the
 number of pictures there (requires ``PySide6.QtWebEngineWidgets``). Without WebEngine,
 the dialog falls back to a list of those places with their counts and coordinates, so
@@ -2877,7 +2890,7 @@ the feature remains usable on minimal installs.
 Calendar View
 ^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Views`` > ``Calendar View`` shows a ``QCalendarWidget`` with days
+``Tools`` > ``Views`` > ``Calendar View`` shows a ``QCalendarWidget`` with days
 highlighted when photos were taken that day (EXIF ``DateTimeOriginal`` →
 ``DateTimeDigitized`` → ``DateTime`` → file mtime). Selecting a date lists its images;
 double-click to open one in the main viewer.
@@ -2885,7 +2898,7 @@ double-click to open one in the main viewer.
 Face Detection
 ^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Face Detection`` runs OpenCV's Haar frontal-face
+``Image`` > ``Retouch & Transform`` > ``Face Detection`` runs OpenCV's Haar frontal-face
 cascade on the current image and draws each detection as a rectangle.
 Double-click a row in the list to type a person name; on Save, the tags
 are written into the recipe's ``extra['face_tags']`` blob. Detection is a
@@ -2897,7 +2910,7 @@ cascades, and the dialog then says so instead of detecting.
 Local Adjustment Masks
 ^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` layers brush, radial, or
+``Image`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` layers brush, radial, or
 linear gradient masks over the image. Each mask carries its own exposure,
 brightness, contrast, saturation, temperature, tint deltas plus a feather
 slider. Masks are saved on ``recipe.extra['masks']`` and applied
@@ -2906,7 +2919,7 @@ non-destructively at load time, so the underlying file is never touched.
 Split Toning
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Split Toning`` applies distinct hues to shadows and
+``Image`` > ``Develop (Non-Destructive)`` > ``Split Toning`` applies distinct hues to shadows and
 highlights with per-region saturation and a balance pivot. Stored on
 ``recipe.extra['split_toning']`` and applied after the tone curve in the
 develop pipeline.
@@ -2914,7 +2927,7 @@ develop pipeline.
 Clone Stamp
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Clone Stamp`` copies a feathered source patch onto a
+``Image`` > ``Retouch & Transform`` > ``Clone Stamp`` copies a feathered source patch onto a
 destination — the hard-edge complement to the healing brush. Shift+click
 sets the source, a normal click stamps, right-click undoes. The result is
 written to a new file so the original stays intact.
@@ -2922,7 +2935,7 @@ written to a new file so the original stays intact.
 Crop / Straighten
 ^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Crop / Straighten`` combines a normalised (0..1)
+``Image`` > ``Retouch & Transform`` > ``Crop / Straighten`` combines a normalised (0..1)
 crop rectangle with a straighten angle of up to ±15°. The output is
 auto-cropped to the largest inner rectangle so rotated photos have no
 black corners.
@@ -2930,7 +2943,7 @@ black corners.
 Auto-Straighten
 ^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Auto-Straighten`` detects the dominant horizon or
+``Image`` > ``Retouch & Transform`` > ``Auto-Straighten`` detects the dominant horizon or
 vertical lines via Hough line detection and proposes a rotation. One
 click applies the straighten; you can tweak the angle first if the
 auto-detection picks the wrong reference.
@@ -2938,7 +2951,7 @@ auto-detection picks the wrong reference.
 Noise Reduction / Sharpening
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` applies a bilateral
+``Image`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` applies a bilateral
 (edge-preserving) denoise followed by an unsharp-mask sharpen.
 "Luminance only" keeps colour noise intact but flattens grain without
 smearing chroma edges.
@@ -2946,7 +2959,7 @@ smearing chroma edges.
 Sky / Background
 ^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Retouch & Transform`` > ``Sky / Background`` replaces detected sky with a
+``Image`` > ``Retouch & Transform`` > ``Sky / Background`` replaces detected sky with a
 gradient or removes the background to transparent / white. When
 ``rembg`` (U²-Net) is installed, the foreground mask comes from the
 segmentation network; otherwise the heuristic HSV rule is used.
@@ -2954,16 +2967,18 @@ segmentation network; otherwise the heuristic HSV rule is used.
 Soft Proof
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` loads an ICC profile, converts the
+``Image`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` loads an ICC profile, converts the
 image through it and back, and highlights pixels that clipped during
 the round-trip in magenta — a quick out-of-gamut check before printing.
 
 Tonal & Creative Effects
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Extra Tools`` > ``Develop (Non-Destructive)`` gathers a set of one-shot,
+``Image`` > ``Effects (Save a Copy)`` gathers a set of one-shot,
 apply-and-save effects, each a thin slider dialog over a pure-NumPy transform
 (Frame & Caption draws with Pillow; the same logic is also exposed as an MCP tool):
+
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` and ``Detail Equalizer`` show a live preview of the photo at the top of their dialog, redrawn a moment after a setting changes with the same effect Apply & Save runs. Their **Save to** row shows the name the copy will get and lets you pick another place or name. With several thumbnails selected, an **Apply to** list offers **The N selected photos**: the same settings run over each one in the background, a copy beside each, and a photo that fails is reported while the rest go on.
 
 - **Graduated Density** — a linear neutral-density gradient defined by angle,
   hardness and offset, optionally tinted; darkens a sky or foreground without a
@@ -2993,7 +3008,7 @@ apply-and-save effects, each a thin slider dialog over a pure-NumPy transform
 GPS Geotag
 ^^^^^^^^^^
 
-``Extra Tools`` > ``Library & Metadata`` > ``GPS Geotag`` reads any existing EXIF GPS tags and
+``Library`` > ``Library & Metadata`` > ``GPS Geotag`` reads any existing EXIF GPS tags and
 lets you edit or set new decimal-degree coordinates. A JPEG is written in place with no
 extra package: only its EXIF block changes, so the pixels, the other tags and the thumbnail
 stay as they were. A WebP is handled the same way; other formats can't be tagged.
@@ -3003,7 +3018,7 @@ The **EXIF editor** (the ``Edit EXIF`` button in the EXIF sidebar) changes the d
 Web Gallery
 ^^^^^^^^^^^
 
-``Extra Tools`` > ``Export`` > ``Web Gallery`` writes the selected pictures (or the whole folder)
+``Tools`` > ``Export`` > ``Web Gallery`` writes the selected pictures (or the whole folder)
 as a self-contained site: ``index.html`` with a lightbox, JPEG thumbnails, and copies of the
 originals unless you untick **Copy full-size originals**. You set the page title and the
 thumbnail size and quality. With the originals copied, the page needs no server: open it from disk or
@@ -3016,16 +3031,18 @@ one JSON file.
 Print Layout
 ^^^^^^^^^^^^
 
-``Extra Tools`` > ``Export`` > ``Print Layout`` composes multiple images onto a
+``Tools`` > ``Export`` > ``Print Layout`` composes multiple images onto a
 multi-page PDF with configurable page size, orientation, grid, margins,
 gutter, and crop marks. Requires ``reportlab``.
 
 ----
 
-Extra Tools Menu Reference
---------------------------
+Image, Library and Tools Menu Reference
+---------------------------------------
 
-Every entry of the ``Extra Tools`` menu, submenu by submenu, in menu order. Many have a
+Hovering an entry in the menu shows what it does — the first sentence of its row below.
+
+Every entry of the ``Image``, ``Library`` and ``Tools`` menus, submenu by submenu, in menu order. Many have a
 fuller section above; this list is the complete inventory. Entries that save a new file write
 it next to the source and add ``_1``, ``_2`` … when the name is taken; entries marked
 "stored in the recipe" are non-destructive edits of the image's develop settings. Plugins can
@@ -3062,7 +3079,7 @@ Batch
        send-originals-to-trash options.
    * - ``Batch EXIF Strip``
      - Removes EXIF, GPS and other metadata from every image in a folder for privacy, either
-       overwriting the originals or writing clean copies to an output folder.
+       overwriting the originals or writing clean copies to an output folder. Clean copies are the default (beside the originals when no output folder is set); overwriting asks first with the number of files, and JPEGs keep their compression.
    * - ``Image Sanitizer``
      - Re-renders a folder's images from raw pixels, stripping all hidden data (metadata,
        steganography, trailing bytes) and renaming each to date + random string; can also upscale
@@ -3074,28 +3091,6 @@ Batch
      - Renames the selected images (or the whole folder) from a token template such as
        ``{name}_{counter:04}`` or ``{date}_{camera}``, with a live preview that flags conflicts;
        sidecars, ratings and tags follow the files.
-   * - ``Deflicker (Time-lapse)``
-     - Evens out frame-to-frame brightness across the current folder's time-lapse frames
-       (rolling-mean or global-mean target) and writes the corrected copies to a ``deflickered/``
-       subfolder, leaving the originals untouched.
-   * - ``Document Binarize``
-     - Turns a photo or scan of a page into clean black-on-white with Sauvola adaptive thresholding
-       (window size and k sliders), saving ``<name>_bw.png`` next to the source.
-   * - ``Otsu Threshold``
-     - Converts the current image to black and white at its automatically chosen Otsu global
-       threshold, with an invert option, saving ``<name>_otsu.png``.
-   * - ``Edit Animation``
-     - Reverses, boomerangs, re-times (0.25x to 4x) or optimizes (merges repeated frames of) the
-       current GIF, APNG or animated WebP, saving ``<name>_edited.gif``.
-   * - ``Optimize to Target Size``
-     - Re-encodes the current image as JPEG or WebP at the highest quality that fits a size budget
-       in KB, saving ``<name>_opt.jpg`` or ``<name>_opt.webp``.
-   * - ``Meme Caption``
-     - Adds classic top and bottom meme captions (upper-case white text with a black outline,
-       word-wrapped) to the current image, saving ``<name>_meme.png``.
-   * - ``Steganography``
-     - Hides a text message in the least-significant bits of the current image, saved as a lossless
-       ``<name>_stego.png``, or reveals a message hidden that way.
 
 Library & Metadata
 ^^^^^^^^^^^^^^^^^^
@@ -3161,6 +3156,9 @@ Library & Metadata
        ``Export Metadata`` write the result out.
    * - ``Thumbnail Cache``
      - Shows how much disk space the thumbnail cache uses and clears it.
+   * - ``Steganography``
+     - Hides a text message in the least-significant bits of the current image, saved as a lossless
+       ``<name>_stego.png``, or reveals a message hidden that way.
 
 Views
 ^^^^^
@@ -3228,7 +3226,7 @@ Workflow
    * - ``Culling``
      - Filters the current folder to picks, rejects or unflagged images, auto-culls by picking the
        sharpest image of each look-alike group and rejecting the rest, and can permanently delete
-       every reject.
+       every reject. Auto-cull never changes a pick or reject set by hand, and the permanent delete lists every reject first.
    * - ``Staging Tray``
      - A persistent cross-folder basket: add the selected tiles or the current image from any
        folder, then move or copy them all to one folder, or show the tray as an album.
@@ -3279,6 +3277,9 @@ Export
    * - ``ID Photo Sheet``
      - Tiles the current portrait at an ID size (35 x 45 mm, 2 x 2 in, 33 x 48 mm or 50 x 70 mm) on
        4x6, 5x7, A4 or Letter paper at 300 DPI, saving ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Re-encodes the current image as JPEG or WebP at the highest quality that fits a size budget
+       in KB, saving ``<name>_opt.jpg`` or ``<name>_opt.webp``.
 
 Develop (Non-Destructive)
 ^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -3319,6 +3320,28 @@ Develop (Non-Destructive)
    * - ``Gradient Map``
      - Maps luminance through a preset gradient (Mono, Sepia, Cyanotype, Fire, Ocean, Magenta–Teal)
        at an adjustable intensity, optionally blended in perceptual OkLCH; stored in the recipe.
+   * - ``Film Grain``
+     - Adds procedural film grain with intensity, grain size, monochrome and seed controls; stored
+       in the recipe.
+   * - ``Lens Flare``
+     - Adds a synthetic lens flare at a chosen position with intensity, halo size and colour
+       controls; stored in the recipe.
+   * - ``Threshold / Posterize``
+     - Applies a black-and-white threshold (0 to 255) and / or posterizes each channel to 2 to 64
+       levels; stored in the recipe.
+   * - ``Soft Proof``
+     - Previews the current image through a chosen ICC output profile, painting out-of-gamut pixels
+       magenta and counting them; nothing is saved.
+
+Effects (Save a Copy)
+^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Entry
+     - What it does
    * - ``Auto Color Balance``
      - Removes colour casts with the gray-world, white-patch, auto-levels (percentile) or Retinex
        method, blended by an intensity slider, saving ``<name>_balanced.png``.
@@ -3357,15 +3380,6 @@ Develop (Non-Destructive)
    * - ``Pixel Sort``
      - Sorts pixels by brightness along rows or columns within a lower / upper brightness band for a
        glitch look, saving ``<name>_pixelsort.png``.
-   * - ``Film Grain``
-     - Adds procedural film grain with intensity, grain size, monochrome and seed controls; stored
-       in the recipe.
-   * - ``Lens Flare``
-     - Adds a synthetic lens flare at a chosen position with intensity, halo size and colour
-       controls; stored in the recipe.
-   * - ``Threshold / Posterize``
-     - Applies a black-and-white threshold (0 to 255) and / or posterizes each channel to 2 to 64
-       levels; stored in the recipe.
    * - ``Solarize``
      - Inverts the tones above a threshold for a darkroom solarization look, blended by a mix
        slider, saving ``<name>_solarize.png``.
@@ -3396,9 +3410,15 @@ Develop (Non-Destructive)
    * - ``Detail Equalizer``
      - Boosts or cuts contrast separately in the fine, medium, coarse and broad detail bands, saving
        ``<name>_detaileq.png``.
-   * - ``Soft Proof``
-     - Previews the current image through a chosen ICC output profile, painting out-of-gamut pixels
-       magenta and counting them; nothing is saved.
+   * - ``Document Binarize``
+     - Turns a photo or scan of a page into clean black-on-white with Sauvola adaptive thresholding
+       (window size and k sliders), saving ``<name>_bw.png`` next to the source.
+   * - ``Otsu Threshold``
+     - Converts the current image to black and white at its automatically chosen Otsu global
+       threshold, with an invert option, saving ``<name>_otsu.png``.
+   * - ``Meme Caption``
+     - Adds classic top and bottom meme captions (upper-case white text with a black outline,
+       word-wrapped) to the current image, saving ``<name>_meme.png``.
 
 Retouch & Transform
 ^^^^^^^^^^^^^^^^^^^
@@ -3475,6 +3495,13 @@ Multi-Image
    * - ``Anaglyph 3D``
      - Combines the current image (left eye) with a chosen right-eye image into a red-cyan anaglyph
        (Dubois, colour, grey or true method), saving ``<name>_anaglyph.png``.
+   * - ``Deflicker (Time-lapse)``
+     - Evens out frame-to-frame brightness across the current folder's time-lapse frames
+       (rolling-mean or global-mean target) and writes the corrected copies to a ``deflickered/``
+       subfolder, leaving the originals untouched.
+   * - ``Edit Animation``
+     - Reverses, boomerangs, re-times (0.25x to 4x) or optimizes (merges repeated frames of) the
+       current GIF, APNG or animated WebP, saving ``<name>_edited.gif``.
 
 ----
 
@@ -3488,6 +3515,8 @@ Command-Line Usage
    python -m Imervue /path/to/folder      # Open a specific folder
    python -m Imervue --debug              # Enable debug mode
    python -m Imervue --software_opengl    # Use software rendering (when GPU is unsupported)
+   python -m Imervue a.jpg b.jpg c.jpg    # Open several files, each in a tab
+   python -m Imervue --new-window         # Start a separate window
 
 Headless Batch CLI
 ^^^^^^^^^^^^^^^^^^

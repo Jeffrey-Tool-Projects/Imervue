@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+import threading
 import traceback
 from pathlib import Path
 
@@ -85,16 +86,67 @@ def setup_logging() -> None:
     root_logger.info("Logging initialized — log file: %s", handler.baseFilename)
 
 
+# Called after an unhandled exception is logged, with (exc_type, exc_value); see
+# add_exception_listener. A window uses it to tell the user, who otherwise saw
+# nothing in a build without a console.
+_exception_listeners: list = []
+
+
+def add_exception_listener(listener) -> None:
+    """Call *listener(exc_type, exc_value)* after each unhandled exception is logged."""
+    if listener not in _exception_listeners:
+        _exception_listeners.append(listener)
+
+
+def remove_exception_listener(listener) -> None:
+    if listener in _exception_listeners:
+        _exception_listeners.remove(listener)
+
+
+def _notify_listeners(exc_type, exc_value) -> None:
+    for listener in list(_exception_listeners):
+        try:
+            listener(exc_type, exc_value)
+        except Exception:  # a listener must never hide the original error
+            logging.getLogger("Imervue").exception("Exception listener failed")
+
+
+def current_log_file() -> Path | None:
+    """The file the root logger writes to, or None before :func:`setup_logging`."""
+    for handler in logging.getLogger().handlers:
+        if isinstance(handler, logging.FileHandler):
+            return Path(handler.baseFilename)
+    return None
+
+
 def install_exception_logging() -> None:
-    """Log unhandled exceptions to the ``Imervue`` logger before the app dies."""
+    """Log unhandled exceptions to the ``Imervue`` logger, then tell the listeners.
+
+    Covers the main thread (``sys.excepthook``, which also receives exceptions
+    raised in Qt slots) and Python threads (``threading.excepthook``).
+    """
     logger = logging.getLogger("Imervue")
     previous = sys.excepthook
+    previous_thread = threading.excepthook
 
     def _hook(exc_type, exc_value, exc_tb) -> None:
         logger.critical(
             "Unhandled exception:\n%s",
             "".join(traceback.format_exception(exc_type, exc_value, exc_tb)),
         )
+        _notify_listeners(exc_type, exc_value)
         previous(exc_type, exc_value, exc_tb)
 
+    def _thread_hook(args) -> None:
+        if args.exc_type is not SystemExit:
+            logger.critical(
+                "Unhandled exception in thread %s:\n%s",
+                getattr(args.thread, "name", "?"),
+                "".join(traceback.format_exception(args.exc_type, args.exc_value,
+                                                   args.exc_traceback)),
+            )
+            _notify_listeners(args.exc_type, args.exc_value)
+        previous_thread(args)
+
     sys.excepthook = _hook
+    threading.excepthook = _thread_hook

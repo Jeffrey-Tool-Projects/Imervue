@@ -1,4 +1,4 @@
-"""Extra Tools > Library & Metadata > Metadata Template: stamp title, description and keywords.
+"""Library > Library & Metadata > Metadata Template: stamp title, description and keywords.
 
 A stationery pad: type the title, description and keywords once — with
 ``{filename}``, ``{name}``, ``{folder}``, ``{date}`` and ``{year}`` filled in
@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.muted_text import hint_style
 from Imervue.gpu_image_view.actions.select import selection_or_all
 from Imervue.gui.dialog_rows import confirm
 from Imervue.library.capture_time import exif_capture_time
@@ -127,7 +128,7 @@ class MetadataTemplateDialog(QDialog):
         layout.addLayout(form)
         tokens = QLabel(lang.get("metadata_template_tokens", "Tokens: {tokens}").format(
             tokens=" ".join(f"{{{token}}}" for token in TOKENS)))
-        tokens.setStyleSheet("color: #888;")
+        tokens.setStyleSheet(hint_style())
         layout.addWidget(tokens)
         self._fill_empty = QCheckBox(lang.get(
             "metadata_template_fill_empty", "Only fill empty fields (keywords are added)"))

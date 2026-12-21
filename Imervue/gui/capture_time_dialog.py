@@ -1,4 +1,4 @@
-"""Extra Tools > Library & Metadata > Edit Capture Time: shift the EXIF capture time of a selection.
+"""Library > Library & Metadata > Edit Capture Time: shift the EXIF capture time of a selection.
 
 The "my camera clock was wrong" fix. Dial in the shift directly, or say when
 the first photo was really taken and the shift follows; every selected photo

@@ -242,6 +242,7 @@ class _NavWindow:
             setRootIndex=lambda idx: log.append(("tree_root", idx.path)),
             update=lambda idx: log.append(("tree_update", idx.path)),
             set_root_path=lambda p: log.append(("set_root", p)),
+            show_folder=lambda p: log.append(("show_folder", p)),
         )
         self.viewer = SimpleNamespace(
             clear_tile_grid=lambda: log.append("clear"),
@@ -293,7 +294,7 @@ def test_navigate_to_folder_runs_the_full_sequence(nav, tmp_path):
     window.navigate_to_path(str(tmp_path))
     p = str(tmp_path)
     assert window.log == [
-        "save_session", ("set_root", p), "clear", ("open", p),
+        "save_session", ("show_folder", p), "clear", ("open", p),
         ("prime", ["m.png"], 512), "tags", ("restore", p), ("label", f"Folder: {p}"),
         ("crumb", p), ("watch", p), "recent",
     ]
@@ -443,7 +444,8 @@ def test_dropped_file_failure_without_toast_only_logs(qapp, tmp_path, monkeypatc
         raise RuntimeError("decoder boom")
 
     monkeypatch.setattr(_owner("_open_dropped_path"), "open_path", boom)
-    window = SimpleNamespace(viewer=object())
+    window = SimpleNamespace(viewer=object(), _drop_tab_kind=lambda: "browse",
+                             _main_tabs=SimpleNamespace(currentIndex=lambda: 0))
     ImervueMainWindow._open_dropped_path(window, str(img))
 
 
@@ -454,7 +456,24 @@ def test_dropped_file_failure_toast_names_the_file(qapp, tmp_path, monkeypatch):
         raise RuntimeError("decoder boom")
 
     monkeypatch.setattr(_owner("_open_dropped_path"), "open_path", boom)
-    window = SimpleNamespace(viewer=object(), toast=ToastSpy())
+    window = SimpleNamespace(viewer=object(), toast=ToastSpy(), _drop_tab_kind=lambda: "browse",
+                             _main_tabs=SimpleNamespace(currentIndex=lambda: 0))
     ImervueMainWindow._open_dropped_path(window, str(img))
     assert window.toast.calls[0][0] == "error"
     assert "a.png" in window.toast.calls[0][1]
+
+
+def test_startup_loads_plugins_then_the_last_folder_once(monkeypatch):
+    """The window shows first; plugins load after it, before the last folder opens."""
+    import Imervue.Imervue_main_window as main_module
+    calls: list = []
+    monkeypatch.setattr(main_module, "_init_plugin_system_example",
+                        lambda window: calls.append("plugins"))
+    host = SimpleNamespace(_startup_folder="C:/photos",
+                           _open_startup_folder=lambda folder: calls.append(("open", folder)))
+    ImervueMainWindow._finish_startup(host)
+    ImervueMainWindow._finish_startup(host)          # the timer firing after a manual call
+    assert calls == ["plugins", ("open", "C:/photos")]
+    bare = SimpleNamespace(_startup_folder="", _open_startup_folder=lambda f: calls.append(f))
+    ImervueMainWindow._finish_startup(bare)
+    assert calls[-1] == "plugins"

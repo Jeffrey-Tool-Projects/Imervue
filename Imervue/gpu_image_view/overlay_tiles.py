@@ -6,6 +6,8 @@ reads ``self.view`` and owns the placeholder / fade-in repaint pump
 """
 from __future__ import annotations
 
+import logging
+
 import time
 from pathlib import Path
 
@@ -13,11 +15,13 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter
 
 from Imervue.gpu_image_view.osd_text import favorites_set
+from Imervue.system.ui_scale import scaled_px
 from Imervue.gpu_image_view.overlay_style import _ERROR_PANEL_RGBA, _FONT_SEGOE_UI
 from Imervue.gpu_image_view.tile_badges import (
     mtime_date_label,
     paint_bookmark_badge,
     paint_color_strip,
+    paint_cull_badge,
     paint_date_chip,
     paint_favorite_badge,
     paint_play_badge,
@@ -42,6 +46,8 @@ _WALL_LABEL_GAP = 22
 _TILE_SPINNER_RATIO = 0.12
 _MISSING_PANEL_RGBA = (50, 50, 50, 215)
 
+logger = logging.getLogger("Imervue.overlay_tiles")
+
 
 class OverlayTilesMixin:
     """Tile-wall overlay layers and the placeholder repaint pump."""
@@ -50,7 +56,7 @@ class OverlayTilesMixin:
         """Draw the file-name caption under each thumbnail."""
         view = self.view
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(13)
+        font.setPixelSize(scaled_px(13))
         painter.setFont(font)
         fm = painter.fontMetrics()
 
@@ -74,15 +80,17 @@ class OverlayTilesMixin:
         ratings = user_setting_dict.get("image_ratings", {}) or {}
         favs = favorites_set(user_setting_dict.get("image_favorites", set()))
         color_store = _color_store()
+        culls = _cull_states()
 
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(11)
+        font.setPixelSize(scaled_px(11))   # badges follow the UI scale
         font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
 
         last_date = None
         for x0, y0, x1, y1, path in self.view.tile_rects:
             color_name = color_store.get(path)
+            paint_cull_badge(painter, x0, y0, x1, y1, culls.get(path))
             paint_color_strip(painter, x0, y0, y1, color_name)
             paint_favorite_badge(painter, x0, y0, path in favs, color_name)
             paint_bookmark_badge(painter, y0, x1, path)
@@ -145,7 +153,7 @@ class OverlayTilesMixin:
         lang = view.main_window.language_wrapper.language_word_dict
         text = lang.get("tile_wall_loading", "Loading images...")
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(14)
+        font.setPixelSize(scaled_px(14))
         painter.setFont(font)
         fm = painter.fontMetrics()
         painter.setPen(QColor(200, 200, 200, 220))
@@ -159,7 +167,7 @@ class OverlayTilesMixin:
             "tile_wall_loading_hint",
             "You can click an image in the Folders panel to open it in Deep Zoom now.",
         )
-        font.setPixelSize(12)
+        font.setPixelSize(scaled_px(12))
         painter.setFont(font)
         painter.setPen(QColor(200, 200, 200, 170))
         margin = 24
@@ -175,7 +183,7 @@ class OverlayTilesMixin:
         """Draw explicit error/offline messages over failed tile slots."""
         view = self.view
         font = QFont(_FONT_SEGOE_UI)
-        font.setPixelSize(12)
+        font.setPixelSize(scaled_px(12))
         font.setWeight(QFont.Weight.Bold)
         painter.setFont(font)
         for rect in getattr(view, "error_tile_rects", []):
@@ -242,3 +250,15 @@ class OverlayTilesMixin:
             self._placeholder_timer = timer
         if not self._placeholder_timer.isActive():
             self._placeholder_timer.start()
+
+
+def _cull_states() -> dict[str, str]:
+    """The pick / reject flags for the badges; none when the library cannot be read."""
+    import sqlite3
+
+    from Imervue.library import image_index
+    try:
+        return image_index.cull_states()
+    except sqlite3.Error:
+        logger.debug("Cull flags unavailable for the tile badges", exc_info=True)
+        return {}
