@@ -9,18 +9,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [BLOCKED] Codacy file-complexity threshold: every runtime file that scored 80 or more is split (PR #111, fix/main-quality). Hosted Codacy still flags files above the current threshold of 20; at 60 about 50 files would remain, at 50 about 88.
   Next: the owner raises the threshold in the Codacy repository quality settings (the environment Codacy token returns HTTP 401 here), then decide whether the 60-80 band needs another pass. canvas_render.py remains at 68.
 
-- [UNVERIFIED] Interpreter verification can block inside Windows process creation for an invalid executable, before its subprocess timeout applies.
-  Next: find a reproducer first. On 2026-12-09 `_verify_python` returned False within 40 ms, on the main thread and on a worker thread, for a text file, 64 zero bytes, a truncated `MZ` header, `MZ` plus garbage and an empty file, all named `.exe`. Without a case that blocks, a thread-bounded probe would only add a leaked thread; no OS dialog cause has been established.
-
 - user_setting_dict.py now measures 45 locally after the profile changes moved to profiles.py (38); it scored 76 on hosted Codacy before. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
   Next: once the dev merge lands on main, confirm the hosted scores of both files are under 80.
-
-- C++ kernels, what is left (small): every measured develop stage, the layer-stack blend and all 12 brush blend modes run in C++. Not ported:
-  - film grain's noise (NumPy's random generator, about 0.56 s of a 4K colour grain); a C++ generator would change the grain;
-  - the 1D `.cube` path;
-  - the image layer's Pillow decode and resize (about 0.4 s at 4K);
-  - the brush-kernel generation.
-  Next: none planned. Port one of these only if a profile shows it matters, with a parity test.
 
 - [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
   Next: in the EXE from the next release, open a video and confirm it plays with sound.
