@@ -6,14 +6,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 ## Open
 
-- [BLOCKED] Codacy file-complexity threshold: every runtime file that scored 80 or more is split (PR #111, fix/main-quality). Hosted Codacy still flags files above the current threshold of 20; at 60 about 50 files would remain, at 50 about 88.
-  Next: the owner raises the threshold in the Codacy repository quality settings (the environment Codacy token returns HTTP 401 here), then decide whether the 60-80 band needs another pass. canvas_render.py remains at 68.
+- [BLOCKED] Codacy is not analysing this repository any more: its last analysis is of 2026-11-02 (PR #116), under the former organisation `JeffreyChen-s-Utils`; the repository now lives under `Jeffrey-Tool-Projects`, where Codacy reports it as not found. Its file-complexity goal is still 20. Every runtime file that scored 80 or more was split (PR #111), and `user_settings/user_setting_dict.py` now measures 45 locally with `profiles.py` at 38 (lizard).
+  Next: the owner adds `Jeffrey-Tool-Projects/Imervue` in Codacy (and raises the file-complexity threshold there); then check the hosted scores, which need a token or the dashboard.
 
-- user_setting_dict.py now measures 45 locally after the profile changes moved to profiles.py (38); it scored 76 on hosted Codacy before. The former puppet/webcam_tracker.py belongs to Rigora after extraction.
-  Next: once the dev merge lands on main, confirm the hosted scores of both files are under 80.
-
-- [UNVERIFIED] Video playback in the Windows EXE: the next release bundles the Qt multimedia backend (U-20261210-01), and CI checks the files are present, but no packaged EXE has played a video yet.
-  Next: in the EXE from the next release, open a video and confirm it plays with sound.
-
-- [UNVERIFIED] `tests/test_performance_benchmark.py::test_real_child_index_history_cache_report` failed once on CI (gui / Python 3.12, run 50674012362 at 8396fe0c) and passed on the five runs after it and locally; the child's error output was not captured then.
-  Next: the test now puts the child's stdout and stderr in its failure message; if it fails again, read them there.
+- [UNVERIFIED] Video playback in the Windows EXE: release 1.0.117 (2026-12-21) bundles the Qt multimedia backend and its build checked the files are present (artifact `imervue-windows-exe` of release run 50726260877), but no one has played a video in it yet.
+  Next: open a video in that EXE and confirm it plays with sound.
