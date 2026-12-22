@@ -58,6 +58,28 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-22 | 2026-12-22 | The release pull request's SonarCloud findings are fixed | #scripts #paint #quality #done | [2026-12](2026-12.md) |
+| U-20261222-21 | 2026-12-22 | Paint's status bar no longer calls a recovery copy a saved file | #paint #ux #i18n #docs #done | [2026-12](2026-12.md) |
+| U-20261222-20 | 2026-12-22 | Filming the introduction leaves nothing behind | #scripts #fix #done | [2026-12](2026-12.md) |
+| U-20261222-19 | 2026-12-22 | A stroke keeps to its opacity, pressure and blend mode; eraser brushes erase | #paint #fix #i18n #docs #Imervue_Plugins #done | [2026-12](2026-12.md) |
+| U-20261222-18 | 2026-12-22 | An introduction film, and new pictures in every README and manual | #docs #video #i18n #gui #fix #done | [2026-12](2026-12.md) |
+| U-20261222-17 | 2026-12-22 | Visible player buttons and readable camera data | #video #viewer #gui #i18n #fix #done | [2026-12](2026-12.md) |
+| U-20261222-16 | 2026-12-22 | Opening a picture and going back to the wall no longer ends the program | #viewer #fix #crash #i18n #done | [2026-12](2026-12.md) |
+| U-20261222-15 | 2026-12-22 | Static-analysis findings and four known faults cleared | #quality #fix #paint #gui #ci #done | [2026-12](2026-12.md) |
+| U-20261222-14 | 2026-12-22 | Strokes that start and end in a point, and a Density slider that works | #paint #feature #fix #docs #done | [2026-12](2026-12.md) |
+| U-20261222-13 | 2026-12-22 | Show the whole stroke when events outrun the repaints | #paint #fix #done | [2026-12](2026-12.md) |
+| U-20261222-12 | 2026-12-22 | Record a time-lapse of a painting and export it as a video | #paint #video #feature #done | [2026-12](2026-12.md) |
+| U-20261222-11 | 2026-12-22 | Flatten only what a brush event changed | #paint #performance #done | [2026-12](2026-12.md) |
+| U-20261222-10 | 2026-12-22 | Brush lines are as wide as set and lie between pixels | #done #fix #paint #docs | [2026-12](2026-12.md) |
+| U-20261222-09 | 2026-12-22 | Pen pressure shapes a brush stroke all the way along | #done #fix #paint | [2026-12](2026-12.md) |
+| U-20261222-08 | 2026-12-22 | READMEs and manual rewritten in ten languages for the current interface | #done #docs #i18n | [2026-12](2026-12.md) |
+| U-20261222-07 | 2026-12-22 | The status bar no longer repeats "Loading 9/9…" on every repaint | #done #fix #gui #thumbnails | [2026-12](2026-12.md) |
+| U-20261222-06 | 2026-12-22 | Theme colours around every picture, icons in the annotation window, whole text in the shortcut editors | #done #ux #gui #themes | [2026-12](2026-12.md) |
+| U-20261222-05 | 2026-12-22 | Paint and Video Edit: one background, a card on the empty video page, readable toasts | #done #ux #paint #video | [2026-12](2026-12.md) |
+| U-20261222-04 | 2026-12-22 | Modify: sliders that fill from their middle, saving a copy first, number fields readable again | #done #ux #modify #Imervue_Plugins | [2026-12](2026-12.md) |
+| U-20261222-03 | 2026-12-22 | Browse page: one location row, one filter line, controls that wait until they are needed | #done #ux #browse #Imervue_Plugins | [2026-12](2026-12.md) |
+| U-20261222-02 | 2026-12-22 | Thumbnail wall: centred, names under their photos, canvas in the theme's colour | #done #ux #wall | [2026-12](2026-12.md) |
+| U-20261222-01 | 2026-12-22 | One design for every theme: neutral greys, drawn controls, one type scale | #done #ux #themes | [2026-12](2026-12.md) |
 | U-20261221-60 | 2026-12-21 | Release 1.0.117 and what it settled in progress.md | #done #release | [2026-12](2026-12.md) |
 | U-20261221-59 | 2026-12-21 | Closed: the interpreter-check hang and the C++ port list | #done #housekeeping | [2026-12](2026-12.md) |
 | U-20261221-58 | 2026-12-21 | The macOS x86_64 wheels are loaded on an Intel Mac in CI | #done #ci #native | [2026-12](2026-12.md) |
@@ -210,6 +232,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 124 |
+| [2026-12.md](2026-12.md) | 2026-12 | 146 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

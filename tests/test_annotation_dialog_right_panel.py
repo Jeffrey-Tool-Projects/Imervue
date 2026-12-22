@@ -9,14 +9,15 @@ from __future__ import annotations
 import numpy as np
 import pytest
 from PIL import Image
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QUndoCommand
 from PySide6.QtWidgets import QFrame, QGridLayout, QHBoxLayout, QLabel, QSizePolicy
 
 from Imervue.gui import annotation_dialog as mod
 from Imervue.gui.annotation_dialog import AnnotationDialog
 
-_BRUSHES = [("pen", "✒ Pen"), ("marker", "🖊 Marker"), ("pencil", "✏ Pencil"),
-            ("highlighter", "🖍 Highlighter"), ("spray", "💨 Spray")]
+_BRUSHES = [("pen", "Pen"), ("marker", "Marker"), ("pencil", "Pencil"),
+            ("highlighter", "Highlighter"), ("spray", "Spray")]
 
 
 @pytest.fixture
@@ -109,7 +110,7 @@ def test_history_row_drives_the_undo_stack(dlg):
     assert isinstance(row, QHBoxLayout)
     assert row.spacing() == 6
     undo, redo = (row.itemAt(i).widget() for i in range(row.count()))
-    assert (undo.text(), redo.text()) == ("↶ Undo", "↷ Redo")
+    assert (undo.text(), redo.text()) == ("Undo", "Redo")
     assert undo.maximumHeight() == 36 and redo.maximumHeight() == 36
     stack = dlg._undo_stack  # noqa: SLF001
     stack.push(QUndoCommand("probe"))
@@ -142,3 +143,13 @@ def test_brush_button_selects_brush_on_canvas(dlg, monkeypatch):
     dlg._brush_buttons["spray"].click()  # noqa: SLF001
     assert chosen == ["spray"]
     assert [k for k, b in dlg._brush_buttons.items() if b.isChecked()] == ["spray"]  # noqa: SLF001
+
+
+def test_tool_buttons_show_a_drawn_icon_over_their_name(dlg):
+    """The same icons as Modify; characters looked different in every font."""
+    names = {k: b.text() for k, b in dlg._tool_buttons.items()}  # noqa: SLF001
+    assert names["select"] == "Select" and names["mosaic"] == "Mosaic"
+    assert all(name.isascii() for name in names.values())
+    for button in dlg._tool_buttons.values():  # noqa: SLF001
+        assert not button.icon().isNull()
+        assert button.toolButtonStyle() == Qt.ToolButtonStyle.ToolButtonTextUnderIcon

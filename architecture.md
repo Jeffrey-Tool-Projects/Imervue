@@ -74,7 +74,8 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `plugins/` | Plugin sources (gitignored; tracked files need `git add -f`), mirrored to Imervue_Plugins |
 | `tests/` | pytest suite, run from a checkout: neither the wheel nor the sdist carries it; shared fixtures in `tests/conftest.py`, GL skip marker in `tests/_qt_skip.py` |
 | Rigora examples | Imeru and its desktop-pet script ship in `rigora/resources/examples/`; use `rigora.system.app_paths.examples_dir()` to locate installed assets. Authoring sources live in the Rigora repository. |
-| `docs/`, `README.md`, `README/` | Sphinx docs and translated READMEs; `README.md` and `docs/en` are canonical |
+| `docs/`, `README.md`, `README/` | The READMEs are the entry page (install, first steps, command tables), the Sphinx docs the full manual; `README.md` and `docs/en` are canonical |
+| `Description/`, `scripts/make_intro.py` | The introduction film (`Video/intro_<language>.mp4`), its animated version and the pictures (`Images/`) the READMEs and the manual show; the script films them from the running program |
 | `Imervue.spec`, `Imervue_mac.spec`, `packaging/`, `exe/` | PyInstaller specs, AppImage / auto-py-to-exe config, frozen launch shim (`nuitka.md`, `pyinstaller.md` document builds) |
 | `.github/workflows/` | `test.yml` (ruff + bandit lint job, Sphinx docs build with `-W`, pytest by layer with the C++ kernels built in place, the native wheels on pull requests, then `dev-version`, `native-wheels` and `publish-dev` on a push to `dev`), `release.yml` (stable release on a pull request merged into `main`), `native-wheels.yml` (reusable: the 16 platform wheels that carry the C++ kernels, built with cibuildwheel; never sees the PyPI token) |
 | `.github/requirements/` | `publish.in` and the hash-locked `publish.txt` generated from it: the only thing the two jobs that hold the PyPI token install (the regenerating command is at the top of `publish.in`). `native-wheels.in` / `.txt` (cibuildwheel, delvewheel) and `native-build.in` / `.txt` (the setuptools inside every native build and the EXE job, the version `publish.txt` locks), also hash-locked |
@@ -90,6 +91,11 @@ reset rebuilds the inspector and returns the movable tools to the left. First-sh
 only runs when no saved layout was restored. `gui/browser_empty_state.py` follows viewer
 paint/resize/show events to offer welcome, empty-folder and no-match recovery actions,
 without polling or changing the image model.
+
+Paint records time-lapses from the document, not from the screen: `PaintDocument.watch_damage`
+announces each changed box, `TimelapseRecorder` appends the differing pixels to a
+`TimelapseStore` in a temporary folder, and `TimelapseExportWorker` replays them into ffmpeg as a
+background job. It shares `video_edit/workers.FfmpegExportWorker` with the Video Edit export.
 
 Paint routes Ctrl+O, Ctrl+S and Ctrl+Shift+S through the document file menu.
 Each tab tracks its source and save destination separately. Saving a layered
@@ -186,7 +192,7 @@ folder-icon queries before enumeration to reduce competing disk work.
 ## 4. Main flows
 
 1. **Startup** — `Imervue/__main__.py` `main()` → `setup_logging()` + `install_exception_logging()`
-   (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` /
+   (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` / `apply_ui_font()` /
    `load_and_apply_from_settings()` (a profile still on the system look is moved to the Modern Dark
    default once) → `ImervueMainWindow` (`apply_saved_language()` registers
    plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
@@ -287,7 +293,7 @@ and os._exit, which bypasses aboutToQuit; secondary windows keep other jobs runn
 | An MCP tool | Handler in `Imervue/mcp_server/tools_read.py` or `tools_edit.py` (an edit-side effect in `tools_edit_effects.py` / `tools_edit_grading.py`, re-exported from `tools_edit.py`; shared edit helpers in `tools_edit_support.py`), its entry in the matching `tool_defs_*.py`, a re-export in `tools.py`, and `Imervue/mcp_server/tool_schemas.py` (parity enforced by `tests/test_mcp_tool_schemas.py`); its CLI name in `BRIDGED` in `Imervue/cli_tools.py`, which builds the subcommand from the schema (`tests/test_cli_tools.py` fails until every MCP tool has one) |
 | A CLI subcommand | A `_SUBCOMMANDS` row in `Imervue/cli_parser.py` plus a `_WRITE_SPEC` or `_MULTI_COMMANDS` entry in `Imervue/cli.py` or a `_REPORTERS` entry in `Imervue/cli_reports.py`; one that mirrors an MCP tool comes from `Imervue/cli_tools.py` instead |
 | A Paint tool or dock | `Imervue/paint/tools/`, `Imervue/paint/docks/`, routed by `Imervue/paint/tool_dispatcher.py` |
-| A theme | `Imervue/system/themes.py`; a theme with a full palette adds its `ThemeColours` in `Imervue/system/modern_theme.py` |
+| A theme | a `ThemeColours` set registered in `Imervue/system/themes.py`; every theme shares the stylesheet of `Imervue/system/modern_theme.py` and the drawn controls of `theme_controls.py`. Hand-painted surfaces read `themes.active_colours()` |
 | A panel of the Imervue or Modify tab | `add_dock()` in `Imervue/gui/main_window_docks.py` (a stable object name, its group in `panel_docks()`, its place in `reset_panel_layout()`) |
 
 ## 6. Cross-project boundaries

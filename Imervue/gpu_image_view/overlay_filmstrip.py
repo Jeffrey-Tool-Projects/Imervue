@@ -24,13 +24,9 @@ from Imervue.gpu_image_view.overlay_style import (
     _FONT_SEGOE_UI,
     _rgba_to_pixmap,
 )
+from Imervue.system.themes import active_colours
 from Imervue.system.ui_scale import scaled_px
 
-# Filmstrip band background + current-item highlight (amber, matching the
-# tile-wall keyboard focus ring).
-_FILMSTRIP_BAND_RGBA = (0, 0, 0, 150)
-_FILMSTRIP_PLACEHOLDER_RGBA = (40, 40, 40, 200)
-_FILMSTRIP_HIGHLIGHT_RGBA = (255, 199, 41, 255)
 _FILMSTRIP_BORDER_WIDTH = 3
 _LOADING_PILL_RGBA = (0, 0, 0, 170)
 
@@ -52,7 +48,7 @@ class OverlayFilmstripMixin:
             return
         y_top, band_h = filmstrip_band(view.height(), ITEM_HEIGHT, BAND_VPAD)
         painter.fillRect(0, int(y_top), int(strip_width), int(band_h),
-                         QColor(*_FILMSTRIP_BAND_RGBA))
+                         QColor(active_colours().canvas))
         for index, x_left in items:
             self._draw_filmstrip_item(painter, images[index], x_left,
                                       y_top + BAND_VPAD, index == view.current_index)
@@ -68,9 +64,10 @@ class OverlayFilmstripMixin:
             painter.drawPixmap(int(fx), int(fy), int(fw), int(fh), pixmap)
         else:
             painter.fillRect(int(x_left), int(item_y), ITEM_WIDTH, ITEM_HEIGHT,
-                             QColor(*_FILMSTRIP_PLACEHOLDER_RGBA))
+                             QColor(active_colours().surface))
         if is_current:
-            pen = QPen(QColor(*_FILMSTRIP_HIGHLIGHT_RGBA))
+            # The colour of the wall's keyboard cursor: both say "you are here".
+            pen = QPen(QColor(active_colours().focus))
             pen.setWidth(_FILMSTRIP_BORDER_WIDTH)
             painter.setPen(pen)
             painter.setBrush(Qt.BrushStyle.NoBrush)

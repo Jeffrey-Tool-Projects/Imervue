@@ -167,3 +167,20 @@ def test_closing_shortcut_settings_refreshes_the_palette_key(monkeypatch):
     mod.open_shortcut_settings(SimpleNamespace(_palette_shortcut="the shortcut"))
     mod.open_shortcut_settings(SimpleNamespace())
     assert refreshed == ["the shortcut", None]
+
+
+def test_the_palette_button_opens_it_and_names_the_key_in_force(qapp, monkeypatch):
+    from PySide6.QtCore import QEvent, QPoint
+    from PySide6.QtGui import QHelpEvent
+    opened = []
+    button = commands.PaletteButton(lambda: opened.append(True))
+    try:
+        assert button.text() == button.accessibleName() != ""
+        button.click()
+        assert opened == [True]
+        for key, tip in (("F9", f"{button.text()} (F9)"), ("", button.text())):
+            monkeypatch.setattr(commands, "shortcut_text", lambda _action, key=key: key)
+            qapp.sendEvent(button, QHelpEvent(QEvent.Type.ToolTip, QPoint(1, 1), QPoint(1, 1)))
+            assert button.toolTip() == tip
+    finally:
+        button.deleteLater()

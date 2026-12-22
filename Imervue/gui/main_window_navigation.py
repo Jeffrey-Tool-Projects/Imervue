@@ -10,6 +10,7 @@ import logging
 from pathlib import Path
 
 from Imervue.gpu_image_view.images.image_loader import open_path
+from Imervue.gui.browse_controls import show_folder_location
 from Imervue.image.video_frames import is_video_path
 from Imervue.image.formats import VIEWER_EXTENSIONS
 from Imervue.menu.recent_menu import rebuild_recent_menu
@@ -80,12 +81,7 @@ class MainWindowNavigationMixin:
                 getattr(self.viewer, "_unfiltered_images", self.viewer.model.images))
             self._refresh_tag_filter_options()
             self._restore_folder_session(path)
-            self.filename_label.setText(
-                language_wrapper.language_word_dict.get(
-                    "main_window_current_folder_format"
-                ).format(path=path)
-            )
-            self.breadcrumb.set_path(path)
+            show_folder_location(self, path)
             self.watch_folder(path)
         elif Path(path).is_file():
             self._save_current_folder_session()
@@ -111,13 +107,7 @@ class MainWindowNavigationMixin:
         # Startup-only: reopen the last deep-zoom image if the session recorded
         # one, so relaunching returns to where the user left off.
         self._restore_deep_zoom_if_saved(self._folder_view_sessions.get(folder) or {})
-        self.filename_label.setText(
-            language_wrapper.language_word_dict.get(
-                "main_window_current_folder_format"
-            ).format(path=folder)
-        )
-        if hasattr(self, "breadcrumb"):
-            self.breadcrumb.set_path(folder)
+        show_folder_location(self, folder)
         self.watch_folder(folder)
 
     def _drop_tab_kind(self) -> str:

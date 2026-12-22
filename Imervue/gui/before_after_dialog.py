@@ -13,9 +13,12 @@ from __future__ import annotations
 import logging
 
 import numpy as np
-from PySide6.QtCore import QRect
+from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QColor, QImage, QPainter, QPen
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QWidget
+
+from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.themes import active_colours
 
 logger = logging.getLogger("Imervue.gui.before_after_dialog")
 
@@ -102,7 +105,7 @@ class BeforeAfterView(QWidget):
 
     def paintEvent(self, event):  # pragma: no cover - QPainter rendering
         painter = QPainter(self)
-        painter.fillRect(self.rect(), QColor(24, 24, 24))
+        painter.fillRect(self.rect(), QColor(active_colours().canvas))
         rx, ry, rw, rh = self._display_rect()
         if rw == 0 or rh == 0:
             return
@@ -118,9 +121,15 @@ class BeforeAfterView(QWidget):
     def _paint_divider(self, painter, rx, ry, rh, div):  # pragma: no cover - QPainter
         painter.setPen(QPen(QColor(255, 255, 255, 230), _DIVIDER_WIDTH_PX))
         painter.drawLine(rx + div, ry, rx + div, ry + rh)
-        painter.setPen(QColor(235, 235, 235))
-        painter.drawText(rx + 8, ry + 20, "Before")
-        painter.drawText(rx + div + 8, ry + 20, "After")
+        lang = language_wrapper.language_word_dict
+        for x, key, fallback in ((rx, "before_after_before", "Before"),
+                                 (rx + div, "before_after_after", "After")):
+            text = lang.get(key, fallback)
+            chip = painter.fontMetrics().boundingRect(text).adjusted(-6, -3, 6, 3)
+            chip.moveTopLeft(QPoint(x + 8, ry + 8))
+            painter.fillRect(chip, QColor(0, 0, 0, 170))     # readable over any picture
+            painter.setPen(Qt.GlobalColor.white)
+            painter.drawText(chip, Qt.AlignmentFlag.AlignCenter, text)
 
 
 class BeforeAfterDialog(QDialog):

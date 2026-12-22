@@ -62,6 +62,7 @@ from OpenGL.error import GLError
 from Imervue.paint.canvas_overlays import build_checker_pattern
 from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
 from Imervue.system.qt_timers import call_later
+from Imervue.system.themes import active_colours, rgb_floats
 
 # Same logger as the widget module so log records keep their source name.
 logger = logging.getLogger("Imervue.paint.canvas")
@@ -71,7 +72,6 @@ class PaintCanvasGLMixin:
     """GL setup, per-frame drawing, view-fit recovery and texture uploads."""
 
     def initializeGL(self) -> None:  # pragma: no cover - GL needs display server
-        glClearColor(0.12, 0.12, 0.12, 1.0)
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         glEnable(GL_TEXTURE_2D)
@@ -202,6 +202,7 @@ class PaintCanvasGLMixin:
         if QOpenGLContext.currentContext() is None:
             return False
         try:
+            glClearColor(*rgb_floats(active_colours().canvas), 1.0)
             glClear(GL_COLOR_BUFFER_BIT)
         except GLError:   # GL context torn down
             return False

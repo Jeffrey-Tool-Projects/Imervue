@@ -480,17 +480,19 @@ def test_clear_tile_grid_resets_wall_state(monkeypatch):
         assert not getattr(host, name), name
 
 
-@pytest.mark.parametrize("offset", [-500, 0, 10 ** 6])
-def test_clamp_grid_scroll_matches_the_layout_helpers(offset):
-    from Imervue.gpu_image_view.tile_layout import clamp_grid_offset, tile_grid_layout
+@pytest.mark.parametrize(("offset", "expected"), [
+    (10 ** 6, 0),        # above the first row
+    (-500, -500),
+    # 50 tiles of 128 px in 6 columns: 9 rows, each a 136 px cell and a 22 px caption line.
+    # The last one stops with its caption and the 8 px edge above the window's 600 px.
+    (-10 ** 6, 600 - (8 * 158 + 128 + 22 + 16)),
+])
+def test_clamp_grid_scroll_keeps_the_wall_and_its_last_captions_in_view(offset, expected):
     host = SimpleNamespace(
-        _tile_renderer=SimpleNamespace(base_size=lambda: 128),
-        width=lambda: 800, height=lambda: 600, devicePixelRatio=lambda: 1.0,
-        tile_scale=1.0, tile_padding=8, grid_offset_y=offset,
+        thumbnail_size=128, width=lambda: 830, height=lambda: 600, devicePixelRatio=lambda: 1.0,
+        tile_scale=1.0, tile_padding=8, grid_offset_y=offset, tile_cache={},
         model=SimpleNamespace(images=["x"] * 50),
     )
-    draw_scale, cell, cols = tile_grid_layout(800, 128, 1.0, 8, 1.0)
-    expected = clamp_grid_offset(offset, 50, cols, cell, 128 * draw_scale, 600)
     GPUImageView._clamp_grid_scroll(host)
     assert host.grid_offset_y == expected
 

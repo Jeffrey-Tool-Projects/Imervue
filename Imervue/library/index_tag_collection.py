@@ -14,6 +14,8 @@ from Imervue.library import index_connection as db
 from Imervue.library.index_snapshot import _query_connection, _read_transaction
 from Imervue.library.index_tags import _descendants_of, _tag_id, _tag_parts, create_tag_path
 
+_UNTAG_ALL = "DELETE FROM image_tags WHERE tag_id = ?"
+
 
 def _paths_by_id(c) -> dict[int, str]:
     """Every tag node's full ``a/b/c`` path, by id, from one query."""
@@ -63,7 +65,7 @@ def rename_tag_path(old: str, new: str) -> bool:
             return True
         new_id = create_tag_path("/".join(new_parts))
         c.execute("UPDATE OR IGNORE image_tags SET tag_id = ? WHERE tag_id = ?", (new_id, old_id))
-        c.execute("DELETE FROM image_tags WHERE tag_id = ?", (old_id,))
+        c.execute(_UNTAG_ALL, (old_id,))
         c.execute("UPDATE tag_nodes SET parent_id = ? WHERE parent_id = ?", (new_id, old_id))
         c.execute("DELETE FROM tag_nodes WHERE id = ?", (old_id,))
         return True
@@ -98,10 +100,10 @@ def replace_tag_collection(collection: Mapping[str, list[str]]) -> None:
             if tag not in collection:
                 tag_id = _tag_id(_tag_parts(tag), create=False)
                 if tag_id is not None:
-                    c.execute("DELETE FROM image_tags WHERE tag_id = ?", (tag_id,))
+                    c.execute(_UNTAG_ALL, (tag_id,))
         for tag, images in collection.items():
             tag_id = create_tag_path(tag)
-            c.execute("DELETE FROM image_tags WHERE tag_id = ?", (tag_id,))
+            c.execute(_UNTAG_ALL, (tag_id,))
             c.executemany("INSERT OR IGNORE INTO image_tags(path, tag_id) VALUES(?, ?)",
                           [(str(image), tag_id) for image in images])
     for tag in current:

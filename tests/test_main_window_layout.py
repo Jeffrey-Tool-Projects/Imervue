@@ -17,6 +17,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_browse_empty_state': ('BrowserEmptyState',),
  '_browse_window': ('QMainWindow',),
+ '_browse_controls': ('BrowseControls',),
  '_deep_zoom_chrome': ('DeepZoomChrome',),
  '_error_notifier': ('ErrorNotifier',),
  '_dual_active': ('bool', False),
@@ -92,7 +93,7 @@ _EXPECTED = {'_browse_mode': ('str', 'grid'),
  'destroyed': ('SignalInstance',),
  'dual_view': ('DualImageView',),
  'exif_sidebar': ('ExifSidebar',),
- 'filename_label': ('QLabel',),
+ 'filename_label': ('ElidedLabel',),
  'icon': ('QIcon',),
  'iconSizeChanged': ('SignalInstance',),
  'icon_path': ('WindowsPath',),
@@ -657,3 +658,67 @@ def test_the_menu_bar_reads_file_edit_view_image_library_tools_plugins_help(wind
     library = window.findChild(QMenu, "menu.library")
     heads = [a.menu().title() for a in library.actions()[:3]]
     assert heads == [lang["collections_menu"], lang["sort_menu_title"], lang["filter_menu_title"]]
+
+
+# ---------------------------------------------------------------------------
+# The location row
+# ---------------------------------------------------------------------------
+
+def test_the_location_row_holds_path_name_and_controls(window):
+    row = window._filename_row  # noqa: SLF001
+    for widget in (window.breadcrumb, window.filename_label, window._browse_controls):  # noqa: SLF001
+        assert widget.parentWidget() is row
+    assert window.filename_label.text() == ""      # no photo is open
+
+
+def test_thumbnail_size_stays_in_step_everywhere(window):
+    slider = window._browse_controls.size_slider  # noqa: SLF001
+    slider.setValue(2)
+    assert window.viewer.thumbnail_size == 512
+    window.change_tile_size(128)                   # the View menu and Ctrl+wheel
+    assert slider.value() == 0
+    window.change_tile_size("None")
+    assert window.viewer.thumbnail_size is None and slider.value() == 4
+
+
+def test_grid_and_list_stay_in_step_with_the_menu(window):
+    controls = window._browse_controls  # noqa: SLF001
+    controls.mode_buttons["list"].click()
+    assert window.is_list_mode() and window._mode_action_list.isChecked()  # noqa: SLF001
+    window.toggle_browse_mode()
+    assert controls.mode_buttons["grid"].isChecked()
+
+
+def test_deep_zoom_swaps_the_controls_for_the_photo_name(window):
+    controls, label = window._browse_controls, window.filename_label  # noqa: SLF001
+    window._show_photo_caption("a.png")  # noqa: SLF001
+    window._on_deep_zoom_folded(True)  # noqa: SLF001
+    assert controls.isHidden() and label.text() == "a.png"
+    window._status_original_caption = "a.png"      # a rating message is showing  # noqa: SLF001
+    window._on_deep_zoom_folded(False)  # noqa: SLF001
+    assert not controls.isHidden() and label.text() == ""
+    assert window._status_original_caption == ""  # noqa: SLF001
+
+
+def test_the_photo_name_returns_after_the_side_by_side_view(window, monkeypatch):
+    monkeypatch.setattr(window.viewer, "_current_path", lambda: "D:/photos/b.png")
+    window._on_deep_zoom_folded(True)  # noqa: SLF001
+    assert window.filename_label.text() == "b.png"
+
+
+def test_the_command_palette_is_offered_beside_the_tabs(window):
+    from PySide6.QtCore import Qt
+    button = window._main_tabs.cornerWidget(Qt.Corner.TopRightCorner)  # noqa: SLF001
+    assert button.objectName() == "commandSearch" and button.text()
+
+
+def test_the_folder_list_is_as_wide_as_its_panel(window, qapp, tmp_path):
+    """A fixed 400 px column kept a scroll bar under every folder list."""
+    (tmp_path / ("a long folder name " * 6).strip()).mkdir()
+    window.tree.set_root_path(str(tmp_path))
+    window.show()
+    for width in (180, 420):
+        window.tree.setFixedWidth(width)
+        qapp.processEvents()
+        assert window.tree.columnWidth(0) == window.tree.viewport().width()
+        assert window.tree.horizontalScrollBar().maximum() == 0

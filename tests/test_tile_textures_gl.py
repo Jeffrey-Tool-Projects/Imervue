@@ -13,6 +13,7 @@ from Imervue.gpu_image_view import tile_textures
 from Imervue.gpu_image_view.gl_renderer import GLRenderer
 from Imervue.gpu_image_view.texture_upload import upload_rgba_texture
 from Imervue.gpu_image_view.tile_grid_renderer import TileGridRenderer
+from Imervue.gpu_image_view.tile_viewport import viewport_for
 from Imervue.gpu_image_view.vram_budget import mipmap_texture_bytes
 from Imervue.gpu_image_view.input_controller import InputController
 
@@ -96,7 +97,7 @@ def test_full_budget_scroll_renders_every_new_row(gl_surface):
     wall = TileGridRenderer(view)
     try:
         for row in [*range(10), *range(9, -1, -1)]:
-            view.grid_offset_y = -row * 16
+            view.grid_offset_y = -row * viewport_for(view).pitch
             GL.glClearColor(0, 0, 0, 1)
             GL.glClear(GL.GL_COLOR_BUFFER_BIT)
             wall.paint()
@@ -141,7 +142,7 @@ def test_large_library_scroll_zoom_and_hit_testing_share_visible_geometry(gl_sur
             cols = max(1, int(32 // (16 * scale)))
             row = index // cols
             view.tile_scale = scale
-            view.grid_offset_y = -row * 16 * scale
+            view.grid_offset_y = -row * viewport_for(view).pitch
             # Only the current buffer is decoded; old textures remain for
             # admission to evict under the real tiny GL budget.
             view.tile_cache.clear()

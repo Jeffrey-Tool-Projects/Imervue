@@ -39,7 +39,7 @@ def snap_angle(start: tuple[float, float], end: tuple[float, float]) -> tuple[fl
     """*end* turned about *start* onto the nearest multiple of 45°, keeping the length."""
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = math.hypot(dx, dy)
-    if length == 0.0:
+    if not length:
         return end
     angle = round(math.atan2(dy, dx) / _STEP) * _STEP
     return (start[0] + round(length * math.cos(angle), 9),

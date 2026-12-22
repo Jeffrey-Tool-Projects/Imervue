@@ -49,7 +49,7 @@ def _run_stroke(options: BrushStrokeOptions, canvas: np.ndarray | None = None):
 
 
 def _opts(**kw) -> BrushStrokeOptions:
-    base = {"color": (200, 40, 90), "size": 7, "opacity": 0.8, "hardness": 0.5}
+    base = {"color": (200, 40, 90), "size": 7, "opacity": 1.0, "density": 0.8, "hardness": 0.5}
     base.update(kw)
     return BrushStrokeOptions(**base)
 
@@ -100,17 +100,18 @@ def test_round_kernel_shape_and_range(size, hardness, expected):
 
 def test_round_kernel_values_pinned():
     hard = round_brush_kernel(5, 1.0)
-    assert hard.astype(int).tolist() == [
-        [0, 0, 1, 0, 0],
-        [0, 1, 1, 1, 0],
+    edge, corner = 0.8591, 0.0782
+    np.testing.assert_allclose(hard, [
+        [corner, edge, 1, edge, corner],
+        [edge, 1, 1, 1, edge],
         [1, 1, 1, 1, 1],
-        [0, 1, 1, 1, 0],
-        [0, 0, 1, 0, 0],
-    ]
+        [edge, 1, 1, 1, edge],
+        [corner, edge, 1, edge, corner],
+    ], atol=1e-3)
     soft = round_brush_kernel(7, 0.3)
     np.testing.assert_allclose(soft[3, 3], 1.0)
-    np.testing.assert_allclose(soft[3, 0], 0.0, atol=1e-6)
-    np.testing.assert_allclose(soft[3, 5], 0.4643127, atol=1e-5)
+    np.testing.assert_allclose(soft[3, 0], 0.107948, atol=1e-5)
+    np.testing.assert_allclose(soft[3, 5], 0.665539, atol=1e-5)
 
 
 def test_square_kernel_clamps():
@@ -145,6 +146,16 @@ def test_resolve_base_kernel_falls_back_on_bad_tip(tmp_path):
     np.testing.assert_array_equal(kernel, round_brush_kernel(7, 0.5))
     pixel = brush_engine._resolve_base_kernel(_opts(pixel_art=True, tip_path=missing))
     np.testing.assert_array_equal(pixel, square_brush_kernel(7))
+
+
+@pytest.mark.parametrize("size", [1, 3, 12])
+def test_resolve_base_kernel_at_the_width_the_pen_presses(tmp_path, size):
+    missing = str(tmp_path / "nope.png")
+    for options, expected in (
+            (_opts(), round_brush_kernel(size, 0.5)),
+            (_opts(tip_path=missing), round_brush_kernel(size, 0.5)),
+            (_opts(pixel_art=True), square_brush_kernel(size))):
+        np.testing.assert_array_equal(brush_engine._resolve_base_kernel(options, size), expected)
 
 
 # ---------------------------------------------------------------------------
@@ -190,7 +201,7 @@ def test_apply_dab_pixels_pinned(mode):
         canvas, 2.6, 3.2, kernel, (250, 60, 10),
         opacity=0.7, blend_mode=mode, selection=selection,
     )
-    assert result == DabResult(0, 0, 7, 7)
+    assert result == DabResult(0, 0, 6, 7)
     assert _digest(canvas) == _DAB_DIGESTS[mode]
 
 
@@ -218,7 +229,7 @@ def test_apply_erase_dab_pixels_pinned():
     result = apply_erase_dab(canvas, 10, 10, kernel)
     assert result == DabResult(8, 8, 5, 5)
     assert canvas[10, 10].tolist() == [0, 0, 0, 0]
-    assert canvas[8, 8].tolist() == [90, 100, 110, 255]
+    assert canvas[8, 8].tolist() == [90, 100, 110, 236]   # the disc's soft corner
     partial = apply_erase_dab(canvas, 20, 20, round_brush_kernel(5, 0.0), opacity=0.5)
     assert partial == DabResult(18, 18, 5, 5)
     assert _digest(canvas) == _ERASE_DIGEST
@@ -331,31 +342,31 @@ def test_taper_end_short_stroke_flushes_all_dabs():
     assert first.is_empty
     assert not canvas.any()
     last = stroke.end(canvas, 10, 10)
-    assert last == DabResult(7, 7, 7, 7)
+    assert last == DabResult(6, 6, 8, 8)
     assert canvas[10, 10, 3] > 0
 
 
 _DAB_DIGESTS = {
-    "normal": "63349a815c22b935",
-    "multiply": "f35a28b6d0854d5c",
-    "screen": "8a86d3ac7001be0a",
+    "normal": "4dae68247a1148ca",
+    "multiply": "94c245f76ff31a7b",
+    "screen": "bbe56e564dcf2c70",
 }
-_ERASE_DIGEST = "9dfaa80099057be0"
-_TILT_DIGEST = "763a6d1a3f83fd49"
+_ERASE_DIGEST = "3f2c2bfc814af2f1"
+_TILT_DIGEST = "366c4ab60c48a47e"
 _STROKE_DIGESTS = {
-    "airbrush": "b1f6d1a31a54b7d4",
-    "blend": "b8a51a4a6b2e916b",
-    "marker": "2f4067a7c247f8df",
-    "pen": "2f4067a7c247f8df",
-    "pencil": "c1452923433d495f",
+    "airbrush": "989e308edc9263b8",
+    "blend": "c652b67a8cfaee22",
+    "marker": "8a8680c650096474",
+    "pen": "8a8680c650096474",
+    "pencil": "b4685e8ef613675f",
     "pixel_art": "73317213ac58591c",
-    "random": "96233c90b1703086",
+    "random": "3a2b36ca6bc17c45",
     "random_pixel": "746cdda2065ee53e",
-    "spacing": "640b4070386d7c6f",
-    "taper": "53e072b72ee29f57",
-    "watercolor": "262abe14785df85e",
+    "spacing": "952e1be8dc8fb1d8",
+    "taper": "49019d655440d671",
+    "watercolor": "e8670a58fde9a4a5",
 }
-_DEFAULT_DAMAGES = [(1, 2, 7, 7), (2, 3, 14, 10), (10, 7, 14, 19), (18, 20, 13, 10)]
+_DEFAULT_DAMAGES = [(0, 1, 8, 8), (1, 2, 16, 11), (9, 6, 15, 20), (17, 19, 14, 11)]
 _STROKE_DAMAGES = {
     "airbrush": _DEFAULT_DAMAGES,
     "blend": _DEFAULT_DAMAGES,
@@ -363,13 +374,13 @@ _STROKE_DAMAGES = {
     "pen": _DEFAULT_DAMAGES,
     "pencil": _DEFAULT_DAMAGES,
     "pixel_art": [(3, 4, 3, 3), (4, 4, 10, 7), (11, 9, 11, 15), (20, 21, 9, 7)],
-    "random": [(0, 0, 5, 6), (1, 3, 14, 10), (11, 9, 15, 16), (18, 19, 14, 11)],
+    "random": [(0, 0, 5, 6), (0, 2, 15, 11), (10, 8, 16, 17), (17, 18, 15, 12)],
     "random_pixel": [(2, 1, 7, 7), (0, 0, 21, 13), (9, 7, 17, 21), (14, 21, 18, 11)],
     "spacing": _DEFAULT_DAMAGES,
-    "taper": [(0, 0, 0, 0), (1, 2, 10, 8), (5, 4, 16, 16), (15, 15, 16, 15)],
+    "taper": [(0, 0, 0, 0), (0, 1, 11, 9), (4, 3, 17, 17), (14, 14, 17, 16)],
     "watercolor": _DEFAULT_DAMAGES,
 }
-_DEFAULT_TOTAL = (1, 2, 30, 28)
+_DEFAULT_TOTAL = (0, 1, 31, 29)
 _STROKE_TOTALS = {
     "airbrush": _DEFAULT_TOTAL,
     "blend": _DEFAULT_TOTAL,

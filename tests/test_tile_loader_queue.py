@@ -1,6 +1,8 @@
 """Loading and cancellation use bounded viewport jobs, including filmstrip retries."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import numpy as np
 import pytest
 from PySide6.QtCore import QMutex
@@ -20,7 +22,7 @@ def queued_view(monkeypatch):
     view.tile_scale = 1.
     view.tile_padding = 8
     view.grid_offset_x = 0.
-    view.grid_offset_y = -5_000_000.
+    view.grid_offset_y = -5_400_000.
     view.grid_mutex = QMutex()
     view.thumbnail_pool.maxThreadCount = lambda: 2
     view._tile_max_dimensions = (0, 0)
@@ -162,3 +164,44 @@ def test_retry_while_active_deduplicates_but_rewrite_requires_one_fresh_decode(q
     assert worker.path in view._tile_queue.urgent
     _finish(view, worker)
     assert sum(w.path == worker.path for w in _FakeWorker.created) == 2
+
+
+def test_a_paint_that_finds_the_wall_finished_reports_it_after_the_paint(queued_view):
+    """The progress bar repaints the window at once: during a paint that is a crash."""
+    view = queued_view
+    while view.active_tile_workers:
+        _finish(view, next(iter(view.active_tile_workers)))
+    calls = []
+    view._progress_coalescer = SimpleNamespace(
+        schedule=lambda: calls.append("later"), force_flush=lambda: calls.append("now"))
+    view._tile_progress_shown = None
+
+    tile_loader.pump_thumbnail_workers(view, painting=True)
+    assert calls == ["later"]
+
+    tile_loader.pump_thumbnail_workers(view)
+    assert calls == ["later", "later", "now"]
+
+
+def test_repainting_a_finished_wall_does_not_repeat_its_loading_message(queued_view):
+    view = queued_view
+    shown = []
+    view.main_window = SimpleNamespace(show_progress=lambda done, total: shown.append((done, total)))
+    view._progress_coalescer = SimpleNamespace(
+        schedule=lambda: tile_loader.flush_thumbnail_progress(view),
+        force_flush=lambda: tile_loader.flush_thumbnail_progress(view))
+    while view.active_tile_workers:
+        _finish(view, next(iter(view.active_tile_workers)))
+    assert shown[-1][0] == shown[-1][1] > 0
+
+    reported = len(shown)
+    tile_loader.pump_thumbnail_workers(view)
+    tile_loader.pump_thumbnail_workers(view)
+    assert len(shown) == reported, "a repaint with nothing to load leaves the status bar alone"
+
+    view.grid_offset_y = 0
+    tile_loader.pump_thumbnail_workers(view)
+    while view.active_tile_workers:
+        _finish(view, next(iter(view.active_tile_workers)))
+    assert len(shown) > reported, "thumbnails loaded after a scroll are reported"
+    assert shown[-1][0] == shown[-1][1] > 0

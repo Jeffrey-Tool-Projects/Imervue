@@ -138,7 +138,7 @@ class AnnotationInputMixin:
             return
         super().keyPressEvent(event)
 
-    def keyReleaseEvent(self, event):
+    def keyReleaseEvent(self, event):  # NOSONAR - Qt event override
         """Letting go of "\\" ends hold-to-compare."""
         if event.key() == Qt.Key.Key_Backslash and not event.isAutoRepeat():
             self.compare_requested.emit(False)

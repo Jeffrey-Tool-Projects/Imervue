@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QTextDocument, QPainter, QAbstractTextDocumentLayout
+from PySide6.QtGui import QAbstractTextDocumentLayout, QGuiApplication, QPainter, QTextDocument
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QListWidget,
     QListWidgetItem, QLabel, QPushButton, QStyledItemDelegate, QStyle,
@@ -16,7 +16,8 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.muted_text import hint_style
-from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+from Imervue.gpu_image_view.tile_viewport import scroll_to_tile
+from Imervue.gui.muted_text import muted_text_color
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 
@@ -100,7 +101,8 @@ def _highlight_html(name: str, keyword: str) -> str:
     pre = _escape(name[:idx])
     hit = _escape(name[idx:idx + len(keyword)])
     post = _escape(name[idx + len(keyword):])
-    return f"{pre}<b style='color:#ffcc66'>{hit}</b>{post}"
+    colour = QGuiApplication.palette().link().color().name()
+    return f"{pre}<b style='color:{colour}'>{hit}</b>{post}"
 
 
 def _escape(s: str) -> str:
@@ -200,7 +202,7 @@ class ImageSearchDialog(QDialog):
             name_html = _highlight_html(name, keyword)
             if parent:
                 display_html = (
-                    f"{name_html} <span style='color:#777'>"
+                    f"{name_html} <span style='color:{muted_text_color()}'>"
                     f"({_escape(parent)})</span>"
                 )
             else:
@@ -245,16 +247,7 @@ class ImageSearchDialog(QDialog):
         """在 Tile Grid 模式下滾動到指定圖片位置"""
         gui = self._main_gui
 
-        base_tile = gui.thumbnail_size or 256
-        _, cell, cols = tile_grid_layout(
-            gui.width(), base_tile, gui.tile_scale,
-            gui.tile_padding, gui.devicePixelRatio(),
-        )
-
-        row = index // cols
-        target_y = -(row * cell) + gui.height() / 3
-
-        gui.grid_offset_y = target_y
+        scroll_to_tile(gui, index)
         gui.selected_tiles = {gui.model.images[index]}
         gui.tile_selection_mode = True
         gui.update()

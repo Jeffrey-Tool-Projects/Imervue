@@ -65,7 +65,13 @@ class FileTreeSearch(QObject):
 
     def _build_panel(self) -> None:
         lang = language_wrapper.language_word_dict
-        layout = QVBoxLayout(self.panel)
+        outer = QVBoxLayout(self.panel)
+        outer.setContentsMargins(0, 0, 0, 0)
+        # The options of a search stay folded until something is typed to search for.
+        self._body = QWidget()
+        self._body.hide()
+        outer.addWidget(self._body)
+        layout = QVBoxLayout(self._body)
         layout.setContentsMargins(0, 0, 0, 0)
         self.scope = QLabel()
         self.scope.setObjectName("treeSearchScope")
@@ -147,6 +153,7 @@ class FileTreeSearch(QObject):
 
     def set_query(self, text: str) -> None:
         self.query = text.strip()
+        self._body.setVisible(bool(self.query))
         self._locate_path = ""
         self._locate_timer.stop()
         self.cancel()

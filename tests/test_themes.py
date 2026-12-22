@@ -9,11 +9,13 @@ from Imervue.system.themes import (
     SYSTEM_THEME_NAME,
     THEMES,
     Theme,
+    active_colours,
     apply_theme,
     get_theme,
     list_themes,
     load_and_apply_theme,
     offer_modern_theme,
+    rgb_floats,
     theme_label,
 )
 from Imervue.user_settings.user_setting_dict import user_setting_dict
@@ -113,7 +115,9 @@ def test_a_modern_theme_sets_fusion_and_its_palette(qapp, monkeypatch, name):
     palette = qapp.palette()
     assert palette.color(QPalette.ColorRole.Window).name() == colours.window
     assert palette.color(QPalette.ColorRole.Highlight).name() == colours.accent
-    assert qapp.styleSheet() == get_theme(name).stylesheet
+    # The drawn controls follow the theme's own sheet.
+    assert qapp.styleSheet().startswith(get_theme(name).stylesheet)
+    assert "QCheckBox::indicator:checked" in qapp.styleSheet()
 
 
 def test_the_system_theme_puts_the_native_style_and_palette_back(qapp):
@@ -129,13 +133,35 @@ def test_the_system_theme_puts_the_native_style_and_palette_back(qapp):
     assert qapp.styleSheet() == ""
 
 
-def test_a_stylesheet_only_theme_after_a_modern_one_drops_the_palette(qapp):
+def test_every_theme_but_the_system_one_is_the_same_look_in_other_colours(qapp):
     from PySide6.QtGui import QPalette
-    native_window = qapp.palette().color(QPalette.ColorRole.Window).name()
-    apply_theme(qapp, "modern_dark")
+    from Imervue.system.modern_theme import build_stylesheet
+    for theme in list_themes():
+        if theme.name == SYSTEM_THEME_NAME:
+            continue
+        assert theme.stylesheet == build_stylesheet(theme.colours), theme.name
+        apply_theme(qapp, theme.name)
+        assert qapp.palette().color(QPalette.ColorRole.Window).name() == theme.colours.window
+
+
+# ---------------------------------------------------------------------------
+# Colours for hand-painted surfaces
+# ---------------------------------------------------------------------------
+
+
+def test_painted_surfaces_follow_the_theme_in_use(qapp):
+    apply_theme(qapp, "modern_light")
+    assert active_colours() is get_theme("modern_light").colours
     apply_theme(qapp, "nord")
-    assert qapp.palette().color(QPalette.ColorRole.Window).name() == native_window
-    assert qapp.styleSheet() == get_theme("nord").stylesheet
+    assert active_colours() is get_theme("nord").colours
+    apply_theme(qapp, SYSTEM_THEME_NAME)        # no colours of its own: the dark canvas
+    assert active_colours() is get_theme("modern_dark").colours
+
+
+@pytest.mark.parametrize(("colour", "floats"), [
+    ("#000000", (0, 0, 0)), ("#ffffff", (1, 1, 1)), ("#ff8000", (1, 128 / 255, 0))])
+def test_a_colour_as_opengl_floats(colour, floats):
+    assert rgb_floats(colour) == pytest.approx(floats)
 
 
 # ---------------------------------------------------------------------------

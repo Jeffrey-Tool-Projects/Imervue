@@ -307,3 +307,20 @@ def test_open_without_autoplay_waits_paused_on_a_frame(overlay, tmp_path, pump_u
     assert overlay._player.position() <= overlay.duration_ms()   # noqa: SLF001
     overlay.seek(500)
     assert pump_until(lambda: overlay.position_ms() == 500)
+
+
+def test_the_bars_icons_are_light_on_its_dark_ground(qapp):
+    """Qt's own play and volume icons are black: on this bar nobody saw them."""
+    widget = VideoPlayerOverlay()
+    try:
+        for button in (widget._play_button, widget._mute_button, widget._loop_button):   # noqa: SLF001
+            image = button.icon().pixmap(24, 24).toImage()
+            ink = [image.pixelColor(x, y) for x in range(24) for y in range(24)
+                   if image.pixelColor(x, y).alpha() > 200]
+            assert ink, "the button shows something"
+            assert min(colour.lightness() for colour in ink) > 200
+        play = widget._play_button.icon().pixmap(24, 24).toImage()      # noqa: SLF001
+        widget._on_state(QMediaPlayer.PlaybackState.PlayingState)       # noqa: SLF001
+        assert widget._play_button.icon().pixmap(24, 24).toImage() != play  # noqa: SLF001
+    finally:
+        widget.deleteLater()

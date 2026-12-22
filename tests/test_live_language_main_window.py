@@ -73,7 +73,7 @@ def test_the_language_menu_switches_without_a_dialog(window, monkeypatch):
         raise AssertionError("no restart prompt is expected")
 
     monkeypatch.setattr(QMessageBox, "exec", refuse)
-    set_language("Japanese", window)
+    set_language("Japanese")
     assert language_wrapper.language == "Japanese"
-    set_language("English", window)
+    set_language("English")
     assert language_wrapper.language == "English"

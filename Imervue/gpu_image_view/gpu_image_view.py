@@ -35,6 +35,7 @@ from PySide6.QtGui import QPainter
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from Imervue.system.qt_timers import call_later
+from Imervue.system.themes import active_colours, rgb_floats
 
 from Imervue.gpu_image_view.gl_renderer import GLRenderer
 from Imervue.gpu_image_view.deep_zoom_loading import DeepZoomLoadingMixin
@@ -155,7 +156,6 @@ class GPUImageView(
     # ===========================
     def initializeGL(self):
         glEnable(GL_TEXTURE_2D)
-        glClearColor(0.1, 0.1, 0.1, 1)
         self.renderer.init()
         self._detect_vram_limit()
         self._init_tile_uploader()
@@ -251,10 +251,25 @@ class GPUImageView(
         from PySide6.QtGui import QOpenGLContext
         if QOpenGLContext.currentContext() is None:
             return
+        # Qt's OpenGL painters share one engine: a paint inside this one ends
+        # that engine, and the next draw call here crashes the program. Whatever
+        # asked for it gets its repaint right after this frame.
+        if self._in_paint_gl:
+            call_later(0, self, self.update)
+            return
+        self._in_paint_gl = True
+        try:
+            self._paint_frame()
+        finally:
+            self._in_paint_gl = False
+
+    def _paint_frame(self) -> None:
+        """Draw the GL scene, then the QPainter overlay, for one frame."""
         painter = QPainter(self)
         painter.beginNativePainting()
 
         try:
+            glClearColor(*rgb_floats(active_colours().canvas), 1)
             glClear(GL_COLOR_BUFFER_BIT)
         except GLError:   # GL context torn down
             painter.endNativePainting()

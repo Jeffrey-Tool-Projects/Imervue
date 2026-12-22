@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.gui.table_cells import fit_cell_widgets
 from Imervue.user_settings.user_setting_dict import (
     user_setting_dict,
     schedule_save,
@@ -394,11 +395,11 @@ class ShortcutSettingsDialog(QDialog):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
 
         for row, action_id in enumerate(actions):
             self._fill_row(row, action_id)
         self._add_fixed_rows()
+        fit_cell_widgets(self._table, 3)
 
         layout.addWidget(self._table, 1)
 

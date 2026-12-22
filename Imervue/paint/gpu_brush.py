@@ -46,6 +46,9 @@ Compatibility gate — :func:`_gpu_supported` reports False for:
 
 * a non-``normal`` blend mode (only ``GL_SRC_ALPHA``-based alpha-over
   is wired up; full Photoshop blend modes need per-mode shaders),
+* an opacity below 100 %, or a pen pressed lightly enough to thin the stroke:
+  the dabs of a stroke must not add up past it, and what the stroke has laid so
+  far (:mod:`Imervue.paint.stroke_wash`) is kept on the CPU,
 * a selection mask (would require a second texture sample + multiply
   in the shader; deferred),
 * pixel-art snapping (the integer-snap rule lives in the CPU stroke
@@ -75,6 +78,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from Imervue.paint.stroke_wash import needs_wash
 from Imervue.system.best_effort import best_effort
 
 logger = logging.getLogger("Imervue.paint.gpu_brush")
@@ -196,7 +200,7 @@ def _gpu_supported(options) -> bool:
     Kept as a free function so tests can exercise the gate without
     instantiating a GL context.
     """
-    if options.blend_mode != "normal":
+    if options.blend_mode != "normal" or needs_wash(options.opacity):
         return False
     if options.selection is not None:
         return False
@@ -232,13 +236,9 @@ def make_brush_stroke(options, *, prefer_gpu: bool = True):
 
 
 def _dab_quad_vertices(cx: float, cy: float, kw: int, kh: int) -> np.ndarray:
-    """Four ``(x, y, u, v)`` vertices of a ``kw`` x ``kh`` quad centred on ``(cx, cy)``."""
-    if kw == kh and kw <= 2:
-        from Imervue.paint.brush_dab import tiny_dab_origin
-        x0, y0 = tiny_dab_origin(cx, cy, kw)
-    else:
-        x0 = float(cx) - kw / 2.0
-        y0 = float(cy) - kh / 2.0
+    """Four ``(x, y, u, v)`` vertices of the ``kw`` x ``kh`` pixels the CPU dab covers."""
+    from Imervue.paint.brush_dab import dab_origin
+    x0, y0 = dab_origin(cx, cy, kw, kh)
     return np.array([
         x0,           y0,           0.0, 0.0,
         x0 + kw,      y0,           1.0, 0.0,
@@ -602,6 +602,18 @@ class GPUBrushStroke:   # subclass ctor wired in __init__ to avoid import cycle
         return subclass(options)
 
 
+def _open_session(layer: np.ndarray, pressure: float) -> GPUDabSession | None:
+    """A session for a stroke that starts at pen *pressure*; None paints on the CPU."""
+    from Imervue.paint.brush_dynamics import pressure_opacity_factor
+    if needs_wash(pressure_opacity_factor(pressure)):
+        return None     # see the compatibility gate in the module docstring
+    try:
+        return GPUDabSession(layer)
+    except (RuntimeError, ValueError) as exc:
+        logger.warning("GPU stroke begin fell back to CPU: %s", exc)
+        return None
+
+
 def _subclass():
     """Return the concrete BrushStroke subclass that paints on GPU.
 
@@ -619,13 +631,8 @@ def _subclass():
             self._gpu_layer: np.ndarray | None = None
 
         def begin(self, canvas, x, y):  # type: ignore[override]
-            try:
-                self._gpu = GPUDabSession(canvas)
-                self._gpu_layer = canvas
-            except (RuntimeError, ValueError) as exc:
-                logger.warning("GPU stroke begin fell back to CPU: %s", exc)
-                self._gpu = None
-                self._gpu_layer = None
+            self._gpu = _open_session(canvas, self._pressure)
+            self._gpu_layer = canvas if self._gpu is not None else None
             result = super().begin(canvas, x, y)
             self._sync_to_layer(canvas)
             return result
@@ -668,15 +675,18 @@ def _subclass():
         def _paint_dab(self, canvas, dab, *, fade):
             if self._gpu is None or canvas is not self._gpu_layer:
                 return super()._paint_dab(canvas, dab, fade=fade)
-            x, y, kernel, color = dab
-            opacity = self._taper_start_opacity() * float(fade)
+            if needs_wash(dab.strength):    # the pen let up: go on where the GPU stopped
+                self._sync_to_layer(canvas)
+                self.dispose()
+                return super()._paint_dab(canvas, dab, fade=fade)
+            opacity = self._flow(fade)
             if opacity <= 0.0:
                 return DabResult(0, 0, 0, 0)
-            bbox = dab_bbox(canvas.shape[:2], kernel.shape, x, y)
+            bbox = dab_bbox(canvas.shape[:2], dab.kernel.shape, dab.x, dab.y)
             if bbox is None:
                 return DabResult(0, 0, 0, 0)
             cx0, cy0, cx1, cy1, *_ = bbox
-            self._gpu.stamp(kernel, color, opacity, x, y)
+            self._gpu.stamp(dab.kernel, dab.color, opacity, dab.x, dab.y)
             return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
 
     return _GPUStroke

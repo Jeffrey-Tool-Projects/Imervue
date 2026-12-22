@@ -150,13 +150,13 @@ def test_becoming_active_refreshes_once(qapp, monkeypatch):
         widget.deleteLater()
 
 
-def test_an_active_panel_with_no_image_shows_nothing(qapp, monkeypatch):
+def test_an_active_panel_with_no_image_drops_the_old_details(qapp, monkeypatch):
     monkeypatch.setattr(ExifSidebar, "_current_viewer_path", lambda self: None)
     widget = ExifSidebar(None)
     try:
         widget._info_label.setText("stale")  # noqa: SLF001
         widget.set_active(True)
-        assert widget._info_label.text() == ""  # noqa: SLF001
+        assert "stale" not in widget._info_label.text()  # noqa: SLF001
     finally:
         widget.deleteLater()
 
@@ -226,3 +226,30 @@ def test_stars_take_the_theme_colour_until_filled(sidebar):
     stars.set_value(2)
     styles = [label.styleSheet() for label in stars._labels]  # noqa: SLF001
     assert [mod._STAR_FILLED_COLOUR in s for s in styles] == [True, True, False, False, False]  # noqa: SLF001
+
+
+def test_nothing_to_edit_is_offered_without_an_image(sidebar, monkeypatch, tmp_path):
+    """The editors, stars and notes stood there with no image for them to act on."""
+    from PIL import Image
+    editing = (sidebar._edit_btn, sidebar._keywords_btn, sidebar._rating_widget,  # noqa: SLF001
+               sidebar._notes_label, sidebar._notes_edit)  # noqa: SLF001
+    current = [None]
+    monkeypatch.setattr(sidebar, "_current_viewer_path", lambda: current[0])
+    sidebar.set_active(True)
+    assert all(widget.isHidden() for widget in editing)
+    assert sidebar._info_label.text() == "Open an image to see its details here."  # noqa: SLF001
+    path = tmp_path / "a.png"
+    Image.new("RGB", (4, 4)).save(path)
+    current[0] = str(path)
+    sidebar.update_info()
+    assert not any(widget.isHidden() for widget in editing)
+    assert "a.png" in sidebar._info_label.text()  # noqa: SLF001
+
+
+def test_file_times_stop_at_the_second(tmp_path):
+    import os
+    path = tmp_path / "a.png"
+    path.write_bytes(b"x")
+    os.utime(path, (1_700_000_000.25, 1_700_000_000.25))
+    lines = [line for line in ExifSidebar._file_stat_lines(path, {}) if "ed:" in line]  # noqa: SLF001
+    assert lines and all("." not in line.split("</b>")[1] for line in lines)

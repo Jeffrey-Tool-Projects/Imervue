@@ -1,13 +1,15 @@
-"""The Modern Dark / Modern Light look: one colour set, a ``QPalette`` and a stylesheet.
+"""One colour set, a ``QPalette`` and a stylesheet: the look every built-in theme shares.
 
-The older themes in :mod:`Imervue.system.themes` are a stylesheet that paints a
-background on every ``QWidget``. These two instead run on Qt's Fusion style with
-a full palette, so every control (check boxes, spin arrows, item views, custom
-painted widgets) takes the colours without a rule of its own, and the stylesheet
-only shapes the chrome: pill-shaped workspace navigation, document-tab accents,
-dock title bars, thin scroll bars, rounded inputs and buttons. Combo boxes and spin boxes are
-left to Fusion on purpose: a stylesheet border on either replaces their arrows
-with blank boxes unless it ships arrow images of its own.
+The chrome around a photo is a true neutral grey: a tinted surround shifts how
+the eye reads the colours of the picture beside it. The accent (selection,
+focus outlines, main actions) is the sky blue of the app icon; its sun yellow is
+kept for the keyboard focus on the thumbnail wall and for rating stars.
+
+A theme runs on Qt's Fusion style with a full palette, so every control takes
+the colours without a rule of its own, and the stylesheet shapes the chrome:
+workspace tabs, dock title bars, thin scroll bars, inputs and buttons. Check
+boxes, combo boxes and spin boxes need image files for their ticks and arrows;
+:mod:`Imervue.system.theme_controls` adds those when the theme is applied.
 
 Every length that should follow the text is written in ``em``, so the UI scale
 (a larger application font) enlarges paddings together with the text.
@@ -21,7 +23,7 @@ FUSION_STYLE = "Fusion"
 
 @dataclass(frozen=True)
 class ThemeColours:
-    """The colours one modern theme is built from (``#rrggbb`` strings)."""
+    """The colours one theme is built from (``#rrggbb`` strings)."""
 
     window: str        # window and panel background
     surface: str       # inputs, lists, menus
@@ -32,43 +34,47 @@ class ThemeColours:
     accent: str
     accent_text: str   # text on the accent colour
     link: str
+    canvas: str = "#141414"   # behind the photos: thumbnail wall, Deep Zoom, Modify, Video Edit
+    focus: str = "#ffc83d"    # keyboard focus on the wall, rating stars
 
 
 MODERN_DARK = ThemeColours(
-    window="#10141d", surface="#191f2b", raised="#252e3e", border="#354158",
-    text="#edf2f8", muted="#a0afc4", accent="#4c80ef", accent_text="#ffffff",
-    link="#8eb7ff",
+    window="#1c1c1c", surface="#252525", raised="#333333", border="#454545",
+    text="#ededed", muted="#a8a8a8", accent="#5ab4e0", accent_text="#08202f",
+    link="#86cbec",
 )
 
 MODERN_LIGHT = ThemeColours(
-    window="#eef2f8", surface="#ffffff", raised="#e5edf8", border="#c8d3e3",
-    text="#202b3d", muted="#586b84", accent="#3268d6", accent_text="#ffffff",
-    link="#275abe",
+    window="#f1f1f1", surface="#ffffff", raised="#e4e4e4", border="#c6c6c6",
+    text="#1d1d1d", muted="#5a5a5a", accent="#14689a", accent_text="#ffffff",
+    link="#125a86", canvas="#d6d6d6", focus="#9a5800",
 )
 
 _TEMPLATE = """
 QToolTip {{ color: {text}; background-color: {raised}; border: 1px solid {border};
            padding: 0.25em 0.5em; }}
 
-QMainWindow::separator {{ background: {window}; width: 6px; height: 6px; }}
+QMainWindow::separator {{ background: {window}; width: 5px; height: 5px; }}
 QMainWindow::separator:hover {{ background: {accent}; }}
 QSplitter::handle {{ background: {window}; }}
 QSplitter::handle:hover {{ background: {accent}; }}
 
-QDockWidget {{ font-weight: 600; border: 1px solid {border}; }}
-QDockWidget::title {{ background: {surface}; padding: 0.6em 0.8em; text-align: left;
-                     border-bottom: 1px solid {border}; }}
+QDockWidget {{ font-weight: 600; }}
+QDockWidget::title {{ background: {window}; padding: 0.55em 0.75em; text-align: left; }}
 QDockWidget::close-button, QDockWidget::float-button {{ border-radius: 3px; }}
 QDockWidget::close-button:hover, QDockWidget::float-button:hover {{ background: {raised}; }}
-QScrollArea#dockPanelScroll, QScrollArea#paintToolPalette {{ background: {surface}; border: 0; }}
+QScrollArea#dockPanelScroll, QScrollArea#paintToolPalette {{ background: {window}; border: 0; }}
+QScrollArea#paintToolPalette > QWidget, QScrollArea#paintToolPalette > QWidget > QWidget,
+QScrollArea#paintOptionsScroll > QWidget, QScrollArea#paintOptionsScroll > QWidget > QWidget {{
+    background: {window}; }}
 QFrame#toolGroupSeparator {{ color: {border}; }}
 
-QToolBar {{ background: {surface}; border: 0; spacing: 4px; padding: 0.25em; }}
+QToolBar {{ background: {window}; border: 0; spacing: 4px; padding: 0.25em; }}
 QToolBar#paint_toolbar_tools {{ border-right: 1px solid {border}; }}
 QToolBar#paint_toolbar_options {{ border-bottom: 1px solid {border}; }}
 
-QMenuBar {{ background: {window}; border-bottom: 1px solid {border}; }}
-QMenuBar::item {{ background: transparent; padding: 0.35em 0.75em; border-radius: 4px; }}
+QMenuBar {{ background: {window}; }}
+QMenuBar::item {{ background: transparent; padding: 0.35em 0.7em; border-radius: 4px; }}
 QMenuBar::item:selected, QMenuBar::item:pressed {{ background: {raised}; }}
 QMenu {{ background: {surface}; border: 1px solid {border}; padding: 0.3em; }}
 QMenu::item {{ padding: 0.4em 2em 0.4em 2em; border-radius: 4px; }}
@@ -80,49 +86,55 @@ QMenu::indicator {{ width: 1em; height: 1em; left: 0.5em; }}
 QTabWidget::pane {{ border: 0; border-top: 1px solid {border}; }}
 QTabBar {{ background: transparent; }}
 QTabBar::tab {{ background: transparent; color: {muted}; border: 0;
-               padding: 0.5em 1.1em; }}
+               padding: 0.45em 0.9em; }}
 QTabBar::tab:top {{ border-bottom: 2px solid transparent; }}
 QTabBar::tab:bottom {{ border-top: 2px solid transparent; }}
 QTabBar::tab:hover {{ color: {text}; background: {raised}; }}
 QTabBar::tab:selected {{ color: {text}; }}
 QTabBar::tab:top:selected {{ border-bottom-color: {accent}; }}
 QTabBar::tab:bottom:selected {{ border-top-color: {accent}; }}
-QTabWidget#workspaceTabs > QTabBar {{ background: {surface}; }}
-QTabWidget#workspaceTabs > QTabBar::tab {{ padding: 0.7em 1.3em; margin: 0.35em 0.15em;
-    border: 0; border-radius: 6px; font-weight: 600; }}
-QTabWidget#workspaceTabs > QTabBar::tab:selected {{ background: {raised}; color: {link}; }}
-QTabWidget#workspaceTabs::pane {{ border: 0; border-top: 1px solid {border}; }}
-QLabel#workspaceBrand {{ color: {link}; font-weight: 600; padding: 0.4em 1em; }}
-QLabel#currentFilename {{ color: {muted}; padding: 0.35em 0.5em; }}
+QTabWidget#workspaceTabs > QTabBar::tab {{ padding: 0.5em 1.1em; font-weight: 600; }}
 QMainWindow QTabBar::tab:bottom {{ padding: 0.45em 0.65em; }}
+QToolButton#commandSearch {{ background: {surface}; border: 1px solid {border};
+    color: {muted}; padding: 0.25em 0.8em; margin: 0.25em 0.5em; }}
+QToolButton#commandSearch:hover {{ border-color: {accent}; color: {text}; }}
+QLabel#currentFilename {{ color: {muted}; padding: 0.2em 0.5em; }}
 
-QPushButton {{ background: {raised}; border: 1px solid {border}; border-radius: 7px;
-              padding: 0.45em 1em; }}
+QPushButton {{ background: {raised}; border: 1px solid {border}; border-radius: 5px;
+              padding: 0.4em 1em; }}
 QPushButton:hover {{ border-color: {accent}; }}
 QPushButton:focus, QToolButton:focus {{ border-color: {accent}; }}
 QPushButton:pressed, QPushButton:checked {{ background: {accent}; color: {accent_text};
                                             border-color: {accent}; }}
 QPushButton:disabled {{ color: {muted}; border-color: {border}; background: {window}; }}
 QPushButton:default {{ border-color: {accent}; }}
-QPushButton[primary="true"] {{ background: {accent}; color: {accent_text};
-    border-color: {accent}; }}
-QPushButton[primary="true"]:hover, QPushButton[primary="true"]:focus {{ border-color: {text}; }}
-QPushButton[primary="true"]:pressed {{ background: {raised}; color: {text}; }}
+QPushButton[primary="true"], QDialogButtonBox QPushButton:default {{
+    background: {accent}; color: {accent_text}; border-color: {accent}; }}
+QPushButton[primary="true"]:hover, QPushButton[primary="true"]:focus,
+QDialogButtonBox QPushButton:default:hover {{ border-color: {text}; }}
+QPushButton[primary="true"]:pressed, QDialogButtonBox QPushButton:default:pressed {{
+    background: {raised}; color: {text}; }}
+QPushButton[primary="true"]:disabled, QDialogButtonBox QPushButton:default:disabled {{
+    color: {muted}; border-color: {border}; background: {window}; }}
 
-QToolButton {{ background: transparent; border: 1px solid transparent; border-radius: 6px;
+QToolButton {{ background: transparent; border: 1px solid transparent; border-radius: 5px;
               padding: 0.3em 0.5em; }}
 QToolButton:hover {{ background: {raised}; border-color: {border}; }}
 QToolButton:pressed, QToolButton:checked {{ background: {accent}; color: {accent_text};
                                             border-color: {accent}; }}
 QToolButton:disabled {{ color: {muted}; }}
+QToolButton[quiet="true"]:checked, QPushButton[quiet="true"]:checked {{
+    background: {raised}; color: {text}; border-color: {muted}; }}
+QToolButton#treeSortOptions::menu-indicator {{ image: none; }}
 QToolButton[paintTool="true"] {{ padding: 0; }}
 QToolButton[paintTool="true"]:focus {{ border: 2px solid {text}; }}
 
 QLineEdit, QPlainTextEdit, QTextEdit {{
-    background: {surface}; border: 1px solid {border}; border-radius: 6px;
-    padding: 0.4em 0.6em; selection-background-color: {accent};
+    background: {surface}; border: 1px solid {border}; border-radius: 5px;
+    padding: 0.35em 0.55em; selection-background-color: {accent};
     selection-color: {accent_text};
 }}
+QLineEdit:hover {{ border-color: {muted}; }}
 QLineEdit:focus, QPlainTextEdit:focus, QTextEdit:focus {{ border-color: {accent}; }}
 QLineEdit:disabled, QPlainTextEdit:disabled, QTextEdit:disabled {{
     color: {muted}; background: {window}; }}
@@ -159,27 +171,27 @@ QProgressBar {{ background: {surface}; border: 1px solid {border}; border-radius
                text-align: center; }}
 QProgressBar::chunk {{ background: {accent}; border-radius: 4px; }}
 
-QGroupBox {{ border: 1px solid {border}; border-radius: 6px; margin-top: 0.8em;
-            padding-top: 0.6em; }}
-QGroupBox::title {{ subcontrol-origin: margin; left: 0.8em; padding: 0 0.3em;
-                   color: {muted}; }}
+QGroupBox {{ border: 0; border-top: 1px solid {border}; margin-top: 1.6em;
+            padding-top: 0.5em; }}
+QGroupBox::title {{ subcontrol-origin: margin; left: 0; top: 0.2em; padding: 0 0.6em 0 0;
+                   color: {text}; font-weight: 600; }}
 
-QStatusBar {{ background: {surface}; border-top: 1px solid {border}; }}
+QStatusBar {{ background: {window}; border-top: 1px solid {border}; }}
 QStatusBar::item {{ border: 0; }}
-QWidget#imageFilterBar {{ background: {surface}; border: 1px solid {border}; border-radius: 8px; }}
 QWidget#imageFilterBar QLabel {{ color: {muted}; }}
 QWidget#imageFilterBar QLabel#filterFeedback {{ color: {link}; }}
 QLabel#welcome_subtitle, QLabel#welcome_recent_label {{ color: {muted}; }}
-QFrame#browserWelcome {{ background: {surface}; border: 1px solid {border}; border-radius: 16px; }}
+QFrame#browserWelcome {{ background: {surface}; border: 1px solid {border}; border-radius: 8px; }}
 QLabel#emptyStateSubtitle {{ color: {muted}; }}
+QFrame#videoEditPreview {{ background: {canvas}; }}
+QWidget[photoCanvas="true"] {{ background: {canvas}; color: {text}; }}
 QFrame#workspaceWelcome {{ background: {surface}; border: 1px solid {border};
-    border-radius: 14px; }}
+    border-radius: 8px; }}
 QLabel#workspaceHeading {{ font-weight: 600; color: {text}; }}
 QLabel#workspaceDescription {{ color: {muted}; }}
 QTabWidget#petSettingsTabs > QTabBar::tab,
-QTabWidget#modifyPropertyTabs > QTabBar::tab {{ padding: 0.65em 0.9em; font-weight: 600; }}
+QTabWidget#modifyPropertyTabs > QTabBar::tab {{ padding: 0.5em 0.9em; font-weight: 600; }}
 QWidget#petWorkspace QGroupBox {{ background: {surface}; }}
-QWidget#modifyToolPalette {{ background: {surface}; }}
 QToolBar#puppetWorkspaceToolbar {{ border-bottom: 1px solid {border}; }}
 """
 
@@ -190,7 +202,7 @@ def build_stylesheet(colours: ThemeColours) -> str:
         window=colours.window, surface=colours.surface, raised=colours.raised,
         border=colours.border, text=colours.text, muted=colours.muted,
         accent=colours.accent, accent_text=colours.accent_text,
-        link=colours.link,
+        link=colours.link, canvas=colours.canvas,
     )
 
 

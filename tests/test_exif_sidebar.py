@@ -91,7 +91,7 @@ def test_file_name_is_escaped(qapp, monkeypatch, tmp_path):
     monkeypatch.setattr(exif_sidebar, "get_exif_data", lambda _p: {})
     shown: list[str] = []
     fake = SimpleNamespace(
-        _active=True, _load_note_for=lambda _p: None,
+        _active=True, _load_note_for=lambda _p: None, _show_editing=lambda _shown: None,
         _rating_widget=SimpleNamespace(bind_path=lambda _p: None),
         _info_label=SimpleNamespace(setText=shown.append),
         _video_lines=ExifSidebar._video_lines, _exif_lines=ExifSidebar._exif_lines,
@@ -100,3 +100,24 @@ def test_file_name_is_escaped(qapp, monkeypatch, tmp_path):
     )
     ExifSidebar.update_info(fake, str(tmp_path / "x<b>&y.jpg"))
     assert "x&lt;b&gt;&amp;y.jpg" in shown[0]
+
+
+def test_camera_data_reads_like_on_the_camera(tmp_path):
+    """The panel used to say 0.004, 24.0, 0 and 16."""
+    from PIL import Image
+    from PIL.TiffImagePlugin import IFDRational
+
+    exif = Image.Exif()
+    detail = exif.get_ifd(0x8769)
+    detail[0x9003] = "2026:10:17 06:40:00"
+    detail[0x829A], detail[0x829D] = IFDRational(1, 250), IFDRational(8)
+    detail[0x920A], detail[0x9204] = IFDRational(24), IFDRational(-1, 3)
+    detail[0x8827], detail[0xA403], detail[0x9209] = 100, 0, 16
+    path = tmp_path / "photo.jpg"
+    Image.new("RGB", (8, 8)).save(path, exif=exif)
+
+    lines = ExifSidebar._exif_lines(path, {})
+    assert lines == [
+        "<b>Taken:</b> 2026-10-17 06:40:00", "<b>Focal Length:</b> 24mm",
+        "<b>Aperture:</b> f/8", "<b>Shutter:</b> 1/250s", "<b>ISO:</b> 100",
+        "<b>EV:</b> -0.3", "<b>White Balance:</b> Auto", "<b>Flash:</b> Did not fire"]

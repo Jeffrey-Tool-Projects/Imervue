@@ -26,6 +26,7 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.multi_language.retranslation import merge_lookups, text_lookup, translate_text
 from Imervue.plugin.plugin_manager import apply_saved_language
 from Imervue.system.qt_translations import install_qt_translations
+from Imervue.system.ui_font import set_font_families
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 logger = logging.getLogger("Imervue.live_language")
@@ -67,6 +68,7 @@ def switch_language(language: str) -> bool:
     if app is None:
         return True
     install_qt_translations(app, language)
+    set_font_families(app, language)
     lookup = merge_lookups(*(
         text_lookup(old_words, wrapper.language_word_dict,
                     wrapper.choose_language_dict.get(_ENGLISH, {}))
@@ -104,7 +106,7 @@ def _collect(roots: Iterable[QWidget]) -> tuple[list[QWidget], list[QAction]]:
             widgets.setdefault(shiboken6.getCppPointer(widget)[0], widget)
         for action in root.findChildren(QAction):
             actions.setdefault(shiboken6.getCppPointer(action)[0], action)
-    for widget in list(widgets.values()):
+    for widget in widgets.values():
         for action in widget.actions():
             actions.setdefault(shiboken6.getCppPointer(action)[0], action)
     return list(widgets.values()), list(actions.values())

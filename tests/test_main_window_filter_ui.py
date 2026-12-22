@@ -129,7 +129,7 @@ def test_summary_counts_matches_separately_from_retained_image(host):
     base = ["/photos/cat.png", "/photos/dog.png"]
     host._update_filter_results(base, [base[0]], current=base[1])
     assert "1 / 2" in host.bar.summary.text()
-    assert "photos" in host.bar.summary.text()
+    assert "photos" in host.bar.summary.toolTip()
     assert not host.bar.retained.isHidden()
     host._update_filter_results(base, base, current=base[1])
     assert host.bar.retained.isHidden()
@@ -264,3 +264,63 @@ def test_the_rating_chip_reads_as_its_list_entry(host):
     assert "Favorited" in host.bar.condition_buttons["rating"].text()
     host.set_filter_condition("rating", ">=3")
     assert "\u2265 3" in host.bar.condition_buttons["rating"].text()
+
+
+# ---------------------------------------------------------------------------
+# One line at rest
+# ---------------------------------------------------------------------------
+
+def test_the_folded_bar_is_one_line(host, qapp):
+    """The search, its label and the count stood in three lines above the photos."""
+    bar = host.bar
+    bar.set_expanded(False)
+    bar.resize(700, bar.sizeHint().height())
+    bar.show()
+    qapp.processEvents()
+    middle = bar.filename.geometry().center().y()
+    for widget in (bar.filename, bar.more, bar.summary):
+        assert widget.geometry().top() <= middle <= widget.geometry().bottom()
+    assert bar.height() < 2 * bar.filename.height()
+    bar.hide()
+
+
+def test_the_count_is_plain_until_a_filter_leaves_something_out(host):
+    host.bar.update_results("/photos", 20, 20, retained=False)
+    assert "20" in host.bar.summary.text() and "/" not in host.bar.summary.text()
+    host.bar.update_results("/photos", 4, 20, retained=False)
+    assert "4 / 20" in host.bar.summary.text()
+    host.bar.update_results("/photos", 0, 0, retained=False)
+    assert host.bar.summary.text() == ""
+
+
+def test_a_long_condition_becomes_a_short_chip_with_the_whole_text_on_hover(host):
+    value = "long-tag-" * 20
+    host.bar.update_conditions({"tag": value}, lambda field: None)
+    chip = host.bar.condition_buttons["tag"]
+    assert value in chip.toolTip() and value not in chip.text()
+    assert chip.text().endswith("\u00d7")
+    assert chip.sizeHint().width() < 300
+
+
+def test_the_shortened_label_keeps_its_text(qapp):
+    from Imervue.gui.main_window_status import ElidedLabel
+    label = ElidedLabel()
+    label.resize(60, 20)
+    label.setText("a very long file name that cannot fit.jpg")
+    assert label.text() == label.toolTip() == "a very long file name that cannot fit.jpg"
+    assert label.minimumSizeHint().width() <= label.minimumWidth()
+    label.deleteLater()
+
+
+def test_a_replaced_condition_is_gone_at_once(host, qapp):
+    """Until its deletion ran, an old chip lay 640 px wide over the search field."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QPushButton
+    host.bar.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    host.bar.show()
+    for value in (">=4", ">=5"):
+        host.bar.update_conditions({"rating": value}, lambda field: None)
+        qapp.processEvents()
+    shown = [button for button in host.bar.findChildren(QPushButton, "filterRemove_rating")
+             if button.isVisible()]
+    assert shown == [host.bar.condition_buttons["rating"]]

@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QRunnable, QThread, QThreadPool, QMutex
 from Imervue.gpu_image_view import tile_loader
 from Imervue.gpu_image_view.gpu_image_view import GPUImageView
 from Imervue.gpu_image_view.images.load_thumbnail_worker import WorkerSignals
+from Imervue.gpu_image_view.tile_viewport import viewport_for
 
 
 class Host(QObject):
@@ -90,7 +91,7 @@ def test_real_pool_drains_current_viewport_on_ui_thread(qapp, monkeypatch, pump_
         assert pump_until(lambda: len(entered) == 2)
         assert len(host.active_tile_workers) == 2
         assert all(t != threading.get_ident() for t in entered)
-        host.grid_offset_y = -1600
+        host.grid_offset_y = -100 * viewport_for(host).pitch
         tile_loader.pump_thumbnail_workers(host)
         release.set()
         assert pump_until(lambda: not host.active_tile_workers)

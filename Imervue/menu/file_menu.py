@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QFileDialog, QMenu
 from Imervue.gui.trash_failure_notice import commit_pending_in_background
 from Imervue.gpu_image_view.tile_layout import is_active_thumbnail_choice
 from Imervue.gpu_image_view.images.image_loader import open_path
+from Imervue.gui.browse_controls import show_folder_location
 from Imervue.gui.file_filters import translated_filter, viewer_filter
 from Imervue.menu.recent_menu import rebuild_recent_menu, build_recent_menu
 from Imervue.user_settings.recent_image import add_recent_folder, add_recent_image
@@ -381,14 +382,7 @@ def open_folder(ui_we_want_to_set: ImervueMainWindow):
         ui_we_want_to_set.viewer.clear_tile_grid()
         open_path(main_gui=ui_we_want_to_set.viewer, path=folder)
 
-        ui_we_want_to_set.filename_label.setText(
-            language_wrapper.language_word_dict.get(
-                "main_window_current_folder_format"
-            ).format(path=folder)
-        )
-        if hasattr(ui_we_want_to_set, "breadcrumb"):
-            ui_we_want_to_set.breadcrumb.set_path(folder)
-
+        show_folder_location(ui_we_want_to_set, folder)
         add_recent_folder(folder)
         rebuild_recent_menu(ui_we_want_to_set)
         user_setting_dict["user_last_folder"] = folder

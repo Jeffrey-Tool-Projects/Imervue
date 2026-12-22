@@ -13,6 +13,7 @@ class JobIndicator(QToolButton):
         super().__init__(window)
         self._registry = registry or job_registry()
         self.setObjectName("backgroundJobIndicator")
+        self.setAutoRaise(True)
         self.clicked.connect(lambda: open_background_jobs(window))
         self._registry.changed.connect(self.refresh)
         self.refresh()
@@ -25,9 +26,12 @@ class JobIndicator(QToolButton):
             for job in self._registry.jobs
         )
         lang = language_wrapper.language_word_dict
-        text = lang.get("jobs_indicator", "Jobs: {running} running · {failed} failed").format(
-            running=running, failed=failed,
-        )
+        if running or failed:
+            text = lang.get("jobs_indicator", "Jobs: {running} running · {failed} failed").format(
+                running=running, failed=failed,
+            )
+        else:
+            text = lang.get("background_jobs", "Background Jobs")
         self.setText(text)
         self.setAccessibleName(text)
         self.setToolTip(lang.get("jobs_indicator_hint", "Open task progress and saved results"))

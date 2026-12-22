@@ -108,6 +108,7 @@ def _commit_to_vector_layer(path, layer, state) -> bool:
         width=max(1.0, float(brush.size)),
         color=color,
         opacity=float(brush.opacity),
+        density=float(brush.density),
     )
     layer.vector_data.add(stroke)
     return True
@@ -125,6 +126,9 @@ def _options_from_state(state) -> BrushStrokeOptions:
         color=tuple(state.foreground),
         size=int(brush.size),
         opacity=float(brush.opacity),
+        density=float(brush.density),
         hardness=float(brush.hardness),
         blend_mode=str(brush.blend_mode),
+        taper_start_px=float(brush.taper_start),
+        taper_end_px=float(brush.taper_end),
     )

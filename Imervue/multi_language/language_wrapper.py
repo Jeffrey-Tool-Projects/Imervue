@@ -48,10 +48,15 @@ def usable_strings(reference: dict, strings: dict) -> dict:
 
 def _checked_language(code: str, word_dict: dict) -> dict:
     """Log what is wrong with a plugin language and return its usable strings."""
-    problems = validate_translation(english_word_dict, word_dict, require_all_keys=False)
+    missing, extra = compare_keys(english_word_dict, word_dict)
+    known = {key: value for key, value in word_dict.items() if key not in extra}
+    problems = validate_translation(english_word_dict, known, require_all_keys=False)
     if problems:
         logger.warning("Plugin language %r: %s", code, "; ".join(problems))
-    missing, _extra = compare_keys(english_word_dict, word_dict)
+    if extra:
+        # No fault: the plugin is downloaded on its own and serves older versions too.
+        logger.info("Plugin language %r has %d key(s) this version does not use",
+                    code, len(extra))
     if missing:
         logger.info("Plugin language %r lacks %d key(s); those show the built-in text",
                     code, len(missing))

@@ -6,7 +6,7 @@ from functools import partial
 from typing import Any
 
 from Imervue.paint.tool_state_settings import (
-    BRUSH_SIZE_MIN, BRUSH_SIZE_MAX, FILL_TOLERANCE_MIN, FILL_TOLERANCE_MAX,
+    BRUSH_SIZE_MIN, BRUSH_SIZE_MAX, BRUSH_TAPER_MAX, FILL_TOLERANCE_MIN, FILL_TOLERANCE_MAX,
     FILL_EXPAND_MIN, FILL_EXPAND_MAX, FILL_GAP_CLOSE_MIN, FILL_GAP_CLOSE_MAX,
 )
 
@@ -28,6 +28,10 @@ _BRUSH_CONVERTERS = dict.fromkeys(
     ("opacity", "hardness", "density", "stabilizer", "scatter", "color_jitter"),
     _UNIT_FLOAT,
 )
+_BRUSH_CONVERTERS.update(dict.fromkeys(
+    ("taper_start", "taper_end"),
+    partial(_clamp, convert=int, minimum=0, maximum=BRUSH_TAPER_MAX),
+))
 _BRUSH_CONVERTERS.update({
     "size": partial(_clamp, convert=int, minimum=BRUSH_SIZE_MIN, maximum=BRUSH_SIZE_MAX),
     "follow_tilt": bool,

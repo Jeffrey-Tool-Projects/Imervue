@@ -11,6 +11,7 @@ from __future__ import annotations
 import numpy as np
 
 from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
+from Imervue.paint.damage import DamageRect
 from Imervue.paint.document import PaintDocument
 from Imervue.paint.marquee import selection_outline_segments
 
@@ -145,6 +146,20 @@ class PaintCanvasDocumentMixin:
         """
         self._needs_upload = True
         self._pending_damage = EMPTY_DAMAGE
+
+    def _queue_damage(self, damage: DamageRect) -> None:
+        """Have the pixels in *damage* flattened and uploaded with the next paint.
+
+        Several pointer events can arrive before that paint, so the boxes add
+        up, and a full upload that already waits stays a full one. The document
+        reports the change to :meth:`_on_document_changed`, which asks for a full
+        upload: what waited before is therefore read first.
+        """
+        waiting = self._pending_damage
+        everything = self._needs_upload and waiting.is_empty
+        self._document.mark_composite_dirty((damage.x, damage.y, damage.w, damage.h))
+        self._needs_upload = True
+        self._pending_damage = EMPTY_DAMAGE if everything else waiting.union(damage)
 
     def _on_document_changed(self) -> None:
         """Subscriber for the active PaintDocument's _notify pulses.

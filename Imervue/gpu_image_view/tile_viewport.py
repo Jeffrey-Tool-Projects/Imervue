@@ -6,7 +6,11 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+from Imervue.gpu_image_view.tile_focus import scroll_offset_to_reveal
+from Imervue.gpu_image_view.tile_layout import (
+    centred_margin, clamp_grid_offset, tile_grid_layout,
+)
+from Imervue.system.ui_scale import scaled_px
 
 if TYPE_CHECKING:
     import numpy as np
@@ -14,6 +18,13 @@ if TYPE_CHECKING:
 
 DEFAULT_TILE_BASE = 256
 VIEWPORT_BUFFER = 1
+# Room under each tile for its file name, at 100 % UI scale.
+CAPTION_PX = 22
+
+
+def caption_height() -> int:
+    """Height of the file-name line under a tile, at the UI scale."""
+    return scaled_px(CAPTION_PX)
 
 
 @dataclass(frozen=True)
@@ -30,6 +41,17 @@ class TileViewport:
     offset_x: float
     offset_y: float
     extent: tuple[float, float]
+    row_pitch: float = 0.0   # from one row to the next; 0: the same as ``cell``
+
+    @property
+    def pitch(self) -> float:
+        """Distance between rows: a cell and the caption line under it."""
+        return self.row_pitch or self.cell
+
+    @property
+    def box(self) -> float:
+        """Side of the square each thumbnail stands in."""
+        return self.base * self.draw_scale
 
     def indices(self, *, buffer: int = VIEWPORT_BUFFER) -> Iterator[int]:
         """Yield candidate indices by row/column, without scanning the library."""
@@ -42,25 +64,40 @@ class TileViewport:
         pad = max(0, int(buffer))
         first_row, last_row = self._range(
             self.offset_y, self.extent[1], self.height,
-            (self.count - 1) // self.cols, pad,
+            (self.count - 1) // self.cols, pad, self.pitch,
         )
         first_col, last_col = self._range(
-            self.offset_x, self.extent[0], self.width, self.cols - 1, pad,
+            self.offset_x, self.extent[0], self.width, self.cols - 1, pad, self.cell,
         )
         for row in range(first_row, last_row + 1):
             start = row * self.cols
             for col in range(first_col, min(last_col + 1, self.count - start)):
                 yield start + col
 
-    def _range(self, offset, extent, viewport, last, pad):
-        low = math.floor((-offset - extent) / self.cell) + 1
-        high = math.ceil((viewport - offset) / self.cell) - 1
+    @staticmethod
+    def _range(offset, extent, viewport, last, pad, step):
+        low = math.floor((-offset - extent) / step) + 1
+        high = math.ceil((viewport - offset) / step) - 1
         return max(0, low - pad), min(last, high + pad)
 
     def origin(self, index: int) -> tuple[float, float]:
         """Return the screen origin for one model index."""
         row, col = divmod(index, self.cols)
-        return col * self.cell + self.offset_x, row * self.cell + self.offset_y
+        return col * self.cell + self.offset_x, row * self.pitch + self.offset_y
+
+    def image_rect(self, index: int, shape: tuple[int, ...]) -> tuple[float, float, float, float]:
+        """Screen rect of a decoded thumbnail (``array.shape``) in its square.
+
+        Photos are centred across and stand on the square's bottom edge, so the
+        names of a row share one line and each stays against its own photo. An
+        image larger than the square (an SVG, the original size) keeps the
+        square's top-left corner.
+        """
+        x, y = self.origin(index)
+        width, height = shape[1] * self.draw_scale, shape[0] * self.draw_scale
+        x += max(0.0, (self.box - width) / 2)
+        y += max(0.0, self.box - height)
+        return x, y, x + width, y + height
 
 
 def base_tile_size(view: GPUImageView) -> float:
@@ -93,10 +130,11 @@ def viewport_for(view: GPUImageView) -> TileViewport:
     base = base_tile_size(view)
     width = getattr(view, "width", lambda: 512)()
     height = getattr(view, "height", lambda: 512)()
+    dpr = getattr(view, "devicePixelRatio", lambda: 1.)()
+    padding = getattr(view, "tile_padding", 0.)
     scale, cell, cols = tile_grid_layout(
-        width, base, getattr(view, "tile_scale", 1.),
-        getattr(view, "tile_padding", 0.), getattr(view, "devicePixelRatio", lambda: 1.)(),
-    )
+        width, base, getattr(view, "tile_scale", 1.), padding, dpr)
+    gap = padding / dpr if dpr > 0 else padding
     dimensions = getattr(view, "_tile_max_dimensions", None)
     if dimensions is None:
         # Legacy/fake views have no tracked extent; inspect the CACHE, never
@@ -108,5 +146,35 @@ def viewport_for(view: GPUImageView) -> TileViewport:
     extent = (max(base, dimensions[0]) * scale, max(base, dimensions[1]) * scale)
     return TileViewport(
         len(view.model.images), cols, cell, scale, base, width, height,
-        getattr(view, "grid_offset_x", 0.), getattr(view, "grid_offset_y", 0.), extent,
+        getattr(view, "grid_offset_x", 0.) + centred_margin(width, cols, cell, gap),
+        getattr(view, "grid_offset_y", 0.) + gap, extent, cell + caption_height(),
     )
+
+
+def _scroll_extent(frame: TileViewport, view: GPUImageView) -> float:
+    """What a row needs below its scroll position: the tile, its caption and the wall's edges."""
+    edge = frame.offset_y - getattr(view, "grid_offset_y", 0.)
+    return frame.box + caption_height() + 2 * edge
+
+
+def clamp_wall_scroll(view: GPUImageView) -> None:
+    """Hold ``grid_offset_y`` inside the wall's content, as laid out right now."""
+    frame = viewport_for(view)
+    view.grid_offset_y = clamp_grid_offset(
+        view.grid_offset_y, frame.count, frame.cols, frame.pitch,
+        _scroll_extent(frame, view), frame.height)
+
+
+def reveal_tile(view: GPUImageView, index: int) -> None:
+    """Scroll the wall just enough to show tile *index* with its caption."""
+    frame = viewport_for(view)
+    view.grid_offset_y = scroll_offset_to_reveal(
+        index, frame.cols, frame.pitch, _scroll_extent(frame, view),
+        view.grid_offset_y, frame.height)
+
+
+def scroll_to_tile(view: GPUImageView, index: int) -> None:
+    """Jump to tile *index*, its row a third of the way down (Go to Image, Search)."""
+    frame = viewport_for(view)
+    view.grid_offset_y = -((index // frame.cols) * frame.pitch) + frame.height / 3
+    clamp_wall_scroll(view)

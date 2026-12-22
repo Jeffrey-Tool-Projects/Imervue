@@ -9,8 +9,10 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath
 
+from Imervue.gpu_image_view.fit_view import reserved_overlay_height
 from Imervue.gpu_image_view.minimap import MINIMAP_MARGIN
 from Imervue.gpu_image_view.osd_text import (
     debug_hud_lines,
@@ -19,19 +21,22 @@ from Imervue.gpu_image_view.osd_text import (
 )
 from Imervue.gpu_image_view.overlay_style import _FONT_CONSOLAS, _FONT_SEGOE_UI
 from Imervue.image.histogram import compute_clipping, compute_histogram
+from Imervue.system.themes import active_colours
 from Imervue.system.ui_scale import scaled_px
+
+_ZOOM_PLATE_ALPHA = 200
 
 
 class OverlayHudMixin:
     """Indicator, histogram, OSD and HUD overlay layers."""
 
     def draw_zoom_indicator(self, painter: QPainter):  # pragma: no cover - GL paint
-        """Show the zoom percentage above the minimap (or bottom-right)."""
+        """Show the zoom percentage above the minimap, or bottom-right clear of the filmstrip."""
         view = self.view
         pct = f"{view.zoom * 100:.0f}%"
-        font = QFont(_FONT_CONSOLAS)
-        font.setPixelSize(scaled_px(15))
-        font.setWeight(QFont.Weight.Bold)
+        font = QFont(_FONT_SEGOE_UI)
+        font.setPixelSize(scaled_px(14))
+        font.setWeight(QFont.Weight.DemiBold)
         painter.setFont(font)
         fm = painter.fontMetrics()
         tw = fm.horizontalAdvance(pct)
@@ -40,11 +45,16 @@ class OverlayHudMixin:
         if rect is not None:
             y = view.height() - MINIMAP_MARGIN - rect[3] - fm.height() - 4
         else:
-            y = view.height() - MINIMAP_MARGIN - 8
+            y = view.height() - reserved_overlay_height(view) - MINIMAP_MARGIN - 8
 
-        painter.setPen(QColor(0, 0, 0, 160))
-        painter.drawText(x + 1, y + 1, pct)
-        painter.setPen(QColor(230, 230, 230))
+        # A plate in the canvas colour: the figure may sit on the photo or beside it.
+        colours = active_colours()
+        plate = QColor(colours.canvas)
+        plate.setAlpha(_ZOOM_PLATE_ALPHA)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(plate)
+        painter.drawRoundedRect(x - 6, y - fm.ascent() - 2, tw + 12, fm.height() + 4, 4, 4)
+        painter.setPen(QColor(colours.text))
         painter.drawText(x, y, pct)
 
     def draw_histogram(self, painter: QPainter):  # pragma: no cover - GL paint

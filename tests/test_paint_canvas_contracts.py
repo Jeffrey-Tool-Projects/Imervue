@@ -50,6 +50,7 @@ class _Host:
     current_image = PaintCanvas.current_image
     current_selection = PaintCanvas.current_selection
     invalidate_texture = PaintCanvas.invalidate_texture
+    _queue_damage = PaintCanvas._queue_damage
     _on_document_changed = PaintCanvas._on_document_changed
     set_selection = PaintCanvas.set_selection
     _maybe_refit_view = PaintCanvas._maybe_refit_view
@@ -490,3 +491,40 @@ def test_damage_outside_frame_falls_back_to_full_upload(monkeypatch):
     names = [c[0] for c in calls]
     assert "glTexImage2D" in names
     assert "glTexSubImage2D" not in names
+
+
+# ---------------------------------------------------------------------------
+# Boxes that wait for the next paint
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+def painting_host():
+    """A host whose document reports to it, with nothing waiting to be uploaded."""
+    host = _Host()
+    host._document.load_image(_rgba(h=60, w=80))
+    host._document.composite()
+    host._document.listen(host._on_document_changed)
+    host._pending_damage = EMPTY_DAMAGE
+    return host
+
+
+def test_events_between_two_paints_add_up(painting_host):
+    """Only the last event's box was uploaded: a fast stroke had holes on the screen."""
+    painting_host._queue_damage(DamageRect(1, 2, 3, 4))
+    painting_host._queue_damage(DamageRect(50, 40, 5, 5))
+    assert painting_host._needs_upload is True
+    assert painting_host._pending_damage == DamageRect(1, 2, 54, 43)
+
+
+def test_a_waiting_full_upload_is_not_narrowed(painting_host):
+    painting_host._on_document_changed()                 # an undo, say
+    painting_host._queue_damage(DamageRect(1, 2, 3, 4))
+    assert painting_host._needs_upload is True and painting_host._pending_damage.is_empty
+
+
+def test_after_an_upload_the_boxes_start_anew(painting_host):
+    painting_host._queue_damage(DamageRect(1, 2, 3, 4))
+    painting_host._needs_upload, painting_host._pending_damage = False, EMPTY_DAMAGE
+    painting_host._queue_damage(DamageRect(10, 10, 2, 2))
+    assert painting_host._pending_damage == DamageRect(10, 10, 2, 2)

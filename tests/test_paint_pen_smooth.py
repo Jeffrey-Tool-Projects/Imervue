@@ -66,7 +66,8 @@ def test_a_closed_path_wraps_round():
 def _workspace(path: BezierPath, *, smooth: bool):
     state = ts.load_tool_state()
     state.set_foreground((200, 0, 0))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    # An even size covers whole pixels around the anchors, which lie on pixel corners.
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     state.set_pen_smooth(smooth)
     image = np.zeros((70, 120, 4), np.uint8)
     layer = SimpleNamespace(image=image, vector_data=None)

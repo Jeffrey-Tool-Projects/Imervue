@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QLabel, QSplitter, QSizePolicy,
 )
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.gui.shown_qimage import shown_qimage
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.ui_scale import scaled_px
@@ -37,9 +38,7 @@ class _Panel(QLabel):
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
         self.setMinimumSize(100, 100)
-        self.setStyleSheet(
-            "background-color: #0f0f0f; color: #888;"
-        )
+        on_photo_canvas(self)
 
     def load(self, path: str | None) -> None:
         if path is None or not Path(path).is_file():
@@ -101,7 +100,8 @@ class DualImageView(QWidget):
         title_font = QFont("Segoe UI")
         title_font.setPixelSize(scaled_px(12))
         self._title.setFont(title_font)
-        self._title.setStyleSheet("color: #bbb; padding: 4px 8px; background: #1a1a1a;")
+        self._title.setStyleSheet("padding: 4px 8px;")
+        on_photo_canvas(self._title)
         self._title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(self._title)
 

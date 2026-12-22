@@ -38,6 +38,7 @@ from Imervue.gui.image_list_values import (
     star_at,
     _fmt_size,
 )
+from Imervue.gui.muted_text import muted_text_color
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -190,7 +191,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         painter = QPainter(self.viewport())
         try:
             painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-            painter.setPen(QColor(120, 120, 120))
+            painter.setPen(QColor(muted_text_color()))
             font = QFont(painter.font())
             font.setPointSize(font.pointSize() + 2)
             painter.setFont(font)

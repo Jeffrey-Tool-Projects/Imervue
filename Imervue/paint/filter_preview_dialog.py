@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 DEBOUNCE_INTERVAL_MS = 80
@@ -86,7 +87,7 @@ class FilterPreviewDialog(QDialog):
         self._preview = QLabel()
         self._preview.setMinimumSize(320, 240)
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._preview.setStyleSheet("background:#222;")
+        on_photo_canvas(self._preview)
         layout.addWidget(self._preview, stretch=1)
 
         slider_row = QHBoxLayout()

@@ -75,7 +75,7 @@ def build_language_menu(ui_we_want_to_set: ImervueMainWindow, parent=None):
         action = QAction(lang_code, language_menu)
         action.setData(lang_code)
         action.setCheckable(True)
-        action.triggered.connect(lambda _, code=lang_code: set_language(code, ui_we_want_to_set))
+        action.triggered.connect(lambda _, code=lang_code: set_language(code))
         language_menu.addAction(action)
     sync_language_menu(language_menu)
     language_menu.aboutToShow.connect(lambda: sync_language_menu(language_menu))
@@ -83,12 +83,9 @@ def build_language_menu(ui_we_want_to_set: ImervueMainWindow, parent=None):
     return language_menu
 
 
-def set_language(language: str, ui_we_want_to_set: ImervueMainWindow) -> None:
+def set_language(language: str) -> None:
     """
     設定語言並立即套用到所有開著的視窗，不必重新啟動
     Switch the application language at once in every open window; no restart.
-
-    ``ui_we_want_to_set`` is the window whose menu was used; the switch itself
-    covers every window, so it is kept only for the menu builders' signature.
     """
     switch_language(language)

@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QRectF
 
+from Imervue.gui.browse_controls import show_folder_location
 from Imervue.system.best_effort import best_effort
 from Imervue.system.hidden_files import is_hidden
 from Imervue.system.natural_sort import natural_key
@@ -192,14 +193,7 @@ def _open_sibling(
     mw.tree.set_root_path(str(candidate))
     main_gui.clear_tile_grid()
     open_path(main_gui=main_gui, path=str(candidate))
-    mw.filename_label.setText(
-        lang.get(
-            "main_window_current_folder_format",
-            "Current Folder: {path}",
-        ).format(path=str(candidate))
-    )
-    if hasattr(mw, "breadcrumb"):
-        mw.breadcrumb.set_path(str(candidate))
+    show_folder_location(mw, str(candidate))
     mw.watch_folder(str(candidate))
     user_setting_dict["user_last_folder"] = str(candidate)
     _toast_sibling_switch(mw, lang, candidate, direction)

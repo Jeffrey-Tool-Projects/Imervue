@@ -20,6 +20,7 @@ remaining tools by registering more handlers in
 from __future__ import annotations
 
 import logging
+import math
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
@@ -165,6 +166,9 @@ class ToolDispatcher:
         self, state: ToolState, image_provider,
         hooks: DispatcherHooks | None = None,
     ):
+        """``image_provider`` is a callable returning the live numpy
+        canvas (or ``None`` if no image is loaded); every optional
+        collaborator comes in ``hooks`` (see :class:`DispatcherHooks`)."""
         # Damage rect from the last positively-handled event — the
         # canvas reads this after dispatch returns True so it can
         # upload only the dirty pixels via glTexSubImage2D instead of
@@ -174,9 +178,10 @@ class ToolDispatcher:
         self._history_array = None
         self._history_regional = True
         self.history_regions = None
-        """``image_provider`` is a callable returning the live numpy
-        canvas (or ``None`` if no image is loaded); every optional
-        collaborator comes in ``hooks`` (see :class:`DispatcherHooks`)."""
+        # Where the pointer was last seen, and how far it has travelled while
+        # a tool was working: the time-lapse recorder paces its frames by it.
+        self.pointer_at: tuple[float, float] | None = None
+        self.pointer_travel = 0.0
         hooks = hooks or DispatcherHooks()
         selection_provider, set_selection = hooks.selection_provider, hooks.set_selection
         parent_widget, reference_provider = hooks.parent_widget, hooks.reference_provider
@@ -270,8 +275,16 @@ class ToolDispatcher:
             self._maybe_commit_undo(tool_name, evt, False)
             return False
         self._record_damage(tool_name, handler, canvas, handled)
+        self._follow_pointer(evt, handled)
         self._maybe_commit_undo(tool_name, evt, handled)
         return handled
+
+    def _follow_pointer(self, evt: PointerEvent, handled: bool) -> None:
+        """Add the way from the last event to the travel, unless the pen just came down."""
+        if handled and evt.phase != "press" and self.pointer_at is not None:
+            self.pointer_travel += math.hypot(
+                evt.x - self.pointer_at[0], evt.y - self.pointer_at[1])
+        self.pointer_at = (evt.x, evt.y)
 
     def _cancel_tool_left_for(self, tool_name: str) -> None:
         """User flipped tools mid-stroke — let the old handler clean up, if it cares."""

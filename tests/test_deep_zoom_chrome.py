@@ -104,10 +104,11 @@ class _Rig:
         self.info.setWidget(QLabel("info"))
         self.host.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, self.info)
         self.wanted: bool | None = False
+        self.heard: list[bool] = []
         self.chrome = DeepZoomChrome(
             {PANEL_FOLDERS: self.folders, PANEL_FILTERS: self.filters, PANEL_INFO: self.info},
             {PANEL_FOLDERS: "folders tip", PANEL_INFO: "info tip"},
-            lambda: self.wanted)
+            lambda: self.wanted, on_folded=lambda folded: self.heard.append(folded))
 
     def shown(self) -> dict[str, bool]:
         return {PANEL_FOLDERS: not self.folders.isHidden(),
@@ -334,3 +335,13 @@ def test_leaving_theater_mode_without_the_chrome_still_works():
                            _theater_toast=lambda *_a: calls.append("toast"))
     main_window_views.MainWindowViewsMixin._exit_theater_mode(host, [])
     assert calls == ["toast"]
+
+
+def test_the_window_hears_when_the_panels_fold_and_return(rig):
+    rig.chrome.sync()
+    assert rig.heard == []          # nothing was folded, so nothing returned
+    rig.enter()
+    assert rig.heard == [True]
+    rig.leave()
+    rig.leave()
+    assert rig.heard == [True, False]

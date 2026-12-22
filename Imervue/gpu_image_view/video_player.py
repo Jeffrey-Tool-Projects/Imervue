@@ -41,6 +41,7 @@ from Imervue.gpu_image_view.video_playback import (
     step_rate,
     volume_after_wheel,
 )
+from Imervue.gui.tool_icons import tool_icon
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
 
@@ -53,10 +54,10 @@ _BAR_STYLE = (
     "QWidget#videoControlBar { background: rgba(0, 0, 0, 170); }"
     "QLabel, QToolButton { color: white; }"
 )
+_BAR_ICON = "#ffffff"      # the bar is dark in every theme; the style's own icons are black
 _ERROR_TEXT_RGBA = (255, 255, 255, 235)
 _ERROR_BACK_RGBA = (0, 0, 0, 170)
 _ERROR_PAD = 10
-_LOOP_GLYPH = "↻"
 # Shown when Qt finds no multimedia backend plugin (a build that left out
 # ``qt-plugins/multimedia``); the player's own text is just "Not available".
 _NO_BACKEND_DETAIL = "no video playback backend (Qt Multimedia plugin missing)"
@@ -130,9 +131,8 @@ class VideoPlayerOverlay(QWidget):
         bar.setStyleSheet(_BAR_STYLE)
         layout = QHBoxLayout(bar)
         layout.setContentsMargins(_BAR_MARGIN, _BAR_MARGIN, _BAR_MARGIN, _BAR_MARGIN)
-        style = self.style()
         self._play_button = _no_focus(QToolButton(bar))
-        self._play_button.setIcon(style.standardIcon(QStyle.StandardPixmap.SP_MediaPlay))
+        self._play_button.setIcon(tool_icon("play", colour=_BAR_ICON))
         self._play_button.clicked.connect(self.toggle_play)
         self._seek_slider = _no_focus(_SeekSlider(Qt.Orientation.Horizontal, bar))
         self._seek_slider.setToolTip(_tr("video_seek", "Seek"))
@@ -152,7 +152,7 @@ class VideoPlayerOverlay(QWidget):
         self._speed_button.setToolTip(_tr("video_speed", "Playback speed"))
         self._speed_button.clicked.connect(self._cycle_speed)
         self._loop_button = _no_focus(QToolButton(bar))
-        self._loop_button.setText(_LOOP_GLYPH)
+        self._loop_button.setIcon(tool_icon("loop", colour=_BAR_ICON))
         self._loop_button.setCheckable(True)
         self._loop_button.setToolTip(_tr("video_loop", "Loop"))
         self._loop_button.toggled.connect(self.set_loop)
@@ -371,17 +371,15 @@ class VideoPlayerOverlay(QWidget):
 
     def _on_state(self, state: QMediaPlayer.PlaybackState) -> None:
         playing = state == QMediaPlayer.PlaybackState.PlayingState
-        icon = (QStyle.StandardPixmap.SP_MediaPause if playing
-                else QStyle.StandardPixmap.SP_MediaPlay)
-        self._play_button.setIcon(self.style().standardIcon(icon))
+        self._play_button.setIcon(
+            tool_icon("pause" if playing else "play", colour=_BAR_ICON))
         self._play_button.setToolTip(
             _tr("video_pause", "Pause") if playing else _tr("video_play", "Play"))
 
     def _show_mute(self) -> None:
         muted = self._prefs.muted
-        icon = (QStyle.StandardPixmap.SP_MediaVolumeMuted if muted
-                else QStyle.StandardPixmap.SP_MediaVolume)
-        self._mute_button.setIcon(self.style().standardIcon(icon))
+        self._mute_button.setIcon(
+            tool_icon("volume_off" if muted else "volume", colour=_BAR_ICON))
         self._mute_button.setToolTip(
             _tr("video_unmute", "Unmute") if muted else _tr("video_mute", "Mute"))
 

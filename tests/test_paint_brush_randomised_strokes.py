@@ -140,6 +140,9 @@ class _RecordingStroke:
     def set_tilt(self, tilt_x, tilt_y):
         self.tilts.append((tilt_x, tilt_y))
 
+    def set_pressure(self, _pressure):
+        """The pressure has its own tests, in ``test_paint_pen_pressure``."""
+
     def begin(self, *_args):
         pass
 

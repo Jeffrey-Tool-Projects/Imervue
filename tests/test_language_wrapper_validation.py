@@ -82,6 +82,15 @@ def test_a_correct_plugin_language_logs_no_warning(wrapper, caplog):
     assert wrapper.choose_language_dict["Klingon"] == english_word_dict
 
 
+def test_keys_of_another_version_are_noted_and_are_no_warning(wrapper, caplog):
+    """A downloaded language serves several versions: this used to warn at every start."""
+    words = {"contact_sheet_rows": "Filas", "only_in_an_older_version": "Antiguo {x}"}
+    with caplog.at_level(logging.INFO, logger="Imervue.language"):
+        wrapper.register_language("Spanish", "Español", words)
+    assert [r.levelname for r in caplog.records if r.levelno >= logging.WARNING] == []
+    assert "has 1 key(s) this version does not use" in caplog.text
+
+
 def test_merged_translations_follow_the_payloads_english(wrapper, caplog):
     payload = {
         "English": {"my_plugin_done": "Saved {path}"},

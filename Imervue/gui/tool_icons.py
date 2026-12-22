@@ -69,27 +69,39 @@ _WORKSPACE_GLYPHS = {
     "flip_v": '<path d="M2 12h20M5 3h14l-7 6zM5 21h14l-7-6z"/>',
     "folder": '<path d="M2 7V4h7l3 3h10v13H2zM2 7h20"/>',
     "play": '<path d="m8 3 13 9-13 9z"/>',
+    "pause": '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',
+    "volume": '<path d="M3 9v6h4l6 5V4L7 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/>',
+    "volume_off": '<path d="M3 9v6h4l6 5V4L7 9zM16 9l6 6M22 9l-6 6"/>',
+    "loop": '<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3"/>'
+            '<path d="M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/>',
+    "calendar": '<path d="M3 5h18v16H3zM3 10h18M8 2v5M16 2v5"/>',
+    "close": '<path d="m5 5 14 14M19 5 5 19"/>',
     "save": '<path d="M3 3h15l3 3v15H3zM7 3v6h10V3M7 21v-8h10v8"/>',
     "filter": '<path d="M3 4h18l-7 8v6l-4 3v-9z"/>',
     "info": '<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.5"/>',
+    "grid": '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+    "list": '<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',
+    "search": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
 }
 
 
 class _ToolIconEngine(QIconEngine):
-    def __init__(self, tool: str):
+    def __init__(self, tool: str, quiet: bool = False, colour: str | None = None):
         super().__init__()
         self.tool = tool
+        self.quiet = quiet
+        self.colour = colour
 
     def clone(self):
-        return _ToolIconEngine(self.tool)
+        return _ToolIconEngine(self.tool, self.quiet, self.colour)
 
     def paint(self, painter, rect, mode, state):
         palette = QApplication.palette()
-        role = (QPalette.ColorRole.HighlightedText if state == QIcon.State.On
-                else QPalette.ColorRole.Text)
+        role = (QPalette.ColorRole.HighlightedText
+                if state == QIcon.State.On and not self.quiet else QPalette.ColorRole.Text)
         group = (QPalette.ColorGroup.Disabled if mode == QIcon.Mode.Disabled
                  else QPalette.ColorGroup.Active)
-        colour = palette.color(group, role).name()
+        colour = self.colour or palette.color(group, role).name()
         glyph = (TOOL_GLYPHS | _WORKSPACE_GLYPHS)[self.tool]
         svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
                f'fill="none" stroke="{colour}" stroke-width="1.7" '
@@ -112,6 +124,21 @@ class _ToolIconEngine(QIconEngine):
         return pixmap
 
 
-def tool_icon(tool: str) -> QIcon:
-    """Return an icon that follows the current palette, selection and disabled state."""
-    return QIcon(_ToolIconEngine(tool))
+def tool_icon(tool: str, *, quiet: bool = False, colour: str | None = None) -> QIcon:
+    """Return an icon that follows the current palette, selection and disabled state.
+
+    A *quiet* one keeps the text colour when checked, for a button the theme
+    marks without the accent (``quiet="true"``). With a *colour* it ignores the
+    palette, for a surface that looks the same in every theme.
+    """
+    return QIcon(_ToolIconEngine(tool, quiet, colour))
+
+
+# Annotation tools drawn with the glyph another tool already has.
+_ANNOTATION_GLYPHS = {"select": "select_rect", "rect": "shape_rect", "ellipse": "shape_ellipse",
+                      "line": "shape_line", "freehand": "brush"}
+
+
+def annotation_icon(tool: str) -> QIcon:
+    """The icon of an annotation tool, the same in Modify and the annotation window."""
+    return tool_icon(_ANNOTATION_GLYPHS.get(tool, tool))

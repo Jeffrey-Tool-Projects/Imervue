@@ -12,7 +12,7 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QFileSystemModel, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QSizePolicy,
+    QFileSystemModel, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QProgressBar,
     QStackedWidget, QStatusBar, QTabBar, QVBoxLayout, QWidget,
 )
 
@@ -84,8 +84,9 @@ class MainWindowLayoutMixin:
         # 只顯示「名稱」欄，隱藏大小/類型/日期（省掉大量 stat() 呼叫）
         for col in (1, 2, 3):
             self.tree.hideColumn(col)
-        self.tree.header().setStretchLastSection(True)
-        self.tree.setColumnWidth(0, 400)
+        # As wide as the panel: a fixed width kept a scroll bar under the list.
+        # A name cut short shows in full in its tooltip.
+        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.setUniformRowHeights(True)
         self.tree.setAnimated(False)
         self.tree.clicked.connect(self.on_file_clicked)
@@ -113,12 +114,14 @@ class MainWindowLayoutMixin:
         tree_layout.addWidget(self.tree.create_search_controls())
         tree_layout.addWidget(self.tree.create_sort_controls())
         tree_layout.addWidget(self.tree)
+        # One column, sorted by the controls above it: its heading said only "Name".
+        self.tree.setHeaderHidden(True)
 
         # 目錄載入完成後確保樹狀圖更新
         self.model.directoryLoaded.connect(self._on_directory_loaded)
 
     def _build_viewer_column(self):
-        """Viewer column of tab 0: image tabs, breadcrumb, filter row, viewer and view stack."""
+        """Viewer column of tab 0: image tabs, location row, filter row, viewer and view stack."""
         # ===== 右側 GPU Viewer + Label =====
         right_widget = QWidget()
         right_layout = QVBoxLayout()
@@ -128,34 +131,12 @@ class MainWindowLayoutMixin:
 
         right_layout.addWidget(self._build_image_tab_bar())
 
-        # ===== 麵包屑路徑列 =====
-        from Imervue.gui.breadcrumb_bar import BreadcrumbBar
-        self.breadcrumb = BreadcrumbBar(self)
-        right_layout.addWidget(self.breadcrumb)
-
+        right_layout.addWidget(self._build_location_row())
         right_layout.addWidget(self._build_filter_row())
-
-        self.filename_label = QLabel(
-            language_wrapper.language_word_dict.get("main_window_current_filename")
-        )
-        side, edge = scaled_px(6), scaled_px(2)
-        self.filename_label.setContentsMargins(side, edge, side, edge)
-        self.filename_label.setObjectName("currentFilename")
-        self.filename_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        self.filename_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        self.filename_label.setWordWrap(False)
-        self.filename_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        # The file name shares its row with the Deep Zoom panel toggles
-        # (``_build_deep_zoom_chrome``), which take no height of their own.
-        self._filename_row = QWidget()
-        row = QHBoxLayout(self._filename_row)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(0)
-        row.addWidget(self.filename_label, stretch=1)
-        right_layout.addWidget(self._filename_row, stretch=0)
 
         from Imervue.gpu_image_view.gpu_image_view import GPUImageView
         self.viewer = GPUImageView(main_window=self)
+        self._browse_controls.show_size(self.viewer.thumbnail_size)
         from Imervue.gui.browser_empty_state import BrowserEmptyState
         from Imervue.menu.file_menu import open_folder
         self._browse_empty_state = BrowserEmptyState(
@@ -174,8 +155,34 @@ class MainWindowLayoutMixin:
         self.viewer.on_filename_changed = self._on_viewer_filename_changed
         return right_widget
 
+    def _build_location_row(self) -> QWidget:
+        """One row: the folder's path, the open photo's name, thumbnail size and grid / list.
+
+        The Deep Zoom panel toggles join it at both ends (``_build_deep_zoom_chrome``).
+        """
+        # ===== 麵包屑路徑列 =====
+        from Imervue.gui.breadcrumb_bar import BreadcrumbBar
+        from Imervue.gui.browse_controls import BrowseControls
+        from Imervue.gui.main_window_status import ElidedLabel
+        self.breadcrumb = BreadcrumbBar(self)
+        self.filename_label = ElidedLabel()
+        self.filename_label.setObjectName("currentFilename")
+        self.filename_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self._browse_controls = BrowseControls()
+        self._browse_controls.size_chosen.connect(self.change_tile_size)
+        self._browse_controls.mode_chosen.connect(self.set_browse_mode)
+        self._filename_row = QWidget()
+        row = QHBoxLayout(self._filename_row)
+        side, edge = scaled_px(6), scaled_px(2)
+        row.setContentsMargins(side, edge, side, edge)
+        row.setSpacing(scaled_px(2))
+        row.addWidget(self.breadcrumb)
+        row.addWidget(self.filename_label, stretch=1)
+        row.addWidget(self._browse_controls)
+        return self._filename_row
+
     def _build_deep_zoom_chrome(self) -> None:
-        """Deep Zoom folds the side docks and the filter row into icon buttons by the file name."""
+        """Deep Zoom folds the side docks and the filter row into icon buttons by the path."""
         from Imervue.gui.deep_zoom_chrome import (
             PANEL_FILTERS, PANEL_FOLDERS, PANEL_INFO, DeepZoomChrome,
         )
@@ -188,7 +195,8 @@ class MainWindowLayoutMixin:
         self._deep_zoom_chrome = DeepZoomChrome(
             {PANEL_FOLDERS: self._tree_dock, PANEL_FILTERS: self._filter_bar,
              PANEL_INFO: self._info_dock},
-            tips, self._deep_zoom_chrome_wanted, parent=self)
+            tips, self._deep_zoom_chrome_wanted, parent=self,
+            on_folded=self._on_deep_zoom_folded)
         buttons = self._deep_zoom_chrome.buttons
         row = self._filename_row.layout()
         row.insertWidget(0, buttons[PANEL_FOLDERS])
@@ -309,12 +317,17 @@ class MainWindowLayoutMixin:
         """Status bar with its info slots and the VRAM pressure indicator."""
         # ===== 狀態列 =====
         self._status_bar = QStatusBar()
+        edge = scaled_px(8)
+        self._status_bar.setContentsMargins(edge, 0, edge, 0)
         self.setStatusBar(self._status_bar)
         from Imervue.gui.main_window_status import StatusMessage, ViewerStatusFields
         self._status_label = StatusMessage()
         self._progress_bar = QProgressBar()
         self._progress_bar.setMaximumWidth(scaled_px(180))
         self._progress_bar.setMinimumWidth(scaled_px(64))
+        # The message beside it gives the count; a percentage on the bar was unreadable.
+        self._progress_bar.setTextVisible(False)
+        self._progress_bar.setFixedHeight(scaled_px(8))
         self._progress_bar.setVisible(False)
         self._progress_hide_timer = QTimer(self)
         self._progress_hide_timer.setSingleShot(True)

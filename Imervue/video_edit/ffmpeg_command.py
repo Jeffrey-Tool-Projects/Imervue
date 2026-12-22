@@ -44,7 +44,7 @@ _TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]
 _DURATION_RE = re.compile(r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
 # Applied to one stream line only, after a plain substring test picked it.
 _SIZE_RE = re.compile(r"\b(\d{2,5})x(\d{2,5})\b")
-_FPS_RE = re.compile(r"(\d+(?:\.\d+)?) fps")
+_FPS_RE = re.compile(r"(\d{1,6}(?:\.\d{1,6})?) fps")
 _STREAM = "Stream #"
 _VIDEO_TAG = ": Video: "
 _AUDIO_TAG = ": Audio: "

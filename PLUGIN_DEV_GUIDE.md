@@ -61,6 +61,7 @@ Set these on your plugin class. Each one is optional: one you leave out keeps th
 | `plugin_version`     | `str` | Version string (e.g. `"1.0.0"`)   |
 | `plugin_description` | `str` | Short description of the plugin    |
 | `plugin_author`      | `str` | Author name or contact             |
+| `menu_section`       | `str` | The submenu the plugin's entries go in (see [Menu Hooks](#menu-hooks)); empty for the Plugins menu |
 
 ### Built-in Properties
 
@@ -102,7 +103,7 @@ Called on the plugin class, before any instance exists: before Imervue builds it
 
 #### `on_build_menu_bar(plugin_menu: QMenu)`
 
-Called once after the shared **Plugins** menu is built. Despite the hook's name, the argument is that `QMenu`, not the `QMenuBar`: add a submenu or actions to it rather than a new top-level menu.
+Called once after the menu bar is built. Despite the hook's name, the argument is a `QMenu`, not the `QMenuBar`: add actions or a submenu of your own to it. It is the shared **Plugins** menu, or the submenu you choose with `menu_section` (below).
 
 ```python
 from PySide6.QtWidgets import QMessageBox
@@ -115,16 +116,31 @@ def on_build_menu_bar(self, plugin_menu):
     )
 ```
 
-To put an entry into one of the **Extra Tools** submenus instead, look the submenu up by its object name, `extra_tools.<key>`, and fall back to the Plugins menu so the entry still appears on an Imervue version that predates the names. The keys are `batch_submenu`, `library_submenu`, `views_submenu`, `workflow_submenu`, `export_submenu`, `develop_submenu`, `retouch_submenu` and `multi_image_submenu`. Match by object name, never by the visible title: titles are translated.
+A tool is easier to find beside the built-in ones that do similar work. Set the class attribute `menu_section` (plugin API 4) and the hook receives that submenu instead:
 
 ```python
-from PySide6.QtWidgets import QMenu
+class MyFilter(ImervuePlugin):
+    plugin_name = "My Filter"
+    menu_section = "effects"
 
-def on_build_menu_bar(self, plugin_menu):
-    target = self.main_window.findChild(QMenu, "extra_tools.retouch_submenu")
-    entry = (target if target is not None else plugin_menu).addAction("My Filter")
-    entry.triggered.connect(self.open_dialog)
+    def on_build_menu_bar(self, plugin_menu):      # Image > Effects (Save a Copy)
+        plugin_menu.addAction("My Filter").triggered.connect(self.open_dialog)
 ```
+
+| `menu_section` | Submenu |
+|---|---|
+| `"develop"` | Image > Develop (Non-Destructive) |
+| `"effects"` | Image > Effects (Save a Copy) |
+| `"retouch"` | Image > Retouch & Transform |
+| `"multi_image"` | Image > Multi-Image |
+| `"library"` | Library > Library & Metadata |
+| `"workflow"` | Library > Workflow |
+| `"batch"` | Tools > Batch |
+| `"views"` | Tools > Views |
+| `"export"` | Tools > Export |
+| `""` (default) | Plugins |
+
+An Imervue that provides an older plugin API ignores the attribute and passes the Plugins menu, so the entry still appears. A plugin that must reach one of the submenus there can look it up by object name, for example `self.main_window.findChild(QMenu, "extra_tools.retouch_submenu")`. Match by object name, never by the visible title: titles are translated.
 
 To join a submenu another plugin created (several AI plugins share "AI Tools"), look for it with `plugin_menu.findChildren(QMenu, options=Qt.FindChildOption.FindDirectChildrenOnly)` and compare titles. Do not walk menus with `QAction.menu()`: on PySide6 6.11.0 and 6.11.1 it invalidates every other reference to the returned menu once the temporary action wrapper is collected, and the next call on such a reference raises "Internal C++ object already deleted".
 
@@ -235,7 +251,7 @@ The supported surface of `pet`:
 | `add_integration(key, controller)` / `remove_integration(key)` / `integration(key)` | Hand the pet an `IntegrationController` (`rigora.desktop_pet.pet_feature_base`) it stops when it shuts down |
 | `hit_triggered(str)`, `moved(int, int)`, `visibility_changed(bool)` | Signals: a click (the hit area's id, or `""`), a drag that ended, shown / hidden |
 
-The pet runtime is supplied by optional Rigora. Load controller modules only when Rigora is installed; plugins must still load without it and show an installation notice for unavailable pet features. Install an authorized Rigora checkout or wheel in a source environment, or use a frozen build that already includes Rigora.
+The pet runtime is supplied by optional Rigora. Load controller modules only when Rigora is installed; plugins must still load without it and show an installation notice for unavailable pet features. Users get Rigora from the **Install Rigora** button on the Puppet and Desktop Pet tabs.
 
 ```python
 from rigora.desktop_pet.pet_feature_base import IntegrationController
@@ -453,6 +469,8 @@ A plugin downloaded today can land on an Imervue installed months ago. When a pl
 |---|---|
 | 1 | Everything else on this page: the hooks, the language API, `WorkerHostMixin` |
 | 2 | `Imervue.plugin.tool_dialog` (`ToolDialogMixin`, `show_toast`), `Imervue.image.develop_backends` |
+| 3 | `Imervue.plugin.status` (`status_registry.publish` reports whether a model or device is available), `develop_backends.unregister(key, provider=...)` |
+| 4 | `ImervuePlugin.menu_section` |
 
 Installs older than the manifest do not read it: there a plugin that needs more fails at import time and is skipped with the error in the log.
 

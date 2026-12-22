@@ -134,3 +134,17 @@ def test_bar_is_tall_enough_for_its_text(qapp, percent):
         assert bc.height() >= 26 * percent // 100
     finally:
         bc.deleteLater()
+
+
+def test_the_bar_asks_for_its_whole_path_at_once(bar, tmp_path):
+    """Set on a bar that already shows, new segments counted as empty until painted."""
+    bar.show()
+    folder = tmp_path / "a folder with quite a long name"
+    folder.mkdir()
+    bar.set_path(str(tmp_path))
+    before = bar.sizeHint().width()
+    bar.set_path(str(folder))
+    assert bar.sizeHint().width() > before
+    assert bar.sizeHint().width() >= sum(
+        button.sizeHint().width() for button in bar.findChildren(QPushButton)
+        if not button.isHidden() and button.toolTip() == str(folder))

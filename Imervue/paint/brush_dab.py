@@ -80,13 +80,7 @@ def apply_dab(
 
     dst_view = canvas[cy0:cy1, cx0:cx1]
     k = kernel[ky0:ky1, kx0:kx1] * opacity   # alpha for this dab
-    if selection is not None:
-        if selection.shape != canvas.shape[:2]:
-            raise ValueError(
-                f"selection mask shape {selection.shape} does not match "
-                f"canvas {canvas.shape[:2]}",
-            )
-        k = k * selection[cy0:cy1, cx0:cx1].astype(np.float32)
+    k = clip_to_selection(k, selection, canvas.shape[:2], (slice(cy0, cy1), slice(cx0, cx1)))
     if blend_mode == "normal":
         _composite_normal_u8(dst_view, k, color)
     else:
@@ -94,10 +88,27 @@ def apply_dab(
     return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
 
 
-def tiny_dab_origin(cx: float, cy: float, size: int) -> tuple[int, int]:
-    """Place a 1 px tip in the pointer's pixel or centre a 2 px tip on a grid line."""
-    offset = (size - 1) / 2
-    return floor(cx - offset), floor(cy - offset)
+def clip_to_selection(
+    weights: np.ndarray, selection: np.ndarray | None, canvas_shape: tuple[int, int],
+    box: tuple[slice, slice],
+) -> np.ndarray:
+    """The *weights* of a dab covering *box*, zero outside the *selection*."""
+    if selection is None:
+        return weights
+    if selection.shape != canvas_shape:
+        raise ValueError(
+            f"selection mask shape {selection.shape} does not match canvas {canvas_shape}",
+        )
+    return weights * selection[box].astype(np.float32)
+
+
+def dab_origin(cx: float, cy: float, width: int, height: int) -> tuple[int, int]:
+    """Top-left pixel of a ``width`` x ``height`` dab centred nearest to ``(cx, cy)``.
+
+    An odd size is centred on the pixel ``(cx, cy)`` lies in, an even one on the
+    nearest line between pixels.
+    """
+    return floor(cx - (width - 1) / 2), floor(cy - (height - 1) / 2)
 
 
 def dab_bbox(
@@ -108,19 +119,15 @@ def dab_bbox(
 ) -> tuple[int, int, int, int, int, int, int, int] | None:
     """Clip the kernel placement against the canvas bounds.
 
-    Tiny tips align to the pixel grid without rounding half-pixel centres
-    to alternating even indices. Returns ``(cx0, cy0, cx1, cy1, kx0, ky0,
-    kx1, ky1)`` — the canvas slice and the matching kernel slice — or
-    ``None`` when the dab is fully off-canvas. Every dab-based tool (brush,
-    eraser, blur, dodge / burn, sponge, smudge, clone stamp) clips here.
+    :func:`dab_origin` decides which pixels the kernel covers. Returns
+    ``(cx0, cy0, cx1, cy1, kx0, ky0, kx1, ky1)`` — the canvas slice and the
+    matching kernel slice — or ``None`` when the dab is fully off-canvas.
+    Every dab-based tool (brush, eraser, blur, dodge / burn, sponge, smudge,
+    clone stamp) clips here.
     """
     kh, kw = kernel_shape
     h, w = canvas_shape
-    if kw == kh and kw <= 2:
-        x0, y0 = tiny_dab_origin(cx, cy, kw)
-    else:
-        x0 = int(round(cx)) - kw // 2
-        y0 = int(round(cy)) - kh // 2
+    x0, y0 = dab_origin(cx, cy, kw, kh)
     cx0 = max(0, x0)
     cy0 = max(0, y0)
     cx1 = min(w, x0 + kw)
@@ -175,19 +182,19 @@ def apply_erase_dab(
     cx0, cy0, cx1, cy1, kx0, ky0, kx1, ky1 = bbox
 
     k = kernel[ky0:ky1, kx0:kx1] * opacity
-    if selection is not None:
-        if selection.shape != canvas.shape[:2]:
-            raise ValueError(
-                f"selection mask shape {selection.shape} does not match "
-                f"canvas {canvas.shape[:2]}",
-            )
-        k = k * selection[cy0:cy1, cx0:cx1].astype(np.float32)
+    k = clip_to_selection(k, selection, canvas.shape[:2], (slice(cy0, cy1), slice(cx0, cx1)))
+    _erase_in_place(canvas[cy0:cy1, cx0:cx1], k)
+    return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
+
+
+def _erase_in_place(view: np.ndarray, alpha: np.ndarray) -> None:
+    """Take the share *alpha* (``[0, 1]``) off the alpha of the RGBA *view*."""
     # Quantise alpha to int32 0..256 so a >> 8 acts as integer divide.
-    a = np.clip((k * 256.0).astype(np.int32, copy=False), 0, 256)
-    a8 = canvas[cy0:cy1, cx0:cx1, 3].astype(np.int32)
+    a = np.clip((alpha * 256.0).astype(np.int32, copy=False), 0, 256)
+    a8 = view[..., 3].astype(np.int32)
     a8 -= (a8 * a) >> 8
     np.clip(a8, 0, 255, out=a8)
-    canvas[cy0:cy1, cx0:cx1, 3] = a8.astype(np.uint8)
+    view[..., 3] = a8.astype(np.uint8)
     # Clear RGB on pixels whose alpha just hit zero. The eraser used
     # to leave RGB intact "so a re-paint with the same colour has no
     # halo", but in practice that lingering RGB contaminates soft-
@@ -195,8 +202,7 @@ def apply_erase_dab(
     # than the halo it tried to avoid.
     cleared = a8 == 0
     if cleared.any():
-        canvas[cy0:cy1, cx0:cx1][cleared, :3] = 0
-    return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
+        view[cleared, :3] = 0
 
 
 def sample_pixel(canvas: np.ndarray, x: float, y: float) -> tuple[int, int, int] | None:
@@ -261,10 +267,12 @@ def _composite_normal_u8(
 def _composite_in_place(
     dst: np.ndarray,
     alpha: np.ndarray,
-    color: tuple[int, int, int],
+    color: tuple[int, int, int] | np.ndarray,
     blend_mode: str,
 ) -> None:
     """Apply ``alpha``-weighted blend of ``color`` onto the RGBA ``dst``.
+
+    ``color`` is one colour, or an HxWx3 array with one per pixel (0..255).
 
     Generic float32 path used for non-``normal`` blend modes. The
     foreground colour is passed as a length-3 sequence and broadcast
@@ -276,13 +284,14 @@ def _composite_in_place(
     contribution, so we substitute ``fg`` where the dab reaches them
     to keep the soft-edge blend free of stale colour.
     """
-    if native_effects.brush_blend(dst, alpha, color, blend_mode):
+    per_pixel = np.ndim(color) == 3
+    if not per_pixel and native_effects.brush_blend(dst, alpha, color, blend_mode):
         return
     bg = dst[..., :3].astype(np.float32) / 255.0
-    fg = np.array(color, dtype=np.float32) / 255.0   # shape (3,)
+    fg = np.array(color, dtype=np.float32) / 255.0   # shape (3,), or one per pixel
     transparent = (dst[..., 3] == 0) & (alpha > 0)
     if transparent.any():
-        bg[transparent] = fg
+        bg[transparent] = fg[transparent] if per_pixel else fg
     blended = blend_rgb(bg, fg, blend_mode)
 
     a = alpha[..., None]

@@ -148,3 +148,13 @@ def test_the_tab_follows_a_remap(qapp, restore_bindings):
     rows = dict((tip, keys) for keys, tip in _keyboard_shortcuts())
     assert rows["keyboard_f_tip"] == "F11"
     assert rows["keyboard_control_esc_tip"] == "Esc"        # a fixed key stays as written
+
+
+def test_the_mouse_page_names_each_action_in_words(monkeypatch):
+    """The page used to show the string keys (``tip_mouse_middle``) themselves."""
+    from Imervue.multi_language.english import english_word_dict
+    names = [name for name, _key in tip_menu._mouse_shortcuts({})]  # noqa: SLF001
+    assert names == ["Middle Button", "Left Click", "Left Drag", "Right Click", "Wheel"]
+    translated = tip_menu._mouse_shortcuts({"tip_mouse_scroll": "滾輪"})  # noqa: SLF001
+    assert translated[-1][0] == "滾輪"
+    assert all(key in english_word_dict for _name, key in translated)

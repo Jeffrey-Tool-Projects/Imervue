@@ -72,9 +72,12 @@ def test_a_workspace_deletes_only_its_own_snapshots(tmp_path):
 
 
 class _Closing:
-    def __init__(self, unsaved, discard):
+    def __init__(self, unsaved, discard, lose_recording=True):
         self.log = []
         self._unsaved, self._discard = unsaved, discard
+        self._timelapse = SimpleNamespace(
+            confirm_close=lambda: lose_recording,
+            drop=lambda: self.log.append("drop recording"))
 
     def _has_unsaved_tabs(self):
         return self._unsaved
@@ -94,14 +97,20 @@ class _Closing:
 
 
 @pytest.mark.parametrize(("unsaved", "discard", "allowed", "log"), [
-    (False, None, True, ["stop", "discard snapshots", "save docks"]),
-    (True, True, True, ["asked", "stop", "discard snapshots", "save docks"]),
+    (False, None, True, ["stop", "discard snapshots", "drop recording", "save docks"]),
+    (True, True, True, ["asked", "stop", "discard snapshots", "drop recording", "save docks"]),
     (True, False, False, ["asked"]),
 ])
 def test_confirm_close(unsaved, discard, allowed, log):
     host = _Closing(unsaved, discard)
     assert PaintWorkspace.confirm_close(host) is allowed
     assert host.log == log
+
+
+def test_keeping_the_time_lapse_recording_keeps_the_workspace_open():
+    host = _Closing(False, None, lose_recording=False)
+    assert PaintWorkspace.confirm_close(host) is False
+    assert host.log == []
 
 
 @pytest.mark.parametrize(("restored", "message"), [

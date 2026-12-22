@@ -43,8 +43,24 @@ def test_updates_log_is_excluded_from_the_build():
 
 
 @pytest.mark.parametrize("key", ["templates_path", "html_static_path"])
-def test_configured_source_dirs_exist(key):
+def test_configured_sources_exist(key):
     # Sphinx warns for a missing html_static_path entry, and CI builds the
     # docs with -W, so a dangling entry fails the build.
     for entry in _conf().get(key, []):
-        assert (_CONF.parent / entry).is_dir(), f"{key}: {entry}"
+        assert (_CONF.parent / entry).exists(), f"{key}: {entry}"
+
+
+def test_the_manual_ships_every_film():
+    films = {film.name for film in (_REPO / "Description" / "Video").glob("intro_*.mp4")}
+    assert "intro_en.mp4" in films
+    assert films <= {Path(entry).name for entry in _conf()["html_static_path"]}
+
+
+def test_table_text_wraps():
+    """The theme's one-line cells cut off the manual's descriptions; the style sheet undoes that."""
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    config = runpy.run_path(str(docs / "conf.py"))
+    sheets = [docs / folder / name for folder in config["html_static_path"]
+              for name in config["html_css_files"] if (docs / folder).is_dir()]
+    assert sheets, "conf.py names no style sheet"
+    assert any("white-space: normal" in sheet.read_text(encoding="utf-8") for sheet in sheets)

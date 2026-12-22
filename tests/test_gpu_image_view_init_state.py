@@ -130,7 +130,7 @@ _EXPECTED = {'_animation': ('NoneType', None),
  'selected_tiles': ('set', 'empty'),
  'thread_pool': ('QThreadPool',),
  'thumbnail_pool': ('QThreadPool',),
- 'thumbnail_size': ('int', 512),
+ 'thumbnail_size': ('int',),
  'tile_cache': ('dict', 'empty'),
  'tile_errors': ('dict', 'empty'),
  'tile_grid_mode': ('bool', False),
@@ -169,4 +169,22 @@ def test_constructed_attributes_are_unchanged(view):
     actual = {k: _describe(v) for k, v in sorted(vars(view).items()) if k != "__METAOBJECT__"}
     assert sorted(actual) == sorted(_EXPECTED)
     for name, expected in _EXPECTED.items():
-        assert actual[name] == expected, name
+        # A one-part expectation pins the type only: the value depends on the screen.
+        assert actual[name][:len(expected)] == expected, name
+
+
+@pytest.mark.parametrize(("dpr", "size"), [(1.0, 256), (1.25, 256), (1.5, 512), (2.0, 512)])
+def test_an_unset_thumbnail_size_follows_the_screen(qapp, monkeypatch, dpr, size):
+    from Imervue.gpu_image_view import view_state_init as mod
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    screen = SimpleNamespace(devicePixelRatio=lambda: dpr)
+    monkeypatch.setattr(mod, "QGuiApplication", SimpleNamespace(primaryScreen=lambda: screen))
+    user_setting_dict.pop("thumbnail_size", None)
+    fresh = GPUImageView(SimpleNamespace())
+    user_setting_dict["thumbnail_size"] = 1024              # a stored choice wins
+    chosen = GPUImageView(SimpleNamespace())
+    try:
+        assert (fresh.thumbnail_size, chosen.thumbnail_size) == (size, 1024)
+    finally:
+        fresh.deleteLater()
+        chosen.deleteLater()

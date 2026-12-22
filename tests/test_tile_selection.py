@@ -126,7 +126,7 @@ def test_alt_up_opens_the_parent_folder(tmp_path):
 
 @pytest.mark.parametrize(("current", "larger", "expected"), [
     (256, True, 512), (256, False, 128), (128, False, 128), (1024, True, None),
-    (None, True, None), (None, False, 1024), (300, True, 1024),
+    (None, True, None), (None, False, 1024), (300, True, 512),
 ])
 def test_ctrl_wheel_steps_the_thumbnail_size(current, larger, expected):
     from Imervue.gpu_image_view.tile_layout import step_thumbnail_size

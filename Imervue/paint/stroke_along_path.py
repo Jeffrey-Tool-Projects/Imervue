@@ -18,15 +18,28 @@ import numpy as np
 
 from Imervue.paint.bezier_path import BezierPath, sample_path
 from Imervue.paint.brush_engine import (
+    SOLID_TIP_MAX,
     BrushStrokeOptions,
-    apply_dab,
     round_brush_kernel,
     spacing_from_brush,
+    subpixel_kernel,
 )
 from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
 from Imervue.paint.damage import DamageRect, from_dab_result
+from Imervue.paint.stroke_wash import StrokeWash, lay_dab, needs_wash
 
 DEFAULT_SAMPLES_PER_SEGMENT = 32
+
+
+def _tapered_along(canvas: np.ndarray, samples, options: BrushStrokeOptions) -> DamageRect:
+    """The same line with the brush's taper at both ends."""
+    from Imervue.paint.tapered_stroke import TaperedStroke
+    stroke = TaperedStroke(options)
+    stroke.begin(canvas, *samples[0])
+    for x, y in samples[1:]:
+        stroke.extend(canvas, x, y)
+    stroke.end(canvas, *samples[-1])
+    return from_dab_result(stroke.stroke_damage)
 
 
 def stroke_along_path(
@@ -53,6 +66,8 @@ def stroke_along_path(
     samples = sample_path(path, samples_per_segment=samples_per_segment)
     if len(samples) < 2:
         return EMPTY_DAMAGE
+    if options.taper_start_px > 0 or options.taper_end_px > 0:
+        return _tapered_along(canvas, samples, options)
     spacing = options.spacing if options.spacing is not None else (
         spacing_from_brush(options.size, options.hardness)
     )
@@ -64,15 +79,22 @@ def stroke_along_path(
         int(options.color[2]),
     )
 
-    damage = EMPTY_DAMAGE
+    wash = StrokeWash() if needs_wash(options.opacity, options.blend_mode) else None
+
+    def stamp(x: float, y: float) -> DamageRect:
+        moved = kernel
+        if options.size > SOLID_TIP_MAX:
+            moved, x, y = subpixel_kernel(kernel, x, y)
+        return from_dab_result(lay_dab(
+            wash, canvas, x, y, moved, color_rgb,
+            opacity=options.opacity, flow=options.density,
+            blend_mode=options.blend_mode,
+            selection=options.selection,
+        ))
+
     last_x, last_y = samples[0]
     # Stamp the first sample exactly once.
-    damage = damage.union(from_dab_result(apply_dab(
-        canvas, last_x, last_y, kernel, color_rgb,
-        opacity=options.opacity,
-        blend_mode=options.blend_mode,
-        selection=options.selection,
-    )))
+    damage = stamp(last_x, last_y)
     accumulated = 0.0
     for sx, sy in samples[1:]:
         dx = sx - last_x
@@ -88,12 +110,7 @@ def stroke_along_path(
             t = 1.0 - (accumulated - spacing) / seg_length
             stamp_x = last_x + dx * t
             stamp_y = last_y + dy * t
-            damage = damage.union(from_dab_result(apply_dab(
-                canvas, stamp_x, stamp_y, kernel, color_rgb,
-                opacity=options.opacity,
-                blend_mode=options.blend_mode,
-                selection=options.selection,
-            )))
+            damage = damage.union(stamp(stamp_x, stamp_y))
             accumulated -= spacing
         last_x, last_y = sx, sy
     return damage

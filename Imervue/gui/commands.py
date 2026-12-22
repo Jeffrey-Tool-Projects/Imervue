@@ -14,14 +14,17 @@ only be searched in that language. This module supplies:
   search in English finds a command in any language.
 * :func:`install_palette_shortcut` — the palette key as a window shortcut,
   following Shortcut Settings when it is rebound.
+* :class:`PaletteButton` — the same palette as a button beside the main tabs.
 """
 from __future__ import annotations
 
 from collections.abc import Callable
 
+from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
-from PySide6.QtWidgets import QWidget
+from PySide6.QtWidgets import QToolButton, QWidget
 
+from Imervue.gui.tool_icons import tool_icon
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 PALETTE_ACTION = "command_palette"
@@ -114,6 +117,28 @@ def install_palette_shortcut(window: QWidget, open_palette: Callable[[], None]) 
     shortcut = QShortcut(_palette_sequence(), window)
     shortcut.activated.connect(open_palette)
     return shortcut
+
+
+class PaletteButton(QToolButton):
+    """Opens the Command Palette from any tab; its tooltip names the key now set for it."""
+
+    def __init__(self, open_palette: Callable[[], None], parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("commandSearch")
+        self._title = _lang().get("command_palette_title", "Command Palette")
+        self.setText(self._title)
+        self.setAccessibleName(self._title)
+        self.setIcon(tool_icon("search"))
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.setFocusPolicy(Qt.FocusPolicy.TabFocus)
+        self.clicked.connect(lambda _checked=False: open_palette())
+
+    def event(self, event: QEvent) -> bool:
+        """Read the key when the tooltip is about to show: Shortcut Settings may have changed it."""
+        if event.type() == QEvent.Type.ToolTip:
+            key = shortcut_text(PALETTE_ACTION)
+            self.setToolTip(f"{self._title} ({key})" if key else self._title)
+        return super().event(event)
 
 
 def refresh_palette_shortcut(shortcut: QShortcut | None) -> None:

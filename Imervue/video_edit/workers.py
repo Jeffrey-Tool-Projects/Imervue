@@ -1,9 +1,10 @@
-"""Background ffmpeg runs of the Video Edit tab: reading a source, and exporting.
+"""Background ffmpeg runs: reading a source, and exporting a video.
 
 Both run ffmpeg as a child process on a ``QThread`` and report back with one
-terminal signal. An export writes to a temporary file beside the target and
-moves it into place only when ffmpeg succeeds, so a failed or cancelled run
-never leaves half a video or replaces an earlier one. ``abort`` stops the
+terminal signal. :class:`FfmpegExportWorker` is what every video export shares;
+:class:`ExportWorker` is the Video Edit tab's. An export writes to a temporary
+file beside the target and moves it into place only when ffmpeg succeeds, so a
+failed or cancelled run never leaves half a video or replaces an earlier one. ``abort`` stops the
 child process; it only touches thread-safe state, so it may be called from
 any thread.
 """
@@ -16,6 +17,7 @@ import sys
 import tempfile
 import time
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
@@ -120,21 +122,21 @@ class ProbeWorker(QThread):
         self.done.emit(self._source, probe, "")
 
 
-class ExportWorker(QThread):
-    """Run one export; ``progress`` carries 0-100, ``done`` (ok, path or error) ends it."""
+class FfmpegExportWorker(QThread):
+    """One video export; ``progress`` carries 0-100, ``done`` (ok, path or error) ends it.
+
+    A subclass says how to make the file in :meth:`_encode`.
+    """
 
     progress = Signal(int)
     done = Signal(bool, str)
 
-    def __init__(self, source: str, output: str, segments: tuple[Segment, ...],
-                 settings: VideoExportSettings, probe: ProbeResult) -> None:
+    def __init__(self, source: str, output: str) -> None:
         super().__init__()
         self._source = source
         self._output = output
-        self._segments = segments
-        self._settings = settings
-        self._probe = probe
         self._aborted = False
+        self._percent = -1
         self._proc: subprocess.Popen | None = None
         # Background Jobs shows the export, its progress and result, and can cancel it.
         self.job_state = JobState([source])
@@ -151,7 +153,7 @@ class ExportWorker(QThread):
         terminate_process(self._proc)
 
     def _cancel_requested(self) -> bool:
-        """Cancel from the tab, or from Background Jobs (which only asks)."""
+        """Cancel from its own window, or from Background Jobs (which only asks)."""
         if not self._aborted and (self.job_state.cancelled or self.isInterruptionRequested()):
             self.abort()
         return self._aborted
@@ -164,7 +166,7 @@ class ExportWorker(QThread):
         except (OSError, VideoEditError) as exc:
             logger.warning("Video export to %s failed: %s", self._output, exc)
             error = str(exc)
-        except Exception as exc:  # noqa: BLE001 - the tab waits for this signal
+        except Exception as exc:  # noqa: BLE001 - the window waits for this signal
             logger.exception("Video export to %s failed", self._output)
             error = str(exc) or type(exc).__name__
         if self._aborted:
@@ -183,20 +185,26 @@ class ExportWorker(QThread):
         self.done.emit(True, self._output)
 
     def _encode(self, partial: str) -> str | None:
-        """Run ffmpeg into ``partial``; return None on success, else the error text."""
-        ffmpeg = find_ffmpeg()
-        if not ffmpeg:
-            return NO_FFMPEG
-        command = export_command(ffmpeg, self._source, partial, self._segments,
-                                 self._settings, self._probe)
-        duration_s = output_duration_s(self._segments, self._settings.speed)
+        """Write the video to ``partial``; return None on success, else the error text."""
+        raise NotImplementedError
+
+    def _report(self, fraction: float) -> None:
+        """Tell the window and Background Jobs how far the export is, once per percent."""
+        percent = int(fraction * _PERCENT)
+        if percent != self._percent:
+            self._percent = percent
+            self.job_state.progress(min(percent, _PERCENT), _PERCENT)
+            self.progress.emit(percent)
+
+    def _run_ffmpeg(self, command: list[str], drive: Callable[[subprocess.Popen], None],
+                    **popen) -> str | None:
+        """Run ``command`` while ``drive`` reads or feeds it; return None or the error text."""
         # stderr goes to a file: a pipe nobody reads fills up and stalls ffmpeg.
         with tempfile.TemporaryFile() as stderr:
             self._proc = subprocess.Popen(  # nosec B603  # fixed argv, no shell
-                command, stdout=subprocess.PIPE, stderr=stderr, stdin=subprocess.DEVNULL,
-                text=True, encoding="utf-8", errors="replace", **_process_options())
+                command, stderr=stderr, **popen, **_process_options())
             try:
-                self._follow_progress(self._proc, duration_s)
+                drive(self._proc)
                 code = self._proc.wait()
             finally:
                 terminate_process(self._proc)
@@ -207,16 +215,33 @@ class ExportWorker(QThread):
         logger.warning("ffmpeg exited with %s: %s", code, tail)
         return tail or f"ffmpeg exited with {code}"
 
-    def _follow_progress(self, proc: subprocess.Popen, duration_s: float) -> None:
-        last = -1
+
+class ExportWorker(FfmpegExportWorker):
+    """Export the Video Edit tab's segments."""
+
+    def __init__(self, source: str, output: str, segments: tuple[Segment, ...],
+                 settings: VideoExportSettings, probe: ProbeResult) -> None:
+        super().__init__(source, output)
+        self._segments = segments
+        self._settings = settings
+        self._probe = probe
+
+    def _encode(self, partial: str) -> str | None:
+        ffmpeg = find_ffmpeg()
+        if not ffmpeg:
+            return NO_FFMPEG
+        command = export_command(ffmpeg, self._source, partial, self._segments,
+                                 self._settings, self._probe)
+        return self._run_ffmpeg(command, self._follow_progress, stdout=subprocess.PIPE,
+                                stdin=subprocess.DEVNULL, text=True,
+                                encoding="utf-8", errors="replace")
+
+    def _follow_progress(self, proc: subprocess.Popen) -> None:
+        """Read ffmpeg's own progress lines until it ends or the export is cancelled."""
+        duration_s = output_duration_s(self._segments, self._settings.speed)
         for line in proc.stdout:
             if self._cancel_requested():
                 return
             fraction = progress_fraction(line, duration_s)
-            if fraction is None:
-                continue
-            percent = int(fraction * _PERCENT)
-            if percent != last:
-                last = percent
-                self.job_state.progress(min(percent, _PERCENT), _PERCENT)
-                self.progress.emit(percent)
+            if fraction is not None:
+                self._report(fraction)

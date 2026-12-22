@@ -15,7 +15,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QPointF, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtGui import QPainter, QPen
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -61,7 +61,6 @@ class _CurveCanvas(QWidget):
             [0.0, 0.0], [1.0, 1.0],
         ]
         self._drag_idx: int | None = None
-        self._stroke_color = QColor(230, 230, 230)
 
     def points(self) -> list[tuple[float, float]]:
         return [(float(x), float(y)) for x, y in self._points]
@@ -95,13 +94,13 @@ class _CurveCanvas(QWidget):
         _ = event
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor(30, 30, 30))
+        painter.fillRect(self.rect(), self.palette().base())
         self._draw_grid(painter)
         self._draw_curve(painter)
         self._draw_handles(painter)
 
     def _draw_grid(self, painter: QPainter) -> None:
-        pen = QPen(QColor(70, 70, 70))
+        pen = QPen(self.palette().mid().color())
         pen.setWidth(1)
         painter.setPen(pen)
         for i in range(1, 4):
@@ -115,7 +114,7 @@ class _CurveCanvas(QWidget):
 
     def _draw_curve(self, painter: QPainter) -> None:
         from Imervue.image.tone_curve import build_lut
-        pen = QPen(self._stroke_color)
+        pen = QPen(self.palette().text().color())
         pen.setWidth(2)
         painter.setPen(pen)
         lut = build_lut([tuple(p) for p in self._points])
@@ -131,8 +130,8 @@ class _CurveCanvas(QWidget):
             prev = pt
 
     def _draw_handles(self, painter: QPainter) -> None:
-        painter.setPen(QPen(QColor(255, 255, 255), 1))
-        painter.setBrush(QColor(80, 160, 240))
+        painter.setPen(QPen(self.palette().text().color(), 1))
+        painter.setBrush(self.palette().highlight())
         for x, y in self._points:
             c = self._to_canvas(x, y)
             painter.drawEllipse(c, self._HANDLE_RADIUS, self._HANDLE_RADIUS)

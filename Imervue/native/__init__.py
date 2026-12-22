@@ -176,7 +176,7 @@ def diffuse(image: np.ndarray, mask: np.ndarray, iterations: int) -> np.ndarray 
 
 def _grow4(mask: np.ndarray, radius: int, *, shrink: bool) -> np.ndarray:
     """Pack the mask 64 pixels per word, step it in C++, unpack it."""
-    h, w = mask.shape
+    w = mask.shape[1]
     packed = np.packbits(_as_u8(mask), axis=1, bitorder="little")
     words = -(-w // 64)
     if packed.shape[1] != words * 8:

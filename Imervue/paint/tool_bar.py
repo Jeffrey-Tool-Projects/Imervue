@@ -48,9 +48,12 @@ from Imervue.paint.selection import SELECTION_MODES
 from Imervue.paint.tools_menu import tool_shortcut
 from Imervue.paint.tool_icons import tool_icon
 from Imervue.paint.tool_palette import ToolPalette
+from Imervue.system.ui_scale import scaled_px
 
 if TYPE_CHECKING:
     from Imervue.paint.tool_state import ToolState
+
+_GROUP_GAP_PX = 6
 
 
 # ---------------------------------------------------------------------------
@@ -165,6 +168,7 @@ class _OptionsScroll(QScrollArea):
 
     def __init__(self, stack):
         super().__init__()
+        self.setObjectName("paintOptionsScroll")
         self.setFrameShape(QFrame.Shape.NoFrame)
         self.setWidgetResizable(True)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -292,7 +296,7 @@ class PaintOptionsBar(QToolBar):
         self._brush_opacity.valueChanged.connect(self._on_brush_opacity)
         self._brush_opacity.setToolTip(lang.get(
             "paint_brush_opacity_tooltip",
-            "Per-dab paint coverage (0–100%)",
+            "The most one stroke covers, however often it overlaps itself (0–100%)",
         ))
         _add_slider(row, lang.get("paint_brush_opacity", "Opacity:"), self._brush_opacity, "%")
 
@@ -558,9 +562,11 @@ def _add_slider(row, name: str, slider: QSlider, unit: str = "") -> None:
     value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
     value.setText(f"{slider.value()}{unit}")
     slider.valueChanged.connect(lambda n: value.setText(f"{n}{unit}"))
+    row.addSpacing(scaled_px(_GROUP_GAP_PX))          # each value belongs to the slider before it
     row.addWidget(label)
     row.addWidget(slider)
     row.addWidget(value)
+    row.addSpacing(scaled_px(_GROUP_GAP_PX))
 
 
 def _slider(lo: int, hi: int, value: int) -> QSlider:

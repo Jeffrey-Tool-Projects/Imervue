@@ -70,20 +70,14 @@ class StatusLineMixin:
             segments.append(autosave_segment)
         canvas = getattr(self, "_canvas", None)
         if canvas is not None and hasattr(canvas, "document"):
-            from Imervue.paint.document_status import document_status
+            from Imervue.paint.document_status import document_status, short_status
             status = document_status(canvas)
             if status.autosave in {"pending", "failed"}:
                 segments.append(lang.get(
                     f"paint_document_autosave_{status.autosave}", status.autosave,
                 ))
             if hasattr(self, "_tab_dirty"):
-                from pathlib import Path
-                label = (lang.get("paint_tab_tooltip_modified", "Modified — unsaved")
-                         if self._tab_dirty.get(canvas, False)
-                         else lang.get("paint_document_clean", "No unsaved changes"))
-                name = (Path(status.saved_path).name if status.saved_path
-                        else lang.get("paint_document_not_saved", "Not saved"))
-                segments.append(f"{label} · {name}")
+                segments.append(short_status(status, self._tab_dirty.get(canvas, False), lang))
         return "    ".join(segments)
 
     @staticmethod
@@ -328,22 +322,24 @@ _AUTOSAVE_JUST_NOW_SEC = 5
 
 
 def _autosave_label(elapsed: float, lang: dict) -> str:
-    """Return the coarsest "Saved …" label that fits ``elapsed`` seconds.
+    """Return the coarsest age of the recovery copy that fits ``elapsed`` seconds.
+
+    It never says just "saved": the document's own file is not touched by an autosave.
 
     Pulled out as a module-level pure function so the unit suite can
     exercise every boundary (just-now / seconds / minutes / hours)
     without constructing a workspace.
     """
     if elapsed < _AUTOSAVE_JUST_NOW_SEC:
-        return lang.get("paint_status_autosaved_just_now", "Saved just now")
+        return lang.get("paint_status_autosaved_just_now", "Recovery copy: just now")
     if elapsed < _AUTOSAVE_MINUTE_SEC:
         return lang.get(
-            "paint_status_autosaved_seconds", "Saved {n}s ago",
+            "paint_status_autosaved_seconds", "Recovery copy: {n}s ago",
         ).format(n=int(elapsed))
     if elapsed < _AUTOSAVE_HOUR_SEC:
         return lang.get(
-            "paint_status_autosaved_minutes", "Saved {n}m ago",
+            "paint_status_autosaved_minutes", "Recovery copy: {n}m ago",
         ).format(n=int(elapsed // _AUTOSAVE_MINUTE_SEC))
     return lang.get(
-        "paint_status_autosaved_hours", "Saved {n}h ago",
+        "paint_status_autosaved_hours", "Recovery copy: {n}h ago",
     ).format(n=int(elapsed // _AUTOSAVE_HOUR_SEC))

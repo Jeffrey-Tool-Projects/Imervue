@@ -10,7 +10,6 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from Imervue.image.recipe import Recipe
-from Imervue.multi_language.language_wrapper import language_wrapper
 
 
 class DevelopAdjustmentsMixin:
@@ -40,26 +39,14 @@ class DevelopAdjustmentsMixin:
         self._refresh_labels()
 
     def _refresh_labels(self) -> None:
-        lang = language_wrapper.language_word_dict
-        self._exposure_label.setText(
-            f"{lang.get('develop_exposure', 'Exposure')}: {self._current.exposure:+.2f}"
-        )
-        bri = int(self._current.brightness * 100)
-        con = int(self._current.contrast * 100)
-        sat = int(self._current.saturation * 100)
-        self._brightness_label.setText(
-            f"{lang.get('develop_brightness', 'Brightness')}: {bri:+d}"
-        )
-        self._contrast_label.setText(
-            f"{lang.get('develop_contrast', 'Contrast')}: {con:+d}"
-        )
-        self._saturation_label.setText(
-            f"{lang.get('develop_saturation', 'Saturation')}: {sat:+d}"
-        )
-        for field_name, i18n_key, fallback in self._ADVANCED_SLIDERS:
-            value_pct = int(round(getattr(self._current, field_name) * 100))
-            title = lang.get(i18n_key, fallback)
-            self._adv_labels[field_name].setText(f"{title}: {value_pct:+d}")
+        """Show each adjustment's value beside its name; plain 0 while unchanged."""
+        exposure = self._current.exposure
+        self._exposure_label.setText(f"{exposure:+.2f}" if exposure else "0")
+        labels = {"brightness": self._brightness_label, "contrast": self._contrast_label,
+                  "saturation": self._saturation_label, **self._adv_labels}
+        for field_name, label in labels.items():
+            value = int(round(getattr(self._current, field_name) * 100))
+            label.setText(f"{value:+d}" if value else "0")
 
     def _make_advanced_handler(self, field_name: str) -> Callable[[int], None]:
         """Return a slider handler that writes to ``self._current.<field_name>``."""

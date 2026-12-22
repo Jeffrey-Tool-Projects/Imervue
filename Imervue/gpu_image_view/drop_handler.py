@@ -10,11 +10,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from Imervue.gui.browse_controls import show_folder_location
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
-
-_FOLDER_LABEL_KEY = "main_window_current_folder_format"
-_FOLDER_LABEL_FALLBACK = "Current Folder: {path}"
 
 
 def handle_drop(view: GPUImageView, event) -> None:
@@ -44,14 +43,9 @@ def _open_dropped_folder(view: GPUImageView, folder: str) -> None:
     from Imervue.user_settings.user_setting_dict import user_setting_dict
 
     mw = view.main_window
-    lang = mw.language_wrapper.language_word_dict
     mw.tree.set_root_path(folder)
     open_path(main_gui=view, path=folder)
-    mw.filename_label.setText(
-        lang.get(_FOLDER_LABEL_KEY, _FOLDER_LABEL_FALLBACK).format(path=folder)
-    )
-    if hasattr(mw, "breadcrumb"):
-        mw.breadcrumb.set_path(folder)
+    show_folder_location(mw, folder)
     add_recent_folder(folder)
     user_setting_dict["user_last_folder"] = folder
     mw.watch_folder(folder)

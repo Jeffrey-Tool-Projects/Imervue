@@ -1,16 +1,14 @@
 """Keyboard focus-cursor helpers for the GPU thumbnail wall.
 
 Pure-Python helpers extracted from ``GPUImageView`` so the focus-cursor
-movement, the scroll-to-reveal math, and the focused-tile rectangle are
-unit-testable without a live OpenGL context or any Qt widget. The view owns
-the ``focused_tile_index`` state; the keyboard handler calls these to move it
-and keep it on screen, and the grid renderer calls :func:`focus_tile_rect` to
-locate the highlight.
+movement and the scroll-to-reveal math are unit-testable without a live OpenGL
+context or any Qt widget. The view owns the ``focused_tile_index`` state; the
+keyboard handler calls these to move it and keep it on screen.
 
 The wall lays tiles out by a *flat* index that wraps across rows, so Left /
 Right step one tile (wrapping at row edges, like a file manager) while Up /
 Down move a whole row. A larger ``grid_offset_y`` pushes tiles *down*, matching
-the renderer's ``y = row * cell + grid_offset_y`` placement.
+the placement in :mod:`Imervue.gpu_image_view.tile_viewport`.
 """
 from __future__ import annotations
 
@@ -93,21 +91,3 @@ def scroll_offset_to_reveal(
     if tile_bottom > view_height:
         return grid_offset_y - (tile_bottom - view_height)
     return grid_offset_y
-
-
-def focus_tile_rect(
-    focus_index: int,
-    cols: int,
-    cell: float,
-    tile_extent: float,
-    grid_offset_x: float,
-    grid_offset_y: float,
-) -> tuple[float, float, float, float] | None:
-    """Return ``(x0, y0, x1, y1)`` of the focused tile, or ``None`` if unfocused."""
-    if focus_index < 0:
-        return None
-    safe_cols = cols if cols > 0 else 1
-    row, col = divmod(focus_index, safe_cols)
-    x0 = col * cell + grid_offset_x
-    y0 = row * cell + grid_offset_y
-    return x0, y0, x0 + tile_extent, y0 + tile_extent

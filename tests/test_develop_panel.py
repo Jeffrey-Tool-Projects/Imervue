@@ -13,6 +13,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMainWindow, QSplitter
 
+from Imervue.gui.bipolar_slider import BipolarSlider
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import RecipeStore
 
@@ -216,19 +217,35 @@ class TestLabels:
         p, _ = panel
         p.bind_to_path(str(sample_file))
         p._brightness.setValue(50)
-        assert "+50" in p._brightness_label.text()
+        assert p._brightness_label.text() == "+50"
+        assert p._contrast_label.text() == "0"          # an unchanged one shows no sign
 
     def test_exposure_label_shows_decimals(self, panel, sample_file):
         p, _ = panel
         p.bind_to_path(str(sample_file))
         p._exposure.setValue(125)
-        assert "1.25" in p._exposure_label.text() or "+1.25" in p._exposure_label.text()
+        assert p._exposure_label.text() == "+1.25"
+        p._exposure.setValue(0)
+        assert p._exposure_label.text() == "0"
 
     def test_negative_brightness_shows_minus(self, panel, sample_file):
         p, _ = panel
         p.bind_to_path(str(sample_file))
         p._brightness.setValue(-40)
-        assert "-40" in p._brightness_label.text()
+        assert p._brightness_label.text() == "-40"
+
+    def test_every_adjustment_is_named_and_fills_from_zero(self, panel):
+        p, _ = panel
+        sliders = [p._exposure, p._brightness, p._contrast, p._saturation,
+                   *p._adv_sliders.values()]
+        names = [s.accessibleName() for s in sliders]
+        assert all(names) and len(set(names)) == len(names)
+        assert all(isinstance(s, BipolarSlider) for s in sliders)
+
+    def test_brush_names_carry_no_emoji(self, panel):
+        p, _ = panel
+        assert p._brush_buttons["pen"].text() == "Pen"
+        assert all(b.text().isascii() for b in p._brush_buttons.values())
 
 
 # ======================================================================
@@ -983,7 +1000,7 @@ class TestDrawingPropertyPairs:
         assert (p._width_slider.value(), p._width_spin.value()) == (3, 3)
         assert (p._opacity_slider.value(), p._opacity_spin.value()) == (100, 100)
         assert p._opacity_spin.suffix() == " %"
-        assert p._width_spin.maximumWidth() == 60
+        assert p._width_spin.minimumWidth() == p._opacity_spin.minimumWidth()      # they line up
 
     def test_width_slider_updates_spin_without_a_canvas(self, panel):
         p, _ = panel

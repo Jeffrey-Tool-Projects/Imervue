@@ -15,6 +15,7 @@ from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QPainter
 
 from Imervue.gpu_image_view.osd_text import favorites_set
+from Imervue.system.themes import active_colours
 from Imervue.system.ui_scale import scaled_px
 from Imervue.gpu_image_view.overlay_style import _ERROR_PANEL_RGBA, _FONT_SEGOE_UI
 from Imervue.gpu_image_view.tile_badges import (
@@ -28,6 +29,7 @@ from Imervue.gpu_image_view.tile_badges import (
     paint_rating_badge,
     paint_stack_badge,
 )
+from Imervue.gpu_image_view.tile_viewport import viewport_for
 from Imervue.gpu_image_view.tile_wall_loading import (
     should_show_wall_loading,
     spinner_dots,
@@ -49,6 +51,16 @@ _MISSING_PANEL_RGBA = (50, 50, 50, 215)
 logger = logging.getLogger("Imervue.overlay_tiles")
 
 
+def caption_span(x0: float, x1: float, box: float) -> tuple[float, float]:
+    """``(left, width)`` a name may use under a thumbnail drawn from *x0* to *x1*.
+
+    That is the whole square (side *box*) the photo stands in, so the name of a
+    narrow portrait photo is not cut off sooner than that of a landscape one.
+    """
+    width = max(box, x1 - x0)
+    return (x0 + x1 - width) / 2, width
+
+
 class OverlayTilesMixin:
     """Tile-wall overlay layers and the placeholder repaint pump."""
 
@@ -59,17 +71,15 @@ class OverlayTilesMixin:
         font.setPixelSize(scaled_px(13))
         painter.setFont(font)
         fm = painter.fontMetrics()
+        painter.setPen(QColor(active_colours().text))
+        box = viewport_for(view).box
 
         for x0, _y0, x1, y1, path in view.tile_rects:
-            name = Path(path).stem
-            tw = x1 - x0
-            elided = fm.elidedText(name, Qt.TextElideMode.ElideRight, int(tw))
-            tx = int(x0 + (tw - fm.horizontalAdvance(elided)) / 2)
+            left, width = caption_span(x0, x1, box)
+            elided = fm.elidedText(Path(path).stem, Qt.TextElideMode.ElideRight, int(width))
+            tx = int(left + (width - fm.horizontalAdvance(elided)) / 2)
             ty = int(y1 + fm.ascent() + 2)
             if ty < view.height() + fm.height():
-                painter.setPen(QColor(0, 0, 0, 180))
-                painter.drawText(tx + 1, ty + 1, elided)
-                painter.setPen(QColor(220, 220, 220))
                 painter.drawText(tx, ty, elided)
 
     def draw_tile_badges(self, painter: QPainter):  # pragma: no cover - GL paint
@@ -127,7 +137,9 @@ class OverlayTilesMixin:
         for dot_x, dot_y, dot_radius, alpha in spinner_dots(
             center_x, center_y, radius, phase,
         ):
-            painter.setBrush(QColor(200, 200, 200, alpha))
+            dot = QColor(active_colours().muted)
+            dot.setAlpha(alpha)
+            painter.setBrush(dot)
             painter.drawEllipse(
                 int(dot_x - dot_radius), int(dot_y - dot_radius),
                 int(dot_radius * 2), int(dot_radius * 2),
@@ -156,7 +168,7 @@ class OverlayTilesMixin:
         font.setPixelSize(scaled_px(14))
         painter.setFont(font)
         fm = painter.fontMetrics()
-        painter.setPen(QColor(200, 200, 200, 220))
+        painter.setPen(QColor(active_colours().text))
         top = int(center_y + radius + _WALL_LABEL_GAP)
         painter.drawText(
             int(center_x - fm.horizontalAdvance(text) / 2), top + fm.ascent(), text,
@@ -169,7 +181,7 @@ class OverlayTilesMixin:
         )
         font.setPixelSize(scaled_px(12))
         painter.setFont(font)
-        painter.setPen(QColor(200, 200, 200, 170))
+        painter.setPen(QColor(active_colours().muted))
         margin = 24
         painter.drawText(
             margin, top + fm.height() + 6, max(1, view.width() - 2 * margin), 64,

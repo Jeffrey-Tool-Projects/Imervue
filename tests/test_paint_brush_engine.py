@@ -470,7 +470,7 @@ def test_start_taper_ramps_first_dab_softer_than_steady(blank_canvas):
 def test_no_start_taper_yields_uniform_alpha(blank_canvas):
     """Without taper_start_dabs the first and later dabs match."""
     stroke = BrushStroke(BrushStrokeOptions(
-        color=(255, 0, 0), size=3, opacity=1.0, hardness=1.0,
+        color=(255, 0, 0), size=4, opacity=1.0, hardness=1.0,
     ))
     stroke.begin(blank_canvas, 10, 10)
     first_alpha = int(blank_canvas[10, 10, 3])
@@ -498,7 +498,7 @@ def test_end_taper_buffers_and_fades_tail(blank_canvas):
 def test_no_end_taper_keeps_tail_at_full_alpha(blank_canvas):
     """Without taper_end_dabs the last dab is at full alpha."""
     stroke = BrushStroke(BrushStrokeOptions(
-        color=(255, 0, 0), size=3, opacity=1.0, hardness=1.0,
+        color=(255, 0, 0), size=4, opacity=1.0, hardness=1.0,
     ))
     stroke.begin(blank_canvas, 5, 30)
     stroke.end(blank_canvas, 55, 30)
@@ -532,9 +532,15 @@ class TestDabBbox:
         from Imervue.paint.brush_engine import dab_bbox
         assert dab_bbox((20, 30), (4, 4), 10, 8) == (8, 6, 12, 10, 0, 0, 4, 4)
 
-    def test_rounds_the_centre(self):
+    def test_an_odd_kernel_is_centred_on_the_pixel_the_point_lies_in(self):
         from Imervue.paint.brush_engine import dab_bbox
-        assert dab_bbox((20, 30), (3, 3), 10.6, 7.4)[:4] == (10, 6, 13, 9)
+        for x in (10.0, 10.4, 10.6, 10.99):
+            assert dab_bbox((20, 30), (3, 3), x, 7.4)[:4] == (9, 6, 12, 9)
+
+    def test_an_even_kernel_is_centred_on_the_nearest_line_between_pixels(self):
+        from Imervue.paint.brush_engine import dab_bbox
+        assert dab_bbox((20, 30), (4, 4), 10.4, 7.6)[:4] == (8, 6, 12, 10)
+        assert dab_bbox((20, 30), (4, 4), 10.5, 7.5)[:4] == (9, 6, 13, 10)
 
     def test_partial_clip_slices_the_kernel_to_match(self):
         from Imervue.paint.brush_engine import dab_bbox

@@ -211,7 +211,7 @@ def test_with_shortcut_skips_lookup_without_action_id():
 def test_blend_mode_combo_labels_and_data(qapp):
     from Imervue.paint.docks._helpers import _blend_mode_combo
     first = ts.BLEND_MODES[0]
-    combo = _blend_mode_combo({f"paint_blend_{first}": "FIRST"})
+    combo = _blend_mode_combo({f"paint_blend_{first}": "FIRST"}, ts.BLEND_MODES)
     try:
         assert [combo.itemData(i) for i in range(combo.count())] == list(ts.BLEND_MODES)
         assert combo.itemText(0) == "FIRST"

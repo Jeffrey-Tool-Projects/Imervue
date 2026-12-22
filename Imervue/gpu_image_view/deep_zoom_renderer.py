@@ -28,6 +28,7 @@ from OpenGL.GL import (
 )
 
 from Imervue.gpu_image_view.fit_view import canvas_size, minimap_visible, reserved_overlay_height
+from Imervue.system.themes import active_colours, rgb_floats
 from Imervue.gpu_image_view.deep_zoom_priority import prioritize_tiles
 from Imervue.gpu_image_view.minimap import minimap_geometry
 from Imervue.gpu_image_view.tile_grid_renderer import upload_minimap_texture
@@ -38,9 +39,6 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
 logger = logging.getLogger("Imervue.gpu_image_view.deep_zoom_renderer")
 
 MINIMAP_OPACITY = 0.85
-# Letterbox band fill — matches the GL clear colour so the reserved strip below
-# the image reads as background, not a visible bar.
-_LETTERBOX_RGBA = (0.1, 0.1, 0.1, 1.0)
 
 
 def letterbox_band_rect(canvas_w: float, canvas_h: float,
@@ -241,7 +239,9 @@ class DeepZoomRenderer:  # pragma: no cover - GL drawing path
                 return
             canvas_w, canvas_h = canvas_size(view)
             x0, y0, x1, y1 = letterbox_band_rect(canvas_w, canvas_h, reserved)
-            view.renderer.draw_colored_rect((x0, y0, x1, y1), _LETTERBOX_RGBA)
+            # The canvas colour, so the strip reads as background, not a visible bar.
+            band = (*rgb_floats(active_colours().canvas), 1.0)
+            view.renderer.draw_colored_rect((x0, y0, x1, y1), band)
         except Exception:  # never let the band break the overlays
             logger.exception("Letterbox band draw failed; skipping it this frame")
 

@@ -34,6 +34,7 @@ from Imervue.gui.muted_text import hint_style
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.image.shown import as_shown_8bit
 from Imervue.gui.file_filters import image_filter
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.library import reference_pins
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.image.formats import JPEG_EXTENSIONS
@@ -99,7 +100,7 @@ class ReferencePanelDialog(QDialog):
         preview = QLabel(lang.get("reference_panel_no_preview", "No reference selected."))
         preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         preview.setMinimumSize(*_PREVIEW_HINT)
-        preview.setStyleSheet("background:#1f1f1f;color:#999;")
+        on_photo_canvas(preview)
         return preview
 
     def _build_splitter(self) -> QSplitter:

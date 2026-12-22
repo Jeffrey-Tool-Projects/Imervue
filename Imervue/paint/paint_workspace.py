@@ -43,6 +43,7 @@ from Imervue.paint.manga_menu import populate_manga_menu
 from Imervue.paint.paint_menu_bar import build_paint_menu_bar
 from Imervue.paint.settings_menu import populate_settings_menu
 from Imervue.paint.tool_bar import PaintOptionsBar, PaintToolBar
+from Imervue.paint.timelapse_controller import TimelapseController
 from Imervue.paint.tool_dispatcher import DispatcherHooks, ToolDispatcher
 from Imervue.paint.tools_menu import populate_tools_menu
 from Imervue.paint.view_menu import populate_view_menu
@@ -292,6 +293,7 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
         self._maybe_offer_autosave_recovery()
         self.start_autosave()
         self._build_brush_kind_shortcuts()
+        self._timelapse = TimelapseController(self)
         from Imervue.paint.shortcut_registry import load_shortcuts
         self.apply_shortcut_registry(load_shortcuts())
 
@@ -315,8 +317,12 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
     def state(self) -> ToolState:
         return self._state
 
+    def timelapse(self) -> TimelapseController:
+        """File > Time-lapse: the recording of a canvas and its export."""
+        return self._timelapse
+
     def confirm_close(self) -> bool:
-        """Ask about unsaved tabs; True when the workspace may go away.
+        """Ask about unsaved tabs and recordings; True when the workspace may go away.
 
         On True it has stopped autosaving, saved the dock layout and deleted
         its own autosave snapshots (nothing is left to recover). The main
@@ -325,6 +331,8 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
         """
         if self._has_unsaved_tabs() and not self._confirm_discard_all_unsaved():
             return False
+        if not self._timelapse.confirm_close():
+            return False
         import contextlib
         # Stop the autosave timer so a queued tick can't fire on the torn-down
         # canvas after close.
@@ -332,6 +340,8 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
             self.stop_autosave()
         with best_effort("delete this workspace's autosave snapshots", logger):
             self.discard_own_autosaves()
+        with best_effort("delete the time-lapse recording", logger):
+            self._timelapse.drop()
         with contextlib.suppress(RuntimeError, OSError):
             self._save_dock_state()
         return True

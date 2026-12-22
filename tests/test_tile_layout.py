@@ -6,7 +6,9 @@ import pytest
 from Imervue.gpu_image_view.tile_layout import (
     DEFAULT_THUMBNAIL_SIZE,
     VALID_THUMBNAIL_SIZES,
+    centred_margin,
     clamp_grid_offset,
+    default_thumbnail_size,
     is_active_thumbnail_choice,
     plan_tile_size_change,
     resolve_thumbnail_size,
@@ -50,6 +52,22 @@ class TestTileGridLayout:
         draw_scale, cell, cols = tile_grid_layout(1920, 512, 1.0, 8, dpr)
         ref = tile_grid_layout(1920, 512, 1.0, 8, 1.0)
         assert (draw_scale, cell, cols) == ref
+
+
+class TestCentredMargin:
+    def test_spare_width_is_split_evenly(self):
+        # 3 cells of 264 whose last 8 px gap is not part of the wall: 784 px in 900.
+        assert centred_margin(900, 3, 264, 8) == pytest.approx(58)
+
+    def test_a_tile_wider_than_the_view_starts_at_the_left_edge(self):
+        assert centred_margin(100, 1, 264, 8) == pytest.approx(0)
+
+
+@pytest.mark.parametrize(("dpr", "size"), [
+    (0.0, 256), (1.0, 256), (1.49, 256), (1.5, 512), (3.0, 512)])
+def test_default_size_doubles_on_a_dense_screen(dpr, size):
+    assert default_thumbnail_size(dpr) == size
+    assert default_thumbnail_size(dpr) in VALID_THUMBNAIL_SIZES
 
 
 class TestClampGridOffset:

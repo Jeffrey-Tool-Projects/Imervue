@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import QLabel, QMainWindow
 
 from Imervue.paint import tool_state as ts
@@ -299,4 +299,27 @@ def test_every_tool_has_an_options_page(qapp, state):
         state.set_tool("select_quick")
         assert bar._stack.currentIndex() == bar._page_for_tool["select_rect"]  # noqa: SLF001
     finally:
+        bar.deleteLater()
+
+
+@pytest.mark.parametrize("bar_class", [PaintToolBar, PaintOptionsBar])
+def test_the_bars_share_the_windows_background(qapp, state, bar_class):
+    """The palette and the options strip used to sit on a grey block of their own."""
+    from PySide6.QtGui import QColor
+    from PySide6.QtWidgets import QScrollArea
+
+    from Imervue.system.modern_theme import MODERN_LIGHT, build_palette, build_stylesheet
+    bar = bar_class(state)
+    try:
+        bar.setPalette(build_palette(MODERN_LIGHT))
+        bar.setStyleSheet(build_stylesheet(MODERN_LIGHT))
+        bar.resize(bar.sizeHint().expandedTo(QSize(900, 40)) if bar_class is PaintOptionsBar
+                   else QSize(110, 900))
+        bar.show()
+        qapp.processEvents()
+        body = bar.findChild(QScrollArea).widget()
+        corner = body.grab().toImage().pixelColor(body.width() - 2, body.height() - 2)
+        assert corner == QColor(MODERN_LIGHT.window)
+    finally:
+        bar.close()
         bar.deleteLater()

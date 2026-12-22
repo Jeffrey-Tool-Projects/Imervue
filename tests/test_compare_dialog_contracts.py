@@ -21,6 +21,8 @@ from Imervue.gpu_image_view.actions.compare_dialog import (
     _ImageLabel,
     _SplitLabel,
 )
+from Imervue.system import themes
+from Imervue.system.modern_theme import MODERN_LIGHT, build_stylesheet
 
 
 @pytest.fixture(autouse=True)
@@ -70,30 +72,40 @@ def _wheel(delta_y: int) -> QWheelEvent:
     )
 
 
+@pytest.fixture
+def canvas(qapp, monkeypatch):
+    """The app in Modern Light; yields the colour around a picture as an RGB tuple."""
+    before = qapp.styleSheet()
+    monkeypatch.setitem(themes._active, "colours", MODERN_LIGHT)     # noqa: SLF001
+    qapp.setStyleSheet(build_stylesheet(MODERN_LIGHT))
+    yield QColor(MODERN_LIGHT.canvas).getRgb()[:3]
+    qapp.setStyleSheet(before)
+
+
 # ---------------------------------------------------------------------------
 # _ImageLabel
 # ---------------------------------------------------------------------------
 
 
-def test_image_label_paints_fitted_and_centred(qapp):
+def test_image_label_paints_fitted_and_centred(qapp, canvas):
     label = _ImageLabel()
     try:
         label._pixmap = _pixmap(40, 20, "red")  # noqa: SLF001
         img = _render(label)
         assert _rgb(img, 100, 100) == (255, 0, 0)
-        assert _rgb(img, 100, 20) == (26, 26, 26)
-        assert _rgb(img, 100, 180) == (26, 26, 26)
+        assert _rgb(img, 100, 20) == canvas
+        assert _rgb(img, 100, 180) == canvas
     finally:
         label.deleteLater()
 
 
-def test_image_label_paints_with_pan_and_zoom(qapp):
+def test_image_label_paints_with_pan_and_zoom(qapp, canvas):
     label = _ImageLabel()
     try:
         label._pixmap = _pixmap(40, 20, "red")  # noqa: SLF001
         label.sync_view(1.0, 30.0, 0.0)
         img = _render(label)
-        assert _rgb(img, 20, 100) == (26, 26, 26)
+        assert _rgb(img, 20, 100) == canvas
         assert _rgb(img, 40, 100) == (255, 0, 0)
         label.sync_view(2.0, 0.0, 0.0)
         img = _render(label)
@@ -102,13 +114,13 @@ def test_image_label_paints_with_pan_and_zoom(qapp):
         label.deleteLater()
 
 
-def test_image_label_without_pixmap_paints_background_only(qapp):
+def test_image_label_without_pixmap_paints_background_only(qapp, canvas):
     label = _ImageLabel()
     try:
         img = _render(label)
-        assert _rgb(img, 100, 100) == (26, 26, 26)
+        assert _rgb(img, 100, 100) == canvas
         label._pixmap = QPixmap()  # noqa: SLF001
-        assert _rgb(_render(label), 100, 100) == (26, 26, 26)
+        assert _rgb(_render(label), 100, 100) == canvas
     finally:
         label.deleteLater()
 
@@ -120,7 +132,7 @@ def test_image_label_defaults(qapp):
         assert label.alignment() == Qt.AlignmentFlag.AlignCenter
         assert (label.minimumWidth(), label.minimumHeight()) == (200, 200)
         assert label.hasMouseTracking()
-        assert "#1a1a1a" in label.styleSheet()
+        assert label.property("photoCanvas") is True
     finally:
         label.deleteLater()
 
@@ -212,22 +224,22 @@ def test_split_label_paints_a_left_b_right_and_handle(qapp):
         split.deleteLater()
 
 
-def test_split_label_letterboxes_on_dark_background(qapp):
+def test_split_label_letterboxes_on_the_theme_canvas(qapp, canvas):
     split = _SplitLabel()
     try:
         split._pm_a = _pixmap(20, 10, "red")  # noqa: SLF001
         split._pm_b = _pixmap(5, 5, "blue")  # noqa: SLF001
         img = _render(split)
-        assert _rgb(img, 40, 20) == (26, 26, 26)
+        assert _rgb(img, 40, 20) == canvas
         assert _rgb(img, 40, 100) == (255, 0, 0)
         assert _rgb(img, 160, 100) == (0, 0, 255)
-        assert _rgb(img, 160, 180) == (26, 26, 26)
+        assert _rgb(img, 160, 180) == canvas
     finally:
         split.deleteLater()
 
 
 @pytest.mark.parametrize("missing", ["a", "b", "null"])
-def test_split_label_without_pair_paints_background(qapp, missing):
+def test_split_label_without_pair_paints_background(qapp, canvas, missing):
     split = _split_label()
     try:
         if missing == "a":
@@ -237,8 +249,8 @@ def test_split_label_without_pair_paints_background(qapp, missing):
         else:
             split._pm_b = QPixmap()  # noqa: SLF001
         img = _render(split)
-        assert _rgb(img, 40, 160) == (26, 26, 26)
-        assert _rgb(img, 100, 10) == (26, 26, 26)
+        assert _rgb(img, 40, 160) == canvas
+        assert _rgb(img, 100, 10) == canvas
     finally:
         split.deleteLater()
 

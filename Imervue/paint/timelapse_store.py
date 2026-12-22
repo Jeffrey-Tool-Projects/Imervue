@@ -1,0 +1,214 @@
+"""The recorded changes of a Paint time-lapse, kept in a temporary folder on disk.
+
+A recording is the canvas as it was when it started, then one entry per
+change: the pixels that differ, as a small PNG in one append-only file, and
+how much drawing the change stands for. Hours of painting stay small that
+way, and any moment can be rebuilt at the full canvas size by laying the
+changes over each other (:meth:`TimelapseStore.replay`).
+
+Pure: no Qt. :meth:`TimelapseStore.append` runs on the recorder's writer
+thread and :meth:`TimelapseStore.replay` on the export's.
+"""
+from __future__ import annotations
+
+import io
+import logging
+import shutil
+import tempfile
+import time
+from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
+from pathlib import Path
+from threading import Lock
+
+import numpy as np
+from PIL import Image
+
+from Imervue.system.best_effort import best_effort
+
+logger = logging.getLogger("Imervue.paint.timelapse")
+
+FOLDER_PREFIX = "imervue_timelapse_"
+_LOG_NAME = "changes.bin"
+# A crash leaves its folder behind; one untouched this long belongs to nobody.
+_STALE_AFTER_S = 7 * 24 * 3600
+# Recording stops before it fills the disk the system also runs from.
+MIN_FREE_BYTES = 512 * 1024 * 1024
+_FREE_CHECK_BYTES = 16 * 1024 * 1024
+_OPAQUE = 255
+
+
+@dataclass(frozen=True, slots=True)
+class BrushMark:
+    """Where the brush was, in canvas pixels, and how wide."""
+
+    x: float
+    y: float
+    radius: float
+
+
+@dataclass(frozen=True, slots=True)
+class Change:
+    """One recorded change: its pixels in the file, its place and its share of the drawing."""
+
+    offset: int
+    size: int
+    corner: tuple[int, int]
+    canvas: tuple[int, int]
+    length: float
+    brush: BrushMark | None = None
+
+
+def on_paper(rgba: np.ndarray) -> np.ndarray:
+    """Lay straight-alpha RGBA pixels over white; video has no transparency."""
+    alpha = rgba[..., 3:].astype(np.uint16)
+    if alpha.min(initial=_OPAQUE) == _OPAQUE:
+        return rgba[..., :3].copy()
+    mixed = rgba[..., :3] * alpha + _OPAQUE * (_OPAQUE - alpha)
+    return ((mixed + _OPAQUE // 2) // _OPAQUE).astype(np.uint8)
+
+
+def changed_box(old: np.ndarray, new: np.ndarray) -> tuple[int, int, int, int] | None:
+    """``(x, y, width, height)`` around the pixels that differ, or None when none do."""
+    differs = (old != new).any(axis=2)
+    rows = np.flatnonzero(differs.any(axis=1))
+    if rows.size == 0:
+        return None
+    cols = np.flatnonzero(differs.any(axis=0))
+    x, y = int(cols[0]), int(rows[0])
+    return x, y, int(cols[-1]) - x + 1, int(rows[-1]) - y + 1
+
+
+def remove_stale_recordings(parent: str | None = None) -> int:
+    """Delete recordings a crashed session left behind; returns how many."""
+    removed = 0
+    oldest = time.time() - _STALE_AFTER_S
+    for folder in Path(parent or tempfile.gettempdir()).glob(f"{FOLDER_PREFIX}*"):
+        with best_effort("remove a leftover time-lapse recording", logger):
+            log = folder / _LOG_NAME
+            if (log if log.exists() else folder).stat().st_mtime < oldest:
+                shutil.rmtree(folder)
+                removed += 1
+    return removed
+
+
+class TimelapseStore:
+    """An append-only record of canvas changes that can be played back."""
+
+    def __init__(self, parent: str | None = None) -> None:
+        self.folder = Path(tempfile.mkdtemp(prefix=FOLDER_PREFIX, dir=parent))
+        self._path = self.folder / _LOG_NAME
+        self._path.touch()
+        self.changes: list[Change] = []
+        self._canvas: np.ndarray | None = None
+        self._written = 0
+        self._next_free_check = 0
+        self._lock = Lock()
+        self._users = 0
+        self._retired = False
+
+    # ---- writing ---------------------------------------------------------
+
+    def append(self, patch: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int], *,
+               length: float = 0.0, brush: BrushMark | None = None) -> bool:
+        """Record RGBA *patch* at *corner* of a ``(width, height)`` *canvas*.
+
+        Returns False, recording nothing, when no pixel changed. The first
+        patch, and the first after the canvas changed size, must cover it all.
+        """
+        paper = on_paper(patch)
+        height, width = paper.shape[:2]
+        if self._canvas is None or self._canvas.shape[1::-1] != canvas:
+            if (width, height) != canvas:
+                raise ValueError("a new canvas size needs the whole canvas")
+            self._write(paper, (0, 0), canvas, length, brush)
+            self._canvas = paper
+            return True
+        x, y = corner
+        view = self._canvas[y:y + height, x:x + width]
+        box = changed_box(view, paper)
+        if box is None:
+            return False
+        dx, dy, w, h = box
+        piece = paper[dy:dy + h, dx:dx + w]
+        self._write(piece, (x + dx, y + dy), canvas, length, brush)
+        view[dy:dy + h, dx:dx + w] = piece
+        return True
+
+    def _write(self, pixels: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int],
+               length: float, brush: BrushMark | None) -> None:
+        if self._written >= self._next_free_check:
+            if shutil.disk_usage(self.folder).free < MIN_FREE_BYTES:
+                raise OSError("the disk is almost full")
+            self._next_free_check = self._written + _FREE_CHECK_BYTES
+        packed = io.BytesIO()
+        Image.fromarray(pixels).save(packed, format="PNG", compress_level=1)
+        with self._path.open("ab") as log:
+            log.write(packed.getbuffer())
+        size = packed.tell()
+        self.changes.append(Change(self._written, size, corner, canvas, float(length), brush))
+        self._written += size
+
+    def finish(self) -> None:
+        """Nothing more is coming: let go of the writer's copy of the canvas."""
+        self._canvas = None
+
+    # ---- reading ---------------------------------------------------------
+
+    @property
+    def canvas_size(self) -> tuple[int, int] | None:
+        """``(width, height)`` of the canvas at the end, or None before the first entry."""
+        return self.changes[-1].canvas if self.changes else None
+
+    def replay(self, stops: Sequence[int]) -> Iterator[np.ndarray]:
+        """Yield the canvas as it was after ``stop`` entries, for each rising *stops*.
+
+        The yielded RGB array is reused: copy it to keep it.
+        """
+        canvas = np.empty((0, 0, 3), dtype=np.uint8)
+        done = 0
+        with self._path.open("rb") as log:
+            for stop in stops:
+                for change in self.changes[done:stop]:
+                    canvas = self._lay(log, change, canvas)
+                done = max(done, stop)
+                yield canvas
+
+    @staticmethod
+    def _lay(log, change: Change, canvas: np.ndarray) -> np.ndarray:
+        log.seek(change.offset)
+        with Image.open(io.BytesIO(log.read(change.size))) as image:
+            pixels = np.asarray(image.convert("RGB"))
+        height, width = pixels.shape[:2]
+        if canvas.shape[1::-1] != change.canvas:
+            return pixels.copy()
+        x, y = change.corner
+        canvas[y:y + height, x:x + width] = pixels
+        return canvas
+
+    # ---- lifetime --------------------------------------------------------
+
+    def acquire(self) -> None:
+        """Keep the files until :meth:`release`, even once the recording is dropped."""
+        with self._lock:
+            self._users += 1
+
+    def release(self) -> None:
+        """End one :meth:`acquire`; the last one deletes a dropped recording."""
+        with self._lock:
+            self._users -= 1
+            delete = self._retired and self._users <= 0
+        if delete:
+            self._delete()
+
+    def retire(self) -> None:
+        """Drop the recording: delete its files now, or when the last reader is done."""
+        with self._lock:
+            self._retired = True
+            delete = self._users <= 0
+        if delete:
+            self._delete()
+
+    def _delete(self) -> None:
+        with best_effort("delete a time-lapse recording", logger):
+            shutil.rmtree(self.folder)

@@ -2,7 +2,8 @@
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
+from PySide6.QtGui import QFontInfo
 from PySide6.QtWidgets import (
     QDockWidget, QLabel, QMainWindow, QPushButton, QToolButton, QVBoxLayout, QWidget,
 )
@@ -31,6 +32,31 @@ def test_existing_icons_follow_dark_and_light_palette_changes(qapp):
     qapp.setPalette(build_palette(MODERN_LIGHT))
     light = icon.pixmap(24, 24).toImage()
     assert dark != light
+
+
+def test_no_button_uses_an_icon_of_qts_own():
+    """Those are black, whatever the theme: invisible on the dark ones."""
+    from pathlib import Path
+
+    import Imervue
+    root = Path(Imervue.__file__).parent
+    users = [str(path.relative_to(root)) for path in root.rglob("*.py")
+             if ".standardIcon(" in path.read_text(encoding="utf-8")]
+    assert users == [], "use Imervue.gui.tool_icons.tool_icon instead"
+
+
+def test_a_quiet_icon_keeps_the_text_colour_when_checked(qapp):
+    from PySide6.QtGui import QIcon
+    from Imervue.gui.tool_icons import tool_icon as icon_for
+    qapp.setPalette(build_palette(MODERN_DARK))
+
+    def ink(icon, state):
+        return icon.pixmap(QSize(24, 24), QIcon.Mode.Normal, state).toImage()
+
+    off, on = QIcon.State.Off, QIcon.State.On
+    quiet, loud = icon_for("grid", quiet=True), icon_for("grid")
+    assert ink(quiet, on) == ink(quiet, off) == ink(loud, off)
+    assert ink(loud, on) != ink(loud, off)
 
 
 @pytest.mark.parametrize("area", [Qt.ToolBarArea.LeftToolBarArea, Qt.ToolBarArea.TopToolBarArea])
@@ -157,10 +183,9 @@ def test_browse_empty_states_and_recovery_actions(qapp):
 
 
 @pytest.mark.parametrize("percent", [100, 150])
-def test_tab_text_grows_with_window_and_ui_scale(qapp, monkeypatch, percent):
+def test_tab_text_is_one_step_above_the_body_text_at_any_width(qapp, monkeypatch, percent):
     from PySide6.QtWidgets import QTabWidget
     from Imervue.gui.tab_sizing import fit_tab_text
-    from Imervue.system.ui_scale import scaled_px
     from Imervue.user_settings.user_setting_dict import user_setting_dict
 
     monkeypatch.setitem(user_setting_dict, "ui_scale_percent", percent)
@@ -176,17 +201,19 @@ def test_tab_text_grows_with_window_and_ui_scale(qapp, monkeypatch, percent):
         host.resize(760, 360)
         viewport.show()
         qapp.processEvents()
-        small = bar.font().pixelSize()
-        assert small >= scaled_px(16)
+        body = QFontInfo(qapp.font()).pixelSize()
+        assert bar.font().pixelSize() == body + 1
         assert bar.usesScrollButtons()
         host.resize(1840, 480)
         qapp.processEvents()
         assert host.width() == 1840
-        assert bar.font().pixelSize() == small + 4
+        assert bar.font().pixelSize() == body + 1
         assert bar.tabRect(0).height() >= bar.fontMetrics().height()
-        host.resize(760, 360)
+        larger = qapp.font()
+        larger.setPixelSize(body + 6)               # the UI scale enlarges the application font
+        qapp.setFont(larger)
         qapp.processEvents()
-        assert bar.font().pixelSize() == small
+        assert bar.font().pixelSize() == body + 7
     finally:
         viewport.close()
         viewport.deleteLater()

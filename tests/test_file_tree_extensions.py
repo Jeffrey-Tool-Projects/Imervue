@@ -420,7 +420,7 @@ def test_sort_scope_direction_and_reset_visible(make_tree, tmp_path, qapp):
         assert controls.rect().contains(widget.geometry())
     reset.click()
     assert not scope.currentData()
-    assert not reset.isEnabled()
+    assert not reset.isEnabled() and reset.isHidden()      # nothing left to reset
     controls.deleteLater()
 
 
@@ -526,3 +526,31 @@ def test_a_folder_inside_the_root_is_selected_and_one_outside_moves_the_root(
     assert tree.isExpanded(model.index(str(root / "trip")))
     tree.show_folder(str(outside))
     assert Path(model.filePath(tree.rootIndex())) == outside
+
+
+def test_search_options_wait_for_a_search(make_tree, tmp_path):
+    """The search's folder and its subfolder switch stood under an empty search box."""
+    tree = make_tree(tmp_path)
+    panel = tree.create_search_controls()
+    search = tree._recursive_search
+    options = search.include.parentWidget()
+    assert options.isHidden()
+    tree.set_search_text("cat")
+    assert not options.isHidden()
+    tree.set_search_text("  ")
+    assert options.isHidden()
+    panel.deleteLater()
+
+
+def test_sorting_takes_two_rows(make_tree, tmp_path):
+    from PySide6.QtWidgets import QComboBox, QToolButton
+    controls = make_tree(tmp_path).create_sort_controls()
+    controls.resize(260, controls.sizeHint().height())
+    controls.layout().activate()
+    middle = {name: controls.findChild(kind, name).geometry().center().y() for kind, name in (
+        (QComboBox, "treeSortBy"), (QToolButton, "treeSortDirection"),
+        (QComboBox, "treeSortScope"), (QToolButton, "treeSortOptions"))}
+    assert abs(middle["treeSortBy"] - middle["treeSortDirection"]) <= 2
+    assert abs(middle["treeSortScope"] - middle["treeSortOptions"]) <= 2
+    assert middle["treeSortScope"] > middle["treeSortBy"]
+    controls.deleteLater()

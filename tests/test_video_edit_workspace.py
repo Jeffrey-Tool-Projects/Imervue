@@ -12,7 +12,7 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QImage
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QScrollArea
+from PySide6.QtWidgets import QFileDialog, QPushButton, QScrollArea
 
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit import workspace as vw
@@ -53,6 +53,22 @@ def test_starts_empty_with_editing_disabled(workspace):
     assert not workspace._export_button.isEnabled()          # noqa: SLF001
     assert not workspace._in_button.isEnabled()              # noqa: SLF001
     assert workspace._open_button.isEnabled()                # noqa: SLF001
+    assert "black" not in workspace._preview.styleSheet()    # noqa: SLF001
+
+
+@pytest.mark.parametrize(("index", "slot"), [(0, "choose_source"), (1, "load_viewer_video")])
+def test_the_empty_page_offers_both_ways_to_open_a_video(qapp, monkeypatch, index, slot):
+    called = []
+    monkeypatch.setattr(VideoEditWorkspace, slot, lambda self, *_: called.append(slot))
+    widget = VideoEditWorkspace(None, current_video=lambda: None)
+    try:
+        buttons = widget._placeholder.findChildren(QPushButton)      # noqa: SLF001
+        assert [b.property("primary") for b in buttons] == [True, False]
+        buttons[index].click()
+        assert called == [slot]
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
 
 
 def test_loading_starts_with_the_whole_video(workspace, tmp_path):
@@ -60,6 +76,7 @@ def test_loading_starts_with_the_whole_video(workspace, tmp_path):
     assert workspace.segments == (Segment(0, 3000),)
     assert workspace.probe == _PROBE
     assert workspace._placeholder.isHidden()                 # noqa: SLF001
+    assert "black" in workspace._preview.styleSheet()        # noqa: SLF001
     assert workspace._export_button.isEnabled()              # noqa: SLF001
     assert workspace._segment_list.count() == 1              # noqa: SLF001
     assert workspace._segment_list.item(0).text() == "1.  0:00.000 – 0:03.000  (3.0 s)"  # noqa: SLF001

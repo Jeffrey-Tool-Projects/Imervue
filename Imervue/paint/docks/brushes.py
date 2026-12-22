@@ -44,7 +44,7 @@ def _tipped_check(text: str, on_toggle, tooltip: str) -> QCheckBox:
 
 
 class BrushDock(QDockWidget):
-    """Brush kind, size, opacity, hardness, density, blend mode."""
+    """Brush kind, size, opacity, hardness, density, taper, dynamics and blend mode."""
 
     def __init__(self, state: ToolState, parent=None):
         lang = language_wrapper.language_word_dict
@@ -58,6 +58,7 @@ class BrushDock(QDockWidget):
         self._kind = self._build_kind_combo(lang)
         self._build_dab_controls(lang)
         self._build_dynamics_controls(lang)
+        self._build_taper_controls(lang)
         self._blend = self._build_blend_combo(lang)
         self._add_form_rows(form, lang)
 
@@ -123,7 +124,7 @@ class BrushDock(QDockWidget):
         ))
         self._opacity = self._percent_slider(100, self._on_opacity_changed, lang.get(
             "paint_brush_opacity_tooltip",
-            "Per-dab paint coverage (0–100%)",
+            "The most one stroke covers, however often it overlaps itself (0–100%)",
         ))
         self._hardness = self._percent_slider(80, self._on_hardness_changed, lang.get(
             "paint_brush_hardness_tooltip",
@@ -131,7 +132,7 @@ class BrushDock(QDockWidget):
         ))
         self._density = self._percent_slider(100, self._on_density_changed, lang.get(
             "paint_brush_density_tooltip",
-            "Per-dab opacity multiplier — lower deposits less ink per stamp",
+            "How much one dab lays down — lower builds up to the opacity more slowly",
         ))
 
     def _build_dynamics_controls(self, lang) -> None:
@@ -162,13 +163,37 @@ class BrushDock(QDockWidget):
             ),
         )
 
+    def _build_taper_controls(self, lang) -> None:
+        """Over how many pixels a stroke widens from a point and narrows to one."""
+        self._taper_start = self._length_box(self._on_taper_start_changed, lang.get(
+            "paint_brush_taper_start_tooltip",
+            "The line starts as a point and reaches its full width after this many pixels",
+        ))
+        self._taper_end = self._length_box(self._on_taper_end_changed, lang.get(
+            "paint_brush_taper_end_tooltip",
+            "The line narrows to a point over its last pixels, once you lift the pen",
+        ))
+        for box in (self._taper_start, self._taper_end):
+            box.setSpecialValueText(lang.get("paint_brush_taper_off", "Off"))
+
+    @staticmethod
+    def _length_box(on_change, tooltip: str) -> QSpinBox:
+        """A spin box for a length along the stroke, in pixels."""
+        box = QSpinBox()
+        box.setRange(0, ts.BRUSH_TAPER_MAX)
+        box.setSingleStep(5)
+        box.setSuffix(" px")
+        box.valueChanged.connect(on_change)
+        box.setToolTip(tooltip)
+        return box
+
     def _build_blend_combo(self, lang) -> QComboBox:
-        """Blend-mode combo listing every mode the dab compositor knows."""
-        combo = _blend_mode_combo(lang)
+        """Combo listing the blend modes, and Erase for the brushes that take away."""
+        combo = _blend_mode_combo(lang, ts.BRUSH_BLEND_MODES)
         combo.currentIndexChanged.connect(self._on_blend_changed)
         combo.setToolTip(lang.get(
             "paint_brush_blend_tooltip",
-            "Compositing mode applied at every dab — Normal is alpha-over",
+            "How a stroke mixes with what is under it — Normal covers it, Erase removes it",
         ))
         return combo
 
@@ -181,6 +206,8 @@ class BrushDock(QDockWidget):
             (lang.get("paint_brush_hardness", "Hardness:"), self._hardness),
             (lang.get("paint_brush_density", "Density:"), self._density),
             (lang.get("paint_brush_stabilizer", "Stabilizer:"), self._stabilizer),
+            (lang.get("paint_brush_taper_start", "Start taper:"), self._taper_start),
+            (lang.get("paint_brush_taper_end", "End taper:"), self._taper_end),
             (lang.get("paint_brush_scatter", "Scatter:"), self._scatter),
             (lang.get("paint_brush_color_jitter", "Colour jitter:"), self._color_jitter),
             ("", self._follow_tilt),
@@ -208,6 +235,8 @@ class BrushDock(QDockWidget):
             self._stabilizer.setValue(
                 int(round(self._state.brush.stabilizer * 100)),
             )
+            self._taper_start.setValue(self._state.brush.taper_start)
+            self._taper_end.setValue(self._state.brush.taper_end)
             self._scatter.setValue(
                 int(round(self._state.brush.scatter * 100)),
             )
@@ -250,6 +279,14 @@ class BrushDock(QDockWidget):
         if self._suspend:
             return
         self._state.set_brush(stabilizer=self._stabilizer.value() / 100.0)
+
+    def _on_taper_start_changed(self, length: int) -> None:
+        if not self._suspend:
+            self._state.set_brush(taper_start=length)
+
+    def _on_taper_end_changed(self, length: int) -> None:
+        if not self._suspend:
+            self._state.set_brush(taper_end=length)
 
     def _on_scatter_changed(self) -> None:
         if self._suspend:

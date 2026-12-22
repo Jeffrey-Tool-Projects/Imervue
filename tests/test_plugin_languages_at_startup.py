@@ -162,3 +162,14 @@ def test_the_spanish_plugin_registers_on_load_only_when_missing(monkeypatch, reg
         language_wrapper.plugin_languages["Spanish"] = "Español"
     SpanishTranslationPlugin(_main_window()).on_plugin_loaded()
     assert calls == ([] if registered else [SpanishTranslationPlugin])
+
+
+@pytest.mark.parametrize("key", [
+    "main_window_current_filename", "main_window_current_filename_format",
+    "main_window_current_folder_format", "image_filter_summary"])
+def test_the_spanish_plugin_keeps_strings_released_versions_show(key):
+    """It is downloaded on its own; 1.0.118 shows these in English when it lacks them."""
+    from Imervue.multi_language.english import english_word_dict
+    from spanish_translation.spanish import spanish_word_dict
+    assert key not in english_word_dict
+    assert spanish_word_dict[key]

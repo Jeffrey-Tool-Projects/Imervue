@@ -1,96 +1,43 @@
 Imervue-Benutzerhandbuch
 ========================
 
-Puppet und Desktop Pet verwenden das externe Paket Rigora. Imervue öffnet sie als Tabs über ``Tools`` > ``Workspaces`` und behält die bisherigen CLI/MCP-Befehle, liefert aber keine zweite Animationslaufzeit mit. Rigora wird aus seinem öffentlichen Repository (https://github.com/Jeffrey-Tool-Projects/Rigora) veröffentlicht, ohne PyPI-Release. Fehlt es, zeigen die Tabs Puppet und Desktop Pet einen Hinweis mit der Schaltfläche **Rigora installieren**: Sie lädt Rigora 0.1.1, festgelegt auf den Release-Commit, installiert es mit ``--no-deps`` (Imervue hängt bereits von allen Paketen ab, die Rigora braucht) und öffnet die Tabs, sobald die Installation fertig ist. Die Schaltfläche funktioniert in einer Quellinstallation und in der gepackten ausführbaren Datei; dort landet Rigora in ``lib/site-packages`` neben dem Programm. Aus einem Checkout können Sie stattdessen ``python -m pip install "../Rigora[gui]"`` in derselben Python-Umgebung ausführen und Imervue neu starten. Ohne Rigora bleibt der Rest von Imervue verfügbar. Rigora verwaltet eigene Einstellungen und einen eigenen Modell-Cache; der erste eingebettete Start übernimmt relevante bestehende Einstellungen, ohne die Einstellungsdatei zu teilen.
+Imervue ist ein Desktop-Programm für Ordner voller Bilder: Sie durchsuchen und sortieren sie,
+entwickeln sie, ohne die Originale anzutasten, malen, schneiden Videos und animieren eine 2D-Figur.
+Vier Tabs sind beim Start da, zwei weitere Arbeitsbereiche öffnen Sie über ``Tools`` > ``Workspaces``.
 
-Optionale C++-Kernel beschleunigen die Pixelarbeit von Paint und mehreren Werkzeugen: Pinselstriche, Fülleimer, **Auto-fill closed regions** und Grundfarben, Lasso-Auswahl, Bildnachzeichnung, Auswahl vergrößern / verkleinern / verfeinern und Ebenenkonturen, Copy-Move-Erkennung, Diffusions-Inpainting (Objektentfernung, Outpaint) und Seam Carving sowie die Entwicklungsregler von Modify – Weißabgleich, Belichtung, Lichter / Tiefen, Weiß / Schwarz, Helligkeit / Kontrast, Dynamik / Sättigung, Gradationskurve, Teiltonung, 3D-LUTs, lokale Masken, Tonwertkorrektur, Kanalmixer, Verlaufsumsetzung, Schwellenwert / Tontrennung, Blendenfleck, Filmkorn und Ebenenstapel (3–300× bei großen Bildern; ein 4K-Entwicklungsrezept etwa 20×). Die PyPI-Wheels für Windows x64, Linux x86_64 und macOS (Apple Silicon und Intel) unter Python 3.11–3.14 und die Windows-Programmdatei enthalten sie; andere Plattformen installieren das reine Python-Wheel. In einem Quellcode-Checkout erstellen Sie sie direkt im Quellbaum mit einem C++17-Compiler (unter Windows Visual Studio Build Tools): ``IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace``. Ohne sie verwendet Imervue denselben Python- / NumPy-Code mit identischen Ergebnissen; mit ``IMERVUE_NATIVE=0`` erzwingen Sie das.
+.. raw:: html
 
-Suchergebnisse im Dateibaum lassen sich mit Eingabe oder Doppelklick öffnen; das Anzeigen ihrer Position bleibt eine eigene Aktion. Dateinamen und relative Pfade sind getrennt dargestellt, und Ergebnisse lassen sich ohne Löschen der Suchanfrage einklappen. Oberhalb des Baums stehen der globale oder ordnerbezogene Geltungsbereich, verständliche Sortierrichtungen für Datum und Größe sowie eine sichtbare Rücksetzfunktion. Die Suche zeigt Ordner und Unterordnerumfang; die unabhängigen Bildfilter zeigen einzeln entfernbare Bedingungen, Trefferzahlen und einen Hinweis, wenn ein ausdrücklich geöffnetes Bild trotz fehlender Übereinstimmung erhalten bleibt.
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
 
-Modify unterscheidet Original überschreiben und Kopie speichern und zeigt das Ziel. Auch beim Zuschneiden wird angegeben, ob das Original geschrieben wird. Nur lesbare Quellformate verwenden eine Kopie; bei Schreibfehlern bleiben Änderungen erhalten, erfolgreiche Speichervorgänge nennen den tatsächlichen Pfad. Bei der Übergabe an Paint lassen sich Original oder aktuelles Entwicklungsergebnis in voller Qualität sowie ausdrücklich die Übernahme von Anmerkungen wählen. Es entsteht ein neues Dokument; bestehende Paint-Dokumente und Rückgängig-Verläufe bleiben erhalten. Vor dem Überschreiben fragt Modify nach; mit **Don't ask again** entfällt die Frage, und ``File`` > ``Preferences`` > **Confirmations** stellt sie wieder. ``Ctrl+S`` überschreibt, ``Ctrl+Shift+S`` speichert eine Kopie. Noch nicht gespeicherte Anmerkungen bleiben beim Wechsel zu einem anderen Bild bei ihrem Bild und kehren mit ihm zurück. Beim Schließen fragt Imervue nach, wenn Anmerkungen ungespeichert sind oder Stapelaufträge oder ein Videoexport noch laufen.
-
-Die Statusleiste öffnet Background Jobs und zeigt laufende und fehlgeschlagene Aufträge. Puppet-Aufnahmen und Bildschirmaufnahmen behalten dort Ausgabepfade oder Fehlerdetails; Ergebnis oder Ordner können später geöffnet werden. Aufzeichnungen bieten keine unpassende Wiederholung an. Die Webcam zeigt tatsächliches Starten, Laufen, Stoppen und Fehler mit Gerätewahl, erneutem Versuch und Diagnose; die Installation wird bei fehlenden Abhängigkeiten angeboten. Die Befehlspalette erklärt nicht verfügbare Befehle und bevorzugt zuletzt oder häufig verwendete Befehle.
-
-Fehlgeschlagene Bildexporte aus Paint und MCP erhalten die bisherige Zieldatei. Puppet-Stapelexporte trennen kollidierende Bewegungsnamen und melden Aufnahmefehler. Die Bibliothekswartung entfernt nur nachweislich fehlende Einträge innerhalb lesbarer Bibliothekswurzeln. Hintergrundspeicherungen überschreiben keine gleichzeitigen Profiländerungen. Das Abbrechen einer Installation oder von Auto-Tag beendet die Hintergrundarbeit; das Schließen eines Fensters stoppt auch dessen Puppet- und Pet-Dienste. Webgalerien und WebDAV kodieren Dateinamen korrekt. Ungültige Dokumente, Sitzungen und VTS-Anfragen liefern Fehler. Für MCP-Rahmen gilt dieselbe Ausgabegrenze von 100 Millionen Pixeln wie für andere begrenzte Bildwerkzeuge. Paketierte Builds behalten die native OpenGL-Plattform des Systems bei.
-
-Eine GPU-beschleunigte Bild-Workstation, die **vier Hauptregisterkarten** bereitstellt, dazu
-zwei Arbeitsbereiche, die über ``Tools`` > ``Workspaces`` geöffnet werden. Der Großteil dieses
-Handbuchs ist um diese sechs Abschnitte herum strukturiert.
+`Einführungsfilm ansehen <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (gut eine Minute, ohne Ton, auf Englisch)
 
 .. list-table::
    :header-rows: 1
    :widths: 18 82
 
    * - Tab
-     - Funktion
+     - Wofür er da ist
    * - **Imervue**
-     - Bildbibliothek durchsuchen, anzeigen, organisieren, durchsuchen und in
-       Stapeln verarbeiten. Siehe *Bilder öffnen*, *Bilder durchsuchen* und *Bilder organisieren*.
+     - Bilder durchsuchen, ansehen, organisieren und finden, dazu Stapelverarbeitung. Siehe
+       *Bilder öffnen*, *Bilder durchsuchen* und *Bilder organisieren*.
    * - **Modify**
-     - Nicht-destruktive Entwicklungs-Pipeline — Schieberegler, Kurven, LUTs,
-       Masken, Retusche, Multi-Bild. Siehe *Bilder bearbeiten (Modify-Tab)*.
+     - Ein Foto mit Reglern, Kurven, LUTs und Masken entwickeln und Anmerkungen einzeichnen. Siehe
+       *Bilder bearbeiten (Modify-Tab)*.
    * - **Paint**
-     - Voll ausgestattetes Raster-Mal-Studio mit Brushes, Layern, Animation,
-       Manga-Werkzeugen, PSD-I/O. Siehe *Paint-Arbeitsbereich (Paint-Tab)*.
+     - Mit Brushes und Layern malen, Comics zeichnen und Frames animieren. Siehe
+       *Paint-Arbeitsbereich (Paint-Tab)*.
    * - **Video Edit**
-     - Ein Video in Segmente schneiden und als MP4, WebM, GIF oder Audio exportieren —
-       Geschwindigkeit, Drehung, Größe, Überblendungen und Lautstärke. Siehe
+     - Ein Video in Segmente schneiden und exportieren. Siehe
        *Video-Edit-Arbeitsbereich (Video-Edit-Tab)*.
    * - **Puppet**
-     - Von Grund auf neu entwickelter 2D-Rigging-Puppet-Animator — Meshes,
-       Deformer, Parameter, Motions, Physik; geöffnet über ``Tools`` > ``Workspaces``. Siehe
-       *Puppet-Arbeitsbereich (Puppet-Tab)*.
+     - Eine 2D-Figur riggen und animieren. Siehe *Puppet-Arbeitsbereich (Puppet-Tab)*.
    * - **Desktop Pet**
-     - Rahmenloses, transparentes Always-on-Top-Overlay, das dieselben
-       ``.puppet``-Rigs auf Ihrem Desktop mit Live-Treibern (Idle / Blink / Mic /
-       Webcam / Drag-Track) laufen lässt; geöffnet über ``Tools`` > ``Workspaces``. Siehe
+     - Diese Figur auf Ihrem Desktop zeigen. Siehe
        *Desktop-Pet-Arbeitsbereich (Desktop-Pet-Tab)*.
 
-Die Abschnitte *Erste Schritte*, *Tastenkürzel-Referenz*, *Referenz der Menüs Image, Library und Tools*,
-*Plugin-System*, *Kommandozeilen-Verwendung* und *MCP-Server* sind übergreifend — sie gelten
-für alle davon.
-
-**Puppet** und **Desktop Pet** sind beim Start keine Tabs: ``Tools`` > ``Workspaces`` öffnet jeden der beiden als Tab, der beim ersten Mal aufgebaut wird. Die Schließen-Schaltfläche seines Tabs nimmt nur den Tab weg — der Workspace, ein ungespeichertes Puppet und ein laufendes Desktop-Pet bleiben erhalten, und das Menü holt denselben Tab zurück. Keiner der beiden wird geladen, bevor Sie ihn öffnen, sodass Imervue schneller startet und weniger Speicher braucht; ein Desktop-Pet, das beim Start erscheinen soll, erscheint weiterhin beim Start. Die frühere Einstellung ``File`` > ``Preferences`` > **Optional tabs** gibt es nicht mehr.
-
-Die Thumbnail-Wand schafft Platz für neue GPU-Texturen, indem sie zuerst Kacheln außerhalb des Bildausschnitts entfernt. Sichtbare Kacheln bleiben erhalten und das Speicherbudget wird eingehalten. Kacheln, die nur den Rand berühren, reservieren keine Kapazität.
-
-Darstellung, Thumbnail-Anfragen und Texturfreigabe nutzen denselben sichtbaren Rasterbereich mit einer zusätzlichen Zeile/Spalte. Normale Thumbnail-Größen werden bei Bedarf dekodiert; höchstens so viele Aufgaben wie Worker im Thumbnail-Pool laufen gleichzeitig. Scrollen ersetzt noch nicht gestartete Anfragen. Der Vollauflösungsmodus entdeckt über Zellgrenzen reichende Bilder mit begrenzter Hintergrundarbeit. Der Fortschritt zählt den aktuellen Ausschnitt und gezielte Anfragen. Die Rückkehr aus Deep Zoom behält den warmen Cache und die Rasterposition.
-
-Das Vorladen benachbarter Bilder berücksichtigt tatsächliche Pyramidenbytes und Reservierungen laufender Dekodierungen. Alle offenen Ansichtsfenster teilen sich gleichmäßig 20% des physischen RAM (256 MiB–8 GiB); ohne optionale Speichererkennung gilt ein gemeinsames Ersatzbudget von 2 GiB. Abgebrochene Dekodierungen geben ihre Reservierung erst nach ihrem Ende frei; beim Öffnen eines wegen des Budgets übersprungenen Bildes wird regulär im Vordergrund geladen. Das RAM-Budget ist vom GPU-Texturbudget getrennt und begrenzt weder den gesamten Prozess noch das Vordergrundbild.
-
-Modify zeigt während der Anpassung eine Vorschau mit geringerer Auflösung im Hintergrund und berechnet nach einer Pause die volle Qualität, damit die Bedienung reagiert. Schnelle Änderungen und Bildwechsel verwerfen ältere Ergebnisse; Anmerkungskoordinaten behalten die volle Bildgröße. Speichern und destruktive Effekte schließen zuerst die Berechnung in voller Qualität ab.
-
-Das Abbrechen oder Schließen eines laufenden Hintergrundwerkzeugs kehrt sofort zurück. Der Dialog zeigt den Abbruch an und sperrt seine Bedienung, bis die aktuell nicht unterbrechbare Arbeit und die Bereinigung beendet sind; danach schließt er mit dem ursprünglichen Ergebnis. Bei normalem Abschluss kann kurz die Abschlussphase erscheinen. Nach erneutem Öffnen kommen keine alten Ergebnisse an. Beim endgültigen Beenden wartet die Anwendung auf das sichere Ende verbliebener Arbeit.
-
-Unter ``Library`` > ``Workflow`` > ``Background Jobs`` sehen Sie Batch-Exporte, Bibliotheksscans, KI-Vergrößerung/gemeinsame Plugin-Transformationen und Plugin-Downloads aller Fenster. Gespeicherte Ausgaben und Fehlergründe bleiben nach dem Schließen des ursprünglichen Dialogs erhalten. Abbrechen ist kooperativ; laufende Operationen bleiben bis zum tatsächlichen Ende erhalten. Wiederholen startet einen neuen Versuch nur für fehlgeschlagene Einträge und bewahrt erfolgreiche Ausgaben. Ein Plugin-Download ist ein atomarer Installationsauftrag. Das Panel zeigt höchstens 500 Details, Fehler zuerst; der vollständige Bericht speichert alle Ergebnisse als JSON. Abgeschlossene Einträge löschen gibt deren Historie frei.
-
-In Paint öffnet ``Ctrl + O`` Dateien im Format PNG, JPEG, WebP, TIFF, BMP, PSD oder ``.imervue``. Mit ``Ctrl + S`` speichern Sie die Datei, mit ``Ctrl + Shift + S`` wählen Sie Namen und Format. Ziehen Sie Dateien in Paint, um sie in eigenen Tabs oder als je eine zentrierte Ebene zu öffnen. Große Bilder werden an die Leinwand angepasst. Speichern Sie als ``.imervue``, um alle Änderungen zu erhalten. Alle speichern verarbeitet geänderte Tabs ohne Tabwechsel; Abbruch oder Fehler beendet die Folge und lässt ungespeicherte Dokumente offen. Beim Fensterschließen können alle gespeichert werden, beim Tabschließen der betroffene Tab. Undo/Redo nach dem Speichern markiert Änderungen erneut. Flache Bildexporte löschen diesen Status nicht. Tab- und Statushinweise zeigen Quelle, Dokumentziel, Export und Wiederherstellungsstatus/Zeit/Fehler. Öffnen und Ablegen schützen vorhandene Bearbeitungen. Der Speicherdialog beginnt dort, wo das Dokument zuletzt gespeichert wurde, oder neben dem Foto, aus dem es stammt, mit ``_edit`` im Namen, sodass Bestätigen das Foto nie ersetzt.
-
-Die Stapelkonvertierung liest geänderte Quellpfade neu ein. Prüfen Sie vor dem Entfernen der Originale die Ordner und die Anzahl. Die CLI meldet fehlende Dateien und verhindert das Überschreiben anderer Eingaben. Mit --dry-run entfällt auch der Ergebnisbericht.
-
-Bestätigen Sie die Neubelegung von Tastenkürzeln. Eigene Belegungen haben Vorrang vor den Standardaktionen für F1–F5 und F8. Der Videoeditor erhält den Tonversatz, sperrt Schnitte beim Export und zeigt die Exportsteuerung auch beim Scrollen an. Der Tastenkürzel-Editor hat ein Suchfeld für Aktionen und Tasten, und eine Schaltfläche **Clear** in jeder Zeile lässt die Aktion ohne Kürzel. Er führt auch die Tasten auf, die der Viewer selbst behandelt: F1–F5 und F8 weichen einer Belegung, ein einzelnes Esc, Enter oder eine Pfeiltaste lässt sich nicht belegen.
-
-``Library`` > ``Workflow`` > ``Photo Workflow`` verbindet Suche, Vergleich, Auswahl/Ablehnung, Entwicklungsvorgabe und Batch-Export. Library Search fügt markierte Ergebnisse hinzu, ohne Markierung alle; Suchabfrage und Ergebnisse bleiben beim Wiederöffnen erhalten. Pro Fenster bleiben Ordner übergreifende Reihenfolge, Häkchen, Filter und Vorgabennamen erhalten. Filter ändern nur die Anzeige: verborgene angehakte Fotos bleiben Bulk-Ziele und werden gezählt. Auswahl setzt das Häkchen, Ablehnung entfernt es ohne Löschen. Vergleichsvorschauen sind maximal 800 Pixel groß. Vorhandene Entwicklungsvorgaben und identische angehakte, nicht abgelehnte Exportquellen werden genutzt. Seiten zeigen 500 Einträge; externe Auswahländerungen werden vor Anwenden/Export synchronisiert. Workflow leeren setzt ausdrücklich zurück.
-
-Einzel-, Batch-Export und Konvertierung schreiben atomar; Pfade/Fehler bleiben in ``Background Jobs``. Batches benennen Konflikte um, auch beim gleichen Format; Einzelersatz verlangt Bestätigung. GUI-Metadaten erhalten sRGB ICC; Konvertierung bewahrt Beschreibungen, Export entfernt standardmäßig Positionen. CLI pro Bild: ``--output-conflict`` (``rename``, ``skip``, ``replace``), ``--export-metadata`` (``all``, ``no_location``, ``none``), JSON ``--result-report`` mit Ausgabelinks. Standard bleibt Überspringen/``--overwrite`` und bisheriger Encoder; explizite Metadaten können neu kodieren. ``strip`` entfernt immer Metadaten. Ctrl+C erhält fertige Ausgaben und meldet Abbruch. PDF, MP4 und Galeriedateien werden atomar veröffentlicht; Originalkopien behalten Metadaten. Batch Convert und Batch Export öffnen sich neben dem Fenster und starten mit den ausgewählten Fotos oder, ohne Auswahl, mit allen Fotos der Ansicht (Batch Convert nimmt auch einen Ordner); **Run in Background** blendet den Dialog aus, während der Auftrag weiterläuft, und danach zeigen **Open Output Folder** und **Show Failures**, wohin die Kopien gingen und welche Dateien fehlschlugen. Beide merken sich ihre Einstellungen.
-
-``Manage Plugins`` zeigt Ladefehler pro Fenster und gemeinsame Abhängigkeits-, Download-, Modell- und Backend-Zustände mit Gründen. Geladen bedeutet optionale Prüfung bei Nutzung; Tool-Ergebnisse enthalten Modell/Backend und CPU-Fallback. Downloads/Wiederholungen erhalten Installation, Modelle und Assets; parallele Installation desselben Plugins/Interpreters wird verweigert. Abbruch blockiert nicht; Importfehler melden keinen Erfolg. ``Reload Plugins`` liest neuen Code pro Fenster; GPU Develop erhält fremde Provider und braucht Plugin-API 3. Nach Download/Wiederholung jedes Fenster neu laden oder neu starten. Dort lässt sich ein Plugin abhaken, damit es nicht mehr geladen wird, ohne es zu löschen (nach **Reload Plugins** oder einem Neustart); Plugins, die nicht geladen werden konnten, nennt beim Öffnen des Fensters ein Hinweis mit **Details**.
-
-Die Thumbnail-Inventur läuft im Hintergrund; Lesen/Schreiben ist sofort möglich. Atomare Writes und Vordergrundänderungen gewinnen gegen veraltete Scandaten; Cache leeren umfasst ungescannte Dateien. Initialisierung entfernt alte NPY und gleicht Quota ab; Größen bleiben bis zum Ende vorläufig. Lesbare gesperrte Dateien zählen weiter und können Quota verhindern. Bei 100.000 Dateien liegt Konstruktor-p95 unter 10 ms; Inventurdauer/Mehrarbeit werden separat gemessen.
-
-Die Bibliothek sucht über eine separate schreibgeschützte WAL-Verbindung und liest bestätigte Daten während eines Scan-Batches. Notizen, hierarchische Tags, Auswahl und Alben verwenden pro Aufruf einen konsistenten Snapshot. Schreibzugriffe bleiben serialisiert; Rollback verwirft keine spätere Tag-Änderung. Fingerprint-Seiten geben den Leser frei; Schließen wartet auf aktive Abfragen. Schema 2 und bestehende Dateien bleiben kompatibel.
-
-GPU Develop bleibt optional für Batch-Export. Neue Dialoge wählen CPU; GPU unter Render on ausdrücklich auswählen. Gemischte GPU-Farboperationen können andere Bytewerte liefern; aktiver Threshold oder Posterize rendert das ganze Rezept auf CPU, damit Rundungsfehler nicht verstärkt werden. Modify und CPU-Export teilen die 8-Bit-sRGB-Pipeline; eingebettete Profile werden einmal normalisiert, Exporte erhalten sRGB außer bei entfernten Metadaten. Keine lineare HDR-/Wide-Gamut-Bearbeitung. wgpu bleibt optional im Plugin, ohne Modellgewichte; fehlende Geräte/Laufzeitfehler fallen auf CPU zurück. Messungen für 640k/24MP/60MP dokumentieren die Entscheidung für CPU-Vorschauen.
-
-Die Suchfilter sind in zwei beschrifteten Zeilen angeordnet und bieten eine Schaltfläche zum Zurücksetzen. Datumsangaben verwenden YYYY-MM-DD; ungültige Daten und umgekehrte Zeiträume werden erklärt und ignoriert. Eingegebene Tags bleiben bei der Rückkehr zu einem Ordner erhalten. Beim Start eines weiteren Scans bleibt dessen Fortschrittsanzeige sichtbar. Ziehen Sie den Griff oben an der linken Paint-Werkzeugleiste, um sie zu verschieben, an einem anderen Rand anzudocken oder frei schweben zu lassen. Ihre Position wird gespeichert; Reset Workspace Layout setzt sie nach links zurück. Standardmäßig ist nur die Namenssuche zu sehen: **More Filters** öffnet die Felder für Tag, Bewertung und Datum (die Wahl wird gemerkt), und aktive Filter bleiben in beiden Fällen als entfernbare Chips sichtbar. Jedes Datumsfeld hat eine Kalenderschaltfläche, um den Tag auszuwählen statt ihn zu tippen. Die Schaltfläche **Missing** erscheint nur, wenn Fotos der Liste nicht mehr existieren, mit ihrer Anzahl.
-
-Modern Dark und Modern Light bieten eine klarere Navigation, Panel-Flächen und Tastaturfokus. Paint nutzt eine scrollbare zweispaltige Symbolpalette; beim Überfahren erscheinen übersetzte Werkzeugnamen und Tastenkürzel, beim horizontalen Andocken entstehen zwei Zeilen. Der Inspektor über die volle Höhe zeigt Farbe, Pinsel, Ebenen und Materialien zuerst; Color channels klappt RGB/HSV-Regler aus. Leere Browseransichten bieten Ordner öffnen oder Filter löschen an. Gespeicherte Layouts bleiben erhalten; Window > Reset Workspace Layout übernimmt den neuen Inspektor. Die Einstellungen sind in Abschnitte mit einem Suchfeld gegliedert, und ein Theme gilt sofort bei der Auswahl (Abbrechen kehrt zurück). Hinweistext unter Bedienelementen folgt der Textfarbe des Themes und hält mindestens 4,5:1 Kontrast zum Fenster, sodass er auch in hellen Themes lesbar bleibt. Werkzeugleiste und Seitenpanels des Bildeditors übernehmen ebenfalls die Farben des Themes; nur das Grau um das Bild bleibt fest. Preferences > Browsing enthält außerdem Stack RAW+JPEG pairs und Auto-annotate Clipboard Images, die auch unter Library > Filter und im File-Menü bleiben. Schaltflächen, die nur ein Symbol zeigen, werden Bildschirmlesern mit ihrem Tooltip angesagt.
-
-Alle vier Tabs und beide Arbeitsbereiche verwenden das moderne Workspace-Design. Modify bietet eine kompakte Symbolpalette, getrennte Bereiche für Entwicklung und Anmerkungen sowie ausklappbare erweiterte Anpassungen. Puppet bietet eine Startkarte mit Aktionen, gebündelte Live-Steuerung und übersichtliche Parameter; die Bewegungswiedergabe erscheint nach dem Laden eines Rigs. Desktop Pet hält die Rig-Auswahl oben und gliedert die Einstellungen in vier scrollbar erreichbare Kategorien: Fenster, Live-Treiber, Pet-Skript und globale Tastenkürzel. Das Öffnen der Einstellungen allein erstellt kein Desktop-Overlay.
-
-Beim Bewegen des Mauszeigers über Bedienelemente, Workspace-Tabs, Menüs sowie Listen- oder Tabelleneinträge erscheinen Hinweise. Fehlende Hinweise werden in allen sechs Workspaces und später geöffneten Dialogen ergänzt; vorhandene Hilfetexte und Dateipfade bleiben erhalten. Zahlenfelder zeigen den gültigen Bereich, Menübefehle verfügbare Tastenkürzel. Erzeugte Hinweise folgen Änderungen an Beschriftung, Bereich und Sprache; Eingabewerte einschließlich Passwörtern werden nicht übernommen. Auch bei geöffnetem Paint bleiben beim Zurückkehren zur Anwendung die Aktualisierung des Ordnerbaums, die Tab-Navigation und die Kurzinfos bedienbar.
-
-Beim Öffnen von Ordnern werden aufeinanderfolgende Scan-Ergebnisse gebündelt, statt die Ansicht für jeden Block neu aufzubauen. Listenvergleiche nutzen indizierte Abfragen, Metadaten werden zunächst ohne Bildheader gelesen, und die verborgene Listenansicht wird erst bei Auswahl gefüllt. Erste Ergebnisse erscheinen weiterhin schrittweise, die endgültige Sortierung bleibt erhalten und bei leeren Ordnern endet die Aktivitätsanzeige nach dem Scan. Ordnervorschauen im Dateibaum wählen das erste Bild ohne vollständige Sortierung, nutzen höchstens zwei Worker und verzichten auf Abfragen benutzerdefinierter Systemordnersymbole, um konkurrierende Datenträgerzugriffe zu verringern.
+Neu bei Imervue? Lesen Sie *Erste Schritte* und schlagen Sie den Rest nach, wenn Sie ihn brauchen.
+Die Referenzkapitel am Ende führen jede Taste, jeden Menüeintrag, jede Kommandozeilen-Option und
+jedes MCP-Werkzeug auf.
 
 .. contents:: Inhaltsverzeichnis
    :depth: 2
@@ -98,30 +45,166 @@ Beim Öffnen von Ordnern werden aufeinanderfolgende Scan-Ergebnisse gebündelt, 
 
 ----
 
+Imervue installieren
+--------------------
+
+Imervue braucht Python 3.11 oder neuer und einen Grafiktreiber mit OpenGL. Auf einem Computer ohne
+OpenGL starten Sie es mit ``--software_opengl``. Installieren Sie es von PyPI::
+
+   pip install Imervue
+   python -m Imervue
+
+Für Windows gibt es außerdem ein fertiges Programm, das kein Python braucht: Laden Sie
+``Imervue-windows-x64-<version>.zip`` von der
+`Release-Seite <https://github.com/Jeffrey-Tool-Projects/Imervue/releases>`_ herunter, entpacken Sie
+die Datei und starten Sie ``Imervue.exe``.
+
+Optionale Pakete
+^^^^^^^^^^^^^^^^
+
+Zum alltäglichen Durchsuchen und Entwickeln genügen die Pakete, die Imervue selbst installiert. Die
+folgenden ergänzen den Rest; fehlt eines, weist das Werkzeug, das es braucht, darauf hin und bietet
+oft gleich die Installation an.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 35 65
+
+   * - Paket
+     - Was es ergänzt
+   * - ``pillow-heif``, ``pillow-jxl-plugin``
+     - HEIC- / HEIF- und JPEG-XL-Dateien
+   * - ``opencv-python<5``
+     - HDR Merge, Panorama Stitch, Focus Stacking, Healing Brush, Rauschreduktion, Begradigen und
+       Face Detection
+   * - ``onnxruntime``, ``huggingface_hub``
+     - Semantic Search, CLIP-Labels in Auto-Tag und die KI-Modelle von AI Image Upscale
+   * - ``reportlab``
+     - Print Layout
+   * - ``sounddevice``
+     - Lip-Sync per Mikrofon für Puppets
+   * - ``mediapipe``
+     - Webcam-Tracking für Puppets, zusammen mit ``opencv-python``
+
+Kompilierte Kernel
+^^^^^^^^^^^^^^^^^^
+
+Für die Entwicklung, Paint und mehrere Werkzeuge gibt es die Berechnungen pro Pixel wahlweise auch in
+C++, bei großen Bildern 3- bis 300-mal schneller. Die PyPI-Pakete für Windows x64, Linux x86_64 und
+macOS unter Python 3.11 bis 3.14 enthalten diese Kernel, das Windows-Programm ebenfalls. In einem
+Quellcode-Checkout erstellen Sie sie mit einem C++17-Compiler (unter Windows Visual Studio Build
+Tools)::
+
+   IMERVUE_BUILD_NATIVE=1 python setup.py build_ext --inplace
+
+Ohne sie führt Imervue dieselben Schritte in Python aus, mit identischen Ergebnissen;
+``IMERVUE_NATIVE=0`` erzwingt das.
+
+Puppet und Desktop Pet (Rigora)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Puppet und Desktop Pet laufen mit `Rigora <https://github.com/Jeffrey-Tool-Projects/Rigora>`_, einem
+eigenen Paket, das nicht auf PyPI liegt. Fehlt es, zeigen beide Tabs die Schaltfläche
+**Install Rigora**: Sie lädt ein festgelegtes Release herunter, installiert es und öffnet den
+Arbeitsbereich. Das funktioniert auch im Windows-Programm; dort landet Rigora in
+``lib/site-packages`` neben dem Programm. In einem Checkout können Sie stattdessen
+``python -m pip install "../Rigora[gui]"`` ausführen und Imervue neu starten. Der Rest von Imervue
+funktioniert auch ohne Rigora.
+
+----
+
 Erste Schritte
 --------------
 
-Wenn Sie Imervue öffnen, sehen Sie drei Bereiche:
+1. Öffnen Sie einen Ordner über ``File`` > ``Open Folder`` oder ziehen Sie ihn auf das Fenster. Seine
+   Bilder erscheinen als Wand aus Miniaturansichten.
+2. Klicken Sie auf eine Miniaturansicht, um das Bild auf der ganzen Leinwand zu sehen. Das Mausrad
+   zoomt, Ziehen verschiebt den Ausschnitt, die Pfeiltasten führen zum nächsten Bild und ``Esc``
+   zurück zur Wand.
+3. Sortieren Sie die Bilder nebenbei: ``1`` bis ``5`` vergeben Sterne, ``P`` wählt aus (Pick),
+   ``Shift + X`` verwirft (Reject), und ``F1`` bis ``F5`` setzen eine Farbe. **More Filters** über der
+   Wand zeigt nur die Bilder, die Sie sehen möchten.
+4. Drücken Sie ``E`` oder öffnen Sie den Tab **Modify**, um ein Bild zu entwickeln oder mit
+   Anmerkungen zu versehen. Die Datei ändert sich nur, wenn Sie **Overwrite original** wählen;
+   **Save copy…** lässt sie unberührt.
+5. Um mehrere Bilder auf einmal zu exportieren, wählen Sie sie auf der Wand aus und öffnen dann per
+   Rechtsklick ``Batch Operations`` > ``Batch Export``.
 
-::
+Das Hauptfenster
+^^^^^^^^^^^^^^^^
 
-   +------------+----------------------+----------+
-   |  Ordner-   |                      |   EXIF-  |
-   |  baum      |   Bildbetrachter     | Seiten-  |
-   |            |                      |  leiste  |
-   +------------+----------------------+----------+
+- **Folders** (links): der Ordnerbaum. Klicken Sie auf einen Ordner, um die Bilder darin zu
+  durchsuchen.
+- **Mitte**: die Miniaturwand oder das geöffnete Bild. Die Zeile darüber enthält den Pfad des Ordners,
+  einen Regler für die Größe der Miniaturansichten und den Umschalter Grid / List.
+- **Image Info** (rechts): die Aufnahmedaten des geöffneten Bildes, seine Sterne, seine Notizen und
+  die Schaltflächen zum Bearbeiten der Metadaten.
+- **Statusleiste** (unten): Position im Ordner, Zoom, Abmessungen und Dateigröße des geöffneten Bildes
+  sowie die Schaltfläche **Background Jobs**.
+- **Menüleiste**: ``File``, ``Edit``, ``View``, ``Image``, ``Library``, ``Tools``, ``Plugins`` und
+  ``Help``. ``Alt`` mit dem unterstrichenen Buchstaben öffnet ein Menü. Paint hat eigene Menüs, dort
+  ist die Hauptmenüleiste ausgeblendet; ``View`` > ``Show Imervue Menu Bar`` in Paint holt sie zurück.
 
-- **Links**: Ordnerbaum. Klicken Sie auf einen Ordner, um die darin enthaltenen Bilder zu durchsuchen. Ein Ordner innerhalb des aktuellen obersten Ordners wird dort ausgewählt, statt selbst zum obersten zu werden, sodass Eltern- und Geschwisterordner sichtbar bleiben.
-- **Mitte**: Bildanzeigebereich. Zeigt alle Bilder als Miniaturansicht-Raster an.
-- **Rechts**: Bildinfo-Panel. Es zeigt Aufnahmeinformationen, Bewertung und Notizen des geöffneten Bildes an. Der Ordnerbaum und dieses Panel sind Docks: Ziehen Sie eine Titelleiste, um ein Panel zu verschieben, abzulösen oder als Tab zu stapeln, blenden Sie sie unter ``View`` > ``Panels`` ein oder aus, und ``Reset Panel Layout`` dort setzt jedes Panel zurück. Das Standard-Erscheinungsbild ist das Theme **Modern Dark**; ``Datei`` > ``Preferences`` bietet **Modern Light**, das Systemaussehen und vier weitere.
-- **Menüleiste**: Sie lautet ``File``, ``Edit``, ``View``, ``Image``, ``Library``, ``Tools``, ``Plugins`` und ``Help``. Alt mit dem unterstrichenen Buchstaben öffnet ein Menü (Alt+F für ``File``; auf Chinesisch, Japanisch und Koreanisch steht der Buchstabe hinter dem Namen, etwa ``檔案(F)``). ``Edit`` führt Rückgängig, Wiederholen, Kopieren, Einfügen, Alles auswählen, Löschen, Suchen und Gehe zu Bild mit ihren aktuellen Tasten auf und führt sie auf dem Imervue-Tab aus.
+Lassen Sie den Mauszeiger kurz auf einer Schaltfläche, einem Menü- oder einem Listeneintrag ruhen, um
+zu sehen, was dahintersteckt und welche Taste dazugehört.
 
-Imervue schreibt das Protokoll jeder Sitzung in ``imervue.log`` neben dem Programm (in ``%LOCALAPPDATA%\Imervue`` bzw. außerhalb von Windows in ``~/.cache/imervue``, wenn dieser Ordner schreibgeschützt ist). Das Protokoll der vorherigen Sitzung bleibt als ``imervue.previous.log`` erhalten, sodass nach einem Absturz das Protokoll, das ihn erklärt, noch vorhanden ist, sobald Imervue wieder läuft — hängen Sie beim Melden eines Problems beide an. ``Help`` > ``Generate Support Bundle…`` fragt nach einem Speicherort für eine ZIP-Datei mit beiden Logs, Systemangaben und Ihren Einstellungen ohne persönliche Pfade und Zugangsdaten.
+Panels, Themes und Einstellungen
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die Panels Folders und Image Info sowie die Panels Tools und Adjustments des Modify-Tabs lassen sich
+verschieben: Ziehen Sie eines an seiner Titelleiste an einen anderen Rand, auf ein anderes Panel oder
+aus dem Fenster heraus. ``View`` > ``Panels`` blendet sie ein und aus, und ``Reset Panel Layout`` dort
+bringt alles an seinen Platz zurück.
+
+``File`` > ``Preferences`` enthält das Theme, die Skalierung der Oberfläche, die Speichergrenze für die
+Grafikkarte und die Hilfen beim Durchsuchen; ganz oben steht ein Suchfeld. Es gibt sieben Themes:
+**Modern Dark** ist der Standard, **Modern Light** sein helles Gegenstück, und jedes Theme ist sofort
+zu sehen, wenn Sie es auswählen. **Confirmations** holt dort die Rückfragen zurück, die Sie mit
+**Don't ask again** abgeschaltet haben.
+
+``File`` > ``Profiles`` hält mehrere Sätze von Einstellungen nebeneinander bereit, zum Beispiel einen
+für die Arbeit und einen für zu Hause.
+
+Befehle finden
+^^^^^^^^^^^^^^
+
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: Die Command Palette mit den Filtern nach Bewertung
+
+``Ctrl + Shift + P`` oder die Suchschaltfläche neben den Tabs öffnet die **Command Palette**
+(Befehlspalette). Tippen Sie einen Teil des Namens ein, um einen Befehl auszuführen; jeder Menüeintrag
+steht dort mit seiner Taste, und der englische Name findet ihn in jeder Oberflächensprache. Ein
+Befehl, der gerade nicht möglich ist, nennt den Grund. Die Befehle, die Sie am häufigsten verwenden,
+stehen oben.
+
+Hintergrundjobs
+^^^^^^^^^^^^^^^
+
+Stapelexporte, Bibliotheksscans, KI-Vergrößerungen, Videoexporte und Plugin-Downloads laufen im
+Hintergrund, während Sie weiterarbeiten. Die Statusleiste zeigt, wie viele laufen oder fehlgeschlagen
+sind; ein Klick darauf oder ``Library`` > ``Workflow`` > ``Background Jobs`` zeigt die Einzelheiten:
+
+- die Dateien, die jeder Job geschrieben hat, und bei jeder fehlgeschlagenen den Grund
+- **Cancel** bricht ab, sobald der laufende Schritt beendet ist
+- **Retry failed items** führt nur die fehlgeschlagenen Einträge noch einmal aus
+- **Save full report** schreibt alle Ergebnisse in eine JSON-Datei
+
+Beim Schließen fragt Imervue nach, wenn noch ein Job läuft oder eine Anmerkung nicht gespeichert ist.
+
+Protokolle und Support
+^^^^^^^^^^^^^^^^^^^^^^
+
+Imervue schreibt für jede Sitzung ein Protokoll in ``imervue.log`` neben dem Programm oder, wenn dieser
+Ordner schreibgeschützt ist, in ``%LOCALAPPDATA%\Imervue`` (außerhalb von Windows in
+``~/.cache/imervue``). Das Protokoll der vorherigen Sitzung bleibt als ``imervue.previous.log``
+erhalten, ist also auch nach einem Absturz noch da. ``Help`` > ``Generate Support Bundle…`` speichert
+beide Protokolle, Systemangaben und Ihre Einstellungen als ZIP-Datei, ohne persönliche Pfade und
+Zugangsdaten. Hängen Sie diese Datei an, wenn Sie ein Problem melden.
 
 ----
 
 Bilder öffnen
--------------
+--------------
 
 .. list-table::
    :header-rows: 1
@@ -130,23 +213,42 @@ Bilder öffnen
    * - Methode
      - Vorgehen
    * - Ordner öffnen
-     - ``Datei`` > ``Ordner öffnen``, dann ein Verzeichnis wählen
+     - ``File`` > ``Open Folder``, dann ein Verzeichnis wählen
    * - Einzelnes Bild öffnen
-     - ``Datei`` > ``Datei öffnen``, dann eine Datei wählen
+     - ``File`` > ``Open File``, dann eine Datei wählen
    * - Drag & Drop
      - Bild oder Ordner direkt ins Fenster ziehen
    * - Aus Explorer öffnen
      - Bild rechtsklicken > ``Open with Imervue`` (Dateizuordnung erforderlich)
    * - Zuletzt geöffnete Dateien
-     - ``Datei`` > ``Zuletzt verwendet`` > Zuletzt verwendete Ordner / Zuletzt verwendete Bilder, um einen Ordner oder ein Bild wieder zu öffnen
+     - ``File`` > ``Recent`` > Zuletzt verwendete Ordner / Zuletzt verwendete Bilder, um einen Ordner oder ein Bild wieder zu öffnen
 
 Unterstützte Formate
-^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 - **Standard**: PNG, JPEG (.jpg, .jpeg, .jpe, .jfif, .jif), BMP, TIFF, WebP, GIF, APNG, SVG
 - **RAW**: CR2 / CR3 / CRW (Canon), NEF / NRW (Nikon), ARW / SRF / SR2 (Sony), DNG (Adobe), RAF (Fujifilm), ORF (Olympus / OM System), RW2 (Panasonic), RWL (Leica), PEF (Pentax), SRW (Samsung), 3FR (Hasselblad), IIQ (Phase One), MEF (Mamiya), MOS (Leaf), ERF (Epson), MRW (Minolta), KDC / DCR (Kodak)
 - **Moderne Formate**: AVIF (eingebaut); HEIC / HEIF mit dem optionalen ``pillow-heif``; JPEG XL mit dem optionalen ``pillow-jxl-plugin``
 - **Weitere**: ICO, TGA, DDS, QOI, JPEG 2000 (.jp2 / .j2k / .jpf / .jpx), Netpbm (PPM / PGM / PBM / PNM), PCX, PSD (das zusammengeführte Bild) — zum Ansehen; Drehen an Ort und Stelle und anderes Zurückschreiben werden abgelehnt, Änderungen gehen über Speichern unter / Export
+
+So werden Dateien gelesen
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+- **Farbe**: Ein Bild mit eingebettetem Farbprofil (Display P3 vom Handy, Adobe RGB, CMYK oder ein
+  Graustufenprofil) wird für die Anzeige nach sRGB umgerechnet. Bilder ohne Profil werden so gezeigt,
+  wie sie gespeichert sind.
+- **Ausrichtung**: Ein Foto, das die Kamera nur als gedreht markiert hat, erscheint überall aufrecht.
+- **16-Bit- und Gleitkomma-Graustufen**: Scans, Tiefenkarten und wissenschaftliche Aufnahmen zeigen
+  ihre echte Helligkeit, statt fast weiß oder schwarz zu erscheinen.
+- **Sehr große Bilder**: Wie groß ein Panorama sein darf, hängt vom Arbeitsspeicher des Computers ab;
+  bei 16 GB sind es etwa 1,4 Gigapixel.
+- **Beschädigte Dateien**: Ein JPEG, PNG, TIFF, GIF oder BMP, das vorzeitig endet, öffnet sich mit dem
+  Teil, der sich lesen ließ.
+- **Anderswo geänderte Dateien**: Speichert ein anderes Programm über ein Bild, zeigt Imervue die neue
+  Fassung innerhalb weniger Sekunden.
+- **Versteckte Dateien**: Dateien, die Windows als versteckt markiert, und Namen mit führendem Punkt
+  tauchen in Ordnern, Stapelwerkzeugen und Scans nicht auf. Öffnen Sie eine davon gezielt, wird sie
+  trotzdem angezeigt.
 
 ----
 
@@ -156,7 +258,11 @@ Bilder durchsuchen
 Miniaturansicht-Raster-Modus
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeigt.
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: Ein geöffneter Ordner auf der Miniaturwand, mit Bewertungen, Farbetiketten und Culling-Markierungen
+
+Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeigt. Jedes Foto steht
+direkt über seinem Dateinamen.
 
 .. list-table::
    :header-rows: 1
@@ -171,49 +277,73 @@ Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeig
    * - In Vollansicht wechseln
      - Linksklick auf eine Miniaturansicht
    * - Miniaturansichtgröße ändern
-     - Menü ``Miniaturansichtgröße`` > 128 / 256 / 512 / 1024 wählen, oder ``Ctrl`` + Mausrad über den Vorschaubildern
+     - Der Regler über den Fotos, ``Ctrl`` + Mausrad oder eine Größe im Menü ``View``
    * - Miniaturansichtdichte
-     - ``Miniaturansichtgröße`` > ``Dichte`` > Kompakt / Standard / Locker
+     - ``View`` > ``Thumbnail Density`` > Kompakt / Standard / Locker
    * - Hover-Vorschau-Popup
      - Cursor 500 ms auf einer Miniaturansicht ruhen lassen für eine größere Vorschau; in ``Preferences`` abschalten oder die Verzögerung ändern
    * - Mehrere Bilder auswählen
-     - Linksklicken und ziehen, um ein Auswahlrechteck aufzuziehen ; ``Ctrl``-Klick fügt ein Vorschaubild hinzu oder entfernt es, ``Shift``-Klick wählt die Reihe ab dem zuletzt angeklickten, ``Ctrl + A`` alle und ``Ctrl + Space`` das fokussierte. ``Delete`` löscht die Auswahl oder, ohne Auswahl, das Vorschaubild unter dem Zeiger, und ein Rechtsklick auf ein Vorschaubild öffnet dessen eigenes Menü
+     - Ein Rechteck darum aufziehen; ``Ctrl``-Klick fügt eine Miniaturansicht hinzu oder entfernt sie,
+       ``Shift``-Klick wählt die Reihe ab der zuletzt angeklickten, ``Ctrl + Space`` die fokussierte und
+       ``Ctrl + A`` alle
+   * - Löschen oder das Menü öffnen
+     - ``Delete`` löscht die Auswahl oder, ohne Auswahl, die Miniaturansicht unter dem Zeiger; ein
+       Rechtsklick öffnet das Menü der angeklickten Miniaturansicht
    * - Mit der Tastatur zwischen Miniaturansichten wechseln
      - Pfeiltasten bewegen einen Fokusrahmen und scrollen ihn in den sichtbaren Bereich; ``Enter`` öffnet das Bild
 
-Jede Miniaturansicht zeigt Status-Badges: einen farbigen Streifen am linken Rand (Farbetikett),
-ein Herz oben links (Favorit), einen Stern oben rechts (Lesezeichen) und Bewertungssterne
-unten links. Für noch ladende Miniaturansichten wird ein Spinner-Platzhalter gezeichnet. Ein gepicktes Vorschaubild trägt oben ein grünes ✓, ein verworfenes ein rotes ✕ und wird abgedunkelt; der Farbstreifen zeigt seinen Anfangsbuchstaben (R / Y / G / B / P), lesbar auch ohne Farbe.
+Die Markierungen auf einer Miniaturansicht zeigen, was Sie mit dem Bild gemacht haben:
+
+- ein farbiger Streifen mit dem Anfangsbuchstaben der Farbe am linken Rand: das Farbetikett
+- Sterne unten links: die Bewertung
+- ein Herz oben links: ein Favorit; ein Stern oben rechts: ein Lesezeichen
+- ein grünes ✓: ausgewählt (Pick); ein rotes ✕ auf abgedunkeltem Bild: verworfen (Reject)
+
+Die Filterzeile
+^^^^^^^^^^^^^^^
+
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: Die Miniaturwand, gefiltert auf fünf Sterne; die Bedingung steht als Chip unter dem Suchfeld
+
+Das Feld über den Miniaturansichten filtert den Ordner nach Dateinamen. **More Filters** öffnet weitere
+Felder für Tag, Bewertung und Datum; jedes Datumsfeld hat eine Kalenderschaltfläche. Jede aktive
+Bedingung erscheint als Chip, den Sie entfernen können, und **Clear filters** entfernt alle auf einmal.
+Auch die Bedingungen aus ``Library`` > ``Filter`` stehen hier und wirken mit den übrigen zusammen. Die
+Schaltfläche **Missing** erscheint, wenn Fotos der Liste nicht mehr auf der Festplatte liegen.
+
+Der Ordnerbaum
+^^^^^^^^^^^^^^
+
+Die Bedienelemente über dem Baum sortieren ihn nach Name, Datum, Größe oder Dateityp, und der Pfeil
+kehrt die Reihenfolge um. Das Menü daneben hält Ordner am Anfang, gibt dem aktuellen Ordner eine eigene
+Reihenfolge oder setzt sie zurück. ``Alt + Up`` wechselt in den übergeordneten Ordner.
+
+Tippen Sie in **Search file tree…**, um Dateien und Ordner nach Namen zu finden; mit
+**Include subfolders** wird auch in Ordnern gesucht, die Sie noch nicht geöffnet haben. ``Enter`` oder
+ein Doppelklick öffnet einen Treffer, und **Locate in tree** zeigt, wo er im Baum liegt.
 
 Listenmodus (Detailansicht)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Drücken Sie ``Ctrl + L``, um zwischen Miniaturansicht-Raster und einer sortierbaren Listenansicht
-mit folgenden Spalten umzuschalten: Vorschau · Etikett · Bewertung · Name · Auflösung · Größe · Typ · Geändert.
-Doppelklicken Sie eine Zeile (oder drücken Sie ``Enter``), um Deep Zoom zu öffnen; ``Esc`` führt
-zurück zur Liste. Miniaturansichten und Metadaten werden in einem Worker-Thread verzögert geladen,
-sodass auch sehr große Ordner reaktionsfähig bleiben.
+``Ctrl + L``, der Umschalter über den Fotos und ``View`` > ``Browse Mode`` wechseln zwischen dem Raster
+und einer Liste mit den Spalten Preview · Label · Rating · Name · Resolution · Size · Type · Modified.
+Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklick auf eine Zeile oder
+``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
 
 ``Delete`` entfernt die markierten Zeilen und ``Ctrl + Z`` holt sie zurück, und die Tasten für Bewertung (``1`` – ``5``), Favorit (``0``), Culling (``P`` / ``Shift + X`` / ``U``) und Farbe (``F1`` – ``F5``) markieren sie, wie im Grid; alle außer ``F1`` – ``F5`` folgen den Tastenkürzel-Einstellungen.
 
 Deep-Zoom-Modus
 ^^^^^^^^^^^^^^^
 
-Klicken Sie auf eine Miniaturansicht, um in den Deep-Zoom-Modus für hochwertige Einzelbildbetrachtung zu wechseln.
+Klicken Sie auf eine Miniaturansicht, um das Bild auf der ganzen Leinwand zu öffnen.
 
-Im Deep-Zoom-Modus erhält das Bild das ganze Fenster: Die Bereiche **Folders** und **Image Info** sowie die Filterzeile klappen zu kleinen Symbolschaltflächen neben dem Dateinamen ein – ein Klick holt den jeweiligen Bereich zurück, solange das Bild geöffnet bleibt –, und beim Verlassen des Deep Zoom kehrt jeder Bereich so zurück, wie er war. „An Fenster anpassen“ füllt die Zeichenfläche und vergrößert dabei auch kleinere Bilder; die Minimap erscheint erst, wenn Sie über das ganze Bild hinaus hineinzoomen.
+.. image:: ../../Description/Images/en/deepzoom.webp
+   :alt: Ein an das Fenster angepasstes Bild, darunter der Filmstreifen
 
-Auch Panoramen weit über Pillows Sicherheitsgrenze von 179 Megapixeln öffnen sich: Die Grenze richtet sich nach dem Arbeitsspeicher (bei 16 GB etwa 1,4 Gigapixel), und solche Riesen werden nacheinander dekodiert.
-
-Ein abgeschnittenes JPEG, PNG, TIFF, GIF oder BMP — ein abgebrochener Download oder Kopiervorgang, ein von einer defekten Speicherkarte gerettetes Foto — öffnet sich wie im Browser mit dem gelesenen Teil, statt gar nicht zu öffnen.
-
-Speichert ein anderes Programm über ein Bild — ein externer Editor, direkt oder indem es eine Kopie darüber umbenennt —, zeigt der Viewer die neue Fassung: das in Deep Zoom geöffnete Bild innerhalb einer Sekunde nach dem letzten Schreibvorgang, Miniaturen im Grid und Zeilen der Liste innerhalb weniger Sekunden.
-
-Ein 16-Bit-Graustufen-PNG oder -TIFF — ein Scan, eine Tiefenkarte, eine wissenschaftliche oder astronomische Aufnahme — und ein Gleitkomma-TIFF zeigen im Viewer, in Miniaturen, Vorschauen und Werkzeugen ihre echte Helligkeit statt fast weiß oder schwarz: 16-Bit-Werte werden über ihren ganzen Bereich skaliert, Gleitkommawerte von 0 bis 1 von Schwarz bis Weiß abgebildet und jeder andere Bereich gestreckt.
-
-Bilder mit eingebettetem Farbprofil – Display P3 vom Handy, Adobe RGB von Kameras, CMYK sowie die Graustufenprofile, die Photoshop in Graustufenbilder einbettet, etwa Dot Gain 20 % oder Gray Gamma 1.8 – werden für Viewer und Thumbnails nach sRGB umgerechnet; ein Graustufenbild bleibt dabei ein Graustufenbild. Bilder ohne Profil oder mit sRGB werden unverändert gezeigt.
-
-Dateien, die Windows als versteckt markiert — auch im Explorer und im Ordnerbaum ausgeblendet —, und Namen mit führendem Punkt, etwa die ``._foto.jpg``, die macOS auf Speicherkarten und Netzlaufwerken neben jedes Foto schreibt, erscheinen nicht in der Miniaturansicht, den Ordnersymbolen, den Ordnerlisten der Stapelwerkzeuge, überwachten Ordnern, Bibliotheksscans, der CLI und den Ordnerwerkzeugen des MCP-Servers; rekursive Scans überspringen versteckte Ordner wie ``$RECYCLE.BIN`` und ``.Trashes`` vom Mac. Ein absichtlich geöffnetes verstecktes Bild öffnet sich trotzdem.
+Die Panels **Folders** und **Image Info** sowie die Filterzeile klappen zu Symbolschaltflächen neben dem
+Dateinamen ein. Ein Klick darauf holt das jeweilige Panel zurück; wenn Sie Deep Zoom verlassen, kehren
+alle wieder. Der Filmstreifen am unteren Rand zeigt die benachbarten Bilder, und eine Minimap erscheint,
+sobald Sie über das ganze Bild hinaus hineinzoomen.
 
 .. list-table::
    :header-rows: 1
@@ -225,14 +355,20 @@ Dateien, die Windows als versteckt markiert — auch im Explorer und im Ordnerba
      - Mausrad oder Touchpad-Pinch
    * - Schwenken
      - Mittlere Maustaste halten, oder mit der linken Taste ziehen, oder auf dem Touchpad mit zwei Fingern scrollen; ``Ctrl``-Ziehen rahmt einen Bereich zum Hineinzoomen ein
+   * - Zwischen Fenstergröße und 100 % wechseln
+     - Doppelklick auf das Bild
    * - Vorheriges Bild
-     - ``Pfeil links`` (oder auf Touchpad nach rechts wischen)
+     - ``Left Arrow`` (oder auf Touchpad nach rechts wischen)
    * - Nächstes Bild
-     - ``Pfeil rechts`` (oder auf Touchpad nach links wischen)
+     - ``Right Arrow`` (oder auf Touchpad nach links wischen)
    * - Ordnerübergreifender Sprung
-     - ``Ctrl + Shift + Links`` / ``Rechts`` zum vorherigen/nächsten Geschwisterordner mit Bildern
+     - ``Ctrl + Shift + Left`` / ``Right`` zum vorherigen/nächsten Geschwisterordner mit Bildern
    * - Verlauf vor / zurück
-     - ``Alt + Links`` / ``Alt + Rechts`` (browserähnlich); ``Alt + Up`` öffnet den übergeordneten Ordner, im Viewer oder im Ordnerbaum, wo ``Enter`` die gewählte Zeile öffnet. ``Esc`` verlässt auch den Theatermodus, und die ``Menu``-Taste oder ``Shift + F10`` öffnet das Kontextmenü des Viewers per Tastatur
+     - ``Alt + Left`` / ``Alt + Right`` (wie im Browser)
+   * - Übergeordneter Ordner
+     - ``Alt + Up``
+   * - Kontextmenü per Tastatur
+     - Die Taste ``Menu`` oder ``Shift + F10``
    * - Zu Bildnummer springen
      - ``Ctrl + G``
    * - Zufälliges Bild
@@ -254,7 +390,7 @@ Dateien, die Windows als versteckt markiert — auch im Explorer und im Ordnerba
    * - Pixel-Ansicht
      - ``Shift + P`` — ab 400 % Zoom wird RGB / HEX unter dem Cursor angezeigt, dazu ein Pixelraster, sobald höchstens 40.000 Bildpixel auf dem Bildschirm sind
    * - Farbmodi
-     - ``Shift + M`` wechselt zwischen Normal / Graustufen / Invertieren / Sepia (GLSL, nicht-destruktiv)
+     - ``Shift + M`` wechselt zwischen Normal / Grayscale / Invert / Sepia; die Datei bleibt unverändert
 
 Geteilte Ansicht & Doppelseitenlesen
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -287,6 +423,116 @@ zu öffnen, das das aktuell im Hauptbetrachter angezeigte Bild spiegelt. Das Hau
 durchsucht unabhängig weiter — nützlich für Ausstellungen, Dual-Screen-Editier-Workflows oder
 Kundenpräsentationen. Drücken Sie ``Ctrl + Shift + M`` erneut zum Schließen, oder ``Esc``
 innerhalb des zweiten Fensters.
+
+Bildvergleich
+^^^^^^^^^^^^^
+
+Wählen Sie im Miniaturansichten-Modus 2 oder 4 Bilder aus, dann Rechtsklick > ``Compare Images``
+(oder wählen Sie sie in der Liste des Dialogs aus).
+
+Der Dialog hat vier Tabs:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Tab
+     - Zweck
+   * - **Side-by-side**
+     - 2 oder 4 Bilder gleichzeitig anzeigen; jedes skaliert automatisch in seinem Bereich.
+   * - **Overlay**
+     - Zwei Bilder mit Alpha-Schieberegler mischen (0 → nur A, 100 → nur B). Erfordert genau 2 ausgewählte Bilder.
+   * - **Difference**
+     - Pro-Pixel ``|A − B|``-Visualisierung mit Gain-Schieberegler (0,10× – 20×) zur Verstärkung feiner Unterschiede.
+   * - **A | B Split**
+     - Vorher-/Nachher-Split-Ansicht mit einem zieh­baren vertikalen Trenner. Trenner ziehen, um zwischen den
+       beiden Bildern zu wischen; ideal für Anpassungen am Entwicklungs-Recipe oder zum Vergleichen von Exporten.
+       Erfordert genau 2 ausgewählte Bilder.
+
+Wenn die zwei Bilder unterschiedliche Größen haben, wird ``B`` mit Lanczos auf
+die Abmessungen von ``A`` neu abgetastet. Sehr große Bilder werden intern auf
+2048 px Langseite gedeckelt, damit Overlay / Differenz interaktiv bleiben.
+
+.. seealso::
+   Für Inline-Vergleich ohne Öffnen eines Dialogs verwenden Sie **Split View**
+   (``Shift + S``) oder **Doppelseitenlesen** (``Shift + D`` / ``Ctrl + Shift + D``),
+   beschrieben im Abschnitt Durchsuchen.
+
+Diashow
+^^^^^^^
+
+Drücken Sie ``S`` oder Rechtsklick > ``Slideshow``, um eine automatische Diashow zu starten.
+
+- Einstellbares Intervall pro Bild
+- Optionaler Fade-Übergang zwischen Bildern (beides wird für die nächste Diashow gemerkt). Auf der Wand gestartet, beginnt sie bei der ausgewählten oder fokussierten Kachel; ``Space`` pausiert und setzt fort, ``Esc`` beendet.
+
+RGB-Histogramm
+^^^^^^^^^^^^^^
+
+Drücken Sie ``H`` im Deep-Zoom-Modus, um ein RGB-Histogramm über das Bild zu legen. Erneut drücken zum Ausblenden.
+
+Animations-Wiedergabe
+^^^^^^^^^^^^^^^^^^^^^
+
+Beim Öffnen von GIF-, APNG- oder animierten WebP-Dateien wird die Animation automatisch abgespielt. Eine Animation, die dekodiert mehr als
+512 MB bräuchte, wird beim Abspielen Bild für Bild dekodiert; das Öffnen friert das
+Fenster also nicht ein und füllt nicht den Speicher.
+Ein Bild mit 10 ms oder weniger wird wie in Browsern 100 ms lang gezeigt – viele GIFs sind darauf ausgelegt.
+
+Ein mehrseitiges TIFF – ein gescanntes Dokument – wird nicht abgespielt: Es zeigt eine Seite nach der anderen, geblättert mit ``,`` und ``.``, und die Anzeige nennt die Seitenzahl. Bilder, die keine Animation sind, laufen ebenfalls nie ab: die Vorschau, die eine Kamera in ein JPEG einbettet (MPF), die Ebenen einer PSD und das Standardbild eines APNG – das Standbild für Programme ohne APNG-Unterstützung.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Taste
+     - Aktion
+   * - ``Space``
+     - Abspielen / Pause
+   * - ``,``
+     - Vorheriger Frame
+   * - ``.``
+     - Nächster Frame
+   * - ``]``
+     - Beschleunigen
+   * - ``[``
+     - Verlangsamen
+
+Video-Wiedergabe
+^^^^^^^^^^^^^^^^
+
+Ein Video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG), das Sie in der Kachelansicht oder im Dateibaum öffnen, läuft im Viewer mit Ton. Eine Leiste am unteren Rand enthält Play / Pause, eine Suchleiste mit verstrichener und gesamter Zeit, Stumm, Lautstärke, Wiedergabegeschwindigkeit und Wiederholen. Ein Klick ins Bild startet oder pausiert, ein Doppelklick schaltet den Vollbildmodus um, das Mausrad ändert die Lautstärke. Lautstärke, Stumm und Wiederholen bleiben zwischen Sitzungen erhalten. Die Pfeiltasten wechseln weiterhin zur vorherigen oder nächsten Datei, und der Wechsel in einen anderen Tab pausiert das Video. Eine Datei, die das Medien-Backend nicht abspielen kann, behält ihr Vorschaubild und zeigt den Grund an. Der *Video-Edit-Arbeitsbereich (Video-Edit-Tab)* schneidet und exportiert ein Video.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Taste
+     - Aktion
+   * - ``Space``
+     - Play / Pause
+   * - ``,``
+     - 5 Sekunden zurück
+   * - ``.``
+     - 5 Sekunden vor
+   * - ``]``
+     - Schneller (bis 4×)
+   * - ``[``
+     - Langsamer (bis 0,25×)
+
+Touchpad-Gesten
+^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Geste
+     - Aktion
+   * - Pinch
+     - Heran-/Herauszoomen im Deep Zoom (am Pinch-Zentrum verankert)
+   * - Horizontales Wischen
+     - Vorheriges / nächstes Bild
 
 ----
 
@@ -327,12 +573,40 @@ Kategorisierung (z. B. rot = Ausschusskandidaten, grün = Auswahl, blau = zu ret
    * - Stapelanwendung auf Auswahl
      - Mehrere Miniaturansichten auswählen, dann entsprechende F-Taste drücken
    * - Nach Farbe filtern
-     - ``Library`` > ``Filter`` > ``Nach Farbetikett`` > Farbe / Beliebiges Etikett / Kein Etikett wählen
+     - ``Library`` > ``Filter`` > ``By Color Label`` > Farbe / Beliebiges Etikett / Kein Etikett wählen
 
 Die Statusleiste zeigt einen farbigen Chip für das aktuelle Bild. Miniaturansichten zeigen
-einen farbigen Streifen am linken Rand. Die **Listenansicht** hat eigene Spalten **Etikett**
-und **Bewertung**, nach denen sortiert werden kann — Klick in eine Zelle der Sternespalte
+einen farbigen Streifen am linken Rand. Die **Listenansicht** hat eigene Spalten **Label**
+und **Rating**, nach denen sortiert werden kann — Klick in eine Zelle der Sternespalte
 setzt die Bewertung, ohne die Liste zu verlassen.
+
+Culling (Pick / Reject)
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Drücken Sie ``P``, um das geöffnete Bild oder die ausgewählten Miniaturansichten als Pick zu markieren,
+``Shift + X``, um sie zu verwerfen (Reject), und ``U``, um die Markierung zu entfernen. ``Library`` >
+``Filter`` > ``By Cull State`` zeigt dann nur die Picks, die Rejects oder die Bilder ohne Markierung.
+
+``Library`` > ``Workflow`` > ``Culling`` kann einen Ordner für Sie vorsortieren. Das Auto-Culling behält
+aus jeder Gruppe ähnlicher Bilder das schärfste oder verwirft die unscharfen oder die Bilder geringer
+Qualität; eine von Hand gesetzte Markierung ändert es nie. **Delete all rejects** löscht die verworfenen
+Dateien endgültig von der Festplatte, nachdem sie aufgelistet wurden.
+
+Foto-Workflow
+^^^^^^^^^^^^^
+
+``Library`` > ``Workflow`` > ``Photo Workflow`` führt eine Reihe von Fotos in einem einzigen Fenster von
+der Suche bis zum Export:
+
+1. Fügen Sie die Ergebnisse von ``Library Search`` hinzu, aus beliebig vielen Ordnern.
+2. Vergleichen Sie die markierten Fotos und wählen Sie sie aus oder verwerfen Sie sie. **Pick** hakt ein
+   Foto an; **Reject** entfernt das Häkchen und löscht nichts.
+3. Wenden Sie eines Ihrer Entwicklungs-Presets auf die angehakten Fotos an.
+4. Übergeben Sie sie mit einem Export-Preset an Batch Export.
+
+Ein Filter blendet Fotos nur aus: Angehakte bleiben dabei, und der Zähler nennt, wie viele gerade
+ausgeblendet sind. Die Zusammenstellung ist auch nach dem Schließen und erneuten Öffnen des Fensters
+noch da, bis Sie **Clear workflow** wählen.
 
 Lesezeichen
 ^^^^^^^^^^^
@@ -348,12 +622,14 @@ Häufig verwendete Bilder als Lesezeichen für schnellen späteren Zugriff speic
    * - Lesezeichen hinzufügen / entfernen
      - ``B`` im Deep-Zoom-Modus drücken
    * - Lesezeichen verwalten
-     - ``Library`` > ``Sammlungen`` > ``Lesezeichen``
+     - ``Library`` > ``Collections`` > ``Bookmarks``
 
 Tags und Alben
 ^^^^^^^^^^^^^^
 
-Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchischen Tags in der Bibliothek, sodass ein Tag überall in beiden, in den Filtern und im XMP-Export erscheint, und ein Name wie ``trip/day1`` ist ein Unter-Tag; Tags älterer Versionen werden beim ersten Gebrauch übernommen. Tags & Albums, das Staging Tray und Auto-Tag öffnen sich neben dem Fenster, sodass die Wand weiter durchsucht und ausgewählt werden kann; erneutes Öffnen holt sie nach vorn. Die Anwenden-und-Speichern-Werkzeuge (Velvia, CLAHE, Emboss …) öffnen sich ebenfalls daneben, eines pro Werkzeug und Foto.
+Gruppieren Sie Ihre Bilder mit Tags und Alben. Ein Name mit Schrägstrich, etwa ``trip/day1``, ist ein
+Unter-Tag, und es sind dieselben Tags, die *Hierarchische Tags* als Baum zeigt. Der Manager öffnet sich
+neben dem Hauptfenster, sodass Sie währenddessen weiter Bilder auswählen können.
 
 .. list-table::
    :header-rows: 1
@@ -362,19 +638,19 @@ Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchi
    * - Aktion
      - Methode
    * - Manager öffnen
-     - ``T`` drücken oder ``Library`` > ``Sammlungen`` > ``Tags und Alben``
+     - ``T`` drücken oder ``Library`` > ``Collections`` > ``Tags & Albums``
    * - Bild taggen
      - In Deep Zoom Rechtsklick > ``Tags``; für ausgewählte Miniaturansichten Rechtsklick >
-       ``Stapeloperationen`` > ``Zu Tag hinzufügen``
+       ``Batch Operations`` > ``Add to Tag``
    * - Zu Album hinzufügen
-     - In Deep Zoom Rechtsklick > ``Alben``; für ausgewählte Miniaturansichten Rechtsklick >
-       ``Stapeloperationen`` > ``Zu Album hinzufügen``
+     - In Deep Zoom Rechtsklick > ``Albums``; für ausgewählte Miniaturansichten Rechtsklick >
+       ``Batch Operations`` > ``Add to Album``
    * - Nach einzelnem Tag / Album filtern
-     - ``Library`` > ``Filter`` > ``Nach Tag`` / ``Nach Album``
+     - ``Library`` > ``Filter`` > ``By Tag`` / ``By Album``
    * - Multi-Tag-Filter (AND / OR)
-     - ``Library`` > ``Filter`` > ``Multi-Tag-Filter…`` — mehrere Tags oder Alben anhaken, Beliebig (OR) oder Alle (AND) wählen
+     - ``Library`` > ``Filter`` > ``Multi-Tag Filter…`` — mehrere Tags oder Alben anhaken, Beliebig (OR) oder Alle (AND) wählen
    * - Aufräumen
-     - **Aufräumen…** im Manager vergisst die Einträge von Dateien, die nicht mehr existieren, und führt
+     - **Clean Up…** im Manager vergisst die Einträge von Dateien, die nicht mehr existieren, und führt
        Namen zusammen, die sich nur in Groß-/Kleinschreibung unterscheiden (der mit mehr Bildern behält
        seine Schreibweise), nachdem Sie die Anzahlen bestätigt haben. Einen Tag oder ein Album so anzulegen
        oder umzubenennen, dass sich sein Name von einem anderen nur in Groß-/Kleinschreibung oder
@@ -383,8 +659,6 @@ Bilder mit Tags und Alben kategorisieren. Tags liegen zusammen mit den hierarchi
 Sortieren und Filtern
 ^^^^^^^^^^^^^^^^^^^^^
 
-Über dem Dateibaum können Sie nach Name, Änderungszeit, Erstellungszeit, Größe oder Dateityp sortieren; der Pfeil wechselt die Richtung. Die Sortieroptionen stellen Ordner voran, speichern eine eigene Reihenfolge für den aktuellen Ordner oder setzen sie auf die globalen Vorgaben zurück. Beim Zeigen auf einen Eintrag erscheinen Zeitangaben und Dateigröße. Mit Unterordner einbeziehen durchsuchen Sie ungeöffnete Ordner im Hintergrund, brechen die Suche ab und zeigen Treffer im ursprünglichen Baum an. Versteckte und zum Löschen vorgemerkte Einträge werden ausgeschlossen; symbolischen Links und Junctions wird nicht gefolgt. Geöffnete Ordner, Auswahl und Scrollposition werden nach dem Aktualisieren und erneuten Öffnen wiederhergestellt.
-
 .. list-table::
    :header-rows: 1
    :widths: 40 60
@@ -392,154 +666,539 @@ Sortieren und Filtern
    * - Funktion
      - Menü
    * - Nach Name sortieren (natürliche Reihenfolge: ``img2`` vor ``img10``)
-     - ``Library`` > ``Sortieren`` > ``Nach Name``
+     - ``Library`` > ``Sort`` > ``By Name``
    * - Nach Änderungsdatum sortieren
-     - ``Library`` > ``Sortieren`` > ``Nach Änderungsdatum``
+     - ``Library`` > ``Sort`` > ``By Modified Date``
+   * - Nach Erstellungsdatum sortieren
+     - ``Library`` > ``Sort`` > ``By Created Date``
    * - Nach Aufnahmedatum sortieren (EXIF-Zeit der Kamera; ohne sie das Änderungsdatum)
-     - ``Library`` > ``Sortieren`` > ``Nach Aufnahmedatum``
+     - ``Library`` > ``Sort`` > ``By Date Taken``
    * - Nach Dateigröße sortieren
-     - ``Library`` > ``Sortieren`` > ``Nach Dateigröße``
+     - ``Library`` > ``Sort`` > ``By File Size``
    * - Nach Auflösung sortieren
-     - ``Library`` > ``Sortieren`` > ``Nach Auflösung``
+     - ``Library`` > ``Sort`` > ``By Resolution``
    * - Aufsteigend / Absteigend
-     - ``Library`` > ``Sortieren`` > ``Aufsteigend`` / ``Absteigend``
+     - ``Library`` > ``Sort`` > ``Ascending`` / ``Descending``
    * - Nach Erweiterung filtern
-     - ``Library`` > ``Filter`` > ``Nach Erweiterung`` > ``JPEG`` / ``PNG`` / ``RAW`` usw.
+     - ``Library`` > ``Filter`` > ``By Extension`` > ``JPEG`` / ``PNG`` / ``RAW`` usw.
    * - Nach Bewertung filtern
-     - ``Library`` > ``Filter`` > ``Nach Bewertung``
+     - ``Library`` > ``Filter`` > ``By Rating``
    * - Nach Farbetikett filtern
-     - ``Library`` > ``Filter`` > ``Nach Farbetikett`` (Alle / Beliebiges Etikett / Kein Etikett / Rot / Gelb / Grün / Blau / Lila)
+     - ``Library`` > ``Filter`` > ``By Color Label`` (Alle / Beliebiges Etikett / Kein Etikett / Rot / Gelb / Grün / Blau / Lila)
    * - Erweiterter Filter
-     - ``Library`` > ``Filter`` > ``Erweiterter Filter…`` — Auflösungsbereich, Dateigrößenbereich, Ausrichtung (Querformat / Hochformat / Quadrat), Änderungsdatumbereich
+     - ``Library`` > ``Filter`` > ``Advanced Filter…`` — Auflösungsbereich, Dateigrößenbereich, Ausrichtung (Querformat / Hochformat / Quadrat), Änderungsdatumbereich
    * - Filter zurücksetzen
-     - ``Library`` > ``Filter`` > ``Filter zurücksetzen`` — entfernt alle Bedingungen. Die Einträge für Endung, Bewertung, Farbmarkierung, Auswahlstatus und Tag landen als entfernbare Bedingungen in der Filterzeile über den Vorschaubildern und kombinieren sich miteinander und mit einer Namenssuche
+     - ``Library`` > ``Filter`` > ``Clear Filter`` — entfernt alle Bedingungen. Die Einträge für Endung, Bewertung, Farbmarkierung, Auswahlstatus und Tag landen als entfernbare Bedingungen in der Filterzeile über den Vorschaubildern und kombinieren sich miteinander und mit einer Namenssuche
 
-Anzeigemodus (Raster / Liste)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Suche
+^^^^^
 
-Den Bildbrowser zwischen Kachelraster und sortierbarer Detailliste umschalten:
+Drücken Sie ``Ctrl + F`` oder ``/`` und tippen Sie ein Stichwort, um Bilder im
+aktuellen Ordner per Dateiname zu durchsuchen.
 
-- ``Ctrl + L`` — Raster ↔ Liste umschalten
-- Menü: ``Miniaturansichtgröße`` > ``Anzeigemodus`` > Raster / Liste
-- Im Listenmodus ist jede Spalte (inklusive Etikett) sortierbar; Doppelklick auf eine Zeile oder ``Enter`` öffnet Deep Zoom.
+Die Suche verwendet **Fuzzy-Matching** mit Drei-Stufen-Ranking
+(Präfix > Teilstring > Teilfolge) und **Teilstring-Hervorhebung** in den
+Ergebnissen. ``Enter`` oder Doppelklick springt zu einem Bild.
+
+Um nach **Bildnummer** statt Name zu springen, ``Ctrl + G`` für den
+Gehe-zu-Dialog drücken.
+
+----
+
+Dateien verwalten
+-----------------
+
+Imervue kümmert sich um alles, was zu einem Foto gehört. Bewertung, Tags, Farbetikett, Notizen und
+Sidecar-Dateien gehen mit, wenn Sie es hier umbenennen, verschieben oder löschen.
+
+Kopieren und Einfügen
+^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Aktion
+     - Methode
+   * - Bild in Zwischenablage kopieren
+     - ``Ctrl + C`` im Deep-Zoom-Modus
+   * - Zwischenablagenbild einfügen
+     - ``File`` > ``Paste from Clipboard`` öffnet es im Annotationseditor (nichts wird gespeichert);
+       ``Ctrl + V`` speichert es als ``pasted_<timestamp>.png`` im aktuellen Ordner und öffnet es, oder
+       öffnet einen in die Zwischenablage kopierten Dateipfad
+   * - Zwischenablage automatisch überwachen
+     - ``File`` > ``Auto-annotate Clipboard Images`` (umschalten)
+
+.. note::
+   Wenn die automatische Überwachung aktiviert ist, öffnet sich der Annotationseditor
+   jedes Mal automatisch, wenn ein neues Bild in der Zwischenablage erscheint
+   (z. B. aus einem Screenshot-Tool).
+
+Bilder löschen
+^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 40 60
+
+   * - Aktion
+     - Methode
+   * - Aktuelles Bild löschen
+     - ``Delete`` drücken
+   * - Ausgewählte Bilder löschen
+     - Mehrere auswählen, dann ``Delete`` oder Rechtsklick > ``Delete Selected Images``
+
+Ein gelöschtes Bild verschwindet sofort aus dem Fenster, und ``Ctrl + Z`` holt es zurück. Die Dateien
+wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File`` >
+``Empty Pending Deletions to Recycle Bin`` wählen; dort wird zuerst angezeigt, wie viele es sind.
+
+Speicherkarten, USB-Sticks und Netzlaufwerke haben keinen Papierkorb. Dort gelöschte Dateien bleiben
+erhalten, bis Sie Imervue schließen; dann listet Imervue sie auf und fragt, ob sie endgültig gelöscht
+werden sollen.
+
+Ihre Sidecars gehen mit: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` und
+``IMG.xmp``, außer das RAW eines RAW-+-JPEG-Paars nutzt Letzteres noch. Eine
+zurückgelassene Sidecar-Datei würde Bewertung und Bearbeitung an das nächste
+``IMG.*`` hängen, das die Kamera unter demselben Namen schreibt.
+
+Stapeloperationen
+^^^^^^^^^^^^^^^^^
+
+Im Miniaturansichten-Modus mehrere Bilder auswählen, dann Rechtsklick > ``Batch Operations``:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Funktion
+     - Beschreibung
+   * - Stapel-Umbenennen
+     - Umbenennen mit Vorlagen: ``{name}``, ``{n}``, ``{ext}``
+   * - Verschieben / Kopieren
+     - Bilder in einen anderen Ordner verschieben oder kopieren
+   * - Alle drehen
+     - Alle ausgewählten Bilder auf einmal drehen
+   * - Stapelexport
+     - Format konvertieren und in großen Mengen skalieren
+   * - GIF / Video erstellen
+     - Die Auswahl als GIF oder MP4 animieren (siehe *GIF / Video erstellen*)
+   * - Nach Ort taggen
+     - Die nächstgelegene Stadt samt Land jedes geotaggten Fotos in seine XMP-Stichwörter aufnehmen
+   * - Stichwörter indizieren
+     - Die XMP-Stichwörter der Auswahl in die Bibliothek übernehmen
+   * - Auto-Culling: unscharf
+     - Die unscharfen Fotos als Reject markieren
+   * - Auto-Culling: geringe Qualität
+     - Das schwächste Viertel der Auswahl (Schärfe, Belichtung, Kontrast) als Reject markieren
+   * - Automatisch nach EXIF drehen
+     - Von jedem Foto eine aufrecht gedrehte PNG-Kopie als ``<name>_oriented.png`` speichern
+   * - Zu PDF / TIFF kombinieren…
+     - Die Auswahl in Ansichtsreihenfolge zu einer mehrseitigen PDF- oder TIFF-Datei zusammenfügen
+   * - In datierte Ordner importieren…
+     - Die Auswahl nach Aufnahmedatum (EXIF, sonst Dateidatum) in ``YYYY/MM``-Ordner kopieren;
+       eine dort bereits vorhandene Datei behält ihren Namen, die neue erhält ``_1``
+   * - Zu Tag hinzufügen
+     - Dasselbe Tag auf alle ausgewählten Bilder anwenden
+   * - Zu Album hinzufügen
+     - Alle ausgewählten Bilder in ein Album legen
+
+Verschieben oder Kopieren überschreibt nie eine gleichnamige Datei: Sie kommt als
+``name_1.ext`` an. Ein in Imervue umbenanntes oder verschobenes Foto —
+Stapel-Umbenennen, Token-Stapel-Umbenennen, Ordnerbaum, Verschieben / Kopieren,
+Zwei-Fenster-Ansicht, Staging-Ablage, Bild-Organizer — behält Bewertung, Favorit,
+Tags, Farbetikett, Titel, Beschreibung, Bibliotheksnotiz und Auswahl-Markierung
+(ein umbenannter oder verschobener Ordner die aller Fotos darin). Seine Sidecars
+wandern mit: ``IMG.xmp``, ``IMG.JPG.xmp`` und ``IMG.JPG.annotations.json``. Ein
+``IMG.xmp``, das das RAW eines RAW-+-JPEG-Paars noch nutzt, wird kopiert statt
+verschoben.
+
+Ein Foto, das in einem anderen Programm umbenannt wird, während sein Ordner in
+Imervue geöffnet ist, behält dieselben Daten; Daten, die der neue Name schon hatte,
+bleiben unverändert.
+
+Rotation und Spiegelung
+^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 20 50
+
+   * - Aktion
+     - Tastenkürzel
+     - Menü
+   * - 90° im Uhrzeigersinn drehen
+     - ``R``
+     - Rechtsklick > Modify > Im Uhrzeigersinn drehen
+   * - 90° gegen Uhrzeigersinn drehen
+     - ``Shift + R``
+     - Rechtsklick > Modify > Gegen den Uhrzeigersinn drehen
+   * - Horizontal spiegeln
+     - --
+     - Rechtsklick > Modify > Horizontal spiegeln
+   * - Vertikal spiegeln
+     - --
+     - Rechtsklick > Modify > Vertikal spiegeln
+   * - Verlustfreie Rotation
+     - --
+     - Rechtsklick > Verlustfreie Rotation > Verlustfrei im / gegen den Uhrzeigersinn drehen. Nur ein JPEG ist wirklich
+       verlustfrei (sein Orientierungs-Tag ändert sich); PNG / BMP / TIFF / WebP /
+       GIF werden dekodiert, gedreht und neu gespeichert (ein verlustbehaftetes WebP wird neu kodiert);
+       Kamera-RAW, HEIC und Mehrbilddateien werden abgelehnt
+
+Überschriebene Dateien wiederherstellen
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Bevor Imervue ein Foto überschreibt — eine Bearbeitung oder Anmerkungen über dem Original, Metadaten, die an Ort und Stelle entfernt oder geändert werden, eine Drehung, die neu kodiert werden muss —, legt es eine Kopie ab. ``File`` > ``Restore Overwritten Files…`` listet die Kopien, die neueste zuerst, und legt eine zurück; das Foto im aktuellen Zustand wird ebenfalls aufbewahrt, sodass sich eine Wiederherstellung rückgängig machen lässt. Die neuesten 200 Kopien bleiben erhalten, bis zu 2 GB.
+
+----
+
+Bilder exportieren
+------------------
+
+Einzelexport
+^^^^^^^^^^^^
+
+Ein Bild öffnen (Deep Zoom), dann Rechtsklick > ``Export / Save As``.
+
+- Format wählen: PNG, JPEG, WebP, BMP, TIFF; AVIF, wenn Pillow AVIF unterstützt, HEIC und JPEG XL, wenn ``pillow-heif`` / ``pillow-jxl-plugin`` installiert ist
+- Qualität anpassen (für verlustbehaftete Formate)
+- Metadaten wählen: alle, alle außer dem Standort (Standard) oder keine. Kamera, Objektiv und Aufnahmedatum bleiben erhalten; die Wahl wird gespeichert, und der Batch-Export bietet dieselbe Option
+- Geschätzte Dateigröße in der Vorschau
+- Speicherort wählen. Der vorgeschlagene Name ist noch frei (``photo_1.png`` neben ``photo.png``); eine vorhandene Datei – vor allem das Foto selbst – wird erst nach Rückfrage ersetzt
+
+Export-Presets
+^^^^^^^^^^^^^^
+
+Der Stapelexport (unten) hat eine **Preset**-Liste, die Größe, Format und Qualität für
+gängige Ziele einträgt; bei **Custom** legen Sie die Werte selbst fest:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Preset
+     - Ausgabe
+   * - **Web — 1600 px JPEG**
+     - Lange Kante bis 1600 px, JPEG-Qualität 85.
+   * - **4K Web — 3840 px JPEG**
+     - Lange Kante bis 3840 px, JPEG-Qualität 90.
+   * - **Print — 300 DPI PNG**
+     - Volle Auflösung, PNG, 300 dpi.
+   * - **Instagram — 1080×1080 square**
+     - Quadratischer Zuschnitt aus der Mitte, 1080 × 1080, JPEG-Qualität 90.
+   * - **Thumbnail — 400 px JPEG**
+     - Lange Kante bis 400 px, JPEG-Qualität 80.
+
+Wasserzeichen
+^^^^^^^^^^^^^
+
+Der Stapelexport kann außerdem ein Text-Wasserzeichen auf jede exportierte Kopie zeichnen:
+den Text, seine Position (eine Ecke oder die Mitte) und seine Deckkraft. Die Originaldateien
+werden nie verändert.
+
+Stapelexport
+^^^^^^^^^^^^
+
+Mehrere Bilder auswählen, dann Rechtsklick > ``Batch Operations`` > ``Batch Export``.
+
+Der Dialog öffnet sich neben dem Fenster und beginnt mit den ausgewählten Fotos oder, ohne Auswahl, mit
+allen Fotos der Ansicht. Ist ein Name schon vergeben, wird eine Nummer angehängt, sodass keine Datei
+ersetzt wird. **Run in Background** blendet den Dialog aus, während der Job weiterläuft; danach zeigen
+**Open Output Folder** und **Show Failures**, was daraus geworden ist. Die Einstellungen bleiben
+gespeichert.
+
+- Einheitliche Formatkonvertierung
+- Maximale Breite / Höhe setzen (automatische Seitenverhältnisskalierung)
+- Qualitätskontrolle
+- Echtzeit-Fortschrittsbalken
+- **Render on**: die CPU oder eine dedizierte GPU, wenn das Plugin GPU Develop installiert ist (siehe unten)
+
+GPU-Develop-Plugin
+^^^^^^^^^^^^^^^^^^
+
+Das Plugin **GPU Develop** (``Plugins`` > ``Download Plugins``, Kategorie ``plugins``, Name ``gpu_develop``) beschleunigt den Batch-Export optional. ``Plugins`` > ``GPU Develop…`` installiert beim ersten Mal ``wgpu`` und nennt das Gerät. CPU ist Standard; die GPU unter **Render on** ausdrücklich wählen.
+
+- Weißabgleich, Belichtung, Lichter / Schatten, Weiß / Schwarz, Helligkeit, Kontrast, Dynamik, Sättigung und die Tonwertkurve laufen auf der GPU; Drehung, Spiegelungen, der Zuschnitt und alles nach der Tonwertkurve (Split-Toning, LUT, Masken, Tonwerte und der Rest) bleiben auf der CPU
+- Verwendet wird nur eine dedizierte GPU, nie eine integrierte GPU oder ein Software-Renderer; unter Windows zuerst über Vulkan, dann über Direct3D 12
+- Ein Bild, bei dem die GPU scheitert, wird auf der CPU gerendert, sodass der Export trotzdem abgeschlossen wird
+- Farben können um eine Rundungsstufe von denen der CPU abweichen. Ein Rezept mit Threshold oder
+  Posterize, bei dem das sichtbar würde, wird auf der CPU gerendert
+
+GIF / Video erstellen
+^^^^^^^^^^^^^^^^^^^^^
+
+Mehrere Bilder auswählen, dann Rechtsklick > ``Batch Operations`` > ``Create GIF / Video``.
+
+- GIF- und MP4-Ausgabe; MP4 verwendet das ffmpeg im PATH, sonst das mit der Standardabhängigkeit ``imageio-ffmpeg`` gebündelte
+- Per Drag Frames neu anordnen
+- Bilder pro Sekunde (FPS) festlegen
+- Eigene Abmessungen
+- Loop-Option: endlos wiederholen oder, wenn aus, einmal abspielen
+- Vorgeschlagen wird ``output.gif`` neben dem ersten Bild, nummeriert (``output_1.gif``), wenn der Name vergeben ist; ein eingetippter, bereits vorhandener Name wird erst nach Rückfrage ersetzt
+
+Web-Galerie
+^^^^^^^^^^^
+
+``Tools`` > ``Export`` > ``Web Gallery`` schreibt die ausgewählten Bilder (oder den ganzen
+Ordner) als eigenständige Website: ``index.html`` mit Lightbox, JPEG-Miniaturansichten und Kopien
+der Originale, sofern Sie **Originale in voller Größe kopieren** nicht abwählen. Seitentitel sowie
+Größe und Qualität der Miniaturansichten legen Sie selbst fest. Mit kopierten Originalen braucht
+die Seite keinen Server: Öffnen Sie sie direkt von der Festplatte oder legen Sie sie auf einen
+beliebigen statischen Host. Ohne sie zeigen die Links zur vollen Größe auf die Bilder auf Ihrer
+eigenen Festplatte.
+
+Aktivieren Sie **Kunden-Review**, wenn Sie Feedback zur Galerie einholen möchten. Unter jedem Bild
+erscheint ein Kommentarfeld; die Notizen bleiben im Browser des Prüfers, und die Schaltfläche
+**Export comments** der Seite speichert sie alle in einer einzigen JSON-Datei.
+
+Druck-Layout
+^^^^^^^^^^^^
+
+``Tools`` > ``Export`` > ``Print Layout`` komponiert mehrere Bilder auf einem
+mehrseitigen PDF mit konfigurierbarer Seitengröße, Ausrichtung, Raster, Rändern,
+Rinne und Schnittmarken. Erfordert ``reportlab``.
+
+----
+
+Bibliotheks- und Metadatenverwaltung
+------------------------------------
+
+Imervue führt einen SQLite-gestützten Index unter ``%LOCALAPPDATA%/Imervue/library.db``
+(Windows) bzw. ``~/.cache/imervue/library.db`` (POSIX) für ordnerübergreifende Suche,
+hierarchische Tags, Smart-Alben, perzeptuelle Hashes, Notizen und Cull-Flags.
+Alles unten Befindliche liegt in den Menüs ``Image``, ``Library`` und ``Tools``, sofern nicht anders
+vermerkt. Sie ordnen die Werkzeuge in funktionsgruppierte Untermenüs — ``Image``: ``Develop (Non-Destructive)``,
+``Effects (Save a Copy)``, ``Retouch & Transform`` und ``Multi-Image``; ``Library``: ``Collections``,
+``Sort`` und ``Filter``, danach ``Library & Metadata`` und ``Workflow``; ``Tools``: ``Workspaces``,
+``Batch``, ``Views`` und ``Export`` —, sodass jeder Pfad unten als ``<Menü>`` > ``<Untermenü>`` > ``<Werkzeug>`` angezeigt wird.
+
+Bibliothekssuche
+^^^^^^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Library Search`` ermöglicht das Hinzufügen
+eines oder mehrerer **Root-Ordner** zu einem globalen Index, der in einem Hintergrundthread
+gecrawlt wird. Sobald ein Root indiziert ist, können Sie ihn nach Dateiname,
+Mindestbreite / -höhe und Dateigröße durchsuchen (bis zu 2000 Treffer); ein Doppelklick
+auf einen Treffer öffnet ihn. Ein erneuter Scan liest nur Dateien, die seit dem letzten Scan neu sind oder sich geändert
+haben, und bei aktiviertem **Compute perceptual hash** auch früher ohne Hash indizierte
+Dateien; die gelesenen Dateien werden in mehreren Threads gleichzeitig dekodiert.
+
+Library Search, Find Similar Images und Semantic Search zeigen neben jedem Treffer ein Vorschaubild, das im Hintergrund geladen wird.
+
+Rechtsklick > ``Search by Query…`` filtert den aktuellen Ordner mit einer kompakten Abfragesprache, zum Beispiel ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` nimmt eine Stadt, ein Land oder beides (``Paris``, ``France``, ``Paris, France``); ein Wert mit Leerzeichen steht in doppelten Anführungszeichen (``place:"Rio de Janeiro"``).
+
+Smart-Alben
+^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Smart Albums`` speichert Filterregeln
+(Erweiterungen, Mindestabmessungen, Farbetiketten, Bewertung, Favoriten, Cull-Status,
+hierarchische Tags, Namens-Teilstring) unter einem freundlichen Namen. Erneutes Anwenden
+eines Albums filtert den aktiven Ordner nach den gespeicherten Regeln.
+
+Ähnliche-Bilder-Suche
+^^^^^^^^^^^^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Find Similar Images`` führt einen 64-Bit-DCT-pHash
+auf dem aktuellen Deep-Zoom-Bild (oder der ersten ausgewählten Kachel) aus und listet
+nahe Treffer aus dem Index, sortiert nach Hamming-Distanz. Stellen Sie
+``Max Hamming distance`` ein, um das Netz zu verbreitern oder zu straffen.
+
+Semantische Suche (CLIP)
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Semantic Search`` ermöglicht das Eintippen einer natürlichsprachigen
+Phrase (zum Beispiel *"golden retriever in snow"* oder *"neon street at night"*) und
+gibt die Bilder des geöffneten Ordners geordnet zurück. Jedes Bild wird mit einem
+CLIP-Vision-/Language-Encoder eingebettet und neben seinem Pfad gespeichert; eine
+Textabfrage wird in denselben Vektorraum eingebettet und per Kosinus-Ähnlichkeit verglichen.
+
+Embeddings werden in ``%LOCALAPPDATA%/Imervue/clip_cache.npz`` (Windows) bzw. ``~/.cache/imervue/clip_cache.npz`` (POSIX) als einzelnes kompaktes ``.npz``-Archiv gecacht. Der Dialog durchsucht den geöffneten Ordner: Er bettet nur die Bilder ein, die der Cache noch nicht hat oder die sich seitdem geändert haben (Größe oder Änderungszeit), sodass eine erneute Suche im selben Ordner sofort beginnt; die Ergebnisse stammen nur aus diesem Ordner.
+
+.. note::
+   Semantische Suche führt CLIP ViT-B/32 auf ``onnxruntime`` aus, ohne PyTorch. Wenn Sie
+   sie zum ersten Mal ohne ``onnxruntime`` öffnen, bietet Imervue an, es zu installieren;
+   das Modell (etwa 150 MB, int8-quantisiert) wird dann einmalig in einer festgelegten
+   Revision von Hugging Face heruntergeladen und danach aus dem lokalen Cache gelesen. Es
+   läuft über CUDA auf einer NVIDIA-GPU, wenn ``onnxruntime`` CUDA unterstützt, sonst auf
+   der CPU; eine integrierte GPU wählt es nie. Von einem anderen Modell gecachte Embeddings
+   werden neu berechnet.
+
+Auto-Tag
+^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Auto-Tag Images`` wendet heuristische Tags
+unter ``auto/...`` an (``photo`` / ``document`` / ``screenshot`` / ``graphic`` /
+``landscape`` / ``portrait``), abgeleitet aus Farbsättigung, Kanten und Form des Bildes, so wie der
+Betrachter es anzeigt. Läuft in einem Worker-Thread mit Live-Fortschrittsbalken.
+
+Sobald die Semantische Suche das CLIP-Modell heruntergeladen hat, vergibt Auto-Tag die
+Labels stattdessen per Zero-Shot mit diesem Modell: bis zu drei aus ``photo``,
+``document``, ``screenshot``, ``graphic``, ``illustration``, ``portrait``, ``landscape``,
+``animal``, ``food`` und ``text``, das ähnlichste zuerst. Ein Bild, das CLIP nicht lesen
+kann, erhält die heuristischen Tags, und Auto-Tag startet den Download nie selbst.
+
+Hierarchische Tags
+^^^^^^^^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Hierarchical Tags`` verwaltet baumstrukturierte
+Tags wie ``animal/cat/british``. Wählen Sie ein Tag, um jedes Bild unter diesem Zweig
+(Nachfahren inbegriffen) zu sehen. Aktuelle Auswahl mit einem Klick taggen oder enttaggen.
+Hierarchische Tags leben im Bibliotheksindex und ergänzen das flache Tag-System im
+Rechtsklick-Menü.
+
+Rechtsklick > ``Batch Operations`` > ``Index Keywords`` (bei ausgewählten Miniaturansichten)
+übernimmt die XMP-Stichwörter der Auswahl in die Bibliothek. Eine von Lightroom oder
+darktable geschriebene Stichwort-Hierarchie (``lr:hierarchicalSubject``,
+``Places|Taiwan|Taipei``) wird als Tag-Pfad
+``Places/Taiwan/Taipei`` abgelegt; lose Stichwörter ``Places`` / ``Taiwan`` /
+``Taipei``, die nur ihre Ebenen wiederholen, kommen nicht noch einmal hinzu.
+
+Zeitleisten-Ansicht
+^^^^^^^^^^^^^^^^^^^
+
+``Tools`` > ``Views`` > ``Timeline View`` gruppiert das aktuelle Bildset nach Tag,
+Monat oder Jahr (datumsgruppiert). Das Datum stammt aus EXIF ``DateTimeOriginal``,
+danach aus ``DateTimeDigitized``, danach aus ``DateTime`` und andernfalls aus der
+Datei-Änderungszeit. Doppelklicken Sie auf ein beliebiges Bild, um es in Deep Zoom
+zu öffnen.
+
+Kalenderansicht
+^^^^^^^^^^^^^^^
+
+``Tools`` > ``Views`` > ``Calendar View`` zeigt ein ``QCalendarWidget``, in
+dem Tage hervorgehoben werden, an denen Fotos aufgenommen wurden (EXIF
+``DateTimeOriginal`` → ``DateTimeDigitized`` → ``DateTime`` → Datei-mtime).
+Auswählen eines Datums listet seine Bilder; Doppelklick öffnet eines im
+Hauptbetrachter.
+
+Kartenansicht
+^^^^^^^^^^^^^
+
+``Tools`` > ``Views`` > ``Map View`` plottet die geotaggten Bilder des geöffneten
+Ordners auf einer interaktiven Leaflet + OpenStreetMap-Karte, mit einer Markierung pro
+nächstgelegener Stadt samt der Anzahl der Bilder dort (benötigt
+``PySide6.QtWebEngineWidgets``). Ohne WebEngine fällt der Dialog auf eine Liste dieser
+Orte mit ihrer Anzahl und ihren Koordinaten zurück, damit das Feature auf minimalen
+Installationen verwendbar bleibt.
+
+GPS-Geotag
+^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``GPS Geotag`` liest beliebige vorhandene
+EXIF-GPS-Tags und lässt Sie neue Dezimalgrad-Koordinaten bearbeiten oder setzen.
+Ein JPEG wird ohne Zusatzpaket direkt beschrieben: nur sein EXIF-Block ändert sich, Pixel,
+übrige Tags und Vorschaubild bleiben erhalten. WebP wird genauso behandelt; andere Formate lassen sich nicht taggen.
+
+Der **EXIF-Editor** (Schaltfläche ``Edit EXIF`` im Panel Image Info) ändert Beschreibung, Künstler, Copyright, Kamerahersteller / -modell und Kommentar. Ein JPEG oder WebP braucht kein Zusatzpaket, und nur sein EXIF-Block wird neu geschrieben; andere Formate zeigen an, warum sie nicht bearbeitbar sind. **Describe** neben der Beschreibung bittet ein Vision-Modell auf Ihrem eigenen Computer um einen Alternativtext aus einem Satz und setzt ihn ins Feld, wo Sie ihn bearbeiten können, bevor Sie auf **Save** klicken: Dafür muss `Ollama <https://ollama.com>`__ auf ``localhost:11434`` mit einem Vision-Modell laufen (``ollama pull llava``); antwortet keines, meldet der Dialog das und lässt das Feld unverändert. Das Bild wird nur an diesen lokalen Server gesendet.
+
+Bildbezogene Notizen
+^^^^^^^^^^^^^^^^^^^^
+
+Das Panel Image Info hat für das geöffnete Bild ein Feld **Notes** (Notizen). Was Sie eintippen, wird
+laufend gespeichert und geht mit, wenn Sie das Bild in Imervue umbenennen oder verschieben.
+
+Metadaten-Export
+^^^^^^^^^^^^^^^^
+
+``Library`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` schreibt eine
+Zeile pro Bild in der aktuellen Ansicht mit EXIF, Abmessungen, Farbetikett, Bewertung,
+Favorit, hierarchischen Tags, Cull-Status und Notizen. Nützlich, um Cull-Entscheidungen
+in eine Tabelle oder einen externen Workflow einzuspeisen.
+
+XMP-Sidecars
+^^^^^^^^^^^^
+
+Imervue kann Adobe-XMP-Sidecar-Dateien (``photo.jpg`` ↔ ``photo.xmp``) lesen und
+schreiben, sodass Bewertungen, Titel, Beschreibungen, Stichwörter und Farbetiketten
+mit Adobe Bridge und anderen XMP-fähigen Foto-Managern sauber hin- und herwandern.
+
+Beim Speichern wird in eine vorhandene Sidecar-Datei eingefügt: nur diese Felder ändern sich, dort gespeicherte Entwicklungseinstellungen, Zuschnitt und Verlauf eines RAW-Entwicklers bleiben erhalten, und eine nicht lesbare Sidecar-Datei wird nie überschrieben.
+
+Neben ``photo.xmp`` (Lightroom, Bridge) wird auch die von darktable und digiKam
+geschriebene ``photo.jpg.xmp`` gelesen und aktualisiert, wenn sie die einzige
+Sidecar-Datei ist. Farbetiketten werden in Lightrooms Wörtern (``Red`` … ``Purple``)
+und in Bridges (``Select``, ``Second``, ``Approved``, ``Review``, ``To Do``)
+verstanden. Eine neue oder geänderte Farbe wird so exportiert, wie Lightroom sie
+schreibt; eine Sidecar-Datei, die für dieselbe Farbe bereits Bridges Wort enthält,
+behält dieses Wort. Ein Etikett ohne Farbe (ein eigenes) bleibt in der
+Sidecar-Datei stehen.
+
+Ein abgelehntes Foto — ``xmp:Rating`` -1 in Lightroom, Bridge und darktable —
+wird als Culling-**Reject** ohne Sterne importiert, und ein Reject wird als -1
+exportiert. Eine nicht abgelehnte Sidecar-Datei hebt ein Reject auf; ein Pick
+bleibt unberührt.
+
+Eine Datei ohne Sidecar wird aus dem gelesen — und importiert —, was sie selbst
+einbettet: ihrem XMP-Paket (JPEG, PNG, WebP, TIFF, CR3, RW2, RWL, ORF, RAF), dann ihrem EXIF-``Rating`` /
+``RatingPercent``. Dort speichert Lightroom Bewertung und Stichwörter eines JPEG,
+und dort legen der Windows-Explorer und manche Kameras ihre Sterne ab. Eine
+vorhandene Sidecar-Datei hat Vorrang.
+
+``Library`` > ``Library & Metadata`` > ``XMP Sidecars`` hat zwei Schaltflächen, die für jedes
+Bild in der aktuellen Ansicht gelten:
+
+- **Export sidecars** — schreibt Bewertung / Titel / Beschreibung / Stichwörter /
+  Farbetikett jedes Bildes in seinen Sidecar.
+- **Import sidecars** — liest sie zurück in Imervues eigene Datensätze.
+
+Exportiert wird die Bewertung, die die Sterne im Panel Image Info zeigen.
+
+Token-Stapel-Umbenennen
+^^^^^^^^^^^^^^^^^^^^^^^
+
+``Tools`` > ``Batch`` > ``Token Batch Rename`` öffnet eine Live-Vorschau-Tabelle,
+in der Sie eine Vorlage wie ``{date:yyyymmdd}_{camera}_{counter:04}{ext}`` eingeben
+und genau sehen, wozu jede Datei umbenannt wird. Konflikte werden hervorgehoben, damit
+nichts überschrieben wird. Unterstützte Token: ``{name} {ext} {counter[:NN]}
+{date[:fmt]} {width} {height} {wxh} {size_kb} {camera} {year} {month} {day}
+{hour} {minute}``. Ein neuer Name, den gerade eine andere ausgewählte
+Datei trägt, ist kein Konflikt: Neunummerieren (``002`` → ``003``, während ``003`` →
+``004``) oder das Tauschen zweier Namen benennt die ganze Auswahl um. Batch Rename
+verhält sich genauso.
+
+Staging-Tray
+^^^^^^^^^^^^
+
+``Library`` > ``Workflow`` > ``Staging Tray`` ist ein ordnerübergreifender Korb.
+Beliebige Kacheln zur Schale hinzufügen (die Liste überlebt Neustarts), dann den
+gesamten Inhalt der Schale in einen Zielordner mit einem Klick verschieben oder
+kopieren. Nützlich, um Picks aus vielen Shoots vor dem Export zu sammeln.
+
+Dual-Pane-Dateimanager
+^^^^^^^^^^^^^^^^^^^^^^
+
+``Library`` > ``Workflow`` > ``Dual-Pane File Manager`` öffnet eine Zwei-Baum-
+Dual-Pane-Ansicht. Wählen Sie in jedem Pane einen Ordner und verschieben / kopieren
+Sie die Auswahl dazwischen, ohne Imervue zu verlassen.
+
+Drag-out zu externen Apps
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Drücken und ziehen Sie von einer **ausgewählten** Kachel, um die Datei in Explorer,
+Chrome, Discord oder jede App zu droppen, die Datei-URLs akzeptiert. Die Drag-Vorschau
+ist die Kachel-Miniaturansicht.
 
 ----
 
 Bilder bearbeiten (Modify-Tab)
 ------------------------------
 
-Wechseln Sie oben im Fenster zum **Modify**-Tab, um in den Bearbeitungsmodus zu gelangen.
-Im Deep-Zoom-Modus öffnet auch Rechtsklick > ``Modify`` > ``Develop`` das aktuelle Bild hier;
-``E`` (oder Rechtsklick > ``Modify`` > ``Annotate``) öffnet es hier mit der Annotate-Seite; der separate Annotationseditor bleibt Bildern aus der Zwischenablage vorbehalten, die keine Datei haben.
+Öffnen Sie ein Bild und wechseln Sie zum Tab **Modify**, oder drücken Sie ``E``, um direkt zu dessen
+Seite Annotate zu gelangen. Sie können auch ein Foto auf den Tab ziehen. Mit ``Left Arrow`` und
+``Right Arrow`` wechseln Sie zum vorherigen und nächsten Bild, ohne den Editor zu verlassen.
 
-::
+.. image:: ../../Description/Images/en/modify.webp
+   :alt: Der Modify-Tab: links die Werkzeuge, in der Mitte das Foto, rechts die Anpassungen
 
-   +--------+----------------------+------------+
-   | Werk-  |                      |Eigenschaft.|
-   | zeug-  |   Leinwand (malen)   | Brushes    |
-   | leiste |                      | Entwickeln |
-   +--------+----------------------+------------+
+Links liegt das Panel **Tools**. Das Panel **Adjustments** rechts enthält die Schaltflächen zum
+Speichern und zwei Seiten: **Develop** für Licht und Farbe, **Annotate** für die Zeichenwerkzeuge.
 
-Anmerkungswerkzeuge (linkes Panel)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Entwicklungsregler
+^^^^^^^^^^^^^^^^^^
 
-.. list-table::
-   :header-rows: 1
-   :widths: 15 15 70
-
-   * - Werkzeug
-     - Symbol
-     - Beschreibung
-   * - Auswahl
-     - |select|
-     - Vorhandene Anmerkungen auswählen; ziehen zum Verschieben
-   * - Rechteck
-     - |rect|
-     - Rechtecke zeichnen
-   * - Ellipse
-     - |ellipse|
-     - Ellipsen oder Kreise zeichnen
-   * - Linie
-     - |line|
-     - Gerade Linien zeichnen
-   * - Pfeil
-     - |arrow|
-     - Pfeile zeichnen
-   * - Freihand
-     - |freehand|
-     - Freie Form zeichnen
-   * - Text
-     - T
-     - Text zum Bild hinzufügen
-   * - Mosaik
-     - |mosaic|
-     - Ausgewählte Region pixeln
-   * - Weichzeichnen
-     - |blur|
-     - Gauß-Weichzeichnung auf ausgewählte Region
-
-.. |select| unicode:: U+2B1A
-.. |rect| unicode:: U+25A2
-.. |ellipse| unicode:: U+25EF
-.. |line| unicode:: U+2571
-.. |arrow| unicode:: U+2192
-.. |freehand| unicode:: U+270E
-.. |mosaic| unicode:: U+25A6
-.. |blur| unicode:: U+25CC
-
-.. tip::
-   Drücken Sie im Modify-Tab ``Pfeil links`` / ``Pfeil rechts``, um zwischen Bildern zu wechseln, ohne den Editor zu verlassen.
-
-Brush-Typen (rechtes Panel)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 25 75
-
-   * - Brush
-     - Effekt
-   * - Stift
-     - Standard-dünne Linie, der gebräuchlichste Brush
-   * - Marker
-     - Dickere, halbtransparente Striche
-   * - Bleistift
-     - Dünne, leicht verblasste Linie
-   * - Textmarker
-     - Breit und stark transparent, wie ein echter Textmarker
-   * - Spray
-     - Verstreuter Punkt-Effekt
-   * - Kalligrafie
-     - Strichstärke variiert mit der Richtung
-   * - Aquarell
-     - Weicher, verblendeter Nasskanten-Effekt
-   * - Kohle
-     - Rauer, strukturierter Strich
-   * - Wachsmalstift
-     - Wachsige, kreideartige Textur
-
-Zeichnungseigenschaften (rechtes Panel)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 25 75
-
-   * - Eigenschaft
-     - Beschreibung
-   * - Farbe
-     - Auf den Farbtupfer klicken, um eine Zeichenfarbe auszuwählen
-   * - Strichbreite
-     - Schieberegler ziehen, um die Liniendicke anzupassen (1 -- 40)
-   * - Deckkraft
-     - Transparenz anpassen (0 % -- 100 %)
-   * - Schrift
-     - Schriftart für das Textwerkzeug wählen
-   * - Schriftgröße
-     - Textgröße anpassen (6 -- 200 px)
-
-Bildanpassungen (rechtes Panel, unten)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Die ersten vier Regler sind immer zu sehen; **Advanced adjustments** klappt die übrigen auf. Ein Regler
+füllt sich von der Mitte aus; einer ohne Füllung ist also unverändert. Ein Doppelklick setzt einen
+Regler auf 0 zurück.
 
 .. list-table::
    :header-rows: 1
@@ -570,93 +1229,353 @@ Bildanpassungen (rechtes Panel, unten)
    * - Dynamik (Vibrance)
      - Sättigungsbewusste Verstärkung — schützt Hauttöne und bereits gesättigte Farben
 
-Diese Anpassungen sind **nicht-destruktiv**. Jeder Schieberegler schreibt in ein bildbezogenes
-Edit-Recipe; mit ``Zurücksetzen`` jederzeit den Originalzustand wiederherstellen oder mit
-``Rückgängig`` / ``Wiederholen`` unter den Schiebereglern einzelne Änderungen schrittweise
-durchgehen. Recipes überleben Neustarts und können über den im Metadaten-Abschnitt
-beschriebenen XMP-Sidecar-Workflow exportiert / synchronisiert werden. Halten Sie ``\`` auf der Leinwand gedrückt, um das Foto ohne seine Anpassungen zu sehen (gleiche Drehung und gleicher Zuschnitt); loslassen kehrt zurück. ``Ctrl + Z`` / ``Ctrl + Y`` auf der Leinwand nehmen Striche und Entwicklungsänderungen (Regler, Zuschnitt, Vorgaben) in der Reihenfolge zurück, in der sie gemacht wurden.
+Anpassungen sind **nicht-destruktiv**. Sie werden als Rezept zum Bild gespeichert und angewendet, sobald
+es angezeigt oder exportiert wird; Sie können sie also jederzeit ändern, auch nach einem Neustart.
+Halten Sie ``\`` auf der Leinwand gedrückt, um das Foto ohne sie zu sehen.
 
-Die Datei auf der Festplatte ändert sich nur auf Ihre Anweisung. **Apply Crop** setzt nur den Zuschnitt des Rezepts (ein zweiter Zuschnitt verengt den ersten; Strg+Z oder Zurücksetzen holt den Rest zurück) und funktioniert daher auch bei Kamera-RAW und HEIC. Das **Speichern** von Anmerkungen schreibt das Ergebnis zurück in die Datei, behält ihre EXIF-Daten (Kamera, Aufnahmedatum, GPS), XMP und DPI und fragt bei einer Kamera-RAW-, HEIC- oder animierten / mehrseitigen Datei nach einer neuen Datei. Die Einmal-Werkzeuge (CLAHE, HSL-Mixer, Fotorahmen, Auto-Begradigen …) speichern
-ihr Ergebnis neben dem Original als ``photo_clahe.png``; ein erneuter Lauf speichert
-``photo_clahe_1.png``, statt das letzte Ergebnis zu ersetzen. Die Kopie behält Kamera, Aufnahmedatum, GPS und DPI des Fotos. **Auto-Rotate by EXIF**, die Kopien von **Batch EXIF Strip** und **Split Pages…** nummerieren ihre Dateien genauso. Rezept und virtuelle Kopien eines Fotos bleiben bei ihm, wenn
-Imervue es verlustfrei dreht (der Zuschnitt dreht mit) oder sein EXIF neu schreibt
-(GPS-Geotag, EXIF-Editor); ein Rezept mit lokalen Masken, Ebenen, Linsenreflex oder
-Gesichtstags bleibt bei der ungedrehten Fassung, bis sie zurückgedreht wird. Die Meldung zur Kopie eines Werkzeugs hat eine Schaltfläche **Open**, die sie im Viewer zeigt. Einmal-Werkzeuge (Velvia, Emboss, Kaleidoscope, die KI-Werkzeuge der Plugins …) öffnen sich mit den Einstellungen ihres letzten Laufs.
+**Apply Crop** legt den Zuschnitt nur im Rezept ab und funktioniert daher auch bei Kamera-RAW und HEIC.
+Ein zweiter Zuschnitt verengt den ersten; ``Ctrl + Z`` oder **Reset** holt den Rest zurück.
 
-Speichern und rückgängig
-^^^^^^^^^^^^^^^^^^^^^^^^
+Speichern und rückgängig machen
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
-   :widths: 20 80
+   :widths: 25 75
 
    * - Schaltfläche
+     - Funktion
+   * - **Save copy…** (``Ctrl + Shift + S``)
+     - Schreibt das Bild mit Entwicklung und Anmerkungen in eine neue Datei. Das Original bleibt
+       unberührt
+   * - **Overwrite original** (``Ctrl + S``)
+     - Schreibt das Ergebnis über die Datei und behält ihre EXIF- und XMP-Daten und ihre Auflösung.
+       Vorher fragt Imervue nach; ein Häkchen bei **Don't ask again** erspart die Frage. Kamera-RAW,
+       HEIC sowie animierte und mehrseitige Dateien werden nie überschrieben; das Ergebnis kommt in
+       eine neue Datei
+   * - **Undo** / **Redo** (``Ctrl + Z`` / ``Ctrl + Y``)
+     - Geht Striche und Anpassungen zurück und wieder vor, in der Reihenfolge, in der Sie sie gemacht
+       haben
+   * - **Reset**
+     - Setzt alle Anpassungen zurück
+
+Nicht gespeicherte Anmerkungen bleiben bei ihrem Bild, wenn Sie zu einem anderen wechseln. Die frühere
+Fassung einer überschriebenen Datei lässt sich zurückholen, siehe
+*Überschriebene Dateien wiederherstellen*.
+
+Werkzeuge, die eine Kopie speichern
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Die Werkzeuge unter ``Image`` > ``Effects (Save a Copy)`` und ``Retouch & Transform`` schreiben ihr
+Ergebnis neben das Original, unter einem neuen Namen wie ``photo_clahe.png``; das nächste heißt dann
+``photo_clahe_1.png``. Die Kopie behält Kamera, Aufnahmedatum, Standort und Auflösung. Der Hinweis, der
+danach erscheint, hat eine Schaltfläche **Open**. Jedes Werkzeug öffnet sich mit den Einstellungen, die
+Sie zuletzt verwendet haben.
+
+Panel Tools
+^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Werkzeug
      - Beschreibung
-   * - Speichern
-     - Anmerkungen und Anpassungen in die Originaldatei schreiben
-   * - Rückgängig
-     - Letzte Aktion rückgängig machen
-   * - Wiederherstellen
-     - Rückgängig gemachte Aktion wiederherstellen
-   * - Zurücksetzen
-     - Alle Bildanpassungen löschen
+   * - Auswahl
+     - Vorhandene Anmerkungen auswählen; ziehen zum Verschieben
+   * - Rechteck
+     - Rechtecke zeichnen
+   * - Ellipse
+     - Ellipsen oder Kreise zeichnen
+   * - Linie
+     - Gerade Linien zeichnen
+   * - Pfeil
+     - Pfeile zeichnen
+   * - Freihand
+     - Freie Form zeichnen
+   * - Text
+     - Text zum Bild hinzufügen
+   * - Mosaik
+     - Ausgewählte Region pixeln
+   * - Weichzeichnen
+     - Gauß-Weichzeichnung auf ausgewählte Region
+   * - Zuschneiden
+     - Den Bereich aufziehen, der bleiben soll, dann auf **Apply Crop** klicken
+   * - Drehen / Spiegeln
+     - Das Bild um 90° drehen oder spiegeln
+
+Brush-Typen (Seite Annotate)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Brush
+     - Effekt
+   * - Stift
+     - Standard-dünne Linie, der gebräuchlichste Brush
+   * - Marker
+     - Dickere, halbtransparente Striche
+   * - Bleistift
+     - Dünne, leicht verblasste Linie
+   * - Textmarker
+     - Breit und stark transparent, wie ein echter Textmarker
+   * - Spray
+     - Verstreuter Punkt-Effekt
+   * - Kalligrafie
+     - Strichstärke variiert mit der Richtung
+   * - Aquarell
+     - Weicher, verblendeter Nasskanten-Effekt
+   * - Kohle
+     - Rauer, strukturierter Strich
+   * - Wachsmalstift
+     - Wachsige, kreideartige Textur
+
+Zeichnungseigenschaften (Seite Annotate)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - Eigenschaft
+     - Beschreibung
+   * - Farbe
+     - Auf den Farbtupfer klicken, um eine Zeichenfarbe auszuwählen
+   * - Strichbreite
+     - Schieberegler ziehen, um die Liniendicke anzupassen (1 -- 40)
+   * - Deckkraft
+     - Transparenz anpassen (0 % -- 100 %)
+   * - Schrift
+     - Schriftart für das Textwerkzeug wählen
+   * - Schriftgröße
+     - Textgröße anpassen (6 -- 200 px)
+
+Ein Bild an Paint übergeben
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``File`` > ``Open Current Image in Paint`` öffnet das Bild als neues Paint-Dokument. Sie wählen zwischen
+dem Original und der entwickelten Fassung und legen fest, ob die Anmerkungen mitkommen. Dokumente, die
+in Paint schon geöffnet sind, bleiben unverändert.
+
+----
+
+Erweiterte Entwicklung und Compositing
+--------------------------------------
+
+Tonwertkurve
+^^^^^^^^^^^^
+
+``Image`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` öffnet einen
+Kurveneditor mit ziehbaren Punkten und vier Kanälen (RGB, R, G, B). Linksklick auf
+eine leere Leinwand fügt einen Punkt hinzu; ziehen zum Verschieben; Rechtsklick zum
+Löschen. Punkte werden mit einem monotonen kubischen Spline interpoliert und im
+Recipe des Bildes gespeichert, sodass die Kurve zur Renderzeit nicht-destruktiv
+angewendet wird.
+
+.cube-LUT anwenden
+^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` lässt Sie eine beliebige
+Adobe-``.cube``-Datei wählen (3D bis 65³, 1D bis 65.536 Punkte). ``LUT_1D_INPUT_RANGE`` /
+``LUT_3D_INPUT_RANGE`` von DaVinci Resolve legt den Eingabebereich genauso fest wie ``DOMAIN_MIN`` /
+``DOMAIN_MAX``. Der Intensitätsregler mischt das Ergebnis mit dem Original. Die LUT und ihre Intensität
+werden im Rezept gespeichert.
+
+Split-Toning
+^^^^^^^^^^^^
+
+``Image`` > ``Develop (Non-Destructive)`` > ``Split Toning`` gibt Schatten und Lichtern eigene Farbtöne,
+mit getrennter Sättigung je Bereich und einem Balance-Drehpunkt. Die Einstellung wird im Rezept
+gespeichert und nach der Tonwertkurve angewendet.
+
+Lokale Anpassungsmasken
+^^^^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` legt Pinsel-, Radial- oder
+Linearverlaufsmasken über das Bild. Jede Maske hat eigene Korrekturen für Belichtung, Helligkeit,
+Kontrast, Sättigung, Temperatur und Tönung sowie einen Regler für eine weiche Kante. Die Masken werden
+im Rezept gespeichert, die Datei bleibt also unberührt.
+
+Soft-Proof
+^^^^^^^^^^
+
+``Image`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` lädt ein ICC-Profil,
+konvertiert das Bild durch es hindurch und zurück und hebt in Magenta die Pixel hervor,
+die bei diesem Round-Trip beschnitten wurden — eine schnelle Außer-Gamut-Prüfung vor
+dem Druck.
+
+Virtuelle Kopien
+^^^^^^^^^^^^^^^^
+
+``Library`` > ``Workflow`` > ``Virtual Copies`` gibt jedem Bild benannte Recipe-
+Snapshots. Schnappen Sie die aktuelle Bearbeitung, experimentieren Sie weiter, und
+wechseln Sie später zu einer früheren Variante zurück. Varianten sitzen neben dem
+Master-Recipe im Recipe-Store und überleben das Zurücksetzen des Masters auf Identität.
+
+Healing-Brush
+^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Healing Brush`` zeigt das aktuelle
+Bild an das Fenster angepasst: das Mausrad zoomt um den Zeiger, Mitteltaste- oder
+Leertaste-Ziehen verschiebt, ein Doppelklick passt es wieder ein (der Clone Stamp ebenso). Linksklick fügt einen runden Spot hinzu;
+Rechtsklick auf einen existierenden Spot entfernt ihn; der Radius-Schieberegler
+setzt die Größe neuer Spots. Beim Anwenden füllt OpenCV-Inpainting (Telea für
+Geschwindigkeit, Navier-Stokes für weicheres Verblenden) jede maskierte Region
+aus umliegenden Pixeln und das Ergebnis wird in eine neue Datei gespeichert.
+
+Klonstempel
+^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Clone Stamp`` kopiert ein federngefedertes
+Quell-Patch auf ein Ziel — das Hartkanten-Pendant zum Healing-Brush. Shift+Klick legt
+die Quelle fest, ein normaler Klick stempelt, Rechtsklick macht rückgängig. Das
+Ergebnis wird in eine neue Datei geschrieben, sodass das Original intakt bleibt.
+
+Zuschneiden / Begradigen
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Crop / Straighten`` kombiniert ein
+normalisiertes (0..1) Zuschnitt-Rechteck mit einem Begradigungs-Winkel von bis zu ±15°.
+Die Ausgabe wird auf das größte innere Rechteck zugeschnitten, sodass gedrehte Fotos
+keine schwarzen Ecken haben.
+
+Automatisches Begradigen
+^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Auto-Straighten`` erkennt den dominanten
+Horizont oder vertikale Linien per Hough-Liniendetektion und schlägt eine Rotation
+vor. Ein Klick wendet die Begradigung an; Sie können den Winkel zuvor anpassen, falls
+die Auto-Detektion die falsche Referenz wählt.
+
+Objektivkorrektur
+^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Lens Correction`` stellt vier reine
+Numpy-Schieberegler bereit: radiale Verzerrung ``k1`` (Tonne / Kissen),
+Vignetten-Anhebung und kanalweise chromatische Aberrations-Radialskalierung für
+Rot und Blau. Das korrigierte Bild, so groß wie das Original, wird als neue Datei
+gespeichert.
+
+Rauschreduktion / Schärfen
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` wendet
+eine bilaterale (kantenwahrende) Rauschreduktion gefolgt von einem Unsharp-Mask-Schärfen
+an. "Nur Luminanz" lässt Farbrauschen intakt, glättet aber Körnung ohne
+Chroma-Kanten zu verschmieren.
+
+Himmel / Hintergrund
+^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Sky / Background`` ersetzt erkannten Himmel
+durch einen Gradient oder entfernt den Hintergrund nach transparent / weiß. Wenn ``rembg``
+(U²-Net) installiert ist, kommt die Vordergrundmaske aus dem Segmentierungsnetzwerk;
+andernfalls wird die heuristische HSV-Regel verwendet.
+
+Gesichtserkennung
+^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Retouch & Transform`` > ``Face Detection`` sucht im aktuellen Bild mit OpenCVs
+Haar-Cascade für Frontalgesichter und zeichnet jeden Fund als Rechteck ein. Doppelklicken Sie auf eine
+Zeile der Liste, um den Namen einer Person einzugeben; **Save** speichert die Namen im Rezept. Gefunden
+werden Gesichter, die in die Kamera schauen; wer darauf zu sehen ist, erkennt die Funktion nicht.
+Benötigt OpenCV 4 (``pip install "opencv-python<5"``): OpenCV 5 enthält die Haar-Cascades nicht mehr,
+und der Dialog weist dann darauf hin, statt zu suchen.
+
+HDR-Merge
+^^^^^^^^^
+
+``Image`` > ``Multi-Image`` > ``HDR Merge`` kombiniert zwei oder mehr
+belichtungsgereihte Aufnahmen über OpenCVs Mertens-Belichtungsfusion zu einem
+einzigen Bild. Die optionale "Align exposures"-Checkbox führt zuerst
+``cv2.AlignMTB`` aus, um leichtes Verwackeln auszugleichen. Die Ausgabe wird in
+eine vom Benutzer gewählte Datei gespeichert — keines der Quellbilder wird berührt.
+
+Panorama-Stitching
+^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Multi-Image`` > ``Panorama Stitch`` umhüllt die High-Level-
+``Stitcher``-API von OpenCV. Wählen Sie **Panorama**-Modus für Landschaften /
+Stadtansichten oder **Scans**-Modus für flache Dokumente und Kunstwerke. Schwarze
+Kanten, die durch das Warp entstehen, können automatisch zugeschnitten werden.
+
+Focus-Stacking
+^^^^^^^^^^^^^^
+
+``Image`` > ``Multi-Image`` > ``Focus Stacking`` verschmilzt mehrere Aufnahmen,
+die bei unterschiedlichen Fokusabständen aufgenommen wurden. Für jedes Pixel wählt
+der Algorithmus den Eingaberahmen mit der höchsten lokalen Schärfe (Laplacian-Varianz)
+und glättet dann die Auswahlmaske mit einer Gauß-Überblendung, um Nähte zu vermeiden.
+ECC-Ausrichtung ist standardmäßig aktiv für leichte Handheld-Versätze.
+
+Tonwert- und Kreativeffekte
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+``Image`` > ``Effects (Save a Copy)`` bündelt eine Reihe von Einmal-Effekten,
+die angewendet und gleich gespeichert werden. Jeder ist ein schlanker Schieberegler-Dialog
+über einer reinen NumPy-Transformation (Frame & Caption zeichnet mit Pillow; dieselbe
+Logik steht auch als MCP-Werkzeug bereit):
+
+``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` und ``Detail Equalizer`` zeigen oben im Dialog eine Live-Vorschau des Fotos, die kurz nach jeder Änderung mit demselben Effekt neu gezeichnet wird, den Apply & Save ausführt. Ihre Zeile **Save to** zeigt den Namen der Kopie und lässt einen anderen Ort oder Namen wählen. Sind mehrere Miniaturen ausgewählt, bietet die Liste **Apply to** **The N selected photos** an: dieselben Einstellungen laufen im Hintergrund über jedes Foto, mit einer Kopie daneben; ein fehlschlagendes Foto wird gemeldet, die übrigen laufen weiter.
+
+- **Graduated Density** — ein linearer Neutraldichte-Gradient, festgelegt über Winkel,
+  Härte und Versatz, optional eingefärbt; dunkelt Himmel oder Vordergrund ohne
+  manuelle Maske ab.
+- **Tone Equalizer** — eigene Belichtung pro Luminanzzone (je ein Schieberegler von
+  Schwarz bis Weiß) über einer geglätteten Maske, sodass die Anpassung den Tonwerten
+  der Szene folgt.
+- **Detail Equalizer** — ein Verstärkungsregler pro Frequenzband (feine Textur →
+  grober Kontrast), die mehrskalige Alternative zu einem einzelnen Klarheitsregler.
+- **Filmic Tone Map** — ein sanftes Abrollen der Lichter nach Reinhard oder Hable mit
+  Kontrast um einen Drehpunkt und Sättigungswiederherstellung, für kontrastreiche
+  Einzelbelichtungen.
+- **Velvia** — eine luminanzgewichtete Sättigungsanhebung, die gedämpfte Farben
+  verstärkt und bereits gesättigte Farben sowie die Schatten schont.
+- **Film Negative** — ein gescanntes Farbnegativ umkehren und dabei die automatisch
+  geschätzte orange Filmbasis herausrechnen, mit einem Schieberegler für das
+  Ausgabe-Gamma.
+- **Defringe** — violette / grüne Farbsäume durch chromatische Aberration entlang
+  kontrastreicher Kanten entsättigen; flächige Farben bleiben unberührt.
+- **Emboss** — ein Relief mit gerichtetem Licht aus dem Luminanz-Höhenfeld
+  (Azimut / Elevation / Tiefe + Graustufen-Schalter).
+- **Polar Coordinates** — das Bild zu einer Scheibe aufwickeln oder abwickeln (der
+  Tiny-Planet- bzw. Polarinversions-Look).
+- **Kaleidoscope** — einen Winkelsektor zu ``n``-facher Symmetrie spiegeln.
+- **Frosted Glass** — eine deterministische, über einen Seed reproduzierbare lokale
+  Pixelstreuung.
+- **Frame & Caption** — ein Passepartout-Rand in beliebiger Farbe, ein optionaler
+  breiterer unterer Streifen im Polaroid-Stil und eine darin eingebrannte
+  Bildunterschrift in eigener Farbe.
 
 ----
 
 Paint-Arbeitsbereich (Paint-Tab)
 --------------------------------
 
-Die dritte Hauptregisterkarte — **Paint** — ist ein voll ausgestatteter Mal-Arbeitsbereich
-mit Multi-Tab-Dokumenten, Vektor- und Raster-Layern, Manga-Werkzeugen, Animationsframes
-Undo / Redo stellt das Erstellen, Löschen, Sortieren und Zusammenführen von Ebenen sowie Ebeneneigenschaften, Masken, Vektoren, Gruppen, Auswahlen und die Referenzebene wieder her. Befehle im Ebenenmenü und Ebenenbereich sowie Manga-Ebenen und Materialeinfügungen erzeugen Rückgängig-Schritte; jedes Dokument behält seinen eigenen Verlauf.
+**Paint** ist ein Mal-Arbeitsbereich mit Layern, Brushes, Comic-Werkzeugen und Frame-Animation. Jede
+Zeichnung öffnet sich in einem eigenen Tab und behält ihren eigenen Rückgängig-Verlauf; beim ersten
+Besuch erscheint eine leere Leinwand.
 
-Jedes Paint-Dokument behält bis zu 50 Verlaufsschritte innerhalb eines Budgets von 512 MiB, einschließlich des aktuellen Basiszustands und der Undo/Redo-Zweige. Unveränderte Pixel werden gemeinsam gespeichert; Pinsel und Radierer speichern nur geänderte Kacheln. Bei Erreichen des Budgets entfallen ältere Schritte. Überschreitet ein einzelner Dokumentzustand das Budget, wird der Verlauf geleert; das bearbeitbare Dokument bleibt erhalten. Das Panel **History** listet jeden Schritt mit dem, was ihn erzeugt hat (Werkzeug, Filter oder Befehl); ein Klick auf einen Schritt macht bis dorthin rückgängig oder wiederholt bis dorthin. Filter, Spiegeln, Drehen und Größenänderung im Image-Menü, Stroke Selection und die automatischen Füllungen sind ebenfalls rückgängig machbare Schritte und markieren den Tab als geändert.
+.. image:: ../../Description/Images/en/paint.webp
+   :alt: Der Paint-Tab: links die Werkzeugpalette, daneben die Leinwand und die Panels Color, Brush, Layers und History
 
-und PSD-Import/Export. Beim Wechsel zu Paint bleiben Dokumente, Ebenen, ungespeicherte Änderungen und der Rückgängig-Verlauf erhalten; beim ersten Besuch erscheint eine leere Leinwand. ``File > Open Current Image in Paint`` öffnet das Bild im Viewer als neues Dokument. Links/Rechts auf der Paint-Haupttableiste öffnet auch das vorherige/nächste Viewer-Bild als neues Dokument. ``E`` aus Deep Zoom öffnet den separaten Annotationseditor.
+Die Werkzeuge liegen links, die Optionen des aktuellen Werkzeugs über der Leinwand und die Panels
+rechts. Ziehen Sie den Griff oben an der Werkzeugpalette, um sie an einem anderen Rand anzudocken oder
+frei schweben zu lassen.
 
-UX-Highlights — der Paint-Arbeitsbereich bietet einen voll ausgestatteten Brush-Größen-Cursor,
-der mit dem Zoom skaliert, unterschiedliche Cursor-Symbole pro Werkzeug, ein
-Transparenz-Schachbrettmuster unter der Leinwand, ein Drag-Drop-Highlight-Overlay, ein
-Sternchen für geändert pro Tab, Toast-Bestätigungen für Undo / Redo, ein
-Autosave-Statussegment in der Statusleiste und einen Autosave-Wiederherstellungsdialog beim
-Start, der Snapshots aus einer vorherigen abgestürzten Sitzung anzeigt.
+Das Menü ``Window`` blendet die vierzehn Panels ein und aus. Vier sind anfangs geöffnet: Color, Brush,
+Layers und History.
 
-Power-User-Tastenkürzel: ``Tab`` schaltet alle Docks für ablenkungsfreies Malen um,
-``Ctrl+Tab`` wechselt zwischen Tabs, ``,`` / ``.`` wechseln Brush-Typen, ``0–9`` setzen
-die Brush-Deckkraft in 10-%-Schritten, ``Alt+[`` / ``Alt+]`` wechseln den aktiven Layer,
-und Rechtsklick auf die Leinwand öffnet ein Schnellmenü mit Undo / Redo / Alles auswählen /
-Auswahl aufheben / Einpassen / 100 %.
+- **Drawing** — Farbe, Brush, Bucket, Swatches
+- **Canvas** — Layers, Navigator, Verlauf, Pages, Animation, Histogramm
+- **Library** — Materialien, Stamps, Pose, Referenz
 
-Der Farb-Dock zeigt jetzt einen "Transparent / keine Farbe"-Slot (Standard
-BG = transparent), und Füllen + Zauberstab respektieren beide Alpha-Grenzen, sodass
-gelöschte Pixel beim Neumalen nicht mehr ausbluten. Unter den Farb-Slots sitzt
-ein Farbtonring um ein Sättigungs- / Helligkeitsdreieck: Ziehen auf dem Ring
-wählt den Farbton, Ziehen im Dreieck die Abstufung; die HSB- / RGB-Regler und
-das Hex-Feld folgen, und eine anderswo gesetzte Farbe verschiebt die Markierungen
-des Farbrads. Das **Swatches-Dock** zeigt Ihre zuletzt verwendeten Farben oder eine
-in der Auswahlliste darüber gewählte Palette: die eingebauten Standard, Pastel und
-Manga oder eine eigene. **Als Palette speichern…** speichert die zuletzt verwendeten
-Farben unter einem Namen, **Palette löschen** entfernt eine Ihrer eigenen (die
-eingebauten bleiben erhalten), und ``Filter`` > ``An Swatches angleichen…`` malt in
-genau den Farben neu, die das Dock zeigt.
-
-::
-
-   +------+----------------------+----------------+
-   |Werk- |                      | Farbe · Brush  |
-   |zeug- |   Leinwand (malen)   | Layer · Navig. |
-   |leiste|                      | Material · …   |
-   +------+----------------------+----------------+
-
-Ein frisches Layout öffnet nur Farbe, Brush, Layers und History; das Window-Menü ordnet alle vierzehn Panels nach Arbeitsablauf, und ein Häkchen dort fügt eines dem Inspektor hinzu:
-
-- **Zeichnen** — Farbe, Brush, Bucket, Swatches
-- **Leinwand** — Layers, Navigator, Verlauf, Pages, Animation, Histogramm
-- **Bibliothek** — Materialien, Stamps, Pose, Referenz
-
-Jedes Dock lässt sich einzeln über das Menü ``Fenster`` ein- und ausblenden. Beliebigen
-Dock-Titel ziehen, um neu anzuordnen oder ein Panel zu lösen; ``Einstellungen`` >
-``Workspace-Layouts…`` merkt sich, welche Docks angezeigt werden (siehe *Workspace-Layouts*).
+Praktische Tasten beim Zeichnen: ``Tab`` blendet alle Panels aus, ``,`` / ``.`` wechseln die Brush-Art,
+``0–9`` setzen die Deckkraft in Schritten von 10 %, ``Alt+[`` / ``Alt+]`` wechseln den aktiven Layer,
+und ein Rechtsklick auf die Leinwand öffnet ein kurzes Menü. Alle übrigen stehen unter
+*Tastenkürzel-Referenz*.
 
 Werkzeugpalette (linke Leiste)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -677,9 +1596,9 @@ Werkzeugpalette (linke Leiste)
    * - Füllen (Eimer)
      - ``G``
      - Flutfüllen mit Toleranz / zusammenhängend / alle Layer abtasten. Im
-       Bucket-Dock füllt **Geschlossene Bereiche automatisch füllen** jeden
+       Bucket-Dock füllt **Auto-fill closed regions** jeden
        geschlossenen Bereich der Linienzeichnung (des Referenz-Layers, sonst
-       des aktiven) mit der Vordergrundfarbe; **Grundfarben auf neuem Layer**
+       des aktiven) mit der Vordergrundfarbe; **Base colours on a new layer**
        gibt jedem Bereich eine eigene flache Farbe — die Swatches-Farben,
        sofern das Dock welche zeigt — auf einem neuen Layer unter der
        Linienzeichnung und lässt die Linien und den Raum um die Zeichnung
@@ -694,18 +1613,18 @@ Werkzeugpalette (linke Leiste)
    * - Rechteck / Lasso / Zauberstab / Schnellauswahl
      - ``M`` / ``L`` / ``W``
      - Auswahlwerkzeuge mit Modi Ersetzen / Hinzufügen / Subtrahieren / Schnitt;
-       beim Lasso rastet **Magnetisch** in der Optionsleiste den Umriss beim
+       beim Lasso rastet **Magnetic** in der Optionsleiste den Umriss beim
        Loslassen an der stärksten Kante des Layers innerhalb von 10 px ein
    * - Text
      - ``T``
-     - Klick öffnet den Dialog **Text hinzufügen** (Schrift / Größe / Farbe / Fett /
+     - Klick öffnet den Dialog **Add Text** (Schrift / Größe / Farbe / Fett /
        Kursiv); der Text kommt auf eine eigene Ebene, die Layer > Edit Text… wieder öffnet, um
        Wörter oder Aussehen zu ändern (Malen darauf macht sie zu reinen Pixeln)
    * - Gradient
      - ``U``
      - Linear- / Radial- / Winkel- / Diamantgradientfüllung, von der Vordergrund-
        zur Hintergrundfarbe oder entlang eines gespeicherten Verlaufs mit mehreren
-       Farbstopps, gewählt unter **Farben** in der Optionsleiste; **Bearbeiten…**
+       Farbstopps, gewählt unter **Colours** in der Optionsleiste; **Edit…**
        daneben legt diese Verläufe an, ändert und löscht sie (Name, Farbstopps mit
        Position und Deckkraft); sie bleiben zwischen Sitzungen erhalten
    * - Weichzeichnen / Verschmieren
@@ -717,7 +1636,7 @@ Werkzeugpalette (linke Leiste)
        auf und Burn dunkelt sie ab, Sponge entsättigt; keine Optionen
    * - Pen (Bezier)
      - ``P``
-     - Vektorpfad mit Anker- / Griff-Bearbeitung; **Glätten** in der
+     - Vektorpfad mit Anker- / Griff-Bearbeitung; **Smooth** in der
        Optionsleiste legt statt gerader Linien eine einzige glatte Kurve durch
        alle angeklickten Punkte
    * - Klonstempel
@@ -742,6 +1661,18 @@ Werkzeugpalette (linke Leiste)
    * - Zoom
      - ``Z``
      - Klicken zum Heranzoomen, Alt+Klick zum Herauszoomen
+
+Farben
+^^^^^^
+
+Das Panel **Color** hat einen Ring für den Farbton, darin ein Dreieck für die Abstufung, ein Hex-Feld
+und Regler unter **Color channels**. Der Hintergrund-Slot steht anfangs auf „keine Farbe“; damit malen
+Sie Transparenz.
+
+Das Panel **Swatches** zeigt Ihre zuletzt verwendeten Farben oder eine Palette: die eingebauten
+Standard, Pastel und Manga oder eine eigene. **Save as Palette…** speichert die zuletzt verwendeten
+Farben unter einem Namen, und **Delete Palette** entfernt eine Ihrer eigenen. ``Filter`` >
+``Match Swatches…`` malt den Layer in den hier gezeigten Farben neu.
 
 Brushes
 ^^^^^^^
@@ -769,21 +1700,31 @@ Wachsmalstift, Textmarker und Sumi-Kalligrafie sind Brush-Presets, die auf diese
 Arten aufbauen. Jeder Brush bietet Größe / Deckkraft / Härte / Dichte / Mischmodus im
 **Brush-Dock**; die obere **Optionsleiste** bietet Größe / Deckkraft / Härte.
 Der Stiftdruck des Tabletts skaliert Größe und Deckkraft des Brushs über die Kurve aus
-``Einstellungen`` > ``Druckkurve…`` (Punkte ziehen, per Klick hinzufügen, per Rechtsklick
+``Settings`` > ``Pressure Curve…`` (Punkte ziehen, per Klick hinzufügen, per Rechtsklick
 entfernen oder mit Linear / Weich / Hart beginnen); eine Maus zeichnet mit vollem Druck.
-**Streuung** im Brush-Dock versetzt jeden Tupfer um bis zu den eingestellten Anteil
-der Brush-Größe neben den Strich, **Farbvariation** verschiebt Farbton, Sättigung und
-Helligkeit jedes Tupfers, und **Stiftneigung folgen** verschmälert die Spitze quer zu
+**Scatter** im Brush-Dock versetzt jeden Tupfer um bis zu den eingestellten Anteil
+der Brush-Größe neben den Strich, **Colour jitter** verschiebt Farbton, Sättigung und
+Helligkeit jedes Tupfers, und **Follow pen tilt** verschmälert die Spitze quer zu
 der Richtung, in die sich ein Tablett-Stift neigt, und dreht sie mit (beim Preset
 Sumi-Kalligrafie ist es eingeschaltet); ein Pixel-Art-Brush behält seine quadratische
 Spitze.
-``Bearbeiten`` > ``Brush-Spitze erfassen…`` verwandelt eine Auswahl in eine eigene
+``Edit`` > ``Capture Brush Tip…`` verwandelt eine Auswahl in eine eigene
 Brush-Spitze.
+
+**Start taper** und **End taper** im Brush-Dock lassen eine Linie wie bei einer Tuschefeder
+in einer Spitze beginnen und enden, über so viele Pixel, wie Sie einstellen. Das gilt auch
+für die Maus. Das Ende wird schmaler, sobald Sie den Stift abheben. **Opacity** ist das
+Höchste, was ein Strich deckt: Wo er sich selbst kreuzt, wird er nicht dunkler, und ein
+leicht aufgesetzter Stift deckt weniger. **Density** ist der Anteil davon, den jeder Tupfer
+aufträgt: Bei 50 % baut sich die Farbe mit den überlappenden Tupfern bis zur Deckkraft auf,
+was zu einer Airbrush passt. ``Erase``, der letzte Mischmodus, lässt einen Brush wegnehmen,
+was da ist; die Presets Eraser soft und Eraser hard nutzen ihn.
+
 Das **Materials-Dock** listet Ihre eigenen Materialien vor den eingebauten
 Rasterfolien und Texturen: Bilder im Ordner ``materials`` im Programmordner von
 Imervue (ein direkter Unterordner namens ``texture``, ``tone``, ``pattern``,
 ``brush_tip`` oder ``pose`` ordnet sie dieser Kategorie zu) sowie die von Ihnen
-erfassten Brush-Spitzen. ``Bearbeiten`` > ``Auswahl als Material speichern…``
+erfassten Brush-Spitzen. ``Edit`` > ``Save Selection as Material…``
 speichert den ausgewählten Teil des sichtbaren Bildes dort unter einem Namen und
 einer Kategorie Ihrer Wahl (Pixel außerhalb der Auswahl werden transparent, und ein
 früheres Material gleichen Namens bleibt erhalten); es erscheint sofort im Dock.
@@ -797,16 +1738,16 @@ Deckkraft des aktiven Layers. Das ``Layer``-Menü ergänzt:
 
 - **Neu / Vektor / Duplizieren / Nach unten zusammenführen** (``Ctrl + Shift + N`` /
   ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
-- **Gruppen** — Group Layer (``Ctrl + G``) legt die aktive Ebene in eine neue Gruppe, Ungroup Layer (``Ctrl + Shift + G``) nimmt sie heraus (eine leere Gruppe verschwindet), Show / Hide Group schaltet die ganze Gruppe; eine gruppierte Zeile lautet ``▸ Group 1 / Name`` (``▹``, solange ausgeblendet)
+- **Gruppen** — Group Layer (``Ctrl + G``) legt die aktive Ebene in eine neue Gruppe, Ungroup Layer (``Ctrl + Shift + G``) nimmt sie heraus (eine leere Gruppe verschwindet), Show / Hide Group schaltet die ganze Gruppe; eine gruppierte Zeile lautet ``▸ Group 1 / name`` (``▹``, solange ausgeblendet)
 - **Masken** — Maske hinzufügen / Aus Auswahl / Invertieren / Anwenden / Löschen
   (``Ctrl + Shift + M`` fügt hinzu; ``Ctrl + Alt + Shift + M`` fügt aus Auswahl hinzu)
 - **Schnittmaske** — Clipping des aktiven Layers umschalten, der dann an das Alpha
   des Layers darunter geklippt wird (``Ctrl + Alt + G``)
 - **Layereffekte** — Schlagschatten · Außerer Schein · Kontur; Effekte löschen
 - **Referenz-Layer** — einen Layer als die Quelle anheften, mit deren Farben der
-  **Füllen**-Eimer abgleicht
+  **Fill**-Eimer abgleicht
 - **1-Bit-Layer** — den aktiven Layer in einen binären Strichzeichnungs-Layer umschalten
-- **Layer nach Farbe trennen** — einen flachen Farb-Layer in einen Layer pro Farbe
+- **Divide Layer by Colour** — einen flachen Farb-Layer in einen Layer pro Farbe
   aufteilen für einfaches Neufüllen mit dem Eimer
 - **Gradient Map** — Untermenü mit Presets (Sepia / Sonnenuntergang / Cyanotype …)
 
@@ -814,9 +1755,17 @@ Auswahlen
 ^^^^^^^^^
 
 Verwenden Sie die Rechteck- / Lasso- / Zauberstab- / Schnellauswahl-Werkzeuge, dann
-**Auswahl umranden…** im **Bearbeiten**-Menü, um die Auswahl in der Vordergrundfarbe
-zu umranden, mit Breite und Platzierung aus dem Dialog. ``Q`` schaltet **Schnellmaske-Modus** um — mit jedem Brush in Rot malen,
+**Stroke Selection…** im **Edit**-Menü, um die Auswahl in der Vordergrundfarbe
+zu umranden, mit Breite und Platzierung aus dem Dialog. ``Q`` schaltet **Quick Mask Mode** um — mit jedem Brush in Rot malen,
 um die Auswahlkante zu verfeinern, dann erneut ``Q`` drücken, um zurück zur Auswahl zu konvertieren.
+
+Rückgängig und Verlauf
+^^^^^^^^^^^^^^^^^^^^^^^
+
+Alles, was ein Dokument verändert, lässt sich rückgängig machen: Striche, Layer, Masken, Auswahlen,
+Filter und Änderungen der Bildgröße. Das Panel **History** führt die Schritte mit Namen auf; ein Klick
+auf einen Schritt bringt Sie dorthin zurück oder wieder vor. Jedes Dokument behält bis zu 50 Schritte,
+ein sehr großes weniger.
 
 Animation
 ^^^^^^^^^
@@ -826,14 +1775,29 @@ Der **Animation-Dock** verwandelt das Dokument in einen Framestreifen:
 - ``+ Frame`` speichert das auf eine Ebene reduzierte Bild als neuen Frame.
 - Klicken Sie eine Frame-Miniaturansicht an, um sie in den aktiven Layer zu laden.
 - ``Onion Skin`` (Ansicht-Menü) überlagert den vorherigen Frame mit niedrigem Alpha.
-- ``▶ Abspielen`` durchläuft die Frames mit der gewählten FPS als Vorschau über der Leinwand; die Ebenen bleiben unverändert, und ein Klick auf einen Frame lädt ihn weiterhin in die aktive Ebene. Jedes Dokument (Tab) hat seine eigenen Frames, gespeichert in seiner ``.imervue``-Datei.
-- ``Exportieren…`` speichert die Frames als animiertes GIF, WebP oder PNG — der
+- ``▶ Play`` durchläuft die Frames mit der gewählten FPS als Vorschau über der Leinwand; die Ebenen bleiben unverändert, und ein Klick auf einen Frame lädt ihn weiterhin in die aktive Ebene. Jedes Dokument (Tab) hat seine eigenen Frames, gespeichert in seiner ``.imervue``-Datei.
+- ``Export…`` speichert die Frames als animiertes GIF, WebP oder PNG — der
   gewählte Dateityp bestimmt das Format, ein Name ohne Dateityp wird zum GIF — wobei
   jeder Frame einen Takt der gewählten FPS dauert. WebP wird verlustfrei geschrieben;
   GIF reduziert jeden Frame auf 255 Farben und macht kaum sichtbare Pixel transparent.
 
+Zeitraffervideo
+^^^^^^^^^^^^^^^
+
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: Das Exportfenster eines Zeitraffers mit Format, Länge, Größe und Qualität
+
+**File > Time-lapse > Record Time-lapse** zeichnet auf, wie die aktuelle Leinwand gemalt wird, um daraus ein Video zu exportieren:
+
+- Ein roter Punkt in der Statusleiste zeigt, dass die Aufzeichnung läuft. Ein Klick darauf beendet sie und führt zum Export; das Häkchen am Menüeintrag zu entfernen beendet sie ebenfalls.
+- Aufgezeichnet werden nur Änderungen, Pausen fehlen also im Video. Die Aufzeichnung gehört zu dem Tab, in dem sie begann; wird er geschlossen, endet sie.
+- Beim Export wählen Sie MP4, WebM oder GIF, wie lange das Zeichnen dauert (oder wie viel schneller es abläuft), wie lange das fertige Bild am Ende stehen bleibt, die längere Seite und die Bildrate. **Show the brush** zeichnet einen Ring, wo der Brush gerade arbeitet.
+- Das Video schreitet nach der gezeichneten Menge fort, nicht nach der Uhr; schnell und langsam gemalte Teile laufen deshalb im gleichen Tempo.
+- Die Aufzeichnung bleibt erhalten, bis Sie eine neue beginnen oder Imervue schließen; mit **Export Time-lapse…** lässt sie sich also noch einmal in anderer Größe ausgeben. Bevor eine nie exportierte Aufzeichnung gelöscht wird, fragt Imervue nach.
+- Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
+
 Manga-Menü
-^^^^^^^^^^
+^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -842,7 +1806,7 @@ Manga-Menü
    * - Aktion
      - Beschreibung
    * - Panel Cutter
-     - ``Ctrl + Shift + P`` — Leinwand in ein Raster aus Comic-Panels aufteilen mit konfigurierbaren Zeilen / Spalten / Rinnen / Rahmen / Rand; ist **Am Panel einrasten** in der Optionsleiste des Brushs aktiviert, bleibt danach jeder Strich in dem Panel, in dem er beginnt (bis sich die Leinwandgröße ändert)
+     - ``Ctrl + Shift + P`` — Leinwand in ein Raster aus Comic-Panels aufteilen mit konfigurierbaren Zeilen / Spalten / Rinnen / Rahmen / Rand; ist **Snap to panel** in der Optionsleiste des Brushs aktiviert, bleibt danach jeder Strich in dem Panel, in dem er beginnt (bis sich die Leinwandgröße ändert)
    * - Tone-Layer umschalten
      - Aktiven Layer in einen Screentone- (Halbton-Punkt-) Layer konvertieren
    * - Seitenzahlen stempeln
@@ -862,45 +1826,54 @@ konvertieren und Farbe angleichen — zeigen beim Ziehen eine Live-Vorschau auf 
 mittleren 480 × 480 Pixeln des Layers in voller Größe; OK wendet den Wert auf den
 ganzen Layer an. Die übrigen öffnen einen schlichten Parameter-Dialog mit OK / Abbrechen:
 
-- **Tonwerte** — Schieberegler für Schwarzpunkt / Weißpunkt / Gamma
-- **Kurven** — ein Preset (S-Kurve, Schatten anheben, Lichter komprimieren) mit einem Stärke-Schieberegler
-- **Tontrennung** — Farbe in N Stufen quantisieren
-- **Schwellenwert** — bei Cut-Off in reines Schwarz / Weiß konvertieren
+- **Levels** — Schieberegler für Schwarzpunkt / Weißpunkt / Gamma
+- **Curves** — ein Preset (S-Kurve, Schatten anheben, Lichter komprimieren) mit einem Stärke-Schieberegler
+- **Posterize** — Farbe in N Stufen quantisieren
+- **Threshold** — bei Cut-Off in reines Schwarz / Weiß konvertieren
 - **Auto Color Balance** — Farbstiche per Grey-World / White-Patch neutralisieren
-- **Filmkorn** — Luminanzrauschen mit anpassbarer Größe und Menge
-- **In Halbton konvertieren** — Zeitungs-Punktraster
-- **Farbe angleichen** — fragt nach einem Referenzbild und gibt dem Layer dann
+- **Film Grain** — Luminanzrauschen mit anpassbarer Größe und Menge
+- **Convert to Halftone** — Zeitungs-Punktraster
+- **Match Colour** — fragt nach einem Referenzbild und gibt dem Layer dann
   dessen Farbstimmung (jeder Kanal übernimmt Mittelwert und Streuung der Referenz);
-  **Stärke** blendet von unverändert bis zur vollen Angleichung
-- **An Swatches angleichen** — malt jedes Pixel in der nächstgelegenen Farbe des
+  **Strength** blendet von unverändert bis zur vollen Angleichung
+- **Match Swatches** — malt jedes Pixel in der nächstgelegenen Farbe des
   Swatches-Docks neu (zuerst Farben auswählen oder importieren)
 
 Anzeigehilfen
 ^^^^^^^^^^^^^
 
-- **Pixel-Raster** (``Ctrl + Shift + '``) — Ein-Pixel-Raster bei hohem Zoom überlagern
-- **An Pixel / Kanten ausrichten** — An Pixel ausrichten setzt Brush-Tupfer auf ganze Pixel; An Kanten ausrichten zieht Punkte an nahe Leinwand- oder Layer-Kanten
+- **Pixel Grid** (``Ctrl + Shift + '``) — Ein-Pixel-Raster bei hohem Zoom überlagern
+- **Snap to Pixel / Edges** — Snap to Pixel setzt Pinsel- und Radiertupfer mit harten Kanten auf ganze Pixel; Snap to Edges zieht Punkte an nahe Leinwand- oder Layer-Kanten
 - **Onion Skin** — überlagert den vorherigen Animations-Frame
-- **Beschnittlinien** — Druck-Beschnitt- / Sicherheitszonen-Linien
+- **Bleed Guides** — Druck-Beschnitt- / Sicherheitszonen-Linien
 - **Leinwand drehen** (``Ctrl + Shift + H``) — Ansichtsrotation ohne Rasterisierung
 - Der Paint-Tab blendet die Imervue-Menüleiste aus, da Paint eine eigene hat; **View > Show Imervue Menu Bar** holt sie zurück, und beim ersten Besuch einer Sitzung sagt das ein Hinweis mit **Show It**.
 
 Datei-I/O
 ^^^^^^^^^
 
-- **Neue Leinwand…** (``Ctrl + N``) — ein neuer Tab in der gewählten Größe: ein Papier-, Manga- oder Bildschirm-Preset (A4, B5-Mangaseite, 1080p, 4K …), eines, das Sie mit **Als Preset speichern…** gespeichert haben, oder eine beliebige Breite und Höhe bis 16384 px, auf weißem oder transparentem Hintergrund (**Neuer Tab** behält den weißen Standard von 1024 × 1024 bei)
-- **PSD öffnen…** / **Als PSD speichern…** — Erneutes Öffnen aktiviert den vorhandenen Tab. Paint liest unterstützte PSD-Ebenen und Mischmodi. Wenn etwa Masken verloren gehen würden, speichern Sie als .imervue oder exportieren Sie eine PSD-Kopie. Ungespeicherte Änderungen bleiben beim Export markiert.
-- **Bild exportieren…** — flachlegen und als PNG, JPEG, WebP, TIFF oder BMP speichern, je nach gewähltem Dateityp (JPEG und BMP, die keine Transparenz kennen, auf Weiß).
-- **Seiten exportieren → CBZ** / **→ PDF** — die Seiten eines Comic-Projekts exportieren; **Comic-Projekt speichern…** speichert den ganzen Comic, jede Seite mit ihren Layern, in einer einzigen ``.imervue-proj``-Datei, und **Comic-Projekt öffnen…** holt ihn zurück
-- **Brush-Preset importieren…**, **Palette importieren…** — Brushes und Paletten aus anderen Installationen oder Anwendungen übernehmen
-- **Autosave** — Alle 2 Minuten behält jedes geänderte Dokument seine acht neuesten Snapshots. **File > Restore Autosave** öffnet die neueste lesbare Version in einem neuen geänderten Tab und erhält bestehende Bearbeitungen; bei Beschädigung wird eine ältere Version versucht. Native Snapshots erhalten Manga-Panel-Clipping. Die Statusleiste zeigt die letzte Autosave des aktiven Dokuments, Schreibfehler werden gemeldet und das Schließen eines Tabs entfernt nur seine eigenen Snapshots. Periodische Sicherungen verwenden die letzte abgeschlossene Bearbeitung; Wiederaufbau, Kompression und Schreiben erfolgen im Hintergrund. Jeder Arbeitsbereich hat einen Schreiber und nur die neueste wartende Version pro Dokument; Schließen oder Ersetzen verwirft verspätete Ausgaben. Kann der Verlauf keinen unveränderlichen Zustand behalten, wird vor dem Hintergrundschreiben eine konsistente Dokumentkopie im UI-Thread erstellt. Startet Imervue nach einer vorzeitig beendeten Sitzung, nennt ein Hinweis die Zahl wiederherstellbarer Dokumente, und seine Schaltfläche **Restore** öffnet sie in Paint.
+- **New Canvas…** (``Ctrl + N``) — ein neuer Tab in der gewählten Größe: ein Papier-, Manga- oder Bildschirm-Preset (A4, B5-Mangaseite, 1080p, 4K …), eines, das Sie mit **Save as Preset…** gespeichert haben, oder eine beliebige Breite und Höhe bis 16384 px, auf weißem oder transparentem Hintergrund (**New Tab** behält den weißen Standard von 1024 × 1024 bei)
+- **Open Document…** (``Ctrl + O``) — PNG, JPEG, WebP, TIFF, BMP, PSD und ``.imervue``. Sie können
+  Dateien auch auf die Leinwand ziehen, als neue Dokumente oder als Layer des geöffneten
+- **Save Document…** (``Ctrl + S``) / **Save Document As…** (``Ctrl + Shift + S``) — eine
+  ``.imervue``-Datei behält alles, was Sie bearbeiten können. Der vorgeschlagene Name ist nie der des
+  Fotos, mit dem Sie begonnen haben. **Save All Documents** speichert jeden geänderten Tab
+- **Open PSD…** / **Save as PSD…** — liest und schreibt PSD-Layer und Mischmodi. Manches, etwa Masken,
+  kann eine PSD-Datei nicht aufnehmen; Paint schlägt dann vor, zusätzlich als ``.imervue`` zu speichern
+- **Export image…** — flachlegen und als PNG, JPEG, WebP, TIFF oder BMP speichern, je nach gewähltem Dateityp (JPEG und BMP, die keine Transparenz kennen, auf Weiß).
+- **Export pages → CBZ** / **→ PDF** — die Seiten eines Comic-Projekts exportieren; **Save Comic Project…** speichert den ganzen Comic, jede Seite mit ihren Layern, in einer einzigen ``.imervue-proj``-Datei, und **Open Comic Project…** holt ihn zurück
+- **Import brush preset…**, **Import palette…** — Brushes und Paletten aus anderen Installationen oder Anwendungen übernehmen
+- **Autosave** — alle 2 Minuten sichert Paint einen Snapshot jedes geänderten Dokuments und behält je
+  Dokument die acht neuesten. Endete eine Sitzung vorzeitig, bietet ein Hinweis beim nächsten Start an, sie mit
+  **Restore** wiederherzustellen; **File > Restore Autosave** tut das jederzeit, jeweils in einem neuen
+  Tab
 
 Workspace-Layouts
 ^^^^^^^^^^^^^^^^^
 
-``Einstellungen`` > ``Workspace-Layouts…`` listet die eingebauten Layouts
-**Standard**, **Zeichnen**, **Comic** und **Kompakt** sowie Ihre eigenen.
-**Aktuelles speichern…** speichert unter einem Namen, welche der Docks Layers /
+``Settings`` > ``Workspace Layouts…`` listet die eingebauten Layouts
+**Default**, **Drawing**, **Comic** und **Compact** sowie Ihre eigenen.
+**Save current…** speichert unter einem Namen, welche der Docks Layers /
 Farbe / Brush / Navigator / Verlauf / Referenz angezeigt werden; das Anwenden
 eines Layouts blendet diese Docks ein oder aus und holt das erste angezeigte nach
 vorn. Werkzeugoptionen und Dock-Größen werden nicht gespeichert.
@@ -909,6 +1882,9 @@ vorn. Werkzeugoptionen und Dock-Größen werden nicht gespeichert.
 
 Video-Edit-Arbeitsbereich (Video-Edit-Tab)
 ------------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: Der Video-Edit-Tab mit zwei Segmenten auf der Zeitleiste
 
 Der **Video Edit**-Tab (nach Paint) schneidet ein Video in Segmente und exportiert das Ergebnis
 mit ffmpeg — der ``imageio-ffmpeg``-Binärdatei, von der Imervue ohnehin abhängt, oder einem
@@ -1089,7 +2065,7 @@ Das Format ist offen und maschinell prüfbar:
 - Vier JSON Schemas (Draft 2020-12) — ``puppet``, ``motion``, ``expression``
   und ``physics`` — sind in ``docs/schemas/`` veröffentlicht; Editoren, die
   ``$schema`` folgen, prüfen eine Datei schon während der Eingabe.
-- ``py -m Imervue.cli puppet-validate ../Rigora/examples/puppet/imeru.puppet`` (MCP
+- ``python -m Imervue.cli puppet-validate ../Rigora/examples/puppet/imeru.puppet`` (MCP
   ``puppet_validate``) prüft eine Datei gegen die Schemas, die Regeln des Loaders
   und die Rig-Prüfungen; ``puppet-schema`` (MCP ``puppet_schema``) gibt ein Schema aus.
 - ``docs/examples/read_puppet.py`` liest ein ``.puppet`` allein mit der
@@ -1257,13 +2233,13 @@ plus die Troubleshooting-Liste (Kamera zeigt Magenta, ndi-python-CMake-Fehler,
 Virtual-Camera-Streckung usw.).
 
 Optionale Abhängigkeiten
-^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^
 
 * ``sounddevice`` — Mikrofonaufnahme für Lippensynchronisation
 * ``opencv-python`` + ``mediapipe`` — Webcam-Gesichts-Tracking
 * ``imageio-ffmpeg`` — MP4- / WebM-Aufnahme (bereits für Slideshow-Video geliefert)
-* ``pyvirtualcam`` — Virtual-Camera-Ausgabe (siehe *Live-Streaming*)
-* ``ndi-python`` — NDI-Ausgabe (siehe *Live-Streaming*)
+* ``pyvirtualcam`` — Virtual-Camera-Ausgabe (siehe *Live-Streaming an OBS*)
+* ``ndi-python`` — NDI-Ausgabe (siehe *Live-Streaming an OBS*)
 * Vom Benutzer bereitgestellte Cubism Native SDK DLL — ``.moc3 → .puppet``-
   Konvertierung (Live2Ds Free Material License verbietet Weiterverteilung;
   Benutzer legen das SDK unter ``<cwd>/sdk/`` ab oder setzen die Umgebungsvariable
@@ -1291,32 +2267,6 @@ reagieren, timergesteuerte Animationen ausführen, Ihrem Cursor
 folgen, sich ausblenden, während eine andere App im Vollbildmodus
 läuft, und eigene Zeilen sprechen, die Sie in einer JSON-Datei
 verfassen.
-
-Dieses Kapitel ist eine vollständige Referenz für den Tab. Es ist
-wie folgt gegliedert:
-
-#. **Schnellstart** — Fünf-Schritte-Weg von "Ich habe gerade
-   Imervue geöffnet" zu "Auf meinem Desktop steht eine Puppe".
-#. **Rig laden** — Dateiauswahl, mitgeliefertes Beispiel,
-   Wiederherstellung zwischen den Starts.
-#. **Das Overlay-Fenster** — alle Verhaltensweisen auf
-   Fensterebene (Ziehen zum Verschieben, Randeinrastung,
-   Click-Through, Ankerverriegelung, immer im Hintergrund,
-   Ausblenden bei Vollbild, Pause beim Ausblenden, Deckkraft,
-   Größe, Wiederherstellung auf mehreren Monitoren).
-#. **Interaktionsmodell** — Trefferbereiche für Linksklicks, das
-   vollständige Rechtsklick-Kontextmenü, System-Tray.
-#. **Live-Treiber** — sieben Eingangstreiber (drei davon
-   standardmäßig an) und ihre optionalen Abhängigkeiten.
-#. **Pet-Skript** — die JSON-Datei, mit der Sie die Stimme des
-   Pets durch eigene Zeilen ersetzen, Erinnerungen planen und
-   pro Trefferbereich / pro Bewegung Antworten binden können.
-#. **Persistenz** — was zwischen den Starts gemerkt wird, und
-   das genaue Einstellungsschema.
-#. **Ein neues Pet erstellen** — Verweis auf den Puppet-Tab und
-   das ``.puppet``-Dateiformat.
-#. **Fehlerbehebung** — häufige Überraschungen und was dagegen
-   zu tun ist.
 
 Schnellstart
 ^^^^^^^^^^^^
@@ -1347,7 +2297,7 @@ Der Tab bietet drei Lademöglichkeiten:
 
 * **Open Puppet…** — wählen Sie eine beliebige
   ``.puppet``-Datei von der Festplatte.
-* **Load bundled Imeru** — Rigora lädt die installierte Paketdatei ``rigora/resources/examples/puppet/imeru.puppet`` über ``rigora.system.app_paths.examples_dir()``. Fehlt sie, installieren Sie das autorisierte Rigora-Paket einschließlich seiner Ressourcen erneut.
+* **Load bundled Imeru** — die Figur, die mit Rigora mitgeliefert wird.
 * **Letztes Rig** — das zuvor geladene Rig wird beim
   Imervue-Start aus dem Einstellungsfeld ``last_rig_path``
   automatisch wiederhergestellt; der Desktop-Pet-Tab
@@ -1877,8 +2827,8 @@ das Attribut ``WA_TranslucentBackground`` auf dem Overlay-Fenster
 Linux tun dies). Unter Windows / macOS sollte es einfach
 funktionieren.
 
-**"Load bundled Imeru" meldet, dass die Datei nicht
-gefunden wurde.** Rigora lädt die installierte Paketdatei ``rigora/resources/examples/puppet/imeru.puppet`` über ``rigora.system.app_paths.examples_dir()``. Fehlt sie, installieren Sie das autorisierte Rigora-Paket einschließlich seiner Ressourcen erneut.
+**"Load bundled Imeru" meldet, dass die Datei nicht gefunden wurde.** Im installierten Rigora fehlt die
+Datei der Figur. Installieren Sie Rigora erneut.
 
 **Das Pet spricht nicht, wenn es angeklickt wird.** Drei
 Prüfungen:
@@ -1923,374 +2873,25 @@ der nächste Speichervorgang überschreibt die veraltete Position.
 
 ----
 
-Rotation und Spiegelung
------------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 20 50
-
-   * - Aktion
-     - Tastenkürzel
-     - Menü
-   * - 90° im Uhrzeigersinn drehen
-     - ``R``
-     - Rechtsklick > Modify > Im Uhrzeigersinn drehen
-   * - 90° gegen Uhrzeigersinn drehen
-     - ``Shift + R``
-     - Rechtsklick > Modify > Gegen den Uhrzeigersinn drehen
-   * - Horizontal spiegeln
-     - --
-     - Rechtsklick > Modify > Horizontal spiegeln
-   * - Vertikal spiegeln
-     - --
-     - Rechtsklick > Modify > Vertikal spiegeln
-   * - Verlustfreie Rotation
-     - --
-     - Rechtsklick > Verlustfreie Rotation > Verlustfrei im / gegen den Uhrzeigersinn drehen. Nur ein JPEG ist wirklich
-       verlustfrei (sein Orientierungs-Tag ändert sich); PNG / BMP / TIFF / WebP /
-       GIF werden dekodiert, gedreht und neu gespeichert (ein verlustbehaftetes WebP wird neu kodiert);
-       Kamera-RAW, HEIC und Mehrbilddateien werden abgelehnt
-
-----
-
-Bilder exportieren
+Fenster und System
 ------------------
 
-Einzelexport
-^^^^^^^^^^^^
-
-Ein Bild öffnen (Deep Zoom), dann Rechtsklick > ``Exportieren / Speichern unter``.
-
-- Format wählen: PNG, JPEG, WebP, BMP, TIFF; AVIF, wenn Pillow AVIF unterstützt, HEIC und JPEG XL, wenn ``pillow-heif`` / ``pillow-jxl-plugin`` installiert ist
-- Qualität anpassen (für verlustbehaftete Formate)
-- Metadaten wählen: alle, alle außer dem Standort (Standard) oder keine. Kamera, Objektiv und Aufnahmedatum bleiben erhalten; die Wahl wird gespeichert, und der Batch-Export bietet dieselbe Option
-- Geschätzte Dateigröße in der Vorschau
-- Speicherort wählen. Der vorgeschlagene Name ist noch frei (``photo_1.png`` neben ``photo.png``); eine vorhandene Datei – vor allem das Foto selbst – wird erst nach Rückfrage ersetzt
-
-Export-Presets
-^^^^^^^^^^^^^^
-
-Der Stapelexport (unten) hat eine **Preset**-Liste, die Größe, Format und Qualität für
-gängige Ziele einträgt; bei **Custom** legen Sie die Werte selbst fest:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Preset
-     - Ausgabe
-   * - **Web — 1600 px JPEG**
-     - Lange Kante bis 1600 px, JPEG-Qualität 85.
-   * - **4K Web — 3840 px JPEG**
-     - Lange Kante bis 3840 px, JPEG-Qualität 90.
-   * - **Print — 300 DPI PNG**
-     - Volle Auflösung, PNG, 300 dpi.
-   * - **Instagram — 1080×1080 square**
-     - Quadratischer Zuschnitt aus der Mitte, 1080 × 1080, JPEG-Qualität 90.
-   * - **Thumbnail — 400 px JPEG**
-     - Lange Kante bis 400 px, JPEG-Qualität 80.
-
-Wasserzeichen
-^^^^^^^^^^^^^
-
-Der Stapelexport kann außerdem ein Text-Wasserzeichen auf jede exportierte Kopie zeichnen:
-den Text, seine Position (eine Ecke oder die Mitte) und seine Deckkraft. Die Originaldateien
-werden nie verändert.
-
-Stapelexport
-^^^^^^^^^^^^
-
-Mehrere Bilder auswählen, dann Rechtsklick > ``Stapeloperationen`` > ``Stapelexport``.
-
-- Einheitliche Formatkonvertierung
-- Maximale Breite / Höhe setzen (automatische Seitenverhältnisskalierung)
-- Qualitätskontrolle
-- Echtzeit-Fortschrittsbalken
-- **Render on**: die CPU oder eine dedizierte GPU, wenn das Plugin GPU Develop installiert ist (siehe unten)
-
-GPU-Develop-Plugin
-^^^^^^^^^^^^^^^^^^
-
-Das Plugin **GPU Develop** (``Plugins`` > ``Download Plugins``, Kategorie ``plugins``, Name ``gpu_develop``) beschleunigt den Batch-Export optional. ``Plugins`` > ``GPU Develop…`` installiert beim ersten Mal ``wgpu`` und nennt das Gerät. CPU ist Standard; die GPU unter **Render on** ausdrücklich wählen.
-
-
-- Weißabgleich, Belichtung, Lichter / Schatten, Weiß / Schwarz, Helligkeit, Kontrast, Dynamik, Sättigung und die Tonwertkurve laufen auf der GPU; Drehung, Spiegelungen, der Zuschnitt und alles nach der Tonwertkurve (Split-Toning, LUT, Masken, Tonwerte und der Rest) bleiben auf der CPU
-- Geschwindigkeit hängt von Hardware/Rezept ab; feste 640k/24MP/60MP-Messungen: docs/performance/gpu-develop-20261007.md
-- Verwendet wird nur eine dedizierte GPU, nie eine integrierte GPU oder ein Software-Renderer; unter Windows zuerst über Vulkan, dann über Direct3D 12
-- Ein Bild, bei dem die GPU scheitert, wird auf der CPU gerendert, sodass der Export trotzdem abgeschlossen wird
-- CPU ist Standard für Referenzpixel; GPU ist eine ausdrücklich gewählte Näherung. Aktiver Threshold/Posterize nutzt CPU für das ganze Rezept
-
-GIF / Video erstellen
-^^^^^^^^^^^^^^^^^^^^^
-
-Mehrere Bilder auswählen, dann Rechtsklick > ``Stapeloperationen`` > ``GIF / Video erstellen``.
-
-- GIF- und MP4-Ausgabe; MP4 verwendet das ffmpeg im PATH, sonst das mit der Standardabhängigkeit ``imageio-ffmpeg`` gebündelte
-- Per Drag Frames neu anordnen
-- Bilder pro Sekunde (FPS) festlegen
-- Eigene Abmessungen
-- Loop-Option: endlos wiederholen oder, wenn aus, einmal abspielen
-- Vorgeschlagen wird ``output.gif`` neben dem ersten Bild, nummeriert (``output_1.gif``), wenn der Name vergeben ist; ein eingetippter, bereits vorhandener Name wird erst nach Rückfrage ersetzt
-
-----
-
-Animations-Wiedergabe
----------------------
-
-Beim Öffnen von GIF-, APNG- oder animierten WebP-Dateien wird die Animation automatisch abgespielt. Eine Animation, die dekodiert mehr als
-512 MB bräuchte, wird beim Abspielen Bild für Bild dekodiert; das Öffnen friert das
-Fenster also nicht ein und füllt nicht den Speicher.
-Ein Bild mit 10 ms oder weniger wird wie in Browsern 100 ms lang gezeigt – viele GIFs sind darauf ausgelegt.
-
-Ein mehrseitiges TIFF – ein gescanntes Dokument – wird nicht abgespielt: Es zeigt eine Seite nach der anderen, geblättert mit ``,`` und ``.``, und die Anzeige nennt die Seitenzahl. Bilder, die keine Animation sind, laufen ebenfalls nie ab: die Vorschau, die eine Kamera in ein JPEG einbettet (MPF), die Ebenen einer PSD und das Standardbild eines APNG – das Standbild für Programme ohne APNG-Unterstützung.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Taste
-     - Aktion
-   * - ``Space``
-     - Abspielen / Pause
-   * - ``,``
-     - Vorheriger Frame
-   * - ``.``
-     - Nächster Frame
-   * - ``]``
-     - Beschleunigen
-   * - ``[``
-     - Verlangsamen
-
-----
-
-Video-Wiedergabe
-------------------------------
-
-Ein Video (MP4, MOV, AVI, MKV, WebM, M4V, WMV, FLV, MPG/MPEG), das Sie in der Kachelansicht oder im Dateibaum öffnen, läuft im Viewer mit Ton. Eine Leiste am unteren Rand enthält Play / Pause, eine Suchleiste mit verstrichener und gesamter Zeit, Stumm, Lautstärke, Wiedergabegeschwindigkeit und Wiederholen. Ein Klick ins Bild startet oder pausiert, ein Doppelklick schaltet den Vollbildmodus um, das Mausrad ändert die Lautstärke. Lautstärke, Stumm und Wiederholen bleiben zwischen Sitzungen erhalten. Die Pfeiltasten wechseln weiterhin zur vorherigen oder nächsten Datei, und der Wechsel in einen anderen Tab pausiert das Video. Eine Datei, die das Medien-Backend nicht abspielen kann, behält ihr Vorschaubild und zeigt den Grund an. Der *Video-Edit-Arbeitsbereich (Video-Edit-Tab)* schneidet und exportiert ein Video.
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Taste
-     - Aktion
-   * - ``Space``
-     - Play / Pause
-   * - ``,``
-     - 5 Sekunden zurück
-   * - ``.``
-     - 5 Sekunden vor
-   * - ``]``
-     - Schneller (bis 4×)
-   * - ``[``
-     - Langsamer (bis 0,25×)
-
-----
-
-Bildvergleich
--------------
-
-Wählen Sie im Miniaturansichten-Modus 2 oder 4 Bilder aus, dann Rechtsklick > ``Bilder vergleichen``
-(oder wählen Sie sie in der Liste des Dialogs aus).
-
-Der Dialog hat vier Tabs:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 25 75
-
-   * - Tab
-     - Zweck
-   * - **Nebeneinander**
-     - 2 oder 4 Bilder gleichzeitig anzeigen; jedes skaliert automatisch in seinem Bereich.
-   * - **Overlay**
-     - Zwei Bilder mit Alpha-Schieberegler mischen (0 → nur A, 100 → nur B). Erfordert genau 2 ausgewählte Bilder.
-   * - **Differenz**
-     - Pro-Pixel ``|A − B|``-Visualisierung mit Gain-Schieberegler (0,10× – 20×) zur Verstärkung feiner Unterschiede.
-   * - **A | B Split**
-     - Vorher-/Nachher-Split-Ansicht mit einem zieh­baren vertikalen Trenner. Trenner ziehen, um zwischen den
-       beiden Bildern zu wischen; ideal für Anpassungen am Entwicklungs-Recipe oder zum Vergleichen von Exporten.
-       Erfordert genau 2 ausgewählte Bilder.
-
-Wenn die zwei Bilder unterschiedliche Größen haben, wird ``B`` mit Lanczos auf
-die Abmessungen von ``A`` neu abgetastet. Sehr große Bilder werden intern auf
-2048 px Langseite gedeckelt, damit Overlay / Differenz interaktiv bleiben.
-
-.. seealso::
-   Für Inline-Vergleich ohne Öffnen eines Dialogs verwenden Sie **Geteilte Ansicht**
-   (``Shift + S``) oder **Doppelseitenlesen** (``Shift + D`` / ``Ctrl + Shift + D``),
-   beschrieben im Abschnitt Durchsuchen.
-
-----
-
-Diashow
--------
-
-Drücken Sie ``S`` oder Rechtsklick > ``Diashow``, um eine automatische Diashow zu starten.
-
-- Einstellbares Intervall pro Bild
-- Optionaler Fade-Übergang zwischen Bildern (beides wird für die nächste Diashow gemerkt). Auf der Wand gestartet, beginnt sie bei der ausgewählten oder fokussierten Kachel; ``Space`` pausiert und setzt fort, ``Esc`` beendet.
-
-----
-
-Suche
------
-
-Drücken Sie ``Ctrl + F`` oder ``/`` und tippen Sie ein Stichwort, um Bilder im
-aktuellen Ordner per Dateiname zu durchsuchen.
-
-Die Suche verwendet **Fuzzy-Matching** mit Drei-Stufen-Ranking
-(Präfix > Teilstring > Teilfolge) und **Teilstring-Hervorhebung** in den
-Ergebnissen. ``Enter`` oder Doppelklick springt zu einem Bild.
-
-Um nach **Bildnummer** statt Name zu springen, ``Ctrl + G`` für den
-Gehe-zu-Dialog drücken.
-
-----
-
-Kopieren und Einfügen
----------------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 40 60
-
-   * - Aktion
-     - Methode
-   * - Bild in Zwischenablage kopieren
-     - ``Ctrl + C`` im Deep-Zoom-Modus
-   * - Zwischenablagenbild einfügen
-     - ``Datei`` > ``Aus Zwischenablage einfügen`` öffnet es im Annotationseditor (nichts wird gespeichert);
-       ``Ctrl + V`` speichert es als ``pasted_<timestamp>.png`` im aktuellen Ordner und öffnet es, oder
-       öffnet einen in die Zwischenablage kopierten Dateipfad
-   * - Zwischenablage automatisch überwachen
-     - ``Datei`` > ``Zwischenablagenbilder automatisch annotieren`` (umschalten)
-
-.. note::
-   Wenn die automatische Überwachung aktiviert ist, öffnet sich der Annotationseditor
-   jedes Mal automatisch, wenn ein neues Bild in der Zwischenablage erscheint
-   (z. B. aus einem Screenshot-Tool).
-
-----
-
-Bilder löschen
---------------
-
-.. list-table::
-   :header-rows: 1
-   :widths: 40 60
-
-   * - Aktion
-     - Methode
-   * - Aktuelles Bild löschen
-     - ``Delete`` drücken
-   * - Ausgewählte Bilder löschen
-     - Mehrere auswählen, dann ``Delete`` oder Rechtsklick > ``Ausgewählte Bilder löschen``
-
-Bilder werden in den System-Papierkorb verschoben und können von dort wiederhergestellt werden. Auf
-einem Laufwerk ohne Papierkorb — Speicherkarte, USB-Stick oder Netzlaufwerk, wo Windows
-endgültig löschen würde — bleibt die Datei: Beim Schließen listet Imervue solche Dateien
-auf und fragt, ob sie endgültig gelöscht werden sollen. Bis dahin wartet ein gelöschtes Bild in der Rückgängig-Liste, aus der ``Ctrl+Z`` es zurückholt; ``File`` > **Empty Pending Deletions to Recycle Bin** schickt die wartenden Dateien sofort weiter, nachdem die Anzahl angezeigt wurde.
-
-Ihre Sidecars gehen mit: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` und
-``IMG.xmp``, außer das RAW eines RAW-+-JPEG-Paars nutzt Letzteres noch. Eine
-zurückgelassene Sidecar-Datei würde Bewertung und Bearbeitung an das nächste
-``IMG.*`` hängen, das die Kamera unter demselben Namen schreibt.
-
-----
-
-Stapeloperationen
------------------
-
-Im Miniaturansichten-Modus mehrere Bilder auswählen, dann Rechtsklick > ``Stapeloperationen``:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Funktion
-     - Beschreibung
-   * - Stapel-Umbenennen
-     - Umbenennen mit Vorlagen: ``{name}``, ``{n}``, ``{ext}``
-   * - Verschieben / Kopieren
-     - Bilder in einen anderen Ordner verschieben oder kopieren
-   * - Alle drehen
-     - Alle ausgewählten Bilder auf einmal drehen
-   * - Stapelexport
-     - Format konvertieren und in großen Mengen skalieren
-   * - GIF / Video erstellen
-     - Die Auswahl als GIF oder MP4 animieren (siehe *GIF / Video erstellen*)
-   * - Nach Ort taggen
-     - Die nächstgelegene Stadt samt Land jedes geotaggten Fotos in seine XMP-Stichwörter aufnehmen
-   * - Stichwörter indizieren
-     - Die XMP-Stichwörter der Auswahl in die Bibliothek übernehmen
-   * - Auto-Culling: unscharf
-     - Die unscharfen Fotos als Reject markieren
-   * - Auto-Culling: geringe Qualität
-     - Das schwächste Viertel der Auswahl (Schärfe, Belichtung, Kontrast) als Reject markieren
-   * - Automatisch nach EXIF drehen
-     - Von jedem Foto eine aufrecht gedrehte PNG-Kopie als ``<name>_oriented.png`` speichern
-   * - Zu PDF / TIFF kombinieren…
-     - Die Auswahl in Ansichtsreihenfolge zu einer mehrseitigen PDF- oder TIFF-Datei zusammenfügen
-   * - In datierte Ordner importieren…
-     - Die Auswahl nach Aufnahmedatum (EXIF, sonst Dateidatum) in ``YYYY/MM``-Ordner kopieren;
-       eine dort bereits vorhandene Datei behält ihren Namen, die neue erhält ``_1``
-   * - Zu Tag hinzufügen
-     - Dasselbe Tag auf alle ausgewählten Bilder anwenden
-   * - Zu Album hinzufügen
-     - Alle ausgewählten Bilder in ein Album legen
-
-Verschieben oder Kopieren überschreibt nie eine gleichnamige Datei: Sie kommt als
-``name_1.ext`` an. Ein in Imervue umbenanntes oder verschobenes Foto —
-Stapel-Umbenennen, Token-Stapel-Umbenennen, Ordnerbaum, Verschieben / Kopieren,
-Zwei-Fenster-Ansicht, Staging-Ablage, Bild-Organizer — behält Bewertung, Favorit,
-Tags, Farbetikett, Titel, Beschreibung, Bibliotheksnotiz und Auswahl-Markierung
-(ein umbenannter oder verschobener Ordner die aller Fotos darin). Seine Sidecars
-wandern mit: ``IMG.xmp``, ``IMG.JPG.xmp`` und ``IMG.JPG.annotations.json``. Ein
-``IMG.xmp``, das das RAW eines RAW-+-JPEG-Paars noch nutzt, wird kopiert statt
-verschoben.
-
-Ein Foto, das in einem anderen Programm umbenannt wird, während sein Ordner in
-Imervue geöffnet ist, behält dieselben Daten; Daten, die der neue Name schon hatte,
-bleiben unverändert.
-
-----
-
-RGB-Histogramm
---------------
-
-Drücken Sie ``H`` im Deep-Zoom-Modus, um ein RGB-Histogramm über das Bild zu legen. Erneut drücken zum Ausblenden.
-
-----
-
-Als Hintergrundbild festlegen
------------------------------
-
-Rechtsklick im Deep-Zoom-Modus > ``Als Hintergrundbild festlegen``, um das aktuelle Bild als Desktop-Hintergrundbild zu setzen.
-
-Unterstützt unter Windows, macOS und Linux (GNOME).
-
-Windows färbt den Desktop schwarz und meldet trotzdem Erfolg, wenn es eine Datei nicht decodieren kann. Ein Bild, das kein JPEG, PNG oder BMP ist – Kamera-RAW, HEIC, PSD, TGA, WebP und die übrigen Formate, die Imervue öffnet –, und ein Foto, das erst aufgerichtet werden muss, werden deshalb als JPEG-Kopie dessen übergeben, was der Viewer zeigt. Die Kopie liegt in ``%LOCALAPPDATA%\Imervue\wallpaper`` (unter macOS und Linux ``~/.local/share/imervue/wallpaper``); nur die neueste wird behalten.
-
-----
+Wie Imervue Ihre Bildschirme nutzt und wie es mit dem Betriebssystem zusammenarbeitet.
 
 Mehrfenster
------------
+^^^^^^^^^^^
 
-``Datei`` > ``Neues Fenster`` öffnet ein weiteres unabhängiges Imervue-Fenster. Jedes Fenster kann einen anderen Ordner durchsuchen.
+``File`` > ``New Window`` öffnet ein weiteres unabhängiges Imervue-Fenster. Jedes Fenster kann einen anderen Ordner durchsuchen.
 
 Workspace-Layout-Presets
-------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^
 
-``Datei`` > ``Window Layouts…`` erfasst die aktuelle Fenstergeometrie, Dock- / Toolbar-
+``File`` > ``Window Layouts…`` erfasst die aktuelle Fenstergeometrie, Dock- / Toolbar-
 Anordnung, die Aufteilung zwischen Baum und Betrachter und den aktiven Wurzelordner unter einem Namen — und
 lässt Sie dann zwischen gespeicherten Layouts wechseln. Die Dock-Layouts der Tabs Imervue und Modify
 werden ebenfalls gespeichert, der aktive Tab nicht. Der Dialog unterstützt Aktuelles speichern,
 Laden, Umbenennen und Löschen. Workspaces bleiben in ``user_setting.json``
 (unter dem Schlüssel ``workspaces``) erhalten und überstehen Sitzungen hinweg.
-
-Bevor Imervue ein Foto überschreibt — eine Bearbeitung oder Anmerkungen über dem Original, Metadaten, die an Ort und Stelle entfernt oder geändert werden, eine Drehung, die neu kodiert werden muss —, legt es eine Kopie ab. ``Datei`` > ``Restore Overwritten Files…`` listet die Kopien, die neueste zuerst, und legt eine zurück; das Foto im aktuellen Zustand wird ebenfalls aufbewahrt, sodass sich eine Wiederherstellung rückgängig machen lässt. Die neuesten 200 Kopien bleiben erhalten, bis zu 2 GB.
 
 .. tip::
    Bauen Sie einen **Browse**-Workspace mit breitem Baum neben dem Betrachter,
@@ -2298,32 +2899,45 @@ Bevor Imervue ein Foto überschreibt — eine Bearbeitung oder Anmerkungen über
    geschlossenen Docks, die Sie nicht brauchen. Ein Klick bringt Ihr ganzes
    Fenster für jede Aufgabe in die richtige Form.
 
-Touchpad-Gesten
----------------
+Als Hintergrundbild festlegen
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
+Rechtsklick im Deep-Zoom-Modus > ``Set as Wallpaper``, um das aktuelle Bild als Desktop-Hintergrundbild zu setzen.
 
-   * - Geste
-     - Aktion
-   * - Pinch
-     - Heran-/Herauszoomen im Deep Zoom (am Pinch-Zentrum verankert)
-   * - Horizontales Wischen
-     - Vorheriges / nächstes Bild
+Unterstützt unter Windows, macOS und Linux (GNOME).
 
-----
+Windows färbt den Desktop schwarz und meldet trotzdem Erfolg, wenn es eine Datei nicht decodieren kann. Ein Bild, das kein JPEG, PNG oder BMP ist – Kamera-RAW, HEIC, PSD, TGA, WebP und die übrigen Formate, die Imervue öffnet –, und ein Foto, das erst aufgerichtet werden muss, werden deshalb als JPEG-Kopie dessen übergeben, was der Viewer zeigt. Die Kopie liegt in ``%LOCALAPPDATA%\Imervue\wallpaper`` (unter macOS und Linux ``~/.local/share/imervue/wallpaper``); nur die neueste wird behalten.
 
 Dateizuordnung (Windows)
-------------------------
+^^^^^^^^^^^^^^^^^^^^^^^^
 
 Imervue als Bildbetrachter im Windows-Explorer registrieren:
 
-1. ``Datei`` > ``Dateizuordnung`` > ``'Open with Imervue' registrieren``
+1. ``File`` > ``File Association`` > ``Register 'Open with Imervue'``
 2. Administrationsrechte sind nicht nötig: Die Registrierung schreibt in die Registry des aktuellen Benutzers.
 3. Nach der Registrierung Rechtsklick auf ein beliebiges Bild im Explorer, um die ``Open with Imervue``-Option zu sehen.
 
-Zum Entfernen: ``Datei`` > ``Dateizuordnung`` > ``Dateizuordnung entfernen``.
+Zum Entfernen: ``File`` > ``File Association`` > ``Remove file association``.
+
+Sprache
+^^^^^^^
+
+Die Oberflächensprache lässt sich über ``View`` > ``Language`` umschalten:
+
+- English
+- Traditional Chinese (繁體中文)
+- Simplified Chinese (简体中文)
+- Korean (한국어)
+- Japanese (日本語)
+
+Die neue Sprache gilt sofort für alle offenen Fenster, Menüs und Dialoge; ein
+Neustart ist nicht nötig. Jeder Eintrag ist in seiner eigenen Sprache benannt (in Klammern der Name in der aktuellen Sprache), und die verwendete Sprache ist abgehakt. Beim allerersten Start wird die Systemsprache verwendet, wenn sie zu den fünf integrierten gehört, sonst Englisch.
+
+Plugins können eigene Sprachen hinzufügen. **Español** wird genau so bereitgestellt:
+Installiere das Plugin ``spanish_translation`` über den Plugin-Downloader, und es erscheint im
+``View`` > ``Language`` neben den fünf eingebauten Sprachen. Ein Plugin kann auch Übersetzungen zu
+einer bestehenden Sprache beisteuern; bereits vorhandene Schlüssel werden nie überschrieben,
+ein Plugin kann also keine mitgelieferte Zeichenkette kaputt machen.
 
 ----
 
@@ -2339,13 +2953,18 @@ Imervue unterstützt Plugins für erweiterte Funktionalität.
    * - Aktion
      - Menü
    * - Installierte Plugins anzeigen
-     - ``Plugins`` > ``Plugins verwalten``
+     - ``Plugins`` > ``Manage Plugins``
    * - Neue Plugins herunterladen
-     - ``Plugins`` > ``Plugins herunterladen`` — Die Liste zeigt die Downloadgröße jedes Plugins und ``Update available``, wenn eine installierte Kopie vom Repository abweicht; nach einem Download werden die Plugins (nach Bestätigung) neu geladen, ein Neustart ist nicht nötig.
+     - ``Plugins`` > ``Download Plugins`` — Die Liste zeigt die Downloadgröße jedes Plugins und ``Update available``, wenn eine installierte Kopie vom Repository abweicht; nach einem Download werden die Plugins (nach Bestätigung) neu geladen, ein Neustart ist nicht nötig.
    * - Plugin-Ordner öffnen
-     - ``Plugins`` > ``Plugin-Ordner öffnen``
+     - ``Plugins`` > ``Open Plugin Folder``
    * - Plugins neu laden
-     - ``Plugins`` > ``Plugins neu laden``
+     - ``Plugins`` > ``Reload Plugins``
+
+``Manage Plugins`` zeigt auch, was einem Plugin noch fehlt, etwa ein Paket oder ein Modell, und warum
+eines nicht geladen werden konnte. Entfernen Sie dort das Häkchen, wenn ein Plugin nicht mehr geladen,
+aber auch nicht gelöscht werden soll, und wählen Sie dann ``Reload Plugins`` oder starten Sie Imervue
+neu. Sind mehrere Fenster geöffnet, laden Sie die Plugins in jedem davon neu.
 
 Plugins schreiben
 ^^^^^^^^^^^^^^^^^
@@ -2362,7 +2981,7 @@ eigene Instanz jedes Plugins und übergibt sich selbst, sodass ein Hook ``self.m
 ``self.viewer`` (den ``GPUImageView``) verwenden kann. Überschreiben Sie nur die Hooks, die Sie
 brauchen; jeder Aufruf ist abgesichert, sodass eine Ausnahme unter dem Namen des Plugins
 protokolliert wird, statt Imervue anzuhalten. Die vollständige Anleitung mit Beispielen ist
-`PLUGIN_DEV_GUIDE.md <https://github.com/JeffreyChen-s-Utils/Imervue/blob/main/PLUGIN_DEV_GUIDE.md>`_.
+`PLUGIN_DEV_GUIDE.md <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/PLUGIN_DEV_GUIDE.md>`_.
 Neben Hooks kann ein Plugin dem Stapelexport einen weiteren Renderer für Develop-Rezepte geben,
 indem es in ``on_plugin_loaded()`` einen ``BackendProvider`` mit
 ``Imervue.image.develop_backends.register`` registriert; das Plugin GPU Develop ist das Beispiel.
@@ -2472,32 +3091,14 @@ ins Protokoll.
 
 ----
 
-Sprache
--------
-
-Die Oberflächensprache lässt sich über ``View`` > ``Language`` umschalten:
-
-- English
-- Traditional Chinese (繁體中文)
-- Simplified Chinese (简体中文)
-- Korean (한국어)
-- Japanese (日本語)
-
-Die neue Sprache gilt sofort für alle offenen Fenster, Menüs und Dialoge; ein
-Neustart ist nicht nötig. Jeder Eintrag ist in seiner eigenen Sprache benannt (in Klammern der Name in der aktuellen Sprache), und die verwendete Sprache ist abgehakt. Beim allerersten Start wird die Systemsprache verwendet, wenn sie zu den fünf integrierten gehört, sonst Englisch.
-
-Plugins können eigene Sprachen hinzufügen. **Español** wird genau so bereitgestellt:
-Installiere das Plugin ``spanish_translation`` über den Plugin-Downloader, und es erscheint im
-``View`` > ``Language`` neben den fünf eingebauten Sprachen. Ein Plugin kann auch Übersetzungen zu
-einer bestehenden Sprache beisteuern; bereits vorhandene Schlüssel werden nie überschrieben,
-ein Plugin kann also keine mitgelieferte Zeichenkette kaputt machen.
-
-----
-
 Tastenkürzel-Referenz
----------------------
+----------------------
 
-**Help > Keyboard** zeigt die Tasten so, wie sie unter **File > Keyboard Shortcuts** belegt sind; eine neu belegte Taste erscheint mit ihrer neuen Kombination.
+``Help`` > ``Keyboard & Mouse Shortcuts`` zeigt die Tasten so, wie sie gerade belegt sind. Unter
+``File`` > ``Keyboard Shortcuts`` ändern Sie sie: Suchen Sie eine Aktion oder eine Taste, drücken Sie
+die neue Kombination, oder wählen Sie **Clear**, um eine Aktion ohne Taste zu lassen. Bevor eine andere
+Aktion ihre Taste verliert, fragt Imervue nach. ``Esc``, ``Enter`` und die Pfeiltasten lassen sich nicht
+allein belegen.
 
 Durchsuchen
 ^^^^^^^^^^^
@@ -2508,13 +3109,13 @@ Durchsuchen
 
    * - Taste
      - Aktion
-   * - ``Links`` / ``Rechts``
+   * - ``Left`` / ``Right``
      - Vorheriges / nächstes Bild
    * - Pfeiltasten
      - Fokusrahmen über die Miniaturansichten bewegen
-   * - ``Ctrl + Shift + Links`` / ``Rechts``
+   * - ``Ctrl + Shift + Left`` / ``Right``
      - Zum vorherigen / nächsten Geschwisterordner mit Bildern springen
-   * - ``Alt + Links`` / ``Alt + Rechts``
+   * - ``Alt + Left`` / ``Alt + Right``
      - Verlauf vor / zurück (browserähnlich)
    * - ``Ctrl + G``
      - Zu Bildnummer springen
@@ -2713,462 +3314,8 @@ Video Edit
 
 ----
 
-Bibliotheks- und Metadatenverwaltung
-------------------------------------
-
-Imervue führt einen SQLite-gestützten Index unter ``%LOCALAPPDATA%/Imervue/library.db``
-(Windows) bzw. ``~/.cache/imervue/library.db`` (POSIX) für ordnerübergreifende Suche,
-hierarchische Tags, Smart-Alben, perzeptuelle Hashes, Notizen und Cull-Flags.
-Alles unten Befindliche liegt in den Menüs ``Image``, ``Library`` und ``Tools``, sofern nicht anders
-vermerkt. Sie ordnen die Werkzeuge in funktionsgruppierte Untermenüs — ``Image``: ``Develop (Non-Destructive)``,
-``Effects (Save a Copy)``, ``Retouch & Transform`` und ``Multi-Image``; ``Library``: ``Collections``,
-``Sort`` und ``Filter``, danach ``Library & Metadata`` und ``Workflow``; ``Tools``: ``Workspaces``,
-``Batch``, ``Views`` und ``Export`` —, sodass jeder Pfad unten als ``<Menü>`` > ``<Untermenü>`` > ``<Werkzeug>`` angezeigt wird.
-
-Bibliothekssuche
-^^^^^^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Library Search`` ermöglicht das Hinzufügen
-eines oder mehrerer **Root-Ordner** zu einem globalen Index, der in einem Hintergrundthread
-gecrawlt wird. Sobald ein Root indiziert ist, können Sie ihn nach Dateiname,
-Mindestbreite / -höhe und Dateigröße durchsuchen (bis zu 2000 Treffer); ein Doppelklick
-auf einen Treffer öffnet ihn. Ein erneuter Scan liest nur Dateien, die seit dem letzten Scan neu sind oder sich geändert
-haben, und bei aktiviertem **Compute perceptual hash** auch früher ohne Hash indizierte
-Dateien; die gelesenen Dateien werden in mehreren Threads gleichzeitig dekodiert.
-
-Library Search, Find Similar Images und Semantic Search zeigen neben jedem Treffer ein Vorschaubild, das im Hintergrund geladen wird.
-
-Rechtsklick > ``Search by Query…`` filtert den aktuellen Ordner mit einer kompakten Abfragesprache, zum Beispiel ``kw:beach rating:>=4 type:video place:Paris``. ``place:`` nimmt eine Stadt, ein Land oder beides (``Paris``, ``France``, ``Paris, France``); ein Wert mit Leerzeichen steht in doppelten Anführungszeichen (``place:"Rio de Janeiro"``).
-
-Smart-Alben
-^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Smart Albums`` speichert Filterregeln
-(Erweiterungen, Mindestabmessungen, Farbetiketten, Bewertung, Favoriten, Cull-Status,
-hierarchische Tags, Namens-Teilstring) unter einem freundlichen Namen. Erneutes Anwenden
-eines Albums filtert den aktiven Ordner nach den gespeicherten Regeln.
-
-Ähnliche-Bilder-Suche
-^^^^^^^^^^^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Find Similar Images`` führt einen 64-Bit-DCT-pHash
-auf dem aktuellen Deep-Zoom-Bild (oder der ersten ausgewählten Kachel) aus und listet
-nahe Treffer aus dem Index, sortiert nach Hamming-Distanz. Stellen Sie
-``Max Hamming distance`` ein, um das Netz zu verbreitern oder zu straffen.
-
-Semantische Suche (CLIP)
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Semantic Search`` ermöglicht das Eintippen einer natürlichsprachigen
-Phrase (zum Beispiel *"golden retriever in snow"* oder *"neon street at night"*) und
-gibt die Bilder des geöffneten Ordners geordnet zurück. Jedes Bild wird mit einem
-CLIP-Vision-/Language-Encoder eingebettet und neben seinem Pfad gespeichert; eine
-Textabfrage wird in denselben Vektorraum eingebettet und per Kosinus-Ähnlichkeit verglichen.
-
-Embeddings werden in ``%LOCALAPPDATA%/Imervue/clip_cache.npz`` (Windows) bzw. ``~/.cache/imervue/clip_cache.npz`` (POSIX) als einzelnes kompaktes ``.npz``-Archiv gecacht. Der Dialog durchsucht den geöffneten Ordner: Er bettet nur die Bilder ein, die der Cache noch nicht hat oder die sich seitdem geändert haben (Größe oder Änderungszeit), sodass eine erneute Suche im selben Ordner sofort beginnt; die Ergebnisse stammen nur aus diesem Ordner.
-
-.. note::
-   Semantische Suche führt CLIP ViT-B/32 auf ``onnxruntime`` aus, ohne PyTorch. Wenn Sie
-   sie zum ersten Mal ohne ``onnxruntime`` öffnen, bietet Imervue an, es zu installieren;
-   das Modell (etwa 150 MB, int8-quantisiert) wird dann einmalig in einer festgelegten
-   Revision von Hugging Face heruntergeladen und danach aus dem lokalen Cache gelesen. Es
-   läuft über CUDA auf einer NVIDIA-GPU, wenn ``onnxruntime`` CUDA unterstützt, sonst auf
-   der CPU; eine integrierte GPU wählt es nie. Von einem anderen Modell gecachte Embeddings
-   werden neu berechnet.
-
-Auto-Tag
-^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Auto-Tag Images`` wendet heuristische Tags
-unter ``auto/...`` an (``photo`` / ``document`` / ``screenshot`` / ``graphic`` /
-``landscape`` / ``portrait``), abgeleitet aus Farbsättigung, Kanten und Form des Bildes, so wie der
-Betrachter es anzeigt. Läuft in einem Worker-Thread mit Live-Fortschrittsbalken.
-
-Sobald die Semantische Suche das CLIP-Modell heruntergeladen hat, vergibt Auto-Tag die
-Labels stattdessen per Zero-Shot mit diesem Modell: bis zu drei aus ``photo``,
-``document``, ``screenshot``, ``graphic``, ``illustration``, ``portrait``, ``landscape``,
-``animal``, ``food`` und ``text``, das ähnlichste zuerst. Ein Bild, das CLIP nicht lesen
-kann, erhält die heuristischen Tags, und Auto-Tag startet den Download nie selbst.
-
-Hierarchische Tags
-^^^^^^^^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Hierarchical Tags`` verwaltet baumstrukturierte
-Tags wie ``animal/cat/british``. Wählen Sie ein Tag, um jedes Bild unter diesem Zweig
-(Nachfahren inbegriffen) zu sehen. Aktuelle Auswahl mit einem Klick taggen oder enttaggen.
-Hierarchische Tags leben im Bibliotheksindex und ergänzen das flache Tag-System im
-Rechtsklick-Menü.
-
-Rechtsklick > ``Stapeloperationen`` > ``Index Keywords`` (bei ausgewählten Miniaturansichten)
-übernimmt die XMP-Stichwörter der Auswahl in die Bibliothek. Eine von Lightroom oder
-darktable geschriebene Stichwort-Hierarchie (``lr:hierarchicalSubject``,
-``Places|Taiwan|Taipei``) wird als Tag-Pfad
-``Places/Taiwan/Taipei`` abgelegt; lose Stichwörter ``Places`` / ``Taiwan`` /
-``Taipei``, die nur ihre Ebenen wiederholen, kommen nicht noch einmal hinzu.
-
-Token-Stapel-Umbenennen
-^^^^^^^^^^^^^^^^^^^^^^^
-
-``Tools`` > ``Batch`` > ``Token Batch Rename`` öffnet eine Live-Vorschau-Tabelle,
-in der Sie eine Vorlage wie ``{date:yyyymmdd}_{camera}_{counter:04}{ext}`` eingeben
-und genau sehen, wozu jede Datei umbenannt wird. Konflikte werden hervorgehoben, damit
-nichts überschrieben wird. Unterstützte Token: ``{name} {ext} {counter[:NN]}
-{date[:fmt]} {width} {height} {wxh} {size_kb} {camera} {year} {month} {day}
-{hour} {minute}``. Ein neuer Name, den gerade eine andere ausgewählte
-Datei trägt, ist kein Konflikt: Neunummerieren (``002`` → ``003``, während ``003`` →
-``004``) oder das Tauschen zweier Namen benennt die ganze Auswahl um. Batch Rename
-verhält sich genauso.
-
-Metadaten-Export
-^^^^^^^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``Export Metadata (CSV / JSON)`` schreibt eine
-Zeile pro Bild in der aktuellen Ansicht mit EXIF, Abmessungen, Farbetikett, Bewertung,
-Favorit, hierarchischen Tags, Cull-Status und Notizen. Nützlich, um Cull-Entscheidungen
-in eine Tabelle oder einen externen Workflow einzuspeisen.
-
-XMP-Sidecars
-^^^^^^^^^^^^
-
-Imervue kann Adobe-XMP-Sidecar-Dateien (``photo.jpg`` ↔ ``photo.xmp``) lesen und
-schreiben, sodass Bewertungen, Titel, Beschreibungen, Stichwörter und Farbetiketten
-mit Adobe Bridge und anderen XMP-fähigen Foto-Managern sauber hin- und herwandern.
-
-Beim Speichern wird in eine vorhandene Sidecar-Datei eingefügt: nur diese Felder ändern sich, dort gespeicherte Entwicklungseinstellungen, Zuschnitt und Verlauf eines RAW-Entwicklers bleiben erhalten, und eine nicht lesbare Sidecar-Datei wird nie überschrieben.
-
-Neben ``photo.xmp`` (Lightroom, Bridge) wird auch die von darktable und digiKam
-geschriebene ``photo.jpg.xmp`` gelesen und aktualisiert, wenn sie die einzige
-Sidecar-Datei ist. Farbetiketten werden in Lightrooms Wörtern (``Red`` … ``Purple``)
-und in Bridges (``Select``, ``Second``, ``Approved``, ``Review``, ``To Do``)
-verstanden. Eine neue oder geänderte Farbe wird so exportiert, wie Lightroom sie
-schreibt; eine Sidecar-Datei, die für dieselbe Farbe bereits Bridges Wort enthält,
-behält dieses Wort. Ein Etikett ohne Farbe (ein eigenes) bleibt in der
-Sidecar-Datei stehen.
-
-Ein abgelehntes Foto — ``xmp:Rating`` -1 in Lightroom, Bridge und darktable —
-wird als Culling-**Reject** ohne Sterne importiert, und ein Reject wird als -1
-exportiert. Eine nicht abgelehnte Sidecar-Datei hebt ein Reject auf; ein Pick
-bleibt unberührt.
-
-Eine Datei ohne Sidecar wird aus dem gelesen — und importiert —, was sie selbst
-einbettet: ihrem XMP-Paket (JPEG, PNG, WebP, TIFF, CR3, RW2, RWL, ORF, RAF), dann ihrem EXIF-``Rating`` /
-``RatingPercent``. Dort speichert Lightroom Bewertung und Stichwörter eines JPEG,
-und dort legen der Windows-Explorer und manche Kameras ihre Sterne ab. Eine
-vorhandene Sidecar-Datei hat Vorrang.
-
-``Library`` > ``Library & Metadata`` > ``XMP Sidecars`` hat zwei Schaltflächen, die für jedes
-Bild in der aktuellen Ansicht gelten:
-
-- **Export sidecars** — schreibt Bewertung / Titel / Beschreibung / Stichwörter /
-  Farbetikett jedes Bildes in seinen Sidecar.
-- **Import sidecars** — liest sie zurück in Imervues eigene Datensätze.
-
-XML-Parsing verwendet ``defusedxml``, sodass fehlerhafte oder bösartige Sidecars
-keine XXE- / Billion-Laughs-Angriffe auslösen können.
-
-Die **EXIF-Seitenleiste** zeigt außerdem einen anklickbaren **Sterne-Bewertungsstreifen** —
-die dort gesetzte Bewertung ist die, die der XMP-Export schreibt.
-
-Culling (Pick / Reject)
-^^^^^^^^^^^^^^^^^^^^^^^
-
-Ein dreiwertiges Cull-Flag. Drücken Sie ``P``, um das aktuelle Bild oder
-jede ausgewählte Kachel zu picken, ``Shift + X`` zum Verwerfen, ``U`` zum Entfernen
-des Flags. ``Library`` > ``Filter`` > ``By Cull State`` zeigt nur Picks, Rejects oder Ungeflaggte
-an. ``Library`` > ``Workflow`` > ``Culling`` wendet den Filter über einen Dialog an und stellt
-außerdem eine Schaltfläche **Delete all rejects** zur Verfügung, die die geflaggten
-Dateien dauerhaft von der Festplatte entfernt. Das Auto-Culling im Culling-Dialog bietet drei Methoden — schärfstes Bild je Gruppe ähnlicher Fotos, unscharfe Fotos, Fotos geringer Qualität — und läuft im Hintergrund; die Kontextmenü-Einträge ``Auto-cull Blurry`` / ``Auto-cull Low Quality`` öffnen ihn für die Auswahl.
-
-Staging-Tray
-^^^^^^^^^^^^
-
-``Library`` > ``Workflow`` > ``Staging Tray`` ist ein ordnerübergreifender Korb.
-Beliebige Kacheln zur Schale hinzufügen (die Liste überlebt Neustarts), dann den
-gesamten Inhalt der Schale in einen Zielordner mit einem Klick verschieben oder
-kopieren. Nützlich, um Picks aus vielen Shoots vor dem Export zu sammeln.
-
-Dual-Pane-Dateimanager
-^^^^^^^^^^^^^^^^^^^^^^
-
-``Library`` > ``Workflow`` > ``Dual-Pane File Manager`` öffnet eine Zwei-Baum-
-Dual-Pane-Ansicht. Wählen Sie in jedem Pane einen Ordner und verschieben / kopieren
-Sie die Auswahl dazwischen, ohne Imervue zu verlassen.
-
-Zeitleisten-Ansicht
-^^^^^^^^^^^^^^^^^^^
-
-``Tools`` > ``Views`` > ``Timeline View`` gruppiert das aktuelle Bildset nach Tag,
-Monat oder Jahr (datumsgruppiert). Das Datum stammt aus EXIF ``DateTimeOriginal``,
-danach aus ``DateTimeDigitized``, danach aus ``DateTime`` und andernfalls aus der
-Datei-Änderungszeit. Doppelklicken Sie auf ein beliebiges Bild, um es in Deep Zoom
-zu öffnen.
-
-Drag-out zu externen Apps
-^^^^^^^^^^^^^^^^^^^^^^^^^
-
-Drücken und ziehen Sie von einer **ausgewählten** Kachel, um die Datei in Explorer,
-Chrome, Discord oder jede App zu droppen, die Datei-URLs akzeptiert. Die Drag-Vorschau
-ist die Kachel-Miniaturansicht.
-
-Bildbezogene Notizen
-^^^^^^^^^^^^^^^^^^^^
-
-Die EXIF-Seitenleiste enthält ein freies **Notizen**-Textfeld. Das Tippen speichert
-nach einer kurzen Debounce automatisch in den Bibliotheksindex. Notizen wandern mit
-dem Bildpfad mit, sodass sie Ordner-Neuscans überleben.
-
-----
-
-Erweiterte Entwicklung und Compositing
---------------------------------------
-
-Tonwertkurve
-^^^^^^^^^^^^
-
-``Image`` > ``Develop (Non-Destructive)`` > ``Tone Curve`` öffnet einen
-Kurveneditor mit ziehbaren Punkten und vier Kanälen (RGB, R, G, B). Linksklick auf
-eine leere Leinwand fügt einen Punkt hinzu; ziehen zum Verschieben; Rechtsklick zum
-Löschen. Punkte werden mit einem monotonen kubischen Spline interpoliert und im
-Recipe des Bildes gespeichert, sodass die Kurve zur Renderzeit nicht-destruktiv
-angewendet wird.
-
-.cube-LUT anwenden
-^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Develop (Non-Destructive)`` > ``Apply .cube LUT`` lässt Sie eine
-beliebige Adobe-``.cube``-Datei (3D bis zu 65³, 1D bis zu 65.536 Punkte) wählen. ``LUT_1D_INPUT_RANGE`` / ``LUT_3D_INPUT_RANGE``
-von DaVinci Resolve legt den Eingabebereich wie ``DOMAIN_MIN`` / ``DOMAIN_MAX``
-fest, und auch eine Datei mit BOM wird gelesen. Die LUT wird mit
-einem ``lru_cache`` mit Schlüssel Pfad + mtime geparst, mit trilinearer Interpolation
-ausgewertet und über einen Intensitäts-Schieberegler gegen das Original gemischt.
-Der LUT-Pfad und die Intensität leben im Recipe.
-
-Virtuelle Kopien
-^^^^^^^^^^^^^^^^
-
-``Library`` > ``Workflow`` > ``Virtual Copies`` gibt jedem Bild benannte Recipe-
-Snapshots. Schnappen Sie die aktuelle Bearbeitung, experimentieren Sie weiter, und
-wechseln Sie später zu einer früheren Variante zurück. Varianten sitzen neben dem
-Master-Recipe im Recipe-Store und überleben das Zurücksetzen des Masters auf Identität.
-
-HDR-Merge
-^^^^^^^^^
-
-``Image`` > ``Multi-Image`` > ``HDR Merge`` kombiniert zwei oder mehr
-belichtungsgereihte Aufnahmen über OpenCVs Mertens-Belichtungsfusion zu einem
-einzigen Bild. Die optionale "Align exposures"-Checkbox führt zuerst
-``cv2.AlignMTB`` aus, um leichtes Verwackeln auszugleichen. Die Ausgabe wird in
-eine vom Benutzer gewählte Datei gespeichert — keines der Quellbilder wird berührt.
-
-Panorama-Stitching
-^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Multi-Image`` > ``Panorama Stitch`` umhüllt die High-Level-
-``Stitcher``-API von OpenCV. Wählen Sie **Panorama**-Modus für Landschaften /
-Stadtansichten oder **Scans**-Modus für flache Dokumente und Kunstwerke. Schwarze
-Kanten, die durch das Warp entstehen, können automatisch zugeschnitten werden.
-
-Focus-Stacking
-^^^^^^^^^^^^^^
-
-``Image`` > ``Multi-Image`` > ``Focus Stacking`` verschmilzt mehrere Aufnahmen,
-die bei unterschiedlichen Fokusabständen aufgenommen wurden. Für jedes Pixel wählt
-der Algorithmus den Eingaberahmen mit der höchsten lokalen Schärfe (Laplacian-Varianz)
-und glättet dann die Auswahlmaske mit einer Gauß-Überblendung, um Nähte zu vermeiden.
-ECC-Ausrichtung ist standardmäßig aktiv für leichte Handheld-Versätze.
-
-Healing-Brush
-^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Healing Brush`` zeigt das aktuelle
-Bild an das Fenster angepasst: das Mausrad zoomt um den Zeiger, Mitteltaste- oder
-Leertaste-Ziehen verschiebt, ein Doppelklick passt es wieder ein (der Clone Stamp ebenso). Linksklick fügt einen runden Spot hinzu;
-Rechtsklick auf einen existierenden Spot entfernt ihn; der Radius-Schieberegler
-setzt die Größe neuer Spots. Beim Anwenden füllt OpenCV-Inpainting (Telea für
-Geschwindigkeit, Navier-Stokes für weicheres Verblenden) jede maskierte Region
-aus umliegenden Pixeln und das Ergebnis wird in eine neue Datei gespeichert.
-
-Objektivkorrektur
-^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Lens Correction`` stellt vier reine
-Numpy-Schieberegler bereit: radiale Verzerrung ``k1`` (Tonne / Kissen),
-Vignetten-Anhebung und kanalweise chromatische Aberrations-Radialskalierung für
-Rot und Blau. Das korrigierte Bild, so groß wie das Original, wird als neue Datei
-gespeichert.
-
-Kartenansicht
-^^^^^^^^^^^^^
-
-``Tools`` > ``Views`` > ``Map View`` plottet die geotaggten Bilder des geöffneten
-Ordners auf einer interaktiven Leaflet + OpenStreetMap-Karte, mit einer Markierung pro
-nächstgelegener Stadt samt der Anzahl der Bilder dort (benötigt
-``PySide6.QtWebEngineWidgets``). Ohne WebEngine fällt der Dialog auf eine Liste dieser
-Orte mit ihrer Anzahl und ihren Koordinaten zurück, damit das Feature auf minimalen
-Installationen verwendbar bleibt.
-
-Kalenderansicht
-^^^^^^^^^^^^^^^
-
-``Tools`` > ``Views`` > ``Calendar View`` zeigt ein ``QCalendarWidget``, in
-dem Tage hervorgehoben werden, an denen Fotos aufgenommen wurden (EXIF
-``DateTimeOriginal`` → ``DateTimeDigitized`` → ``DateTime`` → Datei-mtime).
-Auswählen eines Datums listet seine Bilder; Doppelklick öffnet eines im
-Hauptbetrachter.
-
-Gesichtserkennung
-^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Face Detection`` führt OpenCVs Haar-
-Frontalgesichts-Cascade auf dem aktuellen Bild aus und zeichnet jede Detektion als
-Rechteck. Doppelklick auf eine Zeile in der Liste, um einen Personennamen einzugeben;
-beim Speichern werden die Tags in den ``extra['face_tags']``-Blob des Recipes
-geschrieben. Detection ist eine klassische Technik — die Genauigkeit reicht für
-"Zeige mir die Gesichter", ersetzt aber keine moderne CNN-basierte Erkennung.
-Benötigt OpenCV 4 (``pip install "opencv-python<5"``): OpenCV 5 enthält die
-Haar-Cascades nicht mehr, und der Dialog weist dann darauf hin, statt zu erkennen.
-
-Lokale Anpassungsmasken
-^^^^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Develop (Non-Destructive)`` > ``Local Adjustment Masks`` legt
-Pinsel-, Radial- oder Lineargradient-Masken über das Bild. Jede Maske trägt ihre
-eigenen Deltas für Belichtung, Helligkeit, Kontrast, Sättigung, Temperatur, Tönung
-plus einen Feder-Schieberegler. Masken werden in ``recipe.extra['masks']`` gespeichert
-und beim Laden nicht-destruktiv angewendet, sodass die zugrundeliegende Datei nie
-berührt wird.
-
-Split-Toning
-^^^^^^^^^^^^
-
-``Image`` > ``Develop (Non-Destructive)`` > ``Split Toning`` wendet
-unterschiedliche Farbtöne auf Schatten und Lichter mit pro-Region-Sättigung und
-einem Balance-Pivot an. In ``recipe.extra['split_toning']`` gespeichert und in
-der Entwicklungs-Pipeline nach der Tonwertkurve angewendet.
-
-Klonstempel
-^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Clone Stamp`` kopiert ein federngefedertes
-Quell-Patch auf ein Ziel — das Hartkanten-Pendant zum Healing-Brush. Shift+Klick legt
-die Quelle fest, ein normaler Klick stempelt, Rechtsklick macht rückgängig. Das
-Ergebnis wird in eine neue Datei geschrieben, sodass das Original intakt bleibt.
-
-Zuschneiden / Begradigen
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Crop / Straighten`` kombiniert ein
-normalisiertes (0..1) Zuschnitt-Rechteck mit einem Begradigungs-Winkel von bis zu ±15°.
-Die Ausgabe wird auf das größte innere Rechteck zugeschnitten, sodass gedrehte Fotos
-keine schwarzen Ecken haben.
-
-Automatisches Begradigen
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Auto-Straighten`` erkennt den dominanten
-Horizont oder vertikale Linien per Hough-Liniendetektion und schlägt eine Rotation
-vor. Ein Klick wendet die Begradigung an; Sie können den Winkel zuvor anpassen, falls
-die Auto-Detektion die falsche Referenz wählt.
-
-Rauschreduktion / Schärfen
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Noise Reduction / Sharpening`` wendet
-eine bilaterale (kantenwahrende) Rauschreduktion gefolgt von einem Unsharp-Mask-Schärfen
-an. "Nur Luminanz" lässt Farbrauschen intakt, glättet aber Körnung ohne
-Chroma-Kanten zu verschmieren.
-
-Himmel / Hintergrund
-^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Retouch & Transform`` > ``Sky / Background`` ersetzt erkannten Himmel
-durch einen Gradient oder entfernt den Hintergrund nach transparent / weiß. Wenn ``rembg``
-(U²-Net) installiert ist, kommt die Vordergrundmaske aus dem Segmentierungsnetzwerk;
-andernfalls wird die heuristische HSV-Regel verwendet.
-
-Soft-Proof
-^^^^^^^^^^
-
-``Image`` > ``Develop (Non-Destructive)`` > ``Soft Proof`` lädt ein ICC-Profil,
-konvertiert das Bild durch es hindurch und zurück und hebt in Magenta die Pixel hervor,
-die bei diesem Round-Trip beschnitten wurden — eine schnelle Außer-Gamut-Prüfung vor
-dem Druck.
-
-Tonwert- und Kreativeffekte
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-``Image`` > ``Effects (Save a Copy)`` bündelt eine Reihe von Einmal-Effekten,
-die angewendet und gleich gespeichert werden. Jeder ist ein schlanker Schieberegler-Dialog
-über einer reinen NumPy-Transformation (Frame & Caption zeichnet mit Pillow; dieselbe
-Logik steht auch als MCP-Werkzeug bereit):
-
-``Velvia``, ``Emboss``, ``Kaleidoscope``, ``Polar Coordinates``, ``Frosted Glass``, ``Graduated Density``, ``Defringe``, ``Film Negative``, ``Filmic Tone Map``, ``Tone Equalizer`` und ``Detail Equalizer`` zeigen oben im Dialog eine Live-Vorschau des Fotos, die kurz nach jeder Änderung mit demselben Effekt neu gezeichnet wird, den Apply & Save ausführt. Ihre Zeile **Save to** zeigt den Namen der Kopie und lässt einen anderen Ort oder Namen wählen. Sind mehrere Miniaturen ausgewählt, bietet die Liste **Apply to** **The N selected photos** an: dieselben Einstellungen laufen im Hintergrund über jedes Foto, mit einer Kopie daneben; ein fehlschlagendes Foto wird gemeldet, die übrigen laufen weiter.
-
-- **Graduated Density** — ein linearer Neutraldichte-Gradient, festgelegt über Winkel,
-  Härte und Versatz, optional eingefärbt; dunkelt Himmel oder Vordergrund ohne
-  manuelle Maske ab.
-- **Tone Equalizer** — eigene Belichtung pro Luminanzzone (je ein Schieberegler von
-  Schwarz bis Weiß) über einer geglätteten Maske, sodass die Anpassung den Tonwerten
-  der Szene folgt.
-- **Detail Equalizer** — ein Verstärkungsregler pro Frequenzband (feine Textur →
-  grober Kontrast), die mehrskalige Alternative zu einem einzelnen Klarheitsregler.
-- **Filmic Tone Map** — ein sanftes Abrollen der Lichter nach Reinhard oder Hable mit
-  Kontrast um einen Drehpunkt und Sättigungswiederherstellung, für kontrastreiche
-  Einzelbelichtungen.
-- **Velvia** — eine luminanzgewichtete Sättigungsanhebung, die gedämpfte Farben
-  verstärkt und bereits gesättigte Farben sowie die Schatten schont.
-- **Film Negative** — ein gescanntes Farbnegativ umkehren und dabei die automatisch
-  geschätzte orange Filmbasis herausrechnen, mit einem Schieberegler für das
-  Ausgabe-Gamma.
-- **Defringe** — violette / grüne Farbsäume durch chromatische Aberration entlang
-  kontrastreicher Kanten entsättigen; flächige Farben bleiben unberührt.
-- **Emboss** — ein Relief mit gerichtetem Licht aus dem Luminanz-Höhenfeld
-  (Azimut / Elevation / Tiefe + Graustufen-Schalter).
-- **Polar Coordinates** — das Bild zu einer Scheibe aufwickeln oder abwickeln (der
-  Tiny-Planet- bzw. Polarinversions-Look).
-- **Kaleidoscope** — einen Winkelsektor zu ``n``-facher Symmetrie spiegeln.
-- **Frosted Glass** — eine deterministische, über einen Seed reproduzierbare lokale
-  Pixelstreuung.
-- **Frame & Caption** — ein Passepartout-Rand in beliebiger Farbe, ein optionaler
-  breiterer unterer Streifen im Polaroid-Stil und eine darin eingebrannte
-  Bildunterschrift in eigener Farbe.
-
-GPS-Geotag
-^^^^^^^^^^
-
-``Library`` > ``Library & Metadata`` > ``GPS Geotag`` liest beliebige vorhandene
-EXIF-GPS-Tags und lässt Sie neue Dezimalgrad-Koordinaten bearbeiten oder setzen.
-Ein JPEG wird ohne Zusatzpaket direkt beschrieben: nur sein EXIF-Block ändert sich, Pixel,
-übrige Tags und Vorschaubild bleiben erhalten. WebP wird genauso behandelt; andere Formate lassen sich nicht taggen.
-
-Der **EXIF-Editor** (Schaltfläche ``Edit EXIF`` in der EXIF-Seitenleiste) ändert Beschreibung, Künstler, Copyright, Kamerahersteller / -modell und Kommentar. Ein JPEG oder WebP braucht kein Zusatzpaket, nur sein EXIF-Block wird neu geschrieben; andere Formate zeigen an, warum sie nicht bearbeitbar sind. **Describe** neben der Beschreibung bittet ein Vision-Modell auf Ihrem eigenen Computer um einen Alternativtext aus einem Satz und setzt ihn ins Feld, wo Sie ihn bearbeiten können, bevor Sie auf **Save** klicken: Dafür muss `Ollama <https://ollama.com>`__ auf ``localhost:11434`` mit einem Vision-Modell laufen (``ollama pull llava``); antwortet keines, meldet der Dialog das und lässt das Feld unverändert. Das Bild wird nur an diesen lokalen Server gesendet.
-
-Web-Galerie
-^^^^^^^^^^^
-
-``Tools`` > ``Export`` > ``Web Gallery`` schreibt die ausgewählten Bilder (oder den ganzen
-Ordner) als eigenständige Website: ``index.html`` mit Lightbox, JPEG-Miniaturansichten und Kopien
-der Originale, sofern Sie **Originale in voller Größe kopieren** nicht abwählen. Seitentitel sowie
-Größe und Qualität der Miniaturansichten legen Sie selbst fest. Mit kopierten Originalen braucht
-die Seite keinen Server: Öffnen Sie sie direkt von der Festplatte oder legen Sie sie auf einen
-beliebigen statischen Host. Ohne sie zeigen die Links zur vollen Größe auf die Bilder auf Ihrer
-eigenen Festplatte.
-
-Aktivieren Sie **Kunden-Review**, wenn Sie Feedback zur Galerie einholen möchten. Unter jedem Bild
-erscheint ein Kommentarfeld; die Notizen bleiben im Browser des Prüfers, und die Schaltfläche
-**Export comments** der Seite speichert sie alle in einer einzigen JSON-Datei.
-
-Druck-Layout
-^^^^^^^^^^^^
-
-``Tools`` > ``Export`` > ``Print Layout`` komponiert mehrere Bilder auf einem
-mehrseitigen PDF mit konfigurierbarer Seitengröße, Ausrichtung, Raster, Rändern,
-Rinne und Schnittmarken. Erfordert ``reportlab``.
-
-----
-
 Referenz der Menüs Image, Library und Tools
--------------------------------------------
+--------------------------------------------
 
 Fährt man im Menü über einen Eintrag, zeigt er, was er tut — den ersten Satz seiner Zeile unten.
 
@@ -3179,260 +3326,8 @@ Einträge, die eine neue Datei speichern, schreiben sie neben die Quelle und hä
 sind nicht-destruktive Bearbeitungen der Entwicklungseinstellungen des Bildes. Plugins können
 diesen Untermenüs eigene Einträge hinzufügen.
 
-Workspaces — Arbeitsbereiche
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``Puppet``
-     - Öffnet den Puppet-Arbeitsbereich als Tab (siehe *Puppet-Arbeitsbereich (Puppet-Tab)*).
-       Seine Schließen-Schaltfläche nimmt den Tab weg und behält den Arbeitsbereich; dieser
-       Eintrag holt ihn zurück.
-   * - ``Desktop Pet``
-     - Öffnet den Desktop-Pet-Arbeitsbereich als Tab (siehe *Desktop-Pet-Arbeitsbereich
-       (Desktop-Pet-Tab)*). Schließen des Tabs lässt ein angezeigtes Pet auf dem Desktop.
-
-Batch — Stapelverarbeitung
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``Batch Format Conversion``
-     - Konvertiert die Bilder eines Ordners (standardmäßig des aktuellen Ordners) nach PNG, JPEG,
-       WebP, BMP oder TIFF oder, wenn ihre Encoder installiert sind, nach HEIC / AVIF / JXL, mit
-       Optionen für Qualität, Überspringen gleicher Formate und Verschieben der Originale in den
-       Papierkorb.
-   * - ``Batch EXIF Strip``
-     - Entfernt aus Datenschutzgründen EXIF-, GPS- und andere Metadaten aus jedem Bild eines
-       Ordners und überschreibt dabei entweder die Originale oder schreibt bereinigte Kopien in
-       einen Ausgabeordner. Standard sind bereinigte Kopien (neben den Originalen, wenn kein Ausgabeordner gesetzt ist); vor dem Überschreiben fragt der Dialog mit der Anzahl der Dateien nach, und JPEGs behalten ihre Kompression.
-   * - ``Image Sanitizer``
-     - Rendert die Bilder eines Ordners aus den reinen Pixeln neu, entfernt dabei alle versteckten
-       Daten (Metadaten, Steganografie, angehängte Bytes) und benennt jedes nach Datum +
-       Zufallszeichenkette um; kann kleine Bilder außerdem auf eine Zielauflösung hochskalieren,
-       wie in ``AI Image Upscale``.
-   * - ``Image Organizer``
-     - Sortiert die Bilder eines Ordners in Unterordner nach Datum (Jahr-Monat oder Jahr),
-       Auflösung, Dateityp, Dateigröße oder einer festen Anzahl pro Ordner und kopiert oder
-       verschiebt sie dabei, mit Vorschau.
-   * - ``Token Batch Rename``
-     - Benennt die ausgewählten Bilder (oder den ganzen Ordner) nach einer Token-Vorlage wie
-       ``{name}_{counter:04}`` oder ``{date}_{camera}`` um, mit einer Live-Vorschau, die Konflikte
-       markiert; Sidecars, Bewertungen und Tags wandern mit den Dateien.
-
-Library & Metadata — Bibliothek und Metadaten
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``Library Search``
-     - Verwaltet die Stammordner der Bibliothek, scannt sie in den Index (optional mit
-       Perceptual Hashes) und durchsucht ihn nach Dateiname, Mindestbreite / -höhe und Dateigröße
-       in KB; ein Doppelklick auf ein Ergebnis öffnet es.
-   * - ``Smart Albums``
-     - Speichert regelbasierte Alben (Endungen, Name, Tags, Ort, Mindestgröße und
-       Mindestbewertung, Farbetikett, Cull-Zustand, Favoriten) und zeigt ihre Treffer; kann aus
-       GPS-Daten ein Album pro Stadt anlegen sowie Alben importieren oder exportieren.
-   * - ``Find Similar Images``
-     - Findet Bibliotheksbilder, die dem aktuellen (oder ersten ausgewählten) Bild ähneln, per
-       Perceptual Hash innerhalb eines gewählten Hamming-Abstands; scannen Sie Ihre Stammordner
-       zuvor in ``Library Search`` mit pHash.
-   * - ``Semantic Search``
-     - Findet Bilder im aktuellen Ordner, die zu einer Textbeschreibung wie "Strand bei
-       Sonnenuntergang" passen, mit CLIP auf ``onnxruntime`` (wird bei der ersten Nutzung zur
-       Installation angeboten); das ~150 MB große Modell wird einmalig heruntergeladen.
-   * - ``Find Duplicate Images``
-     - Durchsucht einen Ordner (optional mit Unterordnern) nach exakten Duplikaten per Datei-Hash
-       oder nach ähnlich aussehenden Bildern per Perceptual Hash; kann in jeder Gruppe alle außer
-       der besten Kopie vorauswählen und die Auswahl in den Papierkorb verschieben.
-   * - ``Auto-Tag Images``
-     - Versieht die ausgewählten Bilder oder den ganzen Ordner mit heuristischen Inhalts-Tags
-       (photo, document, screenshot, graphic, landscape, portrait) unter ``auto/`` im
-       hierarchischen Tag-Baum oder mit CLIP-Labels, sobald die semantische Suche ihr Modell
-       heruntergeladen hat.
-   * - ``Hierarchical Tags``
-     - Legt baumstrukturierte Tags wie ``animal/cat/british`` an und löscht sie, listet die Bilder
-       unter einem Tag auf und versieht die ausgewählten Kacheln mit einem Tag oder entfernt ihn.
-   * - ``Export Metadata (CSV / JSON)``
-     - Schreibt pro Bild der aktuellen Ansicht einen Datensatz (Dateidetails, wichtige EXIF-Felder
-       wie Kamera, Objektiv, Belichtung und ISO, Bewertung, Farbetikett, Tags und Notiz) in eine
-       CSV- oder JSON-Datei.
-   * - ``XMP Sidecars``
-     - Exportiert oder importiert ``.xmp``-Sidecar-Dateien für jedes Bild der aktuellen Ansicht,
-       sodass Bewertung, Titel, Beschreibung, Stichwörter und Farbetikett verlustfrei mit Adobe
-       Bridge, Lightroom und anderen XMP-fähigen Werkzeugen ausgetauscht werden.
-   * - ``GPS Geotag``
-     - Schreibt Breiten- und Längengrad (Dezimalgrad) in die EXIF-GPS-Tags des aktuellen Bildes
-       und ersetzt dabei vorhandene; nur JPEG- und WebP-Dateien.
-   * - ``Geotag from GPX Track``
-     - Gleicht die ausgewählten Bilder (oder die ganze Ansicht) anhand ihrer EXIF-Aufnahmezeit mit
-       einem ``.gpx``-Track ab: Legen Sie fest, wie weit die Kamerauhr von UTC abwich und wie weit
-       ein Foto von einem Trackpunkt entfernt sein darf (und ob zwischen Punkten interpoliert
-       wird), sehen Sie, wie viele auf den Track fallen, und schreiben Sie dann ihre Positionen in
-       die EXIF-GPS-Tags; nur JPEG- und WebP-Dateien.
-   * - ``Edit Capture Time``
-     - Verschiebt die EXIF-Aufnahmezeit der ausgewählten Bilder (oder der ganzen Ansicht) um Tage,
-       Stunden, Minuten und Sekunden oder anhand des Zeitpunkts, zu dem das erste Foto tatsächlich
-       aufgenommen wurde, und schreibt dabei DateTimeOriginal, DateTimeDigitized und DateTime neu;
-       Fotos ohne EXIF-Aufnahmezeit bleiben unverändert, und nur JPEG und WebP lassen sich neu
-       schreiben.
-   * - ``Metadata Template``
-     - Stempelt einen Titel, eine Beschreibung und kommagetrennte Stichwörter auf die ausgewählten
-       Bilder (oder die ganze Ansicht). ``{filename}``, ``{name}``, ``{folder}``, ``{date}`` und
-       ``{year}`` werden pro Foto ausgefüllt; mit aktiviertem **Only fill empty fields** behält ein
-       Foto seinen eigenen Titel und seine Beschreibung und erhält die Stichwörter dazu, ohne diese
-       Option ersetzt die Vorlage beides, und ihre Stichwörter ersetzen die Tags des Fotos. Vor dem
-       Anwenden wird nachgefragt, und die Vorlage bleibt gespeichert; ``XMP Sidecars`` und
-       ``Export Metadata`` schreiben das Ergebnis heraus.
-   * - ``Thumbnail Cache``
-     - Zeigt, wie viel Speicherplatz der Miniaturansicht-Cache belegt, und leert ihn.
-   * - ``Steganography``
-     - Versteckt eine Textnachricht in den niederwertigsten Bits des aktuellen Bildes, gespeichert
-       als verlustfreies ``<name>_stego.png``, oder deckt eine so versteckte Nachricht auf.
-
-Views — Ansichten
-^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``By day``
-     - Unter ``Timeline View``: ersetzt die Hauptansicht durch die Bilder des aktuellen Ordners,
-       gruppiert unter einer Überschrift pro Aufnahmetag (EXIF-Datum, sonst Dateidatum); ein
-       Doppelklick auf ein Bild öffnet es.
-   * - ``By month``
-     - Unter ``Timeline View``: dieselbe Zeitleiste, gruppiert nach Aufnahmemonat.
-   * - ``By year``
-     - Unter ``Timeline View``: dieselbe Zeitleiste, gruppiert nach Aufnahmejahr.
-   * - ``Calendar View``
-     - Zeigt einen Kalender, der die Tage mit Fotos im aktuellen Ordner hervorhebt (nach
-       Aufnahmedatum); ein Klick auf einen Tag listet seine Bilder auf, ein Doppelklick auf eines
-       öffnet es.
-   * - ``Map View``
-     - Zeigt die geotaggten Bilder des aktuellen Ordners auf einer OpenStreetMap-Karte, eine
-       Markierung pro nächstgelegener Stadt mit Anzahl; die Karte wird online geladen, ohne
-       QtWebEngine erscheint stattdessen eine Koordinatenliste.
-   * - ``Scopes & Inspector``
-     - Analysiert das aktuelle Bild in Tabs: Luminanz-Waveform, RGB-Parade,
-       Falschfarben-Belichtung, Fokus-Peaking, Error Level Analysis und Klon-Erkennung
-       (Copy-Move).
-   * - ``Tiny Planet (360°)``
-     - Projiziert ein equirektangulares 360°-Panorama im Format 2:1 in einen quadratischen
-       "kleinen Planeten" gewählter Größe um und speichert ``<name>_planet.png``; warnt, wenn das
-       Bild nicht 2:1 ist.
-   * - ``Image Statistics``
-     - Zeigt Mittelwert, Minimum, Maximum, Standardabweichung und Median der R-, G-, B- und
-       Luminanzkanäle des aktuellen Bildes und exportiert sein Histogramm mit 256 Stufen als CSV.
-   * - ``Quality Report``
-     - Listet referenzfreie Qualitätsmetriken des aktuellen Bildes auf: Farbigkeit, tonale
-       Entropie, RMS-Kontrast, Kantendichte und geschätztes Rauschen.
-   * - ``Test Chart``
-     - Erzeugt ein Kalibriermuster (SMPTE-Farbbalken, Graustufenkeil, Verlaufsrampe, Schachbrett
-       oder Vollfarbe) in gewählter Breite und Höhe und speichert es in einer Datei.
-   * - ``Off``
-     - Unter ``Color blindness preview``: schaltet die Vorschau der Farbsehschwäche aus.
-   * - ``Protanopia (red-blind)``
-     - Unter ``Color blindness preview``: zeigt das Bild im Viewer so, wie eine Person mit
-       Protanopie es sieht; nur Anzeige, die Datei und ihr Rezept bleiben unberührt.
-   * - ``Deuteranopia (green-blind)``
-     - Unter ``Color blindness preview``: simuliert Deuteranopie, die häufigste
-       Rot-Grün-Schwäche; nur Anzeige.
-   * - ``Tritanopia (blue-blind)``
-     - Unter ``Color blindness preview``: simuliert Tritanopie (Blau-Gelb-Schwäche); nur Anzeige.
-   * - ``Achromatopsia (greyscale)``
-     - Unter ``Color blindness preview``: zeigt das Bild vollständig in Graustufen, wie bei
-       Achromatopsie; nur Anzeige.
-
-Workflow — Arbeitsablauf
-^^^^^^^^^^^^^^^^^^^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``Culling``
-     - Filtert den aktuellen Ordner auf Picks, Rejects oder unmarkierte Bilder, sortiert
-       automatisch aus, indem es in jeder Gruppe ähnlicher Bilder das schärfste auswählt und die
-       übrigen verwirft, und kann jedes Reject endgültig löschen. Auto-Cull ändert nie ein von Hand gesetztes Pick oder Reject, und das endgültige Löschen listet vorher jedes Reject auf.
-   * - ``Staging Tray``
-     - Ein dauerhafter, ordnerübergreifender Korb: Fügen Sie die ausgewählten Kacheln oder das
-       aktuelle Bild aus beliebigen Ordnern hinzu und verschieben oder kopieren Sie dann alle in
-       einen Ordner, oder zeigen Sie die Ablage als Album an.
-   * - ``Reference Panel``
-     - Heftet Referenzbilder an (aus Dateien, per Drag-and-drop oder aus dem aktuellen Bild
-       hinzugefügt), mit großer Vorschau für den direkten Vergleich; die Liste bleibt über
-       Neustarts hinweg erhalten.
-   * - ``Virtual Copies``
-     - Speichert benannte Schnappschüsse des Entwicklungsrezepts des aktuellen Bildes und wechselt
-       zwischen ihnen, ohne die Datei zu duplizieren.
-   * - ``Dual-Pane File Manager``
-     - Zwei Ordnerbäume nebeneinander, um die Auswahl vom einen in den anderen zu kopieren oder zu
-       verschieben oder eine Datei im Viewer zu öffnen.
-   * - ``Macros``
-     - Zeichnet Macros aus Bewertungs-, Favoriten-, Farbetikett- und Tag-Aktionen auf den
-       ausgewählten Bildern auf, bearbeitet, bereinigt und spielt sie ab.
-   * - ``Watched Folder``
-     - Überwacht, solange der Dialog geöffnet ist, einen Ordner (einschließlich Unterordnern) und
-       weist jedem neu eintreffenden Bild ein gewähltes Entwicklungs-Preset zu, für Tethering- oder
-       Import-Workflows ohne Handarbeit.
-
-Export
-^^^^^^
-
-.. list-table::
-   :header-rows: 1
-   :widths: 30 70
-
-   * - Eintrag
-     - Funktion
-   * - ``Contact Sheet PDF``
-     - Ordnet Miniaturansichten der ausgewählten Bilder (oder des ganzen Ordners) in einem Raster
-       aus Zeilen x Spalten auf A4-, A3-, Letter- oder Legal-Seiten an, mit Rändern, optionalem
-       Titel und optionalen Dateinamen-Beschriftungen. Das Feld **Layout** trägt ein Preset ein —
-       Default (4 × 5, 10 mm, mit Beschriftungen), Compact (6 × 8, 5 mm, ohne), Proof (5 × 6,
-       8 mm, mit Beschriftungen), Editorial (2 × 3, 18 mm, mit Beschriftungen) oder Index (8 × 10,
-       4 mm, ohne), jeweils Spalten × Zeilen — und wer einen dieser Werte von Hand ändert, stellt
-       es auf Custom.
-   * - ``Web Gallery``
-     - Exportiert die ausgewählten Bilder (oder den ganzen Ordner) als eigenständige HTML-Galerie
-       mit Miniaturansichten und Lightbox; kann die Originale kopieren und Kommentarfelder für das
-       Kunden-Review hinzufügen, die sich als JSON exportieren lassen.
-   * - ``Slideshow Video``
-     - Rendert die ausgewählten Bilder (oder den ganzen Ordner) zu einer MP4 mit gewählter Größe,
-       Bildrate, Standzeit, Qualität und Übergang (Überblenden, Auflösen, Schieben oder Wischen).
-   * - ``Print Layout``
-     - Kachelt Bilder auf ein mehrseitiges PDF-Raster mit Seitengröße, Ausrichtung, Zeilen,
-       Spalten, Rand, Rinne und Schnittmarken; erfordert das optionale Paket ``reportlab``.
-   * - ``Collage``
-     - Setzt die ausgewählten Bilder (oder den ganzen Ordner) zu einer Rastermontage mit 1 bis 12
-       Spalten zusammen und speichert ``collage.png`` neben dem ersten Bild.
-   * - ``ID Photo Sheet``
-     - Kachelt das aktuelle Porträt in einer Passbildgröße (35 x 45 mm, 2 x 2 in, 33 x 48 mm oder
-       50 x 70 mm) auf 4x6-, 5x7-, A4- oder Letter-Papier bei 300 DPI und speichert
-       ``<name>_idsheet.png``.
-   * - ``Optimize to Target Size``
-     - Kodiert das aktuelle Bild als JPEG oder WebP mit der höchsten Qualität neu, die in ein
-       Größenbudget in KB passt, und speichert ``<name>_opt.jpg`` oder ``<name>_opt.webp``.
-
 Develop (Non-Destructive) — nicht-destruktives Entwickeln
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -3580,7 +3475,7 @@ Effekte (als Kopie speichern)
        ``<name>_meme.png``.
 
 Retouch & Transform — Retusche und Transformation
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -3640,7 +3535,7 @@ Retouch & Transform — Retusche und Transformation
        ``<name>_scalebar.png``.
 
 Multi-Image — Mehrbildverarbeitung
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -3675,6 +3570,262 @@ Multi-Image — Mehrbildverarbeitung
        sein Tempo (0,25x bis 4x) oder optimiert es (fasst wiederholte Frames zusammen) und
        speichert ``<name>_edited.gif``.
 
+Library & Metadata — Bibliothek und Metadaten
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``Library Search``
+     - Verwaltet die Stammordner der Bibliothek, scannt sie in den Index (optional mit
+       Perceptual Hashes) und durchsucht ihn nach Dateiname, Mindestbreite / -höhe und Dateigröße
+       in KB; ein Doppelklick auf ein Ergebnis öffnet es.
+   * - ``Smart Albums``
+     - Speichert regelbasierte Alben (Endungen, Name, Tags, Ort, Mindestgröße und
+       Mindestbewertung, Farbetikett, Cull-Zustand, Favoriten) und zeigt ihre Treffer; kann aus
+       GPS-Daten ein Album pro Stadt anlegen sowie Alben importieren oder exportieren.
+   * - ``Find Similar Images``
+     - Findet Bibliotheksbilder, die dem aktuellen (oder ersten ausgewählten) Bild ähneln, per
+       Perceptual Hash innerhalb eines gewählten Hamming-Abstands; scannen Sie Ihre Stammordner
+       zuvor in ``Library Search`` mit pHash.
+   * - ``Semantic Search``
+     - Findet Bilder im aktuellen Ordner, die zu einer Textbeschreibung wie "Strand bei
+       Sonnenuntergang" passen, mit CLIP auf ``onnxruntime`` (wird bei der ersten Nutzung zur
+       Installation angeboten); das ~150 MB große Modell wird einmalig heruntergeladen.
+   * - ``Find Duplicate Images``
+     - Durchsucht einen Ordner (optional mit Unterordnern) nach exakten Duplikaten per Datei-Hash
+       oder nach ähnlich aussehenden Bildern per Perceptual Hash; kann in jeder Gruppe alle außer
+       der besten Kopie vorauswählen und die Auswahl in den Papierkorb verschieben.
+   * - ``Auto-Tag Images``
+     - Versieht die ausgewählten Bilder oder den ganzen Ordner mit heuristischen Inhalts-Tags
+       (photo, document, screenshot, graphic, landscape, portrait) unter ``auto/`` im
+       hierarchischen Tag-Baum oder mit CLIP-Labels, sobald die semantische Suche ihr Modell
+       heruntergeladen hat.
+   * - ``Hierarchical Tags``
+     - Legt baumstrukturierte Tags wie ``animal/cat/british`` an und löscht sie, listet die Bilder
+       unter einem Tag auf und versieht die ausgewählten Kacheln mit einem Tag oder entfernt ihn.
+   * - ``Export Metadata (CSV / JSON)``
+     - Schreibt pro Bild der aktuellen Ansicht einen Datensatz (Dateidetails, wichtige EXIF-Felder
+       wie Kamera, Objektiv, Belichtung und ISO, Bewertung, Farbetikett, Tags und Notiz) in eine
+       CSV- oder JSON-Datei.
+   * - ``XMP Sidecars``
+     - Exportiert oder importiert ``.xmp``-Sidecar-Dateien für jedes Bild der aktuellen Ansicht,
+       sodass Bewertung, Titel, Beschreibung, Stichwörter und Farbetikett verlustfrei mit Adobe
+       Bridge, Lightroom und anderen XMP-fähigen Werkzeugen ausgetauscht werden.
+   * - ``GPS Geotag``
+     - Schreibt Breiten- und Längengrad (Dezimalgrad) in die EXIF-GPS-Tags des aktuellen Bildes
+       und ersetzt dabei vorhandene; nur JPEG- und WebP-Dateien.
+   * - ``Geotag from GPX Track``
+     - Gleicht die ausgewählten Bilder (oder die ganze Ansicht) anhand ihrer EXIF-Aufnahmezeit mit
+       einem ``.gpx``-Track ab: Legen Sie fest, wie weit die Kamerauhr von UTC abwich und wie weit
+       ein Foto von einem Trackpunkt entfernt sein darf (und ob zwischen Punkten interpoliert
+       wird), sehen Sie, wie viele auf den Track fallen, und schreiben Sie dann ihre Positionen in
+       die EXIF-GPS-Tags; nur JPEG- und WebP-Dateien.
+   * - ``Edit Capture Time``
+     - Verschiebt die EXIF-Aufnahmezeit der ausgewählten Bilder (oder der ganzen Ansicht) um Tage,
+       Stunden, Minuten und Sekunden oder anhand des Zeitpunkts, zu dem das erste Foto tatsächlich
+       aufgenommen wurde, und schreibt dabei DateTimeOriginal, DateTimeDigitized und DateTime neu;
+       Fotos ohne EXIF-Aufnahmezeit bleiben unverändert, und nur JPEG und WebP lassen sich neu
+       schreiben.
+   * - ``Metadata Template``
+     - Stempelt einen Titel, eine Beschreibung und kommagetrennte Stichwörter auf die ausgewählten
+       Bilder (oder die ganze Ansicht). ``{filename}``, ``{name}``, ``{folder}``, ``{date}`` und
+       ``{year}`` werden pro Foto ausgefüllt; mit aktiviertem **Only fill empty fields** behält ein
+       Foto seinen eigenen Titel und seine Beschreibung und erhält die Stichwörter dazu, ohne diese
+       Option ersetzt die Vorlage beides, und ihre Stichwörter ersetzen die Tags des Fotos. Vor dem
+       Anwenden wird nachgefragt, und die Vorlage bleibt gespeichert; ``XMP Sidecars`` und
+       ``Export Metadata`` schreiben das Ergebnis heraus.
+   * - ``Thumbnail Cache``
+     - Zeigt, wie viel Speicherplatz der Miniaturansicht-Cache belegt, und leert ihn.
+   * - ``Steganography``
+     - Versteckt eine Textnachricht in den niederwertigsten Bits des aktuellen Bildes, gespeichert
+       als verlustfreies ``<name>_stego.png``, oder deckt eine so versteckte Nachricht auf.
+
+Workflow — Arbeitsablauf
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``Background Jobs``
+     - Listet laufende und beendete Jobs mit ihren Dateien und Fehlern auf (siehe *Hintergrundjobs*).
+   * - ``Photo Workflow``
+     - Führt Fotos von der Suche über Auswahl und Entwicklung bis zum Export (siehe *Foto-Workflow*).
+   * - ``Culling``
+     - Filtert den aktuellen Ordner auf Picks, Rejects oder unmarkierte Bilder, sortiert
+       automatisch aus, indem es in jeder Gruppe ähnlicher Bilder das schärfste auswählt und die
+       übrigen verwirft, und kann jedes Reject endgültig löschen. Auto-Cull ändert nie ein von Hand gesetztes Pick oder Reject, und das endgültige Löschen listet vorher jedes Reject auf.
+   * - ``Staging Tray``
+     - Ein dauerhafter, ordnerübergreifender Korb: Fügen Sie die ausgewählten Kacheln oder das
+       aktuelle Bild aus beliebigen Ordnern hinzu und verschieben oder kopieren Sie dann alle in
+       einen Ordner, oder zeigen Sie die Ablage als Album an.
+   * - ``Reference Panel``
+     - Heftet Referenzbilder an (aus Dateien, per Drag-and-drop oder aus dem aktuellen Bild
+       hinzugefügt), mit großer Vorschau für den direkten Vergleich; die Liste bleibt über
+       Neustarts hinweg erhalten.
+   * - ``Virtual Copies``
+     - Speichert benannte Schnappschüsse des Entwicklungsrezepts des aktuellen Bildes und wechselt
+       zwischen ihnen, ohne die Datei zu duplizieren.
+   * - ``Dual-Pane File Manager``
+     - Zwei Ordnerbäume nebeneinander, um die Auswahl vom einen in den anderen zu kopieren oder zu
+       verschieben oder eine Datei im Viewer zu öffnen.
+   * - ``Macros``
+     - Zeichnet Macros aus Bewertungs-, Favoriten-, Farbetikett- und Tag-Aktionen auf den
+       ausgewählten Bildern auf, bearbeitet, bereinigt und spielt sie ab.
+   * - ``Watched Folder``
+     - Überwacht, solange der Dialog geöffnet ist, einen Ordner (einschließlich Unterordnern) und
+       weist jedem neu eintreffenden Bild ein gewähltes Entwicklungs-Preset zu, für Tethering- oder
+       Import-Workflows ohne Handarbeit.
+
+Workspaces — Arbeitsbereiche
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``Puppet``
+     - Öffnet den Puppet-Arbeitsbereich als Tab (siehe *Puppet-Arbeitsbereich (Puppet-Tab)*).
+       Seine Schließen-Schaltfläche nimmt den Tab weg und behält den Arbeitsbereich; dieser
+       Eintrag holt ihn zurück.
+   * - ``Desktop Pet``
+     - Öffnet den Desktop-Pet-Arbeitsbereich als Tab (siehe *Desktop-Pet-Arbeitsbereich
+       (Desktop-Pet-Tab)*). Schließen des Tabs lässt ein angezeigtes Pet auf dem Desktop.
+
+Batch — Stapelverarbeitung
+^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``Batch Format Conversion``
+     - Konvertiert die Bilder eines Ordners (standardmäßig des aktuellen Ordners) nach PNG, JPEG,
+       WebP, BMP oder TIFF oder, wenn ihre Encoder installiert sind, nach HEIC / AVIF / JXL, mit
+       Optionen für Qualität, Überspringen gleicher Formate und Verschieben der Originale in den
+       Papierkorb.
+   * - ``Batch EXIF Strip``
+     - Entfernt aus Datenschutzgründen EXIF-, GPS- und andere Metadaten aus jedem Bild eines
+       Ordners und überschreibt dabei entweder die Originale oder schreibt bereinigte Kopien in
+       einen Ausgabeordner. Standard sind bereinigte Kopien (neben den Originalen, wenn kein Ausgabeordner gesetzt ist); vor dem Überschreiben fragt der Dialog mit der Anzahl der Dateien nach, und JPEGs behalten ihre Kompression.
+   * - ``Image Sanitizer``
+     - Rendert die Bilder eines Ordners aus den reinen Pixeln neu, entfernt dabei alle versteckten
+       Daten (Metadaten, Steganografie, angehängte Bytes) und benennt jedes nach Datum +
+       Zufallszeichenkette um; kann kleine Bilder außerdem auf eine Zielauflösung hochskalieren,
+       wie in ``AI Image Upscale``.
+   * - ``Image Organizer``
+     - Sortiert die Bilder eines Ordners in Unterordner nach Datum (Jahr-Monat oder Jahr),
+       Auflösung, Dateityp, Dateigröße oder einer festen Anzahl pro Ordner und kopiert oder
+       verschiebt sie dabei, mit Vorschau.
+   * - ``Token Batch Rename``
+     - Benennt die ausgewählten Bilder (oder den ganzen Ordner) nach einer Token-Vorlage wie
+       ``{name}_{counter:04}`` oder ``{date}_{camera}`` um, mit einer Live-Vorschau, die Konflikte
+       markiert; Sidecars, Bewertungen und Tags wandern mit den Dateien.
+
+Views — Ansichten
+^^^^^^^^^^^^^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``By day``
+     - Unter ``Timeline View``: ersetzt die Hauptansicht durch die Bilder des aktuellen Ordners,
+       gruppiert unter einer Überschrift pro Aufnahmetag (EXIF-Datum, sonst Dateidatum); ein
+       Doppelklick auf ein Bild öffnet es.
+   * - ``By month``
+     - Unter ``Timeline View``: dieselbe Zeitleiste, gruppiert nach Aufnahmemonat.
+   * - ``By year``
+     - Unter ``Timeline View``: dieselbe Zeitleiste, gruppiert nach Aufnahmejahr.
+   * - ``Calendar View``
+     - Zeigt einen Kalender, der die Tage mit Fotos im aktuellen Ordner hervorhebt (nach
+       Aufnahmedatum); ein Klick auf einen Tag listet seine Bilder auf, ein Doppelklick auf eines
+       öffnet es.
+   * - ``Map View``
+     - Zeigt die geotaggten Bilder des aktuellen Ordners auf einer OpenStreetMap-Karte, eine
+       Markierung pro nächstgelegener Stadt mit Anzahl; die Karte wird online geladen, ohne
+       QtWebEngine erscheint stattdessen eine Koordinatenliste.
+   * - ``Scopes & Inspector``
+     - Analysiert das aktuelle Bild in Tabs: Luminanz-Waveform, RGB-Parade,
+       Falschfarben-Belichtung, Fokus-Peaking, Error Level Analysis und Klon-Erkennung
+       (Copy-Move).
+   * - ``Tiny Planet (360°)``
+     - Projiziert ein equirektangulares 360°-Panorama im Format 2:1 in einen quadratischen
+       "kleinen Planeten" gewählter Größe um und speichert ``<name>_planet.png``; warnt, wenn das
+       Bild nicht 2:1 ist.
+   * - ``Image Statistics``
+     - Zeigt Mittelwert, Minimum, Maximum, Standardabweichung und Median der R-, G-, B- und
+       Luminanzkanäle des aktuellen Bildes und exportiert sein Histogramm mit 256 Stufen als CSV.
+   * - ``Quality Report``
+     - Listet referenzfreie Qualitätsmetriken des aktuellen Bildes auf: Farbigkeit, tonale
+       Entropie, RMS-Kontrast, Kantendichte und geschätztes Rauschen.
+   * - ``Test Chart``
+     - Erzeugt ein Kalibriermuster (SMPTE-Farbbalken, Graustufenkeil, Verlaufsrampe, Schachbrett
+       oder Vollfarbe) in gewählter Breite und Höhe und speichert es in einer Datei.
+   * - ``Off``
+     - Unter ``Color blindness preview``: schaltet die Vorschau der Farbsehschwäche aus.
+   * - ``Protanopia (red-blind)``
+     - Unter ``Color blindness preview``: zeigt das Bild im Viewer so, wie eine Person mit
+       Protanopie es sieht; nur Anzeige, die Datei und ihr Rezept bleiben unberührt.
+   * - ``Deuteranopia (green-blind)``
+     - Unter ``Color blindness preview``: simuliert Deuteranopie, die häufigste
+       Rot-Grün-Schwäche; nur Anzeige.
+   * - ``Tritanopia (blue-blind)``
+     - Unter ``Color blindness preview``: simuliert Tritanopie (Blau-Gelb-Schwäche); nur Anzeige.
+   * - ``Achromatopsia (greyscale)``
+     - Unter ``Color blindness preview``: zeigt das Bild vollständig in Graustufen, wie bei
+       Achromatopsie; nur Anzeige.
+
+Export
+^^^^^^
+
+.. list-table::
+   :header-rows: 1
+   :widths: 30 70
+
+   * - Eintrag
+     - Funktion
+   * - ``Contact Sheet PDF``
+     - Ordnet Miniaturansichten der ausgewählten Bilder (oder des ganzen Ordners) in einem Raster
+       aus Zeilen x Spalten auf A4-, A3-, Letter- oder Legal-Seiten an, mit Rändern, optionalem
+       Titel und optionalen Dateinamen-Beschriftungen. Das Feld **Layout** trägt ein Preset ein —
+       Default (4 × 5, 10 mm, mit Beschriftungen), Compact (6 × 8, 5 mm, ohne), Proof (5 × 6,
+       8 mm, mit Beschriftungen), Editorial (2 × 3, 18 mm, mit Beschriftungen) oder Index (8 × 10,
+       4 mm, ohne), jeweils Spalten × Zeilen — und wer einen dieser Werte von Hand ändert, stellt
+       es auf Custom.
+   * - ``Web Gallery``
+     - Exportiert die ausgewählten Bilder (oder den ganzen Ordner) als eigenständige HTML-Galerie
+       mit Miniaturansichten und Lightbox; kann die Originale kopieren und Kommentarfelder für das
+       Kunden-Review hinzufügen, die sich als JSON exportieren lassen.
+   * - ``Slideshow Video``
+     - Rendert die ausgewählten Bilder (oder den ganzen Ordner) zu einer MP4 mit gewählter Größe,
+       Bildrate, Standzeit, Qualität und Übergang (Überblenden, Auflösen, Schieben oder Wischen).
+   * - ``Print Layout``
+     - Kachelt Bilder auf ein mehrseitiges PDF-Raster mit Seitengröße, Ausrichtung, Zeilen,
+       Spalten, Rand, Rinne und Schnittmarken; erfordert das optionale Paket ``reportlab``.
+   * - ``Collage``
+     - Setzt die ausgewählten Bilder (oder den ganzen Ordner) zu einer Rastermontage mit 1 bis 12
+       Spalten zusammen und speichert ``collage.png`` neben dem ersten Bild.
+   * - ``ID Photo Sheet``
+     - Kachelt das aktuelle Porträt in einer Passbildgröße (35 x 45 mm, 2 x 2 in, 33 x 48 mm oder
+       50 x 70 mm) auf 4x6-, 5x7-, A4- oder Letter-Papier bei 300 DPI und speichert
+       ``<name>_idsheet.png``.
+   * - ``Optimize to Target Size``
+     - Kodiert das aktuelle Bild als JPEG oder WebP mit der höchsten Qualität neu, die in ein
+       Größenbudget in KB passt, und speichert ``<name>_opt.jpg`` oder ``<name>_opt.webp``.
+
 ----
 
 Kommandozeilen-Verwendung
@@ -3685,7 +3836,7 @@ Kommandozeilen-Verwendung
    python -m Imervue                      # Normal starten
    python -m Imervue /path/to/image       # Bestimmtes Bild öffnen
    python -m Imervue /path/to/folder      # Bestimmten Ordner öffnen
-   python -m Imervue --debug              # Debug-Modus aktivieren
+   python -m Imervue --debug              # Starttest: Das Fenster schließt sich nach 10 Sekunden selbst
    python -m Imervue --software_opengl    # Software-Rendering verwenden (wenn GPU nicht unterstützt)
    python -m Imervue a.jpg b.jpg c.jpg    # Mehrere Dateien öffnen, jede in einem Tab
    python -m Imervue --new-window         # Ein eigenes Fenster starten
@@ -3696,10 +3847,10 @@ Headless-Batch-CLI
 ``Imervue.cli`` führt die reinen Bildoperationen in der Shell aus, **ohne Qt zu
 starten**. Damit ist es aus Skripten, CI-Schritten und von Servern ohne Display nutzbar::
 
-   py -m Imervue.cli resize photos/ --max 1600 --out web/
-   py -m Imervue.cli watermark a.jpg --text "(c) Me" --corner bottom-right
-   py -m Imervue.cli info *.png --json
-   py -m Imervue.cli list-ops          # alle verfügbaren Unterbefehle ausgeben
+   python -m Imervue.cli resize photos/ --max 1600 --out web/
+   python -m Imervue.cli watermark a.jpg --text "(c) Me" --corner bottom-right
+   python -m Imervue.cli info *.png --json
+   python -m Imervue.cli list-ops          # alle verfügbaren Unterbefehle ausgeben
 
 .. list-table::
    :header-rows: 1
@@ -3728,9 +3879,16 @@ starten**. Damit ist es aus Skripten, CI-Schritten und von Servern ohne Display 
    * - ``list-ops``
      - Alle Unterbefehle auflisten (``--json`` für maschinenlesbare Ausgabe)
 
-Jeder Unterbefehl dekodiert wie der Viewer: Ausgaben werden anhand der EXIF-Ausrichtung aufgerichtet und aus einem eingebetteten Farbprofil nach sRGB konvertiert; AVIF-Eingaben liest Pillow selbst, HEIC- / JPEG-XL-Eingaben werden gelesen, wenn das optionale Backend installiert ist. Eine Kamera-RAW-Datei wird wie im Viewer entwickelt statt als kleine eingebettete Vorschau gelesen; ``resize`` und ``strip`` schreiben sie als PNG. Eine unlesbare Datei wird gemeldet, die übrigen werden trotzdem verarbeitet. Eine abgeschnittene Datei wird wie im Viewer so weit gelesen, wie sie reicht. 16-Bit- und Gleitkomma-Graustufen werden wie im Viewer auf 8 Bit skaliert; ``resize`` und ``strip`` behalten die Bittiefe der Quelle.
+Dateien werden wie im Viewer gelesen (siehe *So werden Dateien gelesen*): aufrecht, in sRGB und
+Kamera-RAW vollständig entwickelt. ``resize`` und ``strip`` behalten die Bittiefe der Quelle und
+schreiben ein RAW als PNG. Eine unlesbare Datei wird gemeldet, die übrigen werden trotzdem verarbeitet.
 
 Die Unterbefehle, die Dateien oder Ordner entgegennehmen (alle außer ``collage``, ``anaglyph`` und ``list-ops``), teilen sich ``--out`` (Ausgabeverzeichnis), ``--recursive``, ``--dry-run`` (Aktionen nur auflisten, nichts schreiben), ``--overwrite`` und ``-j`` / ``--jobs`` (parallele Worker; ``0`` nutzt alle Kerne). ``collage`` und ``anaglyph`` schreiben die eine Datei, die ``--out`` angibt. ``--version`` gibt die CLI-Version aus.
+
+Standardmäßig bleibt eine schon vorhandene Datei erhalten, und ihre Eingabe wird übersprungen.
+``--output-conflict`` stellt das auf ``rename`` oder ``replace`` um. ``--export-metadata`` legt fest,
+was die Ausgabe behält (``all``, ``no_location`` oder ``none``), und ``--result-report`` schreibt die
+Ergebnisse in eine JSON-Datei.
 
 Jedes Tool des MCP-Servers (siehe `MCP-Server`_) ist ebenfalls ein Unterbefehl. Zehn davon sind die
 obigen Unterbefehle (``convert_format`` ist ``convert``, ``quality_metrics`` ist ``stats``,
@@ -3757,12 +3915,12 @@ obigen Unterbefehle (``convert_format`` ist ``convert``, ``quality_metrics`` ist
 Jeder MCP-Parameter wird zu einer Option mit demselben Standardwert und denselben erlaubten Werten:
 ``zone_gains`` wird zu ``--zone-gains``, ein Ja/Nein-Parameter zu ``--grayscale`` / ``--no-grayscale``,
 und eine Farbe oder eine Matrixzeile nimmt ihre Werte der Reihe nach entgegen (``--red 1 0 0``).
-``py -m Imervue.cli <subcommand> --help`` listet sie auf::
+``python -m Imervue.cli <subcommand> --help`` listet sie auf::
 
-   py -m Imervue.cli film-grain photos/ --intensity 0.4 --seed 7 --out grain/
-   py -m Imervue.cli crop a.jpg --x 0 --y 0 --width 800 --height 600
-   py -m Imervue.cli histogram a.jpg --json
-   py -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
+   python -m Imervue.cli film-grain photos/ --intensity 0.4 --seed 7 --out grain/
+   python -m Imervue.cli crop a.jpg --x 0 --y 0 --width 800 --height 600
+   python -m Imervue.cli histogram a.jpg --json
+   python -m Imervue.cli search photos/ --query "ext:jpg width:>1920"
 
 ``pipeline FILE INPUTS…`` führt auf jeder Eingabe eine geordnete Kette von Operationen aus und
 schreibt pro Eingabe ein PNG: ``<stem>_pipeline.png`` neben die Quelle oder ``<stem>.png`` in
@@ -3831,23 +3989,20 @@ Zum Beispiel ``look.json``::
      ]
    }
 
-   py -m Imervue.cli pipeline look.json photos/ --out graded/
+   python -m Imervue.cli pipeline look.json photos/ --out graded/
 
 ----
 
 MCP-Server
 ----------
 
-Imervue liefert einen eingebauten `Model Context Protocol <https://modelcontextprotocol.io>`_-
-Server, der es KI-Assistenten (Claude Code, Claude Desktop, Cursor, Cline, …)
-erlaubt, die Pure-Logic-Helfer des Projekts ohne laufende GUI aufzurufen. Starten Sie ihn mit::
+Imervue bringt einen eingebauten `Model Context Protocol <https://modelcontextprotocol.io>`_-Server
+mit, sodass ein KI-Assistent die Bildwerkzeuge ohne Fenster nutzen kann. Starten Sie ihn mit::
 
    python -m Imervue.mcp_server
 
-Der Server ist Qt-frei und lädt nur das, was jedes Werkzeug zum Aufrufzeitpunkt benötigt.
-
 Verfügbare Werkzeuge
-^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^
 
 .. list-table::
    :header-rows: 1
@@ -3973,10 +4128,12 @@ saliency-getriebene Kompositionskritik) und ``flag_issues`` (eine Schärfe- +
 Qualitäts- + Clipping-Triage). ``completion/complete`` schlägt Werte für das
 Argument ``style`` von ``suggest_edits`` und ``focus`` von ``analyze_composition`` vor.
 
-Claude Code (Projekt-Ebene)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Einen Client verbinden
+^^^^^^^^^^^^^^^^^^^^^^
 
-Das Repository liefert eine projektbezogene ``.mcp.json`` im Repo-Wurzelverzeichnis:
+Die ``.mcp.json`` des Repositorys richtet den Server für Clients ein, die beim Öffnen des Ordners die
+Projekteinstellungen lesen. Bei jedem anderen Client fügen Sie denselben Eintrag in die
+MCP-Konfiguration ein:
 
 .. code-block:: json
 
@@ -3984,28 +4141,14 @@ Das Repository liefert eine projektbezogene ``.mcp.json`` im Repo-Wurzelverzeich
      "mcpServers": {
        "imervue": {
          "type": "stdio",
-         "command": "py",
+         "command": "python",
          "args": ["-m", "Imervue.mcp_server"]
        }
      }
    }
 
-``py`` ist der Python-Launcher von Windows; unter macOS oder Linux verwenden Sie ``python3`` oder
-den Interpreter der Umgebung, in der Imervue installiert ist. Das Öffnen eines beliebigen
-Unterverzeichnisses des Repos in Claude Code entdeckt diesen Server automatisch. Claude Code fragt beim ersten Mal vor dem Aktivieren von
-Projekt-Servern — die Aufforderung annehmen, um ihn zu verwenden.
-
-Claude Desktop
-^^^^^^^^^^^^^^
-
-Fügen Sie denselben Eintrag zu Ihrer Claude-Desktop-Konfiguration hinzu:
-
-* macOS: ``~/Library/Application Support/Claude/claude_desktop_config.json``
-* Windows: ``%APPDATA%\Claude\claude_desktop_config.json``
-
-Verwenden Sie ein absolutes Arbeitsverzeichnis oder aktivieren Sie eine virtuelle
-Umgebung, in der Imervue installiert ist; der ``python``-Aufruf muss sich zu einem
-Interpreter auflösen, der ``import Imervue`` kann.
+``python`` muss der Interpreter der Umgebung sein, in der Imervue installiert ist; geben Sie den
+vollständigen Pfad an, wenn der Client ihn nicht findet.
 
 Protokoll-Surface
 ^^^^^^^^^^^^^^^^^
@@ -4105,25 +4248,6 @@ Anfrageobjekt oder keine ``method``), ``-32601`` (unbekannte Methode), ``-32602`
 Parameter, unbekanntes Werkzeug oder unbekannter Prompt, ungültige Log-Stufe oder ungültiger
 Cursor, nicht unterstützte Ressourcen-URI), ``-32002`` (Ressourcendatei nicht gefunden) und
 ``-32603`` (interner Fehler).
-
-Die Implementierung lebt in ``Imervue/mcp_server/``:
-
-* ``server.py`` — der JSON-RPC-Dispatcher (``MCPServer``), die stdio-Schleife (``run``) und der
-  Watcher für ``IMERVUE_MCP_ROOT``.
-* ``tools.py`` — die öffentliche Seite des Werkzeugsatzes: exportiert jeden Handler erneut und
-  registriert die Standard-Werkzeuge (``register_default_tools``).
-* ``tools_read.py`` / ``tools_edit.py`` — die Werkzeug-Handler (Auflisten, Metadaten und Analyse;
-  Bearbeitungen, die in ein Ziel geschrieben werden), mit gemeinsamen Helfern in
-  ``tool_support.py``.
-* ``tool_defs_read.py`` / ``tool_defs_edit.py`` — Name, Beschreibung, Eingabeschema und Handler
-  jedes Werkzeugs, in der Reihenfolge von ``tools/list``.
-* ``tool_schemas.py`` — ``outputSchema`` und ``annotations`` jedes Werkzeugs.
-* ``prompts.py`` / ``completion.py`` — die vier Prompts und die Vorschläge für
-  ``completion/complete``.
-* ``resources.py`` — die Ressourcen unter ``imervue://image/``.
-* ``progress.py`` / ``notifications.py`` / ``logging.py`` — Fortschrittsmeldung, der gesperrte
-  stdout-Writer und die Ressourcen-Abonnements sowie die Filterung nach Log-Stufe.
-* ``__main__.py`` — Einstiegspunkt ``python -m Imervue.mcp_server``.
 
 Eigene Werkzeuge können registriert werden, indem :class:`MCPServer` konstruiert,
 :meth:`MCPServer.register` aufgerufen (Name, Beschreibung, Eingabeschema, Handler, optionales

@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from Imervue.paint.tool_state_settings import (
-    recover_choice, BrushSettings, FillSettings, BRUSH_KINDS, BLEND_MODES,
+    recover_choice, BrushSettings, FillSettings, BRUSH_KINDS, BRUSH_BLEND_MODES,
     DEFAULT_BRUSH_KIND, DEFAULT_BLEND_MODE,
 )
 from Imervue.paint.tool_state_normalize import _clamp_brush_attr, _clamp_fill_attr
@@ -14,7 +14,7 @@ def _brush_from_dict(raw: Any) -> BrushSettings:
     if not isinstance(raw, dict):
         return BrushSettings()
     kind = recover_choice(raw.get("kind"), BRUSH_KINDS, DEFAULT_BRUSH_KIND)
-    blend = recover_choice(raw.get("blend_mode"), BLEND_MODES, DEFAULT_BLEND_MODE)
+    blend = recover_choice(raw.get("blend_mode"), BRUSH_BLEND_MODES, DEFAULT_BLEND_MODE)
     return BrushSettings(
         kind=kind,
         size=_clamp_brush_attr("size", raw.get("size", 12)),
@@ -27,6 +27,8 @@ def _brush_from_dict(raw: Any) -> BrushSettings:
         scatter=_clamp_brush_attr("scatter", raw.get("scatter", 0.0)),
         color_jitter=_clamp_brush_attr("color_jitter", raw.get("color_jitter", 0.0)),
         follow_tilt=_clamp_brush_attr("follow_tilt", raw.get("follow_tilt", False)),
+        taper_start=_clamp_brush_attr("taper_start", raw.get("taper_start", 0)),
+        taper_end=_clamp_brush_attr("taper_end", raw.get("taper_end", 0)),
     )
 
 
@@ -45,7 +47,7 @@ def _fill_from_dict(raw: Any) -> FillSettings:
 
 _BRUSH_FIELDS = (
     "kind", "size", "opacity", "hardness", "density", "blend_mode", "stabilizer",
-    "tip_path", "scatter", "color_jitter", "follow_tilt",
+    "tip_path", "scatter", "color_jitter", "follow_tilt", "taper_start", "taper_end",
 )
 _FILL_FIELDS = (
     "tolerance", "contiguous", "sample_all_layers", "expand_px", "use_reference_layer",

@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+from Imervue.image.exif_text import aperture_text, exposure_text, focal_text, iso_text
+
 _BYTES_PER_KB = 1024
 _BYTES_PER_MB = 1024 * 1024
 
@@ -62,37 +64,6 @@ def debug_hud_lines(stats: dict) -> list[str]:
     ]
 
 
-def _exif_to_float(value) -> float | None:
-    """Coerce an EXIF value (IFDRational / (num, den) / number) to a float."""
-    if value is None:
-        return None
-    try:
-        if isinstance(value, tuple | list) and len(value) == 2:
-            num, den = value
-            return num / den if den else None
-        return float(value)
-    except (TypeError, ValueError, ZeroDivisionError):
-        return None
-
-
-def _format_exposure(value) -> str | None:
-    seconds = _exif_to_float(value)
-    if seconds is None or seconds <= 0:
-        return None
-    if seconds >= 1:  # NOSONAR S2583 - FP: _exif_to_float can return (0, 1), e.g. 1/200s
-        return f"{seconds:g}s"
-    return f"1/{round(1 / seconds)}s"
-
-
-def _format_iso(value) -> str | None:
-    if isinstance(value, tuple | list) and value:
-        value = value[0]
-    try:
-        return f"ISO {int(value)}"
-    except (TypeError, ValueError):
-        return None
-
-
 def format_exif_osd_lines(exif: dict) -> list[str]:
     """Build compact OSD lines (exposure / f-number / ISO / focal + lens).
 
@@ -102,13 +73,12 @@ def format_exif_osd_lines(exif: dict) -> list[str]:
     """
     if not exif:
         return []
-    fnumber = _exif_to_float(exif.get("FNumber"))
-    focal = _exif_to_float(exif.get("FocalLength"))
+    iso = iso_text(exif.get("ISOSpeedRatings"))
     fields = [
-        _format_exposure(exif.get("ExposureTime")),
-        f"f/{fnumber:g}" if fnumber and fnumber > 0 else None,
-        _format_iso(exif.get("ISOSpeedRatings")),
-        f"{round(focal)}mm" if focal and focal > 0 else None,
+        exposure_text(exif.get("ExposureTime")),
+        aperture_text(exif.get("FNumber")),
+        f"ISO {iso}" if iso else None,
+        focal_text(exif.get("FocalLength")),
     ]
     primary = [field for field in fields if field]
     lines = ["   ".join(primary)] if primary else []

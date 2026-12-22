@@ -125,3 +125,28 @@ def test_the_message_is_announced(host, monkeypatch):
 def test_toast_widget_keeps_the_old_call(host):
     card = ToastWidget(host).show_message("saved", "success")
     assert card.level == "success" and card.label.text() == "saved"
+
+
+@pytest.mark.parametrize("level", ["info", "success", "warning", "error", "unknown"])
+@pytest.mark.parametrize("theme", ["MODERN_DARK", "MODERN_LIGHT"])
+def test_the_text_is_readable_in_every_theme(qapp, theme, level):
+    """The light theme's palette used to put dark text on the dark card."""
+    from Imervue.gui.muted_text import contrast_ratio
+    from Imervue.system import modern_theme
+    colours = getattr(modern_theme, theme)
+    before = qapp.palette()
+    qapp.setPalette(modern_theme.build_palette(colours))
+    host = QWidget()
+    host.resize(600, 300)
+    try:
+        card = ToastManager(host).show("Saved", level, action=("Undo", lambda: None))
+        host.show()
+        qapp.processEvents()
+        background = card.grab().toImage().pixelColor(card.width() // 2, 3).getRgb()[:3]
+        for widget in (card.label, card.action_button):
+            text = widget.palette().color(widget.foregroundRole()).getRgb()[:3]
+            assert contrast_ratio(text, background) >= 4.5
+    finally:
+        qapp.setPalette(before)
+        host.close()
+        host.deleteLater()

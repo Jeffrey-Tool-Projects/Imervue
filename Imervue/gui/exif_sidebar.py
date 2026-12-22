@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.image.exif_merge import get_exif_data
+from Imervue.image.exif_text import field_text
 from Imervue.image.info import get_file_times
 from Imervue.image.video_frames import is_video_path, probe_video_meta
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -162,8 +163,10 @@ class ExifSidebar(QWidget):
         if path is None:
             path = self._current_viewer_path()
 
+        self._show_editing(bool(path))
         if not path:
-            self._info_label.setText("")
+            self._info_label.setText(language_wrapper.language_word_dict.get(
+                "exif_nothing_open", "Open an image to see its details here."))
             self._load_note_for(None)
             self._rating_widget.bind_path(None)
             return
@@ -185,6 +188,12 @@ class ExifSidebar(QWidget):
         ]
         self._info_label.setText("<br>".join(lines))
 
+    def _show_editing(self, shown: bool) -> None:
+        """Offer the editors, stars and notes only while there is an image they act on."""
+        for widget in (self._edit_btn, self._keywords_btn, self._rating_widget,
+                       self._notes_label, self._notes_edit):
+            widget.setVisible(shown)
+
     def _current_viewer_path(self) -> str | None:
         viewer = self._main_window.viewer
         images = viewer.model.images
@@ -201,7 +210,7 @@ class ExifSidebar(QWidget):
             return lines
         size_mb = round(stat.st_size / (1024 * 1024), 2)
         lines.append(f"<b>{lang.get('exif_filesize', 'Size')}:</b> {size_mb} MB")
-        ctime, mtime = get_file_times(p)
+        ctime, mtime = (moment and moment.replace(microsecond=0) for moment in get_file_times(p))
         if ctime:
             lines.append(f"<b>{lang.get('exif_created', 'Created')}:</b> {ctime}")
         if mtime:
@@ -227,7 +236,7 @@ class ExifSidebar(QWidget):
             ("Flash", lang.get("exif_flash", "Flash")),
         ]
         lines = [
-            f"<b>{label}:</b> {html.escape(str(exif[key]))}"
+            f"<b>{label}:</b> {html.escape(field_text(key, exif[key], lang))}"
             for key, label in fields
             if exif.get(key) not in (None, "N/A")
         ]

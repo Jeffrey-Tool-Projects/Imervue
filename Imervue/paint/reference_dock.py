@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.file_filters import image_filter
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 REFERENCE_MIN_SCALE = 0.1
@@ -59,7 +60,7 @@ class _ReferenceView(QLabel):
         self._pan_origin: QPoint | None = None
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setMinimumSize(64, 64)
-        self.setStyleSheet("background-color: #2a2a2a;")
+        on_photo_canvas(self)
         self.setMouseTracking(True)
 
     def set_image(self, pixmap: QPixmap | None) -> None:

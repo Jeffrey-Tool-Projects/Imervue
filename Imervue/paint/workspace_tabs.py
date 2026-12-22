@@ -131,6 +131,9 @@ class TabManagerMixin:
         )
         if needs_prompt and not self._confirm_discard_unsaved(widget):
             return False
+        timelapse = getattr(self, "_timelapse", None)
+        if timelapse is not None:
+            timelapse.canvas_closing(widget)
         self.discard_canvas_autosaves(widget)
         self._tab_dirty.pop(widget, None)
         # Drop the closed canvas's undo stack (and its snapshots) so it doesn't

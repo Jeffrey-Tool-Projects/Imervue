@@ -42,6 +42,21 @@ def _with_letter(title: str, letter: str) -> str | None:
     return title[:index] + "&" + title[index:]
 
 
+def _marked_title(plain: str, wish: str | None, used: set[str]) -> str:
+    """*plain* with a letter not in *used*, which is added there; as it is when none is left."""
+    wished = [wish] if wish else []
+    for letter in (*wished, *(c for c in plain.upper() if c in _LETTERS)):
+        marked = None if letter.upper() in used else _with_letter(plain, letter)
+        if marked is not None:
+            used.add(letter.upper())
+            return marked
+    spare = next((c.upper() for c in (*wished, *_LETTERS) if c.upper() not in used), None)
+    if spare is None:
+        return plain
+    used.add(spare)
+    return f"{plain}(&{spare})"
+
+
 def assign_mnemonics(titles: list[str], preferred: list[str | None]) -> list[str]:
     """Each title with a mnemonic, no letter used twice.
 
@@ -49,28 +64,8 @@ def assign_mnemonics(titles: list[str], preferred: list[str | None]) -> list[str
     Latin letter; else ``(&X)`` appended with the preferred (or first unused) letter.
     """
     used: set[str] = set()
-    marked: list[str] = []
-    for title, wish in zip(titles, preferred, strict=True):
-        plain = strip_mnemonic(title)
-        result = None
-        candidates = ([wish] if wish else []) + [c for c in plain.upper() if c in _LETTERS]
-        for letter in candidates:
-            if letter.upper() in used:
-                continue
-            result = _with_letter(plain, letter)
-            if result is not None:
-                used.add(letter.upper())
-                break
-        if result is None:
-            spare = next((c for c in ([wish] if wish else []) + list(_LETTERS)
-                          if c.upper() not in used), None)
-            if spare is None:
-                marked.append(plain)
-                continue
-            used.add(spare.upper())
-            result = f"{plain}(&{spare.upper()})"
-        marked.append(result)
-    return marked
+    return [_marked_title(strip_mnemonic(title), wish, used)
+            for title, wish in zip(titles, preferred, strict=True)]
 
 
 def _preferred_letter(title: str) -> str | None:

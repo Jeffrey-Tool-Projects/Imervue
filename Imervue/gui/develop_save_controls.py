@@ -7,6 +7,8 @@ from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QLabel, QPushButton, QSizePolicy
 
+from Imervue.gui.main_window_status import ElidedLabel
+from Imervue.gui.muted_text import hint_style
 from Imervue.image.in_place_save import can_rewrite_in_place
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -34,14 +36,21 @@ class DevelopSaveControlsMixin:
     """Save controls derive their policy from the bound source file."""
 
     def _build_save_controls(self, layout, lang: dict) -> None:
-        self._save_destination = _path_label()
+        self._save_destination = ElidedLabel()
         layout.addWidget(self._save_destination)
+        self._save_hint = QLabel(lang.get("modify_copy_required",
+            "This format requires a copy. The original stays unchanged."))
+        self._save_hint.setWordWrap(True)
+        self._save_hint.setStyleSheet(hint_style())
+        self._save_hint.hide()
+        layout.addWidget(self._save_hint)
         self._btn_ann_save = QPushButton(lang.get("modify_overwrite", "Overwrite original"))
-        self._btn_ann_save.setProperty("primary", True)
         self._btn_ann_save.clicked.connect(self._save_annotation)
         self._btn_save_copy = QPushButton(lang.get("modify_save_copy", "Save copy…"))
+        # The step that cannot lose anything leads; overwriting stays right under it.
+        self._btn_save_copy.setProperty("primary", True)
         self._btn_save_copy.clicked.connect(self._save_copy)
-        for button in (self._btn_ann_save, self._btn_save_copy):
+        for button in (self._btn_save_copy, self._btn_ann_save):
             layout.addWidget(button)
             self._interactive_widgets.append(button)
         self._save_result = _path_label()
@@ -60,11 +69,9 @@ class DevelopSaveControlsMixin:
         self._crop_apply_btn.setEnabled(writable)
         self._save_result.clear()
         self._save_result.hide()
-        label = lang.get("modify_source", "Original: {path}").format(path=path) if path else ""
-        if path and not writable:
-            label += "\n" + lang.get("modify_copy_required",
-                "This format requires a copy. The original stays unchanged.")
-        self._save_destination.setText(label)
+        self._save_hint.setVisible(bool(path) and not writable)
+        self._save_destination.setText(lang.get("modify_source", "Original: {path}").format(
+            path=Path(path).name) if path else "")
         self._save_destination.setToolTip(path or "")
         consequence = (lang.get("modify_crop_overwrites",
             "Applying the crop overwrites the original file.") if writable else

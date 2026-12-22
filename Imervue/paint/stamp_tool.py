@@ -107,15 +107,13 @@ def stamp_dab(
     if bbox is None:
         return EMPTY_DAMAGE
     cx0, cy0, cx1, cy1, kx0, ky0, kx1, ky1 = bbox
-    kh, kw = kernel.shape
     h, w = canvas.shape[:2]
 
     src_offset_x, src_offset_y = state.offset_for((cx, cy))
-    # Build the source-coordinate grid for every destination pixel.
-    src_origin_x = src_offset_x - kw // 2
-    src_origin_y = src_offset_y - kh // 2
-    src_xs = np.arange(kx0, kx1) + int(round(src_origin_x))
-    src_ys = np.arange(ky0, ky1) + int(round(src_origin_y))
+    # Build the source-coordinate grid for every destination pixel: a whole
+    # number of pixels away, the same for every dab of the stroke.
+    src_xs = np.arange(cx0, cx1) + int(round(src_offset_x - cx))
+    src_ys = np.arange(cy0, cy1) + int(round(src_offset_y - cy))
     in_bounds_x = (src_xs >= 0) & (src_xs < w)
     in_bounds_y = (src_ys >= 0) & (src_ys < h)
     if not in_bounds_x.any() or not in_bounds_y.any():

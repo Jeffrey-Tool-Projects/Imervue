@@ -178,9 +178,11 @@ def _edge_direction(gx: float, gy: float, last: tuple[float, float],
 def _lay(canvas: np.ndarray, path: list[tuple[float, float]], colour: np.ndarray, radius: int,
          options: PainterlyOptions, rng: np.random.Generator, direction: np.ndarray) -> None:
     """Paint ``path`` with the brush engine and note its direction under it."""
+    # A pixel narrower than the disc on each side: the overlapping strokes then
+    # leave edges between the colours instead of blurring them together.
     stroke = BrushStroke(BrushStrokeOptions(
-        color=tuple(int(c) for c in np.clip(colour + 0.5, 0, 255)), size=max(1, 2 * radius),
-        opacity=options.opacity, hardness=options.hardness, kind="pen",
+        color=tuple(int(c) for c in np.clip(colour + 0.5, 0, 255)), size=max(2, 2 * radius - 2),
+        opacity=1.0, density=options.opacity, hardness=options.hardness, kind="pen",
         seed=int(rng.integers(1 << 31)), color_jitter=options.color_jitter, taper_start_dabs=2,
     ))
     stroke.begin(canvas, *path[0])

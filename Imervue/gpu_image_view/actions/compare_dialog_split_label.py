@@ -9,6 +9,7 @@ from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from Imervue.gui.shown_qimage import shown_qimage
+from Imervue.system.themes import active_colours
 
 
 class _SplitLabel(QWidget):
@@ -55,7 +56,7 @@ class _SplitLabel(QWidget):
     # --- Paint ---
     def paintEvent(self, _event) -> None:  # noqa: N802 (Qt override)
         painter = QPainter(self)
-        painter.fillRect(self.rect(), QColor(26, 26, 26))
+        painter.fillRect(self.rect(), QColor(active_colours().canvas))
         if self._pm_a is None or self._pm_b is None:
             return
         if self._pm_a.isNull() or self._pm_b.isNull():
