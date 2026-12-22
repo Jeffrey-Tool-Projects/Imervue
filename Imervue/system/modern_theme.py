@@ -34,7 +34,7 @@ class ThemeColours:
     accent: str
     accent_text: str   # text on the accent colour
     link: str
-    canvas: str = "#141414"   # behind the photos: thumbnail wall, Deep Zoom, Modify
+    canvas: str = "#141414"   # behind the photos: thumbnail wall, Deep Zoom, Modify, Video Edit
     focus: str = "#ffc83d"    # keyboard focus on the wall, rating stars
 
 
@@ -64,6 +64,9 @@ QDockWidget::title {{ background: {window}; padding: 0.55em 0.75em; text-align: 
 QDockWidget::close-button, QDockWidget::float-button {{ border-radius: 3px; }}
 QDockWidget::close-button:hover, QDockWidget::float-button:hover {{ background: {raised}; }}
 QScrollArea#dockPanelScroll, QScrollArea#paintToolPalette {{ background: {window}; border: 0; }}
+QScrollArea#paintToolPalette > QWidget, QScrollArea#paintToolPalette > QWidget > QWidget,
+QScrollArea#paintOptionsScroll > QWidget, QScrollArea#paintOptionsScroll > QWidget > QWidget {{
+    background: {window}; }}
 QFrame#toolGroupSeparator {{ color: {border}; }}
 
 QToolBar {{ background: {window}; border: 0; spacing: 4px; padding: 0.25em; }}
@@ -180,6 +183,7 @@ QWidget#imageFilterBar QLabel#filterFeedback {{ color: {link}; }}
 QLabel#welcome_subtitle, QLabel#welcome_recent_label {{ color: {muted}; }}
 QFrame#browserWelcome {{ background: {surface}; border: 1px solid {border}; border-radius: 8px; }}
 QLabel#emptyStateSubtitle {{ color: {muted}; }}
+QFrame#videoEditPreview {{ background: {canvas}; }}
 QFrame#workspaceWelcome {{ background: {surface}; border: 1px solid {border};
     border-radius: 8px; }}
 QLabel#workspaceHeading {{ font-weight: 600; color: {text}; }}
@@ -197,7 +201,7 @@ def build_stylesheet(colours: ThemeColours) -> str:
         window=colours.window, surface=colours.surface, raised=colours.raised,
         border=colours.border, text=colours.text, muted=colours.muted,
         accent=colours.accent, accent_text=colours.accent_text,
-        link=colours.link,
+        link=colours.link, canvas=colours.canvas,
     )
 
 

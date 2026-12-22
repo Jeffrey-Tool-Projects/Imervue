@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 from Imervue.gpu_image_view.video_player import VideoPlayerOverlay
 from Imervue.gui.control_tooltips import enable_control_tooltips
 from Imervue.image.video_frames import VIDEO_EXTENSIONS, is_video_path
+from Imervue.gui.workspace_widgets import WorkspaceWelcome
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.free_names import free_names
 from Imervue.system.ui_scale import scaled_px
@@ -72,6 +73,7 @@ _LONG_SEEK_MS = 5000
 _DEFAULT_FRAME_MS = 40
 _JOIN_TIMEOUT_MS = 5000
 _PREVIEW_MIN_HEIGHT = 200
+_WELCOME_WIDTH = 420
 _STATUS_LINES = 4
 
 
@@ -148,16 +150,11 @@ class VideoEditWorkspace(QWidget):
         column = QVBoxLayout()
         self._preview = QFrame()
         self._preview.setObjectName("videoEditPreview")
-        self._preview.setStyleSheet("QFrame#videoEditPreview { background: black; }")
         self._preview.setMinimumHeight(_PREVIEW_MIN_HEIGHT)
         self._preview.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         placeholder_layout = QVBoxLayout(self._preview)
-        self._placeholder = QLabel(_tr(
-            "video_edit_empty", "Open a video, or show one in the Imervue tab, to edit it here."))
-        self._placeholder.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._placeholder.setWordWrap(True)
-        self._placeholder.setStyleSheet("color: #bbb; background: black;")   # on the black preview
-        placeholder_layout.addWidget(self._placeholder)
+        self._placeholder = self._build_welcome()
+        placeholder_layout.addWidget(self._placeholder, 0, Qt.AlignmentFlag.AlignCenter)
         self._player = VideoPlayerOverlay(self._preview)
         self._player.position_changed.connect(self._on_position)
         self._player.duration_changed.connect(self._on_player_duration)
@@ -167,6 +164,19 @@ class VideoEditWorkspace(QWidget):
         column.addWidget(self._timeline)
         column.addLayout(self._build_transport_rows())
         return column
+
+    def _build_welcome(self) -> WorkspaceWelcome:
+        """The card shown while no video is open, with the two ways to open one."""
+        card = WorkspaceWelcome(_tr("video_edit_tab_title", "Video Edit"), _tr(
+            "video_edit_empty", "Open a video, or show one in the Imervue tab, to edit it here."))
+        card.setMaximumWidth(scaled_px(_WELCOME_WIDTH))
+        for text, slot, primary in (
+                (_tr("video_edit_open", "Open Video…"), self.choose_source, True),
+                (_tr("video_edit_use_viewer", "Use Viewer's Video"), self.load_viewer_video,
+                 False)):
+            button = card.add_action(text, slot, primary=primary)
+            button.setFocusPolicy(Qt.FocusPolicy.TabFocus)     # a click keeps the editing keys
+        return card
 
     def _build_transport_rows(self) -> QVBoxLayout:
         """File actions on one row, cutting actions and the marks on the next."""
@@ -242,9 +252,9 @@ class VideoEditWorkspace(QWidget):
 
     def _build_export_box(self) -> QWidget:
         box = QWidget()
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(0, 0, 0, 0)
+        layout = QVBoxLayout(box)               # its default margins match the groups above
         self._export_button = self._button("video_edit_export", "Export…", self.choose_export)
+        self._export_button.setProperty("primary", True)
         self._cancel_button = self._button("video_edit_cancel", "Cancel", self.cancel_export)
         self._progress = QProgressBar()
         self._progress.setRange(0, 100)
@@ -714,7 +724,11 @@ class VideoEditWorkspace(QWidget):
         self._keep_cut_list()
         loaded = self._source is not None
         editable = self._can_edit()
-        self._placeholder.setVisible(not loaded)
+        if self._placeholder.isHidden() != loaded:
+            self._placeholder.setVisible(not loaded)
+            # Black around a video, the theme's canvas behind the card.
+            self._preview.setStyleSheet(
+                "QFrame#videoEditPreview { background: black; }" if loaded else "")
         for widget in (self._in_button, self._out_button, self._add_button, self._split_button,
                        self._remove_button, self._up_button, self._down_button,
                        self._reset_button):

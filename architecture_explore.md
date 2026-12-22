@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 984 | 180,830 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,792 |
-| `Imervue/gui/` | 276 | 44,125 |
+| `tests/` | 984 | 180,895 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,798 |
+| `Imervue/gui/` | 276 | 44,129 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,656 |
 | `Imervue/multi_language/` | 9 | 18,047 |
@@ -79,17 +79,17 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/menu/` | 27 | 4,447 |
 | `Imervue/` 根層 | 17 | 2,224 |
 | `Imervue/plugin/` | 24 | 3,526 |
-| `Imervue/system/` | 40 | 4,295 |
+| `Imervue/system/` | 40 | 4,299 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 9 | 1,977 |
+| `Imervue/video_edit/` | 9 | 1,988 |
 | `plugins/`（19 個外掛） | 94 | 17,059 |
 | `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,090** | **371,644** |
+| **總計** | **2,090** | **371,734** |
 
-其中 `Imervue/` 套件本身 998 檔 / 171,525 行。
+其中 `Imervue/` 套件本身 998 檔 / 171,550 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -261,7 +261,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `rigora_integration.py` | 103 | 選用 Rigora 套件的宿主橋接：初始化設定、一次匯入舊偏好、同步語言、連接背景工作登錄及關閉時儲存；缺少套件時提供安裝提示；`RIGORA_REQUIREMENT`／`RIGORA_INSTALL_ARGS` 固定 App 內安裝的來源（公開 GitHub 儲存庫 v0.1.1 commit 的原始碼壓縮檔，`--no-deps`，因為 Rigora 的相依都已是 Imervue 的相依；凍結版若讓 pip 解相依，會在 `lib/site-packages` 放第二份 PySide6 蓋過內建版）、`rigora_available()` 清 finder 快取後重試 import；開啟 Rigora 分頁時一併套用主程式語言與 UI 縮放（`sync_host_ui_scale`） |
 | `release_notes.py` | 130 | What's-New 對話框的版本說明資料；`current_app_version()` 也查 `Imervue_dev`，`seen_marker()`（執行中版本與最新說明取較新者）存為已看過，原始碼執行或 dev 版不會每次啟動都跳出 |
 | `themes.py` | 179 | 內建配色主題：`modern_dark`（預設）、`modern_light`、`default`（系統外觀）、Dracula、Nord、Solarized 深／淺；除系統外觀外都是同一份 QSS 換一組 `ThemeColours`。`apply_theme` 套 Fusion + 調色盤 + QSS + 控制項圖示，回到系統外觀時還原啟動時的 style 與調色盤；`active_colours()` / `rgb_floats()` 給 OpenGL 與 QPainter 手繪的地方取目前主題的顏色；`offer_modern_theme` 把仍在系統外觀的設定檔一次性換成預設主題；`theme_label` 取翻譯後的名稱 |
-| `modern_theme.py` | 244 | 所有主題共用的外觀：`ThemeColours` 色票（含照片畫布 `canvas` 與鍵盤焦點 `focus`；Modern 兩組為中性灰，不影響判斷照片色彩）、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（分頁底線、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；QComboBox / QSpinBox 交給 `theme_controls.py`，因為 QSS 邊框會讓箭頭變空白） |
+| `modern_theme.py` | 248 | 所有主題共用的外觀：`ThemeColours` 色票（含照片畫布 `canvas` 與鍵盤焦點 `focus`；Modern 兩組為中性灰，不影響判斷照片色彩）、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（分頁底線、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；QComboBox / QSpinBox 交給 `theme_controls.py`，因為 QSS 邊框會讓箭頭變空白） |
 | `theme_controls.py` | 148 | 主題色的核取方塊、下拉、數字欄位與關閉鈕：`write_control_icons` 把線條圖示寫成 SVG 到 `user_data_dir()/theme`（檔名帶內容雜湊，已存在就不重寫），`themed_controls` 回傳接在主題 QSS 後的規則；資料夾寫不進去時記 log 並維持 Fusion 原樣 |
 | `ui_font.py` | 62 | 介面字型：Windows 上拉丁字用 Segoe UI、各語言配自己的 CJK 字型，啟動時（UI 縮放之前）把過小的系統字級提到 `BASE_POINT_SIZE`；切換語言時 `set_font_families` 只換字型不改字級；macOS / Linux 維持桌面字型 |
 | `best_effort.py` | 29 | `best_effort(step)`：不中斷呼叫端地執行一段收尾步驟，失敗時以 warning 帶 traceback 記錄（取代無聲的 `suppress(Exception)`） |
@@ -655,7 +655,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-276 個檔、44,125 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+276 個檔、44,129 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -764,7 +764,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `breadcrumb_bar.py` | 175 | 麵包屑路徑列（`current_path()` 給上一層導覽；無捲軸；寬度等於路徑本身，照片名稱緊接在後；比可用空間寬時捲到尾端，顏色取自調色盤） |
 | `browse_controls.py` | 121 | 位置列右側的 `BrowseControls`：縮圖大小滑桿（拖曳放開才套用，`show_size` 跟著 View 選單與 Ctrl+滾輪）與縮圖格／清單切換，點擊不搶鍵盤焦點；`show_folder_location` 是「目前顯示哪個資料夾」的唯一寫法（清空照片名稱、更新路徑列） |
 | `timeline_view.py` | 362 | 時間軸檢視（年/月/日分組） |
-| `toast.py` | 258 | 通知堆疊：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
+| `toast.py` | 262 | 通知堆疊（各主題都用同一組深底白字）：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
 | `settings_notice.py` | 40 | `warn_if_settings_unreadable(parent)`：啟動時設定檔讀不到，就用非阻塞 `QMessageBox` 說明已改用預設值、副本會存在哪、怎麼取回（主視窗啟動後 800 ms 呼叫） |
 | `trash_failure_notice.py` | 151 | `offer_permanent_delete(parent, paths)`：提交刪除後送不進回收筒、留在原處的檔案，列出來問使用者要不要永久刪除（預設保留；確定就 `delete_outright`，資料夾連內容、檔案連 sidecar 一起刪）；關閉時與 File 選單的立即提交都會呼叫；`commit_pending_in_background(window)` 讓 File 選單的「提交待刪除」在 `FileDeleteWorker` 執行（不再在選單 slot 跑 `trash_batch`），完成後只移除送出的那些 undo 動作，`finish_pending_commit` 在關閉時等它並結算；`offer_permanent_delete_async(parent, paths, on_done)`：問完在 `PermanentDeleteWorker` 刪，`on_done` 在 GUI 執行緒拿到結果；同步版只留給視窗關閉 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
@@ -886,7 +886,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-243 個檔、46,792 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+243 個檔、46,798 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1021,7 +1021,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tool_state_subtools.py` | 69 | Manage named preset buckets and apply snapshots in event order. |
 | `tool_icons.py` | 4 | 共享 gui.tool_icons 的相容匯出，維持 Paint 工具 API |
 | `tool_palette.py` | 100 | ToolPalette：雙欄圖示工具盤（圖示 28、按鈕 42 邏輯像素），水平停靠時重排為兩列；可捲動、可存取名稱、各工具沿用 QAction 與快捷鍵提示 |
-| `tool_bar.py` | 572 | 圖示工具盤可重選，上方選項列可橫向捲動，提供前景色按鈕、筆刷設定與滑桿數值；按鈕、選取、提示沿用 QAction／ToolState，工具按鍵由 tools_menu 獨佔；兩個工具列具穩定 objectName 可保存位置 |
+| `tool_bar.py` | 578 | 圖示工具盤可重選，上方選項列可橫向捲動，提供前景色按鈕、筆刷設定與滑桿數值；按鈕、選取、提示沿用 QAction／ToolState，工具按鍵由 tools_menu 獨佔；兩個工具列具穩定 objectName 可保存位置 |
 | `document_status.py` | 64 | 無 Qt 的文件來源／原生或 PSD 保存／扁平輸出／快照状态；文件替換重設、共用分頁及狀態提示 |
 | `document_files.py` | 255 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開；另存從上次存檔處或來源相片旁（名稱加 `_edit`）開始（`suggested_save_path`）。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
 | `workspace_tabs.py` | 333 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
@@ -1169,11 +1169,11 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `project.py` | 245 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`segment_index_at`、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
 | `ffmpeg_command.py` | 315 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（音訊依時間戳補靜音，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
 | `workers.py` | 222 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`ExportWorker`（帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 重試 5 次（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
-| `timeline_widget.py` | 131 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭；點擊或拖曳發出 `seek_requested(ms)` |
+| `timeline_widget.py` | 128 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 176 | `VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
 | `cut_lists.py` | 68 | 依來源影片保存剪輯清單（`user_setting_dict["video_cut_lists"]`，比對檔案大小與修改時間，最多 50 部；`remember_cut_list`、`remembered_cut_list`） |
 | `segment_history.py` | 50 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `(segments, pristine)` 狀態，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 764 | `VideoEditWorkspace`（`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
+| `workspace.py` | 778 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
 
 ## 7. `plugins/` 外掛實作
 

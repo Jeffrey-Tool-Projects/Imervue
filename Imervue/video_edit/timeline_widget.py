@@ -14,12 +14,9 @@ from Imervue.video_edit.project import Segment, ms_to_x, x_to_ms
 _HEIGHT = 56
 _TRACK_MARGIN = 10
 _SEGMENT_COLOURS = (QColor(64, 150, 255, 200), QColor(48, 190, 160, 200))
-_TRACK_COLOUR = QColor(60, 60, 66)
 _IN_OUT_COLOUR = QColor(255, 200, 40, 90)
 _IN_COLOUR = QColor(80, 220, 120)
 _OUT_COLOUR = QColor(240, 90, 80)
-_PLAYHEAD_COLOUR = QColor(255, 255, 255)
-_SELECTED_PEN = QColor(255, 255, 255, 220)
 
 
 class TimelineWidget(QWidget):
@@ -70,7 +67,7 @@ class TimelineWidget(QWidget):
         painter = QPainter(self)
         try:
             track = QRect(0, _TRACK_MARGIN, self.width(), self.height() - 2 * _TRACK_MARGIN)
-            painter.fillRect(track, _TRACK_COLOUR)
+            painter.fillRect(track, self.palette().mid())
             if self._duration_ms <= 0:
                 return
             self._paint_in_out(painter)
@@ -92,7 +89,7 @@ class TimelineWidget(QWidget):
                          track.height() - 8)
             painter.fillRect(rect, _SEGMENT_COLOURS[index % len(_SEGMENT_COLOURS)])
             if index == self._selected:
-                painter.setPen(QPen(_SELECTED_PEN, 2))
+                painter.setPen(QPen(self.palette().text(), 2))
                 painter.drawRect(rect.adjusted(1, 1, -1, -1))
             painter.setPen(Qt.GlobalColor.white)
             painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(index + 1))
@@ -103,7 +100,7 @@ class TimelineWidget(QWidget):
                 painter.setPen(QPen(colour, 2))
                 x = self._x(ms)
                 painter.drawLine(x, 0, x, self.height())
-        painter.setPen(QPen(_PLAYHEAD_COLOUR, 2))
+        painter.setPen(QPen(self.palette().text(), 2))
         x = self._x(self._position_ms)
         painter.drawLine(x, 0, x, self.height())
 

@@ -40,12 +40,14 @@ ACTION_EXTRA_MS = 3000
 _MARGIN = 16
 _GAP = 6
 
-_STYLE = {
-    "info": "background: rgba(50,50,50,215); color: #f2f2f2;",
-    "success": "background: rgba(30,100,50,225); color: #f2f2f2;",
-    "warning": "background: rgba(150,105,0,230); color: #ffffff;",
-    "error": "background: rgba(160,30,30,230); color: #ffffff;",
+# Dark in every theme, and close to solid: what lies underneath must not show through the text.
+_BACKGROUND = {
+    "info": "rgba(50,50,50,245)",
+    "success": "rgba(30,100,50,245)",
+    "warning": "rgba(150,105,0,245)",
+    "error": "rgba(160,30,30,245)",
 }
+_TEXT = "#ffffff"
 
 Action = tuple[str, Callable[[], object]]
 
@@ -83,9 +85,11 @@ class ToastCard(QFrame):
         self.setObjectName("toastCard")
         self.setAccessibleName(text)
         self.setStyleSheet(
-            f"QFrame#toastCard {{{_STYLE.get(level, _STYLE['info'])} border-radius: 6px;}}"
-            f" QLabel {{background: transparent; {font_px(13)}}}"
-            f" QPushButton {{{font_px(13)} font-weight: bold;"
+            f"QFrame#toastCard {{background: {_BACKGROUND.get(level, _BACKGROUND['info'])};"
+            f" border-radius: 6px;}}"
+            # The colour is set on the text itself: the theme's palette wins over the card's.
+            f" QLabel {{background: transparent; color: {_TEXT}; {font_px(13)}}}"
+            f" QPushButton {{{font_px(13)} font-weight: bold; color: {_TEXT};"
             f" background: rgba(255,255,255,45); border: none; border-radius: 4px;"
             f" padding: {scaled_px(3)}px {scaled_px(10)}px;}}")
         row = QHBoxLayout(self)

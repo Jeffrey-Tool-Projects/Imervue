@@ -61,7 +61,7 @@ def test_paints_segments_marks_and_playhead(timeline):
     timeline.render(image, QPoint(0, 0))
     middle = timeline.height() // 2
     assert image.pixelColor(20, middle).blue() > 200           # first segment
-    assert image.pixelColor(50, middle).red() == 255           # the white playhead
+    assert image.pixelColor(50, middle) == timeline.palette().text().color()     # the playhead
     assert image.pixelColor(10, 2).green() > 150               # the green In mark
     assert image.pixelColor(30, 2).red() > 200                 # the red Out mark
 
@@ -70,7 +70,7 @@ def test_empty_timeline_paints_only_the_track(timeline):
     image = QImage(timeline.size(), QImage.Format.Format_ARGB32)
     image.fill(Qt.GlobalColor.black)
     timeline.render(image, QPoint(0, 0))
-    assert image.pixelColor(50, timeline.height() // 2).red() == 60
+    assert image.pixelColor(50, timeline.height() // 2) == timeline.palette().mid().color()
 
 
 def test_size_hint_is_wide_and_short(timeline):
