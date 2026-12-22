@@ -166,6 +166,23 @@ def test_retry_while_active_deduplicates_but_rewrite_requires_one_fresh_decode(q
     assert sum(w.path == worker.path for w in _FakeWorker.created) == 2
 
 
+def test_a_paint_that_finds_the_wall_finished_reports_it_after_the_paint(queued_view):
+    """The progress bar repaints the window at once: during a paint that is a crash."""
+    view = queued_view
+    while view.active_tile_workers:
+        _finish(view, next(iter(view.active_tile_workers)))
+    calls = []
+    view._progress_coalescer = SimpleNamespace(
+        schedule=lambda: calls.append("later"), force_flush=lambda: calls.append("now"))
+    view._tile_progress_shown = None
+
+    tile_loader.pump_thumbnail_workers(view, painting=True)
+    assert calls == ["later"]
+
+    tile_loader.pump_thumbnail_workers(view)
+    assert calls == ["later", "later", "now"]
+
+
 def test_repainting_a_finished_wall_does_not_repeat_its_loading_message(queued_view):
     view = queued_view
     shown = []

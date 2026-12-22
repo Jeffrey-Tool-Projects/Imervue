@@ -1352,7 +1352,6 @@ spanish_word_dict.update({
     "reference_panel_no_preview": "Ninguna referencia seleccionada.",
     "reference_panel_load_failed": "Fallo al cargar la previsualización.",
     "reference_panel_pick_files": "Seleccionar imágenes de referencia",
-    "reference_panel_filter": "Imágenes (*.jpg *.jpeg *.png *.bmp *.gif *.tif *.tiff *.webp)",
     # AI Portrait Relighting plugin
     "relight_title": "Reiluminación de retrato por IA",
     "relight_method": "Método:",

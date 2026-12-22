@@ -127,8 +127,13 @@ def _spawn_thumbnail_workers(view: GPUImageView, gen: int) -> None:
     pump_thumbnail_workers(view)
 
 
-def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False) -> None:
-    """Admit viewport or explicit jobs only when a real worker slot is free."""
+def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False,
+                           painting: bool = False) -> None:
+    """Admit viewport or explicit jobs only when a real worker slot is free.
+
+    *painting* says the call comes from inside ``paintGL``: the status bar is
+    then told a moment later, never during the paint.
+    """
     queue = getattr(view, "_tile_queue", None)
     if queue is None or queue.generation != view._load_generation:
         return
@@ -155,7 +160,7 @@ def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False)
         track_tile_worker(view, worker)
         view.thumbnail_pool.start(worker, 10)
     view._tile_load_total = len(queue.requested)
-    _bump_tile_progress(view)
+    _bump_tile_progress(view, painting=painting)
 
 
 def track_tile_worker(view: GPUImageView, worker) -> None:

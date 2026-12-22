@@ -138,18 +138,22 @@ def tile_progress_state(view: GPUImageView) -> tuple[int, int, int]:
             getattr(view, "_tile_load_total", 0))
 
 
-def _bump_tile_progress(view: GPUImageView) -> None:
+def _bump_tile_progress(view: GPUImageView, *, painting: bool = False) -> None:
     """Report the thumbnails loaded so far; a finished wall is reported once.
 
     Every repaint of the wall comes through here. Repeating "Loading 9/9" for
     each one covered the message the repaint was about (a rating, a selection).
+
+    While *painting*, the report waits for the coalescer's timer. The status
+    bar's progress bar repaints the window at once when its value changes, and
+    that would paint the viewer inside its own paint.
     """
     view._tile_load_count = _completed_tile_count(view)
     finished = view._tile_load_count >= getattr(view, "_tile_load_total", 0)
     if finished and getattr(view, "_tile_progress_shown", None) == tile_progress_state(view):
         return
     view._progress_coalescer.schedule()
-    if finished:
+    if finished and not painting:
         view._progress_coalescer.force_flush()
 
 

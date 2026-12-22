@@ -251,6 +251,20 @@ class GPUImageView(
         from PySide6.QtGui import QOpenGLContext
         if QOpenGLContext.currentContext() is None:
             return
+        # Qt's OpenGL painters share one engine: a paint inside this one ends
+        # that engine, and the next draw call here crashes the program. Whatever
+        # asked for it gets its repaint right after this frame.
+        if self._in_paint_gl:
+            call_later(0, self, self.update)
+            return
+        self._in_paint_gl = True
+        try:
+            self._paint_frame()
+        finally:
+            self._in_paint_gl = False
+
+    def _paint_frame(self) -> None:
+        """Draw the GL scene, then the QPainter overlay, for one frame."""
         painter = QPainter(self)
         painter.beginNativePainting()
 

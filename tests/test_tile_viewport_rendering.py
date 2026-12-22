@@ -48,7 +48,8 @@ def test_only_a_frame_with_finished_uploads_starts_lookahead(monkeypatch):
 
     monkeypatch.setattr(renderer, "_draw_single", draw)
     monkeypatch.setattr(tile_loader, "pump_thumbnail_workers",
-                        lambda view, *, allow_lookahead: events.append(allow_lookahead))
+                        lambda view, *, allow_lookahead, painting: events.append(
+                            (allow_lookahead, painting)))
     renderer.paint()
     renderer.paint()
-    assert events == ["a", "repaint", False, "b", True]
+    assert events == ["a", "repaint", (False, True), "b", (True, True)]

@@ -286,7 +286,8 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
         self._draw_drag_rect()
         if getattr(view, "_tile_queue", None) is not None:
             from Imervue.gpu_image_view.tile_loader import pump_thumbnail_workers
-            pump_thumbnail_workers(view, allow_lookahead=not self._upload_budget.deferred)
+            pump_thumbnail_workers(
+                view, allow_lookahead=not self._upload_budget.deferred, painting=True)
 
 
 def upload_minimap_texture(thumb) -> int:  # pragma: no cover - GL upload path
