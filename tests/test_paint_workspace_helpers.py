@@ -25,10 +25,10 @@ from Imervue.paint.workspace_status import (
 # Format strings mirror the in-app fallbacks so the assertions read
 # clearly; the production code pulls translated variants by key.
 _LANG = {
-    "paint_status_autosaved_just_now": "Saved just now",
-    "paint_status_autosaved_seconds": "Saved {n}s ago",
-    "paint_status_autosaved_minutes": "Saved {n}m ago",
-    "paint_status_autosaved_hours": "Saved {n}h ago",
+    "paint_status_autosaved_just_now": "Recovery copy: just now",
+    "paint_status_autosaved_seconds": "Recovery copy: {n}s ago",
+    "paint_status_autosaved_minutes": "Recovery copy: {n}m ago",
+    "paint_status_autosaved_hours": "Recovery copy: {n}h ago",
 }
 
 
@@ -91,26 +91,26 @@ def test_opacity_for_digit_range_is_bounded():
 # ---- _autosave_label ----------------------------------------------------
 
 def test_autosave_label_just_now():
-    assert _autosave_label(0.0, _LANG) == "Saved just now"
-    assert _autosave_label(_AUTOSAVE_JUST_NOW_SEC - 0.1, _LANG) == "Saved just now"
+    assert _autosave_label(0.0, _LANG) == "Recovery copy: just now"
+    assert _autosave_label(_AUTOSAVE_JUST_NOW_SEC - 0.1, _LANG) == "Recovery copy: just now"
 
 
 def test_autosave_label_seconds():
-    assert _autosave_label(float(_AUTOSAVE_JUST_NOW_SEC), _LANG) == "Saved 5s ago"
-    assert _autosave_label(42.0, _LANG) == "Saved 42s ago"
+    assert _autosave_label(float(_AUTOSAVE_JUST_NOW_SEC), _LANG) == "Recovery copy: 5s ago"
+    assert _autosave_label(42.0, _LANG) == "Recovery copy: 42s ago"
 
 
 def test_autosave_label_minutes_boundary():
     # Exactly one minute crosses into the minute bucket.
-    assert _autosave_label(float(_AUTOSAVE_MINUTE_SEC), _LANG) == "Saved 1m ago"
-    assert _autosave_label(125.0, _LANG) == "Saved 2m ago"
+    assert _autosave_label(float(_AUTOSAVE_MINUTE_SEC), _LANG) == "Recovery copy: 1m ago"
+    assert _autosave_label(125.0, _LANG) == "Recovery copy: 2m ago"
 
 
 def test_autosave_label_hours_boundary():
-    assert _autosave_label(float(_AUTOSAVE_HOUR_SEC), _LANG) == "Saved 1h ago"
-    assert _autosave_label(7200.0, _LANG) == "Saved 2h ago"
+    assert _autosave_label(float(_AUTOSAVE_HOUR_SEC), _LANG) == "Recovery copy: 1h ago"
+    assert _autosave_label(7200.0, _LANG) == "Recovery copy: 2h ago"
 
 
 def test_autosave_label_seconds_just_under_minute():
     just_under = float(_AUTOSAVE_MINUTE_SEC) - 0.5
-    assert _autosave_label(just_under, _LANG) == "Saved 59s ago"
+    assert _autosave_label(just_under, _LANG) == "Recovery copy: 59s ago"

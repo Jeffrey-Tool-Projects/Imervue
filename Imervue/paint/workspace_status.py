@@ -322,22 +322,24 @@ _AUTOSAVE_JUST_NOW_SEC = 5
 
 
 def _autosave_label(elapsed: float, lang: dict) -> str:
-    """Return the coarsest "Saved …" label that fits ``elapsed`` seconds.
+    """Return the coarsest age of the recovery copy that fits ``elapsed`` seconds.
+
+    It never says just "saved": the document's own file is not touched by an autosave.
 
     Pulled out as a module-level pure function so the unit suite can
     exercise every boundary (just-now / seconds / minutes / hours)
     without constructing a workspace.
     """
     if elapsed < _AUTOSAVE_JUST_NOW_SEC:
-        return lang.get("paint_status_autosaved_just_now", "Saved just now")
+        return lang.get("paint_status_autosaved_just_now", "Recovery copy: just now")
     if elapsed < _AUTOSAVE_MINUTE_SEC:
         return lang.get(
-            "paint_status_autosaved_seconds", "Saved {n}s ago",
+            "paint_status_autosaved_seconds", "Recovery copy: {n}s ago",
         ).format(n=int(elapsed))
     if elapsed < _AUTOSAVE_HOUR_SEC:
         return lang.get(
-            "paint_status_autosaved_minutes", "Saved {n}m ago",
+            "paint_status_autosaved_minutes", "Recovery copy: {n}m ago",
         ).format(n=int(elapsed // _AUTOSAVE_MINUTE_SEC))
     return lang.get(
-        "paint_status_autosaved_hours", "Saved {n}h ago",
+        "paint_status_autosaved_hours", "Recovery copy: {n}h ago",
     ).format(n=int(elapsed // _AUTOSAVE_HOUR_SEC))

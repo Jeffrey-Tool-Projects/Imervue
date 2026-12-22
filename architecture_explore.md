@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,003 | 184,090 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,022 |
+| `tests/` | 1,003 | 184,099 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,024 |
 | `Imervue/gui/` | 278 | 44,230 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,680 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,103 |
 | `scripts/`（開發與發佈工具） | 18 | 3,739 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,124** | **379,222** |
+| **總計** | **2,124** | **379,233** |
 
-其中 `Imervue/` 套件本身 1009 檔 / 174,290 行。
+其中 `Imervue/` 套件本身 1009 檔 / 174,292 行。
 
-測試碼與產品碼比約 **0.96 : 1**（184,090 vs 191,393 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（184,099 vs 191,395 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -888,7 +888,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-251 個檔、49,022 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+251 個檔、49,024 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1049,7 +1049,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_canvas_events.py` | 143 | 工具狀態事件、筆刷環游標、依工具顯示面板（畫筆帶出調色盤，Tab 隱藏期間保留配置）、hover／載入狀態訊息；導覽器預覽與直方圖以 160 ms 計時器合併並推送副視窗 |
 | `workspace_canvas_menu.py` | 84 | 畫布右鍵快速選單（Undo／Redo、剪下／複製／貼上／全選／取消選取（`edit_menu.CLIPBOARD_ACTIONS`）、符合視窗／100 %）與選取輔助 |
 | `workspace_tab_strip.py` | 69 | 分頁列「+」角落按鈕；eventFilter：畫布縮放時置中歡迎提示，分頁列中鍵關閉分頁，其餘交給 Qt 基底 |
-| `workspace_status.py` | 343 | 狀態列與縮放指示；文件修改／保存位置、快照結果與上次時間；完整提示共用 document_status |
+| `workspace_status.py` | 345 | 狀態列與縮放指示；文件修改／保存位置、快照結果與上次時間；完整提示共用 document_status |
 | `workspace_shortcuts.py` | 333 | 快捷鍵、筆刷調整（`[` / `]` 經 `bump_brush_size` 依比例調整並顯示大小）、歡迎畫面的「開啟檔案」與 Ctrl+O 共用圖片及文件選擇器；圖層排序完成時提交 Undo，邊界不建立空步驟 |
 | `workspace_presets.py` | 265 + `workspace_preset_dialog.py`(332) | 具名 dock 佈局預設 |
 | `workspace_autosave.py` | 144 | AutosaveMixin 組合下列三個 mixin；週期 timer（最少 1 秒、重用）、同步 explicit snapshot、每文件 saved／failed 狀態與時間、失敗 toast |

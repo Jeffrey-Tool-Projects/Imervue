@@ -5,6 +5,7 @@ import time
 
 import pytest
 
+from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint import tool_state as ts
 from Imervue.paint.paint_workspace import PaintWorkspace
 from Imervue.user_settings.user_setting_dict import user_setting_dict
@@ -32,7 +33,7 @@ def test_segment_absent_before_first_autosave(workspace):
     """Fresh workspace has never autosaved → no segment so the
     status line doesn't pretend a snapshot exists."""
     line = workspace._compose_status_line(None)  # noqa: SLF001
-    assert "Saved" not in line
+    assert "Recovery copy" not in line
     assert workspace._format_autosave_segment(  # noqa: SLF001
         workspace._compose_status_line.__doc__ and {} or {},
     ) is None
@@ -88,13 +89,21 @@ def test_status_line_includes_autosave_segment_after_save(workspace, tmp_path):
     workspace._autosave_target_dir = tmp_path  # noqa: SLF001
     workspace.take_autosave_snapshot_now()
     line = workspace._compose_status_line(None)  # noqa: SLF001
-    assert "Saved" in line or "saved" in line.lower()
+    assert language_wrapper.language_word_dict["paint_status_autosaved_just_now"] in line
+
+
+@pytest.mark.parametrize("words", language_wrapper.choose_language_dict.values())
+def test_no_language_calls_a_recovery_copy_a_saved_file(words):
+    saved = {"Saved", "已儲存", "已保存", "保存", "저장"}
+    for unit in ("just_now", "seconds", "minutes", "hours"):
+        label = words.get(f"paint_status_autosaved_{unit}", "")
+        assert not any(word in label for word in saved), label
 
 
 def test_skipped_snapshot_does_not_record_timestamp(workspace):
     """An empty document yields ``None`` from ``write_snapshot``;
     the workspace must NOT stamp the timestamp in that case — the
-    "Saved" line would otherwise lie about a never-written file."""
+    line would otherwise lie about a never-written file."""
     document = workspace.canvas().document()
     document._layers.clear()  # noqa: SLF001
     document._composite_cache = None  # noqa: SLF001
