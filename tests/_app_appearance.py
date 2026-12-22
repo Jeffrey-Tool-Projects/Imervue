@@ -16,7 +16,7 @@ from collections.abc import Iterator
 
 @contextlib.contextmanager
 def app_appearance_restored() -> Iterator[None]:
-    """Restore the QApplication font and stylesheet on exit if the body changed them.
+    """Restore the QApplication font, theme and stylesheet on exit if the body changed them.
 
     A no-op when PySide6 is missing or no QApplication exists on entry (there
     is no default to go back to); it never creates one.
@@ -31,10 +31,13 @@ def app_appearance_restored() -> Iterator[None]:
     if app is None:
         yield
         return
-    font, style_sheet = QFont(app.font()), app.styleSheet()
+    from Imervue.system import themes
+    font, style_sheet, themed = QFont(app.font()), app.styleSheet(), bool(themes._native_look)
     try:
         yield
     finally:
+        if themes._native_look and not themed:      # style and palette, not only the sheet
+            themes.apply_theme(app, themes.SYSTEM_THEME_NAME)
         if app.styleSheet() != style_sheet:
             app.setStyleSheet(style_sheet)
         if app.font() != font:

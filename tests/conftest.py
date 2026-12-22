@@ -772,6 +772,14 @@ def _drain_qt_deferred_delete():
 
 
 @pytest.fixture(autouse=True)
+def _theme_icons_in_a_test_folder(tmp_path_factory, monkeypatch):
+    """Themes write their control icons to a test folder, not the developer's own data folder."""
+    from Imervue.system import theme_controls
+    folder = tmp_path_factory.getbasetemp() / "theme-icons"
+    monkeypatch.setattr(theme_controls, "icon_folder", lambda: folder)
+
+
+@pytest.fixture(autouse=True)
 def _restore_app_appearance():
     """Put back the QApplication font and stylesheet a test changed (see ``tests/_app_appearance.py``)."""
     from tests._app_appearance import app_appearance_restored

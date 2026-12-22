@@ -186,7 +186,7 @@ folder-icon queries before enumeration to reduce competing disk work.
 ## 4. Main flows
 
 1. **Startup** — `Imervue/__main__.py` `main()` → `setup_logging()` + `install_exception_logging()`
-   (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` /
+   (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` / `apply_ui_font()` /
    `load_and_apply_from_settings()` (a profile still on the system look is moved to the Modern Dark
    default once) → `ImervueMainWindow` (`apply_saved_language()` registers
    plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
@@ -287,7 +287,7 @@ and os._exit, which bypasses aboutToQuit; secondary windows keep other jobs runn
 | An MCP tool | Handler in `Imervue/mcp_server/tools_read.py` or `tools_edit.py` (an edit-side effect in `tools_edit_effects.py` / `tools_edit_grading.py`, re-exported from `tools_edit.py`; shared edit helpers in `tools_edit_support.py`), its entry in the matching `tool_defs_*.py`, a re-export in `tools.py`, and `Imervue/mcp_server/tool_schemas.py` (parity enforced by `tests/test_mcp_tool_schemas.py`); its CLI name in `BRIDGED` in `Imervue/cli_tools.py`, which builds the subcommand from the schema (`tests/test_cli_tools.py` fails until every MCP tool has one) |
 | A CLI subcommand | A `_SUBCOMMANDS` row in `Imervue/cli_parser.py` plus a `_WRITE_SPEC` or `_MULTI_COMMANDS` entry in `Imervue/cli.py` or a `_REPORTERS` entry in `Imervue/cli_reports.py`; one that mirrors an MCP tool comes from `Imervue/cli_tools.py` instead |
 | A Paint tool or dock | `Imervue/paint/tools/`, `Imervue/paint/docks/`, routed by `Imervue/paint/tool_dispatcher.py` |
-| A theme | `Imervue/system/themes.py`; a theme with a full palette adds its `ThemeColours` in `Imervue/system/modern_theme.py` |
+| A theme | a `ThemeColours` set registered in `Imervue/system/themes.py`; every theme shares the stylesheet of `Imervue/system/modern_theme.py` and the drawn controls of `theme_controls.py`. Hand-painted surfaces read `themes.active_colours()` |
 | A panel of the Imervue or Modify tab | `add_dock()` in `Imervue/gui/main_window_docks.py` (a stable object name, its group in `panel_docks()`, its place in `reset_panel_layout()`) |
 
 ## 6. Cross-project boundaries

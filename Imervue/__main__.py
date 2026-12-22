@@ -142,12 +142,14 @@ def main() -> int:
 
     # 套用使用者偏好的 UI 縮放（必須在主視窗建構前完成，否則 widget 已經量好尺寸）
     # Apply the saved UI scale percentage before any widget is laid out
-    from Imervue.user_settings.user_setting_dict import read_user_setting
+    from Imervue.user_settings.user_setting_dict import read_user_setting, user_setting_dict
+    from Imervue.system.ui_font import apply_ui_font
     from Imervue.system.ui_scale import load_and_apply_from_settings
     from Imervue.system.themes import load_and_apply_theme
     first_run = not read_user_setting().is_file()
     _adopt_system_language(first_run)
     load_and_apply_theme(app)
+    apply_ui_font(app, str(user_setting_dict.get("language", "English")))
     load_and_apply_from_settings(app)
 
     window = ImervueMainWindow(debug=args.debug)

@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-01 | 2026-12-22 | One design for every theme: neutral greys, drawn controls, one type scale | #done #ux #themes | [2026-12](2026-12.md) |
 | U-20261221-60 | 2026-12-21 | Release 1.0.117 and what it settled in progress.md | #done #release | [2026-12](2026-12.md) |
 | U-20261221-59 | 2026-12-21 | Closed: the interpreter-check hang and the C++ port list | #done #housekeeping | [2026-12](2026-12.md) |
 | U-20261221-58 | 2026-12-21 | The macOS x86_64 wheels are loaded on an Intel Mac in CI | #done #ci #native | [2026-12](2026-12.md) |
@@ -210,6 +211,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 124 |
+| [2026-12.md](2026-12.md) | 2026-12 | 125 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -1,4 +1,4 @@
-"""Tests for the Modern Dark / Modern Light colour sets, palette and stylesheet."""
+"""Tests for the theme colour sets, palette and stylesheet."""
 from __future__ import annotations
 
 import re
@@ -15,8 +15,10 @@ from Imervue.system.modern_theme import (
     build_stylesheet,
     palette_roles,
 )
+from Imervue.system.themes import list_themes
 
 _BOTH = [MODERN_DARK, MODERN_LIGHT]
+_ALL = [pytest.param(theme.colours, id=theme.name) for theme in list_themes() if theme.colours]
 _HEX = re.compile(r"#[0-9a-f]{6}")
 
 
@@ -31,7 +33,7 @@ def _contrast(a: str, b: str) -> float:
     return (high + 0.05) / (low + 0.05)
 
 
-@pytest.mark.parametrize("colours", _BOTH)
+@pytest.mark.parametrize("colours", _ALL)
 def test_every_colour_is_a_lowercase_hex_triplet(colours):
     for name, value in vars(colours).items():
         assert _HEX.fullmatch(value), name
@@ -42,13 +44,31 @@ def test_dark_is_dark_and_light_is_light():
     assert _luminance(MODERN_LIGHT.window) > 0.8 > _luminance(MODERN_LIGHT.text)
 
 
-@pytest.mark.parametrize("colours", _BOTH)
+@pytest.mark.parametrize("colours", _ALL)
 def test_text_is_readable_on_every_background(colours):
+    """4.5:1 is the WCAG AA level for text, 3:1 the one for controls and marks."""
     for background in (colours.window, colours.surface, colours.raised):
-        assert _contrast(colours.text, background) >= 7.0
-    assert _contrast(colours.accent_text, colours.accent) >= 3.0
-    # Secondary text is quieter than body text but still legible.
-    assert 3.0 <= _contrast(colours.muted, colours.window) < _contrast(colours.text, colours.window)
+        assert _contrast(colours.text, background) >= 4.5
+        assert _contrast(colours.muted, background) >= 4.5
+        assert _contrast(colours.link, background) >= 4.5
+    assert _contrast(colours.accent_text, colours.accent) >= 4.5
+    # Secondary text is quieter than body text.
+    assert _contrast(colours.muted, colours.window) < _contrast(colours.text, colours.window)
+
+
+@pytest.mark.parametrize("colours", _ALL)
+def test_marks_show_on_the_photo_canvas(colours):
+    assert _contrast(colours.text, colours.canvas) >= 4.5      # file names
+    assert _contrast(colours.focus, colours.canvas) >= 3.0     # keyboard cursor
+    assert _contrast(colours.accent, colours.canvas) >= 3.0    # selection
+
+
+@pytest.mark.parametrize("colours", _BOTH)
+def test_the_modern_chrome_is_neutral_grey(colours):
+    """A tinted surround changes how the colours of a photo are seen."""
+    for role in ("window", "surface", "raised", "border", "text", "muted", "canvas"):
+        value = getattr(colours, role)
+        assert value[1:3] == value[3:5] == value[5:7], role
 
 
 @pytest.mark.parametrize("colours", _BOTH)
@@ -75,8 +95,8 @@ def test_stylesheet_shapes_the_chrome(selector):
 
 
 @pytest.mark.parametrize("widget", ["QComboBox", "QAbstractSpinBox", "QSpinBox"])
-def test_combo_and_spin_boxes_are_left_to_the_style(widget):
-    """A stylesheet border on either replaces its arrows with blank boxes."""
+def test_combo_and_spin_boxes_are_left_to_the_control_icons(widget):
+    """A border here would blank their arrows; ``theme_controls`` styles them with icon files."""
     assert widget not in build_stylesheet(MODERN_DARK)
 
 

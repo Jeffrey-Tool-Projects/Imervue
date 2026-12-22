@@ -1,29 +1,28 @@
-"""Keep workspace and document tabs readable as the window changes size."""
+"""Workspace and document tabs: one step above the body text, at any window width."""
 from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QObject
 from PySide6.QtGui import QFontInfo
 from PySide6.QtWidgets import QApplication, QTabBar, QWidget
 
-from Imervue.system.ui_scale import scaled_px
-
 
 class _TabFont(QObject):
     def __init__(self, bar: QTabBar, host: QWidget):
         super().__init__(bar)
         host.installEventFilter(self)
-        self.resize_text(host.width())
+        self.resize_text()
 
-    def eventFilter(self, obj, event):  # noqa: N802 - Qt override
-        if event.type() in (QEvent.Type.Resize, QEvent.Type.Show,
+    def eventFilter(self, _obj, event):  # noqa: N802 - Qt override
+        # A child widget hears of a new application font only as its own FontChange.
+        if event.type() in (QEvent.Type.Show, QEvent.Type.FontChange,
                             QEvent.Type.ApplicationFontChange):
-            self.resize_text(obj.width())
+            self.resize_text()
         return False
 
-    def resize_text(self, width: int) -> None:
-        # Use logical pixels. Qt already scales the widget for screen density.
-        base = max(scaled_px(16), QFontInfo(QApplication.font()).pixelSize())
-        size = base + max(0, min(4, (width - 800) // 240))
+    def resize_text(self) -> None:
+        # Logical pixels: Qt already scales the widget for screen density, and
+        # the application font already carries the UI scale.
+        size = QFontInfo(QApplication.font()).pixelSize() + 1
         bar = self.parent()
         font = bar.font()
         if font.pixelSize() != size:
@@ -32,7 +31,7 @@ class _TabFont(QObject):
 
 
 def fit_tab_text(bar: QTabBar, host: QWidget) -> None:
-    """Scale from the host width so a long filename cannot shrink the font."""
+    """Keep the text of *bar* one pixel above the body text; long names scroll, not shrink."""
     if bar.findChild(_TabFont) is None:
         _TabFont(bar, host)
     bar.setUsesScrollButtons(True)
