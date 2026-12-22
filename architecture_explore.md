@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,003 | 184,131 |
+| `tests/` | 1,004 | 184,264 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,033 |
 | `Imervue/gui/` | 278 | 44,230 |
 | `Imervue/image/` | 155 | 16,494 |
@@ -85,13 +85,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,016 |
 | `plugins/`（19 個外掛） | 94 | 17,103 |
-| `scripts/`（開發與發佈工具） | 18 | 3,745 |
+| `scripts/`（開發與發佈工具） | 20 | 3,902 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,124** | **379,281** |
+| **總計** | **2,127** | **379,571** |
 
 其中 `Imervue/` 套件本身 1009 檔 / 174,302 行。
 
-測試碼與產品碼比約 **0.96 : 1**（184,131 vs 191,405 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（184,264 vs 191,405 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -1284,6 +1284,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 
 | 項目 | 檔案 | 說明 |
 | --- | --- | --- |
+| 封裝版影片播放檢查 | `.github/workflows/exe-video.yml`、`scripts/check_exe_video.py`（77 行）、`scripts/exe_video_probe.py`（80 行）、`tests/test_check_exe_video.py` | 下載最新發佈的 Windows 壓縮檔，把 probe 放進它的 `plugins/`，在程式內用影片編輯頁的播放器播一段測試影片，確認有不同的畫面、播放位置前進、解碼出的聲音不是靜音；發佈後、手動或改到這些檔案時執行，不發佈任何東西 |
 | Frozen 啟動 probe | `.github/workflows/frozen-startup.yml`、`scripts/frozen_startup_probe.py`（58 行） | PyInstaller 將未改寫的入口檔封裝為 data；驗證入口 SHA-256、native GL backend／GL entry point，且不得載入 Qt。PR／手動 Linux、macOS matrix 保留 JSON 與 build log。2026-10-28 原生 Windows、Linux、macOS probes 均通過，後兩者以 CI run 40690538119 產物核對入口 hash 與 native backend。只驗證 frozen import，未建立 GUI／GL context |
 | PyInstaller | `Imervue.spec` / `Imervue_mac.spec` | Windows / macOS spec |
 | Nuitka | `build_nuitka/`、`nuitka.md` | 需在 import OpenGL 前關掉 `USE_ACCELERATE` |

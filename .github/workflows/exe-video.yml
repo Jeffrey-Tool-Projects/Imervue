@@ -1,0 +1,50 @@
+# Plays a clip in the newest released Windows program and fails when no picture or no
+# sound comes out. The release build only checks that the files of the video backend are
+# in the package; this runs them. It publishes nothing and needs no secret.
+name: Packaged video playback
+
+on:
+  workflow_dispatch:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  push:
+    branches: [dev]
+    paths:
+      - .github/workflows/exe-video.yml
+      - scripts/check_exe_video.py
+      - scripts/exe_video_probe.py
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    name: Play a clip in the released EXE
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Unpack the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern 'Imervue-windows-x64-*.zip' --dir download
+          ls -l download
+          7z x -y -o.audit/exe-under-test download/*.zip > /dev/null
+      - name: Play the clip
+        run: python scripts/check_exe_video.py
+      - name: Keep the report, the last frame and the log
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: exe-video-check
+          path: .audit/exe-video-check
+          if-no-files-found: warn
