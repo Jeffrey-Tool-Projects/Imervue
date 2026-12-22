@@ -68,8 +68,8 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,003 | 184,121 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,030 |
+| `tests/` | 1,003 | 184,131 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,033 |
 | `Imervue/gui/` | 278 | 44,230 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,680 |
@@ -85,13 +85,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,016 |
 | `plugins/`（19 個外掛） | 94 | 17,103 |
-| `scripts/`（開發與發佈工具） | 18 | 3,737 |
+| `scripts/`（開發與發佈工具） | 18 | 3,745 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,124** | **379,260** |
+| **總計** | **2,124** | **379,281** |
 
-其中 `Imervue/` 套件本身 1009 檔 / 174,299 行。
+其中 `Imervue/` 套件本身 1009 檔 / 174,302 行。
 
-測試碼與產品碼比約 **0.96 : 1**（184,121 vs 191,402 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（184,131 vs 191,405 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -888,7 +888,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-251 個檔、49,030 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+251 個檔、49,033 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -939,7 +939,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 筆刷引擎
 
-`brush_engine.py`(446) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項；`set_pressure` 讓每個筆觸點的大小與不透明度跟著筆壓內插；`take_damage` 只交出上次之後新畫的範圍；並轉出下兩檔的名稱 · `brush_kernels.py`(156) 圓形 / 方形筆尖核（直徑等於 size、邊緣抗鋸齒；1、2 像素為實心）、`subpixel_kernel` 依小數位置平移核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(321) `dab_origin` 決定各尺寸筆觸點落在哪些像素（CPU、GPU 與所有修圖工具共用），單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，其他 11 種模式先試 `native.effects.brush_blend`，都直接寫入畫布的切片） · `stroke_wash.py`(177) 一筆已塗上的量：不透明度是整筆的上限、密度是每個筆觸點走多少，混合模式只跟筆畫前的圖層混一次（記下筆畫前的圖層磚塊與每像素覆蓋率；一般模式 100% 不透明且滿筆壓時不用它，直接畫；鏡像筆畫共用一份；筆刷、橡皮擦、鋼筆線與向量線條都經 `lay_dab`／`erase_dab`） · `gpu_brush.py`(700) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
+`brush_engine.py`(445) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項；`set_pressure` 讓每個筆觸點的大小與不透明度跟著筆壓內插；`take_damage` 只交出上次之後新畫的範圍；並轉出下兩檔的名稱 · `brush_kernels.py`(160) 圓形 / 方形筆尖核（直徑等於 size、邊緣抗鋸齒；1、2 像素為實心）、`subpixel_kernel` 依小數位置平移核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(321) `dab_origin` 決定各尺寸筆觸點落在哪些像素（CPU、GPU 與所有修圖工具共用），單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，其他 11 種模式先試 `native.effects.brush_blend`，都直接寫入畫布的切片） · `stroke_wash.py`(177) 一筆已塗上的量：不透明度是整筆的上限、密度是每個筆觸點走多少，混合模式只跟筆畫前的圖層混一次（記下筆畫前的圖層磚塊與每像素覆蓋率；一般模式 100% 不透明且滿筆壓時不用它，直接畫；鏡像筆畫共用一份；筆刷、橡皮擦、鋼筆線與向量線條都經 `lay_dab`／`erase_dab`） · `gpu_brush.py`(700) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
 `painterly.py`(312) 筆畫式油畫算繪（Hertzmann 的多尺寸彎曲筆畫；每筆用 `BrushStroke` 畫，沿筆向抹出刷毛紋、以高度打光做出厚塗；只用 NumPy：高斯模糊借 `image/local_contrast.gaussian_plane`；CLI 的 `painterly` 子指令與 WaywardCrown 的頭像產生器用它，見 `architecture.md` §6）· `brush_dynamics.py`(150) · `brush_random.py`(169) 每筆觸點的散佈 / 色彩抖動 / 依筆傾斜收窄並轉向筆尖（`BrushStroke` 依 Brush dock 設定套用）· `brush_cursor.py`(515) 筆跡游標預覽 ·
 `brush_presets.py`(376) · `default_brush_presets.py`（隨附筆刷；載入時把舊版讀成 Normal 的兩支橡皮擦改回 `erase`）(179) · `brush_preset_io.py`(240) 含外部格式匯入 ·
 `brush_preset_dialog.py`(264) · `brush_kind_preview.py`(89) · `brush_tip_capture.py`(137) 從選區擷取筆尖 ·
@@ -1294,7 +1294,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 | dev 頻道發佈 | `test.yml` 的 `dev-version`／`native-wheels`／`publish-dev` job、`scripts/dev_release.py`、`dev.toml` | 推到 `dev` 時 `dev-version` 以 `dev_release.py prepare` 從 `dev.toml` 寫出帶新版號的 `pyproject.toml`（artifact `dev-pyproject`），`native-wheels` 以它建平台 wheel；`lint`／`docs`／`fast`／`extended`／`real-gl` 全過後 `publish-dev` 建 sdist 與純 Python wheel、加入平台 wheel、`native_wheels.py verify` 後上傳；只在該 commit 仍是 `dev` 頂端、且純 Python wheel 與 PyPI 上最新一版不同（或最新一版沒有平台 wheel）時才上傳。版號由 `dev_release.py` 取 PyPI 最新版加一個 patch（`dev.toml` 的版號只是下限），不回寫 repo。建置工具與 release.yml 相同：兩邊都只安裝 `.github/requirements/publish.txt`，並以 `python -m build --no-isolation` 建置（`tests/test_dev_release.py` 把關）；`dev.toml` 與 `pyproject.toml` 出貨內容一致由 `tests/test_packaging_metadata.py` 把關 |
 | 實際 GL regression | `scripts/verify_gl_report.py`、`tests/test_workspace_lifecycle_gl.py`、`tests/test_tile_textures_gl.py` | 獨立 Linux／Mesa／Xvfb job；先 ldd 檢查 XCB／GLX runtime，uncaptured Qt diagnostics，再 no-skip／case count／renderer evidence gate；像素、貼圖容量／zoom／handles 與跨工作區／多文件／異常／多視窗行為；正常 Windows headless jobs 仍 skip GL construction |
 | 正式程式碼複雜度盤點 | `scripts/complexity_inventory.py`（323 行）、`tests/test_complexity_inventory.py` | 依檔名分頁取得 Codacy 指定分支的完整分析，前後核對提交；逐一比對 Imervue 與 plugins 的來源雜湊。超標、缺漏、來源變更、讀取失敗均不可算通過；基準與執行規則記於 `docs/quality/`，不調高門檻或新增排除 |
-| 介紹影片與截圖 | `scripts/make_intro.py`（342 行）、`intro_stage.py`（428 行）、`intro_scenes.py`（415 行）、`intro_photos.py`（317 行）、`tests/test_make_intro.py` | 從程式本身重拍 `Description/`：每種語言一個子程序，暫存設定檔與繪出來的風景照，視窗不顯示在桌面；`intro_stage` 是攝影機（抓視窗、推軌、游標、按鍵標示、寫入 ffmpeg），`intro_scenes` 是各場景，`make_intro` 管語言字詞、排程與動態圖。介面改版後執行 `py scripts/make_intro.py --pictures` |
+| 介紹影片與截圖 | `scripts/make_intro.py`（345 行）、`intro_stage.py`（428 行）、`intro_scenes.py`（415 行）、`intro_photos.py`（317 行）、`tests/test_make_intro.py` | 從程式本身重拍 `Description/`：每種語言一個子程序，暫存設定檔與繪出來的風景照，視窗不顯示在桌面；`intro_stage` 是攝影機（抓視窗、推軌、游標、按鍵標示、寫入 ffmpeg），`intro_scenes` 是各場景，`make_intro` 管語言字詞、排程與動態圖。介面改版後執行 `py scripts/make_intro.py --pictures` |
 | 開發效能基準 | `scripts/performance_benchmark.py`（466 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（107 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
 | 原生 C++ 核心 | `setup.py`、`Imervue/native/*.cpp`／`_common.hpp`、`MANIFEST.in`、`.github/workflows/native-wheels.yml`、`scripts/native_wheels.py`（195 行） | `IMERVUE_BUILD_NATIVE=1` 時以 `optional` 擴充模組建置（沒有編譯器仍可安裝，退回 NumPy），`require` 時建置失敗即報錯；未設定則是純 Python wheel。`test.yml` 的 `fast`／`extended` 以 `require` 就地建置並 import 確認。`native-wheels.yml`（reusable，不碰 PyPI token）以 cibuildwheel 4 建 16 個平台 wheel：CPython 3.11–3.14 × Windows x64、Linux x86_64 manylinux、macOS arm64／x86_64（x86_64 在 arm64 runner 交叉編譯，之後 `intel-mac` job 在 `macos-15-intel` 上對每個 Python 以 `native_wheels.py load` 載入並執行兩個核心）；工具來自雜湊鎖定的 `native-wheels.txt`，每個 build 環境以 `--no-isolation` 使用 `native-build.txt` 的 setuptools（與 `publish.txt` 同版，`tests/test_native_wheels.py` 把關）；Windows wheel 由 delvewheel 修復，把 `msvcp140.dll` 換名收進 `imervue.libs` 並在 `Imervue/__init__.py` 加 DLL 路徑（Python 不附 C++ runtime；2026-12-04 在沒有 VC++ redistributable 的機器上驗證過安裝後可用）。`native_wheels.py check` 確認每個 wheel 都含 `_core` 並直接從 wheel 載入本機那一個、以 memoryview 呼叫 `label4`／`flood_fill4`；`verify` 在上傳前要求一個 sdist、一個 `py3-none-any` 與 16 個平台 wheel、版本一致。pull request 也會建 wheel，讓 Linux／macOS 的編譯錯誤在合併到 `main`（會先推 tag）之前出現 |
 | PyPI 套件內容 | `pyproject.toml`、`dev.toml` 的 `[tool.setuptools.packages] find`，`MANIFEST.in` | 兩個 wheel 都只裝一個頂層套件 `Imervue`：`find` 的 `include = ["Imervue", "Imervue.*"]` 把套件探索限制在它底下，否則有 `__init__.py` 的 `tests/` 會被裝成頂層 `tests` 套件。sdist 也不帶測試（`MANIFEST.in` 最後一行的 `prune tests`；少了它 setuptools 會自動把 `tests/test_*.py` 收進 sdist），測試只從 repo 的 checkout 執行。`namespaces = false` 會丟掉沒有 `__init__.py` 的目錄。三件事都由 `tests/test_packaging_metadata.py` 把關 |

@@ -298,12 +298,17 @@ def cache(fixture: Path, profile: Path, repeats: int) -> dict:
                         "phase RSS includes inventory; quota fits all tiny PNG fixtures"}
 
 
+def _row_pitch(view: Any) -> float:
+    """From one row of thumbnails to the next in *view*, or in what stands in for one."""
+    from Imervue.gpu_image_view.tile_viewport import viewport_for
+    return viewport_for(view).pitch
+
+
 def _wall_view(context, surface, count: int):
     import numpy as np
     from Imervue.gpu_image_view import tile_textures
     from Imervue.gpu_image_view.gl_renderer import GLRenderer
     from Imervue.gpu_image_view.tile_layout import tile_grid_layout
-    from Imervue.gpu_image_view.tile_viewport import viewport_for
     renderer = GLRenderer()
     renderer.init()
     renderer.set_ortho(1920, 1080)
@@ -311,7 +316,7 @@ def _wall_view(context, surface, count: int):
     _, _cell, cols = tile_grid_layout(1920, 256, 1, 8, 1)
     first = (count // (2 * cols)) * cols
     array = np.full((256, 256, 4), 255, dtype=np.uint8)
-    view: Any = SimpleNamespace(        # stands in for the viewer
+    view = SimpleNamespace(
         model=SimpleNamespace(images=images),
         tile_cache={path: array.copy() for path in images[max(0, first - cols):first + cols * 7]},
         thumbnail_size=256, tile_scale=1, tile_padding=8,
@@ -322,7 +327,7 @@ def _wall_view(context, surface, count: int):
         tile_selection_mode=False, focused_tile_index=-1,
         _drag_selecting=False, _drag_start_pos=None, _drag_end_pos=None)
 
-    view.grid_offset_y = -(first // cols) * viewport_for(view).pitch
+    view.grid_offset_y = -(first // cols) * _row_pitch(view)
 
     @contextlib.contextmanager
     def current():

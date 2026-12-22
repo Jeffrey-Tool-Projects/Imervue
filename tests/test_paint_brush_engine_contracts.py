@@ -148,6 +148,16 @@ def test_resolve_base_kernel_falls_back_on_bad_tip(tmp_path):
     np.testing.assert_array_equal(pixel, square_brush_kernel(7))
 
 
+@pytest.mark.parametrize("size", [1, 3, 12])
+def test_resolve_base_kernel_at_the_width_the_pen_presses(tmp_path, size):
+    missing = str(tmp_path / "nope.png")
+    for options, expected in (
+            (_opts(), round_brush_kernel(size, 0.5)),
+            (_opts(tip_path=missing), round_brush_kernel(size, 0.5)),
+            (_opts(pixel_art=True), square_brush_kernel(size))):
+        np.testing.assert_array_equal(brush_engine._resolve_base_kernel(options, size), expected)
+
+
 # ---------------------------------------------------------------------------
 # Dabs
 # ---------------------------------------------------------------------------

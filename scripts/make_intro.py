@@ -314,9 +314,12 @@ def main() -> int:
     with tempfile.TemporaryDirectory(prefix="imervue-intro-photos-") as name:
         photos = Path(name)
         make_photos(photos)
-        ends = [film_apart(Job(code, options.output.resolve(), options.draft, options.pictures,
-                               tuple(options.scene)), photos) for code in options.language]
-    return 1 if any(ends) else 0
+        failed = 0
+        for code in options.language:       # the others are filmed even when one fails
+            job = Job(code, options.output.resolve(), options.draft, options.pictures,
+                      tuple(options.scene))
+            failed += film_apart(job, photos) != 0
+    return min(failed, 1)
 
 
 def curve(points: list[tuple[float, float]], steps: int = 24) -> list[tuple[float, float]]:

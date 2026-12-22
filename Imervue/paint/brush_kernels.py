@@ -140,17 +140,21 @@ def spacing_from_brush(size: int, hardness: float) -> float:
     return max(1.0, min(size * 0.5, size * fraction))
 
 
-def _resolve_base_kernel(options: BrushStrokeOptions) -> np.ndarray:
-    """Build the per-stroke base kernel — custom tip if set, else round."""
+def _resolve_base_kernel(options: BrushStrokeOptions, size: int | None = None) -> np.ndarray:
+    """Build the per-stroke base kernel — custom tip if set, else round.
+
+    *size* stands in for the brush's own size, for a pen that presses it narrower.
+    """
+    pixels = options.size if size is None else size
     if options.pixel_art:
         # Pixel-art mode overrides every other kernel choice — hard
         # square with no falloff, regardless of hardness / kind / tip.
-        return square_brush_kernel(options.size)
+        return square_brush_kernel(pixels)
     if options.tip_path:
         try:
             from Imervue.paint.custom_brush import load_brush_tip
-            return load_brush_tip(options.tip_path, options.size)
+            return load_brush_tip(options.tip_path, pixels)
         except (OSError, ValueError):
             # Fall back to the default round kernel; never crash a stroke.
-            return round_brush_kernel(options.size, options.hardness)
-    return round_brush_kernel(options.size, options.hardness)
+            return round_brush_kernel(pixels, options.hardness)
+    return round_brush_kernel(pixels, options.hardness)

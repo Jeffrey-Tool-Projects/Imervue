@@ -22,7 +22,7 @@ schedule a partial repaint.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from typing import NamedTuple
 
 import numpy as np
@@ -382,8 +382,7 @@ class BrushStroke:
             # drawing new ones for every width the pen presses out.
             kernel = _resized_kernel(full, size)
         else:
-            sized: BrushStrokeOptions = replace(options, size=size)
-            kernel = _resolve_base_kernel(sized)
+            kernel = _resolve_base_kernel(options, size)
             if not options.pixel_art and not self._restyle_each_dab:
                 kernel = stylise_kernel(kernel, options.kind, self._rng)
         self._kernels[size] = kernel
