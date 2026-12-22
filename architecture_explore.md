@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 999 | 183,315 |
+| `tests/` | 1,000 | 183,427 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 250 | 48,747 |
-| `Imervue/gui/` | 278 | 44,219 |
-| `Imervue/image/` | 154 | 16,381 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,712 |
-| `Imervue/multi_language/` | 9 | 18,258 |
+| `Imervue/gui/` | 278 | 44,229 |
+| `Imervue/image/` | 155 | 16,494 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,680 |
+| `Imervue/multi_language/` | 9 | 18,278 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,505 |
 | `Imervue/menu/` | 27 | 4,440 |
@@ -84,14 +84,14 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,015 |
-| `plugins/`（19 個外掛） | 94 | 17,098 |
+| `plugins/`（19 個外掛） | 94 | 17,102 |
 | `scripts/`（開發與發佈工具） | 14 | 2,231 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,114** | **376,542** |
+| **總計** | **2,116** | **376,769** |
 
-其中 `Imervue/` 套件本身 1007 檔 / 173,898 行。
+其中 `Imervue/` 套件本身 1008 檔 / 174,009 行。
 
-測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（183,427 vs 191,111 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -309,11 +309,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3591 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3548 | 繁體中文 |
-| `chinese.py` | 3548 | 簡體中文 |
-| `japanese.py` | 3563 | 日文 |
-| `korean.py` | 3568 | 韓文 |
+| `english.py` | 3595 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3552 | 繁體中文 |
+| `chinese.py` | 3552 | 簡體中文 |
+| `japanese.py` | 3567 | 日文 |
+| `korean.py` | 3572 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -361,7 +361,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `output_policy.py` | 110 | process-wide 目的地預約、rename/skip/replace、來源取代同意與取消前 atomic commit |
 
 
-154 個模組、16,381 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+155 個模組、16,494 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -456,8 +456,8 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 `xmp_sidecar_read.py`(130) 找 sidecar（`foo.xmp`（Adobe），只有 `foo.jpg.xmp`（darktable／digiKam）時用它）與 `load`；沒有 sidecar 時讀檔案內嵌的 XMP 封包（JPEG／PNG／WebP／TIFF／CR3／RW2／RWL／ORF／RAF）再以 EXIF `Rating`／`RatingPercent` 補評分（`load_embedded`，經 `metadata_sync.percent_to_rating`） ·
 `xmp_sidecar_write.py`(142) 以 `xml.etree.ElementTree` 建新 sidecar 或合併進既有檔（既有檔經 defusedxml 解析），原子寫入 · `metadata_sync.py`(76) XMP↔EXIF 評分調和 ·
 `raw_exif.py`(86) Pillow 打不開的 RAW 容器（CR3／RW2／RWL／ORF／RAF）的公開入口：`raw_exif` 依副檔名分派、中繼資料損壞時回 `None`、讀不到檔案才拋 `OSError`；`raw_xmp` 讀相機內嵌的 XMP（CR3 的 Adobe UUID 盒、TIFF tag 700、RAF JPEG XMP APP1），供相機內評分匯入；轉出 `top_level_box`／`raf_jpeg_header`／`jpeg_app1` · `raw_exif_cr3.py`(105) CR3 的 ISO-BMFF 盒：`top_level_box` 只讀盒標頭 seek 到頂層盒（UUID 盒支援 64 位元大小、拒絕截斷與不完整標頭、超過 `_MAX_METADATA_BYTES` 不讀），`_cr3_exif` 由 `moov` 內 Canon 盒的 `CMT1`／`CMT2`／`CMT4` 組出 IFD0 與 Exif／GPS 子 IFD（只有版本標籤的 GPS 不掛） · `raw_exif_raf.py`(54) RAF 內嵌相機 JPEG：`raf_jpeg_header` 依指標讀 JPEG 開頭（最多 512 KB）、`jpeg_app1` 只在影像資料前找指定簽章的 APP1、`_raf_exif` 讀其 EXIF · `raw_exif_tiff.py`(115) RW2／RWL／ORF：`_TiffMagic` 把廠商魔術數字讀成 42 讓 Pillow seek 讀取、子 IFD 在檔案開著時讀好，RW2／RWL 去掉 Panasonic 私有標籤但保留 ISO；另有 CR3／RAF 共用的 Pillow 載入小工具（`_load`／`_ifd0`／`_attach`，損壞只警告） · `gps.py`(84) EXIF GPS 擷取 · `gps_geotag.py`(84) 寫入（JPEG / WebP 經 `in_place_save.rewrite_exif`，不需 piexif） · `reverse_geocode.py`(151) 離線逆地理編碼 ·
-`geo_keywords.py`(52) 地點寫進 XMP 關鍵字 · `face_detection.py`(148) 人臉偵測與人物標籤（Haar，需 OpenCV 4；缺時丟 `FaceDetectorUnavailableError`；cascade XML 由 Python 讀入後從記憶體載入，OpenCV 裝在非 ASCII 路徑下也能用） ·
-`shown.py`(76) `as_shown(img, code=None)`：檢視器看到的樣子（先依內嵌描述檔轉 sRGB、再依 EXIF 轉正）；`open_shown(path)` 不靠 Qt 解整個檔案（相機 RAW 經 `develop_raw` 顯像，其餘先註冊 HEIC / JXL opener），`load_shown_rgb(path)` / `load_shown_rgba(path)` 建在它上面（16 位元與浮點灰階先縮放）；`as_shown_8bit(img, code=None, mode="RGBA")` 是送到螢幕的 8 位元版本，16 位元與浮點灰階先經 `to_eight_bit` 縮放、不讓 `convert` 截斷成全白（清單檢視、懸停預覽、比較、拖出、重複偵測、影像檢查、時間軸、圖層疊加、參考圖、CLIP 用它），`as_shown` 本身保留位元深度（EXIF 清除的副本仍是 16 位元）；預覽、工具輸入、匯出、Modify、註解、合成、OCR、CLIP、MCP、Paint 的姿勢圖／素材／參考圖都走它 · `high_bit_depth.py`(67) `to_eight_bit(img)`：16 位元灰階（`I;16` 各位元組序）依 0..65535 縮成 8 位元，32 位元整數在 16 位元內時同樣縮放、否則最小到最大拉伸，浮點在 0..1 內對應黑到白、否則拉伸，NaN 與無限大顯示黑色；其他模式原樣傳回（Pillow 的 `convert` 對這些模式是截斷，16 位元灰階掃描幾乎全白） · `color_profile.py`(86) `to_srgb(img)`：內嵌 ICC（Display P3、Adobe RGB、CMYK）轉 sRGB；灰階（`L`／`LA`）的灰階描述檔（Dot Gain 20%、Gray Gamma 1.8）先算成 256 階曲線（`_grey_curve`）再套到灰階值，結果仍是灰階；無描述檔、sRGB 或描述檔與模式不符時原樣回傳，transform 與曲線依描述檔快取 · `exif_merge.py`(86) `read_exif(path)`（任何格式的 EXIF，子 IFD 在檔案開著時讀好，RAW 容器經 `raw_exif`；GPS、拍攝時間、Token 重新命名、中繼資料匯出都用它）、`merged_exif(img 或 Exif)`、`get_exif_data(path)`（以標籤名稱回傳、HEIC／JXL 先註冊 opener；不依賴 Qt，MCP、圖庫、面板共用）：IFD0 + Exif 子 IFD、GPS 巢狀，與 Pillow 的 `_getexif()` 同形狀但每種格式都有 · `info.py`(171) 圖片資訊組裝與對話框；EXIF 由 `exif_merge.get_exif_data` 讀，HEIC / JXL 也讀得到
+`geo_keywords.py`(52) 地點寫進 XMP 關鍵字 · `exif_text.py`(110) EXIF 值給人看的寫法（`1/250s`、`f/8`、`24mm`、帶正負號的曝光補償、白平衡與閃光燈的文字），OSD、圖片資訊面板與視窗共用 · `face_detection.py`(148) 人臉偵測與人物標籤（Haar，需 OpenCV 4；缺時丟 `FaceDetectorUnavailableError`；cascade XML 由 Python 讀入後從記憶體載入，OpenCV 裝在非 ASCII 路徑下也能用） ·
+`shown.py`(76) `as_shown(img, code=None)`：檢視器看到的樣子（先依內嵌描述檔轉 sRGB、再依 EXIF 轉正）；`open_shown(path)` 不靠 Qt 解整個檔案（相機 RAW 經 `develop_raw` 顯像，其餘先註冊 HEIC / JXL opener），`load_shown_rgb(path)` / `load_shown_rgba(path)` 建在它上面（16 位元與浮點灰階先縮放）；`as_shown_8bit(img, code=None, mode="RGBA")` 是送到螢幕的 8 位元版本，16 位元與浮點灰階先經 `to_eight_bit` 縮放、不讓 `convert` 截斷成全白（清單檢視、懸停預覽、比較、拖出、重複偵測、影像檢查、時間軸、圖層疊加、參考圖、CLIP 用它），`as_shown` 本身保留位元深度（EXIF 清除的副本仍是 16 位元）；預覽、工具輸入、匯出、Modify、註解、合成、OCR、CLIP、MCP、Paint 的姿勢圖／素材／參考圖都走它 · `high_bit_depth.py`(67) `to_eight_bit(img)`：16 位元灰階（`I;16` 各位元組序）依 0..65535 縮成 8 位元，32 位元整數在 16 位元內時同樣縮放、否則最小到最大拉伸，浮點在 0..1 內對應黑到白、否則拉伸，NaN 與無限大顯示黑色；其他模式原樣傳回（Pillow 的 `convert` 對這些模式是截斷，16 位元灰階掃描幾乎全白） · `color_profile.py`(86) `to_srgb(img)`：內嵌 ICC（Display P3、Adobe RGB、CMYK）轉 sRGB；灰階（`L`／`LA`）的灰階描述檔（Dot Gain 20%、Gray Gamma 1.8）先算成 256 階曲線（`_grey_curve`）再套到灰階值，結果仍是灰階；無描述檔、sRGB 或描述檔與模式不符時原樣回傳，transform 與曲線依描述檔快取 · `exif_merge.py`(86) `read_exif(path)`（任何格式的 EXIF，子 IFD 在檔案開著時讀好，RAW 容器經 `raw_exif`；GPS、拍攝時間、Token 重新命名、中繼資料匯出都用它）、`merged_exif(img 或 Exif)`、`get_exif_data(path)`（以標籤名稱回傳、HEIC／JXL 先註冊 opener；不依賴 Qt，MCP、圖庫、面板共用）：IFD0 + Exif 子 IFD、GPS 巢狀，與 Pillow 的 `_getexif()` 同形狀但每種格式都有 · `info.py`(174) 圖片資訊組裝與對話框；EXIF 由 `exif_merge.get_exif_data` 讀，HEIC / JXL 也讀得到
 
 #### 分析 / 品質
 
@@ -503,7 +503,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `overlay_inspect.py` | 174 | `OverlayInspectMixin`：像素格線與 hover RGB HUD、deep zoom 與圖磚牆放大鏡、橡皮筋縮放框 |
 | `overlay_filmstrip.py` | 141 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
 | `overlay_style.py` | 26 | 疊層共用的字型與顏色常數，以及 numpy RGBA → `QPixmap` 轉換 |
-| `video_player.py` | 493 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
+| `video_player.py` | 491 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
 | `video_playback.py` | 138 | 影片播放器的純運算：時間碼、跳轉與速度階梯（`PLAYBACK_RATES` 0.25×–4×）、滾輪音量、letterbox 矩形、`player_is_stale` 判斷、`VideoPlayerPrefs`（`to_dict`／`from_dict`，壞值退回預設） |
 | `tile_badges.py` | 134 | 圖磚徽章繪製（隨 UI 縮放）：pick ✓／reject ✕ 徽章（reject 調暗）、附首字母的色彩標籤條、收藏、書籤、星等、堆疊數、日期、影片播放圓鈕（純 `QPainter`，不需 GL） |
 | `texture_upload.py` | 162 | 統一 RGBA 材質上傳（含 RGB→RGBA padding） |
@@ -516,7 +516,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 `view_state.py`(116) 每圖縮放記憶 + 隨機跳圖 · `view_animator.py`(206) 緩動（淡入、縮放、慣性平移）·
 `minimap.py`(108) · `tile_layout.py`(148) 格線佈局 · `tile_focus.py`(93) 鍵盤焦點游標 ·
 `filmstrip.py`(105) 底部縮圖帶佈局 · `video_badge.py`(57) ▶ 播放徽章幾何 ·
-`osd_text.py`(118) OSD／Debug HUD 的文字（檔案大小、EXIF 行）· `hud_geometry.py`(71) hover HUD 與放大鏡的擺放與取樣範圍 ·
+`osd_text.py`(88) OSD／Debug HUD 的文字（檔案大小、EXIF 行）· `hud_geometry.py`(71) hover HUD 與放大鏡的擺放與取樣範圍 ·
 `screen_fit`(在 `gui/`) 與 `settle_poll`(在 `gui/`) 配合處理跨螢幕重排
 
 #### 輸入與動作路由
@@ -655,7 +655,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-278 個檔、44,219 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+278 個檔、44,229 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -699,10 +699,10 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_filters.py` | 38 | 檔案對話框篩選字串：`name_filter(label, exts)`、`translated_filter(key, default, exts)`、`image_filter(exts)`（標籤走語言字典，副檔名樣式留在程式）；`viewer_filter()` 直接取 `formats.VIEWER_EXTENSIONS`，開啟圖片與重新定位遺失檔案的對話框因此列出檢視器能開的全部格式 |
 | `slider_spin.py` | 78 | `make_slider_spin()` / `link_slider_spin()`：滑桿與數字框雙向同步，數字框寬度至少為設計值、不足時依內容加寬（訊號阻斷、每次編輯只回報一次）；取代各面板手寫的 `blockSignals` 配對 |
 | `bipolar_slider.py` | 76 | `BipolarSlider`：由 0 往兩側填色的水平滑桿，未調整時不填色，按兩下歸零；自行繪製，顏色取自 palette |
-| `image_filter_bar.py` | 284 | 獨立圖片篩選：平時只有一行（名稱搜尋、「更多篩選」、Missing、張數），「更多篩選」展開第二排標籤／評分／日期並記住（`set_expanded`）；日期欄附日曆，`pick_date`；Missing 只在清單有遺失檔案時出現，`missing_count`／`show_missing`；可移除條件的文字過長時縮短、全文在提示；保留目前圖片提示；日期驗證與清除 |
+| `image_filter_bar.py` | 283 | 獨立圖片篩選：平時只有一行（名稱搜尋、「更多篩選」、Missing、張數），「更多篩選」展開第二排標籤／評分／日期並記住（`set_expanded`）；日期欄附日曆，`pick_date`；Missing 只在清單有遺失檔案時出現，`missing_count`／`show_missing`；可移除條件的文字過長時縮短、全文在提示；保留目前圖片提示；日期驗證與清除 |
 | `browser_empty_state.py` | 90 | BrowserEmptyState：隨檢視器 paint／resize／show 更新開始瀏覽、空資料夾與無符合圖片提示；開啟資料夾／清除篩選沿用主視窗入口，不輪詢、不改模型 |
 | `panel_scroll.py` | 26 | PanelScrollArea：受控最小尺寸與可捲動 dock；既有 QScrollArea 不重複包裝，避免巢狀捲動 |
-| `tool_icons.py` | 135 | 共享 palette-aware SVG 線條圖示引擎（`quiet=True` 選取時仍用文字色），供 Paint／Modify／標註視窗（`annotation_icon`）／Puppet 與 deep zoom 面板切換鈕使用 |
+| `tool_icons.py` | 144 | 共享 palette-aware SVG 線條圖示引擎（`quiet=True` 選取時仍用文字色，`colour=` 固定顏色給影片控制列這種各主題都一樣深的底）；不用 Qt 內建圖示，它在每個主題都是黑的，供 Paint／Modify／標註視窗（`annotation_icon`）／Puppet 與 deep zoom 面板切換鈕使用 |
 | `photo_canvas.py` | 18 | `on_photo_canvas(widget)`：把顯示圖片的元件標成照片畫布，底色由主題的 `canvas` 決定（QSS 規則在 `modern_theme.py`）；新的看圖畫面用它，不寫死底色（`tests/test_theme_colour_literals.py` 會擋） |
 | `table_cells.py` | 47 | `fit_cell_widgets(table, column)`：依儲存格內元件的實際大小與 delegate 留的邊距決定列高和欄寬，字級或介面縮放變大時不裁字；兩個快捷鍵視窗使用 |
 | `workspace_widgets.py` | 40 | WorkspaceWelcome：跟隨主題與縮放的標題、說明及主次操作卡片 |
@@ -723,7 +723,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `main_window_workspaces.py` | 110 | `MainWindowWorkspacesMixin`：主分頁切換（Imervue／Modify／Paint；資料夾分頁快捷鍵只在 Imervue 分頁啟用）、`choose_paint_handoff` 經 `paint_handoff` 選原圖或顯影結果、把指定（預設目前）圖片解碼成新的 Paint 文件、Modify／Paint 主分頁列的左右鍵換圖（`eventFilter`），停在首尾時避免重開繪圖文件 |
 | `main_window_navigation.py` | 179 | `MainWindowNavigationMixin`（拖放依所在分頁開啟，`drop_destination`：影片放到 Video Edit、相片放到 Modify，其他切回 Imervue 分頁；`open_and_focus_viewer`：樹中 Enter 開啟並把焦點交給檢視器；`open_parent_folder`：Alt+↑ 上一層）：檔案樹／breadcrumb 共用的 `navigate_to_path`（樹根一律經 `tree.set_root_path`）、啟動時開上次資料夾（含還原 deep zoom）、目錄載入後更新樹、整個視窗的拖放（只收資料夾與可檢視副檔名）；點資料夾／啟動資料夾改走 `_prime_metadata`（背景） |
 | `main_window_layout.py` | 375 | `MainWindowLayoutMixin`：主視窗建構子呼叫的 `_build_*`（檔案樹與其上方的搜尋／排序控制、檢視器欄（`_build_location_row`：路徑、照片名稱、縮圖大小與檢視切換同一列 `_filename_row`，兼放 deep zoom 面板切換鈕）、圖片分頁列、視圖堆疊、工作區分頁（Modify、Paint，再交給 `_build_feature_tabs`）、狀態列與常駐工作指示器 `job_indicator`） |
-| `main_window_feature_tabs.py` | 210 | `MainWindowFeatureTabsMixin`：隨選工作區分頁（`edit_video` 開啟影片到 Video Edit；Video Edit 匯出進度顯示在分頁標題，`video_tab_title`）。固定的 Video Edit 分頁（`_video_page`，`video_edit_workspace` property 第一次用到才建 `VideoEditWorkspace`；切到分頁時若檢視器正顯示影片就載入，切走就暫停）；Puppet／Desktop Pet 啟動時不加分頁，`open_puppet_tab`／`open_desktop_pet_tab`（Extra Tools > Workspaces）才加分頁、建工作區並切過去，分頁右側的關閉鈕（`close_feature_tab`）只移除分頁、保留工作區；`_build_puppet_workspace`、`_build_pet_workspace`（另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建工作區、不加分頁）、`_on_rigora_installed`；`_build_optional_tab_on_open` 以分頁 widget（不是 index）判斷要建哪個工作區 |
+| `main_window_feature_tabs.py` | 211 | `MainWindowFeatureTabsMixin`：隨選工作區分頁（`edit_video` 開啟影片到 Video Edit；Video Edit 匯出進度顯示在分頁標題，`video_tab_title`）。固定的 Video Edit 分頁（`_video_page`，`video_edit_workspace` property 第一次用到才建 `VideoEditWorkspace`；切到分頁時若檢視器正顯示影片就載入，切走就暫停）；Puppet／Desktop Pet 啟動時不加分頁，`open_puppet_tab`／`open_desktop_pet_tab`（Extra Tools > Workspaces）才加分頁、建工作區並切過去，分頁右側的關閉鈕（`close_feature_tab`）只移除分頁、保留工作區；`_build_puppet_workspace`、`_build_pet_workspace`（另建系統匣圖示並重接外掛的 pet hook；寵物設定為啟動時顯示就在啟動時建工作區、不加分頁）、`_on_rigora_installed`；`_build_optional_tab_on_open` 以分頁 widget（不是 index）判斷要建哪個工作區 |
 | `main_window_docks.py` | 214 | `MainWindowDocksMixin`（存版面時劇院模式與 deep zoom 暫時藏起的 dock 先還原、套用／重設版面後重新收合）：Imervue 與 Modify 分頁各是一個巢狀 `QMainWindow`（`make_dock_host()`），側邊面板都是 dock（`add_dock()`，以固定 objectName 供 `saveState`）；版面存回設定（`browse_dock_state`、`modify_dock_state`）、`reset_panel_layout()`、給工作區預設用的 `dock_layout_states()` / `apply_dock_layout_states()`；`CanvasHost`：Modify 中央的提示文字 ↔ 畫布堆疊；純函式 `encode_dock_state()` / `decode_dock_state()` |
 | `optional_tabs.py` | 95 | Puppet／Desktop Pet 工作區的 Rigora 閘門：`pet_shows_on_launch`；缺 Rigora 時 `prepare_workspace` 放提示與「安裝 Rigora」按鈕（開 `InstallDependenciesDialog`，裝好後回呼主視窗 `_on_rigora_installed` 拿掉提示、就地建工作區），`clear_install_notice` |
 | `main_window_browse.py` | 164 | `MainWindowBrowseMixin`：縮圖牆／清單切換、清單啟動、從 deep zoom 返回、縮圖尺寸與間距；`preview_search_result` 把檔案樹搜尋結果交給 `navigate_to_path`（檔案時切回檢視器）；`refetch_list_rows` 把磁碟上變了的路徑轉給清單檢視；`delete_list_selection` 走縮圖牆的 `delete_selected_tiles`（可復原、之後整批進回收筒），`undo_from_list` 執行檢視器的 undo 後重建清單；`escape_from_list`：清單裡的 Esc 先離開全螢幕，否則回縮圖牆；`mark_list_selection` 把選取列交給評分、最愛、挑片、色彩標籤的同一組函式（`targets=`） |
@@ -762,7 +762,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_list_view.py` | 204 | Image-list Qt view and compatibility exports.；`remove_paths` 給刪除用：不重建、不重排 |
 | `image_list_worker.py` | 68 | Decode detached thumbnail images away from the GUI thread. |
 | `dual_image_view.py` | 200 | 雙圖 Split / Manga / RTL；可選 max_edge 限制來源預覽，原本完整尺寸 constructor 保持相容 |
-| `exif_sidebar.py` | 439 | 圖片資訊面板（EXIF、星等元件、備註），由主視窗放進「Image Info」dock；沒有開啟圖片時只顯示說明，不列編輯鈕、星等與備註；`set_active()` 跟著 dock 的顯示狀態開關 EXIF 讀取；尺寸經 `scaled_px` 跟著 UI 縮放，顏色取自主題調色盤 |
+| `exif_sidebar.py` | 440 | 圖片資訊面板（EXIF、星等元件、備註），由主視窗放進「Image Info」dock；沒有開啟圖片時只顯示說明，不列編輯鈕、星等與備註；`set_active()` 跟著 dock 的顯示狀態開關 EXIF 讀取；尺寸經 `scaled_px` 跟著 UI 縮放，顏色取自主題調色盤 |
 | `breadcrumb_bar.py` | 175 | 麵包屑路徑列（`current_path()` 給上一層導覽；無捲軸；寬度等於路徑本身，照片名稱緊接在後；比可用空間寬時捲到尾端，顏色取自調色盤） |
 | `browse_controls.py` | 121 | 位置列右側的 `BrowseControls`：縮圖大小滑桿（拖曳放開才套用，`show_size` 跟著 View 選單與 Ctrl+滾輪）與縮圖格／清單切換，點擊不搶鍵盤焦點；`show_folder_location` 是「目前顯示哪個資料夾」的唯一寫法（清空照片名稱、更新路徑列） |
 | `timeline_view.py` | 362 | 時間軸檢視（年/月/日分組） |

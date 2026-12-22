@@ -34,6 +34,17 @@ def test_existing_icons_follow_dark_and_light_palette_changes(qapp):
     assert dark != light
 
 
+def test_no_button_uses_an_icon_of_qts_own():
+    """Those are black, whatever the theme: invisible on the dark ones."""
+    from pathlib import Path
+
+    import Imervue
+    root = Path(Imervue.__file__).parent
+    users = [str(path.relative_to(root)) for path in root.rglob("*.py")
+             if ".standardIcon(" in path.read_text(encoding="utf-8")]
+    assert users == [], "use Imervue.gui.tool_icons.tool_icon instead"
+
+
 def test_a_quiet_icon_keeps_the_text_colour_when_checked(qapp):
     from PySide6.QtGui import QIcon
     from Imervue.gui.tool_icons import tool_icon as icon_for

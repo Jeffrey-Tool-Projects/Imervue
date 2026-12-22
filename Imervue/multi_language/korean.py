@@ -300,6 +300,10 @@ korean_word_dict = {
     "exif_ev": "노출 보정",
     "exif_wb": "화이트밸런스",
     "exif_flash": "플래시",
+    "exif_wb_auto": "자동",
+    "exif_wb_manual": "수동",
+    "exif_flash_fired": "발광",
+    "exif_flash_off": "발광 안 함",
     "exif_resolution": _KOREAN_TRD574C0C1B3C4,
     "exif_no_data": "EXIF 데이터 없음",
     # 슬라이드쇼

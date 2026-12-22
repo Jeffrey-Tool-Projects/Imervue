@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QMessageBox
 from Imervue.gpu_image_view.images.image_loader import load_image_file
 from Imervue.image.dimensions import image_dimensions
 from Imervue.image.exif_merge import get_exif_data
+from Imervue.image.exif_text import field_text
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -151,7 +152,9 @@ def format_exif_info(exif: dict):
         return "No EXIF data"
 
     def get(key):
-        return exif.get(key, "N/A")
+        if key not in exif:
+            return "N/A"
+        return field_text(key, exif[key], language_wrapper.language_word_dict)
 
     return (
         language_wrapper.language_word_dict.get(

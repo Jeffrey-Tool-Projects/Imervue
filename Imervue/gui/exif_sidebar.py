@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.image.exif_merge import get_exif_data
+from Imervue.image.exif_text import field_text
 from Imervue.image.info import get_file_times
 from Imervue.image.video_frames import is_video_path, probe_video_meta
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -235,7 +236,7 @@ class ExifSidebar(QWidget):
             ("Flash", lang.get("exif_flash", "Flash")),
         ]
         lines = [
-            f"<b>{label}:</b> {html.escape(str(exif[key]))}"
+            f"<b>{label}:</b> {html.escape(field_text(key, exif[key], lang))}"
             for key, label in fields
             if exif.get(key) not in (None, "N/A")
         ]

@@ -12,9 +12,10 @@ A pet set to show on launch has its workspace built at startup without a tab.
 from __future__ import annotations
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QStyle, QTabBar, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QTabBar, QToolButton, QVBoxLayout, QWidget
 
 from Imervue.gui import optional_tabs
+from Imervue.gui.tool_icons import tool_icon
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 CLOSE_BUTTON_NAME = "featureTabCloseButton"
@@ -141,7 +142,7 @@ class MainWindowFeatureTabsMixin:
         button.setObjectName(CLOSE_BUTTON_NAME)
         button.setAutoRaise(True)
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        button.setIcon(button.style().standardIcon(QStyle.StandardPixmap.SP_TitleBarCloseButton))
+        button.setIcon(tool_icon("close"))
         button.setToolTip(language_wrapper.language_word_dict.get(
             "feature_tab_close", "Close this tab (reopen it from Tools > Workspaces)"))
         button.clicked.connect(lambda: self.close_feature_tab(page))

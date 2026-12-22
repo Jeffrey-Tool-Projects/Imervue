@@ -242,9 +242,8 @@ class ImageFilterBar(QWidget):
 
     def _add_calendar(self, field: QLineEdit) -> None:
         """A calendar button in a date field: dates had to be typed as YYYY-MM-DD."""
-        from PySide6.QtWidgets import QStyle
-        icon = self.style().standardIcon(QStyle.StandardPixmap.SP_FileDialogDetailedView)
-        action = field.addAction(icon, QLineEdit.ActionPosition.TrailingPosition)
+        from Imervue.gui.tool_icons import tool_icon
+        action = field.addAction(tool_icon("calendar"), QLineEdit.ActionPosition.TrailingPosition)
         action.setToolTip(self._lang.get("image_filter_pick_date", "Pick a date"))
         action.triggered.connect(lambda: self.pick_date(field))
 

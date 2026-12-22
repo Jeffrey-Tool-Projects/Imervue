@@ -203,6 +203,10 @@ spanish_word_dict.update({
     "exif_ev": "EV",
     "exif_wb": "Balance de blancos",
     "exif_flash": "Flash",
+    "exif_wb_auto": "Automático",
+    "exif_wb_manual": "Manual",
+    "exif_flash_fired": "Disparado",
+    "exif_flash_off": "Sin disparar",
     "exif_resolution": "Resolución",
     "exif_no_data": "Sin datos EXIF",
     # ----- Slideshow / status / toast -----

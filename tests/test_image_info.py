@@ -91,7 +91,8 @@ class TestFormatExifInfo:
             "ISOSpeedRatings": 400,
         }
         out = info_mod.format_exif_info(exif)
-        assert "DT=2024:01:01 10:00:00" in out
+        assert "DT=2024-01-01 10:00:00" in out
+        assert "FL=23mm" in out and "FN=f/2" in out and "EXP=1/100s" in out
         assert "CAM=Fujifilm/X-T5" in out
         assert "LENS=23mm F2" in out
         assert "ISO=400" in out

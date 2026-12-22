@@ -283,6 +283,10 @@ chinese_word_dict = {
     "exif_ev": "曝光补偿",
     "exif_wb": "白平衡",
     "exif_flash": "闪光灯",
+    "exif_wb_auto": "自动",
+    "exif_wb_manual": "手动",
+    "exif_flash_fired": "闪光",
+    "exif_flash_off": "未闪光",
     "exif_resolution": "分辨率",
     "exif_no_data": "无 EXIF 数据",
     # 幻灯片

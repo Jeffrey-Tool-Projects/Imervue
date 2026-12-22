@@ -296,6 +296,10 @@ japanese_word_dict = {
     "exif_ev": "露出補正",
     "exif_wb": "ホワイトバランス",
     "exif_flash": "フラッシュ",
+    "exif_wb_auto": "オート",
+    "exif_wb_manual": "マニュアル",
+    "exif_flash_fired": "発光",
+    "exif_flash_off": "発光なし",
     "exif_resolution": _JAPANESE_TR89E350CF5EA6,
     "exif_no_data": "EXIF データなし",
     # スライドショー

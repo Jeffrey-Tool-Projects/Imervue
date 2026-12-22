@@ -314,6 +314,10 @@ english_word_dict = {
     "exif_ev": "EV",
     "exif_wb": "White Balance",
     "exif_flash": "Flash",
+    "exif_wb_auto": "Auto",
+    "exif_wb_manual": "Manual",
+    "exif_flash_fired": "Fired",
+    "exif_flash_off": "Did not fire",
     "exif_resolution": _ENGLISH_RESOLUTION,
     "exif_no_data": "No EXIF data",
     # Slideshow
