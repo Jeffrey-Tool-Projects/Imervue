@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 981 | 180,242 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,791 |
+| `tests/` | 982 | 180,370 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,792 |
 | `Imervue/gui/` | 274 | 43,817 |
 | `Imervue/image/` | 154 | 16,381 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,628 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,668 |
 | `Imervue/multi_language/` | 9 | 18,047 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
@@ -85,11 +85,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
 | `plugins/`（19 個外掛） | 94 | 17,052 |
-| `scripts/`（開發與發佈工具） | 14 | 2,227 |
+| `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,085** | **370,711** |
+| **總計** | **2,086** | **370,883** |
 
-其中 `Imervue/` 套件本身 996 檔 / 171,190 行。
+其中 `Imervue/` 套件本身 996 檔 / 171,231 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -482,27 +482,27 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `gpu_image_view.py` | 358 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
+| `gpu_image_view.py` | 359 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
 | `view_recipe.py` | 93 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖（`annotate=True` 時切到註解頁）、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
 | `view_browse_actions.py` | 100 | `ViewBrowseActionsMixin`：當前路徑、狀態列同步、書籤切換、剪貼簿貼上、快捷鍵動作、瀏覽歷史、色標／cull、隨機跳圖、縮放位置記憶與本地化 toast |
 | `view_resources.py` | 216 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
-| `view_tile_grid.py` | 123 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
-| `view_state_init.py` | 281 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
+| `view_tile_grid.py` | 110 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
+| `view_state_init.py` | 282 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
 | `deep_zoom_loading.py` | 309 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽解碼→完整解碼、套 recipe、過期結果丟棄、失敗重試一次、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`；影片在載入封面影格的同時就交給影片疊層播放） |
 | `shown_file_watch.py` | 87 | `ShownFileWatch`：deep zoom 顯示中那張圖的檔案監看；`load_deep_zoom_image` 每次載入時 `follow` 並記下大小與修改時間，之後每 `POLL_MS`（500 ms）用 `os.stat` 量一次，變了之後又連續一次沒變（寫完了）才經 `_reload_rewritten_image` 重新載入並重解縮圖；外部編輯器就地覆寫、寫副本再改名蓋過去、保留原修改時間的存檔都看得到。刻意不用 `QFileSystemWatcher` 監看檔案：在 Windows 上它讓其他程式改名蓋過去的存檔約一成被拒絕存取（實測 600 次 54 次），資料夾監看與 `os.stat` 都不會 |
 | `view_fitting.py` | 304 | `ViewFittingMixin`：fit window/width/height、新圖初始視圖、版面／換螢幕／載入後的 settle 重算（`settle_poll`） |
 | `prefetch_memory.py` | 127 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
 | `view_mouse.py` | 222 | `ViewMouseMixin`：滾輪縮放（含放大鏡倍率、格線與閱讀模式捲動；觸控板的像素捲動在 deep zoom 平移）、按壓／拖曳／放開（deep zoom 左鍵拖曳平移、Ctrl+拖曳框選縮放）、雙擊切換 |
 | `gl_renderer.py` | 349 | 現代 OpenGL 渲染器（VBO + GLSL），shader 編譯失敗時退回 immediate mode |
-| `tile_grid_renderer.py` | 291 | 繪製、載入與淘汰共用 TileViewport。略過零面積的格子，超出本幀上傳額度時先畫 placeholder 並要求下一幀。畫完格線且無延後的上傳後，才允許排程預讀 |
-| `tile_viewport.py` | 112 | 純運算格線 viewport、列／欄 buffer 候選、cell origin 與 cached 最大尺寸；繪製／載入／淘汰共用 |
+| `tile_grid_renderer.py` | 294 | 繪製、載入與淘汰共用 TileViewport；選取、鍵盤焦點、placeholder 與格線取目前主題的顏色。略過零面積的格子，超出本幀上傳額度時先畫 placeholder 並要求下一幀。畫完格線且無延後的上傳後，才允許排程預讀 |
+| `tile_viewport.py` | 180 | 縮圖牆的唯一幾何來源：欄位水平置中（`grid_offset_x` 之上再加邊距）、列距 = 格子 + 檔名行（`caption_height`，跟著 UI 縮放）、`image_rect` 讓照片水平置中並貼齊格子底線；列／欄 buffer 候選與 cached 最大尺寸。繪製／載入／淘汰共用，捲動也只走 `clamp_wall_scroll` / `reveal_tile` / `scroll_to_tile` |
 | `thumbnail_queue.py` | 117 | 純運算 bounded 工作計畫；可見格全部取得縮圖或回報錯誤後才預讀上下各一個畫面（`LOOKAHEAD_SCREENS`）、捲動替換 unstarted work、source membership 索引、current workload 進度、filmstrip／retry 與 full-size extent 的 bounded backfill |
 | `deep_zoom_renderer.py` | 281 | Deep-zoom 圖磚 + minimap GL 繪製（minimap 只在圖片超出畫布時顯示，見 `fit_view.minimap_visible`；底片條的 letterbox 帶照畫） |
 | `overlay_painter.py` | 172 | `OverlayPainter`：`QPainter` 疊層的編排——依狀態挑出啟用的疊層並固定繪製順序、逐層隔離例外、合成到離屏 `QImage`；各疊層由下列四個 mixin 提供（文字與幾何在 `osd_text.py`、`hud_geometry.py`，圖磚徽章在 `tile_badges.py`） |
-| `overlay_tiles.py` | 264 | `OverlayTilesMixin`：圖磚牆疊層——檔名標題、徽章、placeholder 轉圈、掃描中整牆轉圈（下方提示可直接點資料夾面板的圖片進 Deep Zoom）、載入失敗／遺失面板，以及會補畫淡入最後一幀的重繪計時器 |
-| `overlay_hud.py` | 226 | `OverlayHudMixin`：縮放百分比、RGB 直方圖與裁切讀數、動畫幀指示、F3 OSD（EXIF 行快取）、Ctrl+F3 Debug HUD、短暫的快速中繼資料 HUD |
+| `overlay_tiles.py` | 276 | `OverlayTilesMixin`：圖磚牆疊層——檔名標題、徽章、placeholder 轉圈、掃描中整牆轉圈（下方提示可直接點資料夾面板的圖片進 Deep Zoom）、載入失敗／遺失面板，以及會補畫淡入最後一幀的重繪計時器 |
+| `overlay_hud.py` | 236 | `OverlayHudMixin`：縮放百分比、RGB 直方圖與裁切讀數、動畫幀指示、F3 OSD（EXIF 行快取）、Ctrl+F3 Debug HUD、短暫的快速中繼資料 HUD |
 | `overlay_inspect.py` | 174 | `OverlayInspectMixin`：像素格線與 hover RGB HUD、deep zoom 與圖磚牆放大鏡、橡皮筋縮放框 |
-| `overlay_filmstrip.py` | 144 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
+| `overlay_filmstrip.py` | 141 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
 | `overlay_style.py` | 26 | 疊層共用的字型與顏色常數，以及 numpy RGBA → `QPixmap` 轉換 |
 | `video_player.py` | 493 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
 | `video_playback.py` | 138 | 影片播放器的純運算：時間碼、跳轉與速度階梯（`PLAYBACK_RATES` 0.25×–4×）、滾輪音量、letterbox 矩形、`player_is_stale` 判斷、`VideoPlayerPrefs`（`to_dict`／`from_dict`，壞值退回預設） |
@@ -515,7 +515,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 `viewport_math.py`(51) 螢幕↔影像座標 · `view_nav.py`(133) · `fit_view.py`(242) fit window/width/height（fit 會放大小圖填滿畫布，上限 `ZOOM_MAX`；底部只為底片條保留空間） ·
 `view_state.py`(116) 每圖縮放記憶 + 隨機跳圖 · `view_animator.py`(206) 緩動（淡入、縮放、慣性平移）·
-`minimap.py`(108) · `tile_layout.py`(131) 格線佈局 · `tile_focus.py`(113) 鍵盤焦點游標 ·
+`minimap.py`(108) · `tile_layout.py`(148) 格線佈局 · `tile_focus.py`(93) 鍵盤焦點游標 ·
 `filmstrip.py`(105) 底部縮圖帶佈局 · `video_badge.py`(57) ▶ 播放徽章幾何 ·
 `osd_text.py`(118) OSD／Debug HUD 的文字（檔案大小、EXIF 行）· `hud_geometry.py`(71) hover HUD 與放大鏡的擺放與取樣範圍 ·
 `screen_fit`(在 `gui/`) 與 `settle_poll`(在 `gui/`) 配合處理跨螢幕重排
@@ -528,7 +528,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `input_controller_zoom.py` | 219 | `InputZoomMixin`：滾輪／鍵盤縮放與縮放極限 toast、雙擊 fit↔100%、minimap 點擊導航、框選放大；擁有 `ZOOM_MIN`/`ZOOM_MAX` 與步進常數 |
 | `tile_selection.py` | 49 | 縮圖牆標準多選的純邏輯：`select_range`（錨點到目標的範圍）、`click_selection`（Ctrl 切換並移動錨點、Shift 選範圍、Ctrl+Shift 加入範圍） |
 | `input_controller_tiles.py` | 177 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、Ctrl／Shift 點選多選（`click_select`）、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
-| `key_input_handler.py` | 313 | 鍵盤事件路由，自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
+| `key_input_handler.py` | 298 | 鍵盤事件路由，自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
 | `key_action_dispatcher.py` | 444 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
 | `browse_features.py` | 195 | Deep-zoom 瀏覽行為：filmstrip 導航、閱讀模式捲動、平移夾限 |
 | `history_controller.py` | 119 | Alt+←/→ 瀏覽歷史堆疊 |
@@ -546,7 +546,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `tile_loader_results.py` | 180 | worker 結果落地：generation／O(1) membership 驗證、grid mutex 下寫入 tile cache 與檔案簽章、Missing／失敗狀態與一次性 toast、暫時性錯誤最多兩次退避重試、進度列合併更新、undo／filmstrip 直接插入；落地取 worker 記下的檔案簽章，不在 GUI 執行緒 stat |
 | `tile_loader_sync.py` | 189 | 圖片清單變動：增量同步保留暖快取；只新增圖片時（資料夾掃描的後續批次）保留執行中的解碼與同一世代 queue，有圖片離開才取消重排；有離開也有新增時才依簽章遷移改名檔案、焦點與選取帶過；換資料夾重置 view memory、冷快取 reload 與 filmstrip 去重的純函式判斷 |
 | `tile_loader_offline.py` | 165 | 背景 stat 掃描 worker 與結果套用：消失／恢復／被他程式覆寫的檔案切換狀態、重新解碼並批次 refetch 清單列；`note_landed_signature`／`take_landed_signature`：記錄縮圖 worker 讀到的檔案版本，落地時 GUI 執行緒直接取用（上限 4096 筆） |
-| `tile_textures.py` | 165 | incoming mipmap 容量前先淘汰畫面外貼圖；使用共享 viewport 候選計算精確 cached visibility，GL 刪除成功才記帳；`UploadBudget`／`UPLOAD_BYTES_PER_FRAME`（16 MB）：一幀新上傳的紋理上限，第一張一定放行 |
+| `tile_textures.py` | 161 | incoming mipmap 容量前先淘汰畫面外貼圖；使用共享 viewport 候選計算精確 cached visibility，GL 刪除成功才記帳；`UploadBudget`／`UPLOAD_BYTES_PER_FRAME`（16 MB）：一幀新上傳的紋理上限，第一張一定放行 |
 | `tile_wall_loading.py` | 99 | 牆面 loading 狀態與轉圈幾何（大資料夾/網路磁碟不再空白） |
 | `prefetch_scheduler.py` | 235 | QObject 預取協作者：實際 pyramid bytes／解碼 ticket 共用 RAM 配額、過期退休與 queued terminal identity 驗證、owner destruction 回收未送達結果 |
 | `deep_zoom_priority.py` | 40 | 圖磚渲染優先權 |
@@ -585,8 +585,8 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `compare_dialog_modes.py` | 115 | `CompareModesMixin`：並排（含縮放/平移同步）、疊加、差異、分割四種模式與其滑桿處理 |
 | `slideshow.py` | 295 | 幻燈片播放控制器 + 對話框（記住間隔與淡入淡出；從縮圖牆的選取或焦點縮圖開始；Space 暫停／繼續，`toggle_slideshow_pause`） |
 | `animation_player.py` | 341 | GIF / APNG / Animated WebP 播放器；只有 `_ANIMATED_FORMATS`（GIF、PNG、WebP、AVIF、JXL）會播放，多頁 TIFF（`_PAGED_FORMATS`）是 `paged`：不播放、用逐格鍵翻頁、OSD 顯示「第 2/5 頁」（`anim_indicator_text`），其他 Pillow 回報多格的檔案（相機 JPEG 的 MPF 預覽被開成 MPO、PSD 的圖層）不當動畫；APNG 的預設影像（Pillow 的第 0 格、`default_image`）不播放，逐格與串流都從第 1 格起算（`_first`），載入後先把第一格放上畫面；每格和靜態圖一樣經 `to_eight_bit` 與 `to_srgb`；解碼後超過 `_DECODED_FRAMES_BUDGET`（512 MB）就改為串流：留住檔案位元組（BytesIO，不鎖檔），播到哪格才解哪格，只快取最後一格 |
-| `search_dialog.py` | 281 | 檔名即時搜尋 |
-| `goto_dialog.py` | 103 | Ctrl+G 跳至第 N 張 |
+| `search_dialog.py` | 272 | 檔名即時搜尋 |
+| `goto_dialog.py` | 96 | Ctrl+G 跳至第 N 張 |
 | `keyboard_actions.py` | 343 | 鍵盤快捷動作實作（Ctrl+C 複製檢視器顯示的金字塔底層，沒有時才解碼檔案；評分 `rate_current_image` 與我的最愛 `toggle_favorite` 作用在 `resolve_cull_targets` 的照片上，全都已是那個狀態時清除；兩者都可用 `targets=` 指定照片） |
 | `lossless_rotate.py` | 117 | 90° 旋轉檔案：JPEG 只改 EXIF 轉向標籤（`jpeg_orientation`，不需 piexif、其餘位元組不變）；其他格式從檢視器看到的影像轉後原子重存，以 `in_place_save.carried_save_kwargs` 帶回 metadata 與壓縮設定；RAW、多影格等無法完整寫回的檔案拒絕處理；經 `recipe_store.carry_recipe` 讓 Modify recipe 跟著轉（`recipe.turned_with_file`） |
 | `drag_out.py` | 75 | 從圖磚拖出檔案 URI 到 Explorer / Chrome / Discord |
@@ -885,7 +885,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-243 個檔、46,791 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+243 個檔、46,792 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -908,7 +908,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `document_groups.py` | 136 | `DocumentGroupsMixin`：圖層群組的建立／刪除／改名、成員與群組屬性 |
 | `canvas.py` | 410 | `PaintCanvas`：GPU 加速的中央繪圖表面——Qt 訊號、建構與初始狀態、工具游標（`cursor_for_tool`）、工具預覽／出血線／洋蔥皮／尺寸 HUD／像素格線設定；文件、GL 生命週期、疊加繪製、輸入、視圖變換來自下面五個 mixin，`PointerEvent`、`DEFAULT_CANVAS_*` 等由 `__all__` re-export |
 | `canvas_document.py` | 177 | `PaintCanvasDocumentMixin` + `DEFAULT_CANVAS_*`：載入影像／空白畫布、換頁換文件、文件變更觸發整張重傳、選取遮罩與行進螞蟻外框 |
-| `canvas_gl.py` | 310 | `PaintCanvasGLMixin`：`initializeGL`／`resizeGL`／`paintGL`、顯示後與繪製時的適配補救、GL context 存活檢查、文件貼圖（整張或損壞矩形子區域）與棋盤格貼圖上傳 |
+| `canvas_gl.py` | 311 | `PaintCanvasGLMixin`：`initializeGL`／`resizeGL`／`paintGL`、顯示後與繪製時的適配補救、GL context 存活檢查、文件貼圖（整張或損壞矩形子區域）與棋盤格貼圖上傳 |
 | `canvas_overlays.py` | 575 | `PaintCanvasOverlaysMixin`：棋盤背景（`build_checker_pattern`）、行進螞蟻選取框、工具預覽、多邊形預覽、出血線、洋蔥皮、尺寸 HUD、拖放高亮、像素格線 VBO |
 | `pan_gesture.py` | 55 | `PanGesture`：哪個按鍵開始平移（中鍵、Hand 工具的左鍵、按住 Space 的左鍵），只有起始按鍵放開才結束；失焦重設；Alt 留給工具 |
 | `canvas_input.py` | 393 | `PaintCanvasInputMixin`：指標與繪圖板事件、平移縮放（`PanGesture`：中鍵、Hand 工具、按住 Space；由起始按鍵放開結束）、鋼筆與素材拖放。內部素材插入後建立 Undo 步驟，外部檔案交給工作區處理 |
@@ -1280,7 +1280,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 | dev 頻道發佈 | `test.yml` 的 `dev-version`／`native-wheels`／`publish-dev` job、`scripts/dev_release.py`、`dev.toml` | 推到 `dev` 時 `dev-version` 以 `dev_release.py prepare` 從 `dev.toml` 寫出帶新版號的 `pyproject.toml`（artifact `dev-pyproject`），`native-wheels` 以它建平台 wheel；`lint`／`docs`／`fast`／`extended`／`real-gl` 全過後 `publish-dev` 建 sdist 與純 Python wheel、加入平台 wheel、`native_wheels.py verify` 後上傳；只在該 commit 仍是 `dev` 頂端、且純 Python wheel 與 PyPI 上最新一版不同（或最新一版沒有平台 wheel）時才上傳。版號由 `dev_release.py` 取 PyPI 最新版加一個 patch（`dev.toml` 的版號只是下限），不回寫 repo。建置工具與 release.yml 相同：兩邊都只安裝 `.github/requirements/publish.txt`，並以 `python -m build --no-isolation` 建置（`tests/test_dev_release.py` 把關）；`dev.toml` 與 `pyproject.toml` 出貨內容一致由 `tests/test_packaging_metadata.py` 把關 |
 | 實際 GL regression | `scripts/verify_gl_report.py`、`tests/test_workspace_lifecycle_gl.py`、`tests/test_tile_textures_gl.py` | 獨立 Linux／Mesa／Xvfb job；先 ldd 檢查 XCB／GLX runtime，uncaptured Qt diagnostics，再 no-skip／case count／renderer evidence gate；像素、貼圖容量／zoom／handles 與跨工作區／多文件／異常／多視窗行為；正常 Windows headless jobs 仍 skip GL construction |
 | 正式程式碼複雜度盤點 | `scripts/complexity_inventory.py`（323 行）、`tests/test_complexity_inventory.py` | 依檔名分頁取得 Codacy 指定分支的完整分析，前後核對提交；逐一比對 Imervue 與 plugins 的來源雜湊。超標、缺漏、來源變更、讀取失敗均不可算通過；基準與執行規則記於 `docs/quality/`，不調高門檻或新增排除 |
-| 開發效能基準 | `scripts/performance_benchmark.py`（428 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（107 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
+| 開發效能基準 | `scripts/performance_benchmark.py`（466 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（107 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
 | 原生 C++ 核心 | `setup.py`、`Imervue/native/*.cpp`／`_common.hpp`、`MANIFEST.in`、`.github/workflows/native-wheels.yml`、`scripts/native_wheels.py`（195 行） | `IMERVUE_BUILD_NATIVE=1` 時以 `optional` 擴充模組建置（沒有編譯器仍可安裝，退回 NumPy），`require` 時建置失敗即報錯；未設定則是純 Python wheel。`test.yml` 的 `fast`／`extended` 以 `require` 就地建置並 import 確認。`native-wheels.yml`（reusable，不碰 PyPI token）以 cibuildwheel 4 建 16 個平台 wheel：CPython 3.11–3.14 × Windows x64、Linux x86_64 manylinux、macOS arm64／x86_64（x86_64 在 arm64 runner 交叉編譯，之後 `intel-mac` job 在 `macos-15-intel` 上對每個 Python 以 `native_wheels.py load` 載入並執行兩個核心）；工具來自雜湊鎖定的 `native-wheels.txt`，每個 build 環境以 `--no-isolation` 使用 `native-build.txt` 的 setuptools（與 `publish.txt` 同版，`tests/test_native_wheels.py` 把關）；Windows wheel 由 delvewheel 修復，把 `msvcp140.dll` 換名收進 `imervue.libs` 並在 `Imervue/__init__.py` 加 DLL 路徑（Python 不附 C++ runtime；2026-12-04 在沒有 VC++ redistributable 的機器上驗證過安裝後可用）。`native_wheels.py check` 確認每個 wheel 都含 `_core` 並直接從 wheel 載入本機那一個、以 memoryview 呼叫 `label4`／`flood_fill4`；`verify` 在上傳前要求一個 sdist、一個 `py3-none-any` 與 16 個平台 wheel、版本一致。pull request 也會建 wheel，讓 Linux／macOS 的編譯錯誤在合併到 `main`（會先推 tag）之前出現 |
 | PyPI 套件內容 | `pyproject.toml`、`dev.toml` 的 `[tool.setuptools.packages] find`，`MANIFEST.in` | 兩個 wheel 都只裝一個頂層套件 `Imervue`：`find` 的 `include = ["Imervue", "Imervue.*"]` 把套件探索限制在它底下，否則有 `__init__.py` 的 `tests/` 會被裝成頂層 `tests` 套件。sdist 也不帶測試（`MANIFEST.in` 最後一行的 `prune tests`；少了它 setuptools 會自動把 `tests/test_*.py` 收進 sdist），測試只從 repo 的 checkout 執行。`namespaces = false` 會丟掉沒有 `__init__.py` 的目錄。三件事都由 `tests/test_packaging_metadata.py` 把關 |
 | 文件 | `docs/`（Sphinx，10 語言）+ `README.md` 與 `README/`（9 語言） | `README.md` 與 `docs/en` 是正規來源；CI 以 `sphinx -W` 建置，警告即失敗。翻譯檔裡行內標記緊鄰中日韓文字時，要在標記與文字之間加 `\ `（跳脫空白），CJK 標題底線要以顯示寬度（全形算 2）計 |

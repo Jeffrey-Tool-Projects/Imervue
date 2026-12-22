@@ -30,9 +30,8 @@ from Imervue.gpu_image_view.tile_focus import (
     RIGHT,
     UP,
     next_focus_index,
-    scroll_offset_to_reveal,
 )
-from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+from Imervue.gpu_image_view.tile_viewport import reveal_tile, viewport_for
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -242,16 +241,6 @@ class KeyInputHandler:
             return True
         return False
 
-    def _grid_layout(self) -> tuple[float, float, float, int]:
-        """Current thumbnail-wall layout as ``(base_tile, draw_scale, cell, cols)``."""
-        view = self._view
-        base_tile = view._tile_renderer.base_size()
-        draw_scale, cell, cols = tile_grid_layout(
-            view.width(), base_tile, view.tile_scale,
-            view.tile_padding, view.devicePixelRatio(),
-        )
-        return base_tile, draw_scale, cell, cols
-
     def _move_grid_focus(self, key) -> None:
         """Arrow keys move the keyboard focus cursor across the thumbnail wall,
         scrolling the wall so the focused tile stays fully visible."""
@@ -259,16 +248,12 @@ class KeyInputHandler:
         count = len(view.model.images)
         if count == 0:
             return
-        base_tile, draw_scale, cell, cols = self._grid_layout()
         view.focused_tile_index = next_focus_index(
-            view.focused_tile_index, _ARROW_DIRECTIONS[key], cols, count,
+            view.focused_tile_index, _ARROW_DIRECTIONS[key], viewport_for(view).cols, count,
         )
         # 只有方向鍵瀏覽才顯示焦點框；進入 tile 模式或滑鼠操作都不顯示。
         view.focus_ring_visible = True
-        view.grid_offset_y = scroll_offset_to_reveal(
-            view.focused_tile_index, cols, cell, base_tile * draw_scale,
-            view.grid_offset_y, view.height(),
-        )
+        reveal_tile(view, view.focused_tile_index)
         view.update()
 
     def _activate_focused_tile(self) -> bool:

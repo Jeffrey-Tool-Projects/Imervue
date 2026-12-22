@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.muted_text import hint_style
-from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+from Imervue.gpu_image_view.tile_viewport import scroll_to_tile
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -80,14 +80,7 @@ class GotoIndexDialog(QDialog):
         gui.current_index = idx
 
         if gui.tile_grid_mode:
-            # Scroll grid to target and highlight — match paint_tile_grid math
-            base_tile = gui.thumbnail_size or 256
-            _, cell, cols = tile_grid_layout(
-                gui.width(), base_tile, gui.tile_scale,
-                gui.tile_padding, gui.devicePixelRatio(),
-            )
-            row_pos = idx // cols
-            gui.grid_offset_y = -(row_pos * cell) + gui.height() / 3
+            scroll_to_tile(gui, idx)
             gui.selected_tiles = {images[idx]}
             gui.tile_selection_mode = True
             gui.update()

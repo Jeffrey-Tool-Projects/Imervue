@@ -20,7 +20,7 @@ def queued_view(monkeypatch):
     view.tile_scale = 1.
     view.tile_padding = 8
     view.grid_offset_x = 0.
-    view.grid_offset_y = -5_000_000.
+    view.grid_offset_y = -5_400_000.
     view.grid_mutex = QMutex()
     view.thumbnail_pool.maxThreadCount = lambda: 2
     view._tile_max_dimensions = (0, 0)

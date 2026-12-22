@@ -97,7 +97,6 @@ def compute_visible_tile_paths(view: GPUImageView) -> set[str]:
     """Return the subset of cached tiles whose rect intersects the viewport."""
     images = view.model.images
     viewport = viewport_for(view)
-    draw_scale = viewport.draw_scale
     vw, vh = view.width(), view.height()
 
     visible: set[str] = set()
@@ -105,10 +104,7 @@ def compute_visible_tile_paths(view: GPUImageView) -> set[str]:
         path = images[i]
         if path not in view.tile_cache:
             continue
-        x0, y0 = viewport.origin(i)
-        img = view.tile_cache[path]
-        x1 = x0 + img.shape[1] * draw_scale
-        y1 = y0 + img.shape[0] * draw_scale
+        x0, y0, x1, y1 = viewport.image_rect(i, view.tile_cache[path].shape)
         if x1 > 0 and x0 < vw and y1 > 0 and y0 < vh:
             visible.add(path)
     return visible

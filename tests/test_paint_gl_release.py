@@ -87,6 +87,7 @@ def test_context_check_reports_a_torn_down_context(monkeypatch):
 
 def test_context_check_propagates_an_unexpected_error(monkeypatch):
     monkeypatch.setattr("PySide6.QtGui.QOpenGLContext", _LiveContext)
+    monkeypatch.setattr(canvas_gl_mod, "glClearColor", lambda *_rgba: None)
     monkeypatch.setattr(canvas_gl_mod, "glClear", _raise(TypeError("bad mask")))
     with pytest.raises(TypeError):
         PaintCanvas._gl_context_alive()

@@ -9,11 +9,11 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QUndoStack
+from PySide6.QtGui import QGuiApplication, QUndoStack
 
 from Imervue.gpu_image_view.images.image_model import ImageModel
 from Imervue.gpu_image_view.tile_focus import NO_FOCUS
-from Imervue.gpu_image_view.tile_layout import DEFAULT_THUMBNAIL_SIZE, resolve_thumbnail_size
+from Imervue.gpu_image_view.tile_layout import default_thumbnail_size, resolve_thumbnail_size
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -145,9 +145,10 @@ def init_browse_state(view: GPUImageView) -> None:
     view.tile_padding = int(user_setting_dict.get("tile_padding", 8))
     # Persisted thumbnail size — survives restarts (validated against the
     # known sizes so a corrupt value can't break the grid).
+    screen = QGuiApplication.primaryScreen()
+    fallback = default_thumbnail_size(screen.devicePixelRatio() if screen is not None else 1.0)
     view.thumbnail_size = resolve_thumbnail_size(
-        user_setting_dict.get("thumbnail_size", DEFAULT_THUMBNAIL_SIZE),
-    )
+        user_setting_dict.get("thumbnail_size", fallback), default=fallback)
 
     # ===== 底部縮圖膠卷（deep-zoom filmstrip）=====
     # 在單張檢視時於畫面底部顯示鄰近縮圖，點選即可跳圖。可由設定關閉。

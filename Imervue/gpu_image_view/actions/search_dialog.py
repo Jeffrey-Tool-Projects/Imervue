@@ -16,7 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gui.muted_text import hint_style
-from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+from Imervue.gpu_image_view.tile_viewport import scroll_to_tile
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 
@@ -245,16 +245,7 @@ class ImageSearchDialog(QDialog):
         """在 Tile Grid 模式下滾動到指定圖片位置"""
         gui = self._main_gui
 
-        base_tile = gui.thumbnail_size or 256
-        _, cell, cols = tile_grid_layout(
-            gui.width(), base_tile, gui.tile_scale,
-            gui.tile_padding, gui.devicePixelRatio(),
-        )
-
-        row = index // cols
-        target_y = -(row * cell) + gui.height() / 3
-
-        gui.grid_offset_y = target_y
+        scroll_to_tile(gui, index)
         gui.selected_tiles = {gui.model.images[index]}
         gui.tile_selection_mode = True
         gui.update()

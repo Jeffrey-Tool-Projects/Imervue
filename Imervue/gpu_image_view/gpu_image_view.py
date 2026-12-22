@@ -35,6 +35,7 @@ from PySide6.QtGui import QPainter
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
 
 from Imervue.system.qt_timers import call_later
+from Imervue.system.themes import active_colours, rgb_floats
 
 from Imervue.gpu_image_view.gl_renderer import GLRenderer
 from Imervue.gpu_image_view.deep_zoom_loading import DeepZoomLoadingMixin
@@ -155,7 +156,6 @@ class GPUImageView(
     # ===========================
     def initializeGL(self):
         glEnable(GL_TEXTURE_2D)
-        glClearColor(0.1, 0.1, 0.1, 1)
         self.renderer.init()
         self._detect_vram_limit()
         self._init_tile_uploader()
@@ -255,6 +255,7 @@ class GPUImageView(
         painter.beginNativePainting()
 
         try:
+            glClearColor(*rgb_floats(active_colours().canvas), 1)
             glClear(GL_COLOR_BUFFER_BIT)
         except GLError:   # GL context torn down
             painter.endNativePainting()

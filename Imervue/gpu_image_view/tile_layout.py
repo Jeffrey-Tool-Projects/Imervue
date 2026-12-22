@@ -18,7 +18,19 @@ from __future__ import annotations
 # Thumbnail sizes offered by the menu. ``None`` (full resolution) is handled
 # separately because it is not an integer.
 VALID_THUMBNAIL_SIZES = (128, 256, 512, 1024)
-DEFAULT_THUMBNAIL_SIZE = 512
+DEFAULT_THUMBNAIL_SIZE = 256
+# From this display scaling on, a tile of the default size gets too small to judge.
+_DENSE_SCREEN_DPR = 1.5
+
+
+def default_thumbnail_size(dpr: float) -> int:
+    """Thumbnail size for a profile that never chose one, on a screen scaled by *dpr*.
+
+    Tiles are sized in physical pixels. 256 shows several photos per row on an
+    ordinary screen (512 left a single column beside the side panels); a dense
+    screen needs twice as many pixels for a tile of the same visible size.
+    """
+    return 512 if dpr >= _DENSE_SCREEN_DPR else DEFAULT_THUMBNAIL_SIZE
 
 
 def resolve_thumbnail_size(stored, *, default: int = DEFAULT_THUMBNAIL_SIZE):
@@ -85,6 +97,11 @@ def tile_grid_layout(
     cell = base_tile * draw_scale + padding / safe_dpr
     cols = max(1, int(view_width // cell)) if cell > 0 else 1
     return draw_scale, cell, cols
+
+
+def centred_margin(view_width: float, cols: int, cell: float, gap: float) -> float:
+    """Left margin that centres *cols* cells (the last one without its *gap*) in the view."""
+    return max(0.0, (view_width - (cols * cell - gap)) / 2)
 
 
 def clamp_grid_offset(

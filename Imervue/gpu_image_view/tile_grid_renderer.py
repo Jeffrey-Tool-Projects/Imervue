@@ -40,23 +40,31 @@ from OpenGL.GL import (
 import time
 
 from Imervue.gpu_image_view.texture_upload import prepare_rgba, upload_rgba_texture
-from Imervue.gpu_image_view.tile_focus import focus_ring_active, focus_tile_rect
+from Imervue.gpu_image_view.tile_focus import focus_ring_active
 from Imervue.gpu_image_view.tile_textures import UploadBudget
 from Imervue.gpu_image_view.tile_viewport import base_tile_size, viewport_for
 from Imervue.gpu_image_view.view_animator import THUMB_FADE_MS, fade_opacity
+from Imervue.system.themes import active_colours, rgb_floats
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+    from Imervue.gpu_image_view.tile_viewport import TileViewport
 
 # Default layout base when no thumbnail size and no cache sample exist.
 # Selection-marker geometry (blue check circle in the tile corner).
 _MARKER_CIRCLE_RADIUS = 9
 _MARKER_CIRCLE_SEGMENTS = 32
 _TWO_PI = 2.0 * 3.1415926
-# Keyboard-focus ring — warm amber so it reads distinctly from the blue
-# selection marker even when the focused tile is also selected.
-_FOCUS_COLOR = (1.0, 0.78, 0.16, 1.0)
 _FOCUS_BORDER_WIDTH = 3
+
+
+def _paint_colour(role: str, alpha: float = 1.0) -> tuple[float, float, float, float]:
+    """A theme colour as OpenGL floats.
+
+    ``accent`` marks the selection and ``focus`` (the warm one) the keyboard
+    cursor, so the two stay apart on a tile that is both.
+    """
+    return (*rgb_floats(getattr(active_colours(), role)), alpha)
 
 
 class TileGridRenderer:  # pragma: no cover - GL drawing path
@@ -78,17 +86,14 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
         if x1 <= 0 or x0 >= vw or y1 <= 0 or y0 >= vh:
             return False
         renderer = self._view.renderer
-        renderer.draw_colored_rect((x0, y0, x1, y1), (0.14, 0.14, 0.14, 1.0), filled=True)
-        renderer.draw_colored_rect((x0, y0, x1, y1), (0.28, 0.28, 0.28, 1.0), filled=False)
+        renderer.draw_colored_rect((x0, y0, x1, y1), _paint_colour("surface"), filled=True)
         self._view.placeholder_rects.append((x0, y0, x1, y1))
         return True
 
-    def _draw_single(self, i: int, path: str, cols: int, cell: float,
-                     scaled_tile: float, vw: int, vh: int) -> None:
+    def _draw_single(self, i: int, path: str, viewport: TileViewport, vw: int, vh: int) -> None:
         view = self._view
-        row, col = divmod(i, cols)
-        x0 = col * cell + view.grid_offset_x
-        y0 = row * cell + view.grid_offset_y
+        scaled_tile = viewport.box
+        x0, y0 = viewport.origin(i)
         # 存在檢查不在這裡做 I/O — offline_paths 由背景掃描與 worker 錯誤
         # 回報維護（tile_loader），paint 路徑只查記憶體中的 set。
         if path in view.offline_paths:
@@ -103,15 +108,15 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
             self._draw_placeholder(x0, y0, scaled_tile, vw, vh)
             return
         img_data = view.tile_cache[path]
-        x1 = x0 + img_data.shape[1] * view._tile_draw_scale
-        y1 = y0 + img_data.shape[0] * view._tile_draw_scale
+        box_x, box_y = x0, y0
+        x0, y0, x1, y1 = viewport.image_rect(i, img_data.shape)
         if x1 <= 0 or x0 >= vw or y1 <= 0 or y0 >= vh:
             return
         view.tile_rects.append((x0, y0, x1, y1, path))
         budget = getattr(self, "_upload_budget", None)
         if (budget is not None and path not in view.tile_textures
                 and not budget.allow(getattr(img_data, "nbytes", 0))):
-            self._draw_placeholder(x0, y0, scaled_tile, vw, vh)
+            self._draw_placeholder(box_x, box_y, scaled_tile, vw, vh)
             return
         if not view._ensure_tile_texture(path, img_data):
             return
@@ -137,18 +142,19 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
             return
         glDisable(GL_TEXTURE_2D)
         glLineWidth(1)
+        edge = _paint_colour("border")
         for x0, y0, x1, y1, _path in view.tile_rects:
-            view.renderer.draw_colored_rect((x0, y0, x1, y1), (0.3, 0.3, 0.3, 1.0), filled=False)
+            view.renderer.draw_colored_rect((x0, y0, x1, y1), edge, filled=False)
         glEnable(GL_TEXTURE_2D)
 
     def _draw_selection_marker(self, x0, y0, x1, y1) -> None:
-        # 藍色粗邊框
-        glColor4f(0.18, 0.5, 1.0, 1.0)
+        # 主色粗邊框
+        glColor4f(*_paint_colour("accent"))
         glBegin(GL_LINE_LOOP)
         for (vx, vy) in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             glVertex2f(vx, vy)
         glEnd()
-        # 右上藍色圓 + 勾
+        # 右上主色圓 + 勾
         cx, cy = x1 - 12, y0 + 12
         glBegin(GL_TRIANGLE_FAN)
         glVertex2f(cx, cy)
@@ -157,7 +163,7 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
             glVertex2f(cx + _MARKER_CIRCLE_RADIUS * np.cos(angle),
                        cy + _MARKER_CIRCLE_RADIUS * np.sin(angle))
         glEnd()
-        glColor4f(1.0, 1.0, 1.0, 1.0)
+        glColor4f(*_paint_colour("accent_text"))
         glLineWidth(2.5)
         glBegin(GL_LINES)
         glVertex2f(cx - 4, cy)
@@ -183,23 +189,21 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
         glColor4f(1, 1, 1, 1)
         glLineWidth(1)
 
-    def _draw_focus_marker(self, cols: int, cell: float,
-                           scaled_tile: float, vw: int, vh: int) -> None:
+    def _draw_focus_marker(self, viewport: TileViewport, vw: int, vh: int) -> None:
         view = self._view
         idx = view.focused_tile_index
         if not focus_ring_active(getattr(view, "focus_ring_visible", False),
                                  idx, len(view.model.images)):
             return
-        rect = focus_tile_rect(idx, cols, cell, scaled_tile,
-                               view.grid_offset_x, view.grid_offset_y)
-        x0, y0, x1, y1 = rect
+        x0, y0 = viewport.origin(idx)
+        x1, y1 = x0 + viewport.box, y0 + viewport.box
         if x1 < 0 or x0 > vw or y1 < 0 or y0 > vh:
             return
         glDisable(GL_TEXTURE_2D)
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
         glLineWidth(_FOCUS_BORDER_WIDTH)
-        glColor4f(*_FOCUS_COLOR)
+        glColor4f(*_paint_colour("focus"))
         glBegin(GL_LINE_LOOP)
         for (vx, vy) in ((x0, y0), (x1, y0), (x1, y1), (x0, y1)):
             glVertex2f(vx, vy)
@@ -222,14 +226,14 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
         glDisable(GL_TEXTURE_2D)
         glEnable(GL_BLEND)
         glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA)
-        # 淡藍填充
-        glColor4f(0.18, 0.5, 1.0, 0.08)
+        # 淡主色填充
+        glColor4f(*_paint_colour("accent", 0.12))
         glBegin(GL_QUADS)
         for (vx, vy) in corners:
             glVertex2f(vx, vy)
         glEnd()
-        # 藍色粗框
-        glColor4f(0.18, 0.5, 1.0, 1.0)
+        # 主色粗框
+        glColor4f(*_paint_colour("accent"))
         glLineWidth(3)
         glBegin(GL_LINE_LOOP)
         for (vx, vy) in corners:
@@ -259,8 +263,6 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
 
         images = view.model.images
         view._tile_draw_scale = viewport.draw_scale
-        cell, cols = viewport.cell, viewport.cols
-        scaled_tile = viewport.base * view._tile_draw_scale
         view.tile_rects = []
         # Placeholders for tiles whose thumbnail hasn't arrived yet — rendered
         # as dark squares so the grid layout is visible immediately. Stored in
@@ -274,13 +276,13 @@ class TileGridRenderer:  # pragma: no cover - GL drawing path
         vw, vh = view.width(), view.height()
         self._upload_budget = UploadBudget()
         for i in viewport.indices():
-            self._draw_single(i, images[i], cols, cell, scaled_tile, vw, vh)
+            self._draw_single(i, images[i], viewport, vw, vh)
         if self._upload_budget.deferred:
             view.update()       # the tiles over this frame's budget upload next frame
 
         self._draw_grid_borders()
         self._draw_selection_overlay()
-        self._draw_focus_marker(cols, cell, scaled_tile, vw, vh)
+        self._draw_focus_marker(viewport, vw, vh)
         self._draw_drag_rect()
         if getattr(view, "_tile_queue", None) is not None:
             from Imervue.gpu_image_view.tile_loader import pump_thumbnail_workers

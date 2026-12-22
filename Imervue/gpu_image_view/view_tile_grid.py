@@ -105,19 +105,6 @@ class ViewTileGridMixin:
     def _clamp_grid_scroll(self) -> None:
         """Hold the thumbnail-wall scroll within its content so the wheel /
         middle-drag can't flick the grid into empty space above the first row
-        or below the last. Recomputes the live layout (cols / cell depend on
-        the widget width, thumbnail size and DPR) so the bound always matches
-        what the renderer draws this frame."""
-        from Imervue.gpu_image_view.tile_layout import (
-            clamp_grid_offset,
-            tile_grid_layout,
-        )
-        base_tile = self._tile_renderer.base_size()
-        draw_scale, cell, cols = tile_grid_layout(
-            self.width(), base_tile, self.tile_scale,
-            self.tile_padding, self.devicePixelRatio(),
-        )
-        self.grid_offset_y = clamp_grid_offset(
-            self.grid_offset_y, len(self.model.images), cols, cell,
-            base_tile * draw_scale, self.height(),
-        )
+        or below the last, for the layout the renderer draws right now."""
+        from Imervue.gpu_image_view.tile_viewport import clamp_wall_scroll
+        clamp_wall_scroll(self)

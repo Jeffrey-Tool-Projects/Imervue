@@ -302,23 +302,26 @@ def _wall_view(context, surface, count: int):
     from Imervue.gpu_image_view import tile_textures
     from Imervue.gpu_image_view.gl_renderer import GLRenderer
     from Imervue.gpu_image_view.tile_layout import tile_grid_layout
+    from Imervue.gpu_image_view.tile_viewport import viewport_for
     renderer = GLRenderer()
     renderer.init()
     renderer.set_ortho(1920, 1080)
     images = [f"image-{i}" for i in range(count)]
-    _, cell, cols = tile_grid_layout(1920, 256, 1, 8, 1)
+    _, _cell, cols = tile_grid_layout(1920, 256, 1, 8, 1)
     first = (count // (2 * cols)) * cols
     array = np.full((256, 256, 4), 255, dtype=np.uint8)
     view = SimpleNamespace(
         model=SimpleNamespace(images=images),
         tile_cache={path: array.copy() for path in images[max(0, first - cols):first + cols * 7]},
         thumbnail_size=256, tile_scale=1, tile_padding=8,
-        grid_offset_x=0, grid_offset_y=-(first // cols) * cell,
+        grid_offset_x=0, grid_offset_y=0,
         width=lambda: 1920, height=lambda: 1080, devicePixelRatio=lambda: 1,
         tile_textures={}, _tile_tex_sizes={}, _vram_usage=0, _vram_limit=64 * 1024 * 1024,
         _tile_uploader=None, renderer=renderer, _tile_load_times={}, offline_paths=set(),
         tile_selection_mode=False, focused_tile_index=-1,
         _drag_selecting=False, _drag_start_pos=None, _drag_end_pos=None)
+
+    view.grid_offset_y = -(first // cols) * viewport_for(view).pitch
 
     @contextlib.contextmanager
     def current():

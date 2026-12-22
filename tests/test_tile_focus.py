@@ -1,8 +1,8 @@
 """Tests for the pure thumbnail-wall keyboard-focus helpers.
 
-These exercise the focus-cursor movement, the scroll-to-reveal math, and the
-focused-tile rectangle without any Qt widget or GL context — they are the
-deterministic core behind the grid's arrow-key navigation.
+These exercise the focus-cursor movement and the scroll-to-reveal math without
+any Qt widget or GL context — they are the deterministic core behind the
+grid's arrow-key navigation.
 """
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ from Imervue.gpu_image_view.tile_focus import (
     RIGHT,
     UP,
     focus_ring_active,
-    focus_tile_rect,
     next_focus_index,
     scroll_offset_to_reveal,
 )
@@ -116,17 +115,3 @@ class TestScrollOffsetToReveal:
     def test_non_positive_cols_safe(self):
         # cols→1 → index 2 is row 2 → top=200, bottom=300, exactly fits.
         assert scroll_offset_to_reveal(2, 0, 100, 100, 0, 300) == 0
-
-
-class TestFocusTileRect:
-    def test_rect_for_index(self):
-        # cols=3, cell=100, extent=90, offsets (10, 20). index 4 → row1 col1.
-        rect = focus_tile_rect(4, 3, 100, 90, 10, 20)
-        assert rect == (110, 120, 200, 210)
-
-    def test_none_when_unfocused(self):
-        assert focus_tile_rect(NO_FOCUS, 3, 100, 90, 0, 0) is None
-
-    def test_non_positive_cols_safe(self):
-        # cols→1 → index 2 is row 2 col 0.
-        assert focus_tile_rect(2, 0, 100, 90, 0, 0) == (0, 200, 90, 290)

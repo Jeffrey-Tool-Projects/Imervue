@@ -39,6 +39,7 @@ def painter(monkeypatch):
     _Painter.log = []
     monkeypatch.setattr(mod, "QPainter", _Painter)
     monkeypatch.setattr("PySide6.QtGui.QOpenGLContext", _LiveContext)
+    monkeypatch.setattr(mod, "glClearColor", lambda *_rgba: None)
     return _Painter
 
 
