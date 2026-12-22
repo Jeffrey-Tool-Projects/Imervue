@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import contextlib
 import subprocess
 import sys
 from dataclasses import fields
@@ -151,3 +152,38 @@ def test_elsewhere_the_folder_is_used_as_it_is(monkeypatch, tmp_path):
     monkeypatch.setattr(make_intro.sys, "platform", "linux")
     with make_intro.sample_drive(tmp_path) as place:
         assert place == tmp_path
+
+
+# ---- one process per film -------------------------------------------------------------------
+@pytest.mark.parametrize("ends", [0, 0xC0000409])
+def test_a_film_leaves_nothing_behind_however_it_ends(monkeypatch, tmp_path, ends):
+    commands, drives = [], []
+
+    @contextlib.contextmanager
+    def drive(folder):
+        yield folder
+        drives.append(folder)
+
+    def run(command, **_options):
+        commands.append(command)
+        scratch = make_intro.Path(command[command.index("--inside") + 1])
+        assert (scratch / "shelf").is_dir()
+        (scratch / "left open.db").write_bytes(b"x")
+        return subprocess.CompletedProcess(command, ends)
+
+    monkeypatch.setattr(make_intro, "sample_drive", drive)
+    monkeypatch.setattr(make_intro.subprocess, "run", run)
+    monkeypatch.setattr(make_intro.tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(make_intro.sys, "argv", ["make_intro.py", "--language", "en", "ja", "--draft"])
+    assert make_intro.main() == (1 if ends else 0)
+    assert [command[command.index("--language") + 1] for command in commands] == ["en", "ja"]
+    assert all("--draft" in command for command in commands)
+    assert len(drives) == 2 and list(tmp_path.iterdir()) == []
+
+
+def test_a_finished_film_ends_its_process_at_once_and_well():
+    code = ("import sys, atexit; sys.path.insert(0, 'scripts'); atexit.register(print, 'late');"
+            "import make_intro; make_intro.end_process(); print('still here')")
+    done = subprocess.run([sys.executable, "-c", code], cwd=make_intro.ROOT, check=False,
+                          capture_output=True, text=True, timeout=60)
+    assert (done.returncode, done.stdout) == (0, "")

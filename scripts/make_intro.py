@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import ctypes
 import json
 import math
 import os
@@ -226,6 +227,15 @@ def make_loop(ffmpeg: str, film: Path, target: Path, starts: dict[str, float]) -
                     "-compression_level", "4", "-an", str(target)], check=True)
 
 
+def end_process() -> None:
+    """End this process at once: the window's own shutdown asks questions nobody answers."""
+    if sys.platform == "win32":
+        # os._exit lets every library say goodbye first, and the media ones may wait forever.
+        kernel = ctypes.WinDLL("kernel32")
+        kernel.TerminateProcess(ctypes.c_void_p(-1), 0)
+    os._exit(0)
+
+
 def film_one(code: str, options: argparse.Namespace) -> None:
     """Film one language in this process."""
     from imageio_ffmpeg import get_ffmpeg_exe
@@ -238,37 +248,49 @@ def film_one(code: str, options: argparse.Namespace) -> None:
     (images / code).mkdir(parents=True, exist_ok=True)
     ffmpeg = get_ffmpeg_exe()
     fps = 6 if options.draft else FPS
-    with tempfile.TemporaryDirectory(prefix="imervue-intro-", ignore_cleanup_errors=True) as name:
-        scratch = Path(name)
-        shelf = scratch / "shelf"
-        if options.photos:
-            make_photos(options.photos / ALBUM)
-            shutil.copytree(options.photos / ALBUM, shelf / ALBUM)
-        else:
-            make_photos(shelf / ALBUM)
-        with sample_drive(shelf) as drive:
-            photos = sorted((drive / ALBUM).glob("*.jpg"))
-            clip = sample_video(ffmpeg, photos, drive / "Evening walk.mp4")
-            app, window = start_program(scratch, drive / ALBUM, words)
-            from intro_scenes import Film
-            from intro_stage import Encoder, Stage
-            target = video / f"intro_{code}.mp4"
-            encoder = Encoder(ffmpeg, target, fps, draft=options.draft)
-            stage = Stage(app, window, encoder, fps=fps, font=words.font)
-            film = Film(stage, words, photos, clip, REPOSITORY)
-            film.play(options.scene)
-            encoder.close()
-            print(f"{target.name}: {stage.now:.1f} s, {target.stat().st_size / 1e6:.1f} MB")
-        if not options.draft:
-            make_loop(ffmpeg, target, images / f"intro_{code}.webp", film.starts)
-        if options.pictures:
-            for picture, image in stage.stills.items():
-                small = image.scaledToWidth(
-                    PICTURE_WIDTH, Qt.TransformationMode.SmoothTransformation)
-                if not small.save(str(images / code / f"{picture}.webp"), "WEBP", 90):
-                    raise OSError(f"could not write the picture {picture}")
+    scratch, drive = options.inside
+    shelf = scratch / "shelf"
+    if options.photos:
+        make_photos(options.photos / ALBUM)
+        shutil.copytree(options.photos / ALBUM, shelf / ALBUM)
+    else:
+        make_photos(shelf / ALBUM)
+    photos = sorted((drive / ALBUM).glob("*.jpg"))
+    clip = sample_video(ffmpeg, photos, drive / "Evening walk.mp4")
+    app, window = start_program(scratch, drive / ALBUM, words)
+    from intro_scenes import Film
+    from intro_stage import Encoder, Stage
+    target = video / f"intro_{code}.mp4"
+    encoder = Encoder(ffmpeg, target, fps, draft=options.draft)
+    stage = Stage(app, window, encoder, fps=fps, font=words.font)
+    film = Film(stage, words, photos, clip, REPOSITORY)
+    film.play(options.scene)
+    encoder.close()
+    print(f"{target.name}: {stage.now:.1f} s, {target.stat().st_size / 1e6:.1f} MB")
+    if not options.draft:
+        make_loop(ffmpeg, target, images / f"intro_{code}.webp", film.starts)
+    if options.pictures:
+        for picture, image in stage.stills.items():
+            small = image.scaledToWidth(PICTURE_WIDTH, Qt.TransformationMode.SmoothTransformation)
+            if not small.save(str(images / code / f"{picture}.webp"), "WEBP", 90):
+                raise OSError(f"could not write the picture {picture}")
     sys.stdout.flush()
-    os._exit(0)     # the window's own shutdown asks questions nobody is there to answer
+    end_process()
+
+
+def film_apart(code: str, arguments: list[str]) -> int:
+    """Film one language in a process of its own; returns its exit code.
+
+    The scratch profile and the drive letter are this process's, so they go away
+    however that one ends.
+    """
+    with tempfile.TemporaryDirectory(prefix="imervue-intro-", ignore_cleanup_errors=True) as name:
+        shelf = Path(name) / "shelf"
+        shelf.mkdir()
+        with sample_drive(shelf) as drive:
+            return subprocess.run(
+                [sys.executable, __file__, *arguments, "--language", code,
+                 "--inside", name, str(drive)], check=False).returncode
 
 
 def main() -> int:
@@ -280,14 +302,14 @@ def main() -> int:
     parser.add_argument("--pictures", action="store_true", help="write the pictures as well")
     parser.add_argument("--draft", action="store_true", help="few, rough pictures")
     parser.add_argument("--scene", nargs="*", help="only these scenes")
+    parser.add_argument("--inside", nargs=2, type=Path, help=argparse.SUPPRESS)
     options = parser.parse_args()
-    if len(options.language) == 1:
+    if options.inside:
         os.environ["QT_SCALE_FACTOR"] = str(1920 / 1280)     # a pixel of the film each
         film_one(options.language[0], options)
         return 0
     rest = [part for part in sys.argv[1:] if part not in options.language and part != "--language"]
-    return max(subprocess.run([sys.executable, __file__, "--language", code, *rest],
-                              check=False).returncode for code in options.language)
+    return 1 if any([film_apart(code, rest) for code in options.language]) else 0
 
 
 def curve(points: list[tuple[float, float]], steps: int = 24) -> list[tuple[float, float]]:
