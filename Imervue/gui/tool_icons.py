@@ -123,3 +123,13 @@ def tool_icon(tool: str, *, quiet: bool = False) -> QIcon:
     marks without the accent (``quiet="true"``).
     """
     return QIcon(_ToolIconEngine(tool, quiet))
+
+
+# Annotation tools drawn with the glyph another tool already has.
+_ANNOTATION_GLYPHS = {"select": "select_rect", "rect": "shape_rect", "ellipse": "shape_ellipse",
+                      "line": "shape_line", "freehand": "brush"}
+
+
+def annotation_icon(tool: str) -> QIcon:
+    """The icon of an annotation tool, the same in Modify and the annotation window."""
+    return tool_icon(_ANNOTATION_GLYPHS.get(tool, tool))

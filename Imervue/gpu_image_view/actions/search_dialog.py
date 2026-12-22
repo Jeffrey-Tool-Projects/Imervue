@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt, QSize
-from PySide6.QtGui import QTextDocument, QPainter, QAbstractTextDocumentLayout
+from PySide6.QtGui import QAbstractTextDocumentLayout, QGuiApplication, QPainter, QTextDocument
 from PySide6.QtWidgets import (
     QDialog, QVBoxLayout, QHBoxLayout, QLineEdit, QListWidget,
     QListWidgetItem, QLabel, QPushButton, QStyledItemDelegate, QStyle,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gui.muted_text import hint_style
 from Imervue.gpu_image_view.tile_viewport import scroll_to_tile
+from Imervue.gui.muted_text import muted_text_color
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 
@@ -100,7 +101,8 @@ def _highlight_html(name: str, keyword: str) -> str:
     pre = _escape(name[:idx])
     hit = _escape(name[idx:idx + len(keyword)])
     post = _escape(name[idx + len(keyword):])
-    return f"{pre}<b style='color:#ffcc66'>{hit}</b>{post}"
+    colour = QGuiApplication.palette().link().color().name()
+    return f"{pre}<b style='color:{colour}'>{hit}</b>{post}"
 
 
 def _escape(s: str) -> str:
@@ -200,7 +202,7 @@ class ImageSearchDialog(QDialog):
             name_html = _highlight_html(name, keyword)
             if parent:
                 display_html = (
-                    f"{name_html} <span style='color:#777'>"
+                    f"{name_html} <span style='color:{muted_text_color()}'>"
                     f"({_escape(parent)})</span>"
                 )
             else:

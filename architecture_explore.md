@@ -68,28 +68,28 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 984 | 180,895 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,798 |
-| `Imervue/gui/` | 276 | 44,129 |
+| `tests/` | 986 | 181,053 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,805 |
+| `Imervue/gui/` | 278 | 44,208 |
 | `Imervue/image/` | 154 | 16,381 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,656 |
-| `Imervue/multi_language/` | 9 | 18,047 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,661 |
+| `Imervue/multi_language/` | 9 | 18,067 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
-| `Imervue/menu/` | 27 | 4,447 |
+| `Imervue/menu/` | 27 | 4,448 |
 | `Imervue/` 根層 | 17 | 2,224 |
 | `Imervue/plugin/` | 24 | 3,526 |
-| `Imervue/system/` | 40 | 4,299 |
+| `Imervue/system/` | 40 | 4,300 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,988 |
-| `plugins/`（19 個外掛） | 94 | 17,059 |
+| `plugins/`（19 個外掛） | 94 | 17,063 |
 | `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,090** | **371,734** |
+| **總計** | **2,094** | **372,009** |
 
-其中 `Imervue/` 套件本身 998 檔 / 171,550 行。
+其中 `Imervue/` 套件本身 1000 檔 / 171,663 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -261,7 +261,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `rigora_integration.py` | 103 | 選用 Rigora 套件的宿主橋接：初始化設定、一次匯入舊偏好、同步語言、連接背景工作登錄及關閉時儲存；缺少套件時提供安裝提示；`RIGORA_REQUIREMENT`／`RIGORA_INSTALL_ARGS` 固定 App 內安裝的來源（公開 GitHub 儲存庫 v0.1.1 commit 的原始碼壓縮檔，`--no-deps`，因為 Rigora 的相依都已是 Imervue 的相依；凍結版若讓 pip 解相依，會在 `lib/site-packages` 放第二份 PySide6 蓋過內建版）、`rigora_available()` 清 finder 快取後重試 import；開啟 Rigora 分頁時一併套用主程式語言與 UI 縮放（`sync_host_ui_scale`） |
 | `release_notes.py` | 130 | What's-New 對話框的版本說明資料；`current_app_version()` 也查 `Imervue_dev`，`seen_marker()`（執行中版本與最新說明取較新者）存為已看過，原始碼執行或 dev 版不會每次啟動都跳出 |
 | `themes.py` | 179 | 內建配色主題：`modern_dark`（預設）、`modern_light`、`default`（系統外觀）、Dracula、Nord、Solarized 深／淺；除系統外觀外都是同一份 QSS 換一組 `ThemeColours`。`apply_theme` 套 Fusion + 調色盤 + QSS + 控制項圖示，回到系統外觀時還原啟動時的 style 與調色盤；`active_colours()` / `rgb_floats()` 給 OpenGL 與 QPainter 手繪的地方取目前主題的顏色；`offer_modern_theme` 把仍在系統外觀的設定檔一次性換成預設主題；`theme_label` 取翻譯後的名稱 |
-| `modern_theme.py` | 248 | 所有主題共用的外觀：`ThemeColours` 色票（含照片畫布 `canvas` 與鍵盤焦點 `focus`；Modern 兩組為中性灰，不影響判斷照片色彩）、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（分頁底線、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；QComboBox / QSpinBox 交給 `theme_controls.py`，因為 QSS 邊框會讓箭頭變空白） |
+| `modern_theme.py` | 249 | 所有主題共用的外觀：`ThemeColours` 色票（含照片畫布 `canvas` 與鍵盤焦點 `focus`；Modern 兩組為中性灰，不影響判斷照片色彩）、`build_palette()`（Fusion 用的 `QPalette`，停用文字用 muted）、`build_stylesheet()`（分頁底線、dock 標題、捲軸、輸入框、按鈕；長度用 `em` 所以跟著 UI 縮放；QComboBox / QSpinBox 交給 `theme_controls.py`，因為 QSS 邊框會讓箭頭變空白） |
 | `theme_controls.py` | 148 | 主題色的核取方塊、下拉、數字欄位與關閉鈕：`write_control_icons` 把線條圖示寫成 SVG 到 `user_data_dir()/theme`（檔名帶內容雜湊，已存在就不重寫），`themed_controls` 回傳接在主題 QSS 後的規則；資料夾寫不進去時記 log 並維持 Fusion 原樣 |
 | `ui_font.py` | 62 | 介面字型：Windows 上拉丁字用 Segoe UI、各語言配自己的 CJK 字型，啟動時（UI 縮放之前）把過小的系統字級提到 `BASE_POINT_SIZE`；切換語言時 `set_font_families` 只換字型不改字級；macOS / Linux 維持桌面字型 |
 | `best_effort.py` | 29 | `best_effort(step)`：不中斷呼叫端地執行一段收尾步驟，失敗時以 warning 帶 traceback 記錄（取代無聲的 `suppress(Exception)`） |
@@ -578,13 +578,13 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `select.py` | 232 | 上下張切換（含 wrap-around toast）、跳到上/下一個有圖的兄弟資料夾（和資料夾樹同一個順序：自然排序、略過隱藏資料夾）、框選圖磚；`selected_in_view_order` / `selection_or_all` 依瀏覽順序回傳選取（`selected_tiles` 是 set） |
 | `batch_ops.py` | 290 | 批次重新命名（經 `batch_rename.rename_files`）/ 移動 / 複製（經 `file_transfer.transfer_into`，不覆蓋）/ 旋轉（逐檔走 `lossless_rotate`） |
 | `compare_dialog.py` | 235 | 圖片比對：並排(2/4)、疊加(alpha)、差異(gain-boost)、A\|B 分割；`CompareDialog` 建構挑選面板與分頁、選取檢查與 `_warn`，`open_compare_dialog` 入口；仍是檢視與影像運算各名稱的匯入位置 |
-| `compare_dialog_image_label.py` | 122 | `_ImageLabel`：比對用的單張檢視，等比縮放置中、滾輪縮放、拖曳平移並發出 `view_changed` 讓並排圖磚同步 |
-| `compare_dialog_split_label.py` | 119 | `_SplitLabel`：A\|B 分割檢視，可拖曳分隔線（`split_changed`）與把手繪製 |
+| `compare_dialog_image_label.py` | 124 | `_ImageLabel`：比對用的單張檢視，等比縮放置中、滾輪縮放、拖曳平移並發出 `view_changed` 讓並排圖磚同步 |
+| `compare_dialog_split_label.py` | 120 | `_SplitLabel`：A\|B 分割檢視，可拖曳分隔線（`split_changed`）與把手繪製 |
 | `compare_dialog_math.py` | 79 | 比對影像運算：長邊上限的 RGBA 載入、`compute_overlay`、`compute_difference`、ndarray → QImage 複製 |
 | `compare_dialog_modes.py` | 115 | `CompareModesMixin`：並排（含縮放/平移同步）、疊加、差異、分割四種模式與其滑桿處理 |
 | `slideshow.py` | 295 | 幻燈片播放控制器 + 對話框（記住間隔與淡入淡出；從縮圖牆的選取或焦點縮圖開始；Space 暫停／繼續，`toggle_slideshow_pause`） |
 | `animation_player.py` | 341 | GIF / APNG / Animated WebP 播放器；只有 `_ANIMATED_FORMATS`（GIF、PNG、WebP、AVIF、JXL）會播放，多頁 TIFF（`_PAGED_FORMATS`）是 `paged`：不播放、用逐格鍵翻頁、OSD 顯示「第 2/5 頁」（`anim_indicator_text`），其他 Pillow 回報多格的檔案（相機 JPEG 的 MPF 預覽被開成 MPO、PSD 的圖層）不當動畫；APNG 的預設影像（Pillow 的第 0 格、`default_image`）不播放，逐格與串流都從第 1 格起算（`_first`），載入後先把第一格放上畫面；每格和靜態圖一樣經 `to_eight_bit` 與 `to_srgb`；解碼後超過 `_DECODED_FRAMES_BUDGET`（512 MB）就改為串流：留住檔案位元組（BytesIO，不鎖檔），播到哪格才解哪格，只快取最後一格 |
-| `search_dialog.py` | 272 | 檔名即時搜尋 |
+| `search_dialog.py` | 274 | 檔名即時搜尋 |
 | `goto_dialog.py` | 96 | Ctrl+G 跳至第 N 張 |
 | `keyboard_actions.py` | 343 | 鍵盤快捷動作實作（Ctrl+C 複製檢視器顯示的金字塔底層，沒有時才解碼檔案；評分 `rate_current_image` 與我的最愛 `toggle_favorite` 作用在 `resolve_cull_targets` 的照片上，全都已是那個狀態時清除；兩者都可用 `targets=` 指定照片） |
 | `lossless_rotate.py` | 117 | 90° 旋轉檔案：JPEG 只改 EXIF 轉向標籤（`jpeg_orientation`，不需 piexif、其餘位元組不變）；其他格式從檢視器看到的影像轉後原子重存，以 `in_place_save.carried_save_kwargs` 帶回 metadata 與壓縮設定；RAW、多影格等無法完整寫回的檔案拒絕處理；經 `recipe_store.carry_recipe` 讓 Modify recipe 跟著轉（`recipe.turned_with_file`） |
@@ -655,7 +655,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-276 個檔、44,129 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+278 個檔、44,208 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -663,7 +663,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | --- | ---: | --- |
 | `develop_panel.py` | 402 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
 | `develop_annotation_drafts.py` | 94 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解依圖片保留，畫布換圖時暫存、回到該圖時放回；覆寫／裁切後忘記、另存副本後在改動前算已存、刪圖時丟棄；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時直接寫入仍在防抖中的調整 |
-| `develop_drawing_tools.py` | 210 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
+| `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
 | `develop_canvas_lifecycle.py` | 222 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
 | `develop_unified_undo.py` | 94 | `UnifiedUndoMixin`：Modify 的單一復原順序——監看畫布筆畫 undo stack 與配方 commit，Ctrl+Z／Ctrl+Y（畫布的 `undo_handler`／`redo_handler`）依先後取回最新的一筆；各區自己的 Undo 按鈕也會被記錄 |
 | `edit_history.py` | 55 | `EditHistory`：兩種編輯（筆畫／配方）依序的純紀錄（pushed／undone／redone／reset） |
@@ -692,7 +692,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `annotation_drawing.py` | 418 | `AnnotationDrawingMixin`：各種標註與九種筆刷的 QPainter 繪製、選取控點、裁切遮罩；`HANDLE_SIZE` |
 | `annotation_crop.py` | 172 | `AnnotationCropMixin`：裁切工具的比例、控點命中與拖曳；`handle_cursor()` |
 | `annotation_destructive.py` | 252 | `AnnotationDestructiveMixin` + `_BakeDestructiveCommand`：先解析完整品質，再顯示馬賽克／模糊強度對話框、區域預覽與烘焙進底圖 |
-| `annotation_dialog.py` | 818 | macOS Preview 式標註對話框（只剩剪貼簿影像與沒有 Modify 分頁時使用；`annotate_in_modify` 把 E／Annotate 導到 Modify 分頁；編輯器版面、工具、快捷鍵、狀態列）；左側工具鈕與兩側面板寬度依標籤與 UI 縮放計算，不再寫死像素 |
+| `annotation_dialog.py` | 813 | macOS Preview 式標註對話框（只剩剪貼簿影像與沒有 Modify 分頁時使用；`annotate_in_modify` 把 E／Annotate 導到 Modify 分頁；編輯器版面、工具、快捷鍵、狀態列）；左側工具鈕與兩側面板寬度依標籤與 UI 縮放計算，不再寫死像素 |
 | `annotation_file_actions.py` | 202 | `AnnotationFileActionsMixin`：標註的存檔／另存（`.tmp` 原子寫入；寫回原檔時經 `save_over_source` 保留 metadata）；模組層 `ask_save_as_path`（無法寫出的副檔名補 `.png`）/ `write_annotated` 也供 Modify 分頁在 RAW／HEIC／多影格上改存副本、複製到剪貼簿、存／讀 `.imervue_annot.json` 專案 |
 | `dialog_rows.py` | 246 | 批次／資料夾／單張工具對話框共用的列與路徑挑選：`save_path_into()` / `open_path_into()`（檔案對話框選到的路徑寫入輸入框；`save_path_into` 也回傳它，取消時回傳 None）、`may_replace()`（目標已存在又不是存檔對話框確認過的，經 `ask_to_replace()` 問要不要取代，預設不取代）、`PathListConfirmation` / `confirm_paths()`（逐一列出檔案、預設取消的確認，永久刪除用）、`confirm_once(parent, key, title, text)`（帶「不再詢問」的是／否確認，Yes 且勾選才記入 `skipped_confirmations`，`reset_skipped_confirmations()` 全部重問；測試以 `_ask_with_dont_ask_again` 自動回答）、`confirm(parent, title, text)`（刪除、清空、覆寫前的是／否確認，預設「否」；Qt 自己會把「是」設成預設，所有 `QMessageBox.question` 都要指定預設按鈕，`test_questions_default_to_no` 守著）、`image_save_filter()`（PNG / JPEG / TIFF 存檔篩選）；`path_browse_row()`（路徑輸入框＋瀏覽…）、`folder_picker_row()`（再加前置標籤）、`quality_slider()`（「品質：N」標籤＋0–100 滑桿）、`action_button_row()`（靠右按鈕列）；檔案對話框與顯示切換由呼叫端負責 |
 | `color_swatch.py` | 46 | `ColorSwatchButton`：以目前顏色填滿的按鈕，點擊開啟 `QColorDialog`，`rgb()` 讀回（邊框與說明文字對話框用） |
@@ -702,7 +702,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_filter_bar.py` | 284 | 獨立圖片篩選：平時只有一行（名稱搜尋、「更多篩選」、Missing、張數），「更多篩選」展開第二排標籤／評分／日期並記住（`set_expanded`）；日期欄附日曆，`pick_date`；Missing 只在清單有遺失檔案時出現，`missing_count`／`show_missing`；可移除條件的文字過長時縮短、全文在提示；保留目前圖片提示；日期驗證與清除 |
 | `browser_empty_state.py` | 90 | BrowserEmptyState：隨檢視器 paint／resize／show 更新開始瀏覽、空資料夾與無符合圖片提示；開啟資料夾／清除篩選沿用主視窗入口，不輪詢、不改模型 |
 | `panel_scroll.py` | 26 | PanelScrollArea：受控最小尺寸與可捲動 dock；既有 QScrollArea 不重複包裝，避免巢狀捲動 |
-| `tool_icons.py` | 125 | 共享 palette-aware SVG 線條圖示引擎（`quiet=True` 選取時仍用文字色），供 Paint／Modify／Puppet 與 deep zoom 面板切換鈕使用 |
+| `tool_icons.py` | 135 | 共享 palette-aware SVG 線條圖示引擎（`quiet=True` 選取時仍用文字色），供 Paint／Modify／標註視窗（`annotation_icon`）／Puppet 與 deep zoom 面板切換鈕使用 |
+| `photo_canvas.py` | 18 | `on_photo_canvas(widget)`：把顯示圖片的元件標成照片畫布，底色由主題的 `canvas` 決定（QSS 規則在 `modern_theme.py`）；新的看圖畫面用它，不寫死底色（`tests/test_theme_colour_literals.py` 會擋） |
+| `table_cells.py` | 47 | `fit_cell_widgets(table, column)`：依儲存格內元件的實際大小與 delegate 留的邊距決定列高和欄寬，字級或介面縮放變大時不裁字；兩個快捷鍵視窗使用 |
 | `workspace_widgets.py` | 40 | WorkspaceWelcome：跟隨主題與縮放的標題、說明及主次操作卡片 |
 | `control_tooltips.py` | 135 | 共用缺漏 Tip 補齊入口（只有圖示的按鈕以 Tip 作為無障礙名稱，`_name_icon_button`）、Qt Show／ToolTip 事件濾鏡、選單與分頁走訪、生成提示的儲存與更新；保留原文，Qt 呼叫前防重入與已刪除事件接收者處理；`_widget_tip` 為欄位模組的別名（測試修補點） |
 | `control_tooltips_actions.py` | 82 | 已刪除 Qt 物件略過的 `live_call` 防護、QAction 提示（選擇／子選單／切換／動作及即時快捷鍵）與按鈕提示（清除欄位、分頁捲動、預設動作、圖示按鈕） |
@@ -757,7 +759,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_list_rows.py` | 60 | Cached image metadata and GUI-thread thumbnail conversion. |
 | `image_list_sort.py` | 67 | Sort cached rows and preserve persistent selection identity. |
 | `image_list_values.py` | 69 | Rating values, star geometry, and human-readable file sizes. |
-| `image_list_view.py` | 203 | Image-list Qt view and compatibility exports.；`remove_paths` 給刪除用：不重建、不重排 |
+| `image_list_view.py` | 204 | Image-list Qt view and compatibility exports.；`remove_paths` 給刪除用：不重建、不重排 |
 | `image_list_worker.py` | 68 | Decode detached thumbnail images away from the GUI thread. |
 | `dual_image_view.py` | 200 | 雙圖 Split / Manga / RTL；可選 max_edge 限制來源預覽，原本完整尺寸 constructor 保持相容 |
 | `exif_sidebar.py` | 439 | 圖片資訊面板（EXIF、星等元件、備註），由主視窗放進「Image Info」dock；沒有開啟圖片時只顯示說明，不列編輯鈕、星等與備註；`set_active()` 跟著 dock 的顯示狀態開關 EXIF 讀取；尺寸經 `scaled_px` 跟著 UI 縮放，顏色取自主題調色盤 |
@@ -794,14 +796,14 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 顯影 / 調色對話框（多為 `_apply_save` 外殼）
 
-`tone_curve_dialog.py`(286) · `levels_dialog.py`(167) · `channel_mixer_dialog.py`(146) ·
+`tone_curve_dialog.py`(285) · `levels_dialog.py`(167) · `channel_mixer_dialog.py`(146) ·
 `hsl_mixer_dialog.py`(132) · `split_toning_dialog.py`(111) · `gradient_map_dialog.py`(163) ·
 `colormap_dialog.py`(93) · `lut_dialog.py`(109) · `posterize_dialog.py`(155) ·
 `solarize_dialog.py`(141) · `velvia_dialog.py`(106) · `film_negative_dialog.py`(103) ·
 `filmic_tonemap_dialog.py`(128) · `tone_equalizer_dialog.py`(118) · `detail_equalizer_dialog.py`(113) ·
 `auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(122) · `clahe_dialog.py`(102) ·
 `defringe_dialog.py`(117) · `graduated_density_dialog.py`(135) · `soft_proof_dialog.py`(128) ·
-`develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(174) 分割滑桿對照 ·
+`develop_presets_dialog.py`(166) · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(183) 分割滑桿對照 ·
 `layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
@@ -840,13 +842,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `keyword_editor_dialog.py`(217) · `keyword_vocabulary_dialog.py`(70) · `exif_editor.py`(217) EXIF 編輯對話框（外殼；讀寫在 `image/exif_fields`，不支援的格式顯示說明；Describe 以 `CaptionWorker`〔QRunnable〕向本機 Ollama 要描述填入 Description） ·
 `gps_geotag_dialog.py`(90) · `gpx_geotag_dialog.py`(184) 用 GPX 軌跡對整批相片寫 GPS（時區、間隔上限、內插） · `capture_time_dialog.py`(193) 整批位移 EXIF 拍攝時間（輸入位移或第一張的正確時間） · `metadata_template_dialog.py`(179) 把記住的標題／描述／關鍵字範本（含 `{token}`）蓋到整批相片 · `map_view_dialog.py`(180) OSM 底圖 · `calendar_view_dialog.py`(108) ·
 `events_dialog.py`(50) · `metadata_export_dialog.py`(94) · `xmp_sidecar_dialog.py`(125) ·
-`bookmark_dialog.py`(345) · `staging_tray_dialog.py`(182) · `reference_panel_dialog.py`(299) ·
+`bookmark_dialog.py`(345) · `staging_tray_dialog.py`(182) · `reference_panel_dialog.py`(300) ·
 `image_statistics_dialog.py`(91) · `quality_report_dialog.py`(62) · `image_inspector_dialog.py`(84) 波形/parade/false colour/focus peaking ·
 `ocr_dialog.py`(118)
 
 #### 設定 / 系統
 
-`preferences_dialog.py`(397) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(527) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
+`preferences_dialog.py`(397) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(528) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
 `workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
 `cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
@@ -876,7 +878,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `edit_menu.py` | 76 | 主視窗「編輯」選單：復原／重做／複製／貼上／全選／選取切換／刪除／搜尋／跳到圖片，經 `viewer.run_shortcut_action` 執行；按鍵只顯示（`WidgetShortcut`，不與 Modify／Paint 同鍵衝突），開啟時依 Shortcut Settings 更新，離開 Imervue 分頁時停用並說明 |
 | `file_menu.py` | 630 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板，主視窗再加 Language；`_view_menu`）。`add_collections_menu` 供主視窗放進 Library。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時更新數量、沒有時停用，送出前 `confirm_commit_pending` 確認）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
 | `menu_mnemonics.py` | 103 | 頂層選單 Alt 助記鍵：`assign_mnemonics`（慣用字母→標題中其他字母→CJK 標題後綴 `(&X)`，不重複）、`apply_menu_mnemonics`／`refresh_menu_mnemonics`（建選單後、外掛選單加入後、即時切換語言後重套；`retranslation.without_mnemonic` 先剝除） |
-| `tip_menu.py` | 330 | Help 選單（`menu_help_title`，`_help_menu`，留在選單列最後）：快捷鍵速查對話框（Keyboard 分頁依 `KEYBOARD_ROWS` 讀 `shortcut_manager` 目前的綁定） |
+| `tip_menu.py` | 331 | Help 選單（`menu_help_title`，`_help_menu`，留在選單列最後）：快捷鍵速查對話框（Keyboard 分頁依 `KEYBOARD_ROWS` 讀 `shortcut_manager` 目前的綁定） |
 | `filter_menu.py` | 228 | Filter（主視窗放在 Library 內，`parent` 參數）：副檔名 / 色彩標籤 / 星等 / 標籤 / 分揀狀態經 `set_filter_condition` 成為篩選列的條件（可疊加、顯示為 chip），相簿另行過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |
 | `plugin_menu.py` | 412 | Plugins 選單插在 Help 前（`_help_menu`），父物件為選單列；外掛管理：檢視已載入（欄名用 `plugin_col_*` 字串）、以勾選清單開關每個外掛（`plugin_switches`）、下載、開啟資料夾；重新載入與關閉鈕在底部；記錄外掛加進選單的入口（`dispatch_plugin_menus`），重新載入前先移除（`remove_plugin_menu_entries`） |
 | `recent_menu.py` | 195 | 最近資料夾 / 最近圖片子選單（teardown-safe，會自動剔除不存在路徑） |
@@ -886,7 +888,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-243 個檔、46,798 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+243 個檔、46,805 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -950,7 +952,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `selection.py`(300)（套索多邊形填色先試 `native.polygon_mask`）· `selection_ops.py`(335) 選區精修（擴大／縮小／平滑都經 `_grow`／`_shrink`，先試 `native.dilate4`／`erode4`） · `selection_transform.py`(202) 仿射變換（雙線性取樣器公開給變形工具）·
 `marquee.py`(93) 選區邊界線段 · `quick_mask.py`(219) 快速遮罩 · `magnetic_lasso.py`(118) 磁性套索（Options bar 的 Magnetic，放開時把套索輪廓吸到 10 px 內最強邊緣）·
-`stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) 變形框幾何 · `drag_constraints.py`(54) Shift 拖曳限制（正方、45°）與可用 Esc 放棄拖曳的工具集合 · `transform_session.py`(137) 變形工具一次操作：起始框（選取 → 可見像素 → 整張）、`transform_box` 疊層、`warp_to_box`（Enter 套用、Esc 放棄）· `liquify.py`(262) + `liquify_dialog.py`(288) 液化 ·
+`stroke_selection.py`(140) 描邊選區 · `transform_handles.py`(270) 變形框幾何 · `drag_constraints.py`(54) Shift 拖曳限制（正方、45°）與可用 Esc 放棄拖曳的工具集合 · `transform_session.py`(137) 變形工具一次操作：起始框（選取 → 可見像素 → 整張）、`transform_box` 疊層、`warp_to_box`（Enter 套用、Esc 放棄）· `liquify.py`(262) + `liquify_dialog.py`(289) 液化 ·
 `crop.py`(93) + `crop_tool.py`(90) · `canvas_transforms.py`(76) · `image_resize.py`(149)
 
 #### 填色 / 形狀 / 向量 / 文字
@@ -989,13 +991,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 素材 / 參考 / 姿勢
 
 `material_library.py`(330) 素材索引；`material_dock_index` = 使用者的 `<app_dir>/materials/` 與擷取的筆刷形狀 + 內建程序化素材 · `material_procedural.py`(221) 程序化材質 · `material_drop.py`(121) ·
-`save_region_as_material.py`(113) Edit > Save Selection as Material…（不覆寫同名素材） · `reference_dock.py`(258) Paint 參考圖 dock（經 `decode_image_file` 以檢視器的樣子顯示：轉正、sRGB、RAW 顯像） ·
+`save_region_as_material.py`(113) Edit > Save Selection as Material…（不覆寫同名素材） · `reference_dock.py`(259) Paint 參考圖 dock（經 `decode_image_file` 以檢視器的樣子顯示：轉正、sRGB、RAW 顯像） ·
 `pose_skeleton.py`(210) + `pose_dock.py`(185) + `pose_drop.py`(128) 2D 火柴人姿勢參考
 
 #### 輔助線 / 檢視
 
 `rulers.py`(492) 繪圖輔助尺 · `snap_guides.py`(124) ·
-`visual_guides.py`(262) 像素格線 · `multi_view.py`(246) 同文件第二視窗 ·
+`visual_guides.py`(262) 像素格線 · `multi_view.py`(247) 同文件第二視窗 ·
 `size_hud.py`(138) + `size_hud_bridge.py`(63) 筆刷大小 HUD · `welcome_overlay.py`(275) 依畫布寬高調整歡迎面板，窄版堆疊按鈕，最近檔案中段省略並保留完整路徑提示 ·
 `layer_thumbnail.py`(183) · `layer_effects.py`(329) 陰影/外光暈/描邊（描邊帶經 `selection_ops._grow`／`_shrink`）
 
@@ -1045,18 +1047,18 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `workspace_autosave_files.py` | 60 | 每分頁擁有的快照路徑；關閉分頁／放棄時只刪自己的檔案，無法刪除記錄警告 |
 | `autosave_jobs.py` | 159 | 一個背景 writer／每文件最新 pending；immutable materialization／NPZ 壓縮／file IO，application-owned QObject signals 與取消後清除 late snapshots，queued UI 完成與 sender retirement |
 | `auto_save.py` | 268 | Qt-free 原生快照／原子 metadata、每文件八份 quota、排序與損壞快照回復，供同步入口與背景 writer 共用 |
-| `shortcut_registry.py` | 189 + `shortcut_binding.py`(111) + `shortcut_dialog.py`(180) + `shortcuts_dialog.py`(107) | 可自訂快捷鍵登錄；`shortcut_binding.py` 標記擁有各登錄項的 `QAction` / `QShortcut`，把使用者重新指定的鍵套上去（只換登錄表的那個鍵，保留別名）；`fixed_shortcut_keys` 列出登錄表外動作已占用的鍵，對話框把撞到的列標紅並說明被誰占用 |
+| `shortcut_registry.py` | 189 + `shortcut_binding.py`(111) + `shortcut_dialog.py`(181) + `shortcuts_dialog.py`(107) | 可自訂快捷鍵登錄；`shortcut_binding.py` 標記擁有各登錄項的 `QAction` / `QShortcut`，把使用者重新指定的鍵套上去（只換登錄表的那個鍵，保留別名）；`fixed_shortcut_keys` 列出登錄表外動作已占用的鍵，對話框把撞到的列標紅並說明被誰占用 |
 | `recent_files.py` | 72 | 最近開啟清單 |
 | `export_presets.py` | 278 | 批次匯出設定檔 |
 | `canvas_presets.py` | 184 + `new_canvas_dialog.py`(136) | File > New Canvas… 的尺寸預設（紙張／漫畫／螢幕 + 自訂，存在設定）與對話框（尺寸、白或透明背景）|
-| 選單 | — | `text_layer.py`(97) 可編輯文字圖層（`TextLayerData` 存文字與設定、`add_text_layer`／`edit_text_layer` 重新繪製；在上面繪圖時 `workspace_undo._rasterise_painted_text` 清掉）、`layer_grouping.py`(58) Layer 選單的編入／移出群組與顯示／隱藏群組（純邏輯）、`paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(353)、`clipboard_ops.py`(87) 剪貼簿純邏輯（複製／剪下選取像素、貼上位置）、`edit_clipboard.py`(92) 經系統剪貼簿的剪下／複製／貼上為新圖層（Edit 選單的 `CLIPBOARD_ACTIONS`，Ctrl+D 也在此）、`spring_tool.py`(53) 按住工具鍵暫借工具、放開回到前一個（`tools_menu` 的 `_KeyReleaseFilter` 餵入放開事件）、`image_menu.py`(251)、`layer_menu.py`(390)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(222)、`settings_menu.py`(147)、`filter_preview_dialog.py`(198) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
+| 選單 | — | `text_layer.py`(97) 可編輯文字圖層（`TextLayerData` 存文字與設定、`add_text_layer`／`edit_text_layer` 重新繪製；在上面繪圖時 `workspace_undo._rasterise_painted_text` 清掉）、`layer_grouping.py`(58) Layer 選單的編入／移出群組與顯示／隱藏群組（純邏輯）、`paint_menu_bar.py`(90)、`file_menu.py`(278) 建 File 選單並保留共用的選檔對話框與成功/錯誤回饋（`_FileMenuBridge` 由下列 mixin 組成）、`file_menu_projects.py`(166) 漫畫專案的新建/開啟/儲存與頁面匯出 CBZ/PDF、`file_menu_recent.py`(83) 原生文件保存及格式分流的 Recent 子選單、`file_menu_psd.py`(170) 保留完整 PSD 圖層的開啟/儲存與純邏輯 commit 輔助、`file_menu_transfer.py`(146) 筆刷預設/調色盤匯入與依副檔名決定格式的 Export image…、`edit_menu.py`(353)、`clipboard_ops.py`(87) 剪貼簿純邏輯（複製／剪下選取像素、貼上位置）、`edit_clipboard.py`(92) 經系統剪貼簿的剪下／複製／貼上為新圖層（Edit 選單的 `CLIPBOARD_ACTIONS`，Ctrl+D 也在此）、`spring_tool.py`(53) 按住工具鍵暫借工具、放開回到前一個（`tools_menu` 的 `_KeyReleaseFilter` 餵入放開事件）、`image_menu.py`(251)、`layer_menu.py`(390)、`filter_menu.py`(566)、`view_menu.py`(305)、`tools_menu.py`(222)、`settings_menu.py`(147)、`filter_preview_dialog.py`(199) 單一滑桿濾鏡的即時預覽（圖層中央 480×480 原尺寸裁切） |
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 
 `brushes.py`(462) 筆刷與填色 dock · `layers.py`(328) 圖層 dock 本體：建構、列刷新（新到舊、搜尋過濾時停用隱藏圖層的編輯按鈕、44 像素縮圖、可見勾選）、換文件與快捷鍵提示（完整操作後發出 edit_committed，列選取不建立 Undo 步驟） ·
 `layers_stack.py`(88) 圖層 dock 堆疊動作 mixin：新增／刪除／複製／上下移與調整圖層選單（不重名命名） ·
 `layers_edits.py`(93) 圖層 dock 編輯 mixin：列選取、拖曳列重排圖層、行內改名／可見度、不透明度、混合模式、透明度鎖定寫回文件 · `color.py`(412) 顏色 dock（色輪、HSB／RGB 滑桿、hex）·
-`materials.py`(265) 素材庫 dock · `navigators.py`(247) 導覽器 / 歷史 / 頁面導覽 dock ·
+`materials.py`(265) 素材庫 dock · `navigators.py`(249) 導覽器 / 歷史 / 頁面導覽 dock ·
 `_helpers.py`(196) 共用元件（`layer_row_label` 在圖層列前標出群組、`strip_row_label` 改名時拿掉）、可縮放的符號按鈕與色票、圖示與混合模式下拉選單
 
 #### `paint/tools/`（7 檔 · 1,842 行）

@@ -9,6 +9,7 @@ from PySide6.QtCore import QPointF, QSize, Qt, Signal
 from PySide6.QtGui import QImage, QMouseEvent, QPainter, QPixmap
 from PySide6.QtWidgets import QLabel, QSizePolicy
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.gui.shown_qimage import shown_qimage
 
 
@@ -28,7 +29,8 @@ class _ImageLabel(QLabel):
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self.setMinimumSize(200, 200)
-        self.setStyleSheet("background-color: #1a1a1a; border: 1px solid #333;")
+        self.setStyleSheet("border: 1px solid palette(mid);")
+        on_photo_canvas(self)
         self.setMouseTracking(True)
         if path:
             self.load(path)

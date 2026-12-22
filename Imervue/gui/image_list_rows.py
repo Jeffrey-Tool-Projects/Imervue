@@ -3,7 +3,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
-from PySide6.QtGui import QIcon, QImage, QPixmap, QColor
+from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPixmap
 
 from Imervue.gui.image_list_values import _THUMB_SIZE
 
@@ -40,10 +40,10 @@ class ImageListRowsMixin:
     def _pixmap_from_image(img: QImage) -> QPixmap:
         """Build the thumbnail QPixmap on the GUI thread (QPixmap is a
         QPaintDevice, so it must not be created on the worker thread). A null
-        image — the worker's failure marker — yields the dark placeholder."""
+        image — the worker's failure marker — yields a plain placeholder."""
         if img.isNull():
             pm = QPixmap(_THUMB_SIZE, _THUMB_SIZE)
-            pm.fill(QColor(40, 40, 40))
+            pm.fill(QGuiApplication.palette().mid().color())
             return pm
         return QPixmap.fromImage(img)
 

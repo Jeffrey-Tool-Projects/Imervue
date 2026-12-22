@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.gui.table_cells import fit_cell_widgets
 from Imervue.paint.shortcut_registry import (
     DEFAULT_SHORTCUTS,
     ShortcutRegistry,
@@ -80,9 +81,9 @@ class ShortcutDialog(QDialog):
         header = self._table.horizontalHeader()
         header.setSectionResizeMode(_COL_ACTION, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(_COL_KEY, QHeaderView.ResizeMode.Interactive)
-        header.setSectionResizeMode(_COL_RESET, QHeaderView.ResizeMode.ResizeToContents)
         self._table.setColumnWidth(_COL_KEY, 160)
         self._populate_rows()
+        fit_cell_widgets(self._table, _COL_RESET)
         layout.addWidget(self._table)
 
         bottom = QHBoxLayout()

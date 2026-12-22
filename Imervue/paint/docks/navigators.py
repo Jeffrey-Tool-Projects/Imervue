@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 from Imervue.paint.docks._helpers import (
@@ -40,7 +41,8 @@ class NavigatorDock(QDockWidget):
         self._preview = QLabel(lang.get("paint_navigator_no_image", "(no canvas)"))
         self._preview.setMinimumSize(180, 140)
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._preview.setStyleSheet("background:#222;color:#888;border:1px solid #333;")
+        self._preview.setStyleSheet("border: 1px solid palette(mid);")
+        on_photo_canvas(self._preview)
         layout.addWidget(self._preview)
 
         zoom_row = QHBoxLayout()

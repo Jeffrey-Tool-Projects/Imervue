@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.liquify import (
     WARP_KINDS,
@@ -68,7 +69,7 @@ class LiquifyDialog(QDialog):
         self._preview.setMinimumSize(320, 240)
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._preview.setMouseTracking(True)
-        self._preview.setStyleSheet("background:#222;")
+        on_photo_canvas(self._preview)
         self._preview.installEventFilter(self)
         layout.addWidget(self._preview, stretch=1)
 

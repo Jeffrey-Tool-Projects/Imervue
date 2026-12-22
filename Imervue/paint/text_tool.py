@@ -144,7 +144,7 @@ class TextToolDialog(QDialog):
         self._preview.setMinimumHeight(36)
         self._preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._preview.setStyleSheet(
-            "QLabel { background:#222; color:#eee; padding:4px; }"
+            "QLabel { background: palette(base); color: palette(text); padding: 4px; }"
         )
         self._font_box.currentFontChanged.connect(self._refresh_preview)
         self._size.valueChanged.connect(self._refresh_preview)

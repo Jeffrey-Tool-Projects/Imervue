@@ -51,6 +51,8 @@ from Imervue.gui.annotation_file_actions import (
 )
 from Imervue.gui.slider_spin import make_slider_spin
 from Imervue.gui.muted_text import hint_style
+from Imervue.gui.photo_canvas import on_photo_canvas
+from Imervue.gui.tool_icons import annotation_icon
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.qimage_convert import pil_to_qimage, qimage_to_pil
 from Imervue.system.best_effort import best_effort
@@ -96,12 +98,9 @@ _QSS_PANEL_SECTION = "panelSection"
 
 # Panel styling for the editor's toolbox, right panel and canvas surround, scoped
 # to those object names. The panels take the theme's palette roles, so they
-# follow Modern Light as well as the dark themes; only the canvas surround stays
-# a fixed dark grey, the neutral well an image is judged against.
+# follow Modern Light as well as the dark themes; the canvas surround is marked with
+# ``on_photo_canvas``.
 _EDITOR_STYLE_SHEET = """
-QFrame#annotationCanvasFrame {
-    background-color: #1e1e1e;
-}
 QFrame#annotationLeftToolbox,
 QFrame#annotationRightPanel {
     background-color: palette(window);
@@ -238,6 +237,7 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         """
         canvas_frame = QFrame(self)
         canvas_frame.setObjectName("annotationCanvasFrame")
+        on_photo_canvas(canvas_frame)
         canvas_frame.setFrameShape(QFrame.Shape.NoFrame)
         canvas_layout = QVBoxLayout(canvas_frame)
         canvas_layout.setContentsMargins(8, 8, 8, 8)
@@ -261,27 +261,30 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
 
     # Compact-tool list used by both the toolbox and the keyboard shortcuts.
     # Definition order is the visual stacking order in the left column.
-    def _tool_definitions(self) -> list[tuple[str, str, str]]:
+    def _tool_definitions(self) -> list[tuple[str, str]]:
         lang = language_wrapper.language_word_dict
         return [
-            ("select",   "⬚", lang.get("annotation_tool_select", "Select")),
-            ("rect",     "▢", lang.get("annotation_tool_rect", "Rectangle")),
-            ("ellipse",  "◯", lang.get("annotation_tool_ellipse", "Ellipse")),
-            ("line",     "╱", lang.get("annotation_tool_line", "Line")),
-            ("arrow",    "→", lang.get("annotation_tool_arrow", "Arrow")),
-            ("freehand", "✎", lang.get("annotation_tool_freehand", "Freehand")),
-            ("text",     "T", lang.get("annotation_tool_text", "Text")),
-            ("mosaic",   "▦", lang.get("annotation_tool_mosaic", "Mosaic")),
-            ("blur",     "◌", lang.get("annotation_tool_blur", "Blur")),
+            ("select", lang.get("annotation_tool_select", "Select")),
+            ("rect", lang.get("annotation_tool_rect", "Rectangle")),
+            ("ellipse", lang.get("annotation_tool_ellipse", "Ellipse")),
+            ("line", lang.get("annotation_tool_line", "Line")),
+            ("arrow", lang.get("annotation_tool_arrow", "Arrow")),
+            ("freehand", lang.get("annotation_tool_freehand", "Freehand")),
+            ("text", lang.get("annotation_tool_text", "Text")),
+            ("mosaic", lang.get("annotation_tool_mosaic", "Mosaic")),
+            ("blur", lang.get("annotation_tool_blur", "Blur")),
         ]
 
-    def _make_compact_tool_button(self, glyph: str, label: str) -> QToolButton:
-        """Small QToolButton with glyph above label — suited for the left
+    def _make_compact_tool_button(self, tool: str, label: str) -> QToolButton:
+        """Small QToolButton with its icon above the label — suited for the left
         vertical toolbox. Labels stay visible (per earlier user feedback)
         but the footprint is much tighter than the old 120×96 toolbar.
         """
         btn = QToolButton(self)
-        btn.setText(f"{glyph}\n{label}")
+        btn.setText(label)
+        btn.setIcon(annotation_icon(tool))
+        btn.setIconSize(QSize(scaled_px(21), scaled_px(21)))
+        btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
         btn.setToolTip(label)
         font = QFont(btn.font())
         font.setPointSize(self._TOOL_BTN_LABEL_POINT)
@@ -395,8 +398,8 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         lay.addWidget(header)
 
         self._tool_buttons: dict[str, QToolButton] = {}
-        for tool, glyph, label in self._tool_definitions():
-            btn = self._make_compact_tool_button(glyph, label)
+        for tool, label in self._tool_definitions():
+            btn = self._make_compact_tool_button(tool, label)
             btn.setCheckable(True)
             btn.clicked.connect(lambda _=False, t=tool: self._on_tool_selected(t))
             lay.addWidget(btn, 0, Qt.AlignmentFlag.AlignHCenter)
@@ -526,12 +529,12 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         hist_row.setSpacing(6)
 
         undo_btn = self._wide_button(
-            frame, "↶ " + lang.get("annotation_undo", "Undo"), 36)
+            frame, lang.get("annotation_undo", "Undo"), 36)
         undo_btn.clicked.connect(self._undo_stack.undo)
         hist_row.addWidget(undo_btn)
 
         redo_btn = self._wide_button(
-            frame, "↷ " + lang.get("annotation_redo", "Redo"), 36)
+            frame, lang.get("annotation_redo", "Redo"), 36)
         redo_btn.clicked.connect(self._undo_stack.redo)
         hist_row.addWidget(redo_btn)
         return hist_row
@@ -545,15 +548,10 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
         self._brush_buttons: dict[str, QToolButton] = {}
         self._brush_button_group = QButtonGroup(frame)
         self._brush_button_group.setExclusive(True)
-        brush_defs: list[tuple[str, str, str]] = [
-            ("pen",         "✒",  lang.get("annotation_brush_pen",         "Pen")),
-            ("marker",      "🖊", lang.get("annotation_brush_marker",      "Marker")),
-            ("pencil",      "✏",  lang.get("annotation_brush_pencil",      "Pencil")),
-            ("highlighter", "🖍", lang.get("annotation_brush_highlighter", "Highlighter")),
-            ("spray",       "💨", lang.get("annotation_brush_spray",       "Spray")),
-        ]
-        for idx, (key, glyph, label) in enumerate(brush_defs):
-            btn = self._wide_button(frame, f"{glyph} {label}", 30)
+        brush_defs = [(key, lang.get(f"annotation_brush_{key}", key.capitalize()))
+                      for key in ("pen", "marker", "pencil", "highlighter", "spray")]
+        for idx, (key, label) in enumerate(brush_defs):
+            btn = self._wide_button(frame, label, 30)
             btn.setCheckable(True)
             btn.clicked.connect(lambda _=False, k=key: self._on_brush_selected(k))
             row, col = divmod(idx, 2)
@@ -575,10 +573,7 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
     def _build_status_bar(self) -> QStatusBar:
         bar = QStatusBar(self)
         bar.setSizeGripEnabled(False)
-        bar.setStyleSheet(
-            "QStatusBar { background-color: palette(highlight); color: palette(highlighted-text); }"
-            "QStatusBar QLabel { color: palette(highlighted-text); padding: 0 8px; }"
-        )
+        bar.setStyleSheet("QStatusBar QLabel { padding: 0 8px; }")
 
         self._status_tool_label = QLabel("", bar)
         self._status_pos_label = QLabel("", bar)
@@ -592,7 +587,7 @@ class AnnotationEditorWidget(AnnotationFileActionsMixin, QWidget):
     # ---------- Status / panel refresh helpers ----------
 
     def _tool_display_label(self, tool: str) -> str:
-        for key, _glyph, label in self._tool_definitions():
+        for key, label in self._tool_definitions():
             if key == tool:
                 return label
         return tool

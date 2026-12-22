@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.photo_canvas import on_photo_canvas
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 VIEW_MIN_SCALE = 0.05
@@ -110,7 +111,7 @@ class SecondaryView(QMainWindow):
         self._scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._image_label = QLabel()
         self._image_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._image_label.setStyleSheet("background-color: #2a2a2a;")
+        on_photo_canvas(self._image_label)
         self._scroll.setWidget(self._image_label)
         layout.addWidget(self._scroll, stretch=1)
 

@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
 )
 
+from Imervue.multi_language.english import english_word_dict
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.multi_language.retranslation import mnemonic_safe
 from Imervue.system.ui_scale import font_px
@@ -26,15 +27,15 @@ if TYPE_CHECKING:
 # 快捷鍵定義
 # ===========================
 
-def _mouse_shortcuts() -> list[tuple[str, str]]:
-    """(shortcut_key, lang_key)"""
-    return [
+def _mouse_shortcuts(lang: dict) -> list[tuple[str, str]]:
+    """``(name of the mouse action, key of its description)`` in the UI language."""
+    return [(lang.get(name, english_word_dict[name]), description) for name, description in (
         ("tip_mouse_middle", "mouse_control_middle_tip"),
         ("tip_mouse_left_click", "mouse_control_left_tip"),
         ("tip_mouse_left_drag", "mouse_control_multi_select_tip"),
         ("tip_mouse_right", "tip_mouse_right_desc"),
         ("tip_mouse_scroll", "tip_mouse_scroll_desc"),
-    ]
+    )]
 
 
 # The Keyboard tab: a tuple names the remappable actions (``DEFAULT_SHORTCUTS``
@@ -136,7 +137,7 @@ class ShortcutDialog(QDialog):
         layout.addWidget(tabs)
 
         # ===== 滑鼠頁籤 =====
-        mouse_tab = self._build_tab(_mouse_shortcuts(), lang)
+        mouse_tab = self._build_tab(_mouse_shortcuts(lang), lang)
         tabs.addTab(mouse_tab, lang.get("main_window_mouse_tip_menu", "Mouse"))
 
         # ===== 鍵盤頁籤 =====
@@ -170,8 +171,8 @@ class ShortcutDialog(QDialog):
             key_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             key_label.setStyleSheet(
                 "QLabel {"
-                "  background: #3a3a3a; color: #e0e0e0;"
-                "  border: 1px solid #555; border-radius: 4px;"
+                "  background: palette(button); color: palette(button-text);"
+                "  border: 1px solid palette(mid); border-radius: 4px;"
                 "  padding: 4px 10px; font-family: 'Consolas', 'Courier New', monospace;"
                 f"  {font_px(13)} font-weight: bold;"
                 "}"

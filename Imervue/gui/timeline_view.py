@@ -18,7 +18,7 @@ from PySide6.QtCore import (
     QAbstractListModel, QModelIndex, Qt, QSize, QThreadPool, QRunnable,
     QObject, Signal,
 )
-from PySide6.QtGui import QColor, QFont, QIcon, QImage, QPixmap
+from PySide6.QtGui import QFont, QGuiApplication, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import QListView
 
 from Imervue.image.shown import as_shown_8bit
@@ -227,9 +227,9 @@ class TimelineModel(QAbstractListModel):
             f.setPointSize(f.pointSize() + 2)
             return f
         if role == Qt.ItemDataRole.BackgroundRole:
-            return QColor(30, 30, 30)
+            return QGuiApplication.palette().alternateBase()
         if role == Qt.ItemDataRole.ForegroundRole:
-            return QColor(200, 200, 200)
+            return QGuiApplication.palette().text()
         return None
 
     def flags(self, index: QModelIndex) -> Qt.ItemFlag:
@@ -266,10 +266,10 @@ class TimelineModel(QAbstractListModel):
     def _pixmap_from_image(img: QImage) -> QPixmap:
         """Build the thumbnail QPixmap on the GUI thread (QPixmap is a
         QPaintDevice, so it must not be created on the worker thread). A null
-        image — the worker's failure marker — yields the dark placeholder."""
+        image — the worker's failure marker — yields a plain placeholder."""
         if img.isNull():
             pm = QPixmap(_THUMB_SIZE, _THUMB_SIZE)
-            pm.fill(QColor(40, 40, 40))
+            pm.fill(QGuiApplication.palette().mid().color())
             return pm
         return QPixmap.fromImage(img)
 

@@ -61,9 +61,9 @@ from Imervue.gui.image_sanitize_core import (
     sanitize_image,
 )
 from Imervue.gui.image_sanitize_worker import _SanitizeWorker
+from Imervue.gui.muted_text import hint_style
 from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.system.ui_scale import font_px
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -237,7 +237,7 @@ class ImageSanitizeDialog(WorkerHostMixin, QDialog):
 
         # Auto-select model hint
         self._model_hint = QLabel("")
-        self._model_hint.setStyleSheet(f"color: gray; {font_px(11)}")
+        self._model_hint.setStyleSheet(hint_style(11))
         upscale_layout.addWidget(self._model_hint)
         self._res_combo.currentIndexChanged.connect(self._on_res_changed)
         self._on_res_changed()

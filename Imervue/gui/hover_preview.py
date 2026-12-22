@@ -62,9 +62,9 @@ class HoverPreviewPopup(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, False)
         self.setStyleSheet(
             "HoverPreviewPopup {"
-            " background-color: #1e1e1e; border: 1px solid #444;"
+            " background-color: palette(base); border: 1px solid palette(mid);"
             "}"
-            "QLabel { color: #ddd; }"
+            "QLabel { color: palette(text); }"
         )
 
         layout = QVBoxLayout(self)

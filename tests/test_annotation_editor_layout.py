@@ -18,9 +18,9 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QMenu, QStatusBar
 
 from Imervue.gui import annotation_dialog as mod
 from Imervue.gui.annotation_dialog import AnnotationEditorWidget
+from Imervue.gui.photo_canvas import PHOTO_CANVAS_PROPERTY
 
 _STYLE_SELECTORS = [
-    "QFrame#annotationCanvasFrame",
     "QFrame#annotationLeftToolbox,\nQFrame#annotationRightPanel",
     "QFrame#annotationRightPanel",
     "QFrame#annotationLeftToolbox QToolButton,\nQFrame#annotationRightPanel QToolButton",
@@ -73,6 +73,7 @@ def test_root_layout(editor):
 def test_canvas_frame(editor):
     frame = editor.findChild(QFrame, "annotationCanvasFrame")
     assert frame.frameShape() == QFrame.Shape.NoFrame
+    assert frame.property(PHOTO_CANVAS_PROPERTY) is True      # the theme's colour, as in Modify
     inner = frame.layout()
     margins = inner.contentsMargins()
     assert (margins.left(), margins.top(), margins.right(), margins.bottom()) == (8, 8, 8, 8)
@@ -83,10 +84,10 @@ def test_canvas_frame(editor):
 def test_style_sheet_rules(editor):
     style = editor.styleSheet()
     assert _selectors(style) == _STYLE_SELECTORS
-    # The panels follow the theme; only the canvas surround keeps a fixed grey.
-    assert "palette(highlight)" in style and "palette(link)" in style and "#1e1e1e" in style
+    # Everything follows the theme; no colour is fixed.
+    assert "palette(highlight)" in style and "palette(link)" in style
     import re
-    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", style) == ["#1e1e1e"]
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", style) == []
 
 
 def test_construction_wiring(editor):

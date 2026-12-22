@@ -43,14 +43,12 @@ class DevelopDrawingToolsMixin:
         layout.setContentsMargins(4, 4, 4, 4)
         layout.setSpacing(2)
 
-        from Imervue.gui.tool_icons import tool_icon
+        from Imervue.gui.tool_icons import annotation_icon
 
         panel.setObjectName("modifyToolPalette")
         grid = QGridLayout()
         grid.setSpacing(scaled_px(4))
         layout.addLayout(grid)
-        icons = {"select": "select_rect", "rect": "shape_rect", "ellipse": "shape_ellipse",
-                 "line": "shape_line", "freehand": "brush"}
         # Two compact columns keep the image in focus, with accessible tool names.
         self._tool_buttons: dict[str, QToolButton] = {}
         for index, (tool_key, _glyph, i18n_key, fallback) in enumerate(self._ANNOTATION_TOOLS):
@@ -59,7 +57,7 @@ class DevelopDrawingToolsMixin:
             btn.setText(label)
             btn.setAccessibleName(label)
             btn.setToolTip(label)
-            btn.setIcon(tool_icon(icons.get(tool_key, tool_key)))
+            btn.setIcon(annotation_icon(tool_key))
             btn.setIconSize(QSize(scaled_px(21), scaled_px(21)))
             btn.setProperty("paintTool", True)
             btn.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonIconOnly)

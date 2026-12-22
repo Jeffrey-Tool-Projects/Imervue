@@ -184,6 +184,7 @@ QLabel#welcome_subtitle, QLabel#welcome_recent_label {{ color: {muted}; }}
 QFrame#browserWelcome {{ background: {surface}; border: 1px solid {border}; border-radius: 8px; }}
 QLabel#emptyStateSubtitle {{ color: {muted}; }}
 QFrame#videoEditPreview {{ background: {canvas}; }}
+QWidget[photoCanvas="true"] {{ background: {canvas}; color: {text}; }}
 QFrame#workspaceWelcome {{ background: {surface}; border: 1px solid {border};
     border-radius: 8px; }}
 QLabel#workspaceHeading {{ font-weight: 600; color: {text}; }}
