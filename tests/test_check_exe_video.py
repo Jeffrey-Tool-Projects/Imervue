@@ -131,3 +131,20 @@ def test_the_probe_reports_what_went_wrong(qapp, monkeypatch, tmp_path):
         probe._begin()
     report = json.loads((tmp_path / "report.json").read_text("utf-8"))
     assert "no such page" in check_exe_video.problems(report)[0]
+
+
+@pytest.mark.parametrize(("position", "error", "waited", "ends"), [
+    (0, "", 0, False), (3999, "", 59_750, False), (4000, "", 0, True),
+    (0, "no decoder", 0, True), (0, "", 60_000, True)])
+def test_the_probe_ends_by_what_has_played(qapp, monkeypatch, tmp_path, position, error, waited, ends):
+    probe = _probe(monkeypatch, tmp_path, None)
+    finished, later = [], []
+    monkeypatch.setattr(probe, "_finish", lambda: finished.append(True))
+    monkeypatch.setattr("exe_video_probe.QTimer.singleShot", lambda ms, again: later.append((ms, again)))
+    probe._media = SimpleNamespace(position=lambda: position, errorString=lambda: error)
+    probe._look(waited)
+    assert (bool(finished), len(later)) == (ends, 0 if ends else 1)
+    if later:
+        probe._media = SimpleNamespace(position=lambda: 4000, errorString=lambda: "")
+        later[0][1]()
+        assert finished

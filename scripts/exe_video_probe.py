@@ -1,8 +1,8 @@
 """A plugin that plays a clip in the running program and writes down what came out.
 
 ``check_exe_video.py`` puts this file into the plugin folder of a packaged Imervue. It opens
-the clip in the Video Edit tab, whose preview is the player of the viewer too, plays it for a
-few seconds, writes the report and a picture of the last frame, and ends the program.
+the clip in the Video Edit tab, whose preview is the player of the viewer too, plays it until
+four seconds have come out, writes the report and a picture of the last frame, and ends the program.
 """
 from __future__ import annotations
 
@@ -17,7 +17,10 @@ from PySide6.QtMultimedia import QAudioBufferOutput
 from Imervue.plugin.plugin_base import ImervuePlugin
 
 START_MS = 4000
-PLAY_MS = 6000
+# The clip is watched by its own position: a slow machine takes long to begin, not less to play.
+ENOUGH_MS = 4000
+LOOK_EVERY_MS = 250
+GIVE_UP_MS = 60_000
 
 
 class ExeVideoProbe(ImervuePlugin):
@@ -47,10 +50,18 @@ class ExeVideoProbe(ImervuePlugin):
             self._media.setAudioBufferOutput(self._sound)
             self._overlay._sink.videoFrameChanged.connect(self._on_frame)   # noqa: SLF001
             self._media.play()
-        except Exception:  # noqa: BLE001 - reported, and the program has to end either way
+        except Exception:  # noqa: BLE001  # reported; the program has to end either way
             self._finish(traceback.format_exc())
             return
-        QTimer.singleShot(PLAY_MS, self._finish)
+        self._look()
+
+    def _look(self, waited_ms: int = 0) -> None:
+        """Finish when enough has played, on an error, or when nothing comes for a minute."""
+        played = self._media.position() >= ENOUGH_MS
+        if played or self._media.errorString() or waited_ms >= GIVE_UP_MS:
+            self._finish()
+            return
+        QTimer.singleShot(LOOK_EVERY_MS, lambda: self._look(waited_ms + LOOK_EVERY_MS))
 
     def _on_frame(self, frame) -> None:
         image = frame.toImage()
