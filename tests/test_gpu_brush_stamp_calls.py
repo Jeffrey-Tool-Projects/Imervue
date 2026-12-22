@@ -73,9 +73,9 @@ def test_full_call_sequence(calls):
                         pytest.approx(0.0))
     assert calls[8] == ("glUniform1f", 4, pytest.approx(0.5))
     vertices = np.frombuffer(calls[10][3][3], dtype=np.float32).reshape(4, 4)
-    # 3x2 kernel centred on (10, 20): x from 8.5 to 11.5, y from 19 to 21.
-    assert vertices.tolist() == [[8.5, 19.0, 0.0, 0.0], [11.5, 19.0, 1.0, 0.0],
-                                 [11.5, 21.0, 1.0, 1.0], [8.5, 21.0, 0.0, 1.0]]
+    # 3x2 kernel at (10, 20), on the whole pixels the CPU dab covers: x 9 to 12, y 19 to 21.
+    assert vertices.tolist() == [[9.0, 19.0, 0.0, 0.0], [12.0, 19.0, 1.0, 0.0],
+                                 [12.0, 21.0, 1.0, 1.0], [9.0, 21.0, 0.0, 1.0]]
     assert calls[10][1:3] == (gl.GL_ARRAY_BUFFER, 64)
     assert calls[12][1:6] == (5, 2, gl.GL_FLOAT, gl.GL_FALSE, 16)
     assert calls[14][1:6] == (6, 2, gl.GL_FLOAT, gl.GL_FALSE, 16)

@@ -114,8 +114,9 @@ def _composite_region_layer(
     if not getattr(layer, "clip", False):
         # ``clip_base_alpha`` is queried full-frame by the next
         # clipping layer's ``_apply_clip``; keep it at the document
-        # size so the slice arithmetic above stays correct.
-        clip_base_alpha = layer.image[..., 3].copy()
+        # size so the slice arithmetic above stays correct. Only read, so a
+        # view will do: a copy per layer cost more than the region itself.
+        clip_base_alpha = layer.image[..., 3]
     return out, clip_base_alpha
 
 

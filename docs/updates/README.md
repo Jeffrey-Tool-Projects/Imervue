@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-11 | 2026-12-22 | Flatten only what a brush event changed | #paint #performance #done | [2026-12](2026-12.md) |
 | U-20261222-10 | 2026-12-22 | Brush lines are as wide as set and lie between pixels | #done #fix #paint #docs | [2026-12](2026-12.md) |
 | U-20261222-09 | 2026-12-22 | Pen pressure shapes a brush stroke all the way along | #done #fix #paint | [2026-12](2026-12.md) |
 | U-20261222-08 | 2026-12-22 | READMEs and manual rewritten in ten languages for the current interface | #done #docs #i18n | [2026-12](2026-12.md) |
@@ -220,6 +221,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 134 |
+| [2026-12.md](2026-12.md) | 2026-12 | 135 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -191,6 +191,9 @@ class BrushStroke:
         # via :attr:`stroke_damage` so the canvas can request a
         # partial texture upload over only the touched region.
         self._stroke_damage: DabResult = DabResult(0, 0, 0, 0)
+        # The part of it nobody has taken yet, and the part taken last.
+        self._fresh_damage: DabResult = DabResult(0, 0, 0, 0)
+        self._taken_damage: DabResult = DabResult(0, 0, 0, 0)
 
     @property
     def is_active(self) -> bool:
@@ -215,9 +218,9 @@ class BrushStroke:
         self._last_pressure = self._dab_pressure = self._pressure
         x, y = self._snap_position(x, y)
         self._last = (x, y)
-        self._stroke_damage = DabResult(0, 0, 0, 0)
+        self._stroke_damage = self._fresh_damage = self._taken_damage = DabResult(0, 0, 0, 0)
         damage = self._stage_dab(canvas, x, y)
-        self._stroke_damage = _union(self._stroke_damage, damage)
+        self._add_damage(damage)
         return damage
 
     def extend(self, canvas: np.ndarray, x: float, y: float) -> DabResult:
@@ -239,7 +242,7 @@ class BrushStroke:
             damage = _union(damage, d)
         self._last = (x, y)
         self._last_pressure = self._pressure
-        self._stroke_damage = _union(self._stroke_damage, damage)
+        self._add_damage(damage)
         return damage
 
     def _segment_spacing(self) -> float:
@@ -340,6 +343,22 @@ class BrushStroke:
         """Union of every dab damage rect since the last :meth:`begin`."""
         return self._stroke_damage
 
+    def _add_damage(self, damage: DabResult) -> None:
+        self._stroke_damage = _union(self._stroke_damage, damage)
+        self._fresh_damage = _union(self._fresh_damage, damage)
+
+    def take_damage(self) -> DabResult:
+        """What was painted since the last call, or that call's box when nothing was.
+
+        The canvas flattens this box again for every pointer event; the whole
+        stroke's box made each event slower than the one before it. An empty
+        box would mean "anywhere" there, and flatten everything.
+        """
+        if self._fresh_damage.w > 0:
+            self._taken_damage = self._fresh_damage
+            self._fresh_damage = DabResult(0, 0, 0, 0)
+        return self._taken_damage
+
     def _kernel_for(self, size: int) -> np.ndarray:
         """The stroke's kernel at *size*, built once per size (see ``_kernels``)."""
         from Imervue.paint.brush_dynamics import stylise_kernel
@@ -402,7 +421,7 @@ class BrushStroke:
         # tail fades naturally instead of cutting off at full opacity.
         tail_damage = self._flush_tail(canvas)
         result = _union(result, tail_damage)
-        self._stroke_damage = _union(self._stroke_damage, tail_damage)
+        self._add_damage(tail_damage)
         self._active = False
         self._last = None
         return result

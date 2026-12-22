@@ -123,10 +123,11 @@ class BrushTool:
         return False
 
     def _collect_damage(self):
+        """The box this event painted, over every mirrored stroke."""
         from Imervue.paint.damage import from_dab_result
         damage = _EMPTY_DAMAGE
         for stroke in self._strokes:
-            damage = damage.union(from_dab_result(stroke.stroke_damage))
+            damage = damage.union(from_dab_result(stroke.take_damage()))
         return damage
 
     def cancel(self) -> None:
