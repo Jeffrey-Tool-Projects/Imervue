@@ -155,29 +155,51 @@ def test_elsewhere_the_folder_is_used_as_it_is(monkeypatch, tmp_path):
 
 
 # ---- one process per film -------------------------------------------------------------------
-@pytest.mark.parametrize("ends", [0, 0xC0000409])
+class _Filming:
+    """Stands in for the processes that film; each leaves a file open in its scratch folder."""
+
+    def __init__(self, exitcode: int) -> None:
+        self.exitcode, self.jobs = exitcode, []
+
+    def get_context(self, method: str):
+        assert method == "spawn"        # a forked Qt or OpenGL would not work
+        return self
+
+    def Process(self, *, target, args):     # noqa: N802 - the name of multiprocessing
+        assert target is make_intro.film_one
+        job, scratch, drive = args
+        assert [path.name for path in (drive / make_intro.ALBUM).iterdir()] == ["DSC_2101.jpg"]
+        (scratch / "left open.db").write_bytes(b"x")
+        self.jobs.append(job)
+        return self
+
+    def start(self) -> None:
+        """Nothing to start."""
+
+    def join(self) -> None:
+        """Nothing to wait for."""
+
+
+@pytest.mark.parametrize("ends", [0, 0xC0000409, -11])
 def test_a_film_leaves_nothing_behind_however_it_ends(monkeypatch, tmp_path, ends):
-    commands, drives = [], []
+    filming, drives = _Filming(ends), []
 
     @contextlib.contextmanager
     def drive(folder):
         yield folder
         drives.append(folder)
 
-    def run(command, **_options):
-        commands.append(command)
-        scratch = make_intro.Path(command[command.index("--inside") + 1])
-        assert (scratch / "shelf").is_dir()
-        (scratch / "left open.db").write_bytes(b"x")
-        return subprocess.CompletedProcess(command, ends)
-
     monkeypatch.setattr(make_intro, "sample_drive", drive)
-    monkeypatch.setattr(make_intro.subprocess, "run", run)
+    monkeypatch.setattr(make_intro, "multiprocessing", filming)
     monkeypatch.setattr(make_intro.tempfile, "tempdir", str(tmp_path))
-    monkeypatch.setattr(make_intro.sys, "argv", ["make_intro.py", "--language", "en", "ja", "--draft"])
+    monkeypatch.setattr(intro_photos, "make_photos",
+                        lambda folder: (folder / "DSC_2101.jpg").write_bytes(b"a picture"))
+    monkeypatch.setattr(make_intro.sys, "argv", [
+        "make_intro.py", "--language", "en", "ja", "--draft", "--scene", "paint"])
     assert make_intro.main() == (1 if ends else 0)
-    assert [command[command.index("--language") + 1] for command in commands] == ["en", "ja"]
-    assert all("--draft" in command for command in commands)
+    output = make_intro.ROOT / "Description"
+    assert filming.jobs == [make_intro.Job(code, output, draft=True, scenes=("paint",))
+                            for code in ("en", "ja")]
     assert len(drives) == 2 and list(tmp_path.iterdir()) == []
 
 

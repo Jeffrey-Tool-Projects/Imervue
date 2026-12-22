@@ -32,7 +32,7 @@ class Film:
             "find": self.find, "develop": self.develop, "paint": self.paint,
             "cut": self.cut, "closing": self.closing}
 
-    def play(self, only: list[str] | None) -> None:
+    def play(self, only: tuple[str, ...] = ()) -> None:
         """Play every scene, or *only* those named."""
         stage = self.stage
         stage.work(2.0)

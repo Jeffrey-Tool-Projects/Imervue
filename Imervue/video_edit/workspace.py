@@ -75,6 +75,7 @@ _JOIN_TIMEOUT_MS = 5000
 _PREVIEW_MIN_HEIGHT = 200
 _WELCOME_WIDTH = 420
 _STATUS_LINES = 4
+_OPEN_VIDEO = ("video_edit_open", "Open Video…")     # the text's key and its English
 
 
 def _tr(key: str, fallback: str) -> str:
@@ -171,7 +172,7 @@ class VideoEditWorkspace(QWidget):
             "video_edit_empty", "Open a video, or show one in the Imervue tab, to edit it here."))
         card.setMaximumWidth(scaled_px(_WELCOME_WIDTH))
         for text, slot, primary in (
-                (_tr("video_edit_open", "Open Video…"), self.choose_source, True),
+                (_tr(*_OPEN_VIDEO), self.choose_source, True),
                 (_tr("video_edit_use_viewer", "Use Viewer's Video"), self.load_viewer_video,
                  False)):
             button = card.add_action(text, slot, primary=primary)
@@ -181,7 +182,7 @@ class VideoEditWorkspace(QWidget):
     def _build_transport_rows(self) -> QVBoxLayout:
         """File actions on one row, cutting actions and the marks on the next."""
         rows = QVBoxLayout()
-        self._open_button = self._button("video_edit_open", "Open Video…", self.choose_source)
+        self._open_button = self._button(*_OPEN_VIDEO, self.choose_source)
         self._use_viewer_button = self._button(
             "video_edit_use_viewer", "Use Viewer's Video", self.load_viewer_video)
         self._in_button = self._button("video_edit_mark_in", "Mark In", self.mark_in, tip="I")
@@ -338,7 +339,7 @@ class VideoEditWorkspace(QWidget):
         """Ask for a video file and load it."""
         start = str(Path(self._source).parent) if self._source else ""
         path, _ = QFileDialog.getOpenFileName(
-            self, _tr("video_edit_open", "Open Video…"), start, video_file_filter())
+            self, _tr(*_OPEN_VIDEO), start, video_file_filter())
         if path:
             self.load(path)
 

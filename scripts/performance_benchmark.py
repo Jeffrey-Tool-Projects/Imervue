@@ -18,6 +18,7 @@ import time
 import uuid
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "manifest.json"   # written into a prepared fixture folder
@@ -310,7 +311,7 @@ def _wall_view(context, surface, count: int):
     _, _cell, cols = tile_grid_layout(1920, 256, 1, 8, 1)
     first = (count // (2 * cols)) * cols
     array = np.full((256, 256, 4), 255, dtype=np.uint8)
-    view = SimpleNamespace(
+    view: Any = SimpleNamespace(        # stands in for the viewer
         model=SimpleNamespace(images=images),
         tile_cache={path: array.copy() for path in images[max(0, first - cols):first + cols * 7]},
         thumbnail_size=256, tile_scale=1, tile_padding=8,

@@ -73,12 +73,15 @@ def main():
     result["imeru_example"] = os.path.isfile(imeru)
 
 
+result["ok"] = False
+result["error"] = "ended early"     # what is reported when something calls sys.exit
 try:
     main()
     result["ok"] = True
-except (Exception, SystemExit):  # noqa: BLE001 - the probe reports every failure as JSON
-    result["ok"] = False
+    del result["error"]
+except Exception:  # noqa: BLE001 - the probe reports every failure as JSON
     result["error"] = traceback.format_exc()
-print(json.dumps(result, indent=1))
-sys.stdout.flush()
-os._exit(0)
+finally:
+    print(json.dumps(result, indent=1))
+    sys.stdout.flush()
+    os._exit(0)

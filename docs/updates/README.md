@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-22 | 2026-12-22 | The release pull request's SonarCloud findings are fixed | #scripts #paint #quality #done | [2026-12](2026-12.md) |
 | U-20261222-21 | 2026-12-22 | Paint's status bar no longer calls a recovery copy a saved file | #paint #ux #i18n #docs #done | [2026-12](2026-12.md) |
 | U-20261222-20 | 2026-12-22 | Filming the introduction leaves nothing behind | #scripts #fix #done | [2026-12](2026-12.md) |
 | U-20261222-19 | 2026-12-22 | A stroke keeps to its opacity, pressure and blend mode; eraser brushes erase | #paint #fix #i18n #docs #Imervue_Plugins #done | [2026-12](2026-12.md) |
@@ -231,6 +232,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 145 |
+| [2026-12.md](2026-12.md) | 2026-12 | 146 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

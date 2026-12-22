@@ -49,6 +49,11 @@ def _tr(key: str, fallback: str) -> str:
     return language_wrapper.language_word_dict.get(key, fallback)
 
 
+def _export_text() -> str:
+    """The name of the export, in the menu, the notice and the question alike."""
+    return _tr("paint_timelapse_export", "Export Time-lapse…")
+
+
 def _record_icon() -> QIcon:
     """The red dot of a running recording."""
     pixmap = QPixmap(_DOT_PX + _DOT_GAP_PX, _DOT_PX)
@@ -132,7 +137,7 @@ class TimelapseController(QObject):
             "Record how this canvas is painted, to export it as a video. "
             "Pauses are left out."))
         self._record.triggered.connect(self.toggle)
-        self._export = menu.addAction(_tr("paint_timelapse_export", "Export Time-lapse…"))
+        self._export = menu.addAction(_export_text())
         self._export.triggered.connect(lambda: self.export())
         self._discard = menu.addAction(_tr("paint_timelapse_discard", "Discard Recording"))
         self._discard.triggered.connect(lambda: self.discard())
@@ -302,7 +307,7 @@ class TimelapseController(QObject):
         self._toast("info", _tr(
             "paint_timelapse_kept",
             "The recording is kept until you start another or close Imervue."),
-            action=(_tr("paint_timelapse_export", "Export Time-lapse…"), self.export))
+            action=(_export_text(), self.export))
 
     # ---- exporting -------------------------------------------------------
 
@@ -429,7 +434,7 @@ class TimelapseController(QObject):
         box = QMessageBox(QMessageBox.Icon.Warning,
                           _tr("paint_timelapse_lose_title", "Unexported Time-lapse"), text,
                           QMessageBox.StandardButton.NoButton, self._workspace)
-        export = box.addButton(_tr("paint_timelapse_export", "Export Time-lapse…"),
+        export = box.addButton(_export_text(),
                                QMessageBox.ButtonRole.AcceptRole)
         drop = box.addButton(_tr("paint_timelapse_discard", "Discard Recording"),
                              QMessageBox.ButtonRole.DestructiveRole)

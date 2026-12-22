@@ -23,6 +23,7 @@ be unit-tested without a display server. The integration with
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -258,8 +259,21 @@ def realise_vector_layer(layer) -> bool:
 
 
 def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
+    """Stamp dabs along every segment of *stroke*, the first point first."""
     if not stroke.points:
         return
+    dab = _dab_painter(canvas, stroke)
+    points = [(float(x), float(y)) for x, y in stroke.points]
+    widths = [stroke.width_at(index) for index in range(len(points))]
+    dab(*points[0], widths[0])
+    for start, end, first, last in zip(points, points[1:], widths, widths[1:], strict=False):
+        _stamp_segment(dab, start, end, (first, last))
+
+
+def _dab_painter(
+    canvas: np.ndarray, stroke: VectorStroke,
+) -> Callable[[float, float, float], None]:
+    """A function that puts one dab of *stroke* at ``(x, y)``, *width* pixels wide."""
     from Imervue.paint.brush_engine import (
         SOLID_TIP_MAX,
         round_brush_kernel,
@@ -268,48 +282,34 @@ def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
     from Imervue.paint.stroke_wash import StrokeWash, lay_dab, needs_wash
     wash = StrokeWash() if needs_wash(stroke.opacity) else None
     color_rgb = (int(stroke.color[0]), int(stroke.color[1]), int(stroke.color[2]))
-    has_per_node_widths = bool(stroke.widths)
-
     # A stroke that is 1 or 2 px all along stays crisp, as the brush's lines do.
     smooth = max(stroke.widths or (stroke.width,)) > SOLID_TIP_MAX
 
-    def _dab(x: float, y: float, width: float) -> None:
-        size = max(1, int(round(float(width))))
-        kernel = round_brush_kernel(size, hardness=0.7)
+    def dab(x: float, y: float, width: float) -> None:
+        kernel = round_brush_kernel(max(1, int(round(width))), hardness=0.7)
         if smooth:
             kernel, x, y = subpixel_kernel(kernel, x, y)
         lay_dab(wash, canvas, x, y, kernel, color_rgb,
                 opacity=stroke.opacity, flow=stroke.density)
 
-    if len(stroke.points) == 1:
-        width = stroke.width_at(0) if has_per_node_widths else stroke.width
-        x, y = stroke.points[0]
-        _dab(float(x), float(y), width)
-        return
+    return dab
 
-    # Stamp the first point at its own width.
-    first_width = stroke.width_at(0) if has_per_node_widths else stroke.width
-    _dab(float(stroke.points[0][0]), float(stroke.points[0][1]), first_width)
-    for index, ((x0, y0), (x1, y1)) in enumerate(
-        zip(stroke.points[:-1], stroke.points[1:], strict=False),
-    ):
-        if has_per_node_widths:
-            w_start = stroke.width_at(index)
-            w_end = stroke.width_at(index + 1)
-        else:
-            w_start = stroke.width
-            w_end = stroke.width
-        # Spacing tracks the smaller of the two widths so a tapered
-        # segment never thins past a visible gap.
-        spacing = max(1.0, min(w_start, w_end) * 0.25)
-        dx = float(x1) - float(x0)
-        dy = float(y1) - float(y0)
-        distance = math.hypot(dx, dy)
-        if distance <= spacing:
-            _dab(float(x1), float(y1), w_end)
-            continue
-        n_steps = int(math.ceil(distance / spacing))
-        for i in range(1, n_steps + 1):
-            t = i / n_steps
-            interpolated_width = w_start + (w_end - w_start) * t
-            _dab(float(x0) + dx * t, float(y0) + dy * t, interpolated_width)
+
+def _stamp_segment(
+    dab: Callable[[float, float, float], None], start: tuple[float, float],
+    end: tuple[float, float], widths: tuple[float, float],
+) -> None:
+    """Stamp from just after *start* to *end*, the width going from one of *widths* to the other."""
+    first, last = widths
+    # Spacing tracks the smaller of the two widths so a tapered
+    # segment never thins past a visible gap.
+    spacing = max(1.0, min(first, last) * 0.25)
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    distance = math.hypot(dx, dy)
+    if distance <= spacing:
+        dab(*end, last)
+        return
+    steps = int(math.ceil(distance / spacing))
+    for step in range(1, steps + 1):
+        t = step / steps
+        dab(start[0] + dx * t, start[1] + dy * t, first + (last - first) * t)

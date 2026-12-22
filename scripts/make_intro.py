@@ -18,6 +18,7 @@ import contextlib
 import ctypes
 import json
 import math
+import multiprocessing
 import os
 import shutil
 import string
@@ -64,6 +65,7 @@ class Words:
     systems: str
 
 
+_SYSTEMS = "Windows、macOS、Linux"
 LANGUAGES = {
     "en": Words(
         "English", "Segoe UI", "Browse, sort, develop, paint and cut",
@@ -90,7 +92,7 @@ LANGUAGES = {
         ("縮時影片", "錄下繪製過程，匯出成影片"),
         ("剪影片", "標出要留下的片段"),
         ("匯出", "MP4、WebM、GIF，或只留聲音"),
-        "免費、開放原始碼", "Windows、macOS、Linux"),
+        "免費、開放原始碼", _SYSTEMS),
     "zh-cn": Words(
         "Chinese", "Microsoft YaHei UI", "看图、整理、修图、绘图、剪视频",
         ("打开文件夹", "缩略图由显卡绘制，大文件夹也很流畅"),
@@ -103,7 +105,7 @@ LANGUAGES = {
         ("延时视频", "录下绘制过程，导出成视频"),
         ("剪视频", "标出要留下的片段"),
         ("导出", "MP4、WebM、GIF，或只留声音"),
-        "免费、开放源代码", "Windows、macOS、Linux"),
+        "免费、开放源代码", _SYSTEMS),
     "ja": Words(
         "Japanese", "Yu Gothic UI", "見る、選ぶ、現像する、描く、動画を切る",
         ("フォルダーを開く", "サムネイルは GPU が描くので、大きなフォルダーも軽快"),
@@ -116,7 +118,7 @@ LANGUAGES = {
         ("タイムラプス", "描く過程を記録して動画に書き出し"),
         ("動画を切る", "残す部分に印を付ける"),
         ("書き出し", "MP4、WebM、GIF、音声だけでも"),
-        "無料、オープンソース", "Windows、macOS、Linux"),
+        "無料、オープンソース", _SYSTEMS),
     "ko": Words(
         "Korean", "Malgun Gothic", "보고, 고르고, 보정하고, 그리고, 영상을 자르기",
         ("폴더 열기", "썸네일을 그래픽 카드가 그려서 큰 폴더도 부드럽게"),
@@ -236,40 +238,44 @@ def end_process() -> None:
     os._exit(0)
 
 
-def film_one(code: str, options: argparse.Namespace) -> None:
-    """Film one language in this process."""
+@dataclass(frozen=True)
+class Job:
+    """What the process of one film is asked for."""
+
+    language: str
+    output: Path
+    draft: bool = False
+    pictures: bool = False
+    scenes: tuple[str, ...] = ()
+
+
+def film_one(job: Job, scratch: Path, drive: Path) -> None:
+    """Film one language in this process, with the sample pictures on *drive*."""
+    os.environ["QT_SCALE_FACTOR"] = str(1920 / 1280)     # a pixel of the film each
     from imageio_ffmpeg import get_ffmpeg_exe
     from PySide6.QtCore import Qt
 
-    from intro_photos import make_photos
-    words = LANGUAGES[code]
-    video, images = options.output / "Video", options.output / "Images"
+    code, words = job.language, LANGUAGES[job.language]
+    video, images = job.output / "Video", job.output / "Images"
     video.mkdir(parents=True, exist_ok=True)
     (images / code).mkdir(parents=True, exist_ok=True)
     ffmpeg = get_ffmpeg_exe()
-    fps = 6 if options.draft else FPS
-    scratch, drive = options.inside
-    shelf = scratch / "shelf"
-    if options.photos:
-        make_photos(options.photos / ALBUM)
-        shutil.copytree(options.photos / ALBUM, shelf / ALBUM)
-    else:
-        make_photos(shelf / ALBUM)
+    fps = 6 if job.draft else FPS
     photos = sorted((drive / ALBUM).glob("*.jpg"))
     clip = sample_video(ffmpeg, photos, drive / "Evening walk.mp4")
     app, window = start_program(scratch, drive / ALBUM, words)
     from intro_scenes import Film
     from intro_stage import Encoder, Stage
     target = video / f"intro_{code}.mp4"
-    encoder = Encoder(ffmpeg, target, fps, draft=options.draft)
+    encoder = Encoder(ffmpeg, target, fps, draft=job.draft)
     stage = Stage(app, window, encoder, fps=fps, font=words.font)
     film = Film(stage, words, photos, clip, REPOSITORY)
-    film.play(options.scene)
+    film.play(job.scenes)
     encoder.close()
     print(f"{target.name}: {stage.now:.1f} s, {target.stat().st_size / 1e6:.1f} MB")
-    if not options.draft:
+    if not job.draft:
         make_loop(ffmpeg, target, images / f"intro_{code}.webp", film.starts)
-    if options.pictures:
+    if job.pictures:
         for picture, image in stage.stills.items():
             small = image.scaledToWidth(PICTURE_WIDTH, Qt.TransformationMode.SmoothTransformation)
             if not small.save(str(images / code / f"{picture}.webp"), "WEBP", 90):
@@ -278,7 +284,7 @@ def film_one(code: str, options: argparse.Namespace) -> None:
     end_process()
 
 
-def film_apart(code: str, arguments: list[str]) -> int:
+def film_apart(job: Job, photos: Path) -> int:
     """Film one language in a process of its own; returns its exit code.
 
     The scratch profile and the drive letter are this process's, so they go away
@@ -286,30 +292,31 @@ def film_apart(code: str, arguments: list[str]) -> int:
     """
     with tempfile.TemporaryDirectory(prefix="imervue-intro-", ignore_cleanup_errors=True) as name:
         shelf = Path(name) / "shelf"
-        shelf.mkdir()
+        shutil.copytree(photos, shelf / ALBUM)
         with sample_drive(shelf) as drive:
-            return subprocess.run(
-                [sys.executable, __file__, *arguments, "--language", code,
-                 "--inside", name, str(drive)], check=False).returncode
+            process = multiprocessing.get_context("spawn").Process(
+                target=film_one, args=(job, Path(name), drive))
+            process.start()
+            process.join()
+            return process.exitcode
 
 
 def main() -> int:
     """Film the languages named on the command line, each in a process of its own."""
+    from intro_photos import make_photos
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--language", nargs="+", choices=sorted(LANGUAGES), default=["en"])
     parser.add_argument("--output", type=Path, default=ROOT / "Description")
-    parser.add_argument("--photos", type=Path, help="keep the sample pictures here for next time")
     parser.add_argument("--pictures", action="store_true", help="write the pictures as well")
     parser.add_argument("--draft", action="store_true", help="few, rough pictures")
-    parser.add_argument("--scene", nargs="*", help="only these scenes")
-    parser.add_argument("--inside", nargs=2, type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--scene", nargs="*", default=[], help="only these scenes")
     options = parser.parse_args()
-    if options.inside:
-        os.environ["QT_SCALE_FACTOR"] = str(1920 / 1280)     # a pixel of the film each
-        film_one(options.language[0], options)
-        return 0
-    rest = [part for part in sys.argv[1:] if part not in options.language and part != "--language"]
-    return 1 if any([film_apart(code, rest) for code in options.language]) else 0
+    with tempfile.TemporaryDirectory(prefix="imervue-intro-photos-") as name:
+        photos = Path(name)
+        make_photos(photos)
+        ends = [film_apart(Job(code, options.output.resolve(), options.draft, options.pictures,
+                               tuple(options.scene)), photos) for code in options.language]
+    return 1 if any(ends) else 0
 
 
 def curve(points: list[tuple[float, float]], steps: int = 24) -> list[tuple[float, float]]:

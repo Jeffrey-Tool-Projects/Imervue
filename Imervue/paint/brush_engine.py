@@ -382,7 +382,8 @@ class BrushStroke:
             # drawing new ones for every width the pen presses out.
             kernel = _resized_kernel(full, size)
         else:
-            kernel = _resolve_base_kernel(replace(options, size=size))
+            sized: BrushStrokeOptions = replace(options, size=size)
+            kernel = _resolve_base_kernel(sized)
             if not options.pixel_art and not self._restyle_each_dab:
                 kernel = stylise_kernel(kernel, options.kind, self._rng)
         self._kernels[size] = kernel

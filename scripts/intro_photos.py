@@ -7,7 +7,6 @@ place is used, and the same numbers give the same pictures.
 """
 from __future__ import annotations
 
-import argparse
 import datetime
 import os
 from dataclasses import dataclass
@@ -316,15 +315,3 @@ def make_photos(folder: Path, *, count: int | None = None) -> list[Path]:
             os.utime(path, (taken(number).timestamp(),) * 2)
         written.append(path)
     return written
-
-
-def main() -> int:
-    """Write the pictures into the folder named on the command line."""
-    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
-    parser.add_argument("folder", type=Path)
-    make_photos(parser.parse_args().folder)
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
