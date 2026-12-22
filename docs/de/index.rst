@@ -1713,8 +1713,12 @@ Brush-Spitze.
 
 **Start taper** und **End taper** im Brush-Dock lassen eine Linie wie bei einer Tuschefeder
 in einer Spitze beginnen und enden, über so viele Pixel, wie Sie einstellen. Das gilt auch
-für die Maus. Das Ende wird schmaler, sobald Sie den Stift abheben. **Density** dünnt jeden
-Tupfer eines Strichs aus: Bei 50 % trägt jeder halb so viel Farbe auf.
+für die Maus. Das Ende wird schmaler, sobald Sie den Stift abheben. **Opacity** ist das
+Höchste, was ein Strich deckt: Wo er sich selbst kreuzt, wird er nicht dunkler, und ein
+leicht aufgesetzter Stift deckt weniger. **Density** ist der Anteil davon, den jeder Tupfer
+aufträgt: Bei 50 % baut sich die Farbe mit den überlappenden Tupfern bis zur Deckkraft auf,
+was zu einer Airbrush passt. ``Erase``, der letzte Mischmodus, lässt einen Brush wegnehmen,
+was da ist; die Presets Eraser soft und Eraser hard nutzen ihn.
 
 Das **Materials-Dock** listet Ihre eigenen Materialien vor den eingebauten
 Rasterfolien und Texturen: Bilder im Ordner ``materials`` im Programmordner von

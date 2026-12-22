@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.multi_language.language_wrapper import language_wrapper
 
+from Imervue.paint.blend_modes import BLEND_MODES
 from Imervue.paint.docks._helpers import (
     _array_to_icon,
     _blend_mode_combo,
@@ -107,7 +108,7 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         layout.addWidget(self._opacity)
 
         layout.addWidget(QLabel(lang.get("paint_layers_blend", "Blend:")))
-        self._blend = _blend_mode_combo(lang)
+        self._blend = _blend_mode_combo(lang, BLEND_MODES)
         self._blend.currentIndexChanged.connect(self._on_blend_changed)
         layout.addWidget(self._blend)
 

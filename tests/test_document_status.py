@@ -1,7 +1,15 @@
 """Document file state is per-document and never implies a recovery save is a user save."""
 from types import SimpleNamespace
 
-from Imervue.paint.document_status import document_status, refresh_document_status, status_lines
+import pytest
+
+from Imervue.paint.document_status import (
+    DocumentStatus,
+    document_status,
+    refresh_document_status,
+    short_status,
+    status_lines,
+)
 
 
 def test_replacing_document_resets_every_location_and_recovery_state():
@@ -43,3 +51,13 @@ def test_refresh_does_not_switch_tabs_and_only_refreshes_active_status():
     refresh_document_status(workspace, first)
     assert statuses == [True]
     refresh_document_status(SimpleNamespace(), None)
+
+
+@pytest.mark.parametrize(("dirty", "path", "text"), [
+    (True, "", "Modified — unsaved"),
+    (False, "", "No unsaved changes"),
+    (True, "/art/fox.ora", "Modified — unsaved · fox.ora"),
+    (False, "/art/fox.ora", "No unsaved changes · fox.ora"),
+])
+def test_the_status_bar_says_it_once(dirty, path, text):
+    assert short_status(DocumentStatus(object(), saved_path=path), dirty, {}) == text

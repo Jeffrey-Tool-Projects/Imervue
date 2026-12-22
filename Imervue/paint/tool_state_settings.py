@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
+from Imervue.paint.blend_modes import ERASE_MODE
+
 TOOLS = (
     "brush",
     "eraser",
@@ -61,6 +63,8 @@ BLEND_MODES = (
     "linear_dodge",
 )
 DEFAULT_BLEND_MODE = "normal"
+#: What a brush can be set to: the blend modes, and taking away what is there.
+BRUSH_BLEND_MODES = (*BLEND_MODES, ERASE_MODE)
 
 # Brush parameter ranges — identical to raster paint apps' UI sliders. Settings are
 # stored as plain ints/floats; clamping happens on assignment.
@@ -112,9 +116,9 @@ class BrushSettings:
 
     kind: str = DEFAULT_BRUSH_KIND
     size: int = 12
-    opacity: float = 1.0
+    opacity: float = 1.0      # the most a whole stroke covers
     hardness: float = 0.8
-    density: float = 1.0
+    density: float = 1.0      # how much of that one dab lays down
     blend_mode: str = DEFAULT_BLEND_MODE
     stabilizer: float = 0.0   # 0 = off, 0..1 — input low-pass strength
     tip_path: str | None = None   # custom PNG used as kernel; None = round
@@ -123,11 +127,6 @@ class BrushSettings:
     follow_tilt: bool = False # rotate kernel by pen tilt direction
     taper_start: int = 0      # px over which a stroke widens from a point; 0 = off
     taper_end: int = 0        # px over which it narrows to one; 0 = off
-
-    @property
-    def dab_opacity(self) -> float:
-        """Opacity of one dab: the brush's opacity thinned by its density."""
-        return self.opacity * self.density
 
 
 # Fill bucket parameters live alongside brush so the dock panels and

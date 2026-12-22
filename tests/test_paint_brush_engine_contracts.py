@@ -49,7 +49,7 @@ def _run_stroke(options: BrushStrokeOptions, canvas: np.ndarray | None = None):
 
 
 def _opts(**kw) -> BrushStrokeOptions:
-    base = {"color": (200, 40, 90), "size": 7, "opacity": 0.8, "hardness": 0.5}
+    base = {"color": (200, 40, 90), "size": 7, "opacity": 1.0, "density": 0.8, "hardness": 0.5}
     base.update(kw)
     return BrushStrokeOptions(**base)
 
@@ -345,7 +345,7 @@ _ERASE_DIGEST = "3f2c2bfc814af2f1"
 _TILT_DIGEST = "366c4ab60c48a47e"
 _STROKE_DIGESTS = {
     "airbrush": "989e308edc9263b8",
-    "blend": "54fa86f8e273eb4c",
+    "blend": "c652b67a8cfaee22",
     "marker": "8a8680c650096474",
     "pen": "8a8680c650096474",
     "pencil": "b4685e8ef613675f",

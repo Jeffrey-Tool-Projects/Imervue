@@ -296,7 +296,7 @@ class PaintOptionsBar(QToolBar):
         self._brush_opacity.valueChanged.connect(self._on_brush_opacity)
         self._brush_opacity.setToolTip(lang.get(
             "paint_brush_opacity_tooltip",
-            "Per-dab paint coverage (0–100%)",
+            "The most one stroke covers, however often it overlaps itself (0–100%)",
         ))
         _add_slider(row, lang.get("paint_brush_opacity", "Opacity:"), self._brush_opacity, "%")
 

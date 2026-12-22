@@ -13,7 +13,6 @@ from Imervue.paint.brush_engine import (
     SOLID_TIP_MAX,
     BrushStroke,
     BrushStrokeOptions,
-    apply_erase_dab,
     round_brush_kernel,
     sample_pixel,
     spacing_from_brush,
@@ -24,6 +23,7 @@ from Imervue.paint.canvas import PointerEvent
 from Imervue.paint.damage import EMPTY as _EMPTY_DAMAGE
 from Imervue.paint.damage import from_dab_result
 from Imervue.paint.fill import flood_fill
+from Imervue.paint.stroke_wash import StrokeWash, erase_dab, needs_wash
 
 if TYPE_CHECKING:
     from Imervue.paint.tool_state import ToolState
@@ -221,7 +221,8 @@ class BrushTool:
         options = BrushStrokeOptions(
             color=self._state.foreground,
             size=brush.size,
-            opacity=brush.dab_opacity,
+            opacity=brush.opacity,
+            density=brush.density,
             hardness=brush.hardness,
             blend_mode=brush.blend_mode,
             selection=self._panel_clipped_selection(sx, sy),
@@ -284,6 +285,9 @@ class EraserTool:
         self._subpixel = False
         self._spacing = 1.0
         self._full_opacity = 1.0
+        self._density = 1.0
+        self._wash = StrokeWash()   # what the stroke took off so far, below full opacity
+        self._washing = False
         self._opacity = 1.0   # at the last point; follows the pen pressure
         self._selection_snapshot: np.ndarray | None = None
         self._last: tuple[float, float] | None = None
@@ -315,7 +319,9 @@ class EraserTool:
             square_brush_kernel(brush.size) if self._state.snap_to_pixel
             else round_brush_kernel(brush.size, brush.hardness))
         self._spacing = spacing_from_brush(brush.size, brush.hardness)
-        self._full_opacity = brush.dab_opacity
+        self._full_opacity, self._density = brush.opacity, brush.density
+        self._wash.clear()
+        self._washing = False
         self._opacity = self._pressed_opacity(evt.pressure)
         self._selection_snapshot = self._selection_provider()
         self._last = (evt.x, evt.y)
@@ -328,8 +334,10 @@ class EraserTool:
         kernel = self._kernel
         if self._subpixel:
             kernel, x, y = subpixel_kernel(kernel, x, y)
-        return from_dab_result(apply_erase_dab(
-            canvas, x, y, kernel, opacity=opacity, selection=self._selection_snapshot))
+        self._washing = self._washing or needs_wash(opacity)
+        return from_dab_result(erase_dab(
+            self._wash if self._washing else None, canvas, x, y, kernel,
+            opacity=opacity, flow=self._density, selection=self._selection_snapshot))
 
     def _extend(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
         if self._last is None or self._kernel is None:

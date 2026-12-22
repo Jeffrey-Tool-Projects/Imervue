@@ -182,7 +182,7 @@ def _lay(canvas: np.ndarray, path: list[tuple[float, float]], colour: np.ndarray
     # leave edges between the colours instead of blurring them together.
     stroke = BrushStroke(BrushStrokeOptions(
         color=tuple(int(c) for c in np.clip(colour + 0.5, 0, 255)), size=max(2, 2 * radius - 2),
-        opacity=options.opacity, hardness=options.hardness, kind="pen",
+        opacity=1.0, density=options.opacity, hardness=options.hardness, kind="pen",
         seed=int(rng.integers(1 << 31)), color_jitter=options.color_jitter, taper_start_dabs=2,
     ))
     stroke.begin(canvas, *path[0])

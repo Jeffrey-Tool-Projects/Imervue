@@ -106,9 +106,11 @@ class _StampSession:
     """Records what the GPU stroke stamps."""
 
     stamps: list[tuple[np.ndarray, float, float, float]] = []
+    opened = 0
 
     def __init__(self, _layer):
         type(self).stamps = []
+        type(self).opened += 1
 
     def stamp(self, kernel, _color, opacity, x, y):
         type(self).stamps.append((kernel, opacity, x, y))
@@ -122,13 +124,13 @@ class _StampSession:
 
 def _cpu_stamps(monkeypatch, run) -> list[tuple[np.ndarray, float, float, float]]:
     stamps: list[tuple[np.ndarray, float, float, float]] = []
-    real = brush_engine.apply_dab
+    real = brush_engine.lay_dab
 
-    def record(canvas, x, y, kernel, color, **kwargs):
+    def record(wash, canvas, x, y, kernel, color, **kwargs):
         stamps.append((kernel, kwargs["opacity"], x, y))
-        return real(canvas, x, y, kernel, color, **kwargs)
+        return real(wash, canvas, x, y, kernel, color, **kwargs)
 
-    monkeypatch.setattr(brush_engine, "apply_dab", record)
+    monkeypatch.setattr(brush_engine, "lay_dab", record)
     run()
     return stamps
 
@@ -166,14 +168,48 @@ def test_size_and_opacity_change_evenly_between_two_points(monkeypatch):
     assert max(np.diff(opacities)) < 0.02
 
 
-def test_the_gpu_stroke_stamps_the_same_dabs(monkeypatch):
-    expected = _cpu_stamps(monkeypatch, lambda: _ramped(BrushStroke(_options())))
+@pytest.fixture
+def gpu_stroke(monkeypatch):
     monkeypatch.setattr(gpu_brush, "gpu_available", lambda: True)
     monkeypatch.setattr(gpu_brush, "GPUDabSession", _StampSession)
+    monkeypatch.setattr(_StampSession, "opened", 0)
     stroke = make_brush_stroke(_options())
     assert type(stroke) is not BrushStroke
-    _ramped(stroke)
-    assert len(_StampSession.stamps) == len(expected)
+    return stroke
+
+
+def _straight(stroke: BrushStroke) -> None:
+    canvas = _canvas()
+    stroke.begin(canvas, 40.0, 40.0)
+    stroke.end(canvas, 200.0, 40.0)
+
+
+def test_a_light_stroke_is_painted_on_the_cpu(gpu_stroke):
+    canvas, expected = _canvas(), _canvas()
+    for stroke, target in ((gpu_stroke, canvas), (BrushStroke(_options()), expected)):
+        stroke.set_pressure(0.5)
+        stroke.begin(target, 40.0, 40.0)
+        stroke.end(target, 200.0, 40.0)
+    assert _StampSession.opened == 0
+    np.testing.assert_array_equal(canvas, expected)
+    assert canvas[40, 120, 3] == pytest.approx(128, abs=1)
+
+
+def test_a_stroke_the_pen_lets_up_on_goes_on_on_the_cpu(gpu_stroke):
+    canvas = _canvas()
+    gpu_stroke.begin(canvas, 40.0, 40.0)
+    assert len(_StampSession.stamps) == 1 and not canvas.any()
+    gpu_stroke.set_pressure(0.5)
+    gpu_stroke.extend(canvas, 200.0, 40.0)
+    gpu_stroke.end(canvas, 240.0, 40.0)
+    assert len(_StampSession.stamps) == 1
+    assert canvas[40, 60:230, 3].all()
+
+
+def test_the_gpu_stroke_stamps_the_same_dabs(monkeypatch, gpu_stroke):
+    expected = _cpu_stamps(monkeypatch, lambda: _straight(BrushStroke(_options())))
+    _straight(gpu_stroke)
+    assert len(_StampSession.stamps) == len(expected) > 10
     for (kernel, *rest), (cpu_kernel, *cpu_rest) in zip(_StampSession.stamps, expected, strict=True):
         assert rest == cpu_rest
         np.testing.assert_array_equal(kernel, cpu_kernel)

@@ -124,7 +124,7 @@ class BrushDock(QDockWidget):
         ))
         self._opacity = self._percent_slider(100, self._on_opacity_changed, lang.get(
             "paint_brush_opacity_tooltip",
-            "Per-dab paint coverage (0–100%)",
+            "The most one stroke covers, however often it overlaps itself (0–100%)",
         ))
         self._hardness = self._percent_slider(80, self._on_hardness_changed, lang.get(
             "paint_brush_hardness_tooltip",
@@ -132,7 +132,7 @@ class BrushDock(QDockWidget):
         ))
         self._density = self._percent_slider(100, self._on_density_changed, lang.get(
             "paint_brush_density_tooltip",
-            "Per-dab opacity multiplier — lower deposits less ink per stamp",
+            "How much one dab lays down — lower builds up to the opacity more slowly",
         ))
 
     def _build_dynamics_controls(self, lang) -> None:
@@ -188,12 +188,12 @@ class BrushDock(QDockWidget):
         return box
 
     def _build_blend_combo(self, lang) -> QComboBox:
-        """Blend-mode combo listing every mode the dab compositor knows."""
-        combo = _blend_mode_combo(lang)
+        """Combo listing the blend modes, and Erase for the brushes that take away."""
+        combo = _blend_mode_combo(lang, ts.BRUSH_BLEND_MODES)
         combo.currentIndexChanged.connect(self._on_blend_changed)
         combo.setToolTip(lang.get(
             "paint_brush_blend_tooltip",
-            "Compositing mode applied at every dab — Normal is alpha-over",
+            "How a stroke mixes with what is under it — Normal covers it, Erase removes it",
         ))
         return combo
 

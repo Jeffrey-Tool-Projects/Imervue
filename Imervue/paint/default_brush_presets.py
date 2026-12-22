@@ -15,9 +15,10 @@ least one ``"brush"`` sub-tool already exists.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
-from Imervue.paint.tool_state import BrushSettings
+from Imervue.paint.blend_modes import ERASE_MODE
+from Imervue.paint.tool_state import DEFAULT_BLEND_MODE, BrushSettings
 
 
 @dataclass(frozen=True)
@@ -95,13 +96,13 @@ _PRESETS: tuple[BrushPresetSpec, ...] = (
     # --- airbrush + sumi --------------------------------------------------
     BrushPresetSpec(
         "Airbrush soft",
-        BrushSettings(kind="airbrush", size=64, opacity=0.30,
-                      hardness=0.10, density=1.0),
+        BrushSettings(kind="airbrush", size=64, opacity=1.0,
+                      hardness=0.10, density=0.30),
     ),
     BrushPresetSpec(
         "Airbrush hard",
-        BrushSettings(kind="airbrush", size=32, opacity=0.50,
-                      hardness=0.30, density=1.0),
+        BrushSettings(kind="airbrush", size=32, opacity=1.0,
+                      hardness=0.30, density=0.50),
     ),
     BrushPresetSpec(
         "Sumi calligraphy",
@@ -117,13 +118,13 @@ _PRESETS: tuple[BrushPresetSpec, ...] = (
     #     opacity / hardness so the user has soft + hard variants).
     BrushPresetSpec(
         "Eraser soft",
-        BrushSettings(kind="airbrush", size=48, opacity=0.65,
-                      hardness=0.15, density=1.0, blend_mode="erase"),
+        BrushSettings(kind="airbrush", size=48, opacity=1.0,
+                      hardness=0.15, density=0.65, blend_mode=ERASE_MODE),
     ),
     BrushPresetSpec(
         "Eraser hard",
         BrushSettings(kind="pen", size=18, opacity=1.0, hardness=1.0,
-                      density=1.0, blend_mode="erase"),
+                      density=1.0, blend_mode=ERASE_MODE),
     ),
 )
 
@@ -148,6 +149,7 @@ def seed_default_brush_presets(state) -> int:
     the same path as user-driven saves.
     """
     if state.sub_tools.get("brush"):
+        _mend_erasers(state.sub_tools["brush"])
         return 0
 
     # Stash the live brush so the seeder doesn't perturb the user's
@@ -162,3 +164,16 @@ def seed_default_brush_presets(state) -> int:
         count += 1
     state.brush = saved
     return count
+
+
+def _mend_erasers(saved: list) -> None:
+    """Let the shipped eraser brushes in *saved* erase again.
+
+    Settings read by a version that did not know the mode came back as Normal,
+    so "Eraser hard" painted.
+    """
+    erasers = {(p.name, p.settings.kind) for p in _PRESETS if p.settings.blend_mode == ERASE_MODE}
+    for index, entry in enumerate(saved):
+        shipped = (entry.name, entry.brush.kind) in erasers
+        if shipped and entry.brush.blend_mode == DEFAULT_BLEND_MODE:
+            saved[index] = replace(entry, brush=replace(entry.brush, blend_mode=ERASE_MODE))

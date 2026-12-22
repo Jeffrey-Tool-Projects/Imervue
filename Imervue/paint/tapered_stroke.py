@@ -29,6 +29,7 @@ from Imervue.paint.brush_engine import (
     _Dab,
     spacing_from_brush,
 )
+from Imervue.paint.stroke_wash import StrokeWash
 
 _NOTHING = DabResult(0, 0, 0, 0)
 #: How far into its first pixel a stroke is measured, so the very ends of a
@@ -85,12 +86,14 @@ class _Covered(NamedTuple):
     x: int
     y: int
     pixels: np.ndarray
+    laid: tuple[np.ndarray, ...]      # the paint of the gesture there, see StrokeWash.copy
 
 
 class _Gesture:
     """What the strokes painted by one pen movement share."""
 
-    def __init__(self) -> None:
+    def __init__(self, options: BrushStrokeOptions) -> None:
+        self.wash = StrokeWash(varied=options.color_jitter > 0)
         self.strokes: list[TaperedStroke] = []
         self.covered: deque[_Covered] = deque()
 
@@ -110,7 +113,9 @@ class _Gesture:
         for _ in range(len(self.covered) - first):        # newest first
             item = self.covered.pop()
             height, width = item.pixels.shape[:2]
-            canvas[item.y:item.y + height, item.x:item.x + width] = item.pixels
+            box = (slice(item.y, item.y + height), slice(item.x, item.x + width))
+            canvas[box] = item.pixels
+            self.wash.put_back(box, item.laid)
             damage = _union(damage, DabResult(item.x, item.y, width, height))
             since[item.stroke] = item.distance
         for stroke, distance in reversed(since.items()):
@@ -123,9 +128,10 @@ class TaperedStroke(BrushStroke):
     """A :class:`BrushStroke` whose ends run out to a point (see the module docstring)."""
 
     def __init__(self, options: BrushStrokeOptions, gesture: _Gesture | None = None) -> None:
-        super().__init__(options)
+        self._gesture = _Gesture(options) if gesture is None else gesture
+        super().__init__(options, self._gesture.wash)
+        self._shares_wash = gesture is not None
         self._lengths = TaperLengths(options.taper_start_px, options.taper_end_px)
-        self._gesture = _Gesture() if gesture is None else gesture
         self._gesture.strokes.append(self)
         self._path: list[_Point] = []
         self._total: float | None = None     # known once the stroke has ended
@@ -136,6 +142,7 @@ class TaperedStroke(BrushStroke):
         if self._active:
             raise RuntimeError("TaperedStroke.begin called while already active")
         self._active = True
+        self._start_wash()
         self._stroke_damage = self._fresh_damage = self._taken_damage = _NOTHING
         self._path = [_Point(*self._snap_position(x, y), self._pressure, self._tilt, 0.0)]
         self._total, self._next = None, 0.0
@@ -222,8 +229,9 @@ class TaperedStroke(BrushStroke):
         box = dab_bbox(canvas.shape[:2], dab.kernel.shape, dab.x, dab.y)
         if box is not None:
             x0, y0, x1, y1 = box[:4]
-            self._gesture.covered.append(
-                _Covered(self, distance, x0, y0, canvas[y0:y1, x0:x1].copy()))
+            under = (slice(y0, y1), slice(x0, x1))
+            self._gesture.covered.append(_Covered(
+                self, distance, x0, y0, canvas[under].copy(), self._gesture.wash.copy(under)))
 
     def _step(self) -> float:
         """Distance from the dab just placed to the next one: closer where it is thinner."""
@@ -250,10 +258,14 @@ def make_strokes(options: BrushStrokeOptions, count: int = 1) -> list[BrushStrok
     """The *count* strokes one pen movement paints; more than one when it is mirrored.
 
     A GPU stroke cannot see what its siblings painted, so mirrored strokes stay
-    on the CPU, as tapered ones do.
+    on the CPU, as tapered ones do. They share one wash: where they meet, the
+    gesture covers no more than its opacity.
     """
     if options.taper_start_px > 0 or options.taper_end_px > 0:
-        gesture = _Gesture()
+        gesture = _Gesture(options)
         return [TaperedStroke(options, gesture) for _ in range(count)]
+    if count > 1:
+        wash = StrokeWash(varied=options.color_jitter > 0)
+        return [BrushStroke(options, wash) for _ in range(count)]
     from Imervue.paint.gpu_brush import make_brush_stroke
-    return [make_brush_stroke(options, prefer_gpu=count == 1) for _ in range(count)]
+    return [make_brush_stroke(options) for _ in range(count)]

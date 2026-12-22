@@ -1275,6 +1275,7 @@ spanish_word_dict.update({
     "paint_blend_hard_light": 'Luz intensa',
     "paint_blend_linear_burn": 'Subexposición lineal',
     "paint_blend_linear_dodge": 'Sobreexposición lineal',
+    "paint_blend_erase": 'Borrar',
     "paint_layers_background": 'Fondo',
     "paint_layers_add": '+',
     "paint_layers_remove": '−',

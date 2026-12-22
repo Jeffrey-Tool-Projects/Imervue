@@ -39,7 +39,8 @@ class VectorStroke:
     rasteriser draws an anti-aliased line through them by stamping a
     disc-shaped kernel at each interpolated position. ``width`` is the
     stroke diameter in pixels (matches the raster brush's ``size``
-    parameter). ``opacity`` is in [0, 1].
+    parameter). ``opacity`` (``[0, 1]``) is what the whole line covers and
+    ``density`` how much of that one stamp lays down, as with the brush.
 
     ``widths`` is an optional per-point width array. When non-empty
     its length must match ``points`` and each entry must be > 0; the
@@ -56,6 +57,7 @@ class VectorStroke:
     color: tuple[int, int, int, int] = DEFAULT_VECTOR_COLOR
     opacity: float = 1.0
     widths: tuple[float, ...] = ()
+    density: float = 1.0
 
     def __post_init__(self) -> None:
         if self.width <= 0:
@@ -64,6 +66,8 @@ class VectorStroke:
             raise ValueError(
                 f"opacity must be in [0, 1], got {self.opacity!r}",
             )
+        if not 0.0 <= self.density <= 1.0:
+            raise ValueError(f"density must be in [0, 1], got {self.density!r}")
         if len(self.color) != 4 or any(
             not 0 <= int(c) <= 255 for c in self.color
         ):
@@ -99,6 +103,8 @@ class VectorStroke:
         }
         if self.widths:
             out["widths"] = [float(w) for w in self.widths]
+        if self.density < 1.0:
+            out["density"] = float(self.density)
         return out
 
     @classmethod
@@ -114,6 +120,7 @@ class VectorStroke:
             ),
             opacity=max(0.0, min(1.0, float(raw.get("opacity", 1.0)))),
             widths=_parse_stroke_widths(raw.get("widths") or (), len(points)),
+            density=max(0.0, min(1.0, float(raw.get("density", 1.0)))),
         )
 
 
@@ -255,10 +262,11 @@ def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
         return
     from Imervue.paint.brush_engine import (
         SOLID_TIP_MAX,
-        apply_dab,
         round_brush_kernel,
         subpixel_kernel,
     )
+    from Imervue.paint.stroke_wash import StrokeWash, lay_dab, needs_wash
+    wash = StrokeWash() if needs_wash(stroke.opacity) else None
     color_rgb = (int(stroke.color[0]), int(stroke.color[1]), int(stroke.color[2]))
     has_per_node_widths = bool(stroke.widths)
 
@@ -270,7 +278,8 @@ def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
         kernel = round_brush_kernel(size, hardness=0.7)
         if smooth:
             kernel, x, y = subpixel_kernel(kernel, x, y)
-        apply_dab(canvas, x, y, kernel, color_rgb, opacity=stroke.opacity)
+        lay_dab(wash, canvas, x, y, kernel, color_rgb,
+                opacity=stroke.opacity, flow=stroke.density)
 
     if len(stroke.points) == 1:
         width = stroke.width_at(0) if has_per_node_widths else stroke.width

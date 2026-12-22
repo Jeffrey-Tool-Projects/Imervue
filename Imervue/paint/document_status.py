@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from pathlib import Path
 import time
 
 
@@ -28,13 +29,24 @@ def document_status(canvas) -> DocumentStatus:
     return state
 
 
+def edit_state(dirty: bool, lang: dict) -> str:
+    """Whether the document has changes that are not saved, in words."""
+    if dirty:
+        return lang.get("paint_tab_tooltip_modified", "Modified — unsaved")
+    return lang.get("paint_document_clean", "No unsaved changes")
+
+
+def short_status(state: DocumentStatus, dirty: bool, lang: dict) -> str:
+    """The same for the status bar, with the name of the file once there is one."""
+    words = edit_state(dirty, lang)
+    return f"{words} · {Path(state.saved_path).name}" if state.saved_path else words
+
+
 def status_lines(state: DocumentStatus, dirty: bool, lang: dict) -> list[str]:
     """Compose the same explicit provenance/recovery labels for tabs and status tooltips."""
     source = state.source or lang.get("paint_document_new", "New document")
     saved = state.saved_path or lang.get("paint_document_not_saved", "Not saved")
-    modified = lang.get("paint_tab_tooltip_modified", "Modified — unsaved") if dirty else lang.get(
-        "paint_document_clean", "No unsaved changes",
-    )
+    modified = edit_state(dirty, lang)
     auto = lang.get(f"paint_document_autosave_{state.autosave}", state.autosave)
     if state.autosave_error:
         auto = f"{auto}: {state.autosave_error}"

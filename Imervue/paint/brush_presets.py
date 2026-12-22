@@ -22,7 +22,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 
 from Imervue.paint.tool_state import (
-    BLEND_MODES,
+    BRUSH_BLEND_MODES,
     BRUSH_DENSITY_MAX,
     BRUSH_TAPER_MAX,
     BRUSH_DENSITY_MIN,
@@ -79,10 +79,10 @@ class BrushPreset:
             raise ValueError(
                 f"unknown kind {self.kind!r}; expected one of {BRUSH_KINDS}",
             )
-        if self.blend_mode not in BLEND_MODES:
+        if self.blend_mode not in BRUSH_BLEND_MODES:
             raise ValueError(
                 f"unknown blend_mode {self.blend_mode!r}; "
-                f"expected one of {BLEND_MODES}",
+                f"expected one of {BRUSH_BLEND_MODES}",
             )
         if not BRUSH_SIZE_MIN <= int(self.size) <= BRUSH_SIZE_MAX:
             raise ValueError(
@@ -170,6 +170,8 @@ class BrushPreset:
 # ---------------------------------------------------------------------------
 
 
+# An opacity below 1 is the most one stroke covers. An airbrush builds up while it
+# goes over the same place, so its lightness is its density.
 BUILT_IN_PRESETS: tuple[BrushPreset, ...] = (
     BrushPreset(
         name="Soft Round",
@@ -190,7 +192,7 @@ BUILT_IN_PRESETS: tuple[BrushPreset, ...] = (
     ),
     BrushPreset(
         name="Airbrush",
-        kind="airbrush", size=80, opacity=0.25, hardness=0.0,
+        kind="airbrush", size=80, density=0.25, hardness=0.0,
     ),
     BrushPreset(
         name="Watercolor",
@@ -325,7 +327,7 @@ BUILT_IN_GROUPS: tuple[PresetGroup, ...] = (
         name="Wash",
         presets=(
             BrushPreset(name="Airbrush", kind="airbrush", size=80,
-                        opacity=0.25, hardness=0.0),
+                        density=0.25, hardness=0.0),
             BrushPreset(name="Watercolor", kind="watercolor", size=40,
                         opacity=0.5, hardness=0.2),
         ),

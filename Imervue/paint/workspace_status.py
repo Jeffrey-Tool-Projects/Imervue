@@ -70,20 +70,14 @@ class StatusLineMixin:
             segments.append(autosave_segment)
         canvas = getattr(self, "_canvas", None)
         if canvas is not None and hasattr(canvas, "document"):
-            from Imervue.paint.document_status import document_status
+            from Imervue.paint.document_status import document_status, short_status
             status = document_status(canvas)
             if status.autosave in {"pending", "failed"}:
                 segments.append(lang.get(
                     f"paint_document_autosave_{status.autosave}", status.autosave,
                 ))
             if hasattr(self, "_tab_dirty"):
-                from pathlib import Path
-                label = (lang.get("paint_tab_tooltip_modified", "Modified — unsaved")
-                         if self._tab_dirty.get(canvas, False)
-                         else lang.get("paint_document_clean", "No unsaved changes"))
-                name = (Path(status.saved_path).name if status.saved_path
-                        else lang.get("paint_document_not_saved", "Not saved"))
-                segments.append(f"{label} · {name}")
+                segments.append(short_status(status, self._tab_dirty.get(canvas, False), lang))
         return "    ".join(segments)
 
     @staticmethod

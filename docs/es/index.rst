@@ -1687,8 +1687,12 @@ personalizada.
 
 **Start taper** y **End taper**, en el dock Brush, hacen que una línea empiece y termine en
 punta, como con una plumilla, a lo largo de los píxeles que indique. También funcionan con
-el ratón. El final se afina al levantar el lápiz. **Density** aclara cada toque del trazo:
-al 50 % cada uno deposita la mitad de color.
+el ratón. El final se afina al levantar el lápiz. **Opacity** es lo máximo que
+cubre un trazo: no se oscurece donde se cruza consigo mismo, y un lápiz apretado con
+suavidad cubre menos. **Density** es la parte de eso que deposita cada toque: al 50 % el
+color se acumula hasta la opacidad a medida que los toques se solapan, lo que conviene a un
+aerógrafo. ``Erase``, el último modo de fusión, hace que el pincel quite lo que hay; lo usan
+los presets Eraser soft y Eraser hard.
 
 El **dock Materials** muestra sus propios materiales antes de las tramas y texturas
 integradas: las imágenes de la carpeta ``materials`` dentro de la carpeta del programa

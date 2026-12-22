@@ -1642,8 +1642,12 @@ preset has it on); a pixel-art brush keeps its square tip. Use ``Edit`` >
 
 **Start taper** and **End taper** in the Brush dock let a line begin and end in a
 point, as with an ink pen, over as many pixels as you set. They work with a mouse
-too. The end narrows once you lift the pen. **Density** thins every dab of a
-stroke: at 50% each one puts down half as much colour.
+too. The end narrows once you lift the pen. **Opacity** is the most one
+stroke covers: it gets no darker where it crosses itself, and a pen pressed lightly
+covers less. **Density** is how much of that each dab lays down: at 50% the colour
+builds up to the opacity as the dabs overlap, which suits an airbrush. ``Erase``, the
+last blend mode, makes a brush take away what is there; the presets Eraser soft and
+Eraser hard use it.
 
 The **Materials dock** lists your own materials ahead of the built-in tones
 and textures: images in the ``materials`` folder of Imervue's program folder

@@ -20,13 +20,13 @@ from Imervue.paint.bezier_path import BezierPath, sample_path
 from Imervue.paint.brush_engine import (
     SOLID_TIP_MAX,
     BrushStrokeOptions,
-    apply_dab,
     round_brush_kernel,
     spacing_from_brush,
     subpixel_kernel,
 )
 from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
 from Imervue.paint.damage import DamageRect, from_dab_result
+from Imervue.paint.stroke_wash import StrokeWash, lay_dab, needs_wash
 
 DEFAULT_SAMPLES_PER_SEGMENT = 32
 
@@ -79,13 +79,15 @@ def stroke_along_path(
         int(options.color[2]),
     )
 
+    wash = StrokeWash() if needs_wash(options.opacity, options.blend_mode) else None
+
     def stamp(x: float, y: float) -> DamageRect:
         moved = kernel
         if options.size > SOLID_TIP_MAX:
             moved, x, y = subpixel_kernel(kernel, x, y)
-        return from_dab_result(apply_dab(
-            canvas, x, y, moved, color_rgb,
-            opacity=options.opacity,
+        return from_dab_result(lay_dab(
+            wash, canvas, x, y, moved, color_rgb,
+            opacity=options.opacity, flow=options.density,
             blend_mode=options.blend_mode,
             selection=options.selection,
         ))

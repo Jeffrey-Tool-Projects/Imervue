@@ -50,6 +50,7 @@ from Imervue.paint.brush_kernels import (
     stroke_dab_positions,
     subpixel_kernel,
 )
+from Imervue.paint.stroke_wash import StrokeWash, lay_dab, needs_wash
 
 __all__ = [
     "BLEND_MODES",
@@ -89,9 +90,10 @@ class BrushStrokeOptions:
 
     color: tuple[int, int, int]
     size: int
-    opacity: float
+    opacity: float                  # the most the whole stroke covers, however often it overlaps
     hardness: float
     blend_mode: str = "normal"
+    density: float = 1.0            # how much of the way there one dab goes
     spacing: float | None = None    # None → spacing_from_brush(size, hardness)
     selection: np.ndarray | None = None   # bool HxW; paint clipped to True
     kind: str = "pen"               # pen / pencil / marker / airbrush / watercolor
@@ -104,7 +106,7 @@ class BrushStrokeOptions:
     # pixel brush. Tests in test_paint_brush_engine.py exercise the
     # snap + kernel behaviour.
     pixel_art: bool = False
-    # Fading — ramp the opacity over the first / last N dabs, at full
+    # Fading — ramp the density over the first / last N dabs, at full
     # width. The last N dabs are held back until the stroke goes on or ends.
     taper_start_dabs: int = 0
     taper_end_dabs: int = 0
@@ -124,7 +126,7 @@ class BrushStrokeOptions:
 
 
 class _Dab(NamedTuple):
-    """One dab of a stroke; ``strength`` scales the stroke's opacity for it."""
+    """One dab of a stroke; ``strength`` scales the stroke's opacity there."""
 
     x: float
     y: float
@@ -153,16 +155,20 @@ class BrushStroke:
     returns the union damage rect for the canvas repaint.
     """
 
-    def __init__(self, options: BrushStrokeOptions):
+    def __init__(self, options: BrushStrokeOptions, wash: StrokeWash | None = None):
+        """*wash* is the one this stroke shares with the others of its gesture."""
         from Imervue.paint.brush_dynamics import stylise_kernel
         self._options = options
+        self._shares_wash = wash is not None
+        self._wash = StrokeWash(varied=options.color_jitter > 0) if wash is None else wash
+        self._washing = False           # is this stroke painted through it?
         self._rng = np.random.default_rng(options.seed)
         # Dab counter for start-taper opacity ramp.
         self._dab_index = 0
         # End-taper buffer — when ``taper_end_dabs > 0`` the most
         # recent N dabs are queued here. Each new dab flushes the
-        # oldest at full opacity; on stroke end the buffer is
-        # replayed with progressively lower opacity so the tail
+        # oldest at full strength; on stroke end the buffer is
+        # replayed with progressively lower density so the tail
         # fades out smoothly. Each entry is ``(x, y, kernel, color)``.
         self._tail_buffer: list[_Dab] = []
         # Pen pressure of the last event, of the one before it (a segment runs
@@ -216,6 +222,7 @@ class BrushStroke:
         if self._active:
             raise RuntimeError("BrushStroke.begin called while already active")
         self._active = True
+        self._start_wash()
         self._last_pressure = self._dab_pressure = self._pressure
         x, y = self._snap_position(x, y)
         self._last = (x, y)
@@ -296,28 +303,30 @@ class BrushStroke:
         return _Dab(x, y, kernel, color, pressure_opacity_factor(self._dab_pressure))
 
     def _paint_dab(self, canvas: np.ndarray, dab: _Dab, *, fade: float) -> DabResult:
-        return apply_dab(
+        opacity = self._options.opacity * dab.strength
+        self._washing = self._washing or needs_wash(opacity, self._options.blend_mode)
+        return lay_dab(
+            self._wash if self._washing else None,
             canvas, dab.x, dab.y, dab.kernel, dab.color,
-            opacity=self._dab_opacity(dab, fade),
+            opacity=opacity, flow=self._flow(fade),
             blend_mode=self._options.blend_mode,
             selection=self._options.selection,
         )
 
-    def _dab_opacity(self, dab: _Dab, fade: float) -> float:
-        """Opacity *dab* is painted with: the stroke's, its taper, and the pen pressure."""
-        return self._taper_start_opacity() * float(fade) * dab.strength
+    def _start_wash(self) -> None:
+        """Begin a stroke that has not laid anything down."""
+        self._washing = False
+        if not self._shares_wash:
+            self._wash.clear()
 
-    def _taper_start_opacity(self) -> float:
-        """Scale the configured opacity by the start-taper ramp."""
-        opacity = self._options.opacity
+    def _flow(self, fade: float) -> float:
+        """How much the next dab lays down: the density, faded at either end."""
         ramp = int(self._options.taper_start_dabs)
-        if ramp <= 0:
-            return opacity
-        progress = min(1.0, (self._dab_index + 1) / float(ramp))
-        return opacity * progress
+        progress = 1.0 if ramp <= 0 else min(1.0, (self._dab_index + 1) / float(ramp))
+        return self._options.density * progress * float(fade)
 
     def _flush_tail(self, canvas: np.ndarray) -> DabResult:
-        """Drain the end-taper buffer with progressively lower opacity."""
+        """Drain the end-taper buffer with progressively lower density."""
         damage = DabResult(0, 0, 0, 0)
         if not self._tail_buffer:
             return damage

@@ -4,7 +4,7 @@ from __future__ import annotations
 from typing import Any
 
 from Imervue.paint.tool_state_settings import (
-    recover_choice, BrushSettings, FillSettings, BRUSH_KINDS, BLEND_MODES,
+    recover_choice, BrushSettings, FillSettings, BRUSH_KINDS, BRUSH_BLEND_MODES,
     DEFAULT_BRUSH_KIND, DEFAULT_BLEND_MODE,
 )
 from Imervue.paint.tool_state_normalize import _clamp_brush_attr, _clamp_fill_attr
@@ -14,7 +14,7 @@ def _brush_from_dict(raw: Any) -> BrushSettings:
     if not isinstance(raw, dict):
         return BrushSettings()
     kind = recover_choice(raw.get("kind"), BRUSH_KINDS, DEFAULT_BRUSH_KIND)
-    blend = recover_choice(raw.get("blend_mode"), BLEND_MODES, DEFAULT_BLEND_MODE)
+    blend = recover_choice(raw.get("blend_mode"), BRUSH_BLEND_MODES, DEFAULT_BLEND_MODE)
     return BrushSettings(
         kind=kind,
         size=_clamp_brush_attr("size", raw.get("size", 12)),

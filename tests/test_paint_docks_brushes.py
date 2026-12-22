@@ -92,7 +92,7 @@ def test_combo_contents(dock):
     kinds = [dock._kind.itemData(i) for i in range(dock._kind.count())]  # noqa: SLF001
     assert kinds == list(ts.BRUSH_KINDS)
     blends = [dock._blend.itemData(i) for i in range(dock._blend.count())]  # noqa: SLF001
-    assert blends == list(ts.BLEND_MODES)
+    assert blends == [*ts.BLEND_MODES, "erase"]
     assert dock._kind.itemText(0) == ts.BRUSH_KINDS[0].capitalize()  # noqa: SLF001
 
 
@@ -100,14 +100,14 @@ def test_tooltips(dock):
     expected = {
         "_kind": "Brush family — pen / pencil / marker / airbrush / watercolor",
         "_size": "Brush diameter in canvas pixels — [ smaller, ] larger",
-        "_opacity": "Per-dab paint coverage (0–100%)",
+        "_opacity": "The most one stroke covers, however often it overlaps itself (0–100%)",
         "_hardness": "Edge falloff — 0% soft, 100% hard disc",
-        "_density": "Per-dab opacity multiplier — lower deposits less ink per stamp",
+        "_density": "How much one dab lays down — lower builds up to the opacity more slowly",
         "_stabilizer": "Smooth jittery input — 0 off, 100 maximum lag for a clean line",
         "_scatter": "Random per-dab offset, as a fraction of brush size",
         "_color_jitter": "Random hue / luma drift along the stroke",
         "_follow_tilt": "Stretch the brush kernel along the tablet pen tilt direction",
-        "_blend": "Compositing mode applied at every dab — Normal is alpha-over",
+        "_blend": "How a stroke mixes with what is under it — Normal covers it, Erase removes it",
     }
     for attr, tip in expected.items():
         assert getattr(dock, attr).toolTip() == tip, attr

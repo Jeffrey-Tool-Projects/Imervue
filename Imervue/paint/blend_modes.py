@@ -19,6 +19,8 @@ BLEND_MODES = (
     "soft_light", "hard_light",
     "linear_burn", "linear_dodge",
 )
+#: The mode of a brush that takes away what is there instead of blending with it.
+ERASE_MODE = "erase"
 
 
 def _d_curve(x: np.ndarray) -> np.ndarray:

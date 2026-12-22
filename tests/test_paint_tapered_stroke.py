@@ -275,7 +275,7 @@ def test_the_density_thins_brush_eraser_and_pen_line(state):
     from Imervue.paint.pen_commit import _options_from_state
     state.set_brush(opacity=0.8, taper_start=7, taper_end=9)
     options = _options_from_state(state)
-    assert options.opacity == pytest.approx(0.4)
+    assert (options.opacity, options.density) == (pytest.approx(0.8), pytest.approx(0.5))
     assert (options.taper_start_px, options.taper_end_px) == (7, 9)
 
 

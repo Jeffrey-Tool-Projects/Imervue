@@ -1705,8 +1705,12 @@ rectangle en pointe de pinceau personnalisée.
 
 **Start taper** et **End taper**, dans le dock Pinceau, font commencer et finir un trait en
 pointe, comme avec une plume, sur le nombre de pixels choisi. Ils agissent aussi à la
-souris. La fin s'affine lorsque vous levez le stylet. **Density** allège chaque empreinte
-du tracé : à 50 %, chacune dépose moitié moins de couleur.
+souris. La fin s'affine lorsque vous levez le stylet. **Opacity** est le maximum
+que couvre un trait : il ne fonce pas là où il se croise lui-même, et un stylet peu appuyé
+couvre moins. **Density** est la part que chaque empreinte en dépose : à 50 %, la couleur
+s'accumule jusqu'à l'opacité à mesure que les empreintes se recouvrent, ce qui convient à un
+aérographe. ``Erase``, le dernier mode de fusion, fait retirer au pinceau ce qui se trouve
+dessous ; les préréglages Eraser soft et Eraser hard l'utilisent.
 
 Le **dock Matériaux** liste vos propres matériaux avant les trames et textures
 intégrées : les images du dossier ``materials`` situé dans le dossier du programme

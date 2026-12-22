@@ -36,11 +36,10 @@ def _slider(lo: int, hi: int, value: int) -> QSlider:
     return s
 
 
-def _blend_mode_combo(lang) -> QComboBox:
-    """Combo listing every blend mode, labelled from ``lang`` with the mode id as data."""
-    from Imervue.paint import tool_state as ts
+def _blend_mode_combo(lang, modes: tuple[str, ...]) -> QComboBox:
+    """Combo listing *modes*, labelled from ``lang`` with the mode id as data."""
     combo = QComboBox()
-    for mode in ts.BLEND_MODES:
+    for mode in modes:
         combo.addItem(
             lang.get(f"paint_blend_{mode}", mode.replace("_", " ").title()),
             userData=mode,

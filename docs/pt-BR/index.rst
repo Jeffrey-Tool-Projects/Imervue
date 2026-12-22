@@ -1678,8 +1678,12 @@ pincel personalizada.
 
 **Start taper** e **End taper**, no dock Pincel, fazem a linha começar e terminar em ponta,
 como a de uma pena de nanquim, ao longo de quantos pixels você definir. Também valem para o
-mouse. O final afina quando você levanta a caneta. **Density** deixa cada toque do traço mais
-leve: a 50%, cada um deposita metade da cor.
+mouse. O final afina quando você levanta a caneta. **Opacity** é o máximo que um
+traço cobre: ele não escurece onde cruza consigo mesmo, e uma caneta pressionada de leve
+cobre menos. **Density** é a parte disso que cada toque deposita: a 50%, a cor se acumula até
+a opacidade conforme os toques se sobrepõem, o que combina com um aerógrafo. ``Erase``, o
+último modo de mistura, faz o pincel remover o que está ali; os presets Eraser soft e Eraser
+hard o usam.
 
 O **dock Materiais** lista seus próprios materiais antes
 das retículas e texturas embutidas: imagens na pasta ``materials`` da pasta do
