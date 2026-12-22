@@ -88,13 +88,12 @@ def all_image_paths() -> list[str]:
 
 
 @_read_snapshot
-def _fingerprint_page(after: str | None):
-    sql = "SELECT path, mtime, size FROM images WHERE mtime IS NOT NULL AND size IS NOT NULL"
-    args = ()
-    if after is not None:
-        sql += " AND path > ?"
-        args = (after,)
-    return _query_connection().execute(sql + " ORDER BY path LIMIT 1000", args).fetchall()
+def _fingerprint_page(after: str):
+    return _query_connection().execute(
+        "SELECT path, mtime, size FROM images "
+        "WHERE mtime IS NOT NULL AND size IS NOT NULL AND path > ? ORDER BY path LIMIT 1000",
+        (after,),
+    ).fetchall()
 
 
 def iter_image_fingerprints():
@@ -103,7 +102,7 @@ def iter_image_fingerprints():
     Each page is a committed snapshot. Concurrent changes can cause an extra
     filesystem rescan, but cannot leak a cursor or pin the WAL during yielding.
     """
-    after = None
+    after = ""      # sorts before every path
     while rows := _fingerprint_page(after):
         for row in rows:
             yield row["path"], float(row["mtime"]), int(row["size"])

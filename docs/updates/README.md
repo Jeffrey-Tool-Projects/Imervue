@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-27 | 2026-12-22 | Codacy's issue list cleared; it never stopped analysing | #codacy #quality #done | [2026-12](2026-12.md) |
 | U-20261222-26 | 2026-12-22 | Pillow 13 closes 62 security advisories | #security #dependencies #done | [2026-12](2026-12.md) |
 | U-20261222-25 | 2026-12-22 | Videos play in the released Windows program 1.0.119 | #packaging #video #done | [2026-12](2026-12.md) |
 | U-20261222-24 | 2026-12-22 | A check plays a clip in the released Windows program | #ci #packaging #video #done | [2026-12](2026-12.md) |
@@ -236,6 +237,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 150 |
+| [2026-12.md](2026-12.md) | 2026-12 | 151 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

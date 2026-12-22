@@ -556,8 +556,9 @@ def shell(qapp):
             self.closed: list = []
             self.opened: list = []
 
-        def close_tab(self, index):
+        def close_tab(self, index, *, force=False):
             self.closed.append(index)
+            return True
 
         def _open_dropped_path(self, path):
             self.opened.append(path)

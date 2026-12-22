@@ -6,8 +6,8 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 
 ## Open
 
-- [BLOCKED] Codacy is not analysing this repository any more: its last analysis is of 2026-11-02 (PR #116), under the former organisation `JeffreyChen-s-Utils`; the repository now lives under `Jeffrey-Tool-Projects`, where Codacy reports it as not found. Its file-complexity goal is still 20. Every runtime file that scored 80 or more was split (PR #111), and `user_settings/user_setting_dict.py` now measures 45 locally with `profiles.py` at 38 (lizard).
-  Next: the owner adds `Jeffrey-Tool-Projects/Imervue` in Codacy (and raises the file-complexity threshold there); then check the hosted scores, which need a token or the dashboard.
+- [DECIDE] Codacy's file-complexity goal is 20, so it counts 42 % of the files as too complex although every runtime file that scored 80 or more was split (PR #111). The goal is a setting of the dashboard, not of this repository.
+  Next: the owner raises it in Codacy under the repository's quality settings, or says that more files should be split.
 
 - [DECIDE] Time-lapse at the speed it was painted: the export spreads the drawing evenly over the film by the length of the lines, so slow and quick strokes look alike. A "real speed" choice needs the time of every change in the recording.
   Next: if wanted, store the capture time with each `Change` and add the choice to the export dialog; recordings made before keep today's spread.

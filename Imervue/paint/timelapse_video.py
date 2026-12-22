@@ -225,7 +225,7 @@ def gif_palette(store: TimelapseStore) -> bytes:
     table[:-1, 3] = 255
     table[-1] = 0
     packed = io.BytesIO()
-    Image.fromarray(table.reshape(_PALETTE_SIDE, _PALETTE_SIDE, 4)).save(packed, format="PNG")
+    Image.fromarray(table.reshape((_PALETTE_SIDE, _PALETTE_SIDE, 4))).save(packed, format="PNG")
     return packed.getvalue()
 
 

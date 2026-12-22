@@ -226,7 +226,7 @@ def _insert_into_original(arr: np.ndarray, seams: list[np.ndarray]) -> np.ndarra
     flat = arr.reshape(h * w, c)
     flat_copies = copies.astype(arr.dtype).reshape(h * w, c)
     out = np.where(is_original[:, None], flat[source], flat_copies[source])
-    return out.reshape(h, w + len(seams), c)
+    return out.reshape((h, w + len(seams), c))
 
 
 def _check_input(arr: np.ndarray) -> None:

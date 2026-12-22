@@ -77,7 +77,8 @@ class _StuckProc:
 def popen(monkeypatch):
     """Replace Popen with one returning the queued proc; record each call."""
     calls: list[tuple[list, dict]] = []
-    state = {"proc": _FakeProc([])}
+    state: dict = {}
+    state["proc"] = _FakeProc([])
 
     def fake(cmd, **kwargs):
         calls.append((cmd, kwargs))

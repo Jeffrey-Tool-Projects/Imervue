@@ -98,7 +98,7 @@ _DAB_TOOLS = {
     ),
 }
 
-_PATH = [(8.0, 10.0), (20.0, 14.0), (31.0, 30.0)]
+_PATH = ((8.0, 10.0), (20.0, 14.0), (31.0, 30.0))
 
 
 def _reference_stroke(dab, canvas, state, selection, path=_PATH):

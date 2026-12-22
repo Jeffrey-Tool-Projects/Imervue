@@ -12,8 +12,8 @@
 
 #include "_common.hpp"
 
+#include <algorithm>
 #include <array>
-#include <cstring>
 
 namespace {
 
@@ -307,7 +307,7 @@ PyObject* apply_luts(PyObject*, PyObject* args) {
             PyErr_SetString(PyExc_ValueError, "each lut must have 256 entries");
             return nullptr;
         }
-        std::memcpy(table[i].data(), luts[i].data<const std::uint8_t>(), 256);
+        std::copy_n(luts[i].data<const std::uint8_t>(), table[i].size(), table[i].begin());
     }
     std::array<std::array<std::uint8_t, 256>, 3> combined{};
     for (int c = 0; c < 3; ++c) {
