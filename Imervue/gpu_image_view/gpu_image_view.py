@@ -56,6 +56,8 @@ class GPUImageView(
         QOpenGLWidget):
     """OpenGL image viewer: the thumbnail tile grid and the deep-zoom single-image view."""
 
+    _in_paint_gl = False   # True while a frame is drawn: paintGL refuses to nest
+
     def __init__(self, main_window: ImervueMainWindow):
         super().__init__()
 

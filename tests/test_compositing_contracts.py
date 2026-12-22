@@ -29,7 +29,7 @@ _SHAPE = (_H, _W)
 
 def _ramp(offset: int, alpha: list[int]) -> np.ndarray:
     rgb = (np.arange(_H * _W * 3).reshape(_H, _W, 3) * 37 + offset) % 256
-    a = np.array(alpha, dtype=np.uint8).reshape(_H, _W, 1)
+    a = np.array(alpha, dtype=np.uint8).reshape((_H, _W, 1))
     return np.concatenate([rgb.astype(np.uint8), a], axis=2)
 
 

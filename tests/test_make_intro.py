@@ -82,7 +82,7 @@ def test_every_script_can_be_typed(qapp):
     from PySide6.QtWidgets import QLineEdit
     field = QLineEdit()
     stage = intro_stage.Stage(qapp, field, None, fps=30, font="")
-    stage.hold = lambda _seconds: None      # nothing is filmed here
+    stage.hold = lambda _seconds, **_how: None      # nothing is filmed here
     try:
         for code, words in make_intro.LANGUAGES.items():
             field.clear()

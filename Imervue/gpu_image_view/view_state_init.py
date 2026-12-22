@@ -73,7 +73,6 @@ def init_grid_state(view: GPUImageView) -> None:
 
 def init_deep_zoom_state(view: GPUImageView) -> None:
     """Deep-zoom image, load tracking and view-fitting state."""
-    view._in_paint_gl = False   # True while a frame is drawn: paintGL refuses to nest
     # ===== DeepZoom =====
     view.zoom = 1.0
     view.dz_offset_x = 0

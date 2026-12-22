@@ -227,22 +227,23 @@ def apply_save_buttons(reject: Callable[[], None], apply_: Callable[[], None], *
     the settings it was last run with, and Apply keeps the new ones
     (``gui/remembered_options``).
     """
+    on_apply = apply_
     if remember is not None:
         from Imervue.gui.remembered_options import remember_options, restore_options
         key = type(remember).__name__
         restore_options(remember, key)
-        run = apply_
 
-        def apply_() -> None:     # no parameter: clicked() would pass `checked` into it
+        def remember_and_apply() -> None:     # no parameter: clicked() would pass `checked` into it
             remember_options(remember, key)
-            run()
+            apply_()
+        on_apply = remember_and_apply
     lang = language_wrapper.language_word_dict
     row = QHBoxLayout()
     row.addStretch(1)
     cancel = QPushButton(lang.get("export_cancel", "Cancel"))
     cancel.clicked.connect(reject)
     apply_btn = QPushButton(mnemonic_safe(lang.get("local_contrast_apply", "Apply & Save")))
-    apply_btn.clicked.connect(apply_)
+    apply_btn.clicked.connect(on_apply)
     row.addWidget(cancel)
     row.addWidget(apply_btn)
     return row

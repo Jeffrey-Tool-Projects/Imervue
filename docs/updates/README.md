@@ -58,6 +58,12 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-28 | 2026-12-22 | Security alerts on, a complexity goal that fits, and a test freed from the clock | #security #codacy #tests #done | [2026-12](2026-12.md) |
+| U-20261222-27 | 2026-12-22 | Codacy's issue list cleared; it never stopped analysing | #codacy #quality #done | [2026-12](2026-12.md) |
+| U-20261222-26 | 2026-12-22 | Pillow 13 closes 62 security advisories | #security #dependencies #done | [2026-12](2026-12.md) |
+| U-20261222-25 | 2026-12-22 | Videos play in the released Windows program 1.0.119 | #packaging #video #done | [2026-12](2026-12.md) |
+| U-20261222-24 | 2026-12-22 | A check plays a clip in the released Windows program | #ci #packaging #video #done | [2026-12](2026-12.md) |
+| U-20261222-23 | 2026-12-22 | The introduction is filmed again with the present status bar | #docs #done | [2026-12](2026-12.md) |
 | U-20261222-22 | 2026-12-22 | The release pull request's SonarCloud findings are fixed | #scripts #paint #quality #done | [2026-12](2026-12.md) |
 | U-20261222-21 | 2026-12-22 | Paint's status bar no longer calls a recovery copy a saved file | #paint #ux #i18n #docs #done | [2026-12](2026-12.md) |
 | U-20261222-20 | 2026-12-22 | Filming the introduction leaves nothing behind | #scripts #fix #done | [2026-12](2026-12.md) |
@@ -232,6 +238,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 146 |
+| [2026-12.md](2026-12.md) | 2026-12 | 152 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
