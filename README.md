@@ -29,7 +29,14 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT License"></a>
 </p>
 
-![A folder open on the thumbnail wall, with ratings, colour labels and cull flags](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4"><img src="https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/intro_en.webp" alt="The introduction film: browsing, rating, developing, painting and cutting video in Imervue" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4"><strong>Watch the introduction film</strong></a> (a little over a minute, no sound)<br>
+  Also in: <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_zh-tw.mp4">繁體中文</a>, <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_zh-cn.mp4">简体中文</a>, <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_ja.mp4">日本語</a>, <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue opens large photo folders quickly by drawing them on the graphics card, and keeps the rest of the work in the same window: rating and culling, tags and search, non-destructive develop, painting, and cutting video. It runs on your own computer, needs no account, and leaves your original files alone until you tell it to write to them.
 
@@ -89,9 +96,13 @@ The PyPI wheels and the Windows program include compiled kernels that make devel
 
 Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists every menu entry with its key.
 
+![The Command Palette with the filters for a rating](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/en/palette.webp)
+
 ## A closer look
 
 ### Browse and organise
+
+![A folder open on the thumbnail wall, with ratings, colour labels and cull flags](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/en/browse.webp)
 
 - Opens JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 and more, camera RAW from all major makers, and video with sound
 - Thumbnail wall, sortable list, two pictures side by side, right-to-left double pages for manga, and a second-monitor mirror
@@ -102,7 +113,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 
 ### Develop without losing the original
 
-![The Modify tab with exposure, contrast and saturation adjusted](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![The Modify tab with exposure, contrast and saturation adjusted](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/en/modify.webp)
 
 - Exposure, white balance, tonal ranges, tone curve, `.cube` LUTs, split toning, local masks and layers are kept as a recipe for the photo, so you can change or reset them at any time
 - Healing, clone stamp, lens correction, noise reduction, HDR merge, panorama and focus stacking save a new file
@@ -110,11 +121,13 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 
 ### Paint, animate and cut
 
-![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/en/paint.webp)
 
 - **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording, and autosave
 - **Video Edit** keeps, splits and reorders segments, changes speed, size, rotation and volume, and never changes the source file
 - **Puppet** builds rigs from a PNG or PSD, or from a Live2D Cubism model with Live2D's own SDK, records motions and streams to OBS; **Desktop Pet** runs the same rigs on your desktop
+
+![The Video Edit tab with two segments on the timeline](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/Description/Images/en/video.webp)
 
 ## Keys worth knowing
 

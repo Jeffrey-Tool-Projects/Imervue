@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Licence MIT"></a>
 </p>
 
-![Un dossier ouvert dans la grille de vignettes, avec notes, étiquettes de couleur et marqueurs de tri](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><img src="../Description/Images/intro_en.webp" alt="Le film de présentation : parcourir, noter, développer, peindre et couper une vidéo dans Imervue" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><strong>Voir le film de présentation</strong></a> (un peu plus d'une minute, sans son, en anglais)<br>
+  Aussi en: <a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>, <a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>, <a href="../Description/Video/intro_ja.mp4">日本語</a>, <a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue ouvre rapidement les gros dossiers de photos en les affichant grâce à la carte graphique, et garde tout le reste du travail dans la même fenêtre : notation et tri, tags et recherche, développement non destructif, peinture et montage vidéo. L'application fonctionne sur votre propre ordinateur, ne demande aucun compte et ne touche pas à vos fichiers originaux tant que vous ne lui demandez pas d'y écrire.
 
@@ -89,9 +96,13 @@ Les wheels PyPI et le programme Windows contiennent des noyaux compilés qui acc
 
 Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes, qui liste toutes les entrées de menu avec leur touche.
 
+![La Command Palette avec les filtres par note](../Description/Images/en/palette.webp)
+
 ## Plus en détail
 
 ### Parcourir et organiser
+
+![Un dossier ouvert dans la grille de vignettes, avec notes, étiquettes de couleur et marqueurs de tri](../Description/Images/en/browse.webp)
 
 - Ouvre les JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 et bien d'autres, les RAW de tous les grands fabricants d'appareils photo, et les vidéos avec le son
 - Grille de vignettes, liste triable, deux images côte à côte, doubles pages de droite à gauche pour les mangas, et miroir sur un second écran
@@ -102,7 +113,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 ### Développer sans perdre l'original
 
-![L'onglet Modify avec l'exposition, le contraste et la saturation réglés](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![L'onglet Modify avec l'exposition, le contraste et la saturation réglés](../Description/Images/en/modify.webp)
 
 - L'exposition, la balance des blancs, les plages tonales, la courbe tonale, les LUT `.cube`, le virage partiel, les masques locaux et les calques sont conservés sous forme de recette pour la photo : vous pouvez les modifier ou les réinitialiser à tout moment
 - La correction, le tampon de duplication, la correction d'objectif, la réduction du bruit, la fusion HDR, le panorama et l'empilement de focus enregistrent un nouveau fichier
@@ -110,11 +121,13 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 ### Peindre, animer et monter
 
-![L'onglet Paint avec sa palette d'outils et son panneau de couleur](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![L'onglet Paint avec sa palette d'outils et son panneau de couleur](../Description/Images/en/paint.webp)
 
 - **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, l'enregistrement en accéléré, et l'enregistrement automatique
 - **Video Edit** conserve, coupe et réordonne des segments, change la vitesse, la taille, la rotation et le volume, et ne modifie jamais le fichier source
 - **Puppet** construit des rigs à partir d'un PNG ou d'un PSD, ou d'un modèle Live2D Cubism avec le SDK de Live2D, enregistre des mouvements et diffuse vers OBS ; **Desktop Pet** fait vivre les mêmes rigs sur votre bureau
+
+![L'onglet Video Edit avec deux segments sur la chronologie](../Description/Images/en/video.webp)
 
 ## Les touches à connaître
 

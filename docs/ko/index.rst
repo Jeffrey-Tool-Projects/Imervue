@@ -6,8 +6,11 @@ Imervue는 사진과 그림이 가득한 폴더를 관리하는 데스크톱 프
 있습니다. 시작하면 네 개의 탭이 열려 있고, 작업 공간 두 개를 ``도구`` > ``작업 공간``\ 에서 더 열
 수 있습니다.
 
-.. image:: /images/browse.png
-   :alt: 별점, 색상 라벨, 선별 표시가 붙은 썸네일 그리드로 폴더를 연 화면
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_ko.mp4#t=0.1"></video>
+
+`소개 영상 보기 <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_ko.mp4>`__ (1분 남짓, 소리 없음)
 
 .. list-table::
    :header-rows: 1
@@ -154,6 +157,9 @@ Rigora는 프로그램 옆의 ``lib/site-packages``\ 에 설치됩니다. 체크
 명령 찾기
 ^^^^^^^^^^
 
+.. image:: ../../Description/Images/ko/palette.webp
+   :alt: 평점으로 거르는 명령이 나열된 명령 팔레트
+
 ``Ctrl + Shift + P``\ 를 누르거나 탭 옆의 검색 버튼을 누르면 **명령 팔레트**\ 가 열립니다. 명령 이름의
 일부를 입력해 실행하세요. 모든 메뉴 항목이 단축키와 함께 들어 있으며, 인터페이스 언어와 관계없이 영어
 이름으로도 찾을 수 있습니다. 지금 실행할 수 없는 명령에는 그 이유가 표시됩니다. 자주 쓰는 명령이 맨
@@ -236,6 +242,9 @@ Imervue는 세션마다 로그를 프로그램 옆의 ``imervue.log``\ 에 기�
 썸네일 그리드 모드
 ^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/ko/browse.webp
+   :alt: 별점, 색상 라벨, 선별 표시가 붙은 썸네일 그리드로 폴더를 연 화면
+
 폴더를 열면 모든 이미지가 썸네일로 표시됩니다. 사진마다 아래에 파일 이름이 있습니다.
 
 .. list-table::
@@ -276,6 +285,9 @@ Imervue는 세션마다 로그를 프로그램 옆의 ``imervue.log``\ 에 기�
 필터 줄
 ^^^^^^^^
 
+.. image:: ../../Description/Images/ko/filter.webp
+   :alt: 별 다섯 개 이미지만 보이는 썸네일 그리드. 조건은 검색란 아래에 칩으로 표시됨
+
 썸네일 위의 입력란은 폴더의 이미지를 파일 이름으로 거릅니다. **필터 더 보기**\ 를 누르면 태그, 별점,
 날짜 입력란이 나타나며, 날짜마다 달력 버튼이 있습니다. 적용 중인 조건은 하나씩 지울 수 있는 칩으로
 표시되고, **필터 지우기**\ 를 누르면 모두 지워집니다. ``라이브러리`` > ``필터``\ 에서 정한 조건도 여기에
@@ -307,7 +319,7 @@ Imervue는 세션마다 로그를 프로그램 옆의 ``imervue.log``\ 에 기�
 
 썸네일을 클릭하면 이미지가 캔버스 전체에 열립니다.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/ko/deepzoom.webp
    :alt: 창에 맞춰 표시한 이미지 한 장과 그 아래의 필름스트립
 
 **폴더** 패널과 **이미지 정보** 패널, 필터 줄은 파일 이름 옆의 아이콘 버튼으로 접힙니다. 버튼을 클릭하면
@@ -1110,7 +1122,7 @@ Discord 등에 파일을 드롭할 수 있습니다. 드래그 미리보기는 �
 놓아도 됩니다. ``Left Arrow``\ 와 ``Right Arrow``\ 로 편집기를 떠나지 않고 이전 이미지와 다음 이미지로
 넘어갈 수 있습니다.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/ko/modify.webp
    :alt: 수정 탭: 왼쪽에 도구, 가운데에 사진, 오른쪽에 조정 패널
 
 왼쪽에는 **도구** 패널이 있습니다. 오른쪽의 **조정** 패널에는 저장 버튼과 두 개의 페이지가 있습니다.
@@ -1440,7 +1452,7 @@ ECC 정렬이 기본으로 활성화되어 약간의 핸드헬드 오프셋을 �
 **페인트**\ 는 레이어, 브러시, 만화 도구, 프레임 애니메이션을 갖춘 그림 작업 공간입니다. 그림은 저마다 별도의
 탭에 열리고 실행 취소 기록도 따로 유지됩니다. 처음 들어가면 빈 캔버스가 열립니다.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/ko/paint.webp
    :alt: 페인트 탭: 왼쪽의 도구 팔레트, 캔버스, 그리고 색상·브러시·레이어·히스토리 패널
 
 도구는 왼쪽에, 현재 도구의 옵션은 캔버스 위쪽에, 패널은 오른쪽에 있습니다. 도구 팔레트 위쪽의 손잡이를 끌면
@@ -1654,6 +1666,9 @@ Crayon, Highlight, Sumi calligraphy 는 이 종류들을 기반으로 만든 브
 타임랩스 동영상
 ^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/ko/timelapse.webp
+   :alt: 형식, 길이, 크기, 품질을 고르는 타임랩스 내보내기 창
+
 **파일 > 타임랩스 > 타임랩스 녹화** 는 현재 캔버스를 그리는 과정을 녹화해 동영상으로 내보낼 수 있게 합니다:
 
 - 상태 표시줄의 빨간 점은 녹화 중이라는 뜻입니다. 클릭하면 멈추고 내보내기로 넘어갑니다. 메뉴 항목의 체크를 해제해도 멈춥니다.
@@ -1745,6 +1760,9 @@ Crayon, Highlight, Sumi calligraphy 는 이 종류들을 기반으로 만든 브
 
 동영상 편집 작업 공간 (Video Edit 탭)
 --------------------------------------
+
+.. image:: ../../Description/Images/ko/video.webp
+   :alt: 타임라인에 구간 두 개가 있는 동영상 편집 탭
 
 **동영상 편집** 탭(Paint 다음)은 동영상을 여러 구간으로 잘라 ffmpeg로 결과를 내보냅니다. ffmpeg는
 Imervue가 이미 의존하는 ``imageio-ffmpeg`` 바이너리나 ``PATH`` 에 있는 ``ffmpeg`` 를 사용합니다.

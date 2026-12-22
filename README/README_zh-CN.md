@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 许可证"></a>
 </p>
 
-![在缩略图墙中打开的文件夹，图片上带有评分、颜色标签和分拣标记](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_zh-cn.mp4"><img src="../Description/Images/intro_zh-cn.webp" alt="介绍视频：在 Imervue 里看图、评分、修图、绘图和剪视频" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_zh-cn.mp4"><strong>观看介绍视频</strong></a>（一分钟多一点，没有声音）<br>
+  其他语言：<a href="../Description/Video/intro_en.mp4">English</a>、<a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>、<a href="../Description/Video/intro_ja.mp4">日本語</a>、<a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue 用显卡绘制图片，大型照片文件夹也能很快打开；其余的工作都在同一个窗口里完成：评分与分拣、标签与搜索、非破坏性显影、绘画，还有视频剪辑。它在你自己的电脑上运行，不需要账号；除非你明确要求写入，否则不会改动原始文件。
 
@@ -89,9 +96,13 @@ PyPI 的 wheel 和 Windows 版程序已包含编译好的 C++ 内核，显影和
 
 找不到某个命令？按 `Ctrl+Shift+P` 打开命令面板，里面列出了所有菜单项和对应的按键。
 
+![命令面板，列出按评分筛选的命令](../Description/Images/zh-cn/palette.webp)
+
 ## 功能概览
 
 ### 浏览与整理
+
+![在缩略图墙中打开的文件夹，图片上带有评分、颜色标签和分拣标记](../Description/Images/zh-cn/browse.webp)
 
 - 可以打开 JPEG、PNG、TIFF、WebP、AVIF、GIF、SVG、PSD、JPEG 2000 等格式，各大厂商的相机 RAW，以及有声视频
 - 缩略图墙、可排序的列表、两张图片并排、适合漫画的从右到左双页阅读，以及第二屏幕镜像
@@ -102,7 +113,7 @@ PyPI 的 wheel 和 Windows 版程序已包含编译好的 C++ 内核，显影和
 
 ### 显影不伤原图
 
-![“修改”标签页，已调整曝光、对比度和饱和度](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![“修改”标签页，已调整曝光、对比度和饱和度](../Description/Images/zh-cn/modify.webp)
 
 - 曝光、白平衡、高光与阴影等影调范围、色调曲线、`.cube` LUT、色调分离、局部蒙版和图层都作为照片的配方保存，随时可以修改或重置
 - 修复画笔、仿制图章、镜头校正、降噪、HDR 合成、全景拼接和景深合成会另存为新文件
@@ -110,11 +121,13 @@ PyPI 的 wheel 和 Windows 版程序已包含编译好的 C++ 内核，显影和
 
 ### 绘画、动画与剪辑
 
-![“绘图”标签页，带有工具栏和颜色面板](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![“绘图”标签页，带有工具栏和颜色面板](../Description/Images/zh-cn/paint.webp)
 
 - **绘图** 提供 27 种工具、支持压感的笔刷、蒙版、剪贴蒙版与混合模式，漫画分格、网点与集中线，带洋葱皮的动画帧栏、延时视频录制，以及自动保存
 - **视频编辑** 可以保留、分割和重新排列片段，调整速度、尺寸、旋转和音量，并且绝不改动源文件
 - **偶动画** 可以用 PNG 或 PSD 制作绑骨角色，也可以借助 Live2D 官方 SDK 使用 Live2D Cubism 模型，还能录制动作并推流到 OBS；**桌面宠物** 让同样的角色在桌面上活动
+
+![视频编辑标签页，时间轴上有两个片段](../Description/Images/zh-cn/video.webp)
 
 ## 常用按键
 

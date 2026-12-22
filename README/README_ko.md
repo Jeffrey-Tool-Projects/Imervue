@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 라이선스"></a>
 </p>
 
-![별점, 색상 라벨, 선별 표시가 붙은 썸네일 그리드로 폴더를 연 화면](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_ko.mp4"><img src="../Description/Images/intro_ko.webp" alt="소개 영상: Imervue에서 이미지를 보고, 평가하고, 보정하고, 그리고, 영상을 자르는 모습" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_ko.mp4"><strong>소개 영상 보기</strong></a> (1분 남짓, 소리 없음)<br>
+  다른 언어: <a href="../Description/Video/intro_en.mp4">English</a>, <a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>, <a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>, <a href="../Description/Video/intro_ja.mp4">日本語</a>
+</p>
 
 Imervue는 그래픽 카드로 화면을 그려 사진이 많은 폴더도 빠르게 엽니다. 별점과 선별, 태그와 검색, 비파괴 현상, 그림 그리기, 동영상 자르기까지 나머지 작업도 모두 같은 창에서 할 수 있습니다. 내 컴퓨터에서 실행되고 계정이 필요 없으며, 직접 덮어쓰기를 고르기 전까지는 원본 파일을 건드리지 않습니다.
 
@@ -89,9 +96,13 @@ PyPI wheel과 Windows 실행 프로그램에는 현상과 페인트를 더 빠�
 
 찾는 명령이 보이지 않나요? `Ctrl+Shift+P`를 누르면 모든 메뉴 항목과 단축키가 나오는 명령 팔레트가 열립니다.
 
+![평점으로 거르는 명령이 나열된 명령 팔레트](../Description/Images/ko/palette.webp)
+
 ## 자세히 보기
 
 ### 탐색과 정리
+
+![별점, 색상 라벨, 선별 표시가 붙은 썸네일 그리드로 폴더를 연 화면](../Description/Images/ko/browse.webp)
 
 - JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 등 다양한 형식과 주요 제조사의 카메라 RAW를 열고, 동영상을 소리와 함께 재생
 - 썸네일 그리드, 정렬 가능한 리스트, 이미지 두 장 나란히 보기, 오른쪽에서 왼쪽으로 읽는 만화용 양면 보기, 보조 모니터 미러
@@ -102,7 +113,7 @@ PyPI wheel과 Windows 실행 프로그램에는 현상과 페인트를 더 빠�
 
 ### 원본을 지키는 현상
 
-![노출, 대비, 채도를 조정한 수정 탭](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![노출, 대비, 채도를 조정한 수정 탭](../Description/Images/ko/modify.webp)
 
 - 노출, 화이트 밸런스, 톤 영역, 톤 커브, `.cube` LUT, 스플릿 토닝, 로컬 마스크, 레이어는 사진별 레시피로 보관되므로 언제든지 바꾸거나 초기화할 수 있습니다
 - 복원 브러시, 복제 도장, 렌즈 보정, 노이즈 감소, HDR 병합, 파노라마, 포커스 스태킹은 새 파일로 저장합니다
@@ -110,11 +121,13 @@ PyPI wheel과 Windows 실행 프로그램에는 현상과 페인트를 더 빠�
 
 ### 그리기, 애니메이션, 동영상 자르기
 
-![도구 팔레트와 색상 패널이 보이는 페인트 탭](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![도구 팔레트와 색상 패널이 보이는 페인트 탭](../Description/Images/ko/paint.webp)
 
 - **페인트**에는 27가지 도구, 필압을 감지하는 브러시, 마스크, 클리핑과 블렌드 모드, 만화 컷과 톤과 속도선, 오니언 스킨이 있는 프레임 스트립, 타임랩스 녹화, 자동 저장이 있습니다
 - **동영상 편집**에서는 구간을 남기고, 나누고, 순서를 바꾸고, 속도·크기·회전·볼륨을 조절합니다. 원본 파일은 절대 바꾸지 않습니다
 - **퍼펫**은 PNG나 PSD로, 또는 Live2D 공식 SDK를 이용해 Live2D Cubism 모델로 리그를 만들고, 모션을 녹화하고 OBS로 송출합니다. **데스크톱 펫**은 같은 리그를 데스크톱에서 실행합니다
+
+![타임라인에 구간 두 개가 있는 동영상 편집 탭](../Description/Images/ko/video.webp)
 
 ## 알아 두면 좋은 키
 

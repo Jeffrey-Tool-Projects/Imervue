@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Licença MIT"></a>
 </p>
 
-![Uma pasta aberta na grade de miniaturas, com avaliações, rótulos de cor e marcas de triagem](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><img src="../Description/Images/intro_en.webp" alt="O filme de apresentação: ver, avaliar, revelar, pintar e cortar vídeo no Imervue" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><strong>Assistir ao filme de apresentação</strong></a> (pouco mais de um minuto, sem som, em inglês)<br>
+  Também em: <a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>, <a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>, <a href="../Description/Video/intro_ja.mp4">日本語</a>, <a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 O Imervue abre pastas grandes de fotos rapidamente porque as desenha na placa de vídeo, e mantém o resto do trabalho na mesma janela: avaliação e triagem, tags e pesquisa, revelação não destrutiva, pintura e corte de vídeo. Ele roda no seu próprio computador, não exige conta e não mexe nos arquivos originais até você mandar gravar neles.
 
@@ -89,9 +96,13 @@ Os pacotes wheel do PyPI e o programa para Windows incluem núcleos compilados q
 
 Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de comandos), que lista todas as entradas de menu com suas teclas.
 
+![A Command Palette com os filtros por avaliação](../Description/Images/en/palette.webp)
+
 ## Mais de perto
 
 ### Navegar e organizar
+
+![Uma pasta aberta na grade de miniaturas, com avaliações, rótulos de cor e marcas de triagem](../Description/Images/en/browse.webp)
 
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 e outros formatos, RAW de todos os principais fabricantes de câmeras e vídeo com som
 - Grade de miniaturas, lista ordenável, duas imagens lado a lado, páginas duplas da direita para a esquerda para mangá e espelhamento em um segundo monitor
@@ -102,7 +113,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 ### Revelar sem perder o original
 
-![A aba Modify com exposição, contraste e saturação ajustados](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![A aba Modify com exposição, contraste e saturação ajustados](../Description/Images/en/modify.webp)
 
 - Exposição, balanço de branco, faixas tonais, curva de tons, LUTs `.cube`, tonalização dividida, máscaras locais e camadas ficam guardados como uma receita da foto, então você pode mudá-los ou redefini-los a qualquer momento
 - Pincel de cura, carimbo de clonagem, correção de lente, redução de ruído, mesclagem HDR, panorama e empilhamento de foco salvam um novo arquivo
@@ -110,11 +121,13 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 ### Pintar, animar e cortar
 
-![A aba Paint com sua paleta de ferramentas e o painel de cores](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![A aba Paint com sua paleta de ferramentas e o painel de cores](../Description/Images/en/paint.webp)
 
 - O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin, gravação em time-lapse e salvamento automático
 - O **Video Edit** mantém, divide e reordena segmentos, altera velocidade, tamanho, rotação e volume, e nunca modifica o arquivo de origem
 - O **Puppet** cria rigs a partir de um PNG ou PSD, ou de um modelo do Live2D Cubism com o SDK da própria Live2D, grava motions e transmite para o OBS; o **Desktop Pet** roda os mesmos rigs na sua área de trabalho
+
+![A aba Video Edit com dois segmentos na linha do tempo](../Description/Images/en/video.webp)
 
 ## Teclas que vale a pena conhecer
 

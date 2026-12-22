@@ -5,8 +5,11 @@ O Imervue é um aplicativo de desktop para cuidar de uma pasta cheia de imagens:
 revele sem tocar nos originais, pinte, corte vídeos e anime um personagem 2D. Quatro abas já estão
 lá quando ele inicia, e mais dois espaços de trabalho são abertos em ``Tools`` > ``Workspaces``.
 
-.. image:: /images/browse.png
-   :alt: Uma pasta aberta na grade de miniaturas, com avaliações, rótulos de cor e marcas de triagem
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
+
+`Assistir ao filme de apresentação <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (pouco mais de um minuto, sem som, em inglês)
 
 .. list-table::
    :header-rows: 1
@@ -160,6 +163,9 @@ trabalho e outro para casa.
 Encontrando Comandos
 ^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: A Command Palette com os filtros por avaliação
+
 ``Ctrl + Shift + P``, ou o botão de busca ao lado das abas, abre a **Command Palette** (paleta de
 comandos). Digite parte do nome de um comando para executá-lo; todas as entradas de menu estão lá com
 suas teclas, e o nome em inglês funciona em qualquer idioma da interface. Um comando que não pode ser
@@ -247,6 +253,9 @@ Navegando pelas Imagens
 Modo de Grade de Miniaturas
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: Uma pasta aberta na grade de miniaturas, com avaliações, rótulos de cor e marcas de triagem
+
 Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas. O nome do arquivo fica
 embaixo de cada foto.
 
@@ -288,6 +297,9 @@ As marcas em uma miniatura mostram o que você já fez com ela:
 A Linha de Filtros
 ^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: A grade filtrada para cinco estrelas; a condição aparece como uma etiqueta abaixo do campo de busca
+
 O campo acima das miniaturas filtra a pasta pelo nome do arquivo. **More Filters** acrescenta campos de
 tag, avaliação e data; cada data tem um botão de calendário. Cada condição ativa aparece como uma
 etiqueta que você pode remover, e **Clear filters** remove todas. As condições definidas em
@@ -320,7 +332,7 @@ Modo Deep Zoom
 
 Clique em uma miniatura para abrir a imagem ocupando toda a área de exibição.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/en/deepzoom.webp
    :alt: Uma imagem ajustada à janela, com a tira de miniaturas abaixo dela
 
 Os painéis **Folders** e **Image Info** e a linha de filtros se recolhem nos botões de ícone ao lado do
@@ -1150,7 +1162,7 @@ Abra uma imagem e vá para a aba **Modify**, ou pressione ``E`` para ir direto �
 Você também pode soltar uma foto na aba. ``Left Arrow`` e ``Right Arrow`` vão para a imagem anterior e
 a próxima sem sair do editor.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/en/modify.webp
    :alt: A aba Modify: ferramentas à esquerda, a foto no centro, ajustes à direita
 
 O painel **Tools** (ferramentas) fica à esquerda. O painel **Adjustments** (ajustes), à direita, traz os
@@ -1513,7 +1525,7 @@ O **Paint** é um espaço de pintura com camadas, pincéis, ferramentas para qua
 quadro. Cada desenho abre em sua própria aba e mantém seu próprio histórico de desfazer; na primeira
 visita, você começa com uma tela vazia.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/en/paint.webp
    :alt: A aba Paint: paleta de ferramentas à esquerda, a tela e os painéis Color, Brush, Layers e History
 
 As ferramentas ficam à esquerda, as opções da ferramenta atual acima da tela e os painéis à direita.
@@ -1735,6 +1747,9 @@ O **dock Animação** transforma o documento em uma tira de quadros:
 Vídeo em time-lapse
 ^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: A janela de exportação de um time-lapse, com formato, duração, tamanho e qualidade
+
 **File > Time-lapse > Record Time-lapse** grava como a tela atual é pintada, para exportar como vídeo:
 
 - Um ponto vermelho na barra de status mostra que a gravação está em andamento. Clique nele para parar e exportar, ou desmarque o item do menu.
@@ -1831,6 +1846,9 @@ e tamanhos dos docks não são guardados.
 
 Espaço de Trabalho Video Edit (Aba Video Edit)
 -----------------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: A aba Video Edit com dois segmentos na linha do tempo
 
 A aba **Video Edit** (depois de Paint) corta um vídeo em segmentos e exporta o resultado com
 ffmpeg — o binário do ``imageio-ffmpeg``, do qual o Imervue já depende, ou um ``ffmpeg`` no

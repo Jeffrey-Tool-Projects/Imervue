@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT 授權"></a>
 </p>
 
-![在縮圖牆上開啟的資料夾，縮圖帶有評分、色彩標籤與分揀標記](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_zh-tw.mp4"><img src="../Description/Images/intro_zh-tw.webp" alt="介紹影片：在 Imervue 裡看圖、評分、修圖、繪圖與剪影片" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_zh-tw.mp4"><strong>觀看介紹影片</strong></a>（一分鐘多一點，沒有聲音）<br>
+  其他語言：<a href="../Description/Video/intro_en.mp4">English</a>、<a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>、<a href="../Description/Video/intro_ja.mp4">日本語</a>、<a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue 用顯示卡繪製畫面，大型照片資料夾也能很快開啟；其餘工作也都在同一個視窗裡完成：評分與分揀、標籤與搜尋、非破壞性顯影、繪圖，以及剪輯影片。它在你自己的電腦上執行，不需要帳號，而且除非你要它寫入，否則不會動到原始檔案。
 
@@ -89,9 +96,13 @@ PyPI 的 wheel 與 Windows 程式內含編譯好的核心，能加快顯影與�
 
 找不到指令？按 `Ctrl+Shift+P` 開啟指令面板，裡面列出所有選單項目與對應的按鍵。
 
+![指令面板，列出依評分篩選的指令](../Description/Images/zh-tw/palette.webp)
+
 ## 功能一覽
 
 ### 瀏覽與整理
+
+![在縮圖牆上開啟的資料夾，縮圖帶有評分、色彩標籤與分揀標記](../Description/Images/zh-tw/browse.webp)
 
 - 可開啟 JPEG、PNG、TIFF、WebP、AVIF、GIF、SVG、PSD、JPEG 2000 等格式、各大廠牌的相機 RAW，以及有聲音的影片
 - 縮圖牆、可排序的清單、兩張圖片並排、適合漫畫的右至左雙頁，以及第二螢幕鏡像
@@ -102,7 +113,7 @@ PyPI 的 wheel 與 Windows 程式內含編譯好的核心，能加快顯影與�
 
 ### 顯影不傷原檔
 
-![修改分頁，已調整曝光、對比與飽和度](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![修改分頁，已調整曝光、對比與飽和度](../Description/Images/zh-tw/modify.webp)
 
 - 曝光、白平衡、各色調區段、色調曲線、`.cube` LUT、色調分離、局部遮罩與圖層都存成照片的「配方」，隨時可以修改或重設
 - 修復筆刷、複製印章、鏡頭校正、降噪、HDR 合成、全景接圖與景深合成會另存新檔
@@ -110,11 +121,13 @@ PyPI 的 wheel 與 Windows 程式內含編譯好的核心，能加快顯影與�
 
 ### 繪圖、動畫與剪輯
 
-![繪圖分頁的工具列與顏色面板](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![繪圖分頁的工具列與顏色面板](../Description/Images/zh-tw/paint.webp)
 
 - **繪圖** 有 27 種工具、支援筆壓的筆刷、遮罩、剪裁與混合模式、漫畫分鏡、網點與集中線、附洋蔥皮的影格列、縮時影片錄製，以及自動儲存
 - **影片編輯** 可保留、分割與重新排列片段，調整速度、尺寸、旋轉與音量，而且絕不更動來源檔案
 - **偶動畫** 可從 PNG 或 PSD 建立綁骨角色，也可透過 Live2D 官方 SDK 從 Live2D Cubism 模型建立，還能錄製動作並直播到 OBS；**桌面寵物** 則讓同樣的角色在桌面上活動
+
+![影片編輯分頁，時間軸上有兩個片段](../Description/Images/zh-tw/video.webp)
 
 ## 常用按鍵
 

@@ -36,7 +36,9 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "updates"]
 html_theme = "sphinx_rtd_theme"
 html_logo = None
 html_favicon = None
-html_static_path = ["_static"]
+# The films the pages play lie with the pictures in Description/, which the READMEs show too.
+_FILMS = Path(__file__).resolve().parent.parent / "Description" / "Video"
+html_static_path = ["_static", *sorted(str(film) for film in _FILMS.glob("intro_*.mp4"))]
 html_css_files = ["manual.css"]
 
 # -- Internationalisation ----------------------------------------------------

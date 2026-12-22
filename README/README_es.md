@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="Licencia MIT"></a>
 </p>
 
-![Una carpeta abierta en el muro de miniaturas, con valoraciones, etiquetas de color y marcas de descarte](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><img src="../Description/Images/intro_en.webp" alt="La película de presentación: ver, valorar, revelar, pintar y cortar vídeo en Imervue" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_en.mp4"><strong>Ver la película de presentación</strong></a> (algo más de un minuto, sin sonido, en inglés)<br>
+  También en: <a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>, <a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>, <a href="../Description/Video/intro_ja.mp4">日本語</a>, <a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue abre con rapidez carpetas con muchas fotos porque las dibuja con la tarjeta gráfica, y reúne el resto del trabajo en la misma ventana: valoración y descarte, etiquetas y búsqueda, revelado no destructivo, pintura y corte de vídeo. Funciona en tu propio equipo, no necesita ninguna cuenta y no toca los archivos originales hasta que le pides que escriba en ellos.
 
@@ -89,9 +96,13 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 ¿No encuentras un comando? `Ctrl+Shift+P` abre la paleta de comandos, que enumera todas las entradas de menú con su tecla.
 
+![La Command Palette con los filtros por valoración](../Description/Images/en/palette.webp)
+
 ## Una mirada más de cerca
 
 ### Explorar y organizar
+
+![Una carpeta abierta en el muro de miniaturas, con valoraciones, etiquetas de color y marcas de descarte](../Description/Images/en/browse.webp)
 
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 y más, RAW de cámara de todos los fabricantes principales y vídeo con sonido
 - Muro de miniaturas, lista ordenable, dos imágenes lado a lado, doble página de derecha a izquierda para manga y una ventana espejo para el segundo monitor
@@ -102,7 +113,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 ### Revelar sin perder el original
 
-![La pestaña Modify con la exposición, el contraste y la saturación ajustados](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![La pestaña Modify con la exposición, el contraste y la saturación ajustados](../Description/Images/en/modify.webp)
 
 - La exposición, el balance de blancos, las regiones tonales, la curva tonal, las LUT `.cube`, el tono dividido, las máscaras locales y las capas se guardan como una receta de la foto, así que puedes cambiarlos o restablecerlos en cualquier momento
 - El pincel corrector, el sello de clonar, la corrección de lente, la reducción de ruido, la fusión HDR, las panorámicas y el apilado de foco guardan un archivo nuevo
@@ -110,11 +121,13 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 ### Pintar, animar y cortar
 
-![La pestaña Paint con su paleta de herramientas y el panel de color](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![La pestaña Paint con su paleta de herramientas y el panel de color](../Description/Images/en/paint.webp)
 
 - **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse y autoguardado
 - **Video Edit** conserva, divide y reordena segmentos, cambia la velocidad, el tamaño, la rotación y el volumen, y nunca modifica el archivo de origen
 - **Puppet** crea rigs a partir de un PNG o PSD, o de un modelo de Live2D Cubism con el SDK de la propia Live2D, graba movimientos y transmite a OBS; **Desktop Pet** muestra esos mismos rigs en tu escritorio
+
+![La pestaña Video Edit con dos segmentos en la línea de tiempo](../Description/Images/en/video.webp)
 
 ## Teclas que conviene conocer
 

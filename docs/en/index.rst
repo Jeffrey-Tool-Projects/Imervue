@@ -5,8 +5,11 @@ Imervue is a desktop application for looking after a folder full of pictures: br
 develop them without touching the originals, paint, cut video, and animate a 2D character. Four tabs
 are there when it starts, and two more workspaces open from ``Tools`` > ``Workspaces``.
 
-.. image:: /images/browse.png
-   :alt: A folder open on the thumbnail wall, with ratings, colour labels and cull flags
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
+
+`Watch the introduction film <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (a little over a minute, no sound)
 
 .. list-table::
    :header-rows: 1
@@ -151,6 +154,9 @@ for home.
 Finding Commands
 ^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: The Command Palette with the filters for a rating
+
 ``Ctrl + Shift + P``, or the search button beside the tabs, opens the **Command Palette**. Type part of
 a command's name to run it; every menu entry is there with its key, and an English name finds it
 whatever the interface language. A command that cannot run at the moment says why. The commands you
@@ -234,6 +240,9 @@ Browsing Images
 Thumbnail Grid Mode
 ^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: A folder open on the thumbnail wall, with ratings, colour labels and cull flags
+
 After opening a folder, all images are displayed as thumbnails. The file name is below each photo.
 
 .. list-table::
@@ -273,6 +282,9 @@ The marks on a thumbnail tell you what you have done with it:
 The Filter Row
 ^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: The wall filtered to five stars; the condition stands as a chip under the search field
+
 The field above the thumbnails filters the folder by file name. **More Filters** adds tag, rating and
 date fields; each date has a calendar button. Every active condition is shown as a chip you can
 remove, and **Clear filters** removes them all. The conditions set under ``Library`` > ``Filter``
@@ -304,7 +316,7 @@ Deep Zoom Mode
 
 Click a thumbnail to open the picture on the whole canvas.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/en/deepzoom.webp
    :alt: One picture fitted to the window, with the filmstrip below it
 
 The **Folders** and **Image Info** panels and the filter row fold into the icon buttons beside the file
@@ -1125,7 +1137,7 @@ Open a picture and switch to the **Modify** tab, or press ``E`` to go straight t
 You can also drop a photo on the tab. ``Left Arrow`` and ``Right Arrow`` go to the previous and next
 picture without leaving the editor.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/en/modify.webp
    :alt: The Modify tab: tools on the left, the photo in the middle, adjustments on the right
 
 The **Tools** panel is on the left. The **Adjustments** panel on the right has the save buttons and two
@@ -1481,7 +1493,7 @@ Paint Workspace (Paint Tab)
 **Paint** is a painting workspace with layers, brushes, comic tools and frame animation. Every drawing
 opens in a tab of its own and keeps its own undo history; the first visit starts with an empty canvas.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/en/paint.webp
    :alt: The Paint tab: tool palette on the left, the canvas, and the Color, Brush, Layers and History panels
 
 The tools are on the left, the options of the current tool above the canvas, and the panels on the
@@ -1698,6 +1710,9 @@ The **Animation dock** turns the document into a frame strip:
 Time-lapse Video
 ^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: The export window of a time-lapse, with format, length, size and quality
+
 **File > Time-lapse > Record Time-lapse** records how the current canvas is painted, to export as a video:
 
 - A red dot in the status bar shows that the recording is running. Click it to stop and export, or untick the menu entry.
@@ -1793,6 +1808,9 @@ not stored.
 
 Video Edit Workspace (Video Edit Tab)
 -------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: The Video Edit tab with two segments on the timeline
 
 The **Video Edit** tab (after Paint) cuts a video into segments and exports the result with
 ffmpeg — the ``imageio-ffmpeg`` binary Imervue already depends on, or an ``ffmpeg`` on

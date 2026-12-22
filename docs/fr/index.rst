@@ -6,8 +6,11 @@ les trier, les développer sans toucher aux originaux, peindre, monter des vidé
 personnage 2D. Quatre onglets sont présents au démarrage, et deux autres espaces de travail s'ouvrent
 depuis ``Tools`` > ``Workspaces``.
 
-.. image:: /images/browse.png
-   :alt: Un dossier ouvert dans la grille de vignettes, avec notes, étiquettes de couleur et marqueurs de tri
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
+
+`Voir le film de présentation <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (un peu plus d'une minute, sans son, en anglais)
 
 .. list-table::
    :header-rows: 1
@@ -165,6 +168,9 @@ et un pour la maison.
 Trouver une commande
 ^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: La Command Palette avec les filtres par note
+
 ``Ctrl + Shift + P``, ou le bouton de recherche à côté des onglets, ouvre la **palette de commandes**
 (Command Palette). Tapez une partie du nom d'une commande pour l'exécuter ; toutes les entrées de menu
 y figurent avec leur touche, et un nom anglais les trouve quelle que soit la langue de l'interface. Une
@@ -255,6 +261,9 @@ Parcourir les images
 Mode grille de vignettes
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: Un dossier ouvert dans la grille de vignettes, avec notes, étiquettes de couleur et marqueurs de tri
+
 Une fois un dossier ouvert, toutes les images s'affichent sous forme de vignettes. Le nom de
 fichier est écrit juste sous chaque photo.
 
@@ -297,6 +306,9 @@ Les repères d'une vignette rappellent ce que vous en avez fait :
 La ligne de filtres
 ^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: La grille filtrée sur cinq étoiles ; la condition figure en pastille sous le champ de recherche
+
 Le champ au-dessus des vignettes filtre le dossier par nom de fichier. **More Filters** ajoute des
 champs de tag, de note et de date ; chaque date a un bouton de calendrier. Chaque condition active
 apparaît sous la forme d'une pastille que vous pouvez retirer, et **Clear filters** les retire toutes.
@@ -330,7 +342,7 @@ Mode Deep Zoom
 
 Cliquez sur une vignette pour ouvrir l'image sur tout le canevas.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/en/deepzoom.webp
    :alt: Une image ajustée à la fenêtre, avec la pellicule en dessous
 
 Les panneaux **Folders** et **Image Info** et la ligne de filtres se replient dans les boutons-icônes à
@@ -1167,7 +1179,7 @@ Ouvrez une image et passez à l'onglet **Modify**, ou appuyez sur ``E`` pour all
 Annotate. Vous pouvez aussi déposer une photo sur l'onglet. ``Left Arrow`` et ``Right Arrow`` passent à
 l'image précédente et à l'image suivante sans quitter l'éditeur.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/en/modify.webp
    :alt: L'onglet Modify : les outils à gauche, la photo au centre, les réglages à droite
 
 Le panneau **Tools** est à gauche. Le panneau **Adjustments**, à droite, contient les boutons
@@ -1534,7 +1546,7 @@ Espace de travail Paint (onglet Paint)
 animation image par image. Chaque dessin s'ouvre dans son propre onglet et garde son propre historique
 d'annulation ; la première visite commence avec un canevas vierge.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/en/paint.webp
    :alt: L'onglet Paint : la palette d'outils à gauche, le canevas et les panneaux Color, Brush, Layers et History
 
 Les outils sont à gauche, les options de l'outil actif au-dessus du canevas et les panneaux à droite.
@@ -1761,6 +1773,9 @@ Le **dock Animation** transforme le document en bande d'images :
 Vidéo en accéléré
 ^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: La fenêtre d'export d'une vidéo en accéléré : format, durée, taille et qualité
+
 **File > Time-lapse > Record Time-lapse** enregistre la façon dont la toile active est peinte, pour l'exporter en vidéo :
 
 - Un point rouge dans la barre d'état indique que l'enregistrement est en cours. Cliquez dessus pour arrêter et exporter, ou décochez l'entrée du menu.
@@ -1857,6 +1872,9 @@ la taille des docks ne sont pas enregistrées.
 
 Espace de travail Video Edit (onglet Video Edit)
 ------------------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: L'onglet Video Edit avec deux segments sur la chronologie
 
 L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et exporte le résultat
 avec ffmpeg — le binaire ``imageio-ffmpeg`` dont Imervue dépend déjà, ou un ``ffmpeg``

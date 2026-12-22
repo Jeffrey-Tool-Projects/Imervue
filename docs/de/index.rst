@@ -5,8 +5,11 @@ Imervue ist ein Desktop-Programm für Ordner voller Bilder: Sie durchsuchen und 
 entwickeln sie, ohne die Originale anzutasten, malen, schneiden Videos und animieren eine 2D-Figur.
 Vier Tabs sind beim Start da, zwei weitere Arbeitsbereiche öffnen Sie über ``Tools`` > ``Workspaces``.
 
-.. image:: /images/browse.png
-   :alt: Ein geöffneter Ordner auf der Miniaturwand, mit Bewertungen, Farbetiketten und Culling-Markierungen
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
+
+`Einführungsfilm ansehen <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (gut eine Minute, ohne Ton, auf Englisch)
 
 .. list-table::
    :header-rows: 1
@@ -165,6 +168,9 @@ für die Arbeit und einen für zu Hause.
 Befehle finden
 ^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: Die Command Palette mit den Filtern nach Bewertung
+
 ``Ctrl + Shift + P`` oder die Suchschaltfläche neben den Tabs öffnet die **Command Palette**
 (Befehlspalette). Tippen Sie einen Teil des Namens ein, um einen Befehl auszuführen; jeder Menüeintrag
 steht dort mit seiner Taste, und der englische Name findet ihn in jeder Oberflächensprache. Ein
@@ -252,6 +258,9 @@ Bilder durchsuchen
 Miniaturansicht-Raster-Modus
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: Ein geöffneter Ordner auf der Miniaturwand, mit Bewertungen, Farbetiketten und Culling-Markierungen
+
 Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeigt. Jedes Foto steht
 direkt über seinem Dateinamen.
 
@@ -293,6 +302,9 @@ Die Markierungen auf einer Miniaturansicht zeigen, was Sie mit dem Bild gemacht 
 Die Filterzeile
 ^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: Die Miniaturwand, gefiltert auf fünf Sterne; die Bedingung steht als Chip unter dem Suchfeld
+
 Das Feld über den Miniaturansichten filtert den Ordner nach Dateinamen. **More Filters** öffnet weitere
 Felder für Tag, Bewertung und Datum; jedes Datumsfeld hat eine Kalenderschaltfläche. Jede aktive
 Bedingung erscheint als Chip, den Sie entfernen können, und **Clear filters** entfernt alle auf einmal.
@@ -325,7 +337,7 @@ Deep-Zoom-Modus
 
 Klicken Sie auf eine Miniaturansicht, um das Bild auf der ganzen Leinwand zu öffnen.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/en/deepzoom.webp
    :alt: Ein an das Fenster angepasstes Bild, darunter der Filmstreifen
 
 Die Panels **Folders** und **Image Info** sowie die Filterzeile klappen zu Symbolschaltflächen neben dem
@@ -1175,7 +1187,7 @@ Bilder bearbeiten (Modify-Tab)
 Seite Annotate zu gelangen. Sie können auch ein Foto auf den Tab ziehen. Mit ``Left Arrow`` und
 ``Right Arrow`` wechseln Sie zum vorherigen und nächsten Bild, ohne den Editor zu verlassen.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/en/modify.webp
    :alt: Der Modify-Tab: links die Werkzeuge, in der Mitte das Foto, rechts die Anpassungen
 
 Links liegt das Panel **Tools**. Das Panel **Adjustments** rechts enthält die Schaltflächen zum
@@ -1546,7 +1558,7 @@ Paint-Arbeitsbereich (Paint-Tab)
 Zeichnung öffnet sich in einem eigenen Tab und behält ihren eigenen Rückgängig-Verlauf; beim ersten
 Besuch erscheint eine leere Leinwand.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/en/paint.webp
    :alt: Der Paint-Tab: links die Werkzeugpalette, daneben die Leinwand und die Panels Color, Brush, Layers und History
 
 Die Werkzeuge liegen links, die Optionen des aktuellen Werkzeugs über der Leinwand und die Panels
@@ -1768,6 +1780,9 @@ Der **Animation-Dock** verwandelt das Dokument in einen Framestreifen:
 Zeitraffervideo
 ^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: Das Exportfenster eines Zeitraffers mit Format, Länge, Größe und Qualität
+
 **File > Time-lapse > Record Time-lapse** zeichnet auf, wie die aktuelle Leinwand gemalt wird, um daraus ein Video zu exportieren:
 
 - Ein roter Punkt in der Statusleiste zeigt, dass die Aufzeichnung läuft. Ein Klick darauf beendet sie und führt zum Export; das Häkchen am Menüeintrag zu entfernen beendet sie ebenfalls.
@@ -1863,6 +1878,9 @@ vorn. Werkzeugoptionen und Dock-Größen werden nicht gespeichert.
 
 Video-Edit-Arbeitsbereich (Video-Edit-Tab)
 ------------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: Der Video-Edit-Tab mit zwei Segmenten auf der Zeitleiste
 
 Der **Video Edit**-Tab (nach Paint) schneidet ein Video in Segmente und exportiert das Ergebnis
 mit ffmpeg — der ``imageio-ffmpeg``-Binärdatei, von der Imervue ohnehin abhängt, oder einem

@@ -29,7 +29,14 @@
   <a href="../LICENSE"><img src="https://img.shields.io/badge/license-MIT-green" alt="MIT ライセンス"></a>
 </p>
 
-![サムネイル一覧で開いたフォルダー。評価、カラーラベル、採用／却下のフラグが付いている](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/browse.png)
+<p align="center">
+  <a href="../Description/Video/intro_ja.mp4"><img src="../Description/Images/intro_ja.webp" alt="紹介動画。Imervue で画像を見て、評価し、現像し、描き、動画を切る" width="800"></a>
+</p>
+
+<p align="center">
+  <a href="../Description/Video/intro_ja.mp4"><strong>紹介動画を見る</strong></a>（1 分あまり、音声なし）<br>
+  他の言語：<a href="../Description/Video/intro_en.mp4">English</a>、<a href="../Description/Video/intro_zh-tw.mp4">繁體中文</a>、<a href="../Description/Video/intro_zh-cn.mp4">简体中文</a>、<a href="../Description/Video/intro_ko.mp4">한국어</a>
+</p>
 
 Imervue は、画像をグラフィックスカードで描画するので、写真の多いフォルダーもすばやく開けます。その先の作業も同じウィンドウで行えます。評価と選別、タグと検索、非破壊の現像、描画、動画のカットまで揃っています。すべて自分のコンピューターで動き、アカウントは不要です。書き込みを指示するまで、元のファイルには手を加えません。
 
@@ -89,9 +96,13 @@ PyPI の wheel と Windows の実行ファイル版には、現像とペイン�
 
 コマンドが見つからないときは、`Ctrl+Shift+P` でコマンドパレットを開いてください。すべてのメニュー項目がキーとともに並んでいます。
 
+![コマンドパレット。評価で絞り込むコマンドが並ぶ](../Description/Images/ja/palette.webp)
+
 ## 機能の紹介
 
 ### 閲覧と整理
+
+![サムネイル一覧で開いたフォルダー。評価、カラーラベル、採用／却下のフラグが付いている](../Description/Images/ja/browse.webp)
 
 - JPEG、PNG、TIFF、WebP、AVIF、GIF、SVG、PSD、JPEG 2000 などの画像、主要メーカー各社のカメラ RAW、音声付きの動画を開けます
 - サムネイル一覧、並べ替えできるリスト、2 枚並べての表示、漫画向けの右開きの見開き表示、2 台目のモニターへのミラー表示があります
@@ -102,7 +113,7 @@ PyPI の wheel と Windows の実行ファイル版には、現像とペイン�
 
 ### 元の写真を残したまま現像
 
-![露出、コントラスト、彩度を調整した修正タブ](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/modify.png)
+![露出、コントラスト、彩度を調整した修正タブ](../Description/Images/ja/modify.webp)
 
 - 露出、ホワイトバランス、階調、トーンカーブ、`.cube` LUT、スプリットトーン、ローカルマスク、レイヤーは写真ごとのレシピとして保存されるので、いつでも変更やリセットができます
 - ヒーリング、コピースタンプ、レンズ補正、ノイズ軽減、HDR マージ、パノラマ合成、フォーカススタッキングは、結果を新しいファイルに保存します
@@ -110,11 +121,13 @@ PyPI の wheel と Windows の実行ファイル版には、現像とペイン�
 
 ### 描画、アニメーション、動画のカット
 
-![ツールパレットとカラーパネルを表示したペイントタブ](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
+![ツールパレットとカラーパネルを表示したペイントタブ](../Description/Images/ja/paint.webp)
 
 - **ペイント** には、27 種類のツール、筆圧対応のブラシ、マスク、クリッピングと描画モード、漫画のコマ割り、トーン、集中線、オニオンスキン付きのフレーム一覧、タイムラプスの記録、自動保存があります
 - **動画編集** では、残すセグメントの指定、分割、並べ替えに加え、速度、サイズ、回転、音量を変えられます。元のファイルは決して変更しません
 - **パペット** では、PNG や PSD から、または Live2D 公式の SDK を使って Live2D Cubism モデルからリグを作り、モーションを記録し、OBS に配信できます。**デスクトップペット** は、同じリグをデスクトップで動かします
+
+![動画編集タブ。タイムラインに 2 つの区間がある](../Description/Images/ja/video.webp)
 
 ## 覚えておくと便利なキー
 

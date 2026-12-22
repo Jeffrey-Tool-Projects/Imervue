@@ -165,6 +165,7 @@ class ImageFilterBar(QWidget):
                   "cull": self._lang.get("filter_by_cull", "Cull")}
         for button in self.condition_buttons.values():
             self._conditions.removeWidget(button)
+            button.hide()       # out of the layout it would lie over the whole row until deleted
             button.deleteLater()
         self.condition_buttons.clear()
         for key, value in state.items():

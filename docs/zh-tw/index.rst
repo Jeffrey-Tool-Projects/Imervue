@@ -3,8 +3,11 @@ Imervue 使用手冊
 
 Imervue 是一款桌面應用程式，用來照顧裝滿圖片的資料夾：瀏覽與整理圖片，不動原檔就能顯影，也能繪圖、剪輯影片，還能讓 2D 角色動起來。啟動時有四個分頁，另外兩個工作區從 ``工具`` > ``工作區`` 開啟。
 
-.. image:: /images/browse.png
-   :alt: 在縮圖牆上開啟的資料夾，縮圖帶有評分、色彩標籤與分揀標記
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_zh-tw.mp4#t=0.1"></video>
+
+`觀看介紹影片 <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_zh-tw.mp4>`__\（一分鐘多一點，沒有聲音）
 
 .. list-table::
    :header-rows: 1
@@ -115,6 +118,9 @@ Puppet 與 Desktop Pet 使用 `Rigora <https://github.com/Jeffrey-Tool-Projects/
 尋找指令
 ^^^^^^^^^
 
+.. image:: ../../Description/Images/zh-tw/palette.webp
+   :alt: 指令面板，列出依評分篩選的指令
+
 按 ``Ctrl + Shift + P``，或按分頁旁的搜尋按鈕，即可開啟 **指令面板**。輸入指令名稱的一部分就能執行；所有選單項目都在裡面，並附上各自的按鍵，而且不論介面是哪種語言，用英文名稱都找得到。目前無法執行的指令會說明原因。最常用的指令會排在最前面。
 
 背景工作
@@ -183,6 +189,9 @@ Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``�
 縮圖網格模式
 ^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/zh-tw/browse.webp
+   :alt: 在縮圖牆上開啟的資料夾，縮圖帶有評分、色彩標籤與分揀標記
+
 開啟資料夾後，所有圖片會以縮圖顯示，每張照片下方就是它的檔名。
 
 .. list-table::
@@ -220,6 +229,9 @@ Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``�
 篩選列
 ^^^^^^^
 
+.. image:: ../../Description/Images/zh-tw/filter.webp
+   :alt: 只顯示五星圖片的縮圖牆，條件以標籤顯示在搜尋欄位下方
+
 縮圖上方的欄位可依檔名篩選資料夾。**更多篩選** 會加上標籤、評分與日期欄位，每個日期欄位都有日曆按鈕。生效中的條件各自顯示成一個可移除的小標籤，**清除篩選** 則一次全部移除。在 ``圖庫`` > ``篩選`` 設定的條件也會出現在這裡，並與其他條件疊加。清單中有照片已不在磁碟上時，會出現 **遺失** 按鈕。
 
 資料夾樹
@@ -241,7 +253,7 @@ Imervue 會把每個工作階段的記錄寫到程式旁邊的 ``imervue.log``�
 
 點一下縮圖，圖片就會佔滿整個畫布。
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/zh-tw/deepzoom.webp
    :alt: 一張符合視窗大小的圖片，下方是縮圖列
 
 **資料夾** 與 **圖片資訊** 面板以及篩選列，會收成檔名旁的圖示按鈕。點一下按鈕就能叫回對應的面板；離開大圖模式時會全部恢復。底部的縮圖列顯示前後的圖片，放大到超過整張圖片時則會出現小地圖。
@@ -992,7 +1004,7 @@ Rename 也一樣。
 
 開啟圖片後切換到 **修改** 分頁，或按 ``E`` 直接進入該分頁的註解頁；也可以把照片拖放到分頁上。``Left Arrow`` 與 ``Right Arrow`` 可切換到上一張與下一張圖片，不必離開編輯器。
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/zh-tw/modify.webp
    :alt: 修改分頁：左側是工具，中間是照片，右側是調整
 
 左側是 **工具** 面板。右側的 **調整** 面板有儲存按鈕與兩個頁面：**顯影** 用來調整光線與色彩，**註解** 則提供繪圖工具。
@@ -1299,7 +1311,7 @@ HDR 合成
 
 **繪圖** 是有圖層、筆刷、漫畫工具與影格動畫的繪圖工作區。每張圖都開在自己的分頁裡，並各自保有復原紀錄；第一次進入時會看到一張空白畫布。
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/zh-tw/paint.webp
    :alt: 繪圖分頁：左側是工具列，中間是畫布，另有顏色、筆刷、圖層與歷史記錄面板
 
 工具在左側，目前工具的選項在畫布上方，面板在右側。拖曳工具列頂端的把手，可以把它停靠到其他邊緣，或讓它浮動。
@@ -1486,6 +1498,9 @@ Crayon、Highlight 與 Sumi calligraphy 是以這些類型為基礎的筆刷預�
 縮時影片
 ^^^^^^^^
 
+.. image:: ../../Description/Images/zh-tw/timelapse.webp
+   :alt: 縮時影片的匯出視窗，可選格式、長度、尺寸與品質
+
 **檔案 > 縮時影片 > 錄製縮時影片** 會錄下目前畫布的繪製過程，之後可匯出成影片：
 
 - 狀態列出現紅點就表示正在錄製。按一下紅點即可停止並匯出，也可以取消勾選該選單項目。
@@ -1567,6 +1582,9 @@ Crayon、Highlight 與 Sumi calligraphy 是以這些類型為基礎的筆刷預�
 
 影片編輯工作區（影片編輯分頁）
 -------------------------------
+
+.. image:: ../../Description/Images/zh-tw/video.webp
+   :alt: 影片編輯分頁，時間軸上有兩個片段
 
 **影片編輯** 分頁位於繪圖分頁之後，可將影片剪成多個片段，並以 ffmpeg 匯出結果 — 使用 Imervue
 已相依的 ``imageio-ffmpeg`` 執行檔，或 ``PATH`` 上的 ``ffmpeg``。檢視器正在顯示影片時切換到此分頁，

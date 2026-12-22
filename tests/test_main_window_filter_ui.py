@@ -310,3 +310,17 @@ def test_the_shortened_label_keeps_its_text(qapp):
     assert label.text() == label.toolTip() == "a very long file name that cannot fit.jpg"
     assert label.minimumSizeHint().width() <= label.minimumWidth()
     label.deleteLater()
+
+
+def test_a_replaced_condition_is_gone_at_once(host, qapp):
+    """Until its deletion ran, an old chip lay 640 px wide over the search field."""
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QPushButton
+    host.bar.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    host.bar.show()
+    for value in (">=4", ">=5"):
+        host.bar.update_conditions({"rating": value}, lambda field: None)
+        qapp.processEvents()
+    shown = [button for button in host.bar.findChildren(QPushButton, "filterRemove_rating")
+             if button.isVisible()]
+    assert shown == [host.bar.condition_buttons["rating"]]

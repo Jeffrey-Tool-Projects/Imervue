@@ -5,8 +5,11 @@ Imervue es una aplicación de escritorio para ocuparse de una carpeta llena de i
 clasificarlas, revelarlas sin tocar los originales, pintar, cortar vídeo y animar un personaje 2D. Al
 arrancar muestra cuatro pestañas, y otros dos espacios de trabajo se abren desde ``Tools`` > ``Workspaces``.
 
-.. image:: /images/browse.png
-   :alt: Una carpeta abierta en el muro de miniaturas, con valoraciones, etiquetas de color y marcas de descarte
+.. raw:: html
+
+   <video controls preload="metadata" width="100%" src="../_static/intro_en.mp4#t=0.1"></video>
+
+`Ver la película de presentación <https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/Description/Video/intro_en.mp4>`__ (algo más de un minuto, sin sonido, en inglés)
 
 .. list-table::
    :header-rows: 1
@@ -161,6 +164,9 @@ y otro para casa.
 Encontrar comandos
 ^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/palette.webp
+   :alt: La Command Palette con los filtros por valoración
+
 ``Ctrl + Shift + P``, o el botón de búsqueda junto a las pestañas, abre la **paleta de comandos** (Command
 Palette). Escriba parte del nombre de un comando para ejecutarlo: están todas las entradas de menú con su
 tecla, y el nombre en inglés las encuentra sea cual sea el idioma de la interfaz. Si un comando no se puede
@@ -247,6 +253,9 @@ Explorar imágenes
 Modo cuadrícula de miniaturas
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/browse.webp
+   :alt: Una carpeta abierta en el muro de miniaturas, con valoraciones, etiquetas de color y marcas de descarte
+
 Al abrir una carpeta, todas sus imágenes se muestran como miniaturas. Cada foto se apoya sobre su nombre de
 archivo.
 
@@ -288,6 +297,9 @@ Las marcas de una miniatura le indican lo que ha hecho con ella:
 La fila de filtros
 ^^^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/filter.webp
+   :alt: El muro filtrado a cinco estrellas; la condición aparece como una etiqueta bajo el campo de búsqueda
+
 El campo situado encima de las miniaturas filtra la carpeta por nombre de archivo. **More Filters** añade
 campos de etiqueta, valoración y fecha; cada fecha tiene un botón de calendario. Cada condición activa
 aparece como un chip que puede quitar, y **Clear filters** las quita todas. Las condiciones que establece en
@@ -321,7 +333,7 @@ Modo Deep Zoom
 
 Haga clic en una miniatura para abrir la imagen en todo el lienzo.
 
-.. image:: /images/deepzoom.png
+.. image:: ../../Description/Images/en/deepzoom.webp
    :alt: Una imagen ajustada a la ventana, con la tira de imágenes debajo
 
 Los paneles **Folders** e **Image Info** y la fila de filtros se pliegan en los botones de icono que hay
@@ -1163,7 +1175,7 @@ Abra una imagen y cambie a la pestaña **Modify**, o pulse ``E`` para ir directa
 También puede soltar una foto sobre la pestaña. ``Left Arrow`` y ``Right Arrow`` pasan a la imagen anterior y
 a la siguiente sin salir del editor.
 
-.. image:: /images/modify.png
+.. image:: ../../Description/Images/en/modify.webp
    :alt: La pestaña Modify: las herramientas a la izquierda, la foto en el centro y los ajustes a la derecha
 
 El panel **Tools** está a la izquierda. El panel **Adjustments**, a la derecha, contiene los botones de
@@ -1522,7 +1534,7 @@ Espacio de trabajo Paint (Pestaña Paint)
 fotogramas. Cada dibujo se abre en su propia pestaña y conserva su propio historial de deshacer; la primera
 visita empieza con un lienzo vacío.
 
-.. image:: /images/paint.png
+.. image:: ../../Description/Images/en/paint.webp
    :alt: La pestaña Paint: la paleta de herramientas a la izquierda, el lienzo y los paneles Color, Brush, Layers e History
 
 Las herramientas están a la izquierda; las opciones de la herramienta actual, encima del lienzo, y los
@@ -1742,6 +1754,9 @@ El **dock Animation** convierte el documento en una tira de fotogramas:
 Vídeo time-lapse
 ^^^^^^^^^^^^^^^^
 
+.. image:: ../../Description/Images/en/timelapse.webp
+   :alt: La ventana de exportación de un time-lapse, con formato, duración, tamaño y calidad
+
 **File > Time-lapse > Record Time-lapse** graba cómo se pinta el lienzo actual para exportarlo como vídeo:
 
 - Un punto rojo en la barra de estado indica que la grabación está en marcha. Haga clic en él para parar y exportar, o desmarque la entrada del menú.
@@ -1836,6 +1851,9 @@ muestra. No se guardan las opciones de herramienta ni los tamaños de los docks.
 
 Espacio de trabajo Video Edit (Pestaña Video Edit)
 ---------------------------------------------------
+
+.. image:: ../../Description/Images/en/video.webp
+   :alt: La pestaña Video Edit con dos segmentos en la línea de tiempo
 
 La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y exporta el
 resultado con ffmpeg: el binario de ``imageio-ffmpeg`` del que Imervue ya depende, o un

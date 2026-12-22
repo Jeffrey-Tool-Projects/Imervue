@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-18 | 2026-12-22 | An introduction film, and new pictures in every README and manual | #docs #video #i18n #gui #fix #done | [2026-12](2026-12.md) |
 | U-20261222-17 | 2026-12-22 | Visible player buttons and readable camera data | #video #viewer #gui #i18n #fix #done | [2026-12](2026-12.md) |
 | U-20261222-16 | 2026-12-22 | Opening a picture and going back to the wall no longer ends the program | #viewer #fix #crash #i18n #done | [2026-12](2026-12.md) |
 | U-20261222-15 | 2026-12-22 | Static-analysis findings and four known faults cleared | #quality #fix #paint #gui #ci #done | [2026-12](2026-12.md) |
@@ -227,6 +228,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 141 |
+| [2026-12.md](2026-12.md) | 2026-12 | 142 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
