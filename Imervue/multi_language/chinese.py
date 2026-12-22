@@ -8,6 +8,7 @@ _CHINESE_TR8F9351FA65874EF6 = '输出文件夹：'
 _CHINESE_ADD_IMAGES = '添加图片\u2026'
 _NO_EXPORT_IMAGES = '没有可导出的图片。'
 _EXPORT_FAILED = '导出失败：{err}'
+_SHOW_IN_FOLDER = "在文件夹中显示"
 
 chinese_word_dict = {
     "rigora_missing_notice": 'Puppet 与桌面宠物需要 Rigora，目前尚未安装。点击“安装 Rigora”会从 Rigora 的公开 GitHub 仓库下载 0.1.1 版并安装，源码安装与打包可执行文件都适用；安装完成后标签页会直接打开。',
@@ -2416,7 +2417,7 @@ chinese_word_dict = {
     "htags_tree": "标签树",
     "image_list_action_copy_path": "复制路径",
     "image_list_action_open": "打开",
-    "image_list_action_reveal": "在文件夹中显示",
+    "image_list_action_reveal": _SHOW_IN_FOLDER,
     "image_list_empty_hint": "此文件夹中没有图片",
     "kaleidoscope_angle": "旋转（°）：",
     "kaleidoscope_segments": "分段数：",
@@ -3253,7 +3254,7 @@ chinese_word_dict = {
     "video_edit_save_failed": "无法保存 {path}。",
     "video_edit_saved": "已保存 {path}",
     "video_edit_segments": "片段",
-    "video_edit_show_in_folder": "在文件夹中显示",
+    "video_edit_show_in_folder": _SHOW_IN_FOLDER,
     "video_edit_snapshot": "保存画面…",
     "video_edit_speed": "速度：",
     "video_edit_split": "在播放头处分割",
@@ -3368,7 +3369,7 @@ chinese_word_dict = {
     "journal_col_folder": "文件夹",
     "journal_empty": "目前还没有覆写过任何文件。",
     "journal_restore": "还原",
-    "journal_show": "在文件夹中显示",
+    "journal_show": _SHOW_IN_FOLDER,
     "journal_forget": "删除副本",
     "journal_restored": "已还原 {name}",
     "journal_op_edit": "编辑存回原文件",

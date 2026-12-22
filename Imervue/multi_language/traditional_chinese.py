@@ -8,6 +8,7 @@ _TRADITIONAL_CHINESE_TR8F3851FA8CC76599 = '輸出資料夾：'
 _TRADITIONAL_CHINESE_ADD_IMAGES = '加入圖片\u2026'
 _NO_EXPORT_IMAGES = '沒有可匯出的圖片。'
 _EXPORT_FAILED = '匯出失敗：{err}'
+_SHOW_IN_FOLDER = "在資料夾中顯示"
 
 traditional_chinese_word_dict = {
     "rigora_missing_notice": 'Puppet 與桌面寵物需要 Rigora，目前尚未安裝。按「安裝 Rigora」會從 Rigora 的公開 GitHub 儲存庫下載 0.1.1 版並安裝，原始碼安裝與封裝執行檔都適用；安裝完成後分頁會直接開啟。',
@@ -2416,7 +2417,7 @@ traditional_chinese_word_dict = {
     "htags_tree": "標籤樹",
     "image_list_action_copy_path": "複製路徑",
     "image_list_action_open": "開啟",
-    "image_list_action_reveal": "在資料夾中顯示",
+    "image_list_action_reveal": _SHOW_IN_FOLDER,
     "image_list_empty_hint": "此資料夾中沒有圖片",
     "kaleidoscope_angle": "旋轉（°）：",
     "kaleidoscope_segments": "分段數：",
@@ -3253,7 +3254,7 @@ traditional_chinese_word_dict = {
     "video_edit_save_failed": "無法儲存 {path}。",
     "video_edit_saved": "已儲存 {path}",
     "video_edit_segments": "片段",
-    "video_edit_show_in_folder": "在資料夾中顯示",
+    "video_edit_show_in_folder": _SHOW_IN_FOLDER,
     "video_edit_snapshot": "儲存畫面…",
     "video_edit_speed": "速度：",
     "video_edit_split": "在播放頭分割",
@@ -3368,7 +3369,7 @@ traditional_chinese_word_dict = {
     "journal_col_folder": "資料夾",
     "journal_empty": "目前還沒有覆寫過任何檔案。",
     "journal_restore": "還原",
-    "journal_show": "在資料夾中顯示",
+    "journal_show": _SHOW_IN_FOLDER,
     "journal_forget": "刪除副本",
     "journal_restored": "已還原 {name}",
     "journal_op_edit": "編輯存回原檔",

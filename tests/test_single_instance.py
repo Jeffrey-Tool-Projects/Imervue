@@ -9,9 +9,10 @@ from Imervue.system import single_instance as si
 
 
 def test_the_server_name_is_per_user_and_stable():
-    assert si.instance_server_name("C:/Users/a") == si.instance_server_name("C:/Users/a")
-    assert si.instance_server_name("C:/Users/a") != si.instance_server_name("C:/Users/b")
-    assert si.instance_server_name("C:/Users/a").startswith("imervue-")
+    first, again, other = (si.instance_server_name(f"C:/Users/{user}") for user in "aab")
+    assert first == again
+    assert first != other
+    assert first.startswith("imervue-")
 
 
 def test_requests_round_trip():

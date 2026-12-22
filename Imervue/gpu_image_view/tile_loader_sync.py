@@ -74,6 +74,31 @@ def needs_filmstrip_thumbnail(path, tile_cache, pending, images) -> bool:
     return path in images
 
 
+def _carry_renamed(view: GPUImageView, old_images: list[str], image_paths: list[str]) -> None:
+    """Hand a renamed file's thumbnail, selection and signature to its new name."""
+    rename_map = _detect_renamed_cached_paths(view, old_images, image_paths)
+    if not rename_map:
+        return
+    from Imervue.image.browser_state import migrate_view_path_state
+    migrate_view_path_state(view, rename_map)
+    signatures = getattr(view, "_tile_file_signatures", {})
+    for old, new in rename_map.items():
+        if old in signatures and new not in signatures:
+            signatures[new] = signatures.pop(old)
+
+
+def _refocus(view: GPUImageView, old_focus_path: str | None, image_paths: list[str]) -> None:
+    """Keep the focus on its image, else near where it was, else on none."""
+    if old_focus_path is not None and old_focus_path in image_paths:
+        view.focused_tile_index = image_paths.index(old_focus_path)
+    elif image_paths:
+        view.focused_tile_index = min(max(getattr(view, "focused_tile_index", 0), 0),
+                                      len(image_paths) - 1)
+    else:
+        from Imervue.gpu_image_view.tile_focus import NO_FOCUS
+        view.focused_tile_index = NO_FOCUS
+
+
 def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str]) -> None:
     """Update the thumbnail wall without dropping warm cache or scroll state."""
     image_paths = list(image_paths)
@@ -81,15 +106,7 @@ def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str]) -> No
     if old_images == image_paths:
         return
 
-    rename_map = _detect_renamed_cached_paths(view, old_images, image_paths)
-    if rename_map:
-        from Imervue.image.browser_state import migrate_view_path_state
-        migrate_view_path_state(view, rename_map)
-        signatures = getattr(view, "_tile_file_signatures", {})
-        for old, new in rename_map.items():
-            if old in signatures and new not in signatures:
-                signatures[new] = signatures.pop(old)
-
+    _carry_renamed(view, old_images, image_paths)
     new_set = set(image_paths)
     removed = [p for p in old_images if p not in new_set]
     queue = getattr(view, "_tile_queue", None)
@@ -114,14 +131,7 @@ def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str]) -> No
     view.model.set_images(image_paths)
     view.selected_tiles.intersection_update(new_set)
 
-    if old_focus_path in new_set:
-        view.focused_tile_index = image_paths.index(old_focus_path)
-    elif image_paths:
-        view.focused_tile_index = min(max(getattr(view, "focused_tile_index", 0), 0),
-                                      len(image_paths) - 1)
-    else:
-        from Imervue.gpu_image_view.tile_focus import NO_FOCUS
-        view.focused_tile_index = NO_FOCUS
+    _refocus(view, old_focus_path, image_paths)
 
     missing = [
         path for path in image_paths

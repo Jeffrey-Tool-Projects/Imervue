@@ -97,8 +97,11 @@ def test_an_unreadable_or_malformed_index_starts_over(photo, caplog):
     (directory / "journal.json").write_text("{not json", encoding="utf-8")
     with caplog.at_level("WARNING", logger="Imervue.overwrite_journal"):
         assert journal.list_entries() == []
-    (directory / "journal.json").write_text(json.dumps([{"bad": 1}]), encoding="utf-8")
-    assert journal.list_entries() == []
+    (directory / "journal.json").write_text(json.dumps([{"bad\nFAKE": 1}]), encoding="utf-8")
+    with caplog.at_level("WARNING", logger="Imervue.overwrite_journal"):
+        assert journal.list_entries() == []
+    assert "malformed overwrite journal entry 1" in caplog.text
+    assert "FAKE" not in caplog.text        # what the file holds stays out of the log
     assert journal.keep_before_overwrite(photo, journal.OP_EDIT) is not None
     assert len(journal.list_entries()) == 1
 

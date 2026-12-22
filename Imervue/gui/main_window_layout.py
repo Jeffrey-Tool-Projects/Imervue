@@ -12,8 +12,8 @@ from pathlib import Path
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
-    QFileSystemModel, QHBoxLayout, QLabel, QLineEdit, QProgressBar, QStackedWidget,
-    QStatusBar, QTabBar, QVBoxLayout, QWidget,
+    QFileSystemModel, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QProgressBar,
+    QStackedWidget, QStatusBar, QTabBar, QVBoxLayout, QWidget,
 )
 
 from Imervue.gui.exif_sidebar import ExifSidebar
@@ -84,8 +84,9 @@ class MainWindowLayoutMixin:
         # 只顯示「名稱」欄，隱藏大小/類型/日期（省掉大量 stat() 呼叫）
         for col in (1, 2, 3):
             self.tree.hideColumn(col)
-        self.tree.header().setStretchLastSection(True)
-        self.tree.setColumnWidth(0, 400)
+        # As wide as the panel: a fixed width kept a scroll bar under the list.
+        # A name cut short shows in full in its tooltip.
+        self.tree.header().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         self.tree.setUniformRowHeights(True)
         self.tree.setAnimated(False)
         self.tree.clicked.connect(self.on_file_clicked)

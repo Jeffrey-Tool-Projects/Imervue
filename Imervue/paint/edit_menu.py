@@ -32,6 +32,11 @@ if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
 
 
+def _stroke_selection_title() -> str:
+    return language_wrapper.language_word_dict.get(
+        "paint_edit_stroke_selection", "Stroke Selection…")
+
+
 def populate_edit_menu(workspace: PaintWorkspace) -> None:
     """Attach the Edit-menu actions to ``workspace``."""
     bridge = _EditMenuBridge(workspace)
@@ -65,9 +70,7 @@ def populate_edit_menu(workspace: PaintWorkspace) -> None:
     bridge._quick_mask_action = quick_mask_action  # noqa: SLF001
 
     menu.addSeparator()
-    stroke_action = menu.addAction(
-        lang.get("paint_edit_stroke_selection", "Stroke Selection…"),
-    )
+    stroke_action = menu.addAction(_stroke_selection_title())
     stroke_action.triggered.connect(bridge.open_stroke_selection)
 
     capture_action = menu.addAction(
@@ -194,9 +197,7 @@ class StrokeSelectionDialog(QDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
         lang = language_wrapper.language_word_dict
-        self.setWindowTitle(
-            lang.get("paint_edit_stroke_selection", "Stroke Selection…"),
-        )
+        self.setWindowTitle(_stroke_selection_title())
         self.setMinimumWidth(320)
 
         form = QFormLayout(self)
@@ -348,6 +349,5 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
         return False
     if ok:
         from Imervue.paint.workspace_history import commit_document_edit
-        commit_document_edit(workspace, language_wrapper.language_word_dict.get(
-            "paint_edit_stroke_selection", "Stroke Selection…").rstrip("…."))
+        commit_document_edit(workspace, _stroke_selection_title().rstrip("…."))
     return ok

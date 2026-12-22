@@ -238,6 +238,11 @@ class _TransformHandleTool:
         return self._session
 
     def handle(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
+        """Move the box with the pointer; False, since the pixels change only on :meth:`commit`."""
+        self._drag(evt, canvas)
+        return False
+
+    def _drag(self, evt: PointerEvent, canvas: np.ndarray) -> None:
         from Imervue.paint.transform_handles import apply_handle_drag, hit_test
         from Imervue.paint.transform_session import TransformSession
         if self._session is None:
@@ -246,17 +251,14 @@ class _TransformHandleTool:
         if evt.phase == "press":
             self._active_handle = hit_test(self._session.box, (evt.x, evt.y))
             self._last_pos = (float(evt.x), float(evt.y)) if self._active_handle else None
-            return False
-        if evt.phase == "move" and self._active_handle and self._last_pos is not None:
+        elif evt.phase == "move" and self._active_handle and self._last_pos is not None:
             delta = (float(evt.x) - self._last_pos[0], float(evt.y) - self._last_pos[1])
             self._session.box = apply_handle_drag(self._session.box, self._active_handle, delta)
             self._last_pos = (float(evt.x), float(evt.y))
             self._show()
-            return False
-        if evt.phase in ("release", "leave"):
+        elif evt.phase in ("release", "leave"):
             self._active_handle = None
             self._last_pos = None
-        return False
 
     def _show(self) -> None:
         self._overlay_setter(self._session.overlay() if self._session is not None else None)

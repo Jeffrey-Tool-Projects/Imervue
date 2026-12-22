@@ -76,7 +76,7 @@ def main():
 try:
     main()
     result["ok"] = True
-except BaseException:  # noqa: BLE001 - the probe reports every failure as JSON
+except (Exception, SystemExit):  # noqa: BLE001 - the probe reports every failure as JSON
     result["ok"] = False
     result["error"] = traceback.format_exc()
 print(json.dumps(result, indent=1))

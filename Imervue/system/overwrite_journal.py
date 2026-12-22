@@ -70,11 +70,12 @@ def _read_index(directory: Path) -> list[JournalEntry]:
                        exc_info=True)
         return []
     entries = []
-    for item in raw if isinstance(raw, list) else []:
+    for number, item in enumerate(raw if isinstance(raw, list) else [], start=1):
         try:
             entries.append(JournalEntry(**item))
         except TypeError:
-            logger.warning("Skipping a malformed overwrite journal entry: %r", item)
+            # Its place only: what a damaged file holds does not belong in the log.
+            logger.warning("Skipping malformed overwrite journal entry %d", number)
     return entries
 
 
@@ -135,7 +136,7 @@ def restore_entry(entry_id: str) -> bool:
 
     The photo as it is now is kept first, so a restore can be undone too.
     """
-    directory, entries, entry = _find(entry_id)
+    directory, _, entry = _find(entry_id)
     if entry is None or not (directory / entry.backup).is_file():
         return False
     if Path(entry.path).exists():

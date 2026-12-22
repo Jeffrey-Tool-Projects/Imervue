@@ -56,12 +56,14 @@ def mnemonic_safe(text: str) -> str:
     return text.replace("&", "&&")
 
 
-_MNEMONIC_SUFFIX = re.compile(r"\s*\(&[A-Za-z0-9]\)$")
+_MNEMONIC_SUFFIX = re.compile(r"\(&[A-Za-z0-9]\)$")
 
 
 def without_mnemonic(text: str) -> str:
     """*text* without a ``(&X)`` suffix or a single ``&`` marker (``&&`` is kept)."""
-    text = _MNEMONIC_SUFFIX.sub("", text)
+    suffix = _MNEMONIC_SUFFIX.search(text)
+    if suffix is not None:
+        text = text[:suffix.start()].rstrip()
     return re.sub(r"&(?!&)", "", text.replace("&&", "\0")).replace("\0", "&&")
 
 

@@ -104,7 +104,7 @@ def remove_exception_listener(listener) -> None:
 
 
 def _notify_listeners(exc_type, exc_value) -> None:
-    for listener in list(_exception_listeners):
+    for listener in _exception_listeners.copy():     # one may remove itself
         try:
             listener(exc_type, exc_value)
         except Exception:  # a listener must never hide the original error

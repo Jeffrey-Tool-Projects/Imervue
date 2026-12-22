@@ -86,9 +86,24 @@ def test_from_settings_copies_all_fields():
 def test_to_settings_round_trips_with_from_settings():
     settings = BrushSettings(
         kind="airbrush", size=60, opacity=0.4, hardness=0.1,
+        scatter=0.35, color_jitter=0.2, follow_tilt=True, taper_start=12, taper_end=40,
     )
     preset = bp.BrushPreset.from_settings("Mist", settings)
     assert preset.to_settings() == settings
+    assert bp.BrushPreset.from_dict(preset.to_dict()) == preset
+
+
+def test_every_brush_setting_has_a_place_in_a_preset():
+    """Scatter, colour jitter and pen tilt used to be lost when a preset was saved."""
+    from dataclasses import fields
+    assert ({f.name for f in fields(BrushSettings)}
+            == {f.name for f in fields(bp.BrushPreset)} - {"name"})
+
+
+@pytest.mark.parametrize("field", ["scatter", "color_jitter"])
+def test_preset_rejects_an_effect_out_of_range(field):
+    with pytest.raises(ValueError, match=field):
+        bp.BrushPreset(name="x", **{field: 1.01})
 
 
 # ---------------------------------------------------------------------------

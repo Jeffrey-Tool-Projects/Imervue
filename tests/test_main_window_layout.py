@@ -710,3 +710,15 @@ def test_the_command_palette_is_offered_beside_the_tabs(window):
     from PySide6.QtCore import Qt
     button = window._main_tabs.cornerWidget(Qt.Corner.TopRightCorner)  # noqa: SLF001
     assert button.objectName() == "commandSearch" and button.text()
+
+
+def test_the_folder_list_is_as_wide_as_its_panel(window, qapp, tmp_path):
+    """A fixed 400 px column kept a scroll bar under every folder list."""
+    (tmp_path / ("a long folder name " * 6).strip()).mkdir()
+    window.tree.set_root_path(str(tmp_path))
+    window.show()
+    for width in (180, 420):
+        window.tree.setFixedWidth(width)
+        qapp.processEvents()
+        assert window.tree.columnWidth(0) == window.tree.viewport().width()
+        assert window.tree.horizontalScrollBar().maximum() == 0

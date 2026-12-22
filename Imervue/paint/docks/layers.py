@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 
+from typing import TYPE_CHECKING
+
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (
@@ -28,6 +30,9 @@ from Imervue.paint.docks._helpers import (
 from Imervue.paint.docks.layers_edits import LayerEditHandlersMixin
 from Imervue.paint.docks.layers_stack import LayerStackActionsMixin
 from Imervue.system.ui_scale import scaled_px
+
+if TYPE_CHECKING:
+    from Imervue.paint.layer_model import Layer
 
 
 def _layer_index_for_row(visible_indices, row: int) -> int:
@@ -248,6 +253,25 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
         self._unsubscribe = document.listen(self.refresh)
         self.refresh()
 
+    def _layer_item(self, idx: int, layer: Layer) -> QListWidgetItem:
+        """The row of one layer: name, visibility box and thumbnail."""
+        group = self._document.group(layer.group) if layer.group else None
+        item = QListWidgetItem(layer_row_label(layer, group is None or group.visible))
+        item.setFlags(
+            item.flags()
+            | Qt.ItemFlag.ItemIsUserCheckable
+            | Qt.ItemFlag.ItemIsEditable,
+        )
+        item.setCheckState(
+            Qt.CheckState.Checked if layer.visible else Qt.CheckState.Unchecked,
+        )
+        item.setData(Qt.ItemDataRole.UserRole, idx)
+        # Cached by content, so a refresh that changes nothing is cheap; an
+        # empty image gives a blank picture.
+        thumb = self._thumbnail_cache.get(layer.image, size=self._thumbnail_size)
+        item.setIcon(_array_to_icon(thumb))
+        return item
+
     def refresh(self) -> None:
         if self._document is None:
             return
@@ -260,30 +284,10 @@ class LayerDock(LayerStackActionsMixin, LayerEditHandlersMixin, QDockWidget):
             for idx, layer in enumerate(self._document.layers()):
                 if idx not in visible_indices:
                     continue
-                # Stack drawn top-down — most-recently-added layer at the
-                # top of the visual list, matching raster paint apps / Photoshop.
-                # The displayed row index ignores filtered-out rows so
-                # the search produces a tight list rather than gappy.
-                group = self._document.group(layer.group) if layer.group else None
-                item = QListWidgetItem(layer_row_label(layer, group is None or group.visible))
-                item.setFlags(
-                    item.flags()
-                    | Qt.ItemFlag.ItemIsUserCheckable
-                    | Qt.ItemFlag.ItemIsEditable,
-                )
-                item.setCheckState(
-                    Qt.CheckState.Checked if layer.visible else Qt.CheckState.Unchecked,
-                )
-                item.setData(Qt.ItemDataRole.UserRole, idx)
-                # Thumbnail — cached by content so a no-op refresh is
-                # cheap. Falls back to a blank pixmap for an empty image.
-                thumb_arr = self._thumbnail_cache.get(
-                    layer.image, size=self._thumbnail_size,
-                )
-                item.setIcon(_array_to_icon(thumb_arr))
-                # Insertion order = newest-first; we walk the stack
-                # top-down by appending in reverse-active order. Use
-                # insertItem(0, ...) so each new entry stacks on top.
+                # The document lists its layers from the bottom up, so each
+                # row goes on top: the newest layer is first, as in other
+                # paint programs. Rows the search leaves out take no space.
+                item = self._layer_item(idx, layer)
                 self._list.insertItem(0, item)
                 if idx == active_idx:
                     active_item = item

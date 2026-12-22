@@ -47,8 +47,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/JeffreyChen-s-Utils/Imervue"
-Code = "https://github.com/JeffreyChen-s-Utils/Imervue"
+Homepage = "https://github.com/Jeffrey-Tool-Projects/Imervue"
+Code = "https://github.com/Jeffrey-Tool-Projects/Imervue"
 
 [project.readme]
 file = "README.md"

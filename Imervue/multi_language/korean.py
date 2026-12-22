@@ -12,6 +12,8 @@ _KOREAN_NEW_NAME = '새 이름:'
 _KOREAN_ADD_IMAGES = '이미지 추가\u2026'
 _NO_EXPORT_IMAGES = '내보낼 이미지가 없습니다.'
 _EXPORT_FAILED = '내보내기 실패: {err}'
+_SHOW_IN_FOLDER = "폴더에서 보기"
+_UNDO = "실행 취소"
 # Shared 'Open folder' label — repeated by the main file menu, tree
 # right-click menu, and onboarding step.
 _KOREAN_OPEN_FOLDER = '폴더 열기'
@@ -2435,7 +2437,7 @@ korean_word_dict = {
     "htags_tree": "태그 트리",
     "image_list_action_copy_path": _KOREAN_TRACBDB85C20BCF5C0,
     "image_list_action_open": "열기",
-    "image_list_action_reveal": "폴더에서 보기",
+    "image_list_action_reveal": _SHOW_IN_FOLDER,
     "image_list_empty_hint": "이 폴더에 이미지가 없습니다",
     "kaleidoscope_angle": "회전 (°):",
     "kaleidoscope_segments": "분할 수:",
@@ -2785,7 +2787,7 @@ korean_word_dict = {
     "paint_brush_kind_sumi": "먹",
     "paint_history_redo": "다시 실행",
     "paint_history_redo_empty": "다시 실행할 작업이 없습니다",
-    "paint_history_undo": "실행 취소",
+    "paint_history_undo": _UNDO,
     "paint_history_undo_empty": "실행 취소할 작업이 없습니다",
     "paint_liquify_kind_push_left": "왼쪽 푸시",
     "paint_material_builtin_checker": "체커",
@@ -2914,7 +2916,7 @@ korean_word_dict = {
     "paint_shortcut_tool_move": "이동 도구",
     "paint_shortcut_tool_text": "텍스트 도구",
     "paint_shortcut_tool_zoom": "확대/축소 도구",
-    "paint_shortcut_undo": "실행 취소",
+    "paint_shortcut_undo": _UNDO,
     "paint_shortcut_view_actual_size": "실제 크기 (100 %)",
     "paint_shortcut_view_fit": _KOREAN_TRCC3DC5D020B9DECD,
     "paint_view_toggle_all_docks": "모든 패널 숨기기 / 표시",
@@ -3272,7 +3274,7 @@ korean_word_dict = {
     "video_edit_save_failed": "{path}을(를) 저장할 수 없습니다.",
     "video_edit_saved": _SAVED_PATH,
     "video_edit_segments": "구간",
-    "video_edit_show_in_folder": "폴더에서 보기",
+    "video_edit_show_in_folder": _SHOW_IN_FOLDER,
     "video_edit_snapshot": "프레임 저장…",
     "video_edit_speed": "속도:",
     "video_edit_split": "재생 위치에서 분할",
@@ -3314,7 +3316,7 @@ korean_word_dict = {
     "onboarding_step_workspaces_title": "Paint와 Video Edit",
     "onboarding_step_workspaces_body": "Paint 탭은 그리기와 만화 작업 공간이고, Video Edit는 클립을 자르고 내보냅니다. '파일 > 현재 이미지를 Paint에서 열기'로 보고 있는 그림을 Paint로 보냅니다.",
     "delete_toast_deleted": "이미지 {count}개를 삭제했습니다",
-    "toast_undo": "실행 취소",
+    "toast_undo": _UNDO,
     "error_toast_unexpected": "오류가 발생했습니다: {error}",
     "error_toast_open_log": "로그 폴더 열기",
     "plugin_failed_toast": "플러그인 {count}개를 불러오지 못했습니다: {names}",
@@ -3387,7 +3389,7 @@ korean_word_dict = {
     "journal_col_folder": "폴더",
     "journal_empty": "아직 덮어쓴 파일이 없습니다.",
     "journal_restore": "복원",
-    "journal_show": "폴더에서 보기",
+    "journal_show": _SHOW_IN_FOLDER,
     "journal_forget": "사본 삭제",
     "journal_restored": "{name}을(를) 복원했습니다",
     "journal_op_edit": "편집을 원본에 저장",

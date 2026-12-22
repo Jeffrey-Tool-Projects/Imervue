@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-15 | 2026-12-22 | Static-analysis findings and four known faults cleared | #quality #fix #paint #gui #ci #done | [2026-12](2026-12.md) |
 | U-20261222-14 | 2026-12-22 | Strokes that start and end in a point, and a Density slider that works | #paint #feature #fix #docs #done | [2026-12](2026-12.md) |
 | U-20261222-13 | 2026-12-22 | Show the whole stroke when events outrun the repaints | #paint #fix #done | [2026-12](2026-12.md) |
 | U-20261222-12 | 2026-12-22 | Record a time-lapse of a painting and export it as a video | #paint #video #feature #done | [2026-12](2026-12.md) |
@@ -224,6 +225,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 138 |
+| [2026-12.md](2026-12.md) | 2026-12 | 139 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

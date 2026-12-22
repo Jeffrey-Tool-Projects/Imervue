@@ -2,8 +2,8 @@
 
 A brush preset captures every parameter the user has tweaked for a
 specific feel (kind, size, opacity, hardness, density, blend mode,
-stabiliser, custom tip path) under one human-readable name. The
-Paint workspace's brush dock can then jump between presets via a
+stabiliser, custom tip path, tapers, scatter, colour jitter, pen tilt)
+under one human-readable name. The Paint workspace's brush dock can then jump between presets via a
 single click instead of redialling four sliders.
 
 JSON-friendly: :class:`BrushPreset` is a frozen dataclass with
@@ -68,6 +68,9 @@ class BrushPreset:
     tip_path: str | None = None
     taper_start: int = 0
     taper_end: int = 0
+    scatter: float = 0.0
+    color_jitter: float = 0.0
+    follow_tilt: bool = False
 
     def __post_init__(self) -> None:
         if not str(self.name).strip():
@@ -91,6 +94,8 @@ class BrushPreset:
             ("hardness", self.hardness, BRUSH_HARDNESS_MIN, BRUSH_HARDNESS_MAX),
             ("density", self.density, BRUSH_DENSITY_MIN, BRUSH_DENSITY_MAX),
             ("stabilizer", self.stabilizer, 0.0, 1.0),
+            ("scatter", self.scatter, 0.0, 1.0),
+            ("color_jitter", self.color_jitter, 0.0, 1.0),
             ("taper_start", self.taper_start, 0, BRUSH_TAPER_MAX),
             ("taper_end", self.taper_end, 0, BRUSH_TAPER_MAX),
         ):
@@ -113,6 +118,9 @@ class BrushPreset:
             tip_path=brush.tip_path,
             taper_start=brush.taper_start,
             taper_end=brush.taper_end,
+            scatter=brush.scatter,
+            color_jitter=brush.color_jitter,
+            follow_tilt=brush.follow_tilt,
         )
 
     def to_settings(self) -> BrushSettings:
@@ -127,6 +135,9 @@ class BrushPreset:
             tip_path=self.tip_path,
             taper_start=self.taper_start,
             taper_end=self.taper_end,
+            scatter=self.scatter,
+            color_jitter=self.color_jitter,
+            follow_tilt=self.follow_tilt,
         )
 
     def to_dict(self) -> dict:
@@ -148,6 +159,9 @@ class BrushPreset:
             tip_path=raw.get("tip_path") or None,
             taper_start=int(raw.get("taper_start", 0)),
             taper_end=int(raw.get("taper_end", 0)),
+            scatter=float(raw.get("scatter", 0.0)),
+            color_jitter=float(raw.get("color_jitter", 0.0)),
+            follow_tilt=bool(raw.get("follow_tilt", False)),
         )
 
 

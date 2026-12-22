@@ -106,7 +106,7 @@ def _collect(roots: Iterable[QWidget]) -> tuple[list[QWidget], list[QAction]]:
             widgets.setdefault(shiboken6.getCppPointer(widget)[0], widget)
         for action in root.findChildren(QAction):
             actions.setdefault(shiboken6.getCppPointer(action)[0], action)
-    for widget in list(widgets.values()):
+    for widget in widgets.values():
         for action in widget.actions():
             actions.setdefault(shiboken6.getCppPointer(action)[0], action)
     return list(widgets.values()), list(actions.values())

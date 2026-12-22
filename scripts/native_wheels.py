@@ -38,6 +38,7 @@ PLATFORMS = {
 }
 WHEEL_NAME = re.compile(
     r"^(?P<name>[^-]+)-(?P<version>[^-]+)-(?P<python>[^-]+)-(?P<abi>[^-]+)-(?P<platform>[^-]+)\.whl$")
+WHEELS = "*.whl"
 SDIST_NAME = re.compile(r"^(?P<name>[^-]+)-(?P<version>[^-]+)\.tar\.gz$")
 EXTENSION = re.compile(r"^Imervue/native/_core\.[^/]+\.(?:pyd|so)$")
 KERNELS = ("flood_fill4", "label4", "polygon_fill", "contours", "block_features",
@@ -75,7 +76,7 @@ def extension_members(wheel: Path) -> list[str]:
 
 def check_wheelhouse(directory: Path) -> list[str]:
     """Check the platform wheels one runner built; return the report lines."""
-    wheels = sorted(directory.glob("*.whl"))
+    wheels = sorted(directory.glob(WHEELS))
     if not wheels:
         raise WheelError(f"no wheels in {directory}")
     report = []
@@ -141,7 +142,7 @@ def load_own(directory: Path) -> list[str]:
     wheels are cross-built on the arm64 runner, so a later job on an Intel Mac
     downloads them and runs this, which must find and load its own.
     """
-    wheels = sorted(directory.glob("*.whl"))
+    wheels = sorted(directory.glob(WHEELS))
     own = own_wheel(wheels)
     if own is None:
         raise WheelError(f"no wheel in {directory} for cp{sys.version_info.major}"
@@ -152,7 +153,7 @@ def load_own(directory: Path) -> list[str]:
 def verify_dist(directory: Path) -> list[str]:
     """Check a whole release before upload; return the report lines."""
     sdists = [path.name for path in directory.glob("*.tar.gz")]
-    wheels = [parse_wheel(path.name) | {"file": path.name} for path in directory.glob("*.whl")]
+    wheels = [parse_wheel(path.name) | {"file": path.name} for path in directory.glob(WHEELS)]
     if len(sdists) != 1:
         raise WheelError(f"expected one sdist, found {sdists}")
     sdist = SDIST_NAME.match(sdists[0])
@@ -168,7 +169,7 @@ def verify_dist(directory: Path) -> list[str]:
              for wheel in wheels if wheel["platform"] != "any"}
     wanted = {(python, family) for python in PYTHONS for family in PLATFORMS}
     missing = sorted(wanted - built)
-    unexpected = sorted(pair for pair in built - wanted)
+    unexpected = sorted(built - wanted)
     if missing or unexpected:
         raise WheelError(f"platform wheels missing {missing}, unexpected {unexpected}")
     return [f"{len(wheels)} wheels and {sdists[0]}, version {versions.pop()}",

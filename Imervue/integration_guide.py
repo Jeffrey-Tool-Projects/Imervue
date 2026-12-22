@@ -132,7 +132,7 @@ def _append_plugin_languages(main_window: ImervueMainWindow) -> None:
         action.setCheckable(True)
         action.setChecked(lang_code == language_wrapper.language)
         action.triggered.connect(
-            lambda _, code=lang_code: set_language(code, main_window)
+            lambda _, code=lang_code: set_language(code)
         )
         try:
             menu.addAction(action)

@@ -49,6 +49,11 @@ def window(qapp):
 # Mnemonics (pure)
 # ---------------------------------------------------------------------------
 
+def test_without_mnemonic_drops_the_space_before_a_suffix():
+    assert without_mnemonic("檔案  (&F)") == "檔案"
+    assert without_mnemonic(" " * 50_000 + "x") == " " * 50_000 + "x"      # quick on any text
+
+
 def test_without_mnemonic_drops_markers_but_keeps_a_doubled_ampersand():
     assert without_mnemonic("&File") == "File"
     assert without_mnemonic("檔案(&F)") == "檔案"

@@ -51,26 +51,36 @@ def capture(dialog: QWidget) -> dict[str, Any]:
     return values
 
 
+def _apply_number(control: QAbstractSlider | QSpinBox | QDoubleSpinBox, value: Any) -> bool:
+    fractions = isinstance(control, QDoubleSpinBox)
+    if isinstance(value, bool) or not isinstance(value, (int, float) if fractions else int):
+        return False
+    if not control.minimum() <= value <= control.maximum():
+        return False
+    control.setValue(float(value) if fractions else value)
+    return True
+
+
+def _apply_choice(combo: QComboBox, value: Any) -> bool:
+    """Choose the remembered entry by its text, else by its place."""
+    if not isinstance(value, dict):
+        return False
+    index = combo.findText(str(value.get("text", "")))
+    place = value.get("index")
+    if index < 0 and isinstance(place, int) and place < combo.count():
+        index = place
+    if index < 0:
+        return False
+    combo.setCurrentIndex(index)
+    return True
+
+
 def _apply_one(control: QWidget, value: Any) -> bool:
-    if isinstance(control, (QAbstractSlider, QSpinBox)) and isinstance(value, int) \
-            and not isinstance(value, bool):
-        if control.minimum() <= value <= control.maximum():
-            control.setValue(value)
-            return True
-    elif isinstance(control, QDoubleSpinBox) and isinstance(value, (int, float)) \
-            and not isinstance(value, bool):
-        if control.minimum() <= value <= control.maximum():
-            control.setValue(float(value))
-            return True
-    elif isinstance(control, QComboBox) and isinstance(value, dict):
-        index = control.findText(str(value.get("text", "")))
-        if index < 0 and isinstance(value.get("index"), int) \
-                and 0 <= value["index"] < control.count():
-            index = value["index"]
-        if index >= 0:
-            control.setCurrentIndex(index)
-            return True
-    elif isinstance(control, QCheckBox) and isinstance(value, bool):
+    if isinstance(control, (QAbstractSlider, QSpinBox, QDoubleSpinBox)):
+        return _apply_number(control, value)
+    if isinstance(control, QComboBox):
+        return _apply_choice(control, value)
+    if isinstance(control, QCheckBox) and isinstance(value, bool):
         control.setChecked(value)
         return True
     return False
