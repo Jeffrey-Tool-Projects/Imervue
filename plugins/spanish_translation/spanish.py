@@ -456,6 +456,7 @@ spanish_word_dict.update({
     "develop_brightness": "Brillo",
     "develop_contrast": "Contraste",
     "develop_saturation": "Saturación",
+    "develop_slider_range_tooltip": "{title} — izquierda para −{limit}, derecha para +{limit}; doble clic para 0",
     "develop_temperature": "Temperatura",
     "develop_tint": "Tinte",
     "develop_highlights": "Altas luces",

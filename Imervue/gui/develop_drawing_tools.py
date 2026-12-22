@@ -13,6 +13,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QColor, QFont
 from PySide6.QtWidgets import (
+    QFrame,
     QColorDialog,
     QGridLayout,
     QScrollArea,
@@ -85,6 +86,7 @@ class DevelopDrawingToolsMixin:
         button_size = self._size_tool_buttons(strip_buttons)
 
         scroll = QScrollArea()
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidgetResizable(True)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         scroll.setWidget(panel)

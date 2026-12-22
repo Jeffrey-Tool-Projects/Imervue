@@ -4,6 +4,7 @@ from PySide6.QtGui import QImage, QUndoStack
 
 from Imervue.gui.annotation_canvas import AnnotationCanvas
 from Imervue.gui.annotation_models import Annotation
+from Imervue.system.themes import active_colours
 
 
 def test_canvas_paints_base_and_annotations_in_image_coordinates(qapp):
@@ -15,7 +16,7 @@ def test_canvas_paints_base_and_annotations_in_image_coordinates(qapp):
     image = QImage(canvas.size(), QImage.Format.Format_ARGB32)
     try:
         canvas.render(image)
-        assert image.pixelColor(0, 0).getRgb() == (30, 30, 30, 255)
+        assert image.pixelColor(0, 0).name() == active_colours().canvas      # as behind the photos
         assert image.pixelColor(110, 110).getRgb() == (200, 0, 0, 255)
         assert image.pixelColor(200, 150).getRgb() == (0, 255, 0, 255)
     finally:

@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 983 | 180,692 |
+| `tests/` | 984 | 180,830 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,792 |
-| `Imervue/gui/` | 275 | 44,082 |
+| `Imervue/gui/` | 276 | 44,125 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,656 |
 | `Imervue/multi_language/` | 9 | 18,047 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 1,977 |
-| `plugins/`（19 個外掛） | 94 | 17,052 |
+| `plugins/`（19 個外掛） | 94 | 17,059 |
 | `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,088** | **371,456** |
+| **總計** | **2,090** | **371,644** |
 
-其中 `Imervue/` 套件本身 997 檔 / 171,482 行。
+其中 `Imervue/` 套件本身 998 檔 / 171,525 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -655,7 +655,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-275 個檔、44,082 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+276 個檔、44,125 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -663,27 +663,27 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | --- | ---: | --- |
 | `develop_panel.py` | 402 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
 | `develop_annotation_drafts.py` | 94 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解依圖片保留，畫布換圖時暫存、回到該圖時放回；覆寫／裁切後忘記、另存副本後在改動前算已存、刪圖時丟棄；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時直接寫入仍在防抖中的調整 |
-| `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
+| `develop_drawing_tools.py` | 210 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
 | `develop_canvas_lifecycle.py` | 222 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
 | `develop_unified_undo.py` | 94 | `UnifiedUndoMixin`：Modify 的單一復原順序——監看畫布筆畫 undo stack 與配方 commit，Ctrl+Z／Ctrl+Y（畫布的 `undo_handler`／`redo_handler`）依先後取回最新的一筆；各區自己的 Undo 按鈕也會被記錄 |
 | `edit_history.py` | 55 | `EditHistory`：兩種編輯（筆畫／配方）依序的純紀錄（pushed／undone／redone／reset） |
 | `develop_canvas_save.py` | 163 | `DevelopCanvasSaveMixin`：套用裁切寫進配方的 crop（`composed_crop` 疊加已有裁切，原檔不動）、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
-| `develop_save_controls.py` | 93 | `DevelopSaveControlsMixin`：共用覆寫／副本操作、目的路徑與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
+| `develop_save_controls.py` | 100 | `DevelopSaveControlsMixin`：副本（主要按鈕）／覆寫操作、原檔名稱（完整路徑在提示）與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
 | `remembered_options.py` | 100 | 一次性工具記住上次執行的設定（滑桿、數值框、選項、勾選，依種類與順序、檢查範圍；`remember_options`／`restore_options`），由 `apply_save_buttons(remember=)` 與外掛 `ToolDialogMixin` 使用 |
 | `modeless.py` | 49 | 非強制回應面板：`show_modeless` 每個視窗每種面板一個，已開則帶到前面，關閉即刪除；`show_tool_dialog` 讓 34 個套用後另存的工具依工具與照片各開一個（Tags & Albums、Staging Tray、Auto-Tag） |
 | `muted_text.py` | 60 | 提示文字顏色：把主題文字色往視窗背景淡化，但保持至少 4.5:1 對比（`faded_text`、`contrast_ratio`、`hint_style`）；取代各處寫死的 `#888` |
 | `paint_recovery_notice.py` | 60 | 啟動時由主視窗提示 Paint 有可還原的自動存檔（`offer_paint_recovery`，20 秒、附「還原」按鈕開 Paint 並 `restore_all_autosaves`）；工作區不再重複提示 |
 | `paint_menu_visibility.py` | 62 | Paint 分頁隱藏視窗選單列（`main_menu_visible`、`sync_main_menu_bar`；設定 `paint_shows_main_menu` 由 Paint「View > Show Imervue Menu Bar」切換），每個工作階段第一次開 Paint 以附「顯示」按鈕的 toast 說明怎麼叫回來 |
-| `develop_adjustments.py` | 130 | `DevelopAdjustmentsMixin`：顯影／進階滑桿對應 recipe 與標籤、抑制回授、旋轉／翻轉／重設（僅預覽，重設才提交） |
+| `develop_adjustments.py` | 117 | `DevelopAdjustmentsMixin`：顯影／進階滑桿對應 recipe 與標籤、抑制回授、旋轉／翻轉／重設（僅預覽，重設才提交） |
 | `develop_preview.py` | 169 | `PreviewScheduler`：每面板至多一個低解析與一個完整 worker，最新請求覆蓋等待項目，版本與取消雙重守衛；QImage 在背景準備，UI queued signal 安装；sender 由 application 持有至 queued delete |
 | `develop_preview_panel.py` | 172 | `DevelopPreviewMixin`：拖曳低解析／防抖完整品質、幾何座標與狀態、過期結果檢查；按住反斜線比較未調整的相片（`geometry_only`、`_hold_to_compare`）；儲存／破壞性效果先取得完整像素，避免保存暫時預覽 |
-| `develop_right_panel.py` | 380 | `DevelopRightPanelMixin`（繼承 `DevelopSaveControlsMixin`）：顯影／註解分類、可展開進階滑桿、裁切控制與提示；共用覆寫／副本入口，Reset 與 Undo/Redo 分列適應窄欄；單層可捲動面板 |
+| `develop_right_panel.py` | 349 | `DevelopRightPanelMixin`（繼承 `DevelopSaveControlsMixin`）：顯影／註解分類、可展開進階滑桿（`_add_adjustment`：名稱、靠右的數值與 `BipolarSlider`）、裁切控制與提示；共用覆寫／副本入口，Reset 與 Undo/Redo 分列適應窄欄；單層可捲動面板 |
 | `annotation_canvas.py` | 233 | 註解畫布的 Qt 訊號、狀態與公開 API（`compare_requested`、`show_compare`）；組合輸入、選取、樣式、視埠與既有繪製／裁切功能，保留舊 helper／undo command 匯入位置；建立時注入可替換的完整品質 resolver，保護烘焙／存檔 |
 | `annotation_commands.py` | 86 | 新增、刪除與移動／縮放的 undo commands；保留順序、選取狀態與獨立座標快照 |
 | `annotation_geometry.py` | 110 | 原生尺寸 fit、線段距離、八方向控點、端點縮放與文字字型邊界的座標運算 |
 | `annotation_style.py` | 46 | 工具預設樣式與選取項樣式共用更新政策；字型只改文字、筆刷只改自由手繪，保留值域限制 |
-| `annotation_viewport.py` | 80 | 圖像／widget 座標互換與畫布圖層合成；底圖、效果預覽、標註、選取及裁切遮罩依序繪製 |
+| `annotation_viewport.py` | 81 | 圖像／widget 座標互換與畫布圖層合成（底色為主題的 `canvas`）；底圖、效果預覽、標註、選取及裁切遮罩依序繪製 |
 | `annotation_input.py` | 146 | inline 文字編輯生命週期、可重入提交防護、鍵盤快捷鍵（Ctrl+S 存檔、Ctrl+Shift+S 另存副本）、圖片導覽與右鍵選單事件 |
 | `annotation_hit_test.py` | 81 | 最上層標註與選取控點命中；線段及自由手繪共用距離判斷，文字使用字型邊界 |
 | `annotation_selection_drag.py` | 75 | 選取、移動及縮放手勢；拖曳以起始快照計算，放開時僅提交一筆 undo command |
@@ -697,7 +697,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `dialog_rows.py` | 246 | 批次／資料夾／單張工具對話框共用的列與路徑挑選：`save_path_into()` / `open_path_into()`（檔案對話框選到的路徑寫入輸入框；`save_path_into` 也回傳它，取消時回傳 None）、`may_replace()`（目標已存在又不是存檔對話框確認過的，經 `ask_to_replace()` 問要不要取代，預設不取代）、`PathListConfirmation` / `confirm_paths()`（逐一列出檔案、預設取消的確認，永久刪除用）、`confirm_once(parent, key, title, text)`（帶「不再詢問」的是／否確認，Yes 且勾選才記入 `skipped_confirmations`，`reset_skipped_confirmations()` 全部重問；測試以 `_ask_with_dont_ask_again` 自動回答）、`confirm(parent, title, text)`（刪除、清空、覆寫前的是／否確認，預設「否」；Qt 自己會把「是」設成預設，所有 `QMessageBox.question` 都要指定預設按鈕，`test_questions_default_to_no` 守著）、`image_save_filter()`（PNG / JPEG / TIFF 存檔篩選）；`path_browse_row()`（路徑輸入框＋瀏覽…）、`folder_picker_row()`（再加前置標籤）、`quality_slider()`（「品質：N」標籤＋0–100 滑桿）、`action_button_row()`（靠右按鈕列）；檔案對話框與顯示切換由呼叫端負責 |
 | `color_swatch.py` | 46 | `ColorSwatchButton`：以目前顏色填滿的按鈕，點擊開啟 `QColorDialog`，`rgb()` 讀回（邊框與說明文字對話框用） |
 | `file_filters.py` | 38 | 檔案對話框篩選字串：`name_filter(label, exts)`、`translated_filter(key, default, exts)`、`image_filter(exts)`（標籤走語言字典，副檔名樣式留在程式）；`viewer_filter()` 直接取 `formats.VIEWER_EXTENSIONS`，開啟圖片與重新定位遺失檔案的對話框因此列出檢視器能開的全部格式 |
-| `slider_spin.py` | 77 | `make_slider_spin()` / `link_slider_spin()`：滑桿與數字框雙向同步（訊號阻斷、每次編輯只回報一次）；取代各面板手寫的 `blockSignals` 配對 |
+| `slider_spin.py` | 78 | `make_slider_spin()` / `link_slider_spin()`：滑桿與數字框雙向同步，數字框寬度至少為設計值、不足時依內容加寬（訊號阻斷、每次編輯只回報一次）；取代各面板手寫的 `blockSignals` 配對 |
+| `bipolar_slider.py` | 76 | `BipolarSlider`：由 0 往兩側填色的水平滑桿，未調整時不填色，按兩下歸零；自行繪製，顏色取自 palette |
 | `image_filter_bar.py` | 284 | 獨立圖片篩選：平時只有一行（名稱搜尋、「更多篩選」、Missing、張數），「更多篩選」展開第二排標籤／評分／日期並記住（`set_expanded`）；日期欄附日曆，`pick_date`；Missing 只在清單有遺失檔案時出現，`missing_count`／`show_missing`；可移除條件的文字過長時縮短、全文在提示；保留目前圖片提示；日期驗證與清除 |
 | `browser_empty_state.py` | 90 | BrowserEmptyState：隨檢視器 paint／resize／show 更新開始瀏覽、空資料夾與無符合圖片提示；開啟資料夾／清除篩選沿用主視窗入口，不輪詢、不改模型 |
 | `panel_scroll.py` | 26 | PanelScrollArea：受控最小尺寸與可捲動 dock；既有 QScrollArea 不重複包裝，避免巢狀捲動 |

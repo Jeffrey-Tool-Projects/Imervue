@@ -12,5 +12,5 @@ Cross-repo and workspace items live in `D:\Codes\progress.md` (relevant here: S-
 - [UNVERIFIED] Video playback in the Windows EXE: release 1.0.117 (2026-12-21) bundles the Qt multimedia backend and its build checked the files are present (artifact `imervue-windows-exe` of release run 50726260877), but no one has played a video in it yet.
   Next: open a video in that EXE and confirm it plays with sound.
 
-- GUI rework, visual design and layout (U-20261222-01 to -03 did the themes, the thumbnail wall and the browse page). Left, one commit each: Modify (sliders that fill from their centre, a save copy action ahead of overwriting, a canvas in the theme's colour), Paint and Video Edit (tool palette and options bar backgrounds, the empty video page), and the hard-coded colours left in the toast, compare, hover preview and annotation views.
-  Next: Modify, in `Imervue/gui/develop_adjustments.py`, `develop_save_controls.py` and `annotation_viewport.py`.
+- GUI rework, visual design and layout (U-20261222-01 to -04 did the themes, the thumbnail wall, the browse page and Modify). Left, one commit each: Paint and Video Edit (tool palette and options bar backgrounds, the empty video page), and the hard-coded colours left in the toast, compare, hover preview and annotation views.
+  Next: Paint and Video Edit, in `Imervue/paint/tool_bar.py`, `Imervue/paint/tool_state_options.py` and `Imervue/video_edit/workspace.py`.

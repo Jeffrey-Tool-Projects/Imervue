@@ -72,7 +72,7 @@ QComboBox::down-arrow {{ image: url("{down}"); width: 1em; height: 1em; }}
 QComboBox::down-arrow:disabled {{ image: url("{down_off}"); }}
 
 QAbstractSpinBox {{ background: {surface}; border: 1px solid {border}; border-radius: 5px;
-    padding: 0.3em 1.5em 0.3em 0.45em; selection-background-color: {accent};
+    padding: 0.3em 0.1em 0.3em 0.45em; selection-background-color: {accent};
     selection-color: {accent_text}; }}
 QAbstractSpinBox:hover {{ border-color: {muted}; }}
 QAbstractSpinBox:focus {{ border-color: {accent}; }}

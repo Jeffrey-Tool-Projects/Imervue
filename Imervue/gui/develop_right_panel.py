@@ -30,8 +30,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from Imervue.gui.slider_spin import make_slider_spin
+from Imervue.gui.bipolar_slider import BipolarSlider
 from Imervue.gui.develop_save_controls import DevelopSaveControlsMixin
+from Imervue.gui.slider_spin import make_slider_spin
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.ui_scale import scaled_px
 
@@ -185,25 +186,17 @@ class DevelopRightPanelMixin(DevelopSaveControlsMixin):
         self._brush_buttons: dict[str, QToolButton] = {}
         self._brush_group = QButtonGroup(self)
         self._brush_group.setExclusive(True)
-        brush_defs = [
-            ("pen",         "✒",  lang.get("annotation_brush_pen",         "Pen")),
-            ("marker",      "🖊", lang.get("annotation_brush_marker",      "Marker")),
-            ("pencil",      "✏",  lang.get("annotation_brush_pencil",      "Pencil")),
-            ("highlighter", "🖍", lang.get("annotation_brush_highlighter", "Highlighter")),
-            ("spray",       "💨", lang.get("annotation_brush_spray",       "Spray")),
-            ("calligraphy", "🖋", lang.get("annotation_brush_calligraphy", "Calligraphy")),
-            ("watercolor",  "🎨", lang.get("annotation_brush_watercolor",  "Watercolor")),
-            ("charcoal",    "▪",  lang.get("annotation_brush_charcoal",    "Charcoal")),
-            ("crayon",      "🖍", lang.get("annotation_brush_crayon",      "Crayon")),
-        ]
-        for idx, (key, glyph, label) in enumerate(brush_defs):
+        brush_defs = [(key, lang.get(f"annotation_brush_{key}", key.capitalize())) for key in (
+            "pen", "marker", "pencil", "highlighter", "spray", "calligraphy",
+            "watercolor", "charcoal", "crayon")]
+        for idx, (key, label) in enumerate(brush_defs):
             btn = QToolButton()
-            btn.setText(f"{glyph} {label}")
+            btn.setText(label)
             btn.setCheckable(True)
             btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
             btn.setMinimumHeight(scaled_px(26))
             btn.clicked.connect(lambda _=False, k=key: self._on_brush_selected(k))
-            row, col = divmod(idx, 2)
+            row, col = divmod(idx, 3)
             brush_grid.addWidget(btn, row, col)
             self._brush_buttons[key] = btn
             self._brush_group.addButton(btn)
@@ -261,42 +254,23 @@ class DevelopRightPanelMixin(DevelopSaveControlsMixin):
 
     def _build_develop_sliders(self, layout: QVBoxLayout, lang: dict) -> None:
         """Exposure / brightness / contrast / saturation plus the advanced sliders."""
-        self._exposure, exp_label = self._make_slider(
-            lang.get("develop_exposure", "Exposure"),
-            self._EXPOSURE_RANGE,
-            self._on_exposure,
-        )
-        layout.addLayout(self._label_over_slider(exp_label, self._exposure))
-        self._exposure_label = exp_label
-
-        self._brightness, br_label = self._make_slider(
-            lang.get("develop_brightness", "Brightness"),
-            self._COLOR_RANGE,
-            self._on_brightness,
-        )
-        layout.addLayout(self._label_over_slider(br_label, self._brightness))
-        self._brightness_label = br_label
-
-        self._contrast, ct_label = self._make_slider(
-            lang.get("develop_contrast", "Contrast"),
-            self._COLOR_RANGE,
-            self._on_contrast,
-        )
-        layout.addLayout(self._label_over_slider(ct_label, self._contrast))
-        self._contrast_label = ct_label
-
-        self._saturation, sat_label = self._make_slider(
-            lang.get("develop_saturation", "Saturation"),
-            self._COLOR_RANGE,
-            self._on_saturation,
-        )
-        layout.addLayout(self._label_over_slider(sat_label, self._saturation))
-        self._saturation_label = sat_label
+        for name, key, fallback, limit, handler in (
+            ("exposure", "develop_exposure", "Exposure", self._EXPOSURE_RANGE, self._on_exposure),
+            ("brightness", "develop_brightness", "Brightness", self._COLOR_RANGE,
+             self._on_brightness),
+            ("contrast", "develop_contrast", "Contrast", self._COLOR_RANGE, self._on_contrast),
+            ("saturation", "develop_saturation", "Saturation", self._COLOR_RANGE,
+             self._on_saturation),
+        ):
+            slider, value = self._add_adjustment(layout, lang.get(key, fallback), limit, handler)
+            setattr(self, f"_{name}", slider)
+            setattr(self, f"_{name}_label", value)
 
         # Advanced adjustments stay one click away without pushing basic edits off screen.
         self._advanced_toggle = QToolButton()
         self._advanced_toggle.setText(lang.get("modify_advanced", "Advanced adjustments"))
         self._advanced_toggle.setCheckable(True)
+        self._advanced_toggle.setProperty("quiet", True)   # open is not a state to shout
         self._advanced_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self._advanced_toggle.setArrowType(Qt.ArrowType.RightArrow)
         layout.addWidget(self._advanced_toggle)
@@ -311,15 +285,9 @@ class DevelopRightPanelMixin(DevelopSaveControlsMixin):
         self._adv_sliders: dict[str, QSlider] = {}
         self._adv_labels: dict[str, QLabel] = {}
         for field_name, i18n_key, fallback in self._ADVANCED_SLIDERS:
-            title = lang.get(i18n_key, fallback)
-            slider, label = self._make_slider(
-                title,
-                self._COLOR_RANGE,
-                self._make_advanced_handler(field_name),
-            )
-            advanced_layout.addLayout(self._label_over_slider(label, slider))
-            self._adv_sliders[field_name] = slider
-            self._adv_labels[field_name] = label
+            self._adv_sliders[field_name], self._adv_labels[field_name] = self._add_adjustment(
+                advanced_layout, lang.get(i18n_key, fallback), self._COLOR_RANGE,
+                self._make_advanced_handler(field_name))
 
     def _build_recipe_buttons(self, layout: QVBoxLayout, lang: dict) -> None:
         """Keep reset and the paired history actions readable in narrow docks."""
@@ -341,35 +309,36 @@ class DevelopRightPanelMixin(DevelopSaveControlsMixin):
 
         layout.addLayout(btn_row)
 
-    def _make_slider(
+    def _add_adjustment(
         self,
+        layout: QVBoxLayout,
         title: str,
         limit: int,
         on_change: Callable[[int], None],
     ) -> tuple[QSlider, QLabel]:
-        label = QLabel(f"{title}: 0")
-        slider = QSlider(Qt.Orientation.Horizontal)
-        slider.setRange(-limit, limit)
-        slider.setValue(0)
+        """Add a name and its value over a slider; returns the slider and the value label."""
+        slider = BipolarSlider(-limit, limit)
         slider.valueChanged.connect(on_change)
-        slider.setProperty("_title", title)
+        slider.setAccessibleName(title)
         # Tooltip carries the title + range so hover surfaces the
         # adjustment direction even when narrow panels clip the
         # surrounding label.
         slider.setToolTip(language_wrapper.language_word_dict.get(
             "develop_slider_range_tooltip",
-            "{title} — drag left for −{limit}, right for +{limit}",
+            "{title} — drag left for −{limit}, right for +{limit}; double-click for 0",
         ).format(title=title, limit=limit))
         self._interactive_widgets.append(slider)
-        return slider, label
-
-    @staticmethod
-    def _label_over_slider(label: QLabel, slider: QSlider) -> QVBoxLayout:
-        v = QVBoxLayout()
-        v.setSpacing(2)
-        v.addWidget(label)
-        v.addWidget(slider)
-        return v
+        value = QLabel("0")
+        value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        heading = QHBoxLayout()
+        heading.addWidget(QLabel(title), 1)
+        heading.addWidget(value)
+        block = QVBoxLayout()
+        block.setSpacing(scaled_px(2))
+        block.addLayout(heading)
+        block.addWidget(slider)
+        layout.addLayout(block)
+        return slider, value
 
     def _on_stroke_width(self, width: int) -> None:
         if self._canvas is not None:

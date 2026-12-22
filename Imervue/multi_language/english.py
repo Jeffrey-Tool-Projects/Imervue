@@ -2983,7 +2983,7 @@ english_word_dict = {
     "tone_eq_shadows": "Shadows:",
     "tone_eq_whites": "Whites:",
     "velvia_failed": "Velvia failed",
-    "develop_slider_range_tooltip": "{title} — drag left for −{limit}, right for +{limit}",
+    "develop_slider_range_tooltip": "{title} — drag left for −{limit}, right for +{limit}; double-click for 0",
     "memory_tooltip_click": "Click to clear the tile cache.",
     "memory_tooltip_prefetched": "Prefetched images: {count}",
     "memory_tooltip_tiles": "Loaded tiles: {count}",

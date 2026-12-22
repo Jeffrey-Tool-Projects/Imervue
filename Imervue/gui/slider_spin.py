@@ -10,14 +10,13 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QSlider, QSpinBox, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QSizePolicy, QSlider, QSpinBox, QWidget
 
 from Imervue.system.ui_scale import scaled_px
 
-_SPIN_WIDTH = 70
+_SPIN_WIDTH = 100            # "100 %" with the theme's paddings and arrows
 _ROW_SPACING = 6
 # Narrow side panels (Develop / Modify) use a tighter row.
-_COMPACT_SPIN_WIDTH = 60
 _COMPACT_ROW_SPACING = 4
 
 
@@ -52,10 +51,9 @@ def make_slider_spin(
     """Build a linked horizontal slider + spin box row for ``[minimum, maximum]``.
 
     Returns the slider, the spin box and the row layout holding them; the
-    slider takes the spare width. ``compact`` narrows the spin box and the
-    gap for tight side panels.
+    slider takes the spare width. ``compact`` narrows the gap for tight side
+    panels.
     """
-    spin_width = _COMPACT_SPIN_WIDTH if compact else _SPIN_WIDTH
     row = QHBoxLayout()
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(_COMPACT_ROW_SPACING if compact else _ROW_SPACING)
@@ -70,7 +68,10 @@ def make_slider_spin(
     spin.setValue(value)
     if suffix:
         spin.setSuffix(suffix)
-    spin.setFixedWidth(scaled_px(spin_width))   # designed at 100 % UI scale
+    # At least the designed width, so stacked rows line up; wider where the theme's
+    # paddings and arrows need it. A fixed width left the number no room at all.
+    spin.setMinimumWidth(scaled_px(_SPIN_WIDTH))
+    spin.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
     row.addWidget(spin)
 
     link_slider_spin(slider, spin, on_change)

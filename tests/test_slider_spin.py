@@ -71,13 +71,13 @@ def test_link_existing_widgets(parent):
 
 def test_default_spin_width_and_spacing(parent):
     _slider, spin, row = make_slider_spin(parent, 0, 10, 0)
-    assert spin.maximumWidth() == 70
+    assert spin.minimumWidth() == 100
     assert row.spacing() == 6
 
 
 def test_compact_spin_width_and_spacing(parent):
     _slider, spin, row = make_slider_spin(parent, 0, 10, 0, compact=True)
-    assert spin.maximumWidth() == 60
+    assert spin.minimumWidth() == 100
     assert row.spacing() == 4
 
 
@@ -87,10 +87,32 @@ def test_parent_may_be_none(qapp):
     row.deleteLater()
 
 
-@pytest.mark.parametrize(("compact", "width"), [(False, 140), (True, 120)])
-def test_spin_width_follows_the_ui_scale(parent, compact, width):
+@pytest.mark.parametrize("compact", [False, True])
+def test_spin_width_follows_the_ui_scale(parent, compact):
     """A width fixed in pixels cut "100 %" off once the UI scale enlarged the font."""
     from Imervue.user_settings.user_setting_dict import user_setting_dict
     user_setting_dict["ui_scale_percent"] = 200
     _slider, spin, _row = make_slider_spin(parent, 0, 100, 100, suffix=" %", compact=compact)
-    assert spin.minimumWidth() == spin.maximumWidth() == width
+    assert spin.minimumWidth() == 200
+
+
+@pytest.mark.parametrize("compact", [False, True])
+@pytest.mark.parametrize(("maximum", "suffix"), [(40, ""), (100, " %"), (100000, " px")])
+def test_the_number_is_not_cut_off_in_the_app_style(qapp, compact, maximum, suffix):
+    """A fixed 60 px left the text 0 px between the theme's padding and arrows."""
+    from Imervue.system.modern_theme import build_stylesheet
+    from Imervue.system.themes import MODERN_DARK
+    panel = QWidget(None)
+    try:
+        panel.setStyleSheet(build_stylesheet(MODERN_DARK))
+        _slider, spin, row = make_slider_spin(
+            panel, 0, maximum, maximum, suffix=suffix, compact=compact)
+        panel.setLayout(row)
+        panel.resize(300, 40)
+        panel.show()
+        qapp.processEvents()
+        needed = spin.fontMetrics().horizontalAdvance(spin.text())
+        assert spin.lineEdit().width() >= needed
+    finally:
+        panel.close()
+        panel.deleteLater()

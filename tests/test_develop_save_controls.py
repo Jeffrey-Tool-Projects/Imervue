@@ -25,7 +25,11 @@ def test_save_controls_show_original_and_explicit_actions(panel, real_image):
     p.bind_to_path(str(real_image))
     assert p._btn_ann_save.isEnabled()
     assert p._btn_save_copy.isEnabled()
-    assert str(real_image) in p._save_destination.text()
+    assert real_image.name in p._save_destination.text()
+    assert p._save_destination.toolTip() == str(real_image)
+    assert p._save_hint.isHidden()
+    # Saving a copy leads: it cannot lose the original.
+    assert p._btn_save_copy.property("primary") and not p._btn_ann_save.property("primary")
     assert p._btn_ann_save.text() != p._btn_save_copy.text()
     assert p._crop_consequence.text()
     assert p._crop_apply_btn.text() != "Apply"
@@ -44,7 +48,8 @@ def test_raw_controls_require_copy(panel, tmp_path, monkeypatch):
     assert not p._btn_ann_save.isEnabled()
     assert not p._crop_apply_btn.isEnabled()
     assert p._btn_save_copy.isEnabled()
-    assert str(path) in p._save_destination.text()
+    assert path.name in p._save_destination.text()
+    assert not p._save_hint.isHidden() and p._save_hint.text()
 
 
 def test_copy_button_writes_full_result_and_keeps_edits(panel, real_image, tmp_path, monkeypatch):

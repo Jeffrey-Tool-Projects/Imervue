@@ -2939,7 +2939,7 @@ traditional_chinese_word_dict = {
     "tone_eq_shadows": "陰影：",
     "tone_eq_whites": "白色：",
     "velvia_failed": "Velvia 效果失敗",
-    "develop_slider_range_tooltip": "{title} — 往左拖到 −{limit}，往右拖到 +{limit}",
+    "develop_slider_range_tooltip": "{title} — 往左拖到 −{limit}，往右拖到 +{limit}，按兩下歸零",
     "memory_tooltip_click": "點一下清除圖塊快取。",
     "memory_tooltip_prefetched": "已預先載入圖片：{count}",
     "memory_tooltip_tiles": "已載入圖塊：{count}",

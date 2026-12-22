@@ -2955,7 +2955,7 @@ japanese_word_dict = {
     "tone_eq_shadows": "シャドウ：",
     "tone_eq_whites": "白レベル：",
     "velvia_failed": "Velvia 効果に失敗しました",
-    "develop_slider_range_tooltip": "{title} — 左へドラッグで −{limit}、右へで +{limit}",
+    "develop_slider_range_tooltip": "{title} — 左へドラッグで −{limit}、右へで +{limit}、ダブルクリックで 0",
     "memory_tooltip_click": "クリックでタイルキャッシュを消去します。",
     "memory_tooltip_prefetched": "先読み済み画像：{count}",
     "memory_tooltip_tiles": "読み込み済みタイル：{count}",

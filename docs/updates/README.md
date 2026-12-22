@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-04 | 2026-12-22 | Modify: sliders that fill from their middle, saving a copy first, number fields readable again | #done #ux #modify #Imervue_Plugins | [2026-12](2026-12.md) |
 | U-20261222-03 | 2026-12-22 | Browse page: one location row, one filter line, controls that wait until they are needed | #done #ux #browse #Imervue_Plugins | [2026-12](2026-12.md) |
 | U-20261222-02 | 2026-12-22 | Thumbnail wall: centred, names under their photos, canvas in the theme's colour | #done #ux #wall | [2026-12](2026-12.md) |
 | U-20261222-01 | 2026-12-22 | One design for every theme: neutral greys, drawn controls, one type scale | #done #ux #themes | [2026-12](2026-12.md) |
@@ -213,6 +214,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 127 |
+| [2026-12.md](2026-12.md) | 2026-12 | 128 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

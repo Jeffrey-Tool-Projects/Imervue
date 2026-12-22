@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QPainter
 
 from Imervue.gui.annotation_models import TOOL_CROP
 from Imervue.gui.annotation_geometry import fit_display_scale as _fit_display_scale
+from Imervue.system.themes import active_colours
 
 
 class AnnotationViewportMixin:
@@ -42,7 +43,7 @@ class AnnotationViewportMixin:
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing, True)
-        painter.fillRect(self.rect(), QColor(30, 30, 30))
+        painter.fillRect(self.rect(), QColor(active_colours().canvas))
         rect = self._display_rect()
         if rect.width() > 0:
             self._paint_image_and_annotations(painter, rect)
