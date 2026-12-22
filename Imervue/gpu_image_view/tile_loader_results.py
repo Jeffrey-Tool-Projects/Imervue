@@ -132,10 +132,24 @@ def _completed_tile_count(view: GPUImageView) -> int:
     return len(done)
 
 
+def tile_progress_state(view: GPUImageView) -> tuple[int, int, int]:
+    """What the status bar says about the thumbnails: generation, done and total."""
+    return (getattr(view, "_load_generation", 0), view._tile_load_count,
+            getattr(view, "_tile_load_total", 0))
+
+
 def _bump_tile_progress(view: GPUImageView) -> None:
+    """Report the thumbnails loaded so far; a finished wall is reported once.
+
+    Every repaint of the wall comes through here. Repeating "Loading 9/9" for
+    each one covered the message the repaint was about (a rating, a selection).
+    """
     view._tile_load_count = _completed_tile_count(view)
+    finished = view._tile_load_count >= getattr(view, "_tile_load_total", 0)
+    if finished and getattr(view, "_tile_progress_shown", None) == tile_progress_state(view):
+        return
     view._progress_coalescer.schedule()
-    if view._tile_load_count >= getattr(view, "_tile_load_total", 0):
+    if finished:
         view._progress_coalescer.force_flush()
 
 

@@ -34,6 +34,7 @@ from Imervue.gpu_image_view.tile_loader_results import (
     on_filmstrip_thumbnail_loaded,
     on_thumbnail_error,
     on_thumbnail_loaded,
+    tile_progress_state,
 )
 from Imervue.gpu_image_view.tile_loader_sync import (
     images_changed,
@@ -218,6 +219,7 @@ def flush_thumbnail_progress(view: GPUImageView) -> None:
     if hasattr(view.main_window, "show_progress") and (
         view._tile_load_total or getattr(view, "_folder_scan_active", False)
     ):
+        view._tile_progress_shown = tile_progress_state(view)
         view.main_window.show_progress(view._tile_load_count, view._tile_load_total)
 
 
