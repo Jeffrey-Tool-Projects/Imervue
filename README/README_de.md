@@ -112,7 +112,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 
 ![Der Paint-Tab mit Werkzeugpalette und Farbpanel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
 
-- **Paint** bietet 27 Werkzeuge, druckempfindliche Brushes, Masken, Clipping und Mischmodi, Comic-Panels, Rasterfolien und Speedlines, einen Framestreifen mit Onion Skin und Autosave
+- **Paint** bietet 27 Werkzeuge, druckempfindliche Brushes, Masken, Clipping und Mischmodi, Comic-Panels, Rasterfolien und Speedlines, einen Framestreifen mit Onion Skin, Zeitrafferaufzeichnung und Autosave
 - **Video Edit** behält, teilt und ordnet Segmente, ändert Geschwindigkeit, Größe, Drehung und Lautstärke und verändert die Quelldatei nie
 - **Puppet** baut Rigs aus einem PNG oder PSD oder, mit Live2Ds eigenem SDK, aus einem Live2D-Cubism-Modell, zeichnet Motions auf und streamt an OBS; **Desktop Pet** lässt dieselben Rigs auf Ihrem Desktop laufen
 

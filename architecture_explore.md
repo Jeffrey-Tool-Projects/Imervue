@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 989 | 181,668 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 243 | 46,947 |
+| `tests/` | 997 | 182,786 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 249 | 48,377 |
 | `Imervue/gui/` | 278 | 44,208 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,677 |
-| `Imervue/multi_language/` | 9 | 18,067 |
+| `Imervue/multi_language/` | 9 | 18,222 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
 | `Imervue/menu/` | 27 | 4,448 |
@@ -83,13 +83,13 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 9 | 1,988 |
-| `plugins/`（19 個外掛） | 94 | 17,063 |
+| `Imervue/video_edit/` | 9 | 2,015 |
+| `plugins/`（19 個外掛） | 94 | 17,094 |
 | `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,097** | **372,782** |
+| **總計** | **2,111** | **375,543** |
 
-其中 `Imervue/` 套件本身 1000 檔 / 171,821 行。
+其中 `Imervue/` 套件本身 1006 檔 / 173,433 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -888,13 +888,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-243 個檔、46,947 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+249 個檔、48,377 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `document.py` | 156 | `PaintDocument` 的內容所有權與領域操作組合；deepcopy 排除 listener 與快取，adopt_content 保留文件身分；共用 listener 快照通知，避免回呼中訂閱／退訂改動本次通知 |
+| `document.py` | 159 | `PaintDocument` 的內容所有權與領域操作組合；deepcopy 排除 listener 與快取，adopt_content 保留文件身分；共用 listener 快照通知，避免回呼中訂閱／退訂改動本次通知 |
 | `document_layer_access.py` | 57 | 圖層與 active layer 查找、索引驗證及名稱 AND-token 搜尋 |
 | `document_layer_creation.py` | 87 | 建立 raster／adjustment／vector 圖層，共用插入與 active／reference 索引更新後的一次通知 |
 | `document_layer_order.py` | 95 | 移除、獨立複製與排序圖層（`reorder_layers` 依排列重排、`stack_order_from_rows` 由 dock 列序換算），保持 mask／vector 可變資料所有權及 reference 指向 |
@@ -905,7 +905,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `document_masks.py` | 98 | 圖層 mask 建立、selection 轉 mask、反轉、烘焙與啟用狀態 |
 | `document_selection.py` | 70 | Active selection 與幾何變換的全 selection remap；selection 更新只通知，不清除 composite |
 | `document_named_selections.py` | 48 | 具獨立陣列所有權的命名 selection 儲存、還原與刪除 |
-| `document_composite.py` | 108 | 不與 layer buffer 別名的 composite cache、bounded damage 合併及需要全圖時的重算 fallback |
+| `document_composite.py` | 135 | 不與 layer buffer 別名的 composite cache、bounded damage 合併及需要全圖時的重算 fallback；`watch_damage(callback)` 逐次通報每個變動框（合併之前；整張變動給 `None`），回傳取消函式 |
 | `document_geometry.py` | 214 | `DocumentGeometryMixin`：裁切（矩形／選取／非透明）、翻轉、90/180° 旋轉、縮放、自由變形，圖層、遮罩與已存選取一起改 |
 | `document_merge.py` | 201 | `DocumentMergeMixin`：依色塊拆分作用中圖層、向下合併、合併可見、平面化 |
 | `document_groups.py` | 136 | `DocumentGroupsMixin`：圖層群組的建立／刪除／改名、成員與群組屬性 |
@@ -1001,12 +1001,23 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `size_hud.py`(138) + `size_hud_bridge.py`(63) 筆刷大小 HUD · `welcome_overlay.py`(275) 依畫布寬高調整歡迎面板，窄版堆疊按鈕，最近檔案中段省略並保留完整路徑提示 ·
 `layer_thumbnail.py`(183) · `layer_effects.py`(329) 陰影/外光暈/描邊（描邊帶經 `selection_ops._grow`／`_shrink`）
 
+#### 縮時影片
+
+| 模組 | 行數 | 功用 |
+| --- | ---: | --- |
+| `timelapse_controller.py` | 446 | `TimelapseController`：File ▸ Time-lapse 選單、狀態列紅點、開始／停止／匯出／捨棄，未匯出的內容刪除前先詢問；`PaintWorkspace.timelapse()` 取用，`confirm_close` 與 `close_tab` 會通知它 |
+| `timelapse_recorder.py` | 201 | `TimelapseRecorder`：訂閱 `watch_damage`，依畫過的長度（對角線 1/100）決定何時擷取；單一寫入執行緒，待寫上限 128 MB；整張變動另有節流 |
+| `timelapse_store.py` | 214 | `TimelapseStore`：暫存資料夾裡只增不改的 `changes.bin`（有變的像素存成 PNG 片段）、`replay(stops)` 重播、`acquire`／`release`／`retire` 讓匯出中的資料夾晚點刪；剩不到 512 MB 就停；啟動時清掉遺留資料夾 |
+| `timelapse_video.py` | 245 | 純邏輯：`TimelapseSettings`、`plan_stops`（影格平均分配在畫過的長度上）、`FrameMaker`（縮放、置中、筆刷圈）、GIF 調色盤、ffmpeg 指令 |
+| `timelapse_export.py` | 75 | `TimelapseExportWorker(FfmpegExportWorker)`：逐格經 stdin 餵給 ffmpeg，不會全部放進記憶體 |
+| `timelapse_dialog.py` | 193 | `TimelapseDialog`：長度與倍速連動、影格率依格式、結果摘要 |
+
 #### 工作區骨架與選單
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `paint_workspace.py` | 391 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
-| `tool_dispatcher.py` | 520 | 工具事件路由與手勢提交；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
+| `paint_workspace.py` | 401 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
+| `tool_dispatcher.py` | 533 | 工具事件路由與手勢提交；`pointer_at`／`pointer_travel` 記錄筆在畫布上的位置與畫過的總長（縮時錄製用）；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
 | `tool_state.py` | 240 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
 | `tool_state_codec.py` | 119 | Encode whole tool state and recover defaults from persisted settings. |
@@ -1026,7 +1037,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tool_bar.py` | 578 | 圖示工具盤可重選，上方選項列可橫向捲動，提供前景色按鈕、筆刷設定與滑桿數值；按鈕、選取、提示沿用 QAction／ToolState，工具按鍵由 tools_menu 獨佔；兩個工具列具穩定 objectName 可保存位置 |
 | `document_status.py` | 64 | 無 Qt 的文件來源／原生或 PSD 保存／扁平輸出／快照状态；文件替換重設、共用分頁及狀態提示 |
 | `document_files.py` | 255 | Ctrl+O 開啟 .imervue、PSD 或常用圖片，來源與儲存目標分開；另存從上次存檔處或來源相片旁（名稱加 `_edit`）開始（`suggested_save_path`）。Ctrl+S 儲存、Ctrl+Shift+S 另存及依序儲存全部支援原生文件、PSD、PNG、JPEG、WebP、TIFF、BMP。保護其他分頁的來源與儲存路徑，補副檔名後確認覆寫，無法保留編輯內容時寫入副本，保留圖層及修改狀態 |
-| `workspace_tabs.py` | 333 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
+| `workspace_tabs.py` | 336 | 多文件分頁與唯一髒狀態；非作用分頁關閉儲存指定文件，切換時同步縮放、游標並清除舊座標；來源／保存／快照共用提示 |
 | `workspace_docks.py` | 454 | 分頁式全高度 inspector（新版面只開 `LEAN_DOCKS` 的 Color／Brush／Layers／History，其餘由 Window 選單打開；勾選依 `isHidden`）、Window 選單三組邏輯分類、可捲動 dock 與穩定 objectName 的版面存還原；重設解除浮動並把工具列放回左側；未還原版面時首次顯示後才設定預設寬度；inspector 分頁不截字（ElideNone + 捲動箭頭） |
 | `workspace_content.py` | 278 | 文件內容命令（動畫影格／洋蔥皮、播放時以洋蔥皮疊層預覽影格、`_document_timeline` 讓 Animation dock 跟著目前文件的 `animation`（每份文件各自的影格，存進 `.imervue` 的 `anim_frame_<i>`）、姿勢／貼章插入、自動區域填色與底色、漫畫頁切換）；ContentOpsMixin 組合下列三個 mixin |
 | `workspace_quick_mask.py` | 96 | QuickMaskMixin：快速遮罩進出（同步工具狀態的游標旗標）；以圖層身分與進入時的文件還原原始像素並轉回選取 |
@@ -1170,9 +1181,9 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `__init__.py` | 7 | 套件說明 |
 | `project.py` | 245 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`segment_index_at`、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
 | `ffmpeg_command.py` | 315 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（音訊依時間戳補靜音，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
-| `workers.py` | 222 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`ExportWorker`（帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 重試 5 次（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
+| `workers.py` | 247 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 重試 5 次（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
 | `timeline_widget.py` | 128 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
-| `settings_panel.py` | 176 | `VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
+| `settings_panel.py` | 178 | `data_combo`／`select_data`（下拉選單共用，縮時對話框也用）、`VideoSettingsPanel`：輸出設定表單，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
 | `cut_lists.py` | 68 | 依來源影片保存剪輯清單（`user_setting_dict["video_cut_lists"]`，比對檔案大小與修改時間，最多 50 部；`remember_cut_list`、`remembered_cut_list`） |
 | `segment_history.py` | 50 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `(segments, pristine)` 狀態，重複不記，新編輯清掉 redo） |
 | `workspace.py` | 778 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、兩列操作鈕（開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（上下移、移除、整段影片）、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |

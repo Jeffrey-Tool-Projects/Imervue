@@ -1752,6 +1752,18 @@ Le **dock Animation** transforme le document en bande d'images :
   durant un tick de la cadence choisie. Le WebP est écrit sans perte ; le GIF réduit
   chaque image à 255 couleurs et rend transparents les pixels à peine visibles.
 
+Vidéo en accéléré
+^^^^^^^^^^^^^^^^^
+
+**File > Time-lapse > Record Time-lapse** enregistre la façon dont la toile active est peinte, pour l'exporter en vidéo :
+
+- Un point rouge dans la barre d'état indique que l'enregistrement est en cours. Cliquez dessus pour arrêter et exporter, ou décochez l'entrée du menu.
+- Seuls les changements sont enregistrés : les pauses n'apparaissent pas. L'enregistrement appartient à l'onglet où il a commencé, et fermer cet onglet y met fin.
+- L'export demande MP4, WebM ou GIF, la durée du dessin (ou combien de fois il va plus vite), le temps pendant lequel l'image terminée reste à la fin, le grand côté et la cadence. **Show the brush** dessine un anneau là où travaille le pinceau.
+- La vidéo avance selon la quantité dessinée, et non selon l'horloge : les parties rapides et les parties lentes progressent au même rythme.
+- L'enregistrement est conservé jusqu'à ce que vous en commenciez un autre ou fermiez Imervue ; **Export Time-lapse…** peut donc l'écrire de nouveau dans une autre taille. Imervue demande confirmation avant d'en supprimer un qui n'a jamais été exporté.
+- L'export se fait en arrière-plan et nécessite ffmpeg, comme l'onglet Video Edit.
+
 Menu Manga
 ^^^^^^^^^^
 

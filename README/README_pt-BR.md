@@ -112,7 +112,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 ![A aba Paint com sua paleta de ferramentas e o painel de cores](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
 
-- O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin e salvamento automático
+- O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin, gravação em time-lapse e salvamento automático
 - O **Video Edit** mantém, divide e reordena segmentos, altera velocidade, tamanho, rotação e volume, e nunca modifica o arquivo de origem
 - O **Puppet** cria rigs a partir de um PNG ou PSD, ou de um modelo do Live2D Cubism com o SDK da própria Live2D, grava motions e transmite para o OBS; o **Desktop Pet** roda os mesmos rigs na sua área de trabalho
 

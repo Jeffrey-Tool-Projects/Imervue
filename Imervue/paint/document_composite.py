@@ -1,13 +1,38 @@
 """Owned composite cache and bounded pixel damage."""
 from __future__ import annotations
 
+from collections.abc import Callable
+
 import numpy as np
 
 from Imervue.paint.compositing import composite_stack
 
+#: ``(x, y, width, height)`` of the changed pixels, or ``None`` for "anywhere".
+DamageBox = tuple[int, int, int, int] | None
+
 
 class DocumentCompositeMixin:
     """Owned composite cache and bounded pixel damage."""
+
+    def watch_damage(self, callback: Callable[[DamageBox], None]) -> Callable[[], None]:
+        """Call *callback* with every changed box; returns the function that ends it.
+
+        :meth:`composite` clears the document's own dirty box, so an observer
+        that copies changes at its own pace (the time-lapse recorder) needs
+        to be told about each one. A box is announced before it joins the
+        dirty box, so :meth:`composite` called from the callback still only
+        flattens what was announced earlier.
+        """
+        self._damage_watchers.append(callback)
+
+        def _unwatch() -> None:
+            if callback in self._damage_watchers:
+                self._damage_watchers.remove(callback)
+        return _unwatch
+
+    def _emit_damage(self, box: DamageBox) -> None:
+        for callback in self._damage_watchers.copy():
+            callback(box)
 
     def composite(self) -> np.ndarray | None:
         """Return the flattened RGBA frame, computing once and caching.
@@ -60,6 +85,7 @@ class DocumentCompositeMixin:
         self._composite_cache = None
         self._composite_dirty_rect = None
         self._emit_changed()
+        self._emit_damage(None)
 
     def mark_composite_dirty(
         self, rect: tuple[int, int, int, int],
@@ -90,6 +116,7 @@ class DocumentCompositeMixin:
         if x1 <= x0 or y1 <= y0:
             return
         clipped = (x0, y0, x1 - x0, y1 - y0)
+        self._emit_damage(clipped)
         if self._composite_cache is None:
             # Cache already nuked — full recompose is pending; nothing
             # to merge into. Listeners still fire so the canvas

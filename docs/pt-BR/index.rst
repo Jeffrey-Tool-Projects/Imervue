@@ -1725,6 +1725,18 @@ O **dock Animação** transforma o documento em uma tira de quadros:
   GIF reduz cada quadro a 255 cores e torna transparentes os pixels tênues,
   de baixa opacidade.
 
+Vídeo em time-lapse
+^^^^^^^^^^^^^^^^^^^
+
+**File > Time-lapse > Record Time-lapse** grava como a tela atual é pintada, para exportar como vídeo:
+
+- Um ponto vermelho na barra de status mostra que a gravação está em andamento. Clique nele para parar e exportar, ou desmarque o item do menu.
+- Só as mudanças são gravadas, então as pausas ficam de fora. A gravação pertence à aba em que começou, e fechar essa aba a encerra.
+- Ao exportar, você escolhe MP4, WebM ou GIF, quanto tempo dura o desenho (ou quantas vezes mais rápido ele corre), quanto tempo a imagem pronta fica no final, o lado maior e a taxa de quadros. **Show the brush** desenha um anel onde o pincel está trabalhando.
+- O vídeo avança conforme o quanto foi desenhado, e não pelo relógio, por isso as partes rápidas e as lentas seguem no mesmo ritmo.
+- A gravação é mantida até você começar outra ou fechar o Imervue; assim, **Export Time-lapse…** pode gravá-la de novo em outro tamanho. O Imervue pergunta antes de apagar uma que nunca foi exportada.
+- A exportação roda em segundo plano e precisa do ffmpeg, como a aba Video Edit.
+
 Menu Mangá
 ^^^^^^^^^^^
 

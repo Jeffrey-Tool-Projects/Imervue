@@ -1689,6 +1689,18 @@ The **Animation dock** turns the document into a frame strip:
   frame lasting one tick of the chosen FPS. WebP is written without loss;
   GIF reduces each frame to 255 colours and makes faint pixels transparent.
 
+Time-lapse Video
+^^^^^^^^^^^^^^^^
+
+**File > Time-lapse > Record Time-lapse** records how the current canvas is painted, to export as a video:
+
+- A red dot in the status bar shows that the recording is running. Click it to stop and export, or untick the menu entry.
+- Only changes are recorded, so pauses are left out. The recording belongs to the tab it was started on, and closing that tab ends it.
+- The export asks for MP4, WebM or GIF, how long the drawing takes (or how many times as fast it runs), how long the finished picture stays at the end, the longer side and the frame rate. **Show the brush** draws a ring where the brush is working.
+- The drawing advances by how much was drawn, not by the clock, so quick and slow parts of the work move at the same pace.
+- The recording is kept until you start another or close Imervue, so **Export Time-lapse…** can write it again in another size. Imervue asks before it deletes one that was never exported.
+- The export runs in the background and needs ffmpeg, like the Video Edit tab.
+
 Manga Menu
 ^^^^^^^^^^
 

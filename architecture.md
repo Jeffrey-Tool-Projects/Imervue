@@ -91,6 +91,11 @@ only runs when no saved layout was restored. `gui/browser_empty_state.py` follow
 paint/resize/show events to offer welcome, empty-folder and no-match recovery actions,
 without polling or changing the image model.
 
+Paint records time-lapses from the document, not from the screen: `PaintDocument.watch_damage`
+announces each changed box, `TimelapseRecorder` appends the differing pixels to a
+`TimelapseStore` in a temporary folder, and `TimelapseExportWorker` replays them into ffmpeg as a
+background job. It shares `video_edit/workers.FfmpegExportWorker` with the Video Edit export.
+
 Paint routes Ctrl+O, Ctrl+S and Ctrl+Shift+S through the document file menu.
 Each tab tracks its source and save destination separately. Saving a layered
 document as a flat copy leaves its edits pending. External file drops offer

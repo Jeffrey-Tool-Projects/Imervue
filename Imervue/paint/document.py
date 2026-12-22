@@ -19,7 +19,7 @@ from collections.abc import Callable
 import numpy as np
 
 from Imervue.paint.compositing import LAYER_BLEND_MODES, composite_stack
-from Imervue.paint.document_composite import DocumentCompositeMixin
+from Imervue.paint.document_composite import DamageBox, DocumentCompositeMixin
 from Imervue.paint.document_geometry import DocumentGeometryMixin
 from Imervue.paint.document_groups import DocumentGroupsMixin
 
@@ -95,6 +95,8 @@ class PaintDocument(
         # recomputing every layer over the entire canvas.
         self._composite_dirty_rect: tuple[int, int, int, int] | None = None
         self._listeners: list[Callable[[], None]] = []
+        # Told which pixels changed (see DocumentCompositeMixin.watch_damage).
+        self._damage_watchers: list[Callable[[DamageBox], None]] = []
         self._groups: dict[str, LayerGroup] = {}
         self._named_selections: dict[str, np.ndarray] = {}
         # Index of the layer the bucket fill samples for connectivity /
@@ -149,6 +151,7 @@ class PaintDocument(
         self._composite_cache = None
         self._composite_dirty_rect = None
         self._emit_changed()
+        self._emit_damage(None)
 
     def _emit_changed(self) -> None:
         """Notify the listener snapshot, allowing subscription changes in callbacks."""

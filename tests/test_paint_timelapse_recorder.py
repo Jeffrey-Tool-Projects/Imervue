@@ -1,0 +1,149 @@
+"""What the time-lapse recorder captures, and when."""
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from Imervue.paint import timelapse_recorder as tr
+from Imervue.paint.document import PaintDocument
+from Imervue.paint.timelapse_recorder import TimelapseRecorder
+from Imervue.paint.timelapse_store import TimelapseStore
+
+_HEIGHT, _WIDTH = 200, 300
+
+
+class _Pen:
+    """A document painted by hand, with the travel and clock the recorder reads."""
+
+    def __init__(self, folder) -> None:
+        self.document = PaintDocument()
+        self.document.load_image(np.full((_HEIGHT, _WIDTH, 4), 255, dtype=np.uint8))
+        self.travel, self.now, self.told = 0.0, 0.0, 0
+        self.store = TimelapseStore(str(folder))
+        self.recorder = TimelapseRecorder(
+            self.store, travel=lambda: self.travel, clock=lambda: self.now,
+            on_change=self._tell)
+        self.recorder.watch(self.document)
+
+    def _tell(self) -> None:
+        self.told += 1
+
+    def dab(self, x: int, y: int, *, moved: float = 0.0, colour: int = 0) -> None:
+        self.travel += moved
+        self.document.active_layer().image[y:y + 4, x:x + 4, :3] = colour
+        self.document.mark_composite_dirty((x, y, 4, 4))
+
+    def entries(self) -> int:
+        self.recorder.stop()
+        return len(self.store.changes)
+
+    def finished(self) -> np.ndarray:
+        self.recorder.stop()
+        return next(iter(self.store.replay([len(self.store.changes)])))
+
+
+@pytest.fixture
+def pen(tmp_path):
+    return _Pen(tmp_path)
+
+
+def test_a_recording_starts_with_the_canvas_as_it_is(pen):
+    assert pen.entries() == 1
+    assert pen.store.canvas_size == (_WIDTH, _HEIGHT)
+
+
+def test_the_last_change_is_never_lost(pen):
+    pen.dab(50, 50, moved=1)
+    np.testing.assert_array_equal(pen.finished(), pen.document.composite()[..., :3])
+
+
+def test_a_long_stroke_is_caught_on_its_way(pen):
+    for step in range(20):
+        pen.dab(10 + step * 12, 100, moved=30)
+    assert pen.entries() >= 15
+
+
+def test_many_tiny_strokes_share_entries(pen):
+    for step in range(200):
+        pen.dab(50 + step % 10, 50 + step // 40, colour=step % 250)
+    assert pen.entries() < 60
+
+
+def test_changes_far_apart_are_kept_apart(pen):
+    pen.dab(5, 5)
+    pen.dab(280, 180)
+    assert pen.entries() == 3
+    assert [change.corner for change in pen.store.changes[1:]] == [(5, 5), (280, 180)]
+
+
+def test_the_length_of_the_stroke_goes_with_the_entry(pen):
+    pen.dab(50, 50, moved=10)
+    pen.dab(54, 50, moved=9)
+    pen.recorder.stop()
+    assert sum(change.length for change in pen.store.changes) == pytest.approx(19)
+
+
+def test_a_whole_canvas_change_waits_for_the_timer(pen):
+    """Its caller may be half-way through; and dragging a slider sends many."""
+    pen.document.active_layer().image[..., :3] = 30
+    pen.document.invalidate_composite()
+    assert pen.recorder.pending and pen.told == 1
+    assert pen.recorder.capture() is True
+    assert not pen.recorder.pending
+    assert (pen.finished() == 30).all()
+
+
+def test_a_selection_or_layer_click_records_nothing(pen):
+    pen.document.invalidate_composite()
+    assert pen.entries() == 1
+
+
+def test_pauses_are_left_out_of_the_time(pen):
+    pen.now = 1.0
+    pen.dab(10, 10)
+    pen.now = 601.0                       # ten minutes away from the desk
+    pen.dab(20, 10)
+    assert pen.recorder.seconds == pytest.approx(1.0 + 2.0)
+
+
+def test_changes_gather_while_the_writer_is_behind(pen, monkeypatch):
+    monkeypatch.setattr(tr, "_MAX_BACKLOG_BYTES", 0)
+    pen.recorder._backlog = 1             # noqa: SLF001 - as if a copy were waiting
+    pen.dab(40, 40)
+    assert pen.recorder.capture() is False and pen.recorder.pending
+    pen.recorder._backlog = 0             # noqa: SLF001
+    assert pen.recorder.capture() is True
+
+
+def test_a_crop_records_the_new_canvas(pen):
+    pen.document.load_image(np.full((80, 90, 4), 7, dtype=np.uint8))
+    assert pen.finished().shape == (80, 90, 3)
+
+
+def test_another_document_can_take_over(pen):
+    other = PaintDocument()
+    other.load_image(np.full((_HEIGHT, _WIDTH, 4), (99, 99, 99, 255), dtype=np.uint8))
+    pen.recorder.watch(other)
+    pen.dab(10, 10)                        # the first one is not followed any more
+    assert not pen.recorder.pending
+    assert (pen.finished() == 99).all()
+
+
+def test_a_write_error_ends_the_recording_and_keeps_the_rest(pen, monkeypatch):
+    def fail(*_args, **_kwargs):
+        raise OSError("disk gone")
+
+    pen.dab(10, 10)
+    pen.recorder.capture()
+    pen.recorder._writer.submit(lambda: None).result()      # noqa: SLF001 - written by now
+    monkeypatch.setattr(pen.store, "append", fail)
+    pen.dab(60, 60)
+    pen.recorder.stop()
+    assert pen.recorder.error == "disk gone"
+    assert len(pen.store.changes) == 2
+
+
+def test_nothing_follows_after_the_stop(pen):
+    pen.recorder.stop()
+    pen.dab(10, 10)
+    assert not pen.recorder.pending and pen.document._damage_watchers == []   # noqa: SLF001

@@ -1759,6 +1759,18 @@ Der **Animation-Dock** verwandelt das Dokument in einen Framestreifen:
   jeder Frame einen Takt der gewählten FPS dauert. WebP wird verlustfrei geschrieben;
   GIF reduziert jeden Frame auf 255 Farben und macht kaum sichtbare Pixel transparent.
 
+Zeitraffervideo
+^^^^^^^^^^^^^^^
+
+**File > Time-lapse > Record Time-lapse** zeichnet auf, wie die aktuelle Leinwand gemalt wird, um daraus ein Video zu exportieren:
+
+- Ein roter Punkt in der Statusleiste zeigt, dass die Aufzeichnung läuft. Ein Klick darauf beendet sie und führt zum Export; das Häkchen am Menüeintrag zu entfernen beendet sie ebenfalls.
+- Aufgezeichnet werden nur Änderungen, Pausen fehlen also im Video. Die Aufzeichnung gehört zu dem Tab, in dem sie begann; wird er geschlossen, endet sie.
+- Beim Export wählen Sie MP4, WebM oder GIF, wie lange das Zeichnen dauert (oder wie viel schneller es abläuft), wie lange das fertige Bild am Ende stehen bleibt, die längere Seite und die Bildrate. **Show the brush** zeichnet einen Ring, wo der Brush gerade arbeitet.
+- Das Video schreitet nach der gezeichneten Menge fort, nicht nach der Uhr; schnell und langsam gemalte Teile laufen deshalb im gleichen Tempo.
+- Die Aufzeichnung bleibt erhalten, bis Sie eine neue beginnen oder Imervue schließen; mit **Export Time-lapse…** lässt sie sich also noch einmal in anderer Größe ausgeben. Bevor eine nie exportierte Aufzeichnung gelöscht wird, fragt Imervue nach.
+- Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
+
 Manga-Menü
 ^^^^^^^^^^^
 

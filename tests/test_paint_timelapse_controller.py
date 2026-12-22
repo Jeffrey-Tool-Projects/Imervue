@@ -1,0 +1,332 @@
+"""File > Time-lapse: recording, stopping, keeping and dropping, on a stand-in workspace."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+from PySide6.QtCore import QObject, Signal
+from PySide6.QtWidgets import QMainWindow, QMenu, QTabWidget, QWidget
+
+from Imervue.gui import background_jobs
+from Imervue.paint import timelapse_controller as tc
+from Imervue.paint.document import PaintDocument
+from Imervue.paint.timelapse_store import TimelapseStore
+from Imervue.paint.timelapse_video import TimelapseSettings
+from Imervue.user_settings.user_setting_dict import user_setting_dict
+from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_LOCKED
+
+_SHORT = TimelapseSettings(length_s=1, hold_s=0, fps=24, side=0)
+
+
+class _Canvas(QWidget):
+    image_loaded = Signal(int, int)
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._document = PaintDocument()
+        self._document.load_image(np.full((60, 80, 4), 255, dtype=np.uint8))
+
+    def document(self) -> PaintDocument:
+        return self._document
+
+    def open_picture(self, value: int) -> None:
+        self._document = PaintDocument()
+        self._document.load_image(np.full((60, 80, 4), (value, value, value, 255), np.uint8))
+        self.image_loaded.emit(80, 60)
+
+    def paint(self, x: int = 10) -> None:
+        self._document.active_layer().image[10:20, x:x + 10, :3] = 0
+        self._document.mark_composite_dirty((x, 10, 10, 10))
+
+
+class _Toasts(QObject):
+    def __init__(self) -> None:
+        super().__init__()
+        self.shown: list[tuple[str, str]] = []
+        for level in ("info", "success", "warning", "error"):
+            setattr(self, level, lambda text, action=None, at=level: self.shown.append((at, text)))
+
+
+class _Workspace(QMainWindow):
+    """What the controller asks of the Paint workspace, without the OpenGL canvas."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._tabs = QTabWidget()
+        self.setCentralWidget(self._tabs)
+        self._tabs.addTab(_Canvas(), "Sketch *")
+        self._tabs.addTab(_Canvas(), "Notes")
+        self._file_menu = QMenu("File", self)
+        self._file_menu.addAction("Before")
+        self._file_menu_bridge = SimpleNamespace(_recent_menu=self._file_menu.addMenu("Recent"))
+        self._dispatcher = SimpleNamespace(pointer_travel=0.0, pointer_at=(15.0, 15.0))
+        self._state = SimpleNamespace(tool="brush", brush=SimpleNamespace(size=12))
+        self.toast = _Toasts()
+
+    def canvas(self) -> _Canvas:
+        return self._tabs.currentWidget()
+
+    def state(self):
+        return self._state
+
+
+@pytest.fixture
+def folder(tmp_path):
+    out = tmp_path / "out"
+    out.mkdir()
+    return out
+
+
+@pytest.fixture
+def workspace(qapp, tmp_path, monkeypatch):
+    monkeypatch.setattr(tc, "TimelapseStore", lambda: TimelapseStore(str(tmp_path)))
+    monkeypatch.setattr(tc, "remove_stale_recordings", lambda: 0)
+    monkeypatch.setattr(tc, "find_ffmpeg", lambda: "ff")
+    user_setting_dict.pop(tc.SETTING_KEY, None)
+    window = _Workspace()
+    yield window
+    window.close()
+    window.deleteLater()
+
+
+@pytest.fixture
+def timelapse(workspace, monkeypatch):
+    made = tc.TimelapseController(workspace)
+    monkeypatch.setattr(made, "_ask_settings", lambda: None)      # the dialog is cancelled
+    yield made
+    made.drop()
+
+
+def _record_something(timelapse, workspace) -> None:
+    assert timelapse.start()
+    workspace.canvas().paint()
+
+
+def _answer(monkeypatch, timelapse, may_lose: bool) -> list[str]:
+    asked: list[str] = []
+    monkeypatch.setattr(timelapse, "_may_lose", lambda text: asked.append(text) or may_lose)
+    return asked
+
+
+# --- the menu ----------------------------------------------------------------------
+
+def test_the_menu_sits_before_recent(workspace, timelapse):
+    names = [action.text() for action in workspace._file_menu.actions()]
+    assert names == ["Before", "Time-lapse", "Recent"]
+
+
+def test_only_recording_is_offered_at_first(timelapse):
+    assert timelapse._record.isEnabled() and not timelapse._record.isChecked()
+    assert not timelapse._export.isEnabled() and not timelapse._discard.isEnabled()
+    assert timelapse._chip.isHidden()
+
+
+def test_the_menu_entry_starts_and_stops(workspace, timelapse):
+    timelapse._record.trigger()
+    assert timelapse.recording and timelapse._record.isChecked()
+    assert not timelapse._chip.isHidden()
+    workspace.canvas().paint()
+    timelapse._record.trigger()
+    assert not timelapse.recording and not timelapse._record.isChecked()
+    assert timelapse._export.isEnabled() and timelapse._chip.isHidden()
+
+
+# --- recording ---------------------------------------------------------------------
+
+def test_what_the_pen_left_is_captured_soon(workspace, timelapse, pump_until):
+    _record_something(timelapse, workspace)
+    assert timelapse._recorder.pending
+    assert pump_until(lambda: not timelapse._recorder.pending)
+
+
+def test_painting_on_another_tab_is_not_recorded(workspace, timelapse):
+    _record_something(timelapse, workspace)
+    timelapse._recorder.capture()
+    workspace._tabs.setCurrentIndex(1)
+    assert "Sketch" in timelapse._chip.text() and "*" not in timelapse._chip.text()
+    workspace.canvas().paint(40)
+    assert not timelapse._recorder.pending
+    workspace._tabs.setCurrentIndex(0)
+    assert "Sketch" not in timelapse._chip.text()
+
+
+def test_another_picture_on_the_canvas_is_followed(workspace, timelapse):
+    _record_something(timelapse, workspace)
+    workspace.canvas().open_picture(120)
+    timelapse.stop()
+    store = timelapse.store
+    assert (next(iter(store.replay([len(store.changes)]))) == 120).all()
+
+
+def test_closing_the_tab_keeps_the_recording(workspace, timelapse):
+    canvas = workspace.canvas()
+    _record_something(timelapse, workspace)
+    timelapse.canvas_closing(workspace._tabs.widget(1))
+    assert timelapse.recording                                    # another tab went
+    timelapse.canvas_closing(canvas)
+    assert not timelapse.recording and timelapse.store is not None
+    assert workspace.toast.shown[-1][0] == "info"
+
+
+def test_a_recording_of_nothing_is_not_kept(workspace, timelapse):
+    timelapse.start()
+    folder = timelapse._recorder.store.folder
+    assert timelapse.stop() is False
+    assert timelapse.store is None and not folder.exists()
+    assert "Nothing was painted" in workspace.toast.shown[-1][1]
+
+
+def test_a_full_disk_ends_the_recording_and_says_so(workspace, timelapse):
+    _record_something(timelapse, workspace)
+    timelapse._recorder.capture()
+    timelapse._recorder._writer.submit(lambda: None).result()      # written by now
+    timelapse._recorder.error = "the disk is almost full"
+    timelapse._capture_rest()
+    assert not timelapse.recording and timelapse.store is not None
+    level, text = workspace.toast.shown[-1]
+    assert level == "error" and "almost full" in text
+
+
+def test_a_recording_that_cannot_start(workspace, timelapse, monkeypatch):
+    def refuse():
+        raise OSError("no room")
+
+    monkeypatch.setattr(tc, "TimelapseStore", refuse)
+    timelapse._record.trigger()
+    assert not timelapse.recording and not timelapse._record.isChecked()
+    assert "no room" in workspace.toast.shown[-1][1]
+
+
+def test_the_brush_mark_follows_the_tool(workspace, timelapse):
+    mark = timelapse._brush_mark()
+    assert (mark.x, mark.y, mark.radius) == (15, 15, 6)
+    workspace._state.tool = "fill"
+    assert timelapse._brush_mark().radius == 0
+    workspace._dispatcher.pointer_at = None
+    assert timelapse._brush_mark() is None
+
+
+# --- losing a recording ------------------------------------------------------------
+
+def test_a_second_recording_asks_before_replacing_the_first(workspace, timelapse, monkeypatch):
+    _record_something(timelapse, workspace)
+    timelapse.stop()
+    first = timelapse.store
+    asked = _answer(monkeypatch, timelapse, False)
+    assert timelapse.start() is False and timelapse.store is first and len(asked) == 1
+    _answer(monkeypatch, timelapse, True)
+    assert timelapse.start() is True
+    assert not first.folder.exists()
+
+
+def test_closing_asks_only_when_something_would_be_lost(workspace, timelapse, monkeypatch):
+    asked = _answer(monkeypatch, timelapse, False)
+    assert timelapse.confirm_close() is True and asked == []
+    _record_something(timelapse, workspace)
+    assert timelapse.confirm_close() is False and len(asked) == 1
+    timelapse.stop()
+    timelapse._exported = True
+    assert timelapse.confirm_close() is True and len(asked) == 1
+
+
+def test_discarding_deletes_the_files(workspace, timelapse, monkeypatch):
+    _record_something(timelapse, workspace)
+    folder = timelapse._recorder.store.folder
+    _answer(monkeypatch, timelapse, False)
+    assert timelapse.discard() is False and timelapse.recording
+    _answer(monkeypatch, timelapse, True)
+    assert timelapse.discard() is True
+    assert not timelapse.recording and not folder.exists()
+
+
+@pytest.mark.parametrize(("button", "goes"), [
+    ("Discard Recording", True), ("Export Time-lapse…", False), ("Cancel", False)])
+def test_the_question_offers_the_export(workspace, timelapse, monkeypatch, button, goes):
+    _record_something(timelapse, workspace)
+    exports: list[bool] = []
+    monkeypatch.setattr(timelapse, "export", lambda: exports.append(True) or False)
+
+    def press(box):
+        next(b for b in box.buttons() if b.text().replace("&", "") == button).click()
+
+    monkeypatch.setattr(tc.QMessageBox, "exec", press)
+    assert timelapse._may_lose("text") is goes
+    assert exports == ([True] if button.startswith("Export") else [])
+
+
+# --- exporting ---------------------------------------------------------------------
+
+@pytest.fixture
+def stopped(workspace, timelapse):
+    _record_something(timelapse, workspace)
+    timelapse.stop()
+    workspace.toast.shown.clear()
+    return timelapse
+
+
+def test_the_export_runs_in_the_background(workspace, stopped, folder, monkeypatch, pump_until):
+    added: list[str] = []
+    monkeypatch.setattr(background_jobs, "job_registry", lambda: SimpleNamespace(
+        add=lambda _worker, title, owned: added.append(title)))
+    output = folder / "drawing.mp4"
+    assert stopped.export_to(str(output), _SHORT)
+    worker = stopped._worker
+    try:
+        assert not stopped._export.isEnabled() and not stopped._chip.isHidden()
+        assert stopped.export_to(str(output), _SHORT) is False     # one at a time
+        assert pump_until(lambda: not stopped.exporting, timeout=60)
+    finally:
+        worker.wait()
+    assert output.stat().st_size > 0 and added == ["Export time-lapse: drawing.mp4"]
+    assert workspace.toast.shown == [("success", "Video exported: drawing.mp4")]
+    assert not stopped.unsaved and stopped._export.isEnabled()     # again, in another size
+
+
+@pytest.mark.parametrize(("message", "level", "words"), [
+    (CANCELLED, "info", "cancelled"), (TARGET_LOCKED, "error", "another program"),
+    ("Permission denied", "error", "Permission denied")])
+def test_an_export_that_failed_keeps_the_recording(workspace, stopped, message, level, words):
+    stopped._worker = SimpleNamespace(reads=lambda _store: True)
+    stopped._on_exported(False, message)
+    assert stopped.unsaved and not stopped.exporting
+    assert workspace.toast.shown[-1][0] == level and words in workspace.toast.shown[-1][1]
+
+
+def test_exporting_an_older_recording_does_not_mark_the_new_one(workspace, stopped):
+    stopped._worker = SimpleNamespace(reads=lambda _store: False)
+    stopped._on_exported(True, "old.mp4")
+    assert stopped.unsaved
+
+
+def test_without_ffmpeg_nothing_is_asked(workspace, stopped, monkeypatch):
+    monkeypatch.setattr(tc, "find_ffmpeg", lambda: None)
+    assert stopped.export() is False
+    assert workspace.toast.shown == [("error", NO_FFMPEG)]
+
+
+def test_a_cancelled_dialog_says_the_recording_is_kept(workspace, stopped):
+    assert stopped.export() is False and stopped.store is not None
+    assert "kept" in workspace.toast.shown[-1][1]
+
+
+def test_the_file_is_suggested_beside_the_picture(workspace, timelapse, folder, monkeypatch):
+    from Imervue.paint.document_status import document_status
+    document_status(workspace.canvas()).source = str(folder / "cat.png")
+    _record_something(timelapse, workspace)
+    timelapse.stop()
+    offered: list[str] = []
+    monkeypatch.setattr(tc.QFileDialog, "getSaveFileName",
+                        lambda _parent, _title, path, _filter: offered.append(path) or (
+                            str(folder / "mine"), ""))
+    assert timelapse._ask_output(_SHORT) == str(folder / "mine.mp4")
+    assert offered == [str(folder / "cat_timelapse.mp4")]
+
+
+def test_the_settings_are_remembered(workspace, stopped, monkeypatch):
+    monkeypatch.undo()                                   # the real _ask_settings
+    monkeypatch.setattr(tc, "schedule_save", lambda: None)
+    monkeypatch.setattr(tc.TimelapseDialog, "exec",
+                        lambda dialog: dialog._hold.setValue(7) or 1)
+    assert stopped._ask_settings().hold_s == 7
+    assert user_setting_dict[tc.SETTING_KEY]["hold_s"] == 7

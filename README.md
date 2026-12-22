@@ -112,7 +112,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 
 ![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
 
-- **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, and autosave
+- **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording, and autosave
 - **Video Edit** keeps, splits and reorders segments, changes speed, size, rotation and volume, and never changes the source file
 - **Puppet** builds rigs from a PNG or PSD, or from a Live2D Cubism model with Live2D's own SDK, records motions and streams to OBS; **Desktop Pet** runs the same rigs on your desktop
 

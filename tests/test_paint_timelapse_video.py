@@ -1,0 +1,170 @@
+"""Which moments a time-lapse video shows, how large, and how it is encoded."""
+from __future__ import annotations
+
+import io
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from Imervue.paint import timelapse_video as tv
+from Imervue.paint.timelapse_store import BrushMark, TimelapseStore
+from Imervue.paint.timelapse_video import FrameMaker, TimelapseSettings, plan_stops
+
+_SIZE = (40, 20)
+_RED, _WHITE = (200, 0, 0), (255, 255, 255)
+
+
+@pytest.fixture
+def store(tmp_path):
+    """A white canvas that turns red from the left in four steps of ten pixels."""
+    recording = TimelapseStore(str(tmp_path))
+    recording.append(np.full((20, 40, 4), 255, dtype=np.uint8), (0, 0), _SIZE)
+    for step in range(4):
+        recording.append(np.full((20, 10, 4), (*_RED, 255), dtype=np.uint8), (step * 10, 0),
+                         _SIZE, length=10, brush=BrushMark(step * 10 + 5, 10, 4))
+    return recording
+
+
+def _picture(data: bytes, size: tuple[int, int] = _SIZE) -> np.ndarray:
+    return np.frombuffer(data, dtype=np.uint8).reshape(size[1], size[0], 3)
+
+
+# --- planning ----------------------------------------------------------------------
+
+def test_the_drawing_advances_by_length_not_by_entry():
+    stops = plan_stops([0, 1, 1, 1, 1, 96], 11)
+    assert stops[0] == 1 and stops[-1] == 6
+    assert stops[1:-1] == [5] * 9           # the four short ones share the first tenth
+
+
+def test_even_steps_give_even_progress():
+    assert plan_stops([0, 10, 10, 10, 10], 5) == [1, 2, 3, 4, 5]
+
+
+@pytest.mark.parametrize(("lengths", "frames", "expected"), [
+    ([], 5, []),
+    ([0], 3, [1, 1, 1]),
+    ([0, 0, 0], 2, [3, 3]),                 # nothing was measured: show what there is
+    ([0, 5], 1, [2]),                       # a single frame is the finished picture
+    ([0, 5], 0, [2]),
+])
+def test_planning_edges(lengths, frames, expected):
+    assert plan_stops(lengths, frames) == expected
+
+
+def test_the_plan_never_goes_back():
+    rng = np.random.default_rng(3)
+    stops = plan_stops(rng.uniform(0, 50, 5000).tolist(), 700)
+    assert len(stops) == 700 and stops == sorted(stops) and stops[-1] == 5000
+
+
+# --- sizes and settings -----------------------------------------------------------
+
+@pytest.mark.parametrize(("canvas", "side", "expected"), [
+    ((3840, 2292), 1920, (1920, 1146)),
+    ((800, 600), 1920, (800, 600)),         # never enlarged
+    ((801, 601), 0, (800, 600)),            # even sizes for the encoders
+    ((1000, 2000), 960, (480, 960)),
+    ((3000, 1), 640, (640, 2)),
+])
+def test_output_size(canvas, side, expected):
+    assert tv.output_size(canvas, side) == expected
+
+
+def test_settings_survive_a_round_trip():
+    settings = TimelapseSettings(fmt="gif", length_s=12.5, hold_s=0.0, fps=25, side=640,
+                                 quality="low", show_brush=True)
+    assert TimelapseSettings.from_dict(settings.to_dict()) == settings
+
+
+@pytest.mark.parametrize("data", [
+    None, [], "mp4", {"fmt": "avi", "length_s": "x", "hold_s": True, "fps": 7, "side": 1,
+                      "quality": 3, "show_brush": 1, "extra": 2},
+    {"length_s": float("nan")},
+])
+def test_unusable_settings_take_their_defaults(data):
+    assert TimelapseSettings.from_dict(data) == TimelapseSettings()
+
+
+def test_lengths_are_kept_in_range():
+    read = TimelapseSettings.from_dict({"length_s": 0, "hold_s": 1e9})
+    assert read.length_s == tv.MIN_LENGTH_S and read.hold_s == tv.MAX_HOLD_S
+
+
+def test_a_rate_the_format_lacks_is_replaced():
+    assert TimelapseSettings.from_dict({"fmt": "gif", "fps": 60}).fps == 15
+
+
+def test_frame_counts_include_the_hold():
+    settings = TimelapseSettings(length_s=10, hold_s=2.5, fps=24)
+    assert (settings.drawing_frames, settings.frames) == (240, 300)
+
+
+@pytest.mark.parametrize(("painting", "expected"), [(2, 5), (12.4, 12), (4000, 30)])
+def test_the_suggested_length(painting, expected):
+    assert tv.default_length(painting) == expected
+
+
+# --- frames ------------------------------------------------------------------------
+
+def test_the_frames_show_the_drawing_and_hold_its_end(store):
+    settings = TimelapseSettings(length_s=1, hold_s=1, fps=5, side=0)
+    frames = [_picture(data) for data in tv.video_frames(store, settings)]
+    assert len(frames) == settings.frames == 10
+    red = [int((frame[10, :, 1] == 0).sum()) for frame in frames]
+    assert red == [0, 10, 20, 30, 40] + [40] * 5
+
+
+def test_the_brush_is_shown_while_painting_only(store):
+    settings = TimelapseSettings(length_s=1, hold_s=1, fps=5, side=0, show_brush=True)
+    frames = [_picture(data) for data in tv.video_frames(store, settings)]
+    assert (frames[1] == 0).all(axis=2).any()            # the black ring
+    assert not (frames[-1] == 0).all(axis=2).any()
+
+
+def test_an_empty_recording_has_no_frames(tmp_path):
+    empty = TimelapseStore(str(tmp_path))
+    assert list(tv.video_frames(empty, TimelapseSettings())) == []
+
+
+def test_a_canvas_of_another_shape_is_centred_on_white():
+    maker = FrameMaker((40, 20), (40, 20))
+    tall = np.zeros((20, 10, 3), dtype=np.uint8)
+    frame = _picture(maker.frame(tall))
+    assert tuple(frame[10, 5]) == _WHITE and tuple(frame[10, 20]) == (0, 0, 0)
+    assert int((frame[10, :, 0] == 0).sum()) == 10
+
+
+def test_making_a_frame_leaves_the_canvas_alone():
+    canvas = np.full((20, 40, 3), 255, dtype=np.uint8)
+    FrameMaker((40, 20), (40, 20)).frame(canvas, BrushMark(20, 10, 5))
+    assert (canvas == 255).all()
+
+
+# --- encoding ----------------------------------------------------------------------
+
+def test_the_palette_has_the_colours_and_one_transparent_entry(store):
+    with Image.open(io.BytesIO(tv.gif_palette(store))) as palette:
+        table = np.asarray(palette.convert("RGBA")).reshape(-1, 4)
+    assert table.shape == (256, 4)
+    opaque = {tuple(int(v) for v in row[:3]) for row in table if row[3] == 255}
+    assert _RED in opaque and _WHITE in opaque
+    assert [int(alpha) for alpha in table[:, 3]].count(0) == 1
+
+
+@pytest.mark.parametrize(("fmt", "codec", "muxer"), [
+    ("mp4", "libx264", "mp4"), ("webm", "libvpx-vp9", "webm")])
+def test_video_commands(fmt, codec, muxer):
+    command = tv.encode_command("ff", "out.part", (640, 360), TimelapseSettings(fmt=fmt, fps=24))
+    assert command[0] == "ff" and command[-3:] == ["-f", muxer, "out.part"]
+    assert command[command.index("-video_size") + 1] == "640x360"
+    assert command[command.index("-framerate") + 1] == "24"
+    assert codec in command and "bt709" in command[command.index("-vf") + 1]
+
+
+def test_the_gif_command_uses_the_palette():
+    command = tv.encode_command("ff", "out.part", (64, 36), TimelapseSettings(fmt="gif", fps=15),
+                                "colours.png")
+    assert command.count("-i") == 2 and "colours.png" in command
+    assert "paletteuse" in command[command.index("-filter_complex") + 1]

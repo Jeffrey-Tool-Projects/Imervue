@@ -112,7 +112,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 ![L'onglet Paint avec sa palette d'outils et son panneau de couleur](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/main/docs/images/paint.png)
 
-- **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, et l'enregistrement automatique
+- **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, l'enregistrement en accéléré, et l'enregistrement automatique
 - **Video Edit** conserve, coupe et réordonne des segments, change la vitesse, la taille, la rotation et le volume, et ne modifie jamais le fichier source
 - **Puppet** construit des rigs à partir d'un PNG ou d'un PSD, ou d'un modèle Live2D Cubism avec le SDK de Live2D, enregistre des mouvements et diffuse vers OBS ; **Desktop Pet** fait vivre les mêmes rigs sur votre bureau
 

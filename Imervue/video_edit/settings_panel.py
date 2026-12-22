@@ -39,14 +39,16 @@ def _tr(key: str, fallback: str) -> str:
     return language_wrapper.language_word_dict.get(key, fallback)
 
 
-def _combo(items: list[tuple[str, object]]) -> QComboBox:
+def data_combo(items: list[tuple[str, object]]) -> QComboBox:
+    """A combo box of ``(text, data)`` entries."""
     combo = QComboBox()
     for text, data in items:
         combo.addItem(text, data)
     return combo
 
 
-def _select(combo: QComboBox, data: object) -> None:
+def select_data(combo: QComboBox, data: object) -> None:
+    """Choose the entry holding ``data``, or the first one when none does."""
     index = combo.findData(data)
     combo.setCurrentIndex(max(0, index))
 
@@ -59,19 +61,19 @@ class VideoSettingsPanel(QWidget):
     def __init__(self, settings: VideoExportSettings, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         original = _tr("video_edit_original", "Original")
-        self._format = _combo([
+        self._format = data_combo([
             (_tr("video_edit_format_mp4", "MP4 (H.264)"), FORMAT_MP4),
             (_tr("video_edit_format_webm", "WebM (VP9)"), FORMAT_WEBM),
             (_tr("video_edit_format_gif", "GIF"), FORMAT_GIF),
             (_tr("video_edit_format_m4a", "Audio only (M4A)"), FORMAT_M4A),
         ])
-        self._speed = _combo([(f"{s:g}x", s) for s in SPEEDS])
-        self._rotation = _combo([(f"{r}°", r) for r in ROTATIONS])
+        self._speed = data_combo([(f"{s:g}x", s) for s in SPEEDS])
+        self._rotation = data_combo([(f"{r}°", r) for r in ROTATIONS])
         self._flip_h = QCheckBox(_tr("video_edit_flip_h", "Flip horizontally"))
         self._flip_v = QCheckBox(_tr("video_edit_flip_v", "Flip vertically"))
-        self._height = _combo([(original if h == 0 else f"{h}p", h) for h in HEIGHTS])
-        self._fps = _combo([(original if f == 0 else f"{f} fps", f) for f in FRAME_RATES])
-        self._quality = _combo([
+        self._height = data_combo([(original if h == 0 else f"{h}p", h) for h in HEIGHTS])
+        self._fps = data_combo([(original if f == 0 else f"{f} fps", f) for f in FRAME_RATES])
+        self._quality = data_combo([
             (_tr(f"video_edit_quality_{q}", q.capitalize()), q) for q in QUALITIES])
         self._mute = QCheckBox(_tr("video_edit_mute", "Remove sound"))
         self._volume = QSpinBox()
@@ -143,12 +145,12 @@ class VideoSettingsPanel(QWidget):
         for widget in widgets:
             widget.blockSignals(True)
         try:
-            _select(self._format, settings.fmt)
-            _select(self._speed, settings.speed)
-            _select(self._rotation, settings.rotation)
-            _select(self._height, settings.height)
-            _select(self._fps, settings.fps)
-            _select(self._quality, settings.quality)
+            select_data(self._format, settings.fmt)
+            select_data(self._speed, settings.speed)
+            select_data(self._rotation, settings.rotation)
+            select_data(self._height, settings.height)
+            select_data(self._fps, settings.fps)
+            select_data(self._quality, settings.quality)
             self._flip_h.setChecked(settings.flip_h)
             self._flip_v.setChecked(settings.flip_v)
             self._mute.setChecked(settings.mute)
