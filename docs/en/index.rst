@@ -1736,7 +1736,7 @@ View Aids
 ^^^^^^^^^
 
 - **Pixel Grid** (``Ctrl + Shift + '``) — overlay a one-pixel grid at high zoom
-- **Snap to Pixel / Edges** — Snap to Pixel lands brush dabs on whole pixels; Snap to Edges pulls points to nearby canvas or layer edges
+- **Snap to Pixel / Edges** — Snap to Pixel lands brush and eraser dabs on whole pixels, with hard edges; Snap to Edges pulls points to nearby canvas or layer edges
 - **Onion Skin** — overlays the previous animation frame
 - **Bleed Guides** — print bleed / safe-zone guides
 - **Rotate Canvas** (``Ctrl + Shift + H``) — view rotation without rasterising

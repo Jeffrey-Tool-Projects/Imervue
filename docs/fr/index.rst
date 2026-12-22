@@ -1800,7 +1800,7 @@ Aides à la visualisation
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - **Pixel Grid** (``Ctrl + Shift + '``) — superpose une grille d'un pixel à fort zoom
-- **Aligner sur les pixels / bords** — Aligner sur les pixels pose les touches du pinceau sur des pixels entiers ; Aligner sur les bords attire les points vers les bords proches du canevas ou d'un calque
+- **Snap to Pixel / Edges** — Snap to Pixel pose les touches du pinceau et de la gomme sur des pixels entiers, avec des bords nets ; Snap to Edges attire les points vers les bords proches du canevas ou d'un calque
 - **Onion Skin** — superpose l'image d'animation précédente
 - **Bleed Guides** — guides de fond perdu / zone sûre pour l'impression
 - **Rotation du canevas** (``Ctrl + Shift + H``) — rotation de la vue sans rasterisation

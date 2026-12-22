@@ -327,7 +327,7 @@ def test_brush_symmetry_mid_stroke_mode_change_does_not_tear(state, canvas):
     """Switching symmetry_mode mid-stroke must not change the active stroke's
     mirror layout — the snapshot at press time wins."""
     state.set_foreground((50, 50, 50))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     state.set_symmetry_mode("horizontal")
     tool = BrushTool(state)
     tool.handle(_press(10, 32), canvas)
@@ -376,7 +376,7 @@ def test_brush_linear_ruler_constrains_stroke_to_line(state, canvas):
 def test_brush_concentric_ruler_snaps_to_ring(state, canvas):
     """Press inside a ring's inner half snaps to the ring nearest centre."""
     state.set_foreground((0, 200, 0))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     # Anchor at canvas centre (32, 32), spacing 10 — rings at 10, 20, 30.
     state.set_ruler(mode="concentric", anchor=(32.0, 32.0), spacing=10.0)
     tool = BrushTool(state)
@@ -386,15 +386,14 @@ def test_brush_concentric_ruler_snaps_to_ring(state, canvas):
     assert canvas[32, 42, 1] == 200
     # The unsnapped cursor pixel (44, 32) must NOT be painted by the
     # press — the cursor was projected onto the ring.
-    # Brush size=3 means a 3-px radius dab; pixel at x=44 is two away
-    # from the snap centre x=42 → still within the dab. So instead
-    # check far away from the snap.
+    # Pixel x=44 is two away from the snap centre x=42, at the very edge of
+    # the dab, so check further away from the snap.
     assert canvas[32, 50, 1] == 255  # canvas-white (not painted)
 
 
 def test_brush_ruler_off_mode_paints_at_raw_cursor(state, canvas):
     state.set_foreground((10, 20, 30))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     state.set_ruler(mode="off")
     tool = BrushTool(state)
     tool.handle(_press(15, 25), canvas)
@@ -417,7 +416,7 @@ def test_brush_ruler_snapshot_survives_mid_stroke_change(state, canvas):
 def test_brush_ruler_plus_symmetry_compose(state, canvas):
     """Ruler snap precedes mirror — both must apply."""
     state.set_foreground((0, 0, 200))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     state.set_ruler(mode="linear", anchor=(0.0, 20.0), angle_deg=0.0)
     state.set_symmetry_mode("horizontal")
     tool = BrushTool(state)
@@ -451,7 +450,7 @@ def test_eraser_drops_alpha(state, canvas):
 
 
 def test_eraser_extends_along_path(state, canvas):
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     tool = EraserTool(state)
     tool.handle(_press(0, 32), canvas)
     tool.handle(_move(60, 32), canvas)
@@ -634,7 +633,7 @@ def test_brush_does_not_clip_when_snap_to_panel_off(state, canvas):
     from Imervue.paint.manga_panels import panel_grid
     state.snap_to_panel = False
     state.set_tool("brush")
-    state.set_brush(size=3, hardness=1.0, opacity=1.0)
+    state.set_brush(size=4, hardness=1.0, opacity=1.0)
     state.set_foreground((200, 0, 0))
     h_canvas, w_canvas = canvas.shape[:2]
     layout = panel_grid(

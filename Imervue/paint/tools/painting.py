@@ -10,12 +10,15 @@ import numpy as np
 
 from Imervue.paint.brush_dynamics import pressure_opacity_factor
 from Imervue.paint.brush_engine import (
+    SOLID_TIP_MAX,
     BrushStroke,
     BrushStrokeOptions,
     apply_erase_dab,
     round_brush_kernel,
     sample_pixel,
     spacing_from_brush,
+    square_brush_kernel,
+    subpixel_kernel,
 )
 from Imervue.paint.canvas import PointerEvent
 from Imervue.paint.damage import EMPTY as _EMPTY_DAMAGE
@@ -159,9 +162,9 @@ class BrushTool:
         )
         if self._state.snap_to_pixel:
             if self._state.brush.size <= 2:
-                from Imervue.paint.brush_dab import tiny_dab_origin
+                from Imervue.paint.brush_dab import dab_origin
                 size = self._state.brush.size
-                x0, y0 = tiny_dab_origin(sx, sy, size)
+                x0, y0 = dab_origin(sx, sy, size, size)
                 return x0 + size // 2, y0 + size // 2
             from Imervue.paint.visual_guides import snap_to_pixel
             sx, sy = snap_to_pixel(sx, sy)
@@ -282,6 +285,7 @@ class EraserTool:
         self._state = state
         self._selection_provider = selection_provider or (lambda: None)
         self._kernel = None
+        self._subpixel = False
         self._spacing = 1.0
         self._full_opacity = 1.0
         self._opacity = 1.0   # at the last point; follows the pen pressure
@@ -309,19 +313,27 @@ class EraserTool:
 
     def _begin(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
         brush = self._state.brush
-        self._kernel = round_brush_kernel(brush.size, brush.hardness)
+        # Snap to Pixel erases whole pixels, as the brush paints them.
+        self._subpixel = not self._state.snap_to_pixel and brush.size > SOLID_TIP_MAX
+        self._kernel = (
+            square_brush_kernel(brush.size) if self._state.snap_to_pixel
+            else round_brush_kernel(brush.size, brush.hardness))
         self._spacing = spacing_from_brush(brush.size, brush.hardness)
         self._full_opacity = brush.opacity
         self._opacity = self._pressed_opacity(evt.pressure)
         self._selection_snapshot = self._selection_provider()
         self._last = (evt.x, evt.y)
         self._active = True
-        result = apply_erase_dab(
-            canvas, evt.x, evt.y, self._kernel,
-            opacity=self._opacity, selection=self._selection_snapshot,
-        )
-        self.last_damage = from_dab_result(result)
+        self.last_damage = self._erase_at(canvas, evt.x, evt.y, self._opacity)
         return True
+
+    def _erase_at(self, canvas: np.ndarray, x: float, y: float, opacity: float):
+        """Erase one dab; returns the pixels it touched."""
+        kernel = self._kernel
+        if self._subpixel:
+            kernel, x, y = subpixel_kernel(kernel, x, y)
+        return from_dab_result(apply_erase_dab(
+            canvas, x, y, kernel, opacity=opacity, selection=self._selection_snapshot))
 
     def _extend(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
         if self._last is None or self._kernel is None:
@@ -333,12 +345,8 @@ class EraserTool:
             self._opacity = self._pressed_opacity(evt.pressure)
         positions = stroke_dab_positions(self._last, (evt.x, evt.y), self._spacing)
         for index, (px, py) in enumerate(positions, start=1):
-            result = apply_erase_dab(
-                canvas, px, py, self._kernel,
-                opacity=start + (self._opacity - start) * index / len(positions),
-                selection=self._selection_snapshot,
-            )
-            self.last_damage = self.last_damage.union(from_dab_result(result))
+            opacity = start + (self._opacity - start) * index / len(positions)
+            self.last_damage = self.last_damage.union(self._erase_at(canvas, px, py, opacity))
         self._last = (evt.x, evt.y)
         return True
 

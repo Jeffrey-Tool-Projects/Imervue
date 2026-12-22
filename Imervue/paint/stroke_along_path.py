@@ -18,10 +18,12 @@ import numpy as np
 
 from Imervue.paint.bezier_path import BezierPath, sample_path
 from Imervue.paint.brush_engine import (
+    SOLID_TIP_MAX,
     BrushStrokeOptions,
     apply_dab,
     round_brush_kernel,
     spacing_from_brush,
+    subpixel_kernel,
 )
 from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
 from Imervue.paint.damage import DamageRect, from_dab_result
@@ -64,15 +66,20 @@ def stroke_along_path(
         int(options.color[2]),
     )
 
-    damage = EMPTY_DAMAGE
+    def stamp(x: float, y: float) -> DamageRect:
+        moved = kernel
+        if options.size > SOLID_TIP_MAX:
+            moved, x, y = subpixel_kernel(kernel, x, y)
+        return from_dab_result(apply_dab(
+            canvas, x, y, moved, color_rgb,
+            opacity=options.opacity,
+            blend_mode=options.blend_mode,
+            selection=options.selection,
+        ))
+
     last_x, last_y = samples[0]
     # Stamp the first sample exactly once.
-    damage = damage.union(from_dab_result(apply_dab(
-        canvas, last_x, last_y, kernel, color_rgb,
-        opacity=options.opacity,
-        blend_mode=options.blend_mode,
-        selection=options.selection,
-    )))
+    damage = stamp(last_x, last_y)
     accumulated = 0.0
     for sx, sy in samples[1:]:
         dx = sx - last_x
@@ -88,12 +95,7 @@ def stroke_along_path(
             t = 1.0 - (accumulated - spacing) / seg_length
             stamp_x = last_x + dx * t
             stamp_y = last_y + dy * t
-            damage = damage.union(from_dab_result(apply_dab(
-                canvas, stamp_x, stamp_y, kernel, color_rgb,
-                opacity=options.opacity,
-                blend_mode=options.blend_mode,
-                selection=options.selection,
-            )))
+            damage = damage.union(stamp(stamp_x, stamp_y))
             accumulated -= spacing
         last_x, last_y = sx, sy
     return damage

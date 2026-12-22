@@ -96,7 +96,7 @@ def test_brush_stroke_clipped_by_selection():
     sel = np.zeros((20, 20), dtype=np.bool_)
     sel[5:15, 5:15] = True
     stroke = BrushStroke(BrushStrokeOptions(
-        color=(255, 0, 0), size=3, opacity=1.0, hardness=1.0, selection=sel,
+        color=(255, 0, 0), size=4, opacity=1.0, hardness=1.0, selection=sel,
     ))
     stroke.begin(canvas, 0, 10)   # start outside the selection
     stroke.extend(canvas, 19, 10)  # exit on the other side
@@ -246,7 +246,7 @@ def test_dispatcher_brush_respects_selection(state):
     sel = np.zeros((20, 20), dtype=np.bool_)
     sel[5:15, 5:15] = True
     state.set_foreground((255, 0, 0))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
 
     disp = ToolDispatcher(
         state,
@@ -295,7 +295,7 @@ def test_brush_without_selection_paints_everywhere(state):
     canvas = np.zeros((10, 10, 4), dtype=np.uint8)
     canvas[..., 3] = 255
     state.set_foreground((255, 0, 0))
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     tool = BrushTool(state)  # default no selection_provider
     tool.handle(_press(5, 5), canvas)
     assert canvas[5, 5, 0] == 255
@@ -303,7 +303,7 @@ def test_brush_without_selection_paints_everywhere(state):
 
 def test_eraser_without_selection_erases_everywhere(state):
     canvas = np.full((10, 10, 4), 255, dtype=np.uint8)
-    state.set_brush(size=3, opacity=1.0, hardness=1.0)
+    state.set_brush(size=4, opacity=1.0, hardness=1.0)
     tool = EraserTool(state)
     tool.handle(_press(5, 5), canvas)
     assert canvas[5, 5, 3] == 0

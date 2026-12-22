@@ -1780,7 +1780,7 @@ Ayudas de visualización
 ^^^^^^^^^^^^^^^^^^^^^^^^
 
 - **Pixel Grid** (``Ctrl + Shift + '``) — superpone una cuadrícula de un píxel con alto zoom
-- **Ajustar a píxel / bordes** — Ajustar a píxel coloca los toques del pincel en píxeles enteros; Ajustar a bordes atrae los puntos a los bordes cercanos del lienzo o de la capa
+- **Snap to Pixel / Edges** — Snap to Pixel coloca los toques del pincel y de la goma en píxeles enteros, con bordes duros; Snap to Edges atrae los puntos a los bordes cercanos del lienzo o de la capa
 - **Onion Skin** — superpone el fotograma de animación anterior
 - **Bleed Guides** — guías de sangrado y zona segura para impresión
 - **Rotar lienzo** (``Ctrl + Shift + H``) — rotación de vista sin rasterizar

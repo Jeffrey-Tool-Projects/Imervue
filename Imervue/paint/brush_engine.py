@@ -42,17 +42,20 @@ from Imervue.paint.brush_dab import (
 from Imervue.paint.brush_kernels import (
     KERNEL_SIZE_MAX,
     KERNEL_SIZE_MIN,
+    SOLID_TIP_MAX,
     _resolve_base_kernel,
     round_brush_kernel,
     spacing_from_brush,
     square_brush_kernel,
     stroke_dab_positions,
+    subpixel_kernel,
 )
 
 __all__ = [
     "BLEND_MODES",
     "KERNEL_SIZE_MAX",
     "KERNEL_SIZE_MIN",
+    "SOLID_TIP_MAX",
     "BrushStroke",
     "BrushStrokeOptions",
     "DabResult",
@@ -70,6 +73,7 @@ __all__ = [
     "spacing_from_brush",
     "square_brush_kernel",
     "stroke_dab_positions",
+    "subpixel_kernel",
 ]
 
 
@@ -280,10 +284,10 @@ class BrushStroke:
         from Imervue.paint.brush_random import jitter_color, scatter_offset
         options = self._options
         size = self._size_at(self._dab_pressure)
-        kernel = self._next_kernel(size)
         if options.scatter > 0:
             dx, dy = scatter_offset(size, options.scatter, self._rng)
             x, y = self._snap_position(x + dx, y + dy)
+        kernel, x, y = self._next_kernel(size, x, y)
         color = jitter_color(options.color, options.color_jitter, self._rng)
         return _Dab(x, y, kernel, color, pressure_opacity_factor(self._dab_pressure))
 
@@ -355,22 +359,30 @@ class BrushStroke:
         self._kernels[size] = kernel
         return kernel
 
-    def _next_kernel(self, size: int) -> np.ndarray:
-        """Return the *size* pixel kernel to stamp for the next dab.
+    def _next_kernel(
+        self, size: int, x: float, y: float,
+    ) -> tuple[np.ndarray, float, float]:
+        """The kernel for a *size* pixel dab at ``(x, y)``, and the centre to stamp it at.
 
         For deterministic kinds (pen / marker / watercolor) the stylised kernel
         is computed once per size and reused. For grainy kinds (pencil /
         airbrush) we re-stylise on every dab so the noise pattern shifts along
         the stroke — without that, a long line would show the same dot pattern
-        repeated.
+        repeated. The grain goes on last, on whole pixels, so moving the dab
+        between pixels does not smooth it away.
         """
         from Imervue.paint.brush_dynamics import stylise_kernel
+        options = self._options
         kernel = self._kernel_for(size)
+        if options.pixel_art:
+            return kernel, x, y
+        if options.follow_tilt:
+            kernel = self._tilted_kernel(kernel)
+        if options.size > SOLID_TIP_MAX:
+            kernel, x, y = subpixel_kernel(kernel, x, y)
         if self._restyle_each_dab:
-            kernel = stylise_kernel(kernel, self._options.kind, self._rng)
-        if not self._options.follow_tilt or self._options.pixel_art:
-            return kernel
-        return self._tilted_kernel(kernel)
+            kernel = stylise_kernel(kernel, options.kind, self._rng)
+        return kernel, x, y
 
     def _tilted_kernel(self, kernel: np.ndarray) -> np.ndarray:
         """*kernel* shaped by the current pen tilt, reusing the last result while both hold."""

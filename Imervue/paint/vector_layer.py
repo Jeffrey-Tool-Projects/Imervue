@@ -253,29 +253,34 @@ def realise_vector_layer(layer) -> bool:
 def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
     if not stroke.points:
         return
-    from Imervue.paint.brush_engine import apply_dab, round_brush_kernel
+    from Imervue.paint.brush_engine import (
+        SOLID_TIP_MAX,
+        apply_dab,
+        round_brush_kernel,
+        subpixel_kernel,
+    )
     color_rgb = (int(stroke.color[0]), int(stroke.color[1]), int(stroke.color[2]))
     has_per_node_widths = bool(stroke.widths)
 
-    def _kernel_for(width: float):
+    # A stroke that is 1 or 2 px all along stays crisp, as the brush's lines do.
+    smooth = max(stroke.widths or (stroke.width,)) > SOLID_TIP_MAX
+
+    def _dab(x: float, y: float, width: float) -> None:
         size = max(1, int(round(float(width))))
-        return round_brush_kernel(size, hardness=0.7)
+        kernel = round_brush_kernel(size, hardness=0.7)
+        if smooth:
+            kernel, x, y = subpixel_kernel(kernel, x, y)
+        apply_dab(canvas, x, y, kernel, color_rgb, opacity=stroke.opacity)
 
     if len(stroke.points) == 1:
         width = stroke.width_at(0) if has_per_node_widths else stroke.width
         x, y = stroke.points[0]
-        apply_dab(
-            canvas, float(x), float(y), _kernel_for(width), color_rgb,
-            opacity=stroke.opacity,
-        )
+        _dab(float(x), float(y), width)
         return
 
     # Stamp the first point at its own width.
     first_width = stroke.width_at(0) if has_per_node_widths else stroke.width
-    apply_dab(
-        canvas, float(stroke.points[0][0]), float(stroke.points[0][1]),
-        _kernel_for(first_width), color_rgb, opacity=stroke.opacity,
-    )
+    _dab(float(stroke.points[0][0]), float(stroke.points[0][1]), first_width)
     for index, ((x0, y0), (x1, y1)) in enumerate(
         zip(stroke.points[:-1], stroke.points[1:], strict=False),
     ):
@@ -292,20 +297,10 @@ def _rasterise_one(canvas: np.ndarray, stroke: VectorStroke) -> None:
         dy = float(y1) - float(y0)
         distance = math.hypot(dx, dy)
         if distance <= spacing:
-            apply_dab(
-                canvas, float(x1), float(y1), _kernel_for(w_end), color_rgb,
-                opacity=stroke.opacity,
-            )
+            _dab(float(x1), float(y1), w_end)
             continue
         n_steps = int(math.ceil(distance / spacing))
         for i in range(1, n_steps + 1):
             t = i / n_steps
             interpolated_width = w_start + (w_end - w_start) * t
-            apply_dab(
-                canvas,
-                float(x0) + dx * t,
-                float(y0) + dy * t,
-                _kernel_for(interpolated_width),
-                color_rgb,
-                opacity=stroke.opacity,
-            )
+            _dab(float(x0) + dx * t, float(y0) + dy * t, interpolated_width)

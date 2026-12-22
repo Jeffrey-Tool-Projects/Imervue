@@ -1806,7 +1806,7 @@ Anzeigehilfen
 ^^^^^^^^^^^^^
 
 - **Pixel Grid** (``Ctrl + Shift + '``) — Ein-Pixel-Raster bei hohem Zoom überlagern
-- **An Pixel / Kanten ausrichten** — An Pixel ausrichten setzt Brush-Tupfer auf ganze Pixel; An Kanten ausrichten zieht Punkte an nahe Leinwand- oder Layer-Kanten
+- **Snap to Pixel / Edges** — Snap to Pixel setzt Pinsel- und Radiertupfer mit harten Kanten auf ganze Pixel; Snap to Edges zieht Punkte an nahe Leinwand- oder Layer-Kanten
 - **Onion Skin** — überlagert den vorherigen Animations-Frame
 - **Bleed Guides** — Druck-Beschnitt- / Sicherheitszonen-Linien
 - **Leinwand drehen** (``Ctrl + Shift + H``) — Ansichtsrotation ohne Rasterisierung

@@ -1773,7 +1773,7 @@ Auxílios de Visualização
 ^^^^^^^^^^^^^^^^^^^^^^^^^
 
 - **Pixel Grid** (``Ctrl + Shift + '``) — sobrepor grade de um pixel em zoom alto
-- **Encaixar em Pixel / Bordas** — Encaixar em Pixel posiciona os toques do pincel em pixels inteiros; Encaixar em Bordas puxa os pontos para bordas próximas da tela ou da camada
+- **Snap to Pixel / Edges** — Snap to Pixel posiciona os toques do pincel e da borracha em pixels inteiros, com bordas duras; Snap to Edges puxa os pontos para bordas próximas da tela ou da camada
 - **Onion Skin** — sobrepõe o quadro de animação anterior
 - **Bleed Guides** — guias de sangria de impressão / zona segura
 - **Rotacionar Tela** (``Ctrl + Shift + H``) — rotação da visualização sem rasterizar

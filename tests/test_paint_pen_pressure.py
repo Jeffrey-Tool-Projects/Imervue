@@ -105,13 +105,13 @@ def test_the_smallest_brush_stays_visible_at_any_pressure():
 class _StampSession:
     """Records what the GPU stroke stamps."""
 
-    stamps: list[tuple[int, float]] = []
+    stamps: list[tuple[np.ndarray, float, float, float]] = []
 
     def __init__(self, _layer):
         type(self).stamps = []
 
-    def stamp(self, kernel, _color, opacity, _x, _y):
-        type(self).stamps.append((kernel.shape[0], opacity))
+    def stamp(self, kernel, _color, opacity, x, y):
+        type(self).stamps.append((kernel, opacity, x, y))
 
     def read_back(self, _into):
         """Nothing was drawn, so there is nothing to copy back."""
@@ -120,17 +120,31 @@ class _StampSession:
         """No GL objects were made."""
 
 
-def _cpu_stamps(monkeypatch, run) -> list[tuple[int, float]]:
-    stamps: list[tuple[int, float]] = []
+def _cpu_stamps(monkeypatch, run) -> list[tuple[np.ndarray, float, float, float]]:
+    stamps: list[tuple[np.ndarray, float, float, float]] = []
     real = brush_engine.apply_dab
 
     def record(canvas, x, y, kernel, color, **kwargs):
-        stamps.append((kernel.shape[0], kwargs["opacity"]))
+        stamps.append((kernel, kwargs["opacity"], x, y))
         return real(canvas, x, y, kernel, color, **kwargs)
 
     monkeypatch.setattr(brush_engine, "apply_dab", record)
     run()
     return stamps
+
+
+def _sizes(monkeypatch, run) -> list[int]:
+    """The brush sizes *run* paints with, dab by dab."""
+    sizes: list[int] = []
+    real = BrushStroke._next_kernel
+
+    def record(self, size, x, y):
+        sizes.append(size)
+        return real(self, size, x, y)
+
+    monkeypatch.setattr(BrushStroke, "_next_kernel", record)
+    run()
+    return list(sizes)
 
 
 def _ramped(stroke: BrushStroke) -> None:
@@ -142,9 +156,9 @@ def _ramped(stroke: BrushStroke) -> None:
 
 
 def test_size_and_opacity_change_evenly_between_two_points(monkeypatch):
+    sizes = _sizes(monkeypatch, lambda: _ramped(BrushStroke(_options(opacity=0.5))))
     stamps = _cpu_stamps(monkeypatch, lambda: _ramped(BrushStroke(_options(opacity=0.5))))
-    sizes = [size for size, _opacity in stamps]
-    opacities = [opacity for _size, opacity in stamps]
+    opacities = [opacity for _kernel, opacity, _x, _y in stamps]
     assert (sizes[0], sizes[-1]) == (13, 26)
     assert sizes == sorted(sizes)
     assert max(np.diff(sizes)) <= 1
@@ -159,7 +173,10 @@ def test_the_gpu_stroke_stamps_the_same_dabs(monkeypatch):
     stroke = make_brush_stroke(_options())
     assert type(stroke) is not BrushStroke
     _ramped(stroke)
-    assert _StampSession.stamps == expected
+    assert len(_StampSession.stamps) == len(expected)
+    for (kernel, *rest), (cpu_kernel, *cpu_rest) in zip(_StampSession.stamps, expected, strict=True):
+        assert rest == cpu_rest
+        np.testing.assert_array_equal(kernel, cpu_kernel)
 
 
 def test_a_stroke_without_pressure_is_painted_in_full(monkeypatch):
@@ -168,7 +185,8 @@ def test_a_stroke_without_pressure_is_painted_in_full(monkeypatch):
         stroke.begin(canvas, 40.0, 40.0)
         stroke.end(canvas, 80.0, 40.0)
 
-    assert set(_cpu_stamps(monkeypatch, run)) == {(30, 0.5)}
+    assert set(_sizes(monkeypatch, run)) == {30}
+    assert {opacity for _kernel, opacity, _x, _y in _cpu_stamps(monkeypatch, run)} == {0.5}
 
 
 @pytest.mark.parametrize(("given", "used"), [(-1.0, 0.1), (0.0, 0.1), (1.0, 1.0), (7.0, 1.0)])
@@ -178,7 +196,7 @@ def test_pressure_is_held_inside_its_range(monkeypatch, given, used):
         stroke.set_pressure(given)
         stroke.begin(_canvas(), 40.0, 40.0)
 
-    ((_size, opacity),) = _cpu_stamps(monkeypatch, run)
+    ((_kernel, opacity, _x, _y),) = _cpu_stamps(monkeypatch, run)
     assert opacity == pytest.approx(used)
 
 
@@ -192,8 +210,8 @@ def test_a_wide_brush_reuses_a_bounded_set_of_kernels():
 
 @pytest.mark.parametrize("kind", ["pen", "pencil", "marker", "airbrush", "watercolor", "sumi"])
 def test_every_kind_gets_thinner_kernels(monkeypatch, kind):
-    stamps = _cpu_stamps(monkeypatch, lambda: _ramped(BrushStroke(_options(kind=kind, seed=5))))
-    assert (stamps[0][0], stamps[-1][0]) == (13, 26)
+    sizes = _sizes(monkeypatch, lambda: _ramped(BrushStroke(_options(kind=kind, seed=5))))
+    assert (sizes[0], sizes[-1]) == (13, 26)
 
 
 def test_sumi_keeps_its_hairs_at_every_width():
@@ -217,8 +235,10 @@ def test_a_custom_tip_is_resized(monkeypatch, tmp_path):
     tip[10:30, 10:30, 3] = 255
     path = tmp_path / "tip.png"
     Image.fromarray(tip, "RGBA").save(path)
-    stamps = _cpu_stamps(monkeypatch, lambda: _ramped(BrushStroke(_options(tip_path=str(path)))))
-    assert (stamps[0][0], stamps[-1][0]) == (13, 26)
+    stroke = BrushStroke(_options(tip_path=str(path)))
+    sizes = _sizes(monkeypatch, lambda: _ramped(stroke))
+    assert (sizes[0], sizes[-1]) == (13, 26)
+    assert stroke._kernel_for(13).shape == (13, 13)
 
 
 # --- the eraser ------------------------------------------------------------
