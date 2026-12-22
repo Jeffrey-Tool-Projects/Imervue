@@ -36,6 +36,13 @@ def test_every_film_and_picture_a_page_shows_exists(page):
     assert [name for name in sorted(shown) if not (_ROOT / name).is_file()] == []
 
 
+def test_the_readme_takes_them_from_the_branch_that_has_them_first():
+    """PyPI needs whole addresses; ``main`` gets a new picture only with the next release."""
+    text = (_ROOT / "README.md").read_text(encoding="utf-8")
+    assert "Imervue/dev/Description/Images/" in text and "blob/dev/Description/Video/" in text
+    assert "/main/Description/" not in text
+
+
 @pytest.mark.parametrize("page", _PAGES, ids=lambda page: str(page.relative_to(_ROOT)))
 def test_no_page_still_names_the_old_pictures(page):
     text = page.read_text(encoding="utf-8")
