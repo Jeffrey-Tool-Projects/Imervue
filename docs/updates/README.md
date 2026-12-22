@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-08 | 2026-12-22 | READMEs and manual rewritten in ten languages for the current interface | #done #docs #i18n | [2026-12](2026-12.md) |
 | U-20261222-07 | 2026-12-22 | The status bar no longer repeats "Loading 9/9…" on every repaint | #done #fix #gui #thumbnails | [2026-12](2026-12.md) |
 | U-20261222-06 | 2026-12-22 | Theme colours around every picture, icons in the annotation window, whole text in the shortcut editors | #done #ux #gui #themes | [2026-12](2026-12.md) |
 | U-20261222-05 | 2026-12-22 | Paint and Video Edit: one background, a card on the empty video page, readable toasts | #done #ux #paint #video | [2026-12](2026-12.md) |
@@ -217,6 +218,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 131 |
+| [2026-12.md](2026-12.md) | 2026-12 | 132 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

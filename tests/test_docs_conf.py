@@ -48,3 +48,12 @@ def test_configured_source_dirs_exist(key):
     # docs with -W, so a dangling entry fails the build.
     for entry in _conf().get(key, []):
         assert (_CONF.parent / entry).is_dir(), f"{key}: {entry}"
+
+
+def test_table_text_wraps():
+    """The theme's one-line cells cut off the manual's descriptions; the style sheet undoes that."""
+    docs = Path(__file__).resolve().parent.parent / "docs"
+    config = runpy.run_path(str(docs / "conf.py"))
+    sheets = [docs / folder / name for folder in config["html_static_path"] for name in config["html_css_files"]]
+    assert sheets, "conf.py names no style sheet"
+    assert any("white-space: normal" in sheet.read_text(encoding="utf-8") for sheet in sheets)

@@ -36,6 +36,8 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "updates"]
 html_theme = "sphinx_rtd_theme"
 html_logo = None
 html_favicon = None
+html_static_path = ["_static"]
+html_css_files = ["manual.css"]
 
 # -- Internationalisation ----------------------------------------------------
 language = "en"

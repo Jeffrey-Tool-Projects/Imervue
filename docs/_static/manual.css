@@ -1,0 +1,14 @@
+/* The theme keeps every table cell on one line, which cut off most of the manual's descriptions. */
+.wy-table-responsive table td,
+.wy-table-responsive table th {
+    white-space: normal;
+}
+
+.wy-table-responsive {
+    overflow: visible;
+}
+
+/* Room for two-column tables beside the navigation. */
+.wy-nav-content {
+    max-width: 960px;
+}

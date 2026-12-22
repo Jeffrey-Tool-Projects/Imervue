@@ -1,6 +1,11 @@
 # Puppet Guide — Live Streaming & Animation Production
 
-Puppet and Desktop Pet now use the external Rigora package. Imervue keeps their tabs and existing CLI/MCP commands, but does not ship a second animation runtime. Rigora is currently a private repository without a public package release. With an authorized sibling checkout, install `python -m pip install "../Rigora[gui]"` in the same Python environment, then restart Imervue. Without Rigora, these tabs show an installation notice and the rest of Imervue remains available. Rigora owns its settings and model cache; the first embedded launch imports relevant existing preferences without sharing the settings file. Install Rigora separately from an authorized checkout or wheel; public consumer packages do not declare an unpublished Rigora dependency. Public frozen executables exclude private Rigora unless it is supplied when building them. Installing Rigora with external pip cannot add it to an existing frozen executable.
+Puppet and Desktop Pet run on [Rigora](https://github.com/Jeffrey-Tool-Projects/Rigora), a separate
+package that is not on PyPI. When it is missing, both tabs show an **Install Rigora** button that
+downloads and installs it and opens the workspace; this works in the Windows program too. In a source
+checkout you can instead run `python -m pip install "../Rigora[gui]"` in the same Python environment
+and restart Imervue. Rigora keeps its own settings and model cache. The rest of Imervue works without
+it.
 
 A walkthrough for getting from "I want to do VTuber-style streaming
 or make a short animation" to "I'm live on OBS / I have an MP4
@@ -35,7 +40,8 @@ feed or a file on disk.
 ## Quick start
 
 1. Launch Imervue (`python -m Imervue` if running from source).
-2. Click the **Puppet** tab at the top of the window.
+2. Choose **Tools > Workspaces > Puppet**. The workspace opens as a
+   tab and stays there until you close it.
 3. **File > Examples > Imeru** (or the toolbar's **Examples ▾**
    dropdown). The bundled rig, Imervue's mascot, opens centred.
 4. In the bottom **Motions** dock, click any of the 8 motions.

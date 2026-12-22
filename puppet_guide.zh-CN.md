@@ -1,6 +1,6 @@
 # Puppet 指南 — 直播与动画制作
 
-Puppet 与 Desktop Pet 现在使用外部 Rigora 软件包。Imervue 保留标签页及现有 CLI/MCP 命令，但不再内置第二份动画引擎。Rigora 目前是私有仓库，尚未公开发布软件包。取得授权的相邻 checkout 后，请在同一个 Python 环境执行 `python -m pip install "../Rigora[gui]"`，再重新启动 Imervue。未安装 Rigora 时，这些标签页会显示安装提示，Imervue 其他功能仍可使用。Rigora 自行管理设置与模型缓存；首次嵌入启动会导入相关现有偏好，但不共享设置文件。 请另外安装已授权的 Rigora checkout 或 wheel；公开使用方软件包不声明尚未发布的 Rigora 依赖。公开的冻结可执行文件不包含私有 Rigora，除非构建时已提供。使用外部 pip 安装 Rigora 无法将其加入现有冻结可执行文件。
+Puppet 与 Desktop Pet 使用独立的软件包 [Rigora](https://github.com/Jeffrey-Tool-Projects/Rigora)，它没有发布到 PyPI。未安装时，两个标签页都会显示 **安装 Rigora** 按钮，点一下就会下载、安装并打开工作区；Windows 程序也可以这样安装。从源码运行时，也可以在同一个 Python 环境执行 `python -m pip install "../Rigora[gui]"`，再重新启动 Imervue。Rigora 自行保存设置与模型缓存。没有它，Imervue 的其他功能照常可用。
 
 从"我想做 VTuber 风直播或短动画"走到"我已经在 OBS 上直播 / 我手上有一个 MP4 文件"的完整流程，用 Imervue 的 **Puppet** 标签完成。
 
@@ -29,7 +29,7 @@ Puppet 与 Desktop Pet 现在使用外部 Rigora 软件包。Imervue 保留标�
 ## 快速开始
 
 1. 启动 Imervue（从源码跑就 `python -m Imervue`）。
-2. 点窗口顶端的 **Puppet** 标签。
+2. 选择 **工具 > 工作区 > 偶动画**（Puppet）。工作区会以标签页打开，关闭前一直保留。
 3. **File > Examples > Imeru**（或工具栏的 **Examples ▾** 下拉）。内置的 rig — Imervue 的吉祥物 — 居中加载。
 4. 在底部 **Motions** 停靠栏点 8 个动作中的任一个 — rig 立刻动起来。
 5. 工具栏的 **Reset to rest** 按钮把 rig 拉回静止姿势。
