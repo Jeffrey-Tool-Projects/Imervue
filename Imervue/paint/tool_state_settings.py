@@ -72,6 +72,7 @@ BRUSH_HARDNESS_MIN = 0.0
 BRUSH_HARDNESS_MAX = 1.0
 BRUSH_DENSITY_MIN = 0.0
 BRUSH_DENSITY_MAX = 1.0
+BRUSH_TAPER_MAX = 500   # pixels along the stroke
 
 COLOR_HISTORY_MAX = 12
 DEFAULT_FG = (0, 0, 0)
@@ -120,6 +121,13 @@ class BrushSettings:
     scatter: float = 0.0      # 0..1 — per-dab random offset, fraction of brush size
     color_jitter: float = 0.0 # 0..1 — per-dab HSV perturbation strength
     follow_tilt: bool = False # rotate kernel by pen tilt direction
+    taper_start: int = 0      # px over which a stroke widens from a point; 0 = off
+    taper_end: int = 0        # px over which it narrows to one; 0 = off
+
+    @property
+    def dab_opacity(self) -> float:
+        """Opacity of one dab: the brush's opacity thinned by its density."""
+        return self.opacity * self.density
 
 
 # Fill bucket parameters live alongside brush so the dock panels and

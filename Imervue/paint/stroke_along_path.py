@@ -31,6 +31,17 @@ from Imervue.paint.damage import DamageRect, from_dab_result
 DEFAULT_SAMPLES_PER_SEGMENT = 32
 
 
+def _tapered_along(canvas: np.ndarray, samples, options: BrushStrokeOptions) -> DamageRect:
+    """The same line with the brush's taper at both ends."""
+    from Imervue.paint.tapered_stroke import TaperedStroke
+    stroke = TaperedStroke(options)
+    stroke.begin(canvas, *samples[0])
+    for x, y in samples[1:]:
+        stroke.extend(canvas, x, y)
+    stroke.end(canvas, *samples[-1])
+    return from_dab_result(stroke.stroke_damage)
+
+
 def stroke_along_path(
     canvas: np.ndarray,
     path: BezierPath,
@@ -55,6 +66,8 @@ def stroke_along_path(
     samples = sample_path(path, samples_per_segment=samples_per_segment)
     if len(samples) < 2:
         return EMPTY_DAMAGE
+    if options.taper_start_px > 0 or options.taper_end_px > 0:
+        return _tapered_along(canvas, samples, options)
     spacing = options.spacing if options.spacing is not None else (
         spacing_from_brush(options.size, options.hardness)
     )

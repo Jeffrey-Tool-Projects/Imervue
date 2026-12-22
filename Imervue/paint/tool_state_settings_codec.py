@@ -27,6 +27,8 @@ def _brush_from_dict(raw: Any) -> BrushSettings:
         scatter=_clamp_brush_attr("scatter", raw.get("scatter", 0.0)),
         color_jitter=_clamp_brush_attr("color_jitter", raw.get("color_jitter", 0.0)),
         follow_tilt=_clamp_brush_attr("follow_tilt", raw.get("follow_tilt", False)),
+        taper_start=_clamp_brush_attr("taper_start", raw.get("taper_start", 0)),
+        taper_end=_clamp_brush_attr("taper_end", raw.get("taper_end", 0)),
     )
 
 
@@ -45,7 +47,7 @@ def _fill_from_dict(raw: Any) -> FillSettings:
 
 _BRUSH_FIELDS = (
     "kind", "size", "opacity", "hardness", "density", "blend_mode", "stabilizer",
-    "tip_path", "scatter", "color_jitter", "follow_tilt",
+    "tip_path", "scatter", "color_jitter", "follow_tilt", "taper_start", "taper_end",
 )
 _FILL_FIELDS = (
     "tolerance", "contiguous", "sample_all_layers", "expand_px", "use_reference_layer",

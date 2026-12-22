@@ -55,6 +55,7 @@ __all__ = [
     "BLEND_MODES",
     "KERNEL_SIZE_MAX",
     "KERNEL_SIZE_MIN",
+    "PRESSURE_SIZE_STEPS",
     "SOLID_TIP_MAX",
     "BrushStroke",
     "BrushStrokeOptions",
@@ -103,15 +104,15 @@ class BrushStrokeOptions:
     # pixel brush. Tests in test_paint_brush_engine.py exercise the
     # snap + kernel behaviour.
     pixel_art: bool = False
-    # Stroke-tapering — ramp opacity over the first / last N dabs so
-    # mouse-only strokes get the soft pen-pressure feel naturally.
-    # Both default to 0 (no taper) so existing brushes are unchanged.
-    # ``taper_start_dabs`` ramps opacity from 0 → 1 over the first N
-    # dabs; ``taper_end_dabs`` is honoured by the dispatcher via
-    # :class:`Imervue.paint.tapered_stroke.TaperedStroke` because
-    # end-tapering needs lookahead the engine itself doesn't have.
+    # Fading — ramp the opacity over the first / last N dabs, at full
+    # width. The last N dabs are held back until the stroke goes on or ends.
     taper_start_dabs: int = 0
     taper_end_dabs: int = 0
+    # Tapering — the width grows from a point over the first N pixels and
+    # shrinks to one over the last N. Only the strokes that
+    # :func:`Imervue.paint.tapered_stroke.make_strokes` makes read these two.
+    taper_start_px: float = 0.0
+    taper_end_px: float = 0.0
     # Per-dab randomisation (``Imervue.paint.brush_random``): ``scatter``
     # moves each dab up to that fraction of ``size`` off the stroke,
     # ``color_jitter`` shifts each dab's colour in HSV, and ``follow_tilt``
@@ -134,7 +135,7 @@ class _Dab(NamedTuple):
 
 #: A pressure-driven stroke uses at most about this many kernel sizes, so the
 #: kernels a wide brush keeps for one stroke stay within a few tens of MB.
-_PRESSURE_SIZE_STEPS = 64
+PRESSURE_SIZE_STEPS = 64
 
 
 def _resized_kernel(kernel: np.ndarray, size: int) -> np.ndarray:
@@ -256,7 +257,7 @@ class BrushStroke:
         """Dab size at *pressure*, in steps coarse enough to reuse the kernels."""
         from Imervue.paint.brush_dynamics import pressure_size_factor
         full = int(self._options.size)
-        step = max(1, full // _PRESSURE_SIZE_STEPS)
+        step = max(1, full // PRESSURE_SIZE_STEPS)
         shrink = full * (1.0 - pressure_size_factor(pressure))
         return max(1, full - step * int(round(shrink / step)))
 

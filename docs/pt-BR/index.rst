@@ -1662,7 +1662,14 @@ pincel para fora do traço em até a fração do tamanho do pincel que ela defin
 direção em que a caneta da mesa digitalizadora se inclina e a gira para
 acompanhar essa inclinação (o preset caligrafia Sumi vem com essa opção
 ativada); um pincel de pixel art mantém sua ponta quadrada. Use ``Edit`` > ``Capture Brush Tip…`` para transformar uma seleção em uma ponta de
-pincel personalizada. O **dock Materiais** lista seus próprios materiais antes
+pincel personalizada.
+
+**Start taper** e **End taper**, no dock Pincel, fazem a linha começar e terminar em ponta,
+como a de uma pena de nanquim, ao longo de quantos pixels você definir. Também valem para o
+mouse. O final afina quando você levanta a caneta. **Density** deixa cada toque do traço mais
+leve: a 50%, cada um deposita metade da cor.
+
+O **dock Materiais** lista seus próprios materiais antes
 das retículas e texturas embutidas: imagens na pasta ``materials`` da pasta do
 programa do Imervue (uma pasta de primeiro nível chamada ``texture``, ``tone``,
 ``pattern``, ``brush_tip`` ou ``pose`` as classifica nessa categoria) e as

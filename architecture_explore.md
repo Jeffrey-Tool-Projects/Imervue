@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 998 | 182,869 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 249 | 48,387 |
+| `tests/` | 999 | 183,214 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 250 | 48,727 |
 | `Imervue/gui/` | 278 | 44,208 |
 | `Imervue/image/` | 154 | 16,381 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,677 |
-| `Imervue/multi_language/` | 9 | 18,222 |
+| `Imervue/multi_language/` | 9 | 18,247 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,503 |
 | `Imervue/menu/` | 27 | 4,448 |
@@ -84,12 +84,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,015 |
-| `plugins/`（19 個外掛） | 94 | 17,094 |
+| `plugins/`（19 個外掛） | 94 | 17,099 |
 | `scripts/`（開發與發佈工具） | 14 | 2,230 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,112** | **375,636** |
+| **總計** | **2,114** | **376,351** |
 
-其中 `Imervue/` 套件本身 1006 檔 / 173,443 行。
+其中 `Imervue/` 套件本身 1007 檔 / 173,808 行。
 
 測試碼與產品碼比約 **0.96 : 1**（172,732 vs 179,547 行，產品碼含 `plugins/`）。
 
@@ -888,7 +888,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-249 個檔、48,387 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+250 個檔、48,727 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -939,14 +939,14 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 筆刷引擎
 
-`brush_engine.py`(435) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項；`set_pressure` 讓每個筆觸點的大小與不透明度跟著筆壓內插；`take_damage` 只交出上次之後新畫的範圍；並轉出下兩檔的名稱 · `brush_kernels.py`(156) 圓形 / 方形筆尖核（直徑等於 size、邊緣抗鋸齒；1、2 像素為實心）、`subpixel_kernel` 依小數位置平移核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(311) `dab_origin` 決定各尺寸筆觸點落在哪些像素（CPU、GPU 與所有修圖工具共用），單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，其他 11 種模式先試 `native.effects.brush_blend`，都直接寫入畫布的切片） · `gpu_brush.py`(685) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
+`brush_engine.py`(436) 純 NumPy 光柵化：`BrushStroke` 筆畫狀態機與選項；`set_pressure` 讓每個筆觸點的大小與不透明度跟著筆壓內插；`take_damage` 只交出上次之後新畫的範圍；並轉出下兩檔的名稱 · `brush_kernels.py`(156) 圓形 / 方形筆尖核（直徑等於 size、邊緣抗鋸齒；1、2 像素為實心）、`subpixel_kernel` 依小數位置平移核、筆觸點間距與線段內插、依選項取筆畫基礎核 · `brush_dab.py`(311) `dab_origin` 決定各尺寸筆觸點落在哪些像素（CPU、GPU 與所有修圖工具共用），單一筆觸點合成（混色、橡皮擦、邊界裁切、取色、破損矩形聯集；normal 混色先試 `native.effects.brush_normal`，其他 11 種模式先試 `native.effects.brush_blend`，都直接寫入畫布的切片） · `gpu_brush.py`(685) OpenGL FBO+GLSL 加速（散佈、色彩抖動、跟隨筆傾斜的筆畫留在 CPU）·
 `painterly.py`(312) 筆畫式油畫算繪（Hertzmann 的多尺寸彎曲筆畫；每筆用 `BrushStroke` 畫，沿筆向抹出刷毛紋、以高度打光做出厚塗；只用 NumPy：高斯模糊借 `image/local_contrast.gaussian_plane`；CLI 的 `painterly` 子指令與 WaywardCrown 的頭像產生器用它，見 `architecture.md` §6）· `brush_dynamics.py`(150) · `brush_random.py`(169) 每筆觸點的散佈 / 色彩抖動 / 依筆傾斜收窄並轉向筆尖（`BrushStroke` 依 Brush dock 設定套用）· `brush_cursor.py`(515) 筆跡游標預覽 ·
-`brush_presets.py`(349) · `default_brush_presets.py`(164) · `brush_preset_io.py`(240) 含外部格式匯入 ·
+`brush_presets.py`(360) · `default_brush_presets.py`(164) · `brush_preset_io.py`(240) 含外部格式匯入 ·
 `brush_preset_dialog.py`(264) · `brush_kind_preview.py`(89) · `brush_tip_capture.py`(137) 從選區擷取筆尖 ·
 `custom_brush.py`(97) · `pressure_curve.py`(146) + `pressure_curve_dialog.py`(255) 筆壓曲線 ·
 `stabilizer.py`(84) 筆畫穩定器 · `catmull_rom_spline.py`(80) 平滑重採樣（鋼筆 Options bar 的 Smooth：穿過各點的一條曲線）· `symmetry.py`(85) 對稱繪製 ·
 `smudge.py`(120) 塗抹/混色筆 · `blur.py`(74) · `dodge_burn.py`(100) · `sponge.py`(68) ·
-`stamp_tool.py`(149) + `stroke_along_path.py`(101)
+`stamp_tool.py`(149) + `stroke_along_path.py`(114) · `tapered_stroke.py`(259) 起筆／收筆漸細：`make_strokes(options, count)` 決定用一般筆畫或 `TaperedStroke`；筆下先畫全寬並保留底下的像素，提筆後還原最後一段再畫成尖的，鏡像筆畫共用一個 `_Gesture` 一起還原（只走 CPU）
 
 #### 選取 / 變形
 
@@ -960,7 +960,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `fill.py`(377) 洪水填色（連通區先試 `native.flood_fill4`）· `auto_region_fill.py`(258) 一次填滿所有封閉區（連通塊標記先試 `native.label4`）· `auto_base_color.py`(350) 線稿自動平塗（Bucket dock 的 Base colours：每個封閉區一色、放在線稿下的新圖層；先試 `native.label4`，否則以列段 union-find 標記區域，編號相同）·
 `divide_layer.py`(158) 依顏色拆圖層 · `gradient.py`(168) + `gradient_editor.py`(324) 多色標漸層（存在設定，增刪移改色標）+ `gradient_editor_dialog.py`(256) 漸層編輯器（Options bar 的 Edit…）+
 `gradient_map_presets.py`(88) · `shape_engine.py`(268)（描邊內緣經 `selection_ops._shrink`）·
-`bezier_path.py`(217) + `pen_commit.py`(130) 鋼筆工具 ·
+`bezier_path.py`(217) + `pen_commit.py`(132) 鋼筆工具 ·
 `vector_layer.py`(306) 非破壞性向量線條 · `binary_layer.py`(139) 1-bit 墨線圖層 ·
 `image_trace.py`(223) 遮罩 → 輪廓向量化（`find_contours` 先試 `native.contours`；樣式表 13／14 曾對調，洞的輪廓不會閉合，2026-12-04 修正） ·
 `text_render.py`(225) · `text_tool.py`(233) 文字工具（有工作區時放到可編輯的文字圖層） · `text_on_path.py`(173) 沿折線排字 ·
@@ -1018,18 +1018,18 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | --- | ---: | --- |
 | `paint_workspace.py` | 401 | 頂層 PaintWorkspace 協調者：建構順序、畫布／dispatcher 接線、load_image 來源路徑傳遞、confirm_close 由主視窗呼叫、選單列；行為交給下列 workspace_* mixin（新 mixin 排在既有 mixin 之前，保持原方法優先序）；再匯出 `_pointer_button_held` |
 | `tool_dispatcher.py` | 533 | 工具事件路由與手勢提交；`pointer_at`／`pointer_travel` 記錄筆在畫布上的位置與畫過的總長（縮時錄製用）；累計筆刷／橡皮擦 damage，僅提交回呼期間提供區域 hints；切頁、切工具與部分失敗保守捕捉 |
-| `tool_state.py` | 240 | Paint tool state, public settings exports, persistence, and listeners. |
+| `tool_state.py` | 242 | Paint tool state, public settings exports, persistence, and listeners. |
 | `tool_state_brush_fill.py` | 43 | Apply atomic brush and fill snapshot changes. |
 | `tool_state_codec.py` | 119 | Encode whole tool state and recover defaults from persisted settings. |
 | `tool_state_color_values.py` | 50 | Validate RGB input and decode stored colors and recent history. |
 | `tool_state_colors.py` | 65 | Edit foreground/background colors and publish recent-color history. |
 | `tool_state_gradient.py` | 33 | Update gradient fields in their observable mutation order. |
 | `tool_state_history.py` | 50 | Maintain recent-color order and decode its persisted representation. |
-| `tool_state_normalize.py` | 65 | Normalize live brush and fill field values without changing snapshot identity. |
+| `tool_state_normalize.py` | 69 | Normalize live brush and fill field values without changing snapshot identity. |
 | `tool_state_options.py` | 88 | Select tools, modes, and ordinary per-tool options; `set_tool` keeps each `SIZED_TOOLS` tool's own size and opacity (`tool_brush`, `tool_brush_from_dict`). |
 | `tool_state_ruler.py` | 30 | Validate whole-ruler replacements and keyword ruler updates. |
-| `tool_state_settings.py` | 193 | Immutable tool snapshots, supported choices, defaults, and event channels. |
-| `tool_state_settings_codec.py` | 64 | Encode and recover brush/fill snapshots with their stored field sets. |
+| `tool_state_settings.py` | 201 | Immutable tool snapshots, supported choices, defaults, and event channels. |
+| `tool_state_settings_codec.py` | 66 | Encode and recover brush/fill snapshots with their stored field sets. |
 | `tool_state_subtool_codec.py` | 42 | Encode named sub-tools and discard malformed stored presets. |
 | `tool_state_subtools.py` | 69 | Manage named preset buckets and apply snapshots in event order. |
 | `tool_icons.py` | 4 | 共享 gui.tool_icons 的相容匯出，維持 Paint 工具 API |
@@ -1066,15 +1066,15 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### `paint/docks/`（9 檔 · 2,002 行）
 
-`brushes.py`(462) 筆刷與填色 dock · `layers.py`(328) 圖層 dock 本體：建構、列刷新（新到舊、搜尋過濾時停用隱藏圖層的編輯按鈕、44 像素縮圖、可見勾選）、換文件與快捷鍵提示（完整操作後發出 edit_committed，列選取不建立 Undo 步驟） ·
+`brushes.py`(499) 筆刷與填色 dock · `layers.py`(328) 圖層 dock 本體：建構、列刷新（新到舊、搜尋過濾時停用隱藏圖層的編輯按鈕、44 像素縮圖、可見勾選）、換文件與快捷鍵提示（完整操作後發出 edit_committed，列選取不建立 Undo 步驟） ·
 `layers_stack.py`(88) 圖層 dock 堆疊動作 mixin：新增／刪除／複製／上下移與調整圖層選單（不重名命名） ·
-`layers_edits.py`(93) 圖層 dock 編輯 mixin：列選取、拖曳列重排圖層、行內改名／可見度、不透明度、混合模式、透明度鎖定寫回文件 · `color.py`(412) 顏色 dock（色輪、HSB／RGB 滑桿、hex）·
+`layers_edits.py`(93) 圖層 dock 編輯 mixin：列選取、拖曳列重排圖層、行內改名／可見度、不透明度、混合模式、透明度鎖定寫回文件 · `color.py`(418) 顏色 dock（色輪、HSB／RGB 滑桿、hex）·
 `materials.py`(265) 素材庫 dock · `navigators.py`(249) 導覽器 / 歷史 / 頁面導覽 dock ·
 `_helpers.py`(196) 共用元件（`layer_row_label` 在圖層列前標出群組、`strip_row_label` 改名時拿掉）、可縮放的符號按鈕與色票、圖示與混合模式下拉選單
 
 #### `paint/tools/`（7 檔 · 1,842 行）
 
-`painting.py`(482) 筆刷/橡皮/填色/滴管；筆刷與橡皮在移動中持續套用筆壓；橡皮逐 dab 回報 damage · `shapes.py`(451) 形狀與裁切（Shift 正方／正圓／45° 線，經 `drag_constraints`） ·
+`painting.py`(477) 筆刷/橡皮/填色/滴管；筆刷與橡皮在移動中持續套用筆壓；橡皮逐 dab 回報 damage · `shapes.py`(451) 形狀與裁切（Shift 正方／正圓／45° 線，經 `drag_constraints`） ·
 `special.py`(361) 鋼筆/仿製印章/變形控點/對話氣泡 · `select.py`(320) 矩形/套索/魔術棒/快速選取、選取區搬移 ·
 `retouch.py`(127) 漸層（前景→背景或存下的多色標漸層）/塗抹；轉出模糊/加深減淡/海綿 ·
 `retouch_dab.py`(156) 模糊/加深減淡/海綿：共用 `_DabStrokeTool` 的按下/拖曳/放開 dab 筆觸協定與 damage，各工具只提供 `_dab`

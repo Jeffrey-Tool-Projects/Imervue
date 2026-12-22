@@ -43,6 +43,8 @@ from Imervue.paint.docks._helpers import (
     _slider,
 )
 
+_HISTORY_COLUMNS = 6
+
 
 class ColorDock(QDockWidget):
     """Hue-ring wheel, HSB + RGB sliders, hex input, fg/bg swap, recent-colour history."""
@@ -66,12 +68,15 @@ class ColorDock(QDockWidget):
         self._wheel.setMaximumHeight(scaled_px(180))
         self._wheel.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
         self._wheel.color_chosen.connect(self._on_wheel_changed)
-        layout.addWidget(self._wheel, stretch=1)
+        layout.addWidget(self._wheel, stretch=100)
         layout.addLayout(self._build_hex_row(lang))
         self._build_channel_controls(layout, lang)
         layout.addWidget(self._build_history_label(lang))
         self._history_grid = self._build_history_grid()
         layout.addWidget(self._history_grid)
+        # What the wheel leaves of a tall dock stays below everything, instead
+        # of pulling the recent colours away from their heading.
+        layout.addStretch(1)
         self.setWidget(body)
 
         self._refresh_from_state()
@@ -279,6 +284,7 @@ class ColorDock(QDockWidget):
         widget.setLayout(QGridLayout())
         widget.layout().setContentsMargins(0, 0, 0, 0)
         widget.layout().setSpacing(2)
+        widget.layout().setColumnStretch(_HISTORY_COLUMNS, 1)   # swatches stay on the left
         return widget
 
     # ---- state sync ------------------------------------------------------
@@ -337,7 +343,7 @@ class ColorDock(QDockWidget):
                 self._state.set_foreground(c, commit=True),
             )
             _paint_swatch(btn, rgb)
-            layout.addWidget(btn, idx // 6, idx % 6)
+            layout.addWidget(btn, *divmod(idx, _HISTORY_COLUMNS))
 
     # ---- handlers --------------------------------------------------------
 

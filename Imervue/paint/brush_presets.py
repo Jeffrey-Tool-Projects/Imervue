@@ -24,6 +24,7 @@ from dataclasses import asdict, dataclass
 from Imervue.paint.tool_state import (
     BLEND_MODES,
     BRUSH_DENSITY_MAX,
+    BRUSH_TAPER_MAX,
     BRUSH_DENSITY_MIN,
     BRUSH_HARDNESS_MAX,
     BRUSH_HARDNESS_MIN,
@@ -65,6 +66,8 @@ class BrushPreset:
     blend_mode: str = DEFAULT_BLEND_MODE
     stabilizer: float = 0.0
     tip_path: str | None = None
+    taper_start: int = 0
+    taper_end: int = 0
 
     def __post_init__(self) -> None:
         if not str(self.name).strip():
@@ -88,6 +91,8 @@ class BrushPreset:
             ("hardness", self.hardness, BRUSH_HARDNESS_MIN, BRUSH_HARDNESS_MAX),
             ("density", self.density, BRUSH_DENSITY_MIN, BRUSH_DENSITY_MAX),
             ("stabilizer", self.stabilizer, 0.0, 1.0),
+            ("taper_start", self.taper_start, 0, BRUSH_TAPER_MAX),
+            ("taper_end", self.taper_end, 0, BRUSH_TAPER_MAX),
         ):
             if not lo <= float(value) <= hi:
                 raise ValueError(
@@ -106,6 +111,8 @@ class BrushPreset:
             blend_mode=brush.blend_mode,
             stabilizer=brush.stabilizer,
             tip_path=brush.tip_path,
+            taper_start=brush.taper_start,
+            taper_end=brush.taper_end,
         )
 
     def to_settings(self) -> BrushSettings:
@@ -118,6 +125,8 @@ class BrushPreset:
             blend_mode=self.blend_mode,
             stabilizer=self.stabilizer,
             tip_path=self.tip_path,
+            taper_start=self.taper_start,
+            taper_end=self.taper_end,
         )
 
     def to_dict(self) -> dict:
@@ -137,6 +146,8 @@ class BrushPreset:
             blend_mode=str(raw.get("blend_mode", DEFAULT_BLEND_MODE)),
             stabilizer=float(raw.get("stabilizer", 0.0)),
             tip_path=raw.get("tip_path") or None,
+            taper_start=int(raw.get("taper_start", 0)),
+            taper_end=int(raw.get("taper_end", 0)),
         )
 
 

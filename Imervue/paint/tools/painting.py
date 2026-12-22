@@ -221,7 +221,7 @@ class BrushTool:
         options = BrushStrokeOptions(
             color=self._state.foreground,
             size=brush.size,
-            opacity=brush.opacity,
+            opacity=brush.dab_opacity,
             hardness=brush.hardness,
             blend_mode=brush.blend_mode,
             selection=self._panel_clipped_selection(sx, sy),
@@ -232,18 +232,13 @@ class BrushTool:
             scatter=brush.scatter,
             color_jitter=brush.color_jitter,
             follow_tilt=brush.follow_tilt,
+            taper_start_px=brush.taper_start,
+            taper_end_px=brush.taper_end,
         )
         self._follow_tilt = brush.follow_tilt
-        from Imervue.paint.gpu_brush import make_brush_stroke
-        # GPU stroke uses a per-stroke FBO that can't see sibling
-        # strokes' updates without an expensive per-extend re-upload —
-        # so the symmetry path stays on the CPU brush. Single
-        # (un-mirrored) strokes go through the factory which picks
-        # GPU when GL is current and the options qualify.
+        from Imervue.paint.tapered_stroke import make_strokes
         mirror_positions = list(self._mirror(sx, sy))
-        prefer_gpu = len(mirror_positions) == 1
-        self._strokes = [make_brush_stroke(options, prefer_gpu=prefer_gpu)
-                         for _ in mirror_positions]
+        self._strokes = make_strokes(options, len(mirror_positions))
         self._pass_tilt(evt)
         self._pen_pressure = self._pressure = evt.pressure
         self._pass_pressure()
@@ -320,7 +315,7 @@ class EraserTool:
             square_brush_kernel(brush.size) if self._state.snap_to_pixel
             else round_brush_kernel(brush.size, brush.hardness))
         self._spacing = spacing_from_brush(brush.size, brush.hardness)
-        self._full_opacity = brush.opacity
+        self._full_opacity = brush.dab_opacity
         self._opacity = self._pressed_opacity(evt.pressure)
         self._selection_snapshot = self._selection_provider()
         self._last = (evt.x, evt.y)

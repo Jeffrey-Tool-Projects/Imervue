@@ -1690,6 +1690,12 @@ la direction dans laquelle penche le stylet de tablette et la fait pivoter pour 
 carrée.
 Utilisez ``Edit`` > ``Capture Brush Tip…`` pour transformer une sélection en
 rectangle en pointe de pinceau personnalisée.
+
+**Start taper** et **End taper**, dans le dock Pinceau, font commencer et finir un trait en
+pointe, comme avec une plume, sur le nombre de pixels choisi. Ils agissent aussi à la
+souris. La fin s'affine lorsque vous levez le stylet. **Density** allège chaque empreinte
+du tracé : à 50 %, chacune dépose moitié moins de couleur.
+
 Le **dock Matériaux** liste vos propres matériaux avant les trames et textures
 intégrées : les images du dossier ``materials`` situé dans le dossier du programme
 d'Imervue (un dossier de premier niveau nommé ``texture``, ``tone``, ``pattern``,

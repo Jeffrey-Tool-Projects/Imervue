@@ -1627,6 +1627,12 @@ saturation and brightness, and **Follow pen tilt** narrows the tip across the
 direction a tablet pen leans and turns it to follow (the Sumi calligraphy
 preset has it on); a pixel-art brush keeps its square tip. Use ``Edit`` >
 ``Capture Brush Tip…`` to turn a marquee selection into a custom brush tip.
+
+**Start taper** and **End taper** in the Brush dock let a line begin and end in a
+point, as with an ink pen, over as many pixels as you set. They work with a mouse
+too. The end narrows once you lift the pen. **Density** thins every dab of a
+stroke: at 50% each one puts down half as much colour.
+
 The **Materials dock** lists your own materials ahead of the built-in tones
 and textures: images in the ``materials`` folder of Imervue's program folder
 (a first-level folder named ``texture``, ``tone``, ``pattern``, ``brush_tip``

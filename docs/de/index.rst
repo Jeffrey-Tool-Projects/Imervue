@@ -1698,6 +1698,12 @@ Sumi-Kalligrafie ist es eingeschaltet); ein Pixel-Art-Brush behält seine quadra
 Spitze.
 ``Edit`` > ``Capture Brush Tip…`` verwandelt eine Auswahl in eine eigene
 Brush-Spitze.
+
+**Start taper** und **End taper** im Brush-Dock lassen eine Linie wie bei einer Tuschefeder
+in einer Spitze beginnen und enden, über so viele Pixel, wie Sie einstellen. Das gilt auch
+für die Maus. Das Ende wird schmaler, sobald Sie den Stift abheben. **Density** dünnt jeden
+Tupfer eines Strichs aus: Bei 50 % trägt jeder halb so viel Farbe auf.
+
 Das **Materials-Dock** listet Ihre eigenen Materialien vor den eingebauten
 Rasterfolien und Texturen: Bilder im Ordner ``materials`` im Programmordner von
 Imervue (ein direkter Unterordner namens ``texture``, ``tone``, ``pattern``,

@@ -65,6 +65,7 @@ def test_form_rows_in_order(dock):
         ("Kind:", dock._kind), ("Size:", dock._size),  # noqa: SLF001
         ("Opacity:", dock._opacity), ("Hardness:", dock._hardness),  # noqa: SLF001
         ("Density:", dock._density), ("Stabilizer:", dock._stabilizer),  # noqa: SLF001
+        ("Start taper:", dock._taper_start), ("End taper:", dock._taper_end),  # noqa: SLF001
         ("Scatter:", dock._scatter), ("Colour jitter:", dock._color_jitter),  # noqa: SLF001
         (None, dock._follow_tilt), ("Blend:", dock._blend),  # noqa: SLF001
         (None, dock._presets_btn),  # noqa: SLF001

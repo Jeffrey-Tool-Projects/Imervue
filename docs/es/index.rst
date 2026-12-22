@@ -1672,6 +1672,12 @@ Caligrafía sumi lo tiene activado); un pincel de pixel art conserva su punta cu
 Use ``Edit`` >
 ``Capture Brush Tip…`` para convertir una selección de marquesina en una punta de pincel
 personalizada.
+
+**Start taper** y **End taper**, en el dock Brush, hacen que una línea empiece y termine en
+punta, como con una plumilla, a lo largo de los píxeles que indique. También funcionan con
+el ratón. El final se afina al levantar el lápiz. **Density** aclara cada toque del trazo:
+al 50 % cada uno deposita la mitad de color.
+
 El **dock Materials** muestra sus propios materiales antes de las tramas y texturas
 integradas: las imágenes de la carpeta ``materials`` dentro de la carpeta del programa
 de Imervue (una carpeta de primer nivel llamada ``texture``, ``tone``, ``pattern``,
