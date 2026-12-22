@@ -3204,7 +3204,7 @@ english_word_dict = {
     "tree_sort_global": "All folders",
     "tree_sort_this_folder": "This folder",
     "tree_sort_reset_short": "Reset",
-    "image_filter_summary": "{matched} / {total} match",
+    "image_filter_matched": "{matched} / {total} match",
     "image_filter_total": "Images: {total}",
     "browse_thumbnail_size": "Thumbnail size: {size}",
     "exif_nothing_open": "Open an image to see its details here.",

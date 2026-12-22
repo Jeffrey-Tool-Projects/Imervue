@@ -3176,7 +3176,7 @@ japanese_word_dict = {
     "tree_sort_global": "すべてのフォルダー",
     "tree_sort_this_folder": "このフォルダー",
     "tree_sort_reset_short": "リセット",
-    "image_filter_summary": "{matched} / {total} 件一致",
+    "image_filter_matched": "{matched} / {total} 件一致",
     "image_filter_total": "画像: {total} 件",
     "browse_thumbnail_size": "サムネイルのサイズ: {size}",
     "exif_nothing_open": "画像を開くと、ここに詳細が表示されます。",

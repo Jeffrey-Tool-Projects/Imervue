@@ -205,7 +205,7 @@ class ImageFilterBar(QWidget):
         if matched == total:
             text = self._lang["image_filter_total"].format(total=total) if total else ""
         else:
-            text = self._lang["image_filter_summary"].format(matched=matched, total=total)
+            text = self._lang["image_filter_matched"].format(matched=matched, total=total)
         self.summary.setText(text)
         self.summary.setToolTip(folder)
         self.retained.setVisible(retained)

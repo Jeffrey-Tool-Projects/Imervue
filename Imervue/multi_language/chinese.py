@@ -3160,7 +3160,7 @@ chinese_word_dict = {
     "tree_sort_global": "所有文件夹",
     "tree_sort_this_folder": "此文件夹",
     "tree_sort_reset_short": "重置",
-    "image_filter_summary": "{matched} / {total} 张匹配",
+    "image_filter_matched": "{matched} / {total} 张匹配",
     "image_filter_total": "共 {total} 张图片",
     "browse_thumbnail_size": "缩略图大小：{size}",
     "exif_nothing_open": "打开图片后，这里会显示它的详细信息。",

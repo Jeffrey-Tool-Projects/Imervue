@@ -3179,7 +3179,7 @@ korean_word_dict = {
     "tree_sort_global": "모든 폴더",
     "tree_sort_this_folder": "현재 폴더",
     "tree_sort_reset_short": "초기화",
-    "image_filter_summary": "{matched} / {total}개 일치",
+    "image_filter_matched": "{matched} / {total}개 일치",
     "image_filter_total": "이미지: {total}개",
     "browse_thumbnail_size": "썸네일 크기: {size}",
     "exif_nothing_open": "이미지를 열면 여기에 세부 정보가 표시됩니다.",

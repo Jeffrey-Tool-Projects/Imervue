@@ -29,6 +29,12 @@ spanish_word_dict.update({
     "tab_new": "Pestaña nueva",
     "main_window_open_image": "Abrir archivo",
     "main_window_current_file": "Archivo",
+    # Imervue 1.0.118 and older still show these four, in English when they are
+    # missing here; this plugin is downloaded on its own, so it reaches those versions too.
+    "main_window_current_filename_format": "Nombre actual: {name}",
+    "main_window_current_filename": "Nombre actual:",
+    "main_window_current_folder_format": "Carpeta actual: {path}",
+    "image_filter_summary": "Imágenes en {folder}: {matched} / {total} coinciden",
     "main_window_open_folder": "Abrir carpeta",
     "main_window_exit": "Salir",
     "main_window_tile_size": "Tamaño de miniatura",
@@ -953,7 +959,7 @@ spanish_word_dict.update({
     "tree_sort_global": "Todas las carpetas",
     "tree_sort_this_folder": "Esta carpeta",
     "tree_sort_reset_short": "Restablecer",
-    "image_filter_summary": "{matched} / {total} coinciden",
+    "image_filter_matched": "{matched} / {total} coinciden",
     "image_filter_total": "Imágenes: {total}",
     "browse_thumbnail_size": "Tamaño de miniatura: {size}",
     "exif_nothing_open": "Abre una imagen para ver aquí sus detalles.",
