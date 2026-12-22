@@ -80,12 +80,15 @@ class DeepZoomChrome(QObject):
 
     *wanted* answers whether the panels should be folded now: ``True`` in Deep
     Zoom, ``False`` outside it, ``None`` to leave them as they are (theater mode
-    owns every panel's visibility while it is on).
+    owns every panel's visibility while it is on). *on_folded* hears each
+    decision: ``True`` when the panels fold away, ``False`` when they return.
     """
 
     def __init__(self, panels: Mapping[str, QWidget], tips: Mapping[str, str],
-                 wanted: Callable[[], bool | None], parent: QObject | None = None):
+                 wanted: Callable[[], bool | None], parent: QObject | None = None,
+                 *, on_folded: Callable[[bool], None] | None = None):
         super().__init__(parent)
+        self._on_folded = on_folded or (lambda _folded: None)
         self._panels = dict(panels)
         self._wanted = wanted
         self._state = CollapseState()
@@ -163,12 +166,14 @@ class DeepZoomChrome(QObject):
                  if _collapsible(self._panels[name])}
         self._apply(self._state.collapse(shown))
         self._set_buttons_shown(True)
+        self._on_folded(True)
 
     def _expand(self) -> None:
         if not self._state.collapsed:
             return
         self._apply(self._state.expand())
         self._set_buttons_shown(False)
+        self._on_folded(False)
 
     def _toggle(self, name: str, checked: bool) -> None:
         _show(self._panels[name], checked)

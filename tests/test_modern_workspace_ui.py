@@ -2,7 +2,7 @@
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QFontInfo
 from PySide6.QtWidgets import (
     QDockWidget, QLabel, QMainWindow, QPushButton, QToolButton, QVBoxLayout, QWidget,
@@ -32,6 +32,20 @@ def test_existing_icons_follow_dark_and_light_palette_changes(qapp):
     qapp.setPalette(build_palette(MODERN_LIGHT))
     light = icon.pixmap(24, 24).toImage()
     assert dark != light
+
+
+def test_a_quiet_icon_keeps_the_text_colour_when_checked(qapp):
+    from PySide6.QtGui import QIcon
+    from Imervue.gui.tool_icons import tool_icon as icon_for
+    qapp.setPalette(build_palette(MODERN_DARK))
+
+    def ink(icon, state):
+        return icon.pixmap(QSize(24, 24), QIcon.Mode.Normal, state).toImage()
+
+    off, on = QIcon.State.Off, QIcon.State.On
+    quiet, loud = icon_for("grid", quiet=True), icon_for("grid")
+    assert ink(quiet, on) == ink(quiet, off) == ink(loud, off)
+    assert ink(loud, on) != ink(loud, off)
 
 
 @pytest.mark.parametrize("area", [Qt.ToolBarArea.LeftToolBarArea, Qt.ToolBarArea.TopToolBarArea])

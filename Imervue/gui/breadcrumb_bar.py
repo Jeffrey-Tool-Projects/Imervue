@@ -10,7 +10,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QWidget, QHBoxLayout, QPushButton, QLabel, QSizePolicy,
     QScrollArea,
@@ -47,7 +47,9 @@ class BreadcrumbBar(QScrollArea):
         self.setFrameShape(QScrollArea.Shape.NoFrame)
         # Tall enough for a segment button at any font size, plus a scroll bar's room.
         self.setFixedHeight(max(scaled_px(26), self.fontMetrics().height() + scaled_px(12)))
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        # As wide as its path, so the open photo's name follows right after it.
+        self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        self.setMinimumWidth(scaled_px(80))
 
         self._container = QWidget()
         self._layout = QHBoxLayout(self._container)
@@ -58,6 +60,10 @@ class BreadcrumbBar(QScrollArea):
 
         self._path = ""
         self.set_path("")
+
+    def sizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        """The whole path's width; the row gives less when the window is narrow."""
+        return QSize(self._container.sizeHint().width(), self.height())
 
     def current_path(self) -> str:
         """The path the bar shows (a folder, or a file inside one); "" when hidden."""
@@ -97,17 +103,26 @@ class BreadcrumbBar(QScrollArea):
             # button label is truncated to just the directory name.
             btn.setToolTip(seg_path)
             btn.clicked.connect(lambda _=False, sp=seg_path: self._navigate(sp))
-            # Insert before the trailing stretch
-            self._layout.insertWidget(self._layout.count() - 1, btn)
+            self._append(btn)
 
             if i < len(parts) - 1:
                 sep = QLabel("\u203A")  # ›
                 sep.setStyleSheet(_SEP_STYLE)
-                self._layout.insertWidget(self._layout.count() - 1, sep)
+                self._append(sep)
 
         self.setVisible(True)
+        self.updateGeometry()
 
     # -------- Internal --------
+    def _append(self, widget: QWidget) -> None:
+        """Add *widget* before the trailing stretch, shown at once.
+
+        A layout counts a child it has yet to show as empty, so the bar asked
+        for no width right after a new path was set.
+        """
+        self._layout.insertWidget(self._layout.count() - 1, widget)
+        widget.show()
+
     def _show_path_end(self, _minimum: int, maximum: int) -> None:
         self.horizontalScrollBar().setValue(maximum)
 

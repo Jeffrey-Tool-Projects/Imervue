@@ -12,6 +12,7 @@ from Imervue.gui.file_tree_preferences import (
 )
 from Imervue.gui.file_tree_sort import TREE_SORT_KEYS, normalize_sort_key
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.ui_scale import scaled_px
 
 SORT_LABELS = {
     "name": "sort_by_name", "modified": "sort_by_modified", "created": "sort_by_created",
@@ -37,40 +38,49 @@ def direction_label(key: str, ascending: bool) -> str:
 
 
 class _SortControls(QWidget):
+    """Two rows: what to sort by and which way, then where that order applies."""
+
     def __init__(self, tree):
         super().__init__()
         self.tree = tree
         self.lang = language_wrapper.language_word_dict
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        gap = scaled_px(4)
+        layout.setSpacing(gap)
         self.combo = QComboBox()
         self.combo.setObjectName("treeSortBy")
         self.combo.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.combo.setAccessibleName(self.lang.get("tree_sort_menu", "Sort Tree"))
+        self.combo.setToolTip(self.combo.accessibleName())
         for key in TREE_SORT_KEYS:
             self.combo.addItem(self.lang.get(CONTROL_LABELS[key], key.capitalize()), key)
         self.direction = QToolButton()
         self.direction.setObjectName("treeSortDirection")
         self.direction.setCheckable(True)
-        self.direction.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
-        layout.addWidget(self.combo)
-        layout.addWidget(self.direction)
+        order = QHBoxLayout()
+        order.setSpacing(gap)
+        order.addWidget(self.combo, 1)
+        order.addWidget(self._as_wide_as_its_text(self.direction))
+        layout.addLayout(order)
         self.scope = QComboBox()
         self.scope.setObjectName("treeSortScope")
         self.scope.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.scope.setAccessibleName(self.lang.get("tree_sort_scope", "Sorting scope"))
-        self.scope.addItem(self.lang.get("tree_sort_global", "Global"), False)
+        self.scope.setToolTip(self.scope.accessibleName())
+        self.scope.addItem(self.lang.get("tree_sort_global", "All folders"), False)
         self.scope.addItem(self.lang.get("tree_sort_this_folder", "This folder"), True)
         self.reset = QToolButton()
         self.reset.setObjectName("treeSortReset")
         self.reset.setText(self.lang.get("tree_sort_reset_short", "Reset"))
         self.reset.setToolTip(self.lang.get("tree_sort_reset", "Reset to global sorting"))
         self.reset.setAccessibleName(self.reset.toolTip())
-        layout.addWidget(self.scope)
-        actions = QHBoxLayout()
-        actions.addWidget(self.reset, 1)
-        actions.addWidget(self._options())
-        layout.addLayout(actions)
+        where = QHBoxLayout()
+        where.setSpacing(gap)
+        where.addWidget(self.scope, 1)
+        where.addWidget(self._as_wide_as_its_text(self.reset))
+        where.addWidget(self._options())
+        layout.addLayout(where)
         self.sync(tree._sort_settings.key, tree._sort_settings.ascending)
         self.combo.currentIndexChanged.connect(
             lambda: tree.set_tree_sort(self.combo.currentData(), tree._sort_settings.ascending))
@@ -80,6 +90,13 @@ class _SortControls(QWidget):
             lambda: tree.set_folder_sort_override(self.scope.currentData()))
         self.reset.clicked.connect(lambda: tree.set_folder_sort_override(False))
         tree.tree_sort_changed.connect(self.sync)
+
+    @staticmethod
+    def _as_wide_as_its_text(button: QToolButton) -> QToolButton:
+        """Give *button* its text's width; it only shrinks in a very narrow panel."""
+        button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        button.setMinimumWidth(scaled_px(32))
+        return button
 
     def _options(self) -> QToolButton:
         options = QToolButton()
@@ -104,6 +121,7 @@ class _SortControls(QWidget):
             self.scope.setCurrentIndex(1 if own else 0)
             self.scope.setEnabled(bool(self.tree._sort_root()))
             self.reset.setEnabled(own)
+            self.reset.setVisible(own)      # nothing to reset while the folder has no own order
 
 
 class FileTreeSortMixin:

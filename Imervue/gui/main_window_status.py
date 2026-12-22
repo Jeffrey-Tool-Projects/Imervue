@@ -39,6 +39,14 @@ class StatusMessage(QLabel):
             self._message, Qt.TextElideMode.ElideMiddle, self.contentsRect().width()))
 
 
+class ElidedLabel(StatusMessage):
+    """A one-line label that shortens what it shows, while ``text()`` keeps the whole of it."""
+
+    def text(self) -> str:
+        """The whole text, not the shortened one on screen."""
+        return self._message
+
+
 class ViewerStatusFields(QWidget):
     """Keep complete image fields in the space left by progress and messages."""
 

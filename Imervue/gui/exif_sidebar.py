@@ -162,8 +162,10 @@ class ExifSidebar(QWidget):
         if path is None:
             path = self._current_viewer_path()
 
+        self._show_editing(bool(path))
         if not path:
-            self._info_label.setText("")
+            self._info_label.setText(language_wrapper.language_word_dict.get(
+                "exif_nothing_open", "Open an image to see its details here."))
             self._load_note_for(None)
             self._rating_widget.bind_path(None)
             return
@@ -185,6 +187,12 @@ class ExifSidebar(QWidget):
         ]
         self._info_label.setText("<br>".join(lines))
 
+    def _show_editing(self, shown: bool) -> None:
+        """Offer the editors, stars and notes only while there is an image they act on."""
+        for widget in (self._edit_btn, self._keywords_btn, self._rating_widget,
+                       self._notes_label, self._notes_edit):
+            widget.setVisible(shown)
+
     def _current_viewer_path(self) -> str | None:
         viewer = self._main_window.viewer
         images = viewer.model.images
@@ -201,7 +209,7 @@ class ExifSidebar(QWidget):
             return lines
         size_mb = round(stat.st_size / (1024 * 1024), 2)
         lines.append(f"<b>{lang.get('exif_filesize', 'Size')}:</b> {size_mb} MB")
-        ctime, mtime = get_file_times(p)
+        ctime, mtime = (moment and moment.replace(microsecond=0) for moment in get_file_times(p))
         if ctime:
             lines.append(f"<b>{lang.get('exif_created', 'Created')}:</b> {ctime}")
         if mtime:

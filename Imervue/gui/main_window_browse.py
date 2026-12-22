@@ -55,6 +55,9 @@ class MainWindowBrowseMixin:
             grid_action.setChecked(mode == "grid")
         if list_action is not None:
             list_action.setChecked(mode == "list")
+        controls = getattr(self, "_browse_controls", None)
+        if controls is not None:
+            controls.show_mode(mode)
 
     def toggle_browse_mode(self) -> None:
         self.set_browse_mode("list" if self._browse_mode == "grid" else "grid")
@@ -148,6 +151,9 @@ class MainWindowBrowseMixin:
         # dropping back to the wall and wiping the status bar) when a size is
         # picked mid-zoom. See ``GPUImageView.set_thumbnail_size``.
         self.viewer.set_thumbnail_size(size)
+        controls = getattr(self, "_browse_controls", None)
+        if controls is not None:
+            controls.show_size(self.viewer.thumbnail_size)
 
     def change_tile_padding(self, padding: int) -> None:
         """Set thumbnail-grid padding and persist — 0 compact, 8 standard, 16 relaxed."""

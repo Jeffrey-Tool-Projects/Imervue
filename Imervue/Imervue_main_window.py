@@ -5,7 +5,7 @@ from pathlib import Path
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
-    QApplication, QLabel, QMainWindow, QMenu, QTabWidget,
+    QApplication, QMainWindow, QMenu, QTabWidget,
 )
 
 from Imervue.system.qt_timers import call_later
@@ -106,9 +106,10 @@ class ImervueMainWindow(
         self._workspace_tab_bar = self._main_tabs.tabBar()
         self._main_tabs.setObjectName("workspaceTabs")
         fit_tab_text(self._workspace_tab_bar, self)
-        brand = QLabel("IMERVUE")
-        brand.setObjectName("workspaceBrand")
-        self._main_tabs.setCornerWidget(brand, Qt.Corner.TopRightCorner)
+        from Imervue.gui.command_palette import open_command_palette
+        from Imervue.gui.commands import PaletteButton
+        self._main_tabs.setCornerWidget(
+            PaletteButton(lambda: open_command_palette(self)), Qt.Corner.TopRightCorner)
         self._main_tabs.setTabsClosable(False)
         self._main_tabs.setMovable(False)
         self.setCentralWidget(self._main_tabs)

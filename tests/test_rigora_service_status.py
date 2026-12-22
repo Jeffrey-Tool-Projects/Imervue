@@ -272,7 +272,7 @@ def test_recording_is_counted_until_finalized_and_retains_real_clip(qapp, monkey
         assert job.state.snapshot().items[0].output == str(destination)
         assert job.retry_factory is None and registry.retry(job) is None
         assert str(destination) in window.messages[-1]
-        assert "0 running" in indicator.text()
+        assert "running" not in indicator.text()       # idle again
     finally:
         window._recorder.stop()
         window.deleteLater()

@@ -72,21 +72,25 @@ _WORKSPACE_GLYPHS = {
     "save": '<path d="M3 3h15l3 3v15H3zM7 3v6h10V3M7 21v-8h10v8"/>',
     "filter": '<path d="M3 4h18l-7 8v6l-4 3v-9z"/>',
     "info": '<circle cx="12" cy="12" r="10"/><path d="M12 11v6M12 7v.5"/>',
+    "grid": '<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+    "list": '<path d="M8 5h13M8 12h13M8 19h13M3 5h1M3 12h1M3 19h1"/>',
+    "search": '<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
 }
 
 
 class _ToolIconEngine(QIconEngine):
-    def __init__(self, tool: str):
+    def __init__(self, tool: str, quiet: bool = False):
         super().__init__()
         self.tool = tool
+        self.quiet = quiet
 
     def clone(self):
-        return _ToolIconEngine(self.tool)
+        return _ToolIconEngine(self.tool, self.quiet)
 
     def paint(self, painter, rect, mode, state):
         palette = QApplication.palette()
-        role = (QPalette.ColorRole.HighlightedText if state == QIcon.State.On
-                else QPalette.ColorRole.Text)
+        role = (QPalette.ColorRole.HighlightedText
+                if state == QIcon.State.On and not self.quiet else QPalette.ColorRole.Text)
         group = (QPalette.ColorGroup.Disabled if mode == QIcon.Mode.Disabled
                  else QPalette.ColorGroup.Active)
         colour = palette.color(group, role).name()
@@ -112,6 +116,10 @@ class _ToolIconEngine(QIconEngine):
         return pixmap
 
 
-def tool_icon(tool: str) -> QIcon:
-    """Return an icon that follows the current palette, selection and disabled state."""
-    return QIcon(_ToolIconEngine(tool))
+def tool_icon(tool: str, *, quiet: bool = False) -> QIcon:
+    """Return an icon that follows the current palette, selection and disabled state.
+
+    A *quiet* one keeps the text colour when checked, for a button the theme
+    marks without the accent (``quiet="true"``).
+    """
+    return QIcon(_ToolIconEngine(tool, quiet))

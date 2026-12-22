@@ -120,6 +120,9 @@ QToolButton:hover {{ background: {raised}; border-color: {border}; }}
 QToolButton:pressed, QToolButton:checked {{ background: {accent}; color: {accent_text};
                                             border-color: {accent}; }}
 QToolButton:disabled {{ color: {muted}; }}
+QToolButton[quiet="true"]:checked, QPushButton[quiet="true"]:checked {{
+    background: {raised}; color: {text}; border-color: {muted}; }}
+QToolButton#treeSortOptions::menu-indicator {{ image: none; }}
 QToolButton[paintTool="true"] {{ padding: 0; }}
 QToolButton[paintTool="true"]:focus {{ border: 2px solid {text}; }}
 

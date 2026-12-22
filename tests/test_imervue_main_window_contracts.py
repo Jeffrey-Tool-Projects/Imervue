@@ -277,8 +277,6 @@ def nav(monkeypatch):
         module = _owner(name)
         monkeypatch.setattr(module, "open_path",
                             lambda *, main_gui, path: main_gui.log.append(("open", path)))
-        monkeypatch.setattr(module.language_wrapper, "language_word_dict",
-                            {"main_window_current_folder_format": "Folder: {path}"})
     monkeypatch.setattr(_owner("navigate_to_path"), "rebuild_recent_menu",
                         lambda win: win.log.append("recent"))
     return log
@@ -295,7 +293,7 @@ def test_navigate_to_folder_runs_the_full_sequence(nav, tmp_path):
     p = str(tmp_path)
     assert window.log == [
         "save_session", ("show_folder", p), "clear", ("open", p),
-        ("prime", ["m.png"], 512), "tags", ("restore", p), ("label", f"Folder: {p}"),
+        ("prime", ["m.png"], 512), "tags", ("restore", p), ("label", ""),
         ("crumb", p), ("watch", p), "recent",
     ]
 
@@ -343,7 +341,7 @@ def test_open_startup_folder_restores_deep_zoom_session(nav, breadcrumb):
     window._open_startup_folder("F")
     expected = [
         ("set_root", "F"), ("open", "F"), ("prime", ["m.png"], 512),
-        "tags", ("restore", "F"), ("deep_zoom", {"deep": 1}), ("label", "Folder: F"),
+        "tags", ("restore", "F"), ("deep_zoom", {"deep": 1}), ("label", ""),
     ]
     if breadcrumb:
         expected.append(("crumb", "F"))

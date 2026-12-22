@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import contextlib
 from datetime import date
+from pathlib import Path
 
 from PySide6.QtWidgets import QWidget
 
@@ -78,7 +79,6 @@ class MainWindowFilterMixin:
         bar = getattr(self, "_filter_bar", None)
         if bar is None:
             return
-        from pathlib import Path
         folder = str(Path(base[0]).parent) if base else self.tree._tree_state.root
         retained = bool(current and current in base and current not in matches)
         self._retained_filter_path = current if retained else ""
@@ -91,24 +91,7 @@ class MainWindowFilterMixin:
             retained = getattr(self, "_retained_filter_path", "")
             self._filter_bar.retained.setVisible(
                 bool(retained and retained == self.viewer._current_path()))
-        base_template = language_wrapper.language_word_dict.get(
-            "main_window_current_filename_format",
-        ).format(name=name)
-        # Append "(i/n)" position info when the viewer knows its
-        # spot in the folder so the user can pace their browsing
-        # without hunting through the file list. Keep the
-        # baseline label so any locale that already localised
-        # the prefix stays untouched.
-        extras: list[str] = []
-        with contextlib.suppress(AttributeError):   # no viewer / model yet during setup
-            images = self.viewer.model.images or []
-            idx = self.viewer.current_index
-            if 0 <= idx < len(images):
-                extras.append(f"({idx + 1}/{len(images)})")
-        self.filename_label.setText(
-            base_template + ("  " + " ".join(extras) if extras else ""),
-        )
-        self.filename_label.setToolTip(self.filename_label.text())
+        self._show_photo_caption(str(name))
         self.exif_sidebar.schedule_update()
         # Keep the tab bar in lockstep with whatever image the viewer
         # now shows. Only sync in deep-zoom mode — tile grid / folder
@@ -118,6 +101,27 @@ class MainWindowFilterMixin:
             idx = self.viewer.current_index
             if self.viewer.deep_zoom and 0 <= idx < len(images):
                 self._sync_current_tab_with_path(images[idx])
+
+    def _show_photo_caption(self, name: str) -> None:
+        """Name the open photo after its folder's path, with its place in the folder."""
+        position = ""
+        with contextlib.suppress(AttributeError):   # no viewer / model yet during setup
+            images = self.viewer.model.images or []
+            idx = self.viewer.current_index
+            if 0 <= idx < len(images):
+                position = f"  ({idx + 1}/{len(images)})"
+        self.filename_label.setText(name + position)
+
+    def _on_deep_zoom_folded(self, folded: bool) -> None:
+        """The location row names the photo in Deep Zoom and sizes the thumbnails outside it."""
+        self._browse_controls.setVisible(not folded)
+        if not folded:
+            self.filename_label.setText("")
+            self._status_original_caption = ""   # what a passing message puts back
+        elif not self.filename_label.text():
+            path = self.viewer._current_path()   # back from the side-by-side view
+            if path:
+                self._show_photo_caption(Path(path).name)
 
     def _on_image_filter_changed(self, *_args) -> None:
         if getattr(self, "_restoring_filter_controls", False):
