@@ -668,15 +668,14 @@ def _subclass():
         def _paint_dab(self, canvas, dab, *, fade):
             if self._gpu is None or canvas is not self._gpu_layer:
                 return super()._paint_dab(canvas, dab, fade=fade)
-            x, y, kernel, color = dab
-            opacity = self._taper_start_opacity() * float(fade)
+            opacity = self._dab_opacity(dab, fade)
             if opacity <= 0.0:
                 return DabResult(0, 0, 0, 0)
-            bbox = dab_bbox(canvas.shape[:2], kernel.shape, x, y)
+            bbox = dab_bbox(canvas.shape[:2], dab.kernel.shape, dab.x, dab.y)
             if bbox is None:
                 return DabResult(0, 0, 0, 0)
             cx0, cy0, cx1, cy1, *_ = bbox
-            self._gpu.stamp(kernel, color, opacity, x, y)
+            self._gpu.stamp(dab.kernel, dab.color, opacity, dab.x, dab.y)
             return DabResult(cx0, cy0, cx1 - cx0, cy1 - cy0)
 
     return _GPUStroke

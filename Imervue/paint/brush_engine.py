@@ -22,7 +22,8 @@ schedule a partial repaint.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import NamedTuple
 
 import numpy as np
 
@@ -117,8 +118,26 @@ class BrushStrokeOptions:
     follow_tilt: bool = False
 
 
-#: One dab of a stroke: ``(x, y, kernel, rgb)``.
-_Dab = tuple[float, float, np.ndarray, tuple[int, int, int]]
+class _Dab(NamedTuple):
+    """One dab of a stroke; ``strength`` scales the stroke's opacity for it."""
+
+    x: float
+    y: float
+    kernel: np.ndarray
+    color: tuple[int, int, int]
+    strength: float
+
+
+#: A pressure-driven stroke uses at most about this many kernel sizes, so the
+#: kernels a wide brush keeps for one stroke stay within a few tens of MB.
+_PRESSURE_SIZE_STEPS = 64
+
+
+def _resized_kernel(kernel: np.ndarray, size: int) -> np.ndarray:
+    """*kernel* resampled to ``size x size``."""
+    from PIL import Image
+    image = Image.fromarray(kernel).resize((size, size), Image.Resampling.BILINEAR)
+    return np.asarray(image, dtype=np.float32)
 
 
 class BrushStroke:
@@ -141,33 +160,27 @@ class BrushStroke:
         # replayed with progressively lower opacity so the tail
         # fades out smoothly. Each entry is ``(x, y, kernel, color)``.
         self._tail_buffer: list[_Dab] = []
+        # Pen pressure of the last event, of the one before it (a segment runs
+        # from one to the other) and of the dab being placed.
+        self._pressure = 1.0
+        self._last_pressure = 1.0
+        self._dab_pressure = 1.0
         # Pen tilt for ``follow_tilt`` and the kernel shaped for it, kept
         # until the tilt changes (shaping resamples the whole kernel).
         self._tilt = (0.0, 0.0)
         self._tilted: tuple[tuple[float, float], np.ndarray, np.ndarray] | None = None
-        base = _resolve_base_kernel(options)
-        # Pixel-art mode bypasses the per-kind noise shaping — the
-        # kernel is the hard square already and we don't want any
-        # variation between dabs.
-        if options.pixel_art:
-            self._base_kernel = base
-            self._kernel = base
-            self._restyle_each_dab = False
-        # Re-stylise the kernel each dab for kinds that depend on noise
-        # (pencil / airbrush) — store the base + a callable instead of
-        # caching one shape so the texture varies along the stroke.
-        elif options.kind in ("pencil", "airbrush"):
-            self._base_kernel = base
-            self._kernel = stylise_kernel(base, options.kind, self._rng)
-            self._restyle_each_dab = True
-        else:
-            self._base_kernel = base
-            self._kernel = stylise_kernel(base, options.kind, self._rng)
-            self._restyle_each_dab = False
-        self._spacing = (
-            options.spacing if options.spacing is not None
-            else spacing_from_brush(options.size, options.hardness)
-        )
+        # Pencil and airbrush are restyled on every dab, so their grain varies
+        # along the stroke. Pixel art keeps its hard square as it is.
+        self._restyle_each_dab = (
+            not options.pixel_art and options.kind in ("pencil", "airbrush"))
+        # Kernel per dab size: the bare one when it is restyled on every dab,
+        # else the finished one. Pen pressure asks for more than one size.
+        self._kernels: dict[int, np.ndarray] = {}
+        full = self._kernel_for(options.size)
+        if self._restyle_each_dab:
+            # The first grain is drawn and dropped: a seed keeps the texture it
+            # has always given.
+            stylise_kernel(full, options.kind, self._rng)
         self._last: tuple[float, float] | None = None
         self._active = False
         # Union of dab-damage rects since the last begin() — exposed
@@ -183,10 +196,19 @@ class BrushStroke:
         """Set the pen tilt (each axis in ``[-1, 1]``) that ``follow_tilt`` dabs follow."""
         self._tilt = (float(tilt_x), float(tilt_y))
 
+    def set_pressure(self, pressure: float) -> None:
+        """Set the pen pressure (``[0, 1]``) the next point is painted with.
+
+        Call it before :meth:`begin` and before each :meth:`extend`: the dabs in
+        between change size and opacity evenly from the last pressure to this one.
+        """
+        self._pressure = max(0.0, min(1.0, float(pressure)))
+
     def begin(self, canvas: np.ndarray, x: float, y: float) -> DabResult:
         if self._active:
             raise RuntimeError("BrushStroke.begin called while already active")
         self._active = True
+        self._last_pressure = self._dab_pressure = self._pressure
         x, y = self._snap_position(x, y)
         self._last = (x, y)
         self._stroke_damage = DabResult(0, 0, 0, 0)
@@ -198,9 +220,11 @@ class BrushStroke:
         if not self._active or self._last is None:
             raise RuntimeError("BrushStroke.extend called before begin()")
         x, y = self._snap_position(x, y)
-        positions = stroke_dab_positions(self._last, (x, y), self._spacing)
+        start, change = self._last_pressure, self._pressure - self._last_pressure
+        positions = stroke_dab_positions(self._last, (x, y), self._segment_spacing())
         damage = DabResult(0, 0, 0, 0)
-        for raw_px, raw_py in positions:
+        for index, (raw_px, raw_py) in enumerate(positions, start=1):
+            self._dab_pressure = start + change * index / len(positions)
             if self._options.pixel_art:
                 dab_px = float(int(round(raw_px)))
                 dab_py = float(int(round(raw_py)))
@@ -210,8 +234,24 @@ class BrushStroke:
             d = self._stage_dab(canvas, dab_px, dab_py)
             damage = _union(damage, d)
         self._last = (x, y)
+        self._last_pressure = self._pressure
         self._stroke_damage = _union(self._stroke_damage, damage)
         return damage
+
+    def _segment_spacing(self) -> float:
+        """Dab spacing for the next segment, close enough for its thinner end."""
+        if self._options.spacing is not None:
+            return self._options.spacing
+        size = self._size_at(min(self._last_pressure, self._pressure))
+        return spacing_from_brush(size, self._options.hardness)
+
+    def _size_at(self, pressure: float) -> int:
+        """Dab size at *pressure*, in steps coarse enough to reuse the kernels."""
+        from Imervue.paint.brush_dynamics import pressure_size_factor
+        full = int(self._options.size)
+        step = max(1, full // _PRESSURE_SIZE_STEPS)
+        shrink = full * (1.0 - pressure_size_factor(pressure))
+        return max(1, full - step * int(round(shrink / step)))
 
     def _stage_dab(
         self, canvas: np.ndarray, x: float, y: float,
@@ -236,23 +276,28 @@ class BrushStroke:
 
     def _next_dab(self, x: float, y: float) -> _Dab:
         """Position, kernel and colour of the next dab, randomised as the options ask."""
+        from Imervue.paint.brush_dynamics import pressure_opacity_factor
         from Imervue.paint.brush_random import jitter_color, scatter_offset
         options = self._options
-        kernel = self._next_kernel()
+        size = self._size_at(self._dab_pressure)
+        kernel = self._next_kernel(size)
         if options.scatter > 0:
-            dx, dy = scatter_offset(options.size, options.scatter, self._rng)
+            dx, dy = scatter_offset(size, options.scatter, self._rng)
             x, y = self._snap_position(x + dx, y + dy)
         color = jitter_color(options.color, options.color_jitter, self._rng)
-        return (x, y, kernel, color)
+        return _Dab(x, y, kernel, color, pressure_opacity_factor(self._dab_pressure))
 
     def _paint_dab(self, canvas: np.ndarray, dab: _Dab, *, fade: float) -> DabResult:
-        x, y, kernel, color = dab
         return apply_dab(
-            canvas, x, y, kernel, color,
-            opacity=self._taper_start_opacity() * float(fade),
+            canvas, dab.x, dab.y, dab.kernel, dab.color,
+            opacity=self._dab_opacity(dab, fade),
             blend_mode=self._options.blend_mode,
             selection=self._options.selection,
         )
+
+    def _dab_opacity(self, dab: _Dab, fade: float) -> float:
+        """Opacity *dab* is painted with: the stroke's, its taper, and the pen pressure."""
+        return self._taper_start_opacity() * float(fade) * dab.strength
 
     def _taper_start_opacity(self) -> float:
         """Scale the configured opacity by the start-taper ramp."""
@@ -291,20 +336,38 @@ class BrushStroke:
         """Union of every dab damage rect since the last :meth:`begin`."""
         return self._stroke_damage
 
-    def _next_kernel(self) -> np.ndarray:
-        """Return the kernel to stamp for the next dab.
+    def _kernel_for(self, size: int) -> np.ndarray:
+        """The stroke's kernel at *size*, built once per size (see ``_kernels``)."""
+        from Imervue.paint.brush_dynamics import stylise_kernel
+        kernel = self._kernels.get(size)
+        if kernel is not None:
+            return kernel
+        options = self._options
+        full = self._kernels.get(options.size)
+        if options.kind == "sumi" and full is not None and not options.pixel_art:
+            # The hairs are random: shrink the ones this stroke has, instead of
+            # drawing new ones for every width the pen presses out.
+            kernel = _resized_kernel(full, size)
+        else:
+            kernel = _resolve_base_kernel(replace(options, size=size))
+            if not options.pixel_art and not self._restyle_each_dab:
+                kernel = stylise_kernel(kernel, options.kind, self._rng)
+        self._kernels[size] = kernel
+        return kernel
 
-        For deterministic kinds (pen / marker / watercolor) the
-        stylised kernel is computed once and reused. For grainy kinds
-        (pencil / airbrush) we re-stylise on every dab so the noise
-        pattern shifts along the stroke — without that, a long line
-        would show the same dot pattern repeated.
+    def _next_kernel(self, size: int) -> np.ndarray:
+        """Return the *size* pixel kernel to stamp for the next dab.
+
+        For deterministic kinds (pen / marker / watercolor) the stylised kernel
+        is computed once per size and reused. For grainy kinds (pencil /
+        airbrush) we re-stylise on every dab so the noise pattern shifts along
+        the stroke — without that, a long line would show the same dot pattern
+        repeated.
         """
         from Imervue.paint.brush_dynamics import stylise_kernel
+        kernel = self._kernel_for(size)
         if self._restyle_each_dab:
-            kernel = stylise_kernel(self._base_kernel, self._options.kind, self._rng)
-        else:
-            kernel = self._kernel
+            kernel = stylise_kernel(kernel, self._options.kind, self._rng)
         if not self._options.follow_tilt or self._options.pixel_art:
             return kernel
         return self._tilted_kernel(kernel)

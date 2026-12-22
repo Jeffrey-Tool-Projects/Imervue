@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
+from Imervue.paint.brush_dynamics import pressure_opacity_factor
 from Imervue.paint.brush_engine import (
     BrushStroke,
     BrushStrokeOptions,
@@ -64,6 +65,10 @@ class BrushTool:
         # ruler so its snap line passes through where the user pressed.
         self._stroke_anchor: tuple[float, float] | None = None
         self._follow_tilt = False
+        # Pen pressure of the last press or move, and the value the strokes
+        # paint with: the same one, or behind it while the stabiliser lags.
+        self._pen_pressure = 1.0
+        self._pressure = 1.0
         self.last_damage = _EMPTY_DAMAGE
 
     def _panel_clipped_selection(
@@ -95,12 +100,15 @@ class BrushTool:
             x, y = self._snap(evt.x, evt.y)
             x, y = self._smoothed_xy(x, y)
             self._pass_tilt(evt)
+            self._pen_pressure = evt.pressure
+            self._pass_pressure()
             self._extend_all(canvas, x, y)
             self.last_damage = self._collect_damage()
             return True
         if evt.phase in ("release", "leave") and self._strokes:
             # Leaving the canvas is treated like a release so the state
-            # machine never strands an active stroke.
+            # machine never strands an active stroke. Its pressure is not
+            # used: lifting the pen reports 0, which would pinch the tail.
             sx, sy = self._snap(evt.x, evt.y)
             self._drain_to(canvas, sx, sy)
             self._end_all(canvas, sx, sy)
@@ -141,6 +149,7 @@ class BrushTool:
             return
         for px, py in self._stabilizer.flush(x, y):
             rx, ry = self._snap(px, py)
+            self._pass_pressure()
             self._extend_all(canvas, rx, ry)
 
     def _snap(self, x: float, y: float) -> tuple[float, float]:
@@ -173,10 +182,6 @@ class BrushTool:
     # ---- internals -------------------------------------------------------
 
     def _begin(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
-        from Imervue.paint.brush_dynamics import (
-            pressure_opacity_factor,
-            pressure_size_factor,
-        )
         from Imervue.paint.stabilizer import StrokeStabilizer
         import time
         # No foreground colour → brush is in the "transparent / no
@@ -204,10 +209,6 @@ class BrushTool:
             self._stabilizer.begin(sx, sy)
         else:
             self._stabilizer = None
-        # Pen pressure scales BOTH size and opacity — raster paint apps uses both
-        # axes so a pen line tapers in width as well as ink density.
-        size_scaled = max(1, int(round(brush.size * pressure_size_factor(evt.pressure))))
-        opacity_scaled = brush.opacity * pressure_opacity_factor(evt.pressure)
         # Snapshot symmetry mode + origin at stroke start so a mid-stroke
         # mode change or canvas resize doesn't tear the mirror geometry.
         self._mode = self._state.symmetry_mode
@@ -215,8 +216,8 @@ class BrushTool:
         self._origin = (w / 2.0, h / 2.0)
         options = BrushStrokeOptions(
             color=self._state.foreground,
-            size=size_scaled,
-            opacity=opacity_scaled,
+            size=brush.size,
+            opacity=brush.opacity,
             hardness=brush.hardness,
             blend_mode=brush.blend_mode,
             selection=self._panel_clipped_selection(sx, sy),
@@ -240,9 +241,22 @@ class BrushTool:
         self._strokes = [make_brush_stroke(options, prefer_gpu=prefer_gpu)
                          for _ in mirror_positions]
         self._pass_tilt(evt)
+        self._pen_pressure = self._pressure = evt.pressure
+        self._pass_pressure()
         for stroke, (px, py) in zip(self._strokes, mirror_positions, strict=True):
             stroke.begin(canvas, px, py)
         return True
+
+    def _pass_pressure(self) -> None:
+        """Hand the pen pressure to the strokes, which scale size and opacity by it.
+
+        It lags as far behind the pen as the stabilised point does, so a line
+        is as thick at each place as the pen pressed there.
+        """
+        alpha = 1.0 if self._stabilizer is None else self._stabilizer.alpha
+        self._pressure += (self._pen_pressure - self._pressure) * alpha
+        for stroke in self._strokes:
+            stroke.set_pressure(self._pressure)
 
     def _pass_tilt(self, evt: PointerEvent) -> None:
         """Hand the pen tilt to the strokes when the brush follows it (CPU strokes only then)."""
@@ -269,7 +283,8 @@ class EraserTool:
         self._selection_provider = selection_provider or (lambda: None)
         self._kernel = None
         self._spacing = 1.0
-        self._opacity = 1.0
+        self._full_opacity = 1.0
+        self._opacity = 1.0   # at the last point; follows the pen pressure
         self._selection_snapshot: np.ndarray | None = None
         self._last: tuple[float, float] | None = None
         self._active = False
@@ -296,8 +311,8 @@ class EraserTool:
         brush = self._state.brush
         self._kernel = round_brush_kernel(brush.size, brush.hardness)
         self._spacing = spacing_from_brush(brush.size, brush.hardness)
-        pressure = max(0.1, min(1.0, evt.pressure))
-        self._opacity = brush.opacity * pressure
+        self._full_opacity = brush.opacity
+        self._opacity = self._pressed_opacity(evt.pressure)
         self._selection_snapshot = self._selection_provider()
         self._last = (evt.x, evt.y)
         self._active = True
@@ -312,14 +327,24 @@ class EraserTool:
         if self._last is None or self._kernel is None:
             return False
         from Imervue.paint.brush_engine import stroke_dab_positions
-        for px, py in stroke_dab_positions(self._last, (evt.x, evt.y), self._spacing):
+        start = self._opacity
+        # Lifting the pen reports pressure 0: the last stretch keeps the move's.
+        if evt.phase == "move":
+            self._opacity = self._pressed_opacity(evt.pressure)
+        positions = stroke_dab_positions(self._last, (evt.x, evt.y), self._spacing)
+        for index, (px, py) in enumerate(positions, start=1):
             result = apply_erase_dab(
                 canvas, px, py, self._kernel,
-                opacity=self._opacity, selection=self._selection_snapshot,
+                opacity=start + (self._opacity - start) * index / len(positions),
+                selection=self._selection_snapshot,
             )
             self.last_damage = self.last_damage.union(from_dab_result(result))
         self._last = (evt.x, evt.y)
         return True
+
+    def _pressed_opacity(self, pressure: float) -> float:
+        """The eraser's opacity at pen *pressure*, never below a tenth of it."""
+        return self._full_opacity * pressure_opacity_factor(pressure)
 
 
 # ---------------------------------------------------------------------------
