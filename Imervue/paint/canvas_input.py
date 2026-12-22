@@ -13,7 +13,6 @@ from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QCursor, QMouseEvent, QTabletEvent, QWheelEvent
 
 from Imervue.paint.damage import DamageRect
-from Imervue.paint.damage import EMPTY as EMPTY_DAMAGE
 from Imervue.paint.pointer_event import PointerEvent
 
 
@@ -300,16 +299,12 @@ class PaintCanvasInputMixin:
             # on every brush stamp. Without a damage rect we fall back
             # to a full invalidation so the next paint rebuilds the
             # whole frame.
-            self._needs_upload = True
             damage = getattr(self._dispatcher, "last_damage", None)
             if isinstance(damage, DamageRect) and not damage.is_empty:
-                self._document.mark_composite_dirty(
-                    (damage.x, damage.y, damage.w, damage.h),
-                )
-                self._pending_damage = self._pending_damage.union(damage)
+                self._queue_damage(damage)
             else:
                 self._document.invalidate_composite()
-                self._pending_damage = EMPTY_DAMAGE
+                self.invalidate_texture()
             self.document_changed.emit()
             self.update()
 

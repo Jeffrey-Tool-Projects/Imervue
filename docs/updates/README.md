@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261222-13 | 2026-12-22 | Show the whole stroke when events outrun the repaints | #paint #fix #done | [2026-12](2026-12.md) |
 | U-20261222-12 | 2026-12-22 | Record a time-lapse of a painting and export it as a video | #paint #video #feature #done | [2026-12](2026-12.md) |
 | U-20261222-11 | 2026-12-22 | Flatten only what a brush event changed | #paint #performance #done | [2026-12](2026-12.md) |
 | U-20261222-10 | 2026-12-22 | Brush lines are as wide as set and lie between pixels | #done #fix #paint #docs | [2026-12](2026-12.md) |
@@ -222,6 +223,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 136 |
+| [2026-12.md](2026-12.md) | 2026-12 | 137 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
