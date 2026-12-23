@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261223-02 | 2026-12-23 | The last Pillow advisory accepted until 13.1.0 | #security #dependencies #decision #done | [2026-12](2026-12.md) |
 | U-20261223-01 | 2026-12-23 | 1.0.120 released with Pillow 13; the playback check watches the clip | #release #packaging #tests #done | [2026-12](2026-12.md) |
 | U-20261222-28 | 2026-12-22 | Security alerts on, a complexity goal that fits, and a test freed from the clock | #security #codacy #tests #done | [2026-12](2026-12.md) |
 | U-20261222-27 | 2026-12-22 | Codacy's issue list cleared; it never stopped analysing | #codacy #quality #done | [2026-12](2026-12.md) |
@@ -239,6 +240,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 153 |
+| [2026-12.md](2026-12.md) | 2026-12 | 154 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
