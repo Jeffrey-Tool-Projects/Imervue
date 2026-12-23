@@ -1724,6 +1724,7 @@ Time-lapse Video
 - The export asks for MP4, WebM or GIF, how long the drawing takes (or how many times as fast it runs), how long the finished picture stays at the end, the longer side and the frame rate. **Show the brush** draws a ring where the brush is working.
 - **Pace** says how the drawing advances. **Even** goes by how much was drawn, so quick and slow parts of the work move alike. **As it was painted** goes by the time each part took: quick strokes stay quick and slow ones slow, and at a speed of 1× the video runs as fast as you painted. Pauses longer than 2 seconds are cut to 2 seconds.
 - The recording is kept until you start another or close Imervue, so **Export Time-lapse…** can write it again in another size. Imervue asks before it deletes one that was never exported.
+- The video can be as long as the painting took, also many hours. Imervue warns when the disk is running out of space: while recording, before an export that may not fit, and during the export. A recording stops with 512 MB left and is kept until then.
 - The export runs in the background and needs ffmpeg, like the Video Edit tab.
 
 Manga Menu

@@ -32,10 +32,18 @@ FOLDER_PREFIX = "imervue_timelapse_"
 _LOG_NAME = "changes.bin"
 # A crash leaves its folder behind; one untouched this long belongs to nobody.
 _STALE_AFTER_S = 7 * 24 * 3600
-# Recording stops before it fills the disk the system also runs from.
+# Recording stops before it fills the disk the system also runs from, and
+# :attr:`TimelapseStore.low_on_space` says so well before that.
 MIN_FREE_BYTES = 512 * 1024 * 1024
+LOW_FREE_BYTES = 2 * 1024 * 1024 * 1024
+#: The error of a recording that stopped for want of room.
+DISK_ALMOST_FULL = "the disk is almost full"
 _FREE_CHECK_BYTES = 16 * 1024 * 1024
 _OPAQUE = 255
+# How large a picture's JPEG is, in bytes per pixel: measured on a copy this size.
+_DETAIL_SIDE = 1280
+_DETAIL_QUALITY = 90
+_COMMON_DETAIL = 0.4
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +89,15 @@ def changed_box(old: np.ndarray, new: np.ndarray) -> tuple[int, int, int, int] |
     return x, y, int(cols[-1]) - x + 1, int(rows[-1]) - y + 1
 
 
+def picture_detail(rgb: np.ndarray) -> float:
+    """Bytes a pixel of *rgb* takes in a good JPEG: little for flat colours, more for texture."""
+    picture = Image.fromarray(rgb)
+    picture.thumbnail((_DETAIL_SIDE, _DETAIL_SIDE), Image.Resampling.BOX)
+    packed = io.BytesIO()
+    picture.save(packed, format="JPEG", quality=_DETAIL_QUALITY)
+    return packed.tell() / (picture.width * picture.height)
+
+
 def remove_stale_recordings(parent: str | None = None) -> int:
     """Delete recordings a crashed session left behind; returns how many."""
     removed = 0
@@ -102,6 +119,10 @@ class TimelapseStore:
         self._path = self.folder / _LOG_NAME
         self._path.touch()
         self.changes: list[Change] = []
+        #: Whether the disk had little room left when it was last looked at.
+        self.low_on_space = False
+        #: :func:`picture_detail` of the finished canvas, once the recording is complete.
+        self.detail = _COMMON_DETAIL
         self._canvas: np.ndarray | None = None
         self._written = 0
         self._next_free_check = 0
@@ -142,8 +163,10 @@ class TimelapseStore:
     def _write(self, pixels: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int],
                length: float, at: float, brush: BrushMark | None) -> None:
         if self._written >= self._next_free_check:
-            if shutil.disk_usage(self.folder).free < MIN_FREE_BYTES:
-                raise OSError("the disk is almost full")
+            free = shutil.disk_usage(self.folder).free
+            self.low_on_space = free < LOW_FREE_BYTES
+            if free < MIN_FREE_BYTES:
+                raise OSError(DISK_ALMOST_FULL)
             self._next_free_check = self._written + _FREE_CHECK_BYTES
         packed = io.BytesIO()
         Image.fromarray(pixels).save(packed, format="PNG", compress_level=1)
@@ -156,6 +179,8 @@ class TimelapseStore:
 
     def finish(self) -> None:
         """Nothing more is coming: let go of the writer's copy of the canvas."""
+        if self._canvas is not None:
+            self.detail = picture_detail(self._canvas)
         self._canvas = None
 
     # ---- reading ---------------------------------------------------------

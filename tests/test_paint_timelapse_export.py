@@ -97,3 +97,73 @@ def test_a_recording_dropped_during_the_export_goes_afterwards(qapp, store, fold
     assert store.folder.exists() and worker.reads(store)
     worker.run()
     assert (folder / "drawing.mp4").exists() and not store.folder.exists()
+
+
+# --- room on the disk ---------------------------------------------------------------
+
+@pytest.fixture
+def growing(qapp, store, folder, monkeypatch):
+    """An export whose file has 1000 bytes so far, and what it said about the room."""
+    monkeypatch.setattr(te, "_LOOK_EVERY_S", 0.0)
+    worker = te.TimelapseExportWorker(store, str(folder / "drawing.mp4"), _SHORT)
+    partial = folder / "drawing.part"
+    partial.write_bytes(bytes(1000))
+    said: list = []
+    worker.low_space.connect(lambda *sizes: said.append(sizes), Qt.ConnectionType.DirectConnection)
+    return worker, str(partial), said
+
+
+def _free(monkeypatch, value) -> None:
+    monkeypatch.setattr(te, "free_bytes", lambda _folder: value)
+
+
+@pytest.mark.parametrize("free", [None, 3000, 10**12])
+def test_enough_room_says_nothing(growing, monkeypatch, free):
+    worker, partial, said = growing
+    _free(monkeypatch, free)
+    assert worker._room_for_rest(partial, 0.25) is True and said == []
+
+
+def test_a_disk_too_small_for_the_rest_is_told_once(growing, monkeypatch):
+    worker, partial, said = growing
+    monkeypatch.setattr(te, "_HOPELESS_BYTES", 100)
+    _free(monkeypatch, 2999)
+    assert worker._room_for_rest(partial, 0.25) and worker._room_for_rest(partial, 0.25)
+    assert said == [(3000, 2999)]
+
+
+def test_a_disk_all_but_full_ends_the_export(growing, monkeypatch):
+    worker, partial, said = growing
+    _free(monkeypatch, 2999)                      # less than the last reserve as well
+    assert worker._room_for_rest(partial, 0.25) is False and len(said) == 1
+
+
+def test_the_first_moments_and_a_missing_file_tell_nothing(growing, monkeypatch, folder):
+    worker, partial, said = growing
+    _free(monkeypatch, 0)
+    assert worker._room_for_rest(partial, 0.01) is True
+    assert worker._room_for_rest(str(folder / "none.part"), 0.5) is True and said == []
+
+
+def test_the_disk_is_looked_at_now_and_then(growing, monkeypatch):
+    worker, partial, _said = growing
+    monkeypatch.setattr(te, "_LOOK_EVERY_S", 60.0)
+    looks: list = []
+    monkeypatch.setattr(te, "free_bytes", lambda place: looks.append(place))
+    for _frame in range(5):
+        worker._room_for_rest(partial, 0.5)
+    assert len(looks) == 1
+
+
+def test_an_export_without_room_leaves_nothing_behind(qapp, store, folder, monkeypatch):
+    monkeypatch.setattr(te.TimelapseExportWorker, "_room_for_rest", lambda *_args: False)
+    _worker, done = _run(store, folder / "drawing.mp4")
+    assert done == [(False, te.DISK_FULL)] and list(folder.iterdir()) == []
+
+
+@pytest.mark.parametrize(("error", "message"), [
+    ("av_interleaved_write_frame(): No space left on device", te.DISK_FULL),
+    ("Invalid argument", "Invalid argument")])
+def test_a_write_that_found_no_room_is_named(qapp, store, folder, monkeypatch, error, message):
+    monkeypatch.setattr(te.TimelapseExportWorker, "_run_ffmpeg", lambda *_args, **_options: error)
+    assert _run(store, folder / "drawing.mp4")[1] == [(False, message)]

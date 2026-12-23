@@ -1794,6 +1794,7 @@ Zeitraffervideo
 - Beim Export wählen Sie MP4, WebM oder GIF, wie lange das Zeichnen dauert (oder wie viel schneller es abläuft), wie lange das fertige Bild am Ende stehen bleibt, die längere Seite und die Bildrate. **Show the brush** zeichnet einen Ring, wo der Brush gerade arbeitet.
 - **Pace** bestimmt, wie das Video fortschreitet. **Even** richtet sich nach der gezeichneten Menge; schnell und langsam gemalte Teile laufen deshalb im gleichen Tempo. **As it was painted** richtet sich nach der Zeit, die jeder Teil gebraucht hat: Schnelle Striche bleiben schnell, langsame langsam, und bei einer Geschwindigkeit von 1× läuft das Video so schnell, wie Sie gemalt haben. Pausen von mehr als 2 Sekunden werden auf 2 Sekunden gekürzt.
 - Die Aufzeichnung bleibt erhalten, bis Sie eine neue beginnen oder Imervue schließen; mit **Export Time-lapse…** lässt sie sich also noch einmal in anderer Größe ausgeben. Bevor eine nie exportierte Aufzeichnung gelöscht wird, fragt Imervue nach.
+- Das Video kann so lang sein, wie das Malen gedauert hat, auch viele Stunden. Imervue warnt, wenn der Speicherplatz knapp wird: während der Aufzeichnung, vor einem Export, der vielleicht nicht passt, und während des Exports. Bei 512 MB freiem Platz endet die Aufzeichnung; was bis dahin aufgezeichnet wurde, bleibt erhalten.
 - Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
 
 Manga-Menü

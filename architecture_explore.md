@@ -68,30 +68,30 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,004 | 184,401 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,073 |
-| `Imervue/gui/` | 278 | 44,231 |
+| `tests/` | 1,005 | 184,607 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,228 |
+| `Imervue/gui/` | 278 | 44,224 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,681 |
-| `Imervue/multi_language/` | 9 | 18,303 |
+| `Imervue/multi_language/` | 9 | 18,338 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
 | `Imervue/menu/` | 27 | 4,440 |
 | `Imervue/` 根層 | 17 | 2,242 |
 | `Imervue/plugin/` | 24 | 3,526 |
-| `Imervue/system/` | 40 | 4,301 |
+| `Imervue/system/` | 41 | 4,332 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,016 |
-| `plugins/`（19 個外掛） | 94 | 17,107 |
+| `plugins/`（19 個外掛） | 94 | 17,114 |
 | `scripts/`（開發與發佈工具） | 20 | 3,935 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,127** | **379,806** |
+| **總計** | **2,129** | **380,233** |
 
-其中 `Imervue/` 套件本身 1009 檔 / 174,363 行。
+其中 `Imervue/` 套件本身 1010 檔 / 174,577 行。
 
-測試碼與產品碼比約 **0.96 : 1**（184,401 vs 191,470 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（184,607 vs 191,691 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -251,6 +251,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | --- | ---: | --- |
 | `app_paths.py` | 109 | 凍結環境安全的路徑解析（icon / plugins / 設定檔），PyInstaller & Nuitka 都適用 |
 | `clipboard_monitor.py` | 136 | ShareX 式剪貼簿監聽：PrintScreen 截圖 → 自動開啟註解視窗 |
+| `disk_space.py` | 31 | `free_bytes(folder)`：該磁碟的剩餘空間，問不到就是 `None`；`size_text(bytes)`：給人看的容量文字（快取對話框、縮時影片的空間提醒） |
 | `error_report.py` | 199 | 一鍵支援包產生器（本次與上次執行的日誌 `log_files()` + 環境資訊 + 去除個資的設定打包；選單先問存放位置） |
 | `file_association.py` | 252 | 跨平台檔案關聯「用 Imervue 開啟」註冊 / 取消；副檔名即 `formats.STILL_IMAGE_EXTENSIONS`（排序），MIME 用 freedesktop shared-mime-info 的名稱 |
 | `folder_poll.py` | 70 | `FolderPoller`：約每秒讀一次開啟資料夾的修改時間（`folder_signature`），變了就發 `directoryChanged`；取代 `QFileSystemWatcher`，因為任何變更通知 handle 都讓 Windows 不能改名或搬移上層資料夾 |
@@ -309,11 +310,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3600 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3557 | 繁體中文 |
-| `chinese.py` | 3557 | 簡體中文 |
-| `japanese.py` | 3572 | 日文 |
-| `korean.py` | 3577 | 韓文 |
+| `english.py` | 3607 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3564 | 繁體中文 |
+| `chinese.py` | 3564 | 簡體中文 |
+| `japanese.py` | 3579 | 日文 |
+| `korean.py` | 3584 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -655,7 +656,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-278 個檔、44,231 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+278 個檔、44,224 行 —— 全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -850,7 +851,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `preferences_dialog.py`(397) 偏好設定（分區塊加搜尋、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(528) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
 `workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(358) 軟刪除回收桶 ·
-`cache_maintenance_dialog.py`(53) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
+`cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
 
 ### 6.13 `Imervue/menu/`
@@ -888,7 +889,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-251 個檔、49,073 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+251 個檔、49,228 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1005,11 +1006,11 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `timelapse_controller.py` | 450 | `TimelapseController`：File ▸ Time-lapse 選單、狀態列紅點、開始／停止／匯出／捨棄，未匯出的內容刪除前先詢問；`PaintWorkspace.timelapse()` 取用，`confirm_close` 與 `close_tab` 會通知它 |
+| `timelapse_controller.py` | 511 | `TimelapseController`：File ▸ Time-lapse 選單、狀態列紅點、開始／停止／匯出／捨棄，未匯出的內容刪除前先詢問；錄製、匯出前與匯出中磁碟空間快不夠時提醒；`PaintWorkspace.timelapse()` 取用，`confirm_close` 與 `close_tab` 會通知它 |
 | `timelapse_recorder.py` | 201 | `TimelapseRecorder`：訂閱 `watch_damage`，依畫過的長度（對角線 1/100）決定何時擷取；單一寫入執行緒，待寫上限 128 MB；整張變動另有節流 |
-| `timelapse_store.py` | 224 | `TimelapseStore`：暫存資料夾裡只增不改的 `changes.bin`（有變的像素存成 PNG 片段，連同畫了多長與畫在第幾秒）、`replay(stops)` 重播、`acquire`／`release`／`retire` 讓匯出中的資料夾晚點刪；剩不到 512 MB 就停；啟動時清掉遺留資料夾 |
-| `timelapse_video.py` | 259 | 純邏輯：`TimelapseSettings`、`entry_shares`＋`plan_stops`（影格依步調分配：畫過的長度，或實際作畫的時間）、`FrameMaker`（縮放、置中、筆刷圈）、GIF 調色盤、ffmpeg 指令 |
-| `timelapse_export.py` | 75 | `TimelapseExportWorker(FfmpegExportWorker)`：逐格經 stdin 餵給 ffmpeg，不會全部放進記憶體 |
+| `timelapse_store.py` | 249 | `TimelapseStore`：暫存資料夾裡只增不改的 `changes.bin`（有變的像素存成 PNG 片段，連同畫了多長與畫在第幾秒）、`replay(stops)` 重播、`acquire`／`release`／`retire` 讓匯出中的資料夾晚點刪；剩不到 2 GB 先標記 `low_on_space`、不到 512 MB 就停；`detail`（完成圖每像素的 JPEG 大小）供估算影片容量；啟動時清掉遺留資料夾 |
+| `timelapse_video.py` | 284 | 純邏輯：`TimelapseSettings`、`entry_shares`＋`plan_stops`（影格依步調分配：畫過的長度，或實際作畫的時間）、`estimated_bytes`（匯出前估算容量）、`FrameMaker`（縮放、置中、筆刷圈）、GIF 調色盤、ffmpeg 指令 |
+| `timelapse_export.py` | 119 | `TimelapseExportWorker(FfmpegExportWorker)`：逐格經 stdin 餵給 ffmpeg，不會全部放進記憶體；邊寫邊推算剩下的容量，不夠時發 `low_space`，沒救時以 `DISK_FULL` 結束 |
 | `timelapse_dialog.py` | 210 | `TimelapseDialog`：步調、長度與倍速連動、影格率依格式、結果摘要 |
 
 #### 工作區骨架與選單
@@ -1200,7 +1201,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 外掛 | 檔案/行數 | 功用 | 重量級相依 |
 | --- | --- | --- | --- |
 | `safety_review` | 27 / 5,094 | NSFW 偵測與馬賽克（僅生殖器與肛門，**絕不處理乳頭/胸部**）。含手動編輯器、YOLO 資料集匯出、fine-tune 腳本；對話框以 `_dialogs.py` 為對外匯入位置（擁有 Scan All 介面），其餘拆到 `_dialogs_common.py`（`_ensure_deps` 依賴閘門、時間／摘要格式、檢視器重載、`_WorkerHostMixin` 收尾）、`_dialogs_widgets.py`（模式／樣式／範圍／類別設定列與 `_SettingsDialogBase`）、`_dialogs_scan_run.py`（Scan All 鎖定、建 worker、進度與摘要 mixin）、`_dialogs_single.py`／`_dialogs_batch.py`（單張／批次對話框）；手動編輯器 `_manual_dialog.py`（對話框與 `_DetectWorker`）另拆 `_manual_dialog_canvas.py`（畫布狀態與繪製）、`_manual_dialog_input.py`（滑鼠／鍵盤編輯 mixin）、`_manual_dialog_actions.py`（資料集資料夾、YOLO 匯出與套用 mixin）；打碼幾何與繪製集中在 `_censor_core.py`，App 內偵測與凍結環境的 `_runner.py`（以同層檔案載入）共用；`_runner.py` 的 argv 解析在 `_runner_args.py`、批次逐張記帳（輸出路徑、形狀重試/降級、失敗資料夾與 `censor_failed.log`）在 `_runner_batch.py`，同樣以同層檔案載入並由 `_runner` 再匯出；`_workers.py` 留 App 內 `_SingleWorker` / `_BatchWorker` 並再匯出全部 worker 名稱，輸出/失敗路徑在 `_workers_paths.py`，凍結環境的子行程 worker（固定 argv、無 shell，讀 stdout 協定）在 `_workers_subprocess.py`；NudeNet 偵測器一律包成 `_AnyPathDetector`（先 `np.fromfile` + `cv2.imdecode` 解碼再交給它，Windows 上路徑含非 ASCII 字元也讀得到）；存檔一律走 `_censor_core._save_as`（`.tmp` + `os.replace`，覆寫原檔模式失敗也不毀原圖） | nudenet, ultralytics, huggingface_hub |
-| `spanish_translation` | 3 / 2,294 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
+| `spanish_translation` | 3 / 2,301 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
 | `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |

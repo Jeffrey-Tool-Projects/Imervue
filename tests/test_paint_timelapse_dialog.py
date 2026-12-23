@@ -87,8 +87,9 @@ def test_at_1x_the_video_is_as_long_as_the_painting(dialog):
 
 
 @pytest.mark.parametrize(("painting_s", "asked", "speed", "length"), [
-    (3 * 3600.0, 1.0, 3.0, 3600.0),             # three hours do not fit into the longest video
-    (90.0, 500.0, 90.0, 1.0)])                  # nor half a minute into less than a second
+    (3 * 3600.0, 1.0, 1.0, 3 * 3600.0),         # as long as three hours of painting took
+    (200 * 3600.0, 1.0, 2.0, 100 * 3600.0),     # the longest there is
+    (90.0, 500.0, 90.0, 1.0)])                  # and the shortest
 def test_length_and_speed_agree_at_the_ends(qapp, painting_s, asked, speed, length):
     dialog = TimelapseDialog((100, 100), painting_s, TimelapseSettings(), None)
     try:

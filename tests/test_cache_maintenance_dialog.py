@@ -1,25 +1,7 @@
 """Tests for the thumbnail cache maintenance dialog."""
 from __future__ import annotations
 
-import pytest
-
-from Imervue.gui.cache_maintenance_dialog import CacheMaintenanceDialog, _format_bytes
-
-
-@pytest.mark.parametrize(
-    ("size", "expected"),
-    [
-        (0, "0 B"),
-        (1023, "1023 B"),
-        (1024, "1.0 KB"),
-        (2048, "2.0 KB"),
-        (5 * 1024**2, "5.0 MB"),
-        (3 * 1024**3, "3.0 GB"),
-        (5000 * 1024**3, "5000.0 GB"),
-    ],
-)
-def test_format_bytes(size, expected):
-    assert _format_bytes(size) == expected
+from Imervue.gui.cache_maintenance_dialog import CacheMaintenanceDialog
 
 
 class _FakeCache:

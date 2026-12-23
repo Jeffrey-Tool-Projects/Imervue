@@ -91,6 +91,28 @@ def test_recording_stops_before_the_disk_is_full(store, monkeypatch):
     assert store.changes == []
 
 
+@pytest.mark.parametrize(("free", "low"), [
+    (ts.LOW_FREE_BYTES, False), (ts.LOW_FREE_BYTES - 1, True), (ts.MIN_FREE_BYTES, True)])
+def test_a_disk_that_fills_up_is_noticed_before_recording_stops(store, monkeypatch, free, low):
+    monkeypatch.setattr(shutil, "disk_usage", lambda _path: SimpleNamespace(free=free))
+    assert store.append(_canvas(), (0, 0), _SIZE) is True
+    assert store.low_on_space is low
+
+
+def test_texture_has_more_detail_than_flat_colour(store):
+    noise = np.random.default_rng(1).integers(0, 255, (300, 400, 3), dtype=np.uint8)
+    flat = np.full((300, 400, 3), 90, dtype=np.uint8)
+    assert ts.picture_detail(noise) > 10 * ts.picture_detail(flat) > 0
+    store.append(_canvas(), (0, 0), _SIZE)
+    store.finish()
+    assert store.detail == ts.picture_detail(np.full((30, 40, 3), _canvas()[0, 0, 0], np.uint8))
+
+
+def test_a_recording_of_nothing_can_be_finished(store):
+    store.finish()
+    assert store.detail > 0
+
+
 def test_the_painting_time_is_that_of_the_last_change(store):
     assert store.seconds == 0.0
     store.append(_canvas(), (0, 0), _SIZE)

@@ -15,6 +15,7 @@ from Imervue.paint.timelapse_video import (
     FrameMaker,
     TimelapseSettings,
     entry_shares,
+    estimated_bytes,
     plan_stops,
 )
 
@@ -40,13 +41,13 @@ def _picture(data: bytes, size: tuple[int, int] = _SIZE) -> np.ndarray:
 # --- planning ----------------------------------------------------------------------
 
 def test_the_drawing_advances_by_length_not_by_entry():
-    stops = plan_stops([0, 1, 1, 1, 1, 96], 11)
+    stops = plan_stops([0, 1, 1, 1, 1, 96], 11).tolist()
     assert stops[0] == 1 and stops[-1] == 6
     assert stops[1:-1] == [5] * 9           # the four short ones share the first tenth
 
 
 def test_even_steps_give_even_progress():
-    assert plan_stops([0, 10, 10, 10, 10], 5) == [1, 2, 3, 4, 5]
+    assert plan_stops([0, 10, 10, 10, 10], 5).tolist() == [1, 2, 3, 4, 5]
 
 
 @pytest.mark.parametrize(("lengths", "frames", "expected"), [
@@ -57,12 +58,12 @@ def test_even_steps_give_even_progress():
     ([0, 5], 0, [2]),
 ])
 def test_planning_edges(lengths, frames, expected):
-    assert plan_stops(lengths, frames) == expected
+    assert plan_stops(lengths, frames).tolist() == expected
 
 
 def test_the_plan_never_goes_back():
     rng = np.random.default_rng(3)
-    stops = plan_stops(rng.uniform(0, 50, 5000).tolist(), 700)
+    stops = plan_stops(rng.uniform(0, 50, 5000).tolist(), 700).tolist()
     assert len(stops) == 700 and stops == sorted(stops) and stops[-1] == 5000
 
 
@@ -116,6 +117,41 @@ def test_settings_survive_a_round_trip():
     settings = TimelapseSettings(fmt="gif", length_s=12.5, hold_s=0.0, fps=25, side=640,
                                  quality="low", show_brush=True, pace=PACE_PAINTED)
     assert TimelapseSettings.from_dict(settings.to_dict()) == settings
+
+
+def test_a_video_may_take_many_hours():
+    settings = TimelapseSettings.from_dict({"length_s": 30 * 3600.0, "fps": 60})
+    assert settings.length_s == 30 * 3600
+    stops = plan_stops([0.0, 3600.0, 3600.0], 2 * 3600 * 60)
+    assert stops.nbytes < 2_000_000 and (stops[0], stops[-1]) == (1, 3)
+
+
+# --- how large it will be -----------------------------------------------------------
+
+def test_longer_larger_and_better_videos_are_expected_to_need_more(store):
+    store.finish()
+    small = TimelapseSettings(length_s=10, side=0, quality="low")
+    sizes = [estimated_bytes(store, settings) for settings in (
+        small, TimelapseSettings(length_s=10, side=0), TimelapseSettings(length_s=3600, side=0))]
+    assert 0 < sizes[0] < sizes[1] < sizes[2] / 100
+
+
+@pytest.mark.parametrize("fmt", tv.FORMATS)
+def test_a_smaller_video_is_expected_to_need_less(tmp_path, fmt):
+    recording = TimelapseStore(str(tmp_path))
+    recording.append(np.full((1000, 2000, 4), 200, dtype=np.uint8), (0, 0), (2000, 1000))
+    recording.append(np.full((400, 400, 4), 90, dtype=np.uint8), (0, 0), (2000, 1000), length=5)
+    recording.finish()
+    whole, reduced = (estimated_bytes(recording, TimelapseSettings(fmt=fmt, side=side))
+                      for side in (0, 640))
+    assert 0 < reduced < whole / 5
+
+
+def test_a_gif_grows_with_the_drawing_not_with_the_seconds(store):
+    store.finish()
+    short, long = (estimated_bytes(store, TimelapseSettings(fmt="gif", fps=15, length_s=length))
+                   for length in (10, 1000))
+    assert short == long
 
 
 @pytest.mark.parametrize("stored", [{}, {"pace": "sideways"}, {"pace": None}, {"pace": ["even"]}])

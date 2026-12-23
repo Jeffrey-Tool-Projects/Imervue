@@ -11,7 +11,8 @@ from PySide6.QtWidgets import QMainWindow, QMenu, QTabWidget, QWidget
 from Imervue.gui import background_jobs
 from Imervue.paint import timelapse_controller as tc
 from Imervue.paint.document import PaintDocument
-from Imervue.paint.timelapse_store import TimelapseStore
+from Imervue.paint.timelapse_export import DISK_FULL
+from Imervue.paint.timelapse_store import DISK_ALMOST_FULL, TimelapseStore
 from Imervue.paint.timelapse_video import TimelapseSettings
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_LOCKED
@@ -181,11 +182,33 @@ def test_a_full_disk_ends_the_recording_and_says_so(workspace, timelapse):
     _record_something(timelapse, workspace)
     timelapse._recorder.capture()
     timelapse._recorder._writer.submit(lambda: None).result()      # written by now
-    timelapse._recorder.error = "the disk is almost full"
+    timelapse._recorder.error = DISK_ALMOST_FULL
     timelapse._capture_rest()
     assert not timelapse.recording and timelapse.store is not None
     level, text = workspace.toast.shown[-1]
     assert level == "error" and "almost full" in text
+
+
+def test_a_disk_filling_up_is_told_once_for_each_recording(workspace, timelapse, monkeypatch):
+    monkeypatch.setattr(tc, "free_bytes", lambda _folder: 1536 * 1024**2)
+    for _recording in range(2):
+        _record_something(timelapse, workspace)
+        timelapse._recorder.store.low_on_space = True
+        timelapse._capture_rest()
+        timelapse._capture_rest()
+        warnings = [text for level, text in workspace.toast.shown if level == "warning"]
+        assert len(warnings) == 1 and "1.5 GB" in warnings[0] and "512.0 MB" in warnings[0]
+        assert timelapse.recording
+        timelapse.drop()
+        workspace.toast.shown.clear()
+
+
+def test_a_disk_that_cannot_be_asked_is_not_talked_about(workspace, timelapse, monkeypatch):
+    monkeypatch.setattr(tc, "free_bytes", lambda _folder: None)
+    _record_something(timelapse, workspace)
+    timelapse._recorder.store.low_on_space = True
+    timelapse._capture_rest()
+    assert workspace.toast.shown == []
 
 
 def test_a_recording_that_cannot_start(workspace, timelapse, monkeypatch):
@@ -285,12 +308,52 @@ def test_the_export_runs_in_the_background(workspace, stopped, folder, monkeypat
 
 @pytest.mark.parametrize(("message", "level", "words"), [
     (CANCELLED, "info", "cancelled"), (TARGET_LOCKED, "error", "another program"),
-    ("Permission denied", "error", "Permission denied")])
+    (DISK_FULL, "error", "another disk"), ("Permission denied", "error", "Permission denied")])
 def test_an_export_that_failed_keeps_the_recording(workspace, stopped, message, level, words):
     stopped._worker = SimpleNamespace(reads=lambda _store: True)
     stopped._on_exported(False, message)
     assert stopped.unsaved and not stopped.exporting
     assert workspace.toast.shown[-1][0] == level and words in workspace.toast.shown[-1][1]
+
+
+@pytest.fixture
+def chosen(stopped, folder, monkeypatch):
+    """The settings and the place are chosen; what is exported then, and the questions asked."""
+    exported, asked = [], []
+    monkeypatch.setattr(stopped, "_ask_settings", lambda: _SHORT)
+    monkeypatch.setattr(stopped, "_ask_output", lambda _settings: str(folder / "drawing.mp4"))
+    monkeypatch.setattr(stopped, "export_to",
+                        lambda output, _settings: exported.append(output) or True)
+    monkeypatch.setattr(tc, "estimated_bytes", lambda _store, _settings: 2 * 1024**3)
+    return SimpleNamespace(exported=exported, asked=asked)
+
+
+@pytest.mark.parametrize("free", [None, 3 * 1024**3])
+def test_an_export_that_fits_asks_nothing(stopped, chosen, monkeypatch, free):
+    monkeypatch.setattr(tc, "free_bytes", lambda _folder: free)
+    monkeypatch.setattr(tc.QMessageBox, "exec", lambda _box: chosen.asked.append(True))
+    assert stopped.export() is True
+    assert len(chosen.exported) == 1 and chosen.asked == []
+
+
+@pytest.mark.parametrize(("button", "goes"), [("Export Anyway", True), ("Cancel", False)])
+def test_an_export_that_may_not_fit_asks_first(
+        workspace, stopped, chosen, monkeypatch, button, goes):
+    def press(box):
+        chosen.asked.append(box.text())
+        next(b for b in box.buttons() if b.text().replace("&", "") == button).click()
+
+    monkeypatch.setattr(tc, "free_bytes", lambda _folder: 3 * 1024**3 - 1)
+    monkeypatch.setattr(tc.QMessageBox, "exec", press)
+    assert stopped.export() is goes and bool(chosen.exported) is goes
+    assert len(chosen.asked) == 1 and "2.0 GB" in chosen.asked[0] and "3.0 GB" in chosen.asked[0]
+    assert stopped.store is not None and bool(workspace.toast.shown) is not goes
+
+
+def test_a_disk_filling_up_during_the_export_is_told(workspace, stopped):
+    stopped._on_low_space(5 * 1024**3, 1024**3)
+    level, text = workspace.toast.shown[-1]
+    assert level == "warning" and "5.0 GB" in text and "1.0 GB" in text
 
 
 def test_exporting_an_older_recording_does_not_mark_the_new_one(workspace, stopped):
