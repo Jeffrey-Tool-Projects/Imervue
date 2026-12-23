@@ -77,9 +77,8 @@ class TimelapseController(QObject):
         self._canvas = None
         self._document = None
         self._folder, self._stem = "", ""
-        # The stopped recording, its painting time, and whether a video was made of it.
+        # The stopped recording, and whether a video was made of it.
         self._store: TimelapseStore | None = None
-        self._seconds = 0.0
         self._exported = False
         self._worker: TimelapseExportWorker | None = None
         self._percent = 0
@@ -276,7 +275,7 @@ class TimelapseController(QObject):
         self._recorder = self._canvas = self._document = None
         painted = len(recorder.store.changes) > 1
         if painted:
-            self._store, self._seconds, self._exported = recorder.store, recorder.seconds, False
+            self._store, self._exported = recorder.store, False
         else:
             recorder.store.retire()
         self.refresh()
@@ -327,7 +326,7 @@ class TimelapseController(QObject):
 
     def _ask_settings(self) -> TimelapseSettings | None:
         dialog = TimelapseDialog(
-            self._store.canvas_size, self._seconds,
+            self._store.canvas_size, self._store.seconds,
             TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)), self._workspace)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         settings = dialog.settings()

@@ -91,6 +91,14 @@ def test_recording_stops_before_the_disk_is_full(store, monkeypatch):
     assert store.changes == []
 
 
+def test_the_painting_time_is_that_of_the_last_change(store):
+    assert store.seconds == 0.0
+    store.append(_canvas(), (0, 0), _SIZE)
+    store.append(_patch(5, 4), (10, 6), _SIZE, at=2.5)
+    store.append(_patch(5, 4), (10, 6), _SIZE, at=9.0)          # changed nothing
+    assert [change.at for change in store.changes] == [0.0, 2.5] and store.seconds == 2.5
+
+
 def test_a_dropped_recording_is_deleted(store):
     store.retire()
     assert not store.folder.exists()

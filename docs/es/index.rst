@@ -1766,7 +1766,7 @@ Vídeo time-lapse
 - Un punto rojo en la barra de estado indica que la grabación está en marcha. Haga clic en él para parar y exportar, o desmarque la entrada del menú.
 - Solo se graban los cambios, así que las pausas no aparecen. La grabación pertenece a la pestaña donde empezó, y al cerrar esa pestaña termina.
 - Al exportar se elige MP4, WebM o GIF, cuánto dura el dibujo (o cuántas veces más rápido va), cuánto se queda la imagen terminada al final, el lado mayor y los fotogramas por segundo. **Show the brush** dibuja un anillo donde trabaja el pincel.
-- El vídeo avanza según lo que se ha dibujado, no según el reloj, de modo que las partes rápidas y las lentas van al mismo ritmo.
+- **Pace** indica cómo avanza el vídeo. **Even** sigue la cantidad dibujada, de modo que las partes rápidas y las lentas van al mismo ritmo. **As it was painted** sigue el tiempo que llevó cada parte: los trazos rápidos siguen siendo rápidos y los lentos, lentos, y a una velocidad de 1× el vídeo va tan rápido como usted pintó. Las pausas de más de 2 segundos se acortan a 2 segundos.
 - La grabación se conserva hasta que empiece otra o cierre Imervue, así que **Export Time-lapse…** puede volver a escribirla en otro tamaño. Imervue pregunta antes de borrar una que nunca se exportó.
 - La exportación se hace en segundo plano y necesita ffmpeg, igual que la pestaña Video Edit.
 

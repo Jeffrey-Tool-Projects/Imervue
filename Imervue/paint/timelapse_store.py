@@ -1,8 +1,8 @@
 """The recorded changes of a Paint time-lapse, kept in a temporary folder on disk.
 
 A recording is the canvas as it was when it started, then one entry per
-change: the pixels that differ, as a small PNG in one append-only file, and
-how much drawing the change stands for. Hours of painting stay small that
+change: the pixels that differ, as a small PNG in one append-only file, how
+much drawing the change stands for and when it was made. Hours of painting stay small that
 way, and any moment can be rebuilt at the full canvas size by laying the
 changes over each other (:meth:`TimelapseStore.replay`).
 
@@ -49,13 +49,15 @@ class BrushMark:
 
 @dataclass(frozen=True, slots=True)
 class Change:
-    """One recorded change: its pixels in the file, its place and its share of the drawing."""
+    """One recorded change: its pixels in the file, its place, its share of the drawing and
+    the painting time, in seconds since the start, at which it was made."""
 
     offset: int
     size: int
     corner: tuple[int, int]
     canvas: tuple[int, int]
     length: float
+    at: float
     brush: BrushMark | None = None
 
 
@@ -110,8 +112,10 @@ class TimelapseStore:
     # ---- writing ---------------------------------------------------------
 
     def append(self, patch: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int], *,
-               length: float = 0.0, brush: BrushMark | None = None) -> bool:
+               length: float = 0.0, at: float = 0.0, brush: BrushMark | None = None) -> bool:
         """Record RGBA *patch* at *corner* of a ``(width, height)`` *canvas*.
+
+        *length* is how much drawing it stands for, *at* the painting time it was made at.
 
         Returns False, recording nothing, when no pixel changed. The first
         patch, and the first after the canvas changed size, must cover it all.
@@ -121,7 +125,7 @@ class TimelapseStore:
         if self._canvas is None or self._canvas.shape[1::-1] != canvas:
             if (width, height) != canvas:
                 raise ValueError("a new canvas size needs the whole canvas")
-            self._write(paper, (0, 0), canvas, length, brush)
+            self._write(paper, (0, 0), canvas, length, at, brush)
             self._canvas = paper
             return True
         x, y = corner
@@ -131,12 +135,12 @@ class TimelapseStore:
             return False
         dx, dy, w, h = box
         piece = paper[dy:dy + h, dx:dx + w]
-        self._write(piece, (x + dx, y + dy), canvas, length, brush)
+        self._write(piece, (x + dx, y + dy), canvas, length, at, brush)
         view[dy:dy + h, dx:dx + w] = piece
         return True
 
     def _write(self, pixels: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int],
-               length: float, brush: BrushMark | None) -> None:
+               length: float, at: float, brush: BrushMark | None) -> None:
         if self._written >= self._next_free_check:
             if shutil.disk_usage(self.folder).free < MIN_FREE_BYTES:
                 raise OSError("the disk is almost full")
@@ -146,7 +150,8 @@ class TimelapseStore:
         with self._path.open("ab") as log:
             log.write(packed.getbuffer())
         size = packed.tell()
-        self.changes.append(Change(self._written, size, corner, canvas, float(length), brush))
+        self.changes.append(
+            Change(self._written, size, corner, canvas, float(length), float(at), brush))
         self._written += size
 
     def finish(self) -> None:
@@ -159,6 +164,11 @@ class TimelapseStore:
     def canvas_size(self) -> tuple[int, int] | None:
         """``(width, height)`` of the canvas at the end, or None before the first entry."""
         return self.changes[-1].canvas if self.changes else None
+
+    @property
+    def seconds(self) -> float:
+        """The painting time the entries cover: when the last one was made."""
+        return self.changes[-1].at if self.changes else 0.0
 
     def replay(self, stops: Sequence[int]) -> Iterator[np.ndarray]:
         """Yield the canvas as it was after ``stop`` entries, for each rising *stops*.

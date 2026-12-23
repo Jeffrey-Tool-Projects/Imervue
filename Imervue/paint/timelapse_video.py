@@ -1,9 +1,9 @@
 """Turn a recorded Paint time-lapse into the frames and ffmpeg command of a video.
 
-Pure: no Qt and no process. The frames are spaced by how much was drawn, not
-by the clock (:func:`plan_stops`), so the drawing advances evenly however
-fast or slowly each part was painted. They are raw RGB for ffmpeg's input,
-one at a time, so a long video never has to fit in memory.
+Pure: no Qt and no process. The frames are spaced (:func:`plan_stops`) by how
+much was drawn, so the drawing advances evenly however fast or slowly each
+part was painted, or by the painting time, so that it shows. They are raw RGB
+for ffmpeg's input, one at a time, so a long video never has to fit in memory.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from typing import Any
 import numpy as np
 from PIL import Image, ImageDraw
 
-from Imervue.paint.timelapse_store import BrushMark, TimelapseStore
+from Imervue.paint.timelapse_store import BrushMark, Change, TimelapseStore
 from Imervue.video_edit.ffmpeg_command import MUXERS, encoder_args
 from Imervue.video_edit.project import (
     EXTENSIONS,
@@ -28,12 +28,16 @@ from Imervue.video_edit.project import (
 )
 
 __all__ = [
-    "EXTENSIONS", "FORMATS", "FORMAT_GIF", "FORMAT_MP4", "FORMAT_WEBM", "QUALITIES",
-    "FrameMaker", "TimelapseSettings", "default_length", "encode_command", "gif_palette",
-    "output_size", "plan_stops", "rates_for", "video_frames",
+    "EXTENSIONS", "FORMATS", "FORMAT_GIF", "FORMAT_MP4", "FORMAT_WEBM", "PACES", "PACE_EVEN",
+    "PACE_PAINTED", "QUALITIES", "FrameMaker", "TimelapseSettings", "default_length",
+    "encode_command", "entry_shares", "gif_palette", "output_size", "plan_stops", "rates_for",
+    "video_frames",
 ]
 
 FORMATS = (FORMAT_MP4, FORMAT_WEBM, FORMAT_GIF)
+#: The same length of drawing every frame, or the same painting time.
+PACE_EVEN, PACE_PAINTED = "even", "painted"
+PACES = (PACE_EVEN, PACE_PAINTED)
 VIDEO_RATES = (24, 30, 60)
 # GIF counts time in hundredths of a second, and players slow down shorter ones.
 GIF_RATES = (10, 15, 25)
@@ -77,6 +81,7 @@ class TimelapseSettings:
     side: int = 1920
     quality: str = "high"
     show_brush: bool = False
+    pace: str = PACE_EVEN
 
     @property
     def drawing_frames(self) -> int:
@@ -107,6 +112,7 @@ class TimelapseSettings:
             side=data.get("side") if data.get("side") in SIDES else base.side,
             quality=data.get("quality") if data.get("quality") in QUALITIES else base.quality,
             show_brush=data.get("show_brush") is True,
+            pace=data.get("pace") if data.get("pace") in PACES else base.pace,
         )
 
 
@@ -122,19 +128,27 @@ def output_size(canvas: tuple[int, int], side: int) -> tuple[int, int]:
     return width, height
 
 
-def plan_stops(lengths: Sequence[float], frames: int) -> list[int]:
+def entry_shares(changes: Sequence[Change], pace: str) -> list[float]:
+    """What each entry takes of the video: the length drawn, or the painting time until it."""
+    if pace != PACE_PAINTED:
+        return [change.length for change in changes]
+    times = [change.at for change in changes]
+    return [now - before for before, now in zip(times[:1] + times, times, strict=False)]
+
+
+def plan_stops(shares: Sequence[float], frames: int) -> list[int]:
     """How many recorded entries each of *frames* video frames shows.
 
     The first frame is the starting canvas and the last the finished one; in
-    between every frame adds the same length of drawing.
+    between every frame adds the same amount of *shares* (:func:`entry_shares`).
     """
-    if not lengths:
+    if not shares:
         return []
-    drawn = np.cumsum(np.asarray(lengths, dtype=np.float64))
+    drawn = np.cumsum(np.asarray(shares, dtype=np.float64))
     drawn -= drawn[0]
     due = np.linspace(0.0, float(drawn[-1]), max(1, frames))
     stops = np.searchsorted(drawn, due, side="right")
-    stops[-1] = len(lengths)
+    stops[-1] = len(shares)
     return [int(stop) for stop in stops]
 
 
@@ -184,7 +198,7 @@ def _draw_ring(picture: Image.Image, brush: BrushMark, offset: tuple[int, int],
 
 def video_frames(store: TimelapseStore, settings: TimelapseSettings) -> Iterator[bytes]:
     """Every frame of the video in order, the finished picture held at the end."""
-    stops = plan_stops([change.length for change in store.changes], settings.drawing_frames)
+    stops = plan_stops(entry_shares(store.changes, settings.pace), settings.drawing_frames)
     if not stops:
         return
     canvas_size = store.canvas_size

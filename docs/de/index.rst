@@ -1792,7 +1792,7 @@ Zeitraffervideo
 - Ein roter Punkt in der Statusleiste zeigt, dass die Aufzeichnung läuft. Ein Klick darauf beendet sie und führt zum Export; das Häkchen am Menüeintrag zu entfernen beendet sie ebenfalls.
 - Aufgezeichnet werden nur Änderungen, Pausen fehlen also im Video. Die Aufzeichnung gehört zu dem Tab, in dem sie begann; wird er geschlossen, endet sie.
 - Beim Export wählen Sie MP4, WebM oder GIF, wie lange das Zeichnen dauert (oder wie viel schneller es abläuft), wie lange das fertige Bild am Ende stehen bleibt, die längere Seite und die Bildrate. **Show the brush** zeichnet einen Ring, wo der Brush gerade arbeitet.
-- Das Video schreitet nach der gezeichneten Menge fort, nicht nach der Uhr; schnell und langsam gemalte Teile laufen deshalb im gleichen Tempo.
+- **Pace** bestimmt, wie das Video fortschreitet. **Even** richtet sich nach der gezeichneten Menge; schnell und langsam gemalte Teile laufen deshalb im gleichen Tempo. **As it was painted** richtet sich nach der Zeit, die jeder Teil gebraucht hat: Schnelle Striche bleiben schnell, langsame langsam, und bei einer Geschwindigkeit von 1× läuft das Video so schnell, wie Sie gemalt haben. Pausen von mehr als 2 Sekunden werden auf 2 Sekunden gekürzt.
 - Die Aufzeichnung bleibt erhalten, bis Sie eine neue beginnen oder Imervue schließen; mit **Export Time-lapse…** lässt sie sich also noch einmal in anderer Größe ausgeben. Bevor eine nie exportierte Aufzeichnung gelöscht wird, fragt Imervue nach.
 - Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
 

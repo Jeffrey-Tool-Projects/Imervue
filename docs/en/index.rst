@@ -1722,7 +1722,7 @@ Time-lapse Video
 - A red dot in the status bar shows that the recording is running. Click it to stop and export, or untick the menu entry.
 - Only changes are recorded, so pauses are left out. The recording belongs to the tab it was started on, and closing that tab ends it.
 - The export asks for MP4, WebM or GIF, how long the drawing takes (or how many times as fast it runs), how long the finished picture stays at the end, the longer side and the frame rate. **Show the brush** draws a ring where the brush is working.
-- The drawing advances by how much was drawn, not by the clock, so quick and slow parts of the work move at the same pace.
+- **Pace** says how the drawing advances. **Even** goes by how much was drawn, so quick and slow parts of the work move alike. **As it was painted** goes by the time each part took: quick strokes stay quick and slow ones slow, and at a speed of 1× the video runs as fast as you painted. Pauses longer than 2 seconds are cut to 2 seconds.
 - The recording is kept until you start another or close Imervue, so **Export Time-lapse…** can write it again in another size. Imervue asks before it deletes one that was never exported.
 - The export runs in the background and needs ffmpeg, like the Video Edit tab.
 

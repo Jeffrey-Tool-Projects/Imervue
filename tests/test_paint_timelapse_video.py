@@ -9,7 +9,14 @@ from PIL import Image
 
 from Imervue.paint import timelapse_video as tv
 from Imervue.paint.timelapse_store import BrushMark, TimelapseStore
-from Imervue.paint.timelapse_video import FrameMaker, TimelapseSettings, plan_stops
+from Imervue.paint.timelapse_video import (
+    PACE_EVEN,
+    PACE_PAINTED,
+    FrameMaker,
+    TimelapseSettings,
+    entry_shares,
+    plan_stops,
+)
 
 _SIZE = (40, 20)
 _RED, _WHITE = (200, 0, 0), (255, 255, 255)
@@ -59,6 +66,39 @@ def test_the_plan_never_goes_back():
     assert len(stops) == 700 and stops == sorted(stops) and stops[-1] == 5000
 
 
+@pytest.fixture
+def uneven(tmp_path):
+    """Four equal strokes: three in the first second, the last one three seconds long."""
+    recording = TimelapseStore(str(tmp_path))
+    recording.append(np.full((20, 40, 4), 255, dtype=np.uint8), (0, 0), _SIZE)
+    for step, at in enumerate((0.25, 0.5, 1.0, 4.0)):
+        recording.append(np.full((20, 10, 4), (*_RED, 255), dtype=np.uint8), (step * 10, 0),
+                         _SIZE, length=10, at=at)
+    return recording
+
+
+def test_the_even_pace_counts_the_length_and_the_painted_one_the_time(uneven):
+    assert entry_shares(uneven.changes, PACE_EVEN) == [0, 10, 10, 10, 10]
+    assert entry_shares(uneven.changes, PACE_PAINTED) == pytest.approx([0, 0.25, 0.25, 0.5, 3.0])
+
+
+@pytest.mark.parametrize("pace", [PACE_EVEN, PACE_PAINTED])
+def test_nothing_recorded_has_no_shares(pace):
+    assert entry_shares([], pace) == []
+
+
+def test_quick_strokes_stay_quick_and_slow_ones_slow(uneven):
+    """At 1x and 4 frames a second, every frame shows the canvas as it was at that moment."""
+    settings = TimelapseSettings(length_s=4.0, hold_s=0.0, fps=4, side=0, pace=PACE_PAINTED)
+    red = [int((_picture(frame)[0, :, 1] == 0).sum())
+           for frame in tv.video_frames(uneven, settings)]
+    moments = np.linspace(0, 4, 16)
+    assert red == [10 * sum(at <= moment for at in (0.25, 0.5, 1.0, 4.0)) for moment in moments]
+    even = TimelapseSettings(length_s=4.0, hold_s=0.0, fps=4, side=0)
+    halfway = list(tv.video_frames(uneven, even))[8]
+    assert (_picture(halfway)[0, :, 1] == 0).sum() == 20
+
+
 # --- sizes and settings -----------------------------------------------------------
 
 @pytest.mark.parametrize(("canvas", "side", "expected"), [
@@ -74,8 +114,13 @@ def test_output_size(canvas, side, expected):
 
 def test_settings_survive_a_round_trip():
     settings = TimelapseSettings(fmt="gif", length_s=12.5, hold_s=0.0, fps=25, side=640,
-                                 quality="low", show_brush=True)
+                                 quality="low", show_brush=True, pace=PACE_PAINTED)
     assert TimelapseSettings.from_dict(settings.to_dict()) == settings
+
+
+@pytest.mark.parametrize("stored", [{}, {"pace": "sideways"}, {"pace": None}, {"pace": ["even"]}])
+def test_an_unknown_pace_is_the_even_one(stored):
+    assert TimelapseSettings.from_dict(stored).pace == PACE_EVEN
 
 
 @pytest.mark.parametrize("data", [

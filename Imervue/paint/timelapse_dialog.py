@@ -2,7 +2,8 @@
 
 The length and the speed say the same thing in two ways, so changing one
 changes the other: painting for 20 minutes shown in 30 seconds is 40 times
-as fast.
+as fast. The pace says how that time is spent: evenly on every line, or on
+each part as long as it took to paint.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.paint.timelapse_recorder import LONGEST_PAUSE_S
 from Imervue.paint.timelapse_video import (
     FORMAT_GIF,
     FORMAT_MP4,
@@ -24,6 +26,8 @@ from Imervue.paint.timelapse_video import (
     MAX_HOLD_S,
     MAX_LENGTH_S,
     MIN_LENGTH_S,
+    PACE_EVEN,
+    PACE_PAINTED,
     QUALITIES,
     SIDES,
     TimelapseSettings,
@@ -33,7 +37,6 @@ from Imervue.paint.timelapse_video import (
 )
 from Imervue.video_edit.settings_panel import data_combo, select_data
 
-_MAX_SPEED = 100_000.0
 _SLOWEST = 0.1
 
 
@@ -86,7 +89,19 @@ class TimelapseDialog(QDialog):
             (_tr("video_edit_format_gif", "GIF"), FORMAT_GIF),
         ])
         self._length = self._number(MIN_LENGTH_S, MAX_LENGTH_S, " s")
-        self._speed = self._number(_SLOWEST, _MAX_SPEED, "×")
+        # Only speeds a video can be that long or short for, so the two never disagree.
+        slowest = max(_SLOWEST, self._painting_s / MAX_LENGTH_S)
+        self._speed = self._number(slowest, max(slowest, self._painting_s / MIN_LENGTH_S), "×")
+        self._pace = data_combo([
+            (_tr("paint_timelapse_pace_even", "Even"), PACE_EVEN),
+            (_tr("paint_timelapse_pace_painted", "As it was painted"), PACE_PAINTED),
+        ])
+        self._pace.setToolTip(_tr(
+            "paint_timelapse_pace_tip",
+            "Even: every line advances at the same pace.\n"
+            "As it was painted: quick strokes stay quick and slow ones slow. At a speed of 1× "
+            "the video runs as fast as you painted; longer pauses are cut to {seconds} seconds."
+        ).format(seconds=f"{LONGEST_PAUSE_S:g}"))
         self._hold = self._number(0.0, MAX_HOLD_S, " s")
         self._hold.setToolTip(_tr("paint_timelapse_hold_tip",
                                   "How long the finished picture stays at the end."))
@@ -115,6 +130,7 @@ class TimelapseDialog(QDialog):
         form = QFormLayout()
         for key, fallback, widget in (
             ("video_edit_format", "Format:", self._format),
+            ("paint_timelapse_pace", "Pace:", self._pace),
             ("paint_timelapse_length", "Drawing takes:", self._length),
             ("paint_timelapse_speed", "Speed:", self._speed),
             ("paint_timelapse_hold", "Finished picture:", self._hold),
@@ -138,6 +154,7 @@ class TimelapseDialog(QDialog):
     def _show(self, settings: TimelapseSettings) -> None:
         select_data(self._format, settings.fmt)
         self._fill_rates(settings.fps)
+        select_data(self._pace, settings.pace)
         length = default_length(self._painting_s)
         self._length.setValue(length)
         self._speed.setValue(self._painting_s / length)
@@ -160,7 +177,7 @@ class TimelapseDialog(QDialog):
             fmt=self._format.currentData(), length_s=self._length.value(),
             hold_s=self._hold.value(), fps=self._rate.currentData(),
             side=self._side.currentData(), quality=self._quality.currentData(),
-            show_brush=self._brush.isChecked(),
+            show_brush=self._brush.isChecked(), pace=self._pace.currentData(),
         )
 
     # ---- reactions -------------------------------------------------------
