@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLa
 
 from Imervue.image.thumbnail_disk_cache import thumbnail_disk_cache
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.disk_space import size_text
 
 
 class CacheMaintenanceDialog(QDialog):
@@ -31,21 +32,13 @@ class CacheMaintenanceDialog(QDialog):
         size = thumbnail_disk_cache.total_bytes()
         self._size.setText(
             self._lang.get("cache_size", "Cache size: {size}").format(
-                size=_format_bytes(size),
+                size=size_text(size),
             )
         )
 
     def _clear(self) -> None:
         thumbnail_disk_cache.clear()
         self._refresh()
-
-
-def _format_bytes(size: int) -> str:
-    value = float(size)
-    for unit in ("B", "KB", "MB", "GB"):
-        if value < 1024 or unit == "GB":
-            return f"{value:.1f} {unit}" if unit != "B" else f"{int(value)} B"
-        value /= 1024
 
 
 def open_cache_maintenance(parent=None) -> None:

@@ -2,7 +2,8 @@
 
 The controller belongs to the Paint workspace. It starts and stops the
 recorder, shows the recording in the status bar, keeps the finished recording
-until it is exported, replaced or dropped, and asks before one is lost.
+until it is exported, replaced or dropped, and asks before one is lost. It
+also says when a disk runs short of room for the recording or the video.
 
 A recording follows the canvas it was started on: painting on another tab is
 not part of it, and closing its tab ends it.
@@ -22,10 +23,17 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.document_status import document_status
 from Imervue.paint.paint_menu_bar import menu_for
 from Imervue.paint.timelapse_dialog import TimelapseDialog, clock_text
-from Imervue.paint.timelapse_export import TimelapseExportWorker
+from Imervue.paint.timelapse_export import DISK_FULL, TimelapseExportWorker
 from Imervue.paint.timelapse_recorder import TimelapseRecorder
-from Imervue.paint.timelapse_store import BrushMark, TimelapseStore, remove_stale_recordings
-from Imervue.paint.timelapse_video import EXTENSIONS, TimelapseSettings
+from Imervue.paint.timelapse_store import (
+    DISK_ALMOST_FULL,
+    MIN_FREE_BYTES,
+    BrushMark,
+    TimelapseStore,
+    remove_stale_recordings,
+)
+from Imervue.paint.timelapse_video import EXTENSIONS, TimelapseSettings, estimated_bytes
+from Imervue.system.disk_space import free_bytes, size_text
 from Imervue.system.free_names import free_names
 from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
 from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_LOCKED
@@ -38,6 +46,8 @@ logger = logging.getLogger("Imervue.paint.timelapse")
 SETTING_KEY = "paint_timelapse"
 # What is left between the recorder's own steps is captured this soon.
 _CAPTURE_DELAY_MS = 100
+# The size of a video is a guess: ask when the disk has less room than this many of it.
+_ROOM_WANTED = 1.5
 _DOT_PX = 10
 _DOT_GAP_PX = 4
 _DOT_COLOR = "#e5484d"
@@ -77,12 +87,12 @@ class TimelapseController(QObject):
         self._canvas = None
         self._document = None
         self._folder, self._stem = "", ""
-        # The stopped recording, its painting time, and whether a video was made of it.
+        # The stopped recording, and whether a video was made of it.
         self._store: TimelapseStore | None = None
-        self._seconds = 0.0
         self._exported = False
         self._worker: TimelapseExportWorker | None = None
         self._percent = 0
+        self._warned_low = False
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
         self._timer.setInterval(_CAPTURE_DELAY_MS)
@@ -214,6 +224,7 @@ class TimelapseController(QObject):
             self._toast("error", self._stopped_text(str(exc)))
             return False
         self._drop_store()
+        self._warned_low = False
         dispatcher = self._workspace._dispatcher   # noqa: SLF001
         self._canvas = self._workspace.canvas()
         self._canvas.image_loaded.connect(self._follow_document)
@@ -254,7 +265,20 @@ class TimelapseController(QObject):
             return
         if recorder.pending:          # the writer is behind: try again
             self._timer.start()
+        if recorder.store.low_on_space and not self._warned_low:
+            self._warned_low = True
+            self._warn_low_disk(recorder.store)
         self._show_recording()
+
+    def _warn_low_disk(self, store: TimelapseStore) -> None:
+        """The recording goes on, but the disk it is kept on is filling up."""
+        free = free_bytes(store.folder)
+        if free is not None:
+            self._toast("warning", _tr(
+                "paint_timelapse_low_disk",
+                "Only {free} is left on the disk that keeps the recording. It stops at {limit}, "
+                "and what was recorded until then is kept.").format(
+                    free=size_text(free), limit=size_text(MIN_FREE_BYTES)))
 
     def stop(self) -> bool:
         """End the recording and ask how to export it; True when an export started."""
@@ -276,7 +300,7 @@ class TimelapseController(QObject):
         self._recorder = self._canvas = self._document = None
         painted = len(recorder.store.changes) > 1
         if painted:
-            self._store, self._seconds, self._exported = recorder.store, recorder.seconds, False
+            self._store, self._exported = recorder.store, False
         else:
             recorder.store.retire()
         self.refresh()
@@ -300,6 +324,8 @@ class TimelapseController(QObject):
 
     @staticmethod
     def _stopped_text(error: str) -> str:
+        if error == DISK_ALMOST_FULL:
+            error = _tr("paint_timelapse_disk_almost_full", DISK_ALMOST_FULL)
         return _tr("paint_timelapse_stopped",
                    "The time-lapse recording stopped: {error}").format(error=error)
 
@@ -320,14 +346,14 @@ class TimelapseController(QObject):
             return False
         settings = self._ask_settings()
         output = self._ask_output(settings) if settings is not None else ""
-        if not output:
+        if not output or not self._has_room(output, settings):
             self._offer_later()
             return False
         return self.export_to(output, settings)
 
     def _ask_settings(self) -> TimelapseSettings | None:
         dialog = TimelapseDialog(
-            self._store.canvas_size, self._seconds,
+            self._store.canvas_size, self._store.seconds,
             TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)), self._workspace)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         settings = dialog.settings()
@@ -349,6 +375,26 @@ class TimelapseController(QObject):
             path += ext
         return path
 
+    def _has_room(self, output: str, settings: TimelapseSettings) -> bool:
+        """Whether the disk of *output* can take the video, or the user wants to try."""
+        needed, free = estimated_bytes(self._store, settings), free_bytes(Path(output).parent)
+        return free is None or free >= needed * _ROOM_WANTED or self._try_anyway(needed, free)
+
+    def _try_anyway(self, needed: int, free: int) -> bool:
+        box = QMessageBox(
+            QMessageBox.Icon.Warning, _tr("paint_timelapse_room_title", "Low Disk Space"),
+            _tr("paint_timelapse_room_text",
+                "The video may need about {needed}, and the disk it is saved on has {free} "
+                "left.").format(needed=size_text(needed), free=size_text(free)),
+            QMessageBox.StandardButton.Cancel, self._workspace)
+        anyway = box.addButton(_tr("paint_timelapse_room_anyway", "Export Anyway"),
+                               QMessageBox.ButtonRole.AcceptRole)
+        box.setDefaultButton(QMessageBox.StandardButton.Cancel)
+        box.exec()
+        clicked = box.clickedButton()
+        box.deleteLater()
+        return clicked is anyway
+
     def export_to(self, output: str, settings: TimelapseSettings) -> bool:
         """Write the kept recording to *output*; False when there is none or one is running."""
         if self._store is None or self.exporting:
@@ -357,6 +403,7 @@ class TimelapseController(QObject):
         worker = TimelapseExportWorker(self._store, output, settings)
         worker.progress.connect(self._on_progress)
         worker.done.connect(self._on_exported)
+        worker.low_space.connect(self._on_low_space)
         self._worker, self._percent = worker, 0
         job_registry().add(worker, _tr("paint_timelapse_job", "Export time-lapse: {name}")
                            .format(name=Path(output).name), owned=True)
@@ -368,6 +415,13 @@ class TimelapseController(QObject):
         self._percent = percent
         self.refresh()
 
+    def _on_low_space(self, needed: int, free: int) -> None:
+        self._toast("warning", _tr(
+            "paint_timelapse_low_export",
+            "The disk may fill up before the video is done: about {needed} more is needed, and "
+            "{free} is left. Free some space while the export goes on.").format(
+                needed=size_text(needed), free=size_text(free)))
+
     def _on_exported(self, ok: bool, message: str) -> None:
         exported = self._worker
         self._worker = None
@@ -377,6 +431,12 @@ class TimelapseController(QObject):
             self._announce(message)
         elif message == CANCELLED:
             self._toast("info", _tr("video_edit_cancelled", "Export cancelled."))
+        elif message == DISK_FULL:
+            self._toast("error", _tr(
+                "paint_timelapse_export_full",
+                "The export stopped because the disk is full. Free some space, make the video "
+                "shorter or smaller, or save it to another disk."),
+                action=(_export_text(), self.export))
         elif message == TARGET_LOCKED:
             self._toast("error", _tr(
                 "video_edit_target_locked",

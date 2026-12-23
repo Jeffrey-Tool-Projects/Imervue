@@ -106,6 +106,46 @@ def test_pauses_are_left_out_of_the_time(pen):
     assert pen.recorder.seconds == pytest.approx(1.0 + 2.0)
 
 
+def test_every_entry_knows_when_it_was_painted(pen):
+    for now, x in ((1.0, 10), (1.5, 150), (601.5, 280)):      # the last after ten minutes away
+        pen.now = now
+        pen.dab(x, 10, moved=130)
+    pen.recorder.stop()
+    assert [change.at for change in pen.store.changes] == pytest.approx([0.0, 1.0, 1.5, 3.5])
+
+
+def test_an_entry_is_as_late_as_its_last_dab(pen):
+    for now, x in ((0.2, 10), (0.4, 14), (0.9, 18)):
+        pen.now = now
+        pen.dab(x, 10)
+    pen.now = 5.0                         # captured by the timer, long after the pen stopped
+    pen.recorder.capture()
+    pen.recorder.stop()
+    assert pen.store.changes[-1].at == pytest.approx(0.9)
+
+
+def test_clicks_after_the_last_stroke_are_no_painting_time(pen):
+    pen.now = 1.0
+    pen.dab(10, 10)
+    pen.recorder.capture()
+    pen.now = 2.5
+    pen.document.invalidate_composite()   # a layer was clicked: nothing looks different
+    pen.recorder.stop()
+    assert pen.recorder.seconds == pytest.approx(2.5)
+    assert pen.store.seconds == pytest.approx(1.0)
+
+
+def test_the_time_goes_on_with_another_document(pen):
+    pen.now = 1.0
+    pen.dab(10, 10)
+    pen.recorder.capture()
+    other = PaintDocument()
+    other.load_image(np.full((_HEIGHT, _WIDTH, 4), 50, dtype=np.uint8))
+    pen.recorder.watch(other)
+    pen.recorder.stop()
+    assert [change.at for change in pen.store.changes] == pytest.approx([0.0, 1.0, 1.0])
+
+
 def test_changes_gather_while_the_writer_is_behind(pen, monkeypatch):
     monkeypatch.setattr(tr, "_MAX_BACKLOG_BYTES", 0)
     pen.recorder._backlog = 1             # noqa: SLF001 - as if a copy were waiting

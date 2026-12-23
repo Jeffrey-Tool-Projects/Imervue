@@ -1,8 +1,8 @@
 """The recorded changes of a Paint time-lapse, kept in a temporary folder on disk.
 
 A recording is the canvas as it was when it started, then one entry per
-change: the pixels that differ, as a small PNG in one append-only file, and
-how much drawing the change stands for. Hours of painting stay small that
+change: the pixels that differ, as a small PNG in one append-only file, how
+much drawing the change stands for and when it was made. Hours of painting stay small that
 way, and any moment can be rebuilt at the full canvas size by laying the
 changes over each other (:meth:`TimelapseStore.replay`).
 
@@ -32,10 +32,18 @@ FOLDER_PREFIX = "imervue_timelapse_"
 _LOG_NAME = "changes.bin"
 # A crash leaves its folder behind; one untouched this long belongs to nobody.
 _STALE_AFTER_S = 7 * 24 * 3600
-# Recording stops before it fills the disk the system also runs from.
+# Recording stops before it fills the disk the system also runs from, and
+# :attr:`TimelapseStore.low_on_space` says so well before that.
 MIN_FREE_BYTES = 512 * 1024 * 1024
+LOW_FREE_BYTES = 2 * 1024 * 1024 * 1024
+#: The error of a recording that stopped for want of room.
+DISK_ALMOST_FULL = "the disk is almost full"
 _FREE_CHECK_BYTES = 16 * 1024 * 1024
 _OPAQUE = 255
+# How large a picture's JPEG is, in bytes per pixel: measured on a copy this size.
+_DETAIL_SIDE = 1280
+_DETAIL_QUALITY = 90
+_COMMON_DETAIL = 0.4
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,13 +57,15 @@ class BrushMark:
 
 @dataclass(frozen=True, slots=True)
 class Change:
-    """One recorded change: its pixels in the file, its place and its share of the drawing."""
+    """One recorded change: its pixels in the file, its place, its share of the drawing and
+    the painting time, in seconds since the start, at which it was made."""
 
     offset: int
     size: int
     corner: tuple[int, int]
     canvas: tuple[int, int]
     length: float
+    at: float
     brush: BrushMark | None = None
 
 
@@ -79,6 +89,15 @@ def changed_box(old: np.ndarray, new: np.ndarray) -> tuple[int, int, int, int] |
     return x, y, int(cols[-1]) - x + 1, int(rows[-1]) - y + 1
 
 
+def picture_detail(rgb: np.ndarray) -> float:
+    """Bytes a pixel of *rgb* takes in a good JPEG: little for flat colours, more for texture."""
+    picture = Image.fromarray(rgb)
+    picture.thumbnail((_DETAIL_SIDE, _DETAIL_SIDE), Image.Resampling.BOX)
+    packed = io.BytesIO()
+    picture.save(packed, format="JPEG", quality=_DETAIL_QUALITY)
+    return packed.tell() / (picture.width * picture.height)
+
+
 def remove_stale_recordings(parent: str | None = None) -> int:
     """Delete recordings a crashed session left behind; returns how many."""
     removed = 0
@@ -100,6 +119,10 @@ class TimelapseStore:
         self._path = self.folder / _LOG_NAME
         self._path.touch()
         self.changes: list[Change] = []
+        #: Whether the disk had little room left when it was last looked at.
+        self.low_on_space = False
+        #: :func:`picture_detail` of the finished canvas, once the recording is complete.
+        self.detail = _COMMON_DETAIL
         self._canvas: np.ndarray | None = None
         self._written = 0
         self._next_free_check = 0
@@ -110,8 +133,10 @@ class TimelapseStore:
     # ---- writing ---------------------------------------------------------
 
     def append(self, patch: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int], *,
-               length: float = 0.0, brush: BrushMark | None = None) -> bool:
+               length: float = 0.0, at: float = 0.0, brush: BrushMark | None = None) -> bool:
         """Record RGBA *patch* at *corner* of a ``(width, height)`` *canvas*.
+
+        *length* is how much drawing it stands for, *at* the painting time it was made at.
 
         Returns False, recording nothing, when no pixel changed. The first
         patch, and the first after the canvas changed size, must cover it all.
@@ -121,7 +146,7 @@ class TimelapseStore:
         if self._canvas is None or self._canvas.shape[1::-1] != canvas:
             if (width, height) != canvas:
                 raise ValueError("a new canvas size needs the whole canvas")
-            self._write(paper, (0, 0), canvas, length, brush)
+            self._write(paper, (0, 0), canvas, length, at, brush)
             self._canvas = paper
             return True
         x, y = corner
@@ -131,26 +156,31 @@ class TimelapseStore:
             return False
         dx, dy, w, h = box
         piece = paper[dy:dy + h, dx:dx + w]
-        self._write(piece, (x + dx, y + dy), canvas, length, brush)
+        self._write(piece, (x + dx, y + dy), canvas, length, at, brush)
         view[dy:dy + h, dx:dx + w] = piece
         return True
 
     def _write(self, pixels: np.ndarray, corner: tuple[int, int], canvas: tuple[int, int],
-               length: float, brush: BrushMark | None) -> None:
+               length: float, at: float, brush: BrushMark | None) -> None:
         if self._written >= self._next_free_check:
-            if shutil.disk_usage(self.folder).free < MIN_FREE_BYTES:
-                raise OSError("the disk is almost full")
+            free = shutil.disk_usage(self.folder).free
+            self.low_on_space = free < LOW_FREE_BYTES
+            if free < MIN_FREE_BYTES:
+                raise OSError(DISK_ALMOST_FULL)
             self._next_free_check = self._written + _FREE_CHECK_BYTES
         packed = io.BytesIO()
         Image.fromarray(pixels).save(packed, format="PNG", compress_level=1)
         with self._path.open("ab") as log:
             log.write(packed.getbuffer())
         size = packed.tell()
-        self.changes.append(Change(self._written, size, corner, canvas, float(length), brush))
+        self.changes.append(
+            Change(self._written, size, corner, canvas, float(length), float(at), brush))
         self._written += size
 
     def finish(self) -> None:
         """Nothing more is coming: let go of the writer's copy of the canvas."""
+        if self._canvas is not None:
+            self.detail = picture_detail(self._canvas)
         self._canvas = None
 
     # ---- reading ---------------------------------------------------------
@@ -159,6 +189,11 @@ class TimelapseStore:
     def canvas_size(self) -> tuple[int, int] | None:
         """``(width, height)`` of the canvas at the end, or None before the first entry."""
         return self.changes[-1].canvas if self.changes else None
+
+    @property
+    def seconds(self) -> float:
+        """The painting time the entries cover: when the last one was made."""
+        return self.changes[-1].at if self.changes else 0.0
 
     def replay(self, stops: Sequence[int]) -> Iterator[np.ndarray]:
         """Yield the canvas as it was after ``stop`` entries, for each rising *stops*.

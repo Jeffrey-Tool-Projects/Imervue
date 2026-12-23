@@ -57,7 +57,7 @@ def test_a_gif_has_its_own_rates_and_no_quality(dialog):
 
 def test_the_dialog_starts_with_the_given_settings(qapp):
     given = TimelapseSettings(fmt="gif", fps=25, hold_s=1.5, side=960, quality="low",
-                              show_brush=True, length_s=30.0)
+                              show_brush=True, length_s=30.0, pace="painted")
     dialog = TimelapseDialog((1600, 1200), 600.0, given, None)
     try:
         assert dialog.settings() == given
@@ -69,5 +69,31 @@ def test_a_recording_of_no_time_can_still_be_exported(qapp):
     dialog = TimelapseDialog((10, 10), 0.0, TimelapseSettings(), None)
     try:
         assert dialog.settings().length_s == 5
+    finally:
+        dialog.deleteLater()
+
+
+def test_the_pace_is_even_until_another_is_chosen(dialog):
+    assert dialog.settings().pace == "even"
+    _choose(dialog._pace, "painted")
+    assert dialog.settings().pace == "painted" and dialog._length.value() == 30
+    assert "2" in dialog._pace.toolTip() and "{" not in dialog._pace.toolTip()
+
+
+def test_at_1x_the_video_is_as_long_as_the_painting(dialog):
+    _choose(dialog._pace, "painted")
+    dialog._speed.setValue(1)
+    assert dialog.settings().length_s == 600
+
+
+@pytest.mark.parametrize(("painting_s", "asked", "speed", "length"), [
+    (3 * 3600.0, 1.0, 1.0, 3 * 3600.0),         # as long as three hours of painting took
+    (200 * 3600.0, 1.0, 2.0, 100 * 3600.0),     # the longest there is
+    (90.0, 500.0, 90.0, 1.0)])                  # and the shortest
+def test_length_and_speed_agree_at_the_ends(qapp, painting_s, asked, speed, length):
+    dialog = TimelapseDialog((100, 100), painting_s, TimelapseSettings(), None)
+    try:
+        dialog._speed.setValue(asked)
+        assert (dialog._speed.value(), dialog._length.value()) == pytest.approx((speed, length))
     finally:
         dialog.deleteLater()

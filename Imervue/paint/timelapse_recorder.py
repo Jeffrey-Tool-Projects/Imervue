@@ -42,8 +42,8 @@ _SMALL_AREA = 64 * 64
 _DAB_LENGTH = 4.0
 # Whole-canvas copies (undo, a layer change) while the pen is working.
 _WHOLE_INTERVAL_S = 0.25
-# A pause longer than this counts as this long in the painting time.
-_LONGEST_PAUSE_S = 2.0
+#: A pause longer than this counts as this long in the painting time.
+LONGEST_PAUSE_S = 2.0
 # Copies waiting for the writer. Past this, changes gather until it catches up.
 _MAX_BACKLOG_BYTES = 128 * 1024 * 1024
 
@@ -124,7 +124,7 @@ class TimelapseRecorder:
         # Never from a whole-canvas change: its caller may not be done with it.
         if box is not None and self._enough_gathered(box, now):
             self.capture()
-        self.seconds += min(max(0.0, now - self._last_change), _LONGEST_PAUSE_S)
+        self.seconds += min(max(0.0, now - self._last_change), LONGEST_PAUSE_S)
         moved = max(0.0, travel - self._last_travel)
         self._last_change, self._last_travel = now, travel
         if box is None:
@@ -158,7 +158,7 @@ class TimelapseRecorder:
             self._backlog += patch.nbytes
         if patch.shape[1::-1] == self._size:
             self._last_whole = self._clock()
-        job = (patch.copy(), corner, self._size, self._length, self._mark)
+        job = (patch.copy(), corner, self._size, self._length, self.seconds, self._mark)
         self._forget_pending()
         if self._writer is None:
             self._store(*job)
@@ -178,11 +178,11 @@ class TimelapseRecorder:
         return frame[y:y + height, x:x + width], (x, y)
 
     def _store(self, patch: np.ndarray, corner: tuple[int, int], size: tuple[int, int],
-               length: float, mark: BrushMark | None) -> None:
+               length: float, at: float, mark: BrushMark | None) -> None:
         """Writer thread: store one entry; the first failure ends the recording."""
         try:
             if not self.error:
-                self.store.append(patch, corner, size, length=length, brush=mark)
+                self.store.append(patch, corner, size, length=length, at=at, brush=mark)
         except (OSError, ValueError, MemoryError) as exc:
             logger.warning("The time-lapse recording stopped: %s", exc)
             self.error = str(exc) or type(exc).__name__

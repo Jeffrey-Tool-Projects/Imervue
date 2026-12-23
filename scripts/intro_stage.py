@@ -151,7 +151,8 @@ class Stage:
 
     def hold(self, seconds: float, *, still: bool = False,
              during: Callable[[float], None] | None = None) -> None:
-        """Film for *seconds*; *during* gets the share done, ``still`` reuses the last grab."""
+        """Film for *seconds*; *during* is called before each picture with the share done (up to 1),
+        ``still`` reuses the last grab."""
         count = max(1, round(seconds * self.fps))
         for index in range(count):
             if during is not None:

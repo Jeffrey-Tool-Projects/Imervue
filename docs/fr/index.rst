@@ -1785,8 +1785,9 @@ Vidéo en accéléré
 - Un point rouge dans la barre d'état indique que l'enregistrement est en cours. Cliquez dessus pour arrêter et exporter, ou décochez l'entrée du menu.
 - Seuls les changements sont enregistrés : les pauses n'apparaissent pas. L'enregistrement appartient à l'onglet où il a commencé, et fermer cet onglet y met fin.
 - L'export demande MP4, WebM ou GIF, la durée du dessin (ou combien de fois il va plus vite), le temps pendant lequel l'image terminée reste à la fin, le grand côté et la cadence. **Show the brush** dessine un anneau là où travaille le pinceau.
-- La vidéo avance selon la quantité dessinée, et non selon l'horloge : les parties rapides et les parties lentes progressent au même rythme.
+- **Pace** indique comment la vidéo avance. **Even** suit la quantité dessinée : les parties rapides et les parties lentes progressent au même rythme. **As it was painted** suit le temps passé sur chaque partie : les traits rapides restent rapides et les lents restent lents, et à une vitesse de 1× la vidéo va aussi vite que vous avez peint. Les pauses de plus de 2 secondes sont ramenées à 2 secondes.
 - L'enregistrement est conservé jusqu'à ce que vous en commenciez un autre ou fermiez Imervue ; **Export Time-lapse…** peut donc l'écrire de nouveau dans une autre taille. Imervue demande confirmation avant d'en supprimer un qui n'a jamais été exporté.
+- La vidéo peut durer aussi longtemps que la peinture, même de nombreuses heures. Imervue prévient quand l'espace disque vient à manquer : pendant l'enregistrement, avant un export qui risque de ne pas tenir et pendant l'export. L'enregistrement s'arrête quand il reste 512 Mo, et ce qui a été enregistré jusque-là est conservé.
 - L'export se fait en arrière-plan et nécessite ffmpeg, comme l'onglet Video Edit.
 
 Menu Manga
