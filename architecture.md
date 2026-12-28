@@ -542,6 +542,11 @@ Summaries only; `CLAUDE.md` is the source of truth.
 - Suppressions name the tool-specific code with a justification; `.bandit` and `pyproject.toml`
   `[tool.bandit]` stay in sync (CLAUDE.md "Suppressions & Skip Configuration").
 - All deletes batch through `Imervue/system/trash_ops.py` (CLAUDE.md "Environment Gotchas").
+  A caller can supply a `system/deletion_guard.py` guard with the original file and sidecar
+  observations. Reuse it for the entire operation, including fallback. Workers check
+  each entry again before removal or retry. Protected names are reported separately
+  so they cannot become candidates for permanent deletion. The check uses filesystem
+  metadata, which cannot make a later shell operation atomic.
 
 ## 8. When to update this file
 
