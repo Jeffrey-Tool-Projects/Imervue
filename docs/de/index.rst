@@ -1916,6 +1916,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   0–200 % sowie Ein- / Ausblenden. Die Einstellungen bleiben gespeichert, und die Ausgabelänge
   wird angezeigt.
   Bei M4A lässt sich die Lautstärke der ursprünglichen Tonspur einstellen. Beim Wechsel zurück zu MP4 oder WebM gilt wieder die vorherige Einstellung zum Entfernen des Tons.
+  Liegen die Abschnitte weit auseinander, kann der Editor beim Dekodieren ungenutzte Bilder überspringen. Der Ton bleibt auf einer durchgehenden Zeitachse, damit Pausen und Übergänge an der richtigen Stelle bleiben.
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``. Es schreibt eine
   temporäre Datei neben das Ziel und ersetzt das Ziel erst, wenn ffmpeg erfolgreich war, sodass
   ein fehlgeschlagener oder abgebrochener Export nichts zurücklässt; ``Show in Folder`` zeigt

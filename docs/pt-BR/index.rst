@@ -1883,6 +1883,7 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   resolução (nunca ampliada), taxa de quadros, qualidade, remoção do som, volume 0–200 % e fade
   in / out. As configurações são lembradas, e a duração da saída é exibida.
   No formato M4A, ajuste o volume da faixa de áudio original. Ao voltar para MP4 ou WebM, o editor restaura a escolha anterior de manter ou remover o som.
+  Quando os trechos estão distantes, o editor pode pular a decodificação dos quadros que ficam de fora. O áudio permanece em uma única linha do tempo para preservar a duração dos silêncios e a posição dos cortes.
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
   temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
   exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o

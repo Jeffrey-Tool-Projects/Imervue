@@ -1845,6 +1845,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
   out. The settings are remembered, and the output length is shown.
   For M4A, adjust the volume of the source audio. When you switch back to MP4 or WebM, the editor restores your previous choice for removing sound.
+  For cuts far apart, the editor can skip decoding unused video frames. Audio stays on a single timeline so gaps and joins keep their timing.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
   temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
   failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.

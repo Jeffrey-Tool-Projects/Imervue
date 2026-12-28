@@ -49,7 +49,7 @@ Le projet est en développement actif et marqué Pre-Alpha sur PyPI.
 | **Imervue** | Parcourir des dossiers, regarder images et vidéos, noter, trier, étiqueter, rechercher et lancer des traitements par lots |
 | **Modify** | Développer une photo avec des curseurs, des courbes, des LUT et des masques ; la recadrer, la retoucher et l'annoter |
 | **Paint** | Peindre avec des pinceaux et des calques, dessiner des bandes dessinées, animer image par image, ouvrir et enregistrer des PSD |
-| **Video Edit** | Découper une vidéo en segments et l'exporter en MP4, WebM, GIF ou audio |
+| **Video Edit** | Monter une vidéo, prévisualiser même des passages éloignés et exporter en MP4, WebM, GIF ou audio |
 | **Puppet** | Créer le rig d'un personnage 2D et l'animer ; s'ouvre depuis **Tools > Workspaces** |
 | **Desktop Pet** | Installer ce personnage sur votre bureau ; s'ouvre depuis **Tools > Workspaces** |
 

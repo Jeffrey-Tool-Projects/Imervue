@@ -49,7 +49,7 @@ Das Projekt wird aktiv entwickelt und ist auf PyPI als Pre-Alpha gekennzeichnet.
 | **Imervue** | Ordner durchsuchen, Bilder und Videos ansehen, bewerten, aussortieren, taggen, suchen und im Stapel verarbeiten |
 | **Modify** | Ein Foto mit Reglern, Kurven, LUTs und Masken entwickeln; zuschneiden, retuschieren und mit Anmerkungen versehen |
 | **Paint** | Mit Brushes und Layern malen, Comics zeichnen, Frames animieren, PSD öffnen und speichern |
-| **Video Edit** | Ein Video in Segmente schneiden und als MP4, WebM, GIF oder Audio exportieren |
+| **Video Edit** | Videos schneiden, auch weit auseinanderliegende Abschnitte vorab ansehen und als MP4, WebM, GIF oder Audio exportieren |
 | **Puppet** | Eine 2D-Figur riggen und animieren; geöffnet über **Tools > Workspaces** |
 | **Desktop Pet** | Diese Figur auf Ihren Desktop setzen; geöffnet über **Tools > Workspaces** |
 

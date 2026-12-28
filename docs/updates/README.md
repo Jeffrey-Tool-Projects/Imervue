@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-10 | 2026-12-28 | Skip unused video frames between distant cuts | #video #performance #ffmpeg #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-09 | 2026-12-28 | Keep video mute independent of audio-only output | #video #audio #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-08 | 2026-12-28 | Play the edited video before exporting | #video #ffmpeg #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-07 | 2026-12-28 | Keep video switching and cancellation responsive | #video #paint #ffmpeg #done | [2026-12-b](2026-12-b.md) |
@@ -252,6 +253,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 9 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 10 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |
