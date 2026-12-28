@@ -752,6 +752,8 @@ Una imagen eliminada desaparece de la ventana de inmediato, y ``Ctrl + Z`` la re
 Papelera de reciclaje del sistema al cerrar Imervue o al elegir ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, que antes muestra cuántos hay.
 
+En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
+
 Las tarjetas de memoria, las memorias USB y las unidades de red no tienen Papelera de reciclaje. Los archivos
 que elimina allí se conservan hasta que cierra Imervue, que entonces los enumera y pregunta si debe
 eliminarlos de forma permanente.

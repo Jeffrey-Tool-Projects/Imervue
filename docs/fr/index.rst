@@ -754,6 +754,8 @@ Une image supprimée quitte aussitôt la fenêtre, et ``Ctrl + Z`` la ramène. L
 Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, qui indique d'abord combien il y en a.
 
+Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
+
 Une carte mémoire, une clé USB ou un partage réseau n'a pas de Corbeille. Les fichiers que vous y
 supprimez sont conservés jusqu'à la fermeture d'Imervue, qui en affiche alors la liste et demande s'il
 faut les supprimer définitivement.

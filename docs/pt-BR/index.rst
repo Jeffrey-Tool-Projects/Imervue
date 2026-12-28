@@ -742,6 +742,8 @@ Uma imagem excluída some da janela na hora, e ``Ctrl + Z`` a traz de volta. Os 
 Lixeira do sistema quando você fecha o Imervue ou quando escolhe ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, que antes mostra quantos são.
 
+Em ``File`` > ``Recycle Bin``, selecione os itens pendentes para restaurar ou excluir definitivamente. Se a lista for atualizada porque um dos itens selecionados mudou, confira os caminhos e selecione os itens novamente.
+
 Um cartão de memória, um pendrive ou um compartilhamento de rede não tem Lixeira. Os arquivos excluídos
 ali são mantidos até você fechar o Imervue, que então os lista e pergunta se devem ser excluídos
 permanentemente.

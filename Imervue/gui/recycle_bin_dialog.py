@@ -14,19 +14,17 @@ shutdown. Until then a deletion is reversible. This dialog surfaces every
 
 Design notes:
 
-* The dialog reads the live ``undo_stack`` — it doesn't snapshot, so a
-  restore in deep-zoom updates the dialog without surprises if you keep
-  it open.
-* All mutations go through small helpers (``restore_item`` / ``purge_item``)
-  that keep the undo-stack invariants intact: an action's ``deleted_paths``
-  and ``indices`` arrays stay aligned, an action with no paths left is
-  marked ``restored=True`` so ``commit_pending_deletions`` skips it.
+* Each row keeps the original action and the path displayed to the user.
+  A stale selection refreshes the list before any files are affected.
+* ``remove_path_from_action`` keeps ``deleted_paths`` and ``indices`` aligned
+  and marks empty actions restored so shutdown skips them.
 * The list view is read-only; users act on the toolbar / context-menu
   buttons, not by editing rows.
 """
 from __future__ import annotations
 
 import logging
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -127,6 +125,33 @@ def remove_path_from_action(action: dict, path_idx: int) -> tuple[str, int] | No
 # ---------------------------------------------------------------------------
 
 
+@dataclass(frozen=True, slots=True, eq=False)
+class _PendingRow:
+    """Qt copies plain dicts in item data. Keep the original action by identity."""
+
+    action: dict
+    action_idx: int
+    path_idx: int
+    path: str
+    kind: str
+    original_index: int
+
+    def is_current(self, stack: list[dict]) -> bool:
+        """Check the displayed path against its original slot in the live action."""
+        if not 0 <= self.action_idx < len(stack) or stack[self.action_idx] is not self.action:
+            return False
+        mode = "delete_external" if self.kind == "external" else "delete"
+        if (self.action.get("mode") != mode or self.action.get("restored")
+                or self.action.get("committing")):
+            return False
+        paths = self.action.get("deleted_paths", [])
+        if not 0 <= self.path_idx < len(paths) or paths[self.path_idx] != self.path:
+            return False
+        indices = self.action.get("indices", [])
+        index = indices[self.path_idx] if self.path_idx < len(indices) else 0
+        return index == self.original_index
+
+
 class RecycleBinDialog(WorkerHostMixin, QDialog):
     """Lists pending soft-deletions with per-item restore / purge."""
 
@@ -193,50 +218,42 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
 
     def refresh(self) -> None:
         self._tree.clear()
-        for entry in list_pending_entries(self._viewer.undo_stack):
-            path = entry["path"]
-            name = Path(path).name if path else ""
-            item = QTreeWidgetItem([name, path])
-            item.setData(0, Qt.ItemDataRole.UserRole, entry)
+        stack = self._viewer.undo_stack.copy()
+        for entry in list_pending_entries(stack):
+            row = _PendingRow(action=stack[entry["action_idx"]], **entry)
+            item = QTreeWidgetItem([Path(row.path).name if row.path else "", row.path])
+            item.setData(0, Qt.ItemDataRole.UserRole, row)
             self._tree.addTopLevelItem(item)
 
     # ------------------------------------------------------------------
     # Actions
     # ------------------------------------------------------------------
 
-    def _selected_entries(self) -> list[dict]:
-        """Return the selected rows' entry dicts (live, not snapshots)."""
-        items = self._tree.selectedItems()
-        return [it.data(0, Qt.ItemDataRole.UserRole) for it in items]
+    def _selected_entries(self) -> list[_PendingRow]:
+        """Validate the whole selection and pop higher indices first to avoid shifts."""
+        rows = [item.data(0, Qt.ItemDataRole.UserRole) for item in self._tree.selectedItems()]
+        if any(not row.is_current(self._viewer.undo_stack) for row in rows):
+            self.refresh()
+            return []
+        return sorted(rows, key=lambda row: (row.action_idx, row.path_idx), reverse=True)
 
     def _restore_selected(self) -> None:
         entries = self._selected_entries()
         if not entries:
             return
-        # Sort entries from highest path_idx down so popping doesn't shift
-        # earlier ones. Group by action so action_idx stays stable too.
-        for entry in sorted(
-            entries,
-            key=lambda e: (e["action_idx"], e["path_idx"]),
-            reverse=True,
-        ):
+        for entry in entries:
             self._restore_one(entry)
         self.refresh()
 
-    def _restore_one(self, entry: dict) -> None:
-        viewer = self._viewer
-        action_idx = entry["action_idx"]
-        if action_idx >= len(viewer.undo_stack):
-            return
-        action = viewer.undo_stack[action_idx]
-        result = remove_path_from_action(action, entry["path_idx"])
+    def _restore_one(self, entry: _PendingRow) -> None:
+        result = self._detach_entry(entry)
         if result is None:
             return
         path, original_index = result
-        if entry.get("kind") == "external":
+        if entry.kind == "external":
             self._restore_external()
             return
-        images = viewer.model.images
+        images = self._viewer.model.images
         insert_at = max(0, min(original_index, len(images)))
         images.insert(insert_at, path)
         self._reload_thumbnail(path)
@@ -274,20 +291,16 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
         entries = self._selected_entries()
         if not entries:
             return
-        if not self._confirm_purge(len(entries)):
+        if not self._confirm_purge(len(entries)) or self._selected_entries() != entries:
             return
         unlink_paths: list[str] = []
         trash_paths: list[str] = []
-        for entry in sorted(
-            entries,
-            key=lambda e: (e["action_idx"], e["path_idx"]),
-            reverse=True,
-        ):
-            path = self._detach_entry(entry)
-            if not path:
+        for entry in entries:
+            result = self._detach_entry(entry)
+            if not result or not result[0]:
                 continue
-            group = trash_paths if entry.get("kind") == "external" else unlink_paths
-            group.append(path)
+            group = trash_paths if entry.kind == "external" else unlink_paths
+            group.append(result[0])
         if trash_paths:
             self._restore_external()  # re-sync the tree's hidden rows once
         self.refresh()
@@ -307,15 +320,11 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
         )
         return agreed
 
-    def _detach_entry(self, entry: dict) -> str | None:
-        """Pop *entry*'s path out of the undo stack; returns that path."""
-        viewer = self._viewer
-        action_idx = entry["action_idx"]
-        if action_idx >= len(viewer.undo_stack):
+    def _detach_entry(self, entry: _PendingRow) -> tuple[str, int] | None:
+        """Restoring a previous row can trigger callbacks that change the stack."""
+        if not entry.is_current(self._viewer.undo_stack):
             return None
-        result = remove_path_from_action(
-            viewer.undo_stack[action_idx], entry["path_idx"])
-        return result[0] if result is not None else None
+        return remove_path_from_action(entry.action, entry.path_idx)
 
     def _purge_in_background(self, unlink_paths: list[str],
                              trash_paths: list[str]) -> None:

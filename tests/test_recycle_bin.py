@@ -6,7 +6,11 @@ recycle bin — ``_stub_trash`` replaces the shell call for anything external.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
 
 from Imervue.gui.recycle_bin_dialog import (
     list_pending_entries,
@@ -302,6 +306,127 @@ class _MinimalViewer:
         self.add_thumbnail = lambda *a, **kw: None
 
 
+@pytest.fixture
+def selected_bin(qapp, monkeypatch):
+    from Imervue.gui.recycle_bin_dialog import RecycleBinDialog
+
+    viewer = _MinimalViewer()
+    viewer.undo_stack = [
+        {"mode": "delete", "deleted_paths": ["b.png", "d.png"], "indices": [1, 3]},
+        {"mode": "delete_external", "deleted_paths": ["album"]},
+    ]
+    dialog = RecycleBinDialog(viewer)
+    monkeypatch.setattr(dialog, "_reload_thumbnail", Mock())
+    monkeypatch.setattr(dialog, "_restore_external", Mock())
+    monkeypatch.setattr(dialog, "_confirm_purge", Mock(return_value=True))
+    monkeypatch.setattr(dialog, "_purge_in_background", Mock())
+    dialog._tree.selectAll()
+    try:
+        yield dialog
+    finally:
+        dialog.deleteLater()
+
+
+def _change_deletion(stack, change):
+    action = stack[0]
+    if change == "replace":
+        stack[0] = deepcopy(action)
+    elif change == "pop":
+        stack.pop(0)
+    elif change == "shift":
+        action["deleted_paths"].pop(0)
+        action["indices"].pop(0)
+    elif change == "path":
+        action["deleted_paths"][0] = "new.png"
+    elif change == "index":
+        action["indices"][0] = 9
+    elif change == "kind":
+        action["mode"] = "delete_external"
+    else:
+        action[change] = True
+
+
+@pytest.mark.parametrize("when", ["restore", "purge", "confirm"])
+@pytest.mark.parametrize("change", [
+    "replace", "pop", "shift", "path", "index", "kind", "restored", "committing",
+])
+def test_stale_bin_selection_refreshes_without_touching_any_entry(selected_bin, when, change):
+    dialog = selected_bin
+    viewer = dialog._viewer
+    expected = deepcopy(viewer.undo_stack)
+    _change_deletion(expected, change)
+    if when == "confirm":
+        def confirm(_count):
+            _change_deletion(viewer.undo_stack, change)
+            return True
+
+        dialog._confirm_purge.side_effect = confirm
+    else:
+        _change_deletion(viewer.undo_stack, change)
+    if when == "restore":
+        dialog._restore_selected()
+    else:
+        dialog._purge_selected()
+    if when == "confirm":
+        dialog._confirm_purge.assert_called_once_with(3)
+    else:
+        dialog._confirm_purge.assert_not_called()
+    dialog._purge_in_background.assert_not_called()
+    dialog._reload_thumbnail.assert_not_called()
+    dialog._restore_external.assert_not_called()
+    assert not viewer.model.images
+    assert viewer.undo_stack == expected
+    assert not dialog._tree.selectedItems()
+
+
+def test_rebuilt_bin_rows_cannot_reuse_an_earlier_confirmation(selected_bin):
+    dialog = selected_bin
+    original = deepcopy(dialog._viewer.undo_stack)
+
+    def rebuild(_count):
+        dialog.refresh()
+        dialog._tree.selectAll()
+        return True
+
+    dialog._confirm_purge.side_effect = rebuild
+    dialog._purge_selected()
+    dialog._purge_in_background.assert_not_called()
+    assert dialog._viewer.undo_stack == original
+
+
+def test_restoring_one_entry_rechecks_the_next_after_a_tree_callback(selected_bin):
+    dialog = selected_bin
+    stack = dialog._viewer.undo_stack
+    original = deepcopy(stack[0])
+
+    def replace_pending_action():
+        stack[0] = deepcopy(original)
+
+    dialog._restore_external.side_effect = replace_pending_action
+    dialog._restore_selected()
+    assert stack[1]["restored"]
+    assert stack[0] == original
+    assert not dialog._viewer.model.images
+    dialog._reload_thumbnail.assert_not_called()
+
+
+@pytest.mark.parametrize("restore", [True, False])
+def test_current_bin_selection_handles_multiple_actions_and_paths(selected_bin, restore):
+    dialog = selected_bin
+    viewer = dialog._viewer
+    if restore:
+        dialog._restore_selected()
+        assert sorted(viewer.model.images) == ["b.png", "d.png"]
+        dialog._purge_in_background.assert_not_called()
+    else:
+        dialog._purge_selected()
+        dialog._confirm_purge.assert_called_once_with(3)
+        dialog._purge_in_background.assert_called_once_with(["d.png", "b.png"], ["album"])
+        assert not viewer.model.images
+    assert not list_pending_entries(viewer.undo_stack)
+    assert not dialog._tree.topLevelItemCount()
+
+
 class _TrashSpy(list):
     """Flat list of trashed paths that also records each grouped shell call."""
 
@@ -378,7 +503,6 @@ def test_purge_removes_action_from_undo_stack_for_commit(qapp, tmp_path):
     dlg = RecycleBinDialog(viewer)
     dlg._tree.selectAll()
 
-    import pytest
     with pytest.MonkeyPatch.context() as mp:
         mp.setattr(
             QMessageBox, "question",

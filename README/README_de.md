@@ -153,7 +153,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 | `E` / `R` | Im Modify-Tab mit Anmerkungen versehen / im Uhrzeigersinn drehen |
 | `Ctrl+F` / `Ctrl+G` | Nach Namen suchen / zu einer Bildnummer springen |
 | `Ctrl+L` | Zwischen Raster und Liste wechseln |
-| `Delete` / `Ctrl+Z` | Löschen / rückgängig machen. In den Papierkorb kommen die Dateien beim Schließen von Imervue |
+| `Delete` / `Ctrl+Z` | Löschen / rückgängig machen. Vor dem Schließen können Sie einzelne Dateien unter `File` > `Recycle Bin` wiederherstellen |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** listet alle Tasten auf, und unter **File > Keyboard Shortcuts** ändern Sie sie.

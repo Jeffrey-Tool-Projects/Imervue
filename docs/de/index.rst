@@ -756,6 +756,8 @@ Ein gelöschtes Bild verschwindet sofort aus dem Fenster, und ``Ctrl + Z`` holt 
 wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File`` >
 ``Empty Pending Deletions to Recycle Bin`` wählen; dort wird zuerst angezeigt, wie viele es sind.
 
+Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
+
 Speicherkarten, USB-Sticks und Netzlaufwerke haben keinen Papierkorb. Dort gelöschte Dateien bleiben
 erhalten, bis Sie Imervue schließen; dann listet Imervue sie auf und fragt, ob sie endgültig gelöscht
 werden sollen.

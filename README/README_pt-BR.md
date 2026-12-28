@@ -153,7 +153,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 | `E` / `R` | Anotar na aba Modify / girar no sentido horário |
 | `Ctrl+F` / `Ctrl+G` | Pesquisar pelo nome / ir para um número |
 | `Ctrl+L` | Alternar entre grade e lista |
-| `Delete` / `Ctrl+Z` | Excluir / desfazer. Os arquivos vão para a Lixeira quando o Imervue é fechado |
+| `Delete` / `Ctrl+Z` | Excluir / desfazer. Antes de fechar o Imervue, restaure arquivos individuais em `File` > `Recycle Bin` |
 | `Ctrl+Shift+P` | Command Palette (paleta de comandos) |
 
 **Help > Keyboard & Mouse Shortcuts** lista todas as teclas, e **File > Keyboard Shortcuts** permite alterá-las.

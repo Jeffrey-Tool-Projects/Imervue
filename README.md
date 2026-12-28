@@ -153,7 +153,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 | `E` / `R` | Annotate in Modify / rotate clockwise |
 | `Ctrl+F` / `Ctrl+G` | Search by name / go to a number |
 | `Ctrl+L` | Switch between grid and list |
-| `Delete` / `Ctrl+Z` | Delete / undo. The files go to the Recycle Bin when Imervue closes |
+| `Delete` / `Ctrl+Z` | Delete / undo. Before closing Imervue, restore individual files in `File` > `Recycle Bin` |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** lists every key, and **File > Keyboard Shortcuts** changes them.

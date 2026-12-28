@@ -153,7 +153,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 | `E` / `R` | Anotar en Modify / girar en sentido horario |
 | `Ctrl+F` / `Ctrl+G` | Buscar por nombre / ir a un número |
 | `Ctrl+L` | Alternar entre cuadrícula y lista |
-| `Delete` / `Ctrl+Z` | Eliminar / deshacer. Los archivos pasan a la Papelera de reciclaje al cerrar Imervue |
+| `Delete` / `Ctrl+Z` | Eliminar / deshacer. Antes de cerrar Imervue, restaura archivos individuales en `Archivo` > `Papelera de reciclaje` |
 | `Ctrl+Shift+P` | Paleta de comandos |
 
 **Help > Keyboard & Mouse Shortcuts** muestra todas las teclas, y **File > Keyboard Shortcuts** las cambia.

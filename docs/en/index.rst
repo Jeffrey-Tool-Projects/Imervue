@@ -723,6 +723,8 @@ A deleted picture leaves the window at once, and ``Ctrl + Z`` brings it back. Th
 Recycle Bin when you close Imervue, or when you choose ``File`` > ``Empty Pending Deletions to Recycle
 Bin``, which shows how many there are first.
 
+In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
+
 A memory card, USB stick or network share has no Recycle Bin. Files deleted there are kept until you
 close Imervue, which then lists them and asks whether to delete them permanently.
 
