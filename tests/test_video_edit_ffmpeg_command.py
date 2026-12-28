@@ -28,6 +28,7 @@ _SOUND_ONLY = ProbeResult(3000, 0, 0, 0.0, has_video=False, has_audio=True)
 def test_parse_probe_reads_length_size_rate_and_streams():
     probe = fc.parse_probe(_PROBE_TEXT)
     assert probe == ProbeResult(62500, 1920, 1080, 29.97, has_video=True, has_audio=True)
+    assert probe.source_state is None
 
 
 @pytest.mark.parametrize(("rates", "expected"), [

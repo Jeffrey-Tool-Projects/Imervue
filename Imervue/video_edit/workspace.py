@@ -53,6 +53,7 @@ from Imervue.video_edit.ffmpeg_command import (
     same_file,
     snapshot_name,
 )
+from Imervue.video_edit.file_state import FileState, source_file_state, source_matches
 from Imervue.video_edit.project import (
     SETTINGS_KEY,
     Segment,
@@ -71,8 +72,8 @@ from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
-    CANCELLED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker, export_destination,
-    is_empty_output,
+    CANCELLED, SOURCE_CHANGED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker,
+    export_destination, is_empty_output,
 )
 
 logger = logging.getLogger("Imervue.video_edit")
@@ -86,6 +87,9 @@ _STATUS_LINES = 4
 _MIN_SEGMENT_ROWS = 3
 _MAX_SEGMENT_ROWS = 6
 _OPEN_VIDEO = ("video_edit_open", "Open Video…")     # the text's key and its English
+_SOURCE_CHANGED = ("video_edit_source_changed",
+                   "The source video changed or is unavailable. "
+                   "Reopen it before previewing or exporting.")
 
 
 def _tr(key: str, fallback: str) -> str:
@@ -99,12 +103,12 @@ def segment_label(index: int, segment: Segment) -> str:
 
 
 def _ask_replace_cut_list(parent, name: str) -> bool:
-    """Ask before another video replaces the cut list built for *name* (No is the default)."""
+    """Ask before replacing cuts, including when the file at the same path changed."""
     from Imervue.gui.dialog_rows import confirm
+    prompt = _tr("video_edit_replace_text",
+                 "Opening this video will replace the current cut list for {name}. Continue?")
     return confirm(parent, _tr("video_edit_replace_title", "Replace the Cut List?"),
-                   _tr("video_edit_replace_text",
-                       "Opening another video discards the segments you made for {name}.").format(
-                           name=name))
+                   prompt.format(name=name))
 
 
 def video_file_filter() -> str:
@@ -171,6 +175,7 @@ class VideoEditWorkspace(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._current_video = current_video or (lambda: None)
         self._source: str | None = None
+        self._opening_state: FileState | None = None
         self._probe: ProbeResult | None = None
         self._segments: tuple[Segment, ...] = ()
         self._kept_segments: tuple[Segment, ...] = ()   # what cut_lists holds for the source
@@ -421,20 +426,30 @@ class VideoEditWorkspace(QWidget):
         self.load(path)
         return True
 
-    def load(self, path: str) -> None:
-        """Start editing ``path``: preview it, and read its streams with ffmpeg.
-
-        A cut list the user built is replaced only after a Yes; it used to be
-        wiped by Open, "Use Viewer's Video" or the tab's auto-load.
-        """
+    def load(self, path: str, *, reuse_current: bool = False) -> None:
+        """Open a video. Viewer requests can reuse a pending probe or an unchanged file."""
+        path = str(path)
+        same_path = path == self._source
+        if reuse_current and same_path and (self._probe_worker is not None or self.export_running):
+            return
         if self.export_running:
             self._set_status(_tr("video_edit_busy", "Wait for the export to finish."))
             return
-        if self._source and not self._pristine and str(path) != self._source \
+        unsaved = self.save_pending_cuts()
+        state = source_file_state(path)
+        current = (same_path and self._probe is not None
+                   and self._probe.source_state in (None, state))
+        if reuse_current and current:
+            return
+        if self._source and (unsaved is not None or (not self._pristine and not current)) \
                 and not _ask_replace_cut_list(self, Path(self._source).name):
             return
+        if same_path:
+            # QMediaPlayer keeps the old handle when handed the same URL again.
+            self._player.stop()
         self._history.clear()
-        self._source = str(path)
+        self._source = path
+        self._opening_state = state
         self._probe = None
         self._segments = ()
         self._kept_segments = ()
@@ -470,17 +485,27 @@ class VideoEditWorkspace(QWidget):
     def _on_probed(self, path: str, probe: ProbeResult | None, error: str) -> None:
         if path != self._source:
             return
+        # The player may have opened a different file, or the result sat in Qt's queue.
+        if probe is not None and probe.source_state is not None and (
+                probe.source_state != self._opening_state
+                or not source_matches(path, probe.source_state)):
+            probe, error = None, SOURCE_CHANGED
+        self._opening_state = None
         if probe is None:
-            self._set_status(_tr("video_edit_read_failed", "Can't read this video: {error}")
-                             .format(error=error or "?"))
+            if error == SOURCE_CHANGED:
+                self._show_source_changed()
+            else:
+                self._set_status(_tr("video_edit_read_failed", "Can't read this video: {error}")
+                                 .format(error=error or "?"))
             self._refresh()
             return
         self._probe = probe
         status = ""
         if self._pristine:
             from Imervue.video_edit.cut_lists import remembered_cut_list
-            kept = remembered_cut_list(path, self._duration_ms())
+            kept = remembered_cut_list(path, self._duration_ms(), state=probe.source_state)
             if kept:
+                self._kept_segments = kept
                 self._segments, self._pristine = kept, False
                 status = _tr("video_edit_cut_list_restored",
                              "Restored this video's cut list from last time; "
@@ -612,27 +637,28 @@ class VideoEditWorkspace(QWidget):
     def _edit(self, segments: tuple[Segment, ...], *, select: int, pristine: bool = False) -> None:
         if segments != self._segments or pristine != self._pristine:
             self._history.record(self._cut_state())
-        self._segments, self._pristine = segments, pristine
-        self._refresh(select=select)
+        self._apply_cut_state(CutListState(segments, pristine, select))
 
     def undo(self) -> bool:
         """Ctrl+Z: bring back the cut list before the last edit."""
         if not self._can_edit():
             return False
         state = self._history.undo(self._cut_state())
-        return self._apply_history_state(state)
+        return self._apply_cut_state(state)
 
     def redo(self) -> bool:
         """Ctrl+Y / Ctrl+Shift+Z: re-apply the edit undone last."""
         if not self._can_edit():
             return False
         state = self._history.redo(self._cut_state())
-        return self._apply_history_state(state)
+        return self._apply_cut_state(state)
 
-    def _apply_history_state(self, state: CutListState | None) -> bool:
+    def _apply_cut_state(self, state: CutListState | None) -> bool:
         if state is None:
             return False
         self._segments, self._pristine = state.segments, state.pristine
+        if self.save_pending_cuts() is not None:
+            self._show_source_changed()
         self._refresh(select=state.selected)
         return True
 
@@ -720,6 +746,9 @@ class VideoEditWorkspace(QWidget):
         if self._source is None or self._probe is None:
             self._set_status(_tr("video_edit_not_ready", "Open a video first."))
             return None
+        if not source_matches(self._source, self._probe.source_state):
+            self._show_source_changed()
+            return None
         try:
             check_exportable(self._segments, self._settings, self._probe)
         except VideoEditError as exc:
@@ -789,9 +818,14 @@ class VideoEditWorkspace(QWidget):
             self._show_export_error(message)
         self._refresh()
 
+    def _show_source_changed(self) -> None:
+        self._set_status(_tr(*_SOURCE_CHANGED))
+
     def _show_export_error(self, message: str) -> None:
         if message == CANCELLED:
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
+        elif message == SOURCE_CHANGED:
+            self._show_source_changed()
         elif message == TARGET_CHANGED:
             self._set_status(_tr(
                 "video_edit_target_changed",
@@ -846,6 +880,7 @@ class VideoEditWorkspace(QWidget):
         for worker in workers:
             if worker is not None:
                 worker.release(self, cancel=True)
+        self.save_pending_cuts()
         self._player.shutdown()
 
     # ------------------------------------------------------------------
@@ -857,19 +892,20 @@ class VideoEditWorkspace(QWidget):
         self._status.setToolTip(text)
         self._status.setText(text)
 
-    def _keep_cut_list(self) -> None:
-        """Save the cut list for this video, or forget it once back to the whole video."""
-        if self._source is None or self._probe is None or self.export_running:
-            return
+    def save_pending_cuts(self) -> str | None:
+        """Retry a pending edit or reset and return the video path if it remains unsaved."""
         segments = () if self._pristine else self._segments
-        if segments == self._kept_segments:
-            return
+        if segments == self._kept_segments or self._source is None or self._probe is None:
+            return None
         from Imervue.video_edit.cut_lists import remember_cut_list
-        remember_cut_list(self._source, segments)
+        if not remember_cut_list(self._source, segments, expected=self._probe.source_state):
+            return self._source
         self._kept_segments = segments
+        if self._status.text() == _tr(*_SOURCE_CHANGED):
+            self._set_status("")
+        return None
 
     def _refresh(self, *, select: int | None = None) -> None:
-        self._keep_cut_list()
         loaded = self._source is not None
         editable = self._can_edit()
         if self._placeholder.isHidden() != loaded:

@@ -22,6 +22,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 
@@ -41,7 +42,13 @@ from Imervue.video_edit.ffmpeg_command import (
     probe_command,
     progress_fraction,
 )
-from Imervue.video_edit.file_state import ExpectedDestination, FileState, file_state
+from Imervue.video_edit.file_state import (
+    ExpectedDestination,
+    FileState,
+    file_state,
+    source_file_state,
+    source_matches,
+)
 from Imervue.video_edit.project import Segment, VideoExportSettings
 
 logger = logging.getLogger("Imervue.video_edit")
@@ -58,6 +65,7 @@ CANCELLED = "cancelled"
 # done(False, TARGET_LOCKED): the target is open in another program.
 TARGET_LOCKED = "target-locked"
 TARGET_CHANGED = "target-changed"
+SOURCE_CHANGED = "source-changed"
 NO_FFMPEG = "ffmpeg was not found: install imageio-ffmpeg or put ffmpeg on PATH"
 _INCOMPLETE_VIDEO = "Incomplete video: expected "
 _FRAME_COUNT = re.compile(r"frame=\s*([0-9]{1,19})")
@@ -135,7 +143,8 @@ def _install_new(partial: str, output: str, cancelled: Callable[[], bool] | None
 
 def move_into_place(partial: str, output: str, *,
                     expected: ExpectedDestination = ...,
-                    cancelled: Callable[[], bool] | None = None) -> str | None:
+                    cancelled: Callable[[], bool] | None = None,
+                    source_is_current: Callable[[], bool] | None = None) -> str | None:
     """Install only over the expected destination. None means it must still be absent.
 
     Standalone callers can omit the snapshot to guard changes across retries only.
@@ -143,6 +152,9 @@ def move_into_place(partial: str, output: str, *,
     for attempt in range(_MOVE_ATTEMPTS):
         if cancelled and cancelled():
             return CANCELLED
+        # The worker checked on completion, but the input may change during a lock delay.
+        if attempt and source_is_current and not source_is_current():
+            return SOURCE_CHANGED
         try:
             current = file_state(output, follow_symlinks=False)
             if cancelled and cancelled():
@@ -250,14 +262,17 @@ class ProbeWorker(_FfmpegWorker):
         ffmpeg = find_ffmpeg()
         if not ffmpeg:
             return None, NO_FFMPEG
+        before = source_file_state(self._source)
         with self._process(probe_command(ffmpeg, self._source), stdin=subprocess.DEVNULL,
                            stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
                            encoding="utf-8", errors="replace") as proc:
             _, stderr = proc.communicate(timeout=_PROBE_TIMEOUT_S)
+        if before is None or not source_matches(self._source, before):
+            return None, SOURCE_CHANGED
         probe = parse_probe(stderr)
         if not (probe.has_video or probe.has_audio):
             return None, stderr.strip()[-_STDERR_TAIL:]
-        return probe, ""
+        return replace(probe, source_state=before), ""
 
 
 class FfmpegExportWorker(_FfmpegWorker):
@@ -290,8 +305,12 @@ class FfmpegExportWorker(_FfmpegWorker):
     def _cancel_requested(self) -> bool:
         return self.job_state.cancelled or super()._cancel_requested()
 
+    def _source_is_current(self) -> bool:
+        """Only jobs based on a file probe have an input identity to check."""
+        return True
+
     def run(self) -> None:
-        """Install a successful encode only if the destination stayed unchanged."""
+        """Install a successful encode only if both the source and destination still match."""
         partial = partial_path(self._output)
         try:
             if self._cancel_requested():
@@ -301,11 +320,16 @@ class FfmpegExportWorker(_FfmpegWorker):
                 raise CancelledError
             if self._expected is not ... and current != self._expected:
                 error = TARGET_CHANGED
+            elif not self._source_is_current():
+                error = SOURCE_CHANGED
             else:
                 error = self._encode(partial)
+                if not self._source_is_current():
+                    error = SOURCE_CHANGED
             if error is None:
                 error = move_into_place(partial, self._output, expected=current,
-                                        cancelled=self._cancel_requested)
+                                        cancelled=self._cancel_requested,
+                                        source_is_current=self._source_is_current)
         except CancelledError:
             self.abort()
             error = CANCELLED
@@ -370,6 +394,9 @@ class ExportWorker(FfmpegExportWorker):
         self._probe = probe
         self._preview = preview
 
+    def _source_is_current(self) -> bool:
+        return source_matches(self._source, self._probe.source_state)
+
     def _encode(self, partial: str) -> str | None:
         ffmpeg = find_ffmpeg()
         if not ffmpeg:
@@ -391,6 +418,8 @@ class ExportWorker(FfmpegExportWorker):
             graph = Path(directory.name) / "filters.txt"
             graph.write_bytes(command[index + 1].encode("utf-8"))
             retry = [*command[:index], "-/filter_complex", str(graph), *command[index + 2:]]
+            if not self._source_is_current():
+                return SOURCE_CHANGED
             return self._run_export(retry)
         finally:
             with best_effort("remove the temporary ffmpeg filter graph", logger):

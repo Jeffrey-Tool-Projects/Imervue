@@ -12,6 +12,7 @@ import shutil
 import subprocess  # nosec B404
 import sys
 from contextlib import nullcontext
+from dataclasses import replace
 from functools import partial
 from pathlib import Path
 from threading import Event, get_ident
@@ -412,6 +413,32 @@ def test_probe_reports_a_real_clip(qapp, sample_video_clip, pump_until):
     path, probe, error = results[0]
     assert path == sample_video_clip and error == ""
     assert probe.has_video and probe.has_audio and probe.width == 160
+    assert probe.source_state == vw.file_state(path)
+
+
+@pytest.mark.parametrize("when", ["absent", "appeared", "edited", "removed", "cancelled"])
+def test_probe_rejects_a_source_changed_during_read(qapp, tmp_path, monkeypatch, when):
+    source = tmp_path / "clip.mp4"
+    if when not in {"absent", "appeared"}:
+        source.write_bytes(b"original")
+    worker = vw.ProbeWorker(str(source))
+    results = _collect(worker.done)
+
+    def communicate(**_kwargs):
+        if when == "removed":
+            source.unlink()
+        elif when != "absent":
+            source.write_bytes(b"new")
+        if when == "cancelled":
+            worker.abort()
+        return None, "Stream #0:0: Video: h264, 320x240, 25 fps"
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(worker, "_process",
+                        lambda *_a, **_kw: nullcontext(SimpleNamespace(communicate=communicate)))
+    worker.run()
+    expected = vw.CANCELLED if when == "cancelled" else vw.SOURCE_CHANGED
+    assert results == [(str(source), None, expected)]
 
 
 def test_probe_of_a_non_video_reports_an_error(qapp, tmp_path):
@@ -669,6 +696,78 @@ def _mock_export_progress(monkeypatch, lines, *, retry=False):
 
     monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
     monkeypatch.setattr(vw.subprocess, "Popen", launch)
+
+
+@pytest.mark.parametrize("fmt", ["mp4", "m4a"])
+@pytest.mark.parametrize(("when", "runs"), [
+    ("queued", 0), ("unreadable", 0), ("encoding", 1), ("failed", 1), ("cancel", 1),
+    ("before_retry", 1), ("during_retry", 2),
+])
+def test_changed_source_never_replaces_a_destination(
+        qapp, tmp_path, monkeypatch, when, runs, fmt):
+    source, output = tmp_path / "in.mp4", tmp_path / f"out.{fmt}"
+    source.write_bytes(b"source")
+    output.write_bytes(b"previous")
+    probe = replace(_AV, source_state=vw.file_state(source))
+    worker = vw.ExportWorker(str(source), str(output), (Segment(0, 1000),),
+                             VideoExportSettings(fmt=fmt), probe)
+    done, attempts = _collect(worker.done), []
+
+    def encode(command, *_args, **_kwargs):
+        attempts.append(command)
+        if when.endswith("_retry") and "-filter_complex" in command:
+            if when == "before_retry":
+                source.unlink()
+            raise OSError(errno.E2BIG, "argument list too long")
+        Path(command[-1]).write_bytes(b"new")
+        source.write_bytes(b"replacement")
+        if when == "cancel":
+            worker.job_state.request_cancel()
+        return "ffmpeg error" if when == "failed" else None
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(worker, "_run_ffmpeg", encode)
+    if when == "queued":
+        source.unlink()
+    elif when == "unreadable":
+        stat = os.stat
+
+        def check(path, **kwargs):
+            if path == str(source):
+                raise PermissionError("unreadable")
+            return stat(path, **kwargs)
+
+        monkeypatch.setattr(os, "stat", check)
+    worker.run()
+    assert len(attempts) == runs
+    assert output.read_bytes() == b"previous" and not list(tmp_path.glob("*.part"))
+    snapshot = worker.job_state.snapshot()
+    expected = vw.CANCELLED if when == "cancel" else vw.SOURCE_CHANGED
+    assert done == [(False, expected)]
+    assert snapshot.status == ("cancelled" if when == "cancel" else "failed")
+    assert snapshot.items[0].error == expected and not snapshot.items[0].output
+
+
+def test_source_changes_during_a_locked_destination_retry(qapp, tmp_path, monkeypatch):
+    source, output = tmp_path / "in.mp4", tmp_path / "out.mp4"
+    source.write_bytes(b"original")
+    output.write_bytes(b"previous")
+    worker = vw.ExportWorker(str(source), str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), replace(_AV, source_state=vw.file_state(source)))
+    done = _collect(worker.done)
+    install = os.replace
+
+    def locked(partial, target):
+        if source.exists():
+            raise PermissionError("locked on first attempt")
+        install(partial, target)
+
+    _mock_export_progress(monkeypatch, ["frame=25", "progress=end"])
+    monkeypatch.setattr(os, "replace", locked)
+    monkeypatch.setattr(vw.time, "sleep", lambda _delay: source.unlink())
+    worker.run()
+    assert done == [(False, vw.SOURCE_CHANGED)]
+    assert output.read_bytes() == b"previous" and not list(tmp_path.glob("*.part"))
 
 
 @pytest.mark.parametrize("queued", [False, True])

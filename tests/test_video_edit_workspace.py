@@ -7,6 +7,7 @@ ffmpeg generates and probe it on the real worker thread.
 from __future__ import annotations
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
@@ -18,10 +19,11 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton, QScrollArea
 from shiboken6 import isValid
 
-from Imervue.gui import background_jobs
+from Imervue.gui import background_jobs, close_guard, dialog_rows
 from Imervue.user_settings.user_setting_dict import user_setting_dict
-from Imervue.video_edit import workspace as vw
+from Imervue.video_edit import cut_lists, workspace as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
+from Imervue.video_edit.file_state import file_state
 from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
 from Imervue.video_edit.segment_history import MAX_STEPS, CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import select_data
@@ -29,6 +31,17 @@ from Imervue.video_edit.trim_dialog import TrimDialog
 from Imervue.video_edit.workspace import VideoEditWorkspace
 
 _PROBE = ProbeResult(3000, 160, 120, 25.0, has_video=True, has_audio=True)
+
+
+@pytest.fixture(autouse=True)
+def _export_jobs(qapp, monkeypatch):
+    """Keep simulated exports, including workers never started, out of later close checks."""
+    registry = background_jobs.JobRegistry()
+    monkeypatch.setattr(qapp, "_imervue_jobs", registry, raising=False)
+    yield
+    registry.drain()
+    registry.poll()
+    registry.deleteLater()
 
 
 @pytest.fixture(autouse=True)
@@ -493,6 +506,226 @@ def test_a_late_probe_for_another_file_is_ignored(workspace, tmp_path):
     workspace.load(str(tmp_path / "b.mp4"))
     workspace._on_probed(str(tmp_path / "a.mp4"), ProbeResult(9000, 1, 1, 1.0, True, True), "")  # noqa: SLF001
     assert workspace.segments == (Segment(0, 3000),)
+
+
+@pytest.fixture
+def stamped_source(workspace, tmp_path, monkeypatch):
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"original")
+
+    def probe(path):
+        workspace._on_probed(path, replace(_PROBE, source_state=file_state(path)), "")
+
+    monkeypatch.setattr(workspace._player, "open", lambda *_a, **_kw: None)
+    monkeypatch.setattr(workspace, "_start_probe", probe)
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_source_changed",
+                        "Reopen the source.")
+    workspace.load(str(source))
+    return source
+
+
+@pytest.mark.parametrize("queued", [False, True])
+def test_probe_rejects_a_change_before_the_gui_receives_it(
+        workspace, stamped_source, monkeypatch, queued):
+    result = workspace.probe if queued else None
+    monkeypatch.setattr(workspace, "_start_probe", lambda path: None)
+    workspace.load(str(stamped_source))
+    stamped_source.write_bytes(b"replacement")
+    workspace._on_probed(str(stamped_source), result, "" if queued else vw.SOURCE_CHANGED)
+    assert workspace.probe is None and not workspace.segments
+    assert not workspace._export_button.isEnabled() and not workspace._preview_button.isEnabled()
+    assert workspace._status.text() == "Reopen the source."
+
+
+def test_replacement_between_opening_the_player_and_starting_the_probe_requires_retry(
+        workspace, stamped_source, monkeypatch):
+    def open_then_replace(*_args, **_kwargs):
+        stamped_source.write_bytes(b"replacement")
+
+    monkeypatch.setattr(workspace._player, "open", open_then_replace)
+    workspace.load(str(stamped_source))
+    assert workspace.probe is None and workspace._status.text() == "Reopen the source."
+    monkeypatch.setattr(workspace._player, "open", lambda *_a, **_kw: None)
+    workspace.load(str(stamped_source))
+    assert workspace.probe.source_state == file_state(stamped_source)
+
+
+def test_changed_source_blocks_preview_and_export_without_losing_cuts_or_undo(
+        workspace, stamped_source, monkeypatch):
+    from Imervue.video_edit.preview_dialog import EditPreviewDialog
+    monkeypatch.setattr(EditPreviewDialog, "_start", lambda _self: None)
+    monkeypatch.setattr(EditPreviewDialog, "exec", lambda _self: pytest.fail("preview started"))
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: pytest.fail("save dialog"))
+    _add_range(workspace, 100, 500, monkeypatch)
+    saved = user_setting_dict[cut_lists.CUT_LISTS_KEY]
+    original = workspace.segments
+    stamped_source.unlink()
+    assert not workspace.preview_edit() and workspace._status.text() == "Reopen the source."
+    workspace._set_status("")
+    workspace.choose_export()
+    assert not workspace.export_running and workspace._status.text() == "Reopen the source."
+    assert workspace.duplicate_selected()
+    assert workspace._kept_segments == original and workspace.undo()
+    workspace.reset_segments()
+    assert workspace._kept_segments == original and workspace.undo()
+    assert workspace.segments == original and user_setting_dict[cut_lists.CUT_LISTS_KEY] is saved
+
+
+def test_reopening_a_changed_path_asks_before_replacing_the_cuts_and_player(
+        workspace, stamped_source, monkeypatch):
+    events = []
+    monkeypatch.setattr(workspace._player, "stop", lambda: events.append("stop"))
+    monkeypatch.setattr(workspace._player, "open", lambda *_a, **_kw: events.append("open"))
+    monkeypatch.setattr(vw, "_ask_replace_cut_list",
+                        lambda _parent, name: events.append(name) or False)
+    _add_range(workspace, 100, 500, monkeypatch)
+    workspace.load(str(stamped_source))
+    assert events == ["stop", "open"] and workspace.segments == (Segment(100, 500),)
+    events.clear()
+    stamped_source.write_bytes(b"replacement")
+    workspace.load(str(stamped_source))
+    assert events == [stamped_source.name] and workspace.segments == (Segment(100, 500),)
+    monkeypatch.setattr(vw, "_ask_replace_cut_list", lambda *_: True)
+    workspace.load(str(stamped_source))
+    assert events == [stamped_source.name, "stop", "open"]
+    assert workspace.segments == (Segment(0, 3000),) and not workspace.undo()
+    assert workspace.probe.source_state == file_state(stamped_source)
+
+
+@pytest.fixture
+def offline_cut(workspace, stamped_source, monkeypatch):
+    _add_range(workspace, 100, 500, monkeypatch)
+    monkeypatch.setattr(vw, "_ask_replace_cut_list", lambda *_: pytest.fail("same source"))
+    return stamped_source.rename(stamped_source.with_name("away.mp4"))
+
+
+_OFFLINE_EDITS = (VideoEditWorkspace.duplicate_selected, VideoEditWorkspace.reset_segments,
+                  VideoEditWorkspace.remove_selected)
+
+
+@pytest.mark.parametrize("edit", _OFFLINE_EDITS)
+def test_cancelling_close_preserves_offline_edits_until_undo_or_reconnection(
+        workspace, stamped_source, offline_cut, monkeypatch, edit):
+    asked = []
+    monkeypatch.setattr(dialog_rows, "confirm_paths",
+                        lambda _w, _title, _text, paths, _label: asked.append(paths) or False)
+    window = SimpleNamespace(_video_edit=workspace)
+    other = stamped_source.with_name("other.mp4")
+    other.write_bytes(b"other")
+    assert cut_lists.remember_cut_list(str(other), (Segment(900, 1300),))
+    saved = user_setting_dict[cut_lists.CUT_LISTS_KEY]
+    edit(workspace)
+    edited = workspace.segments
+    assert not close_guard.confirm_close_work(window, last_window=False)
+    assert workspace.segments == edited and user_setting_dict[cut_lists.CUT_LISTS_KEY] is saved
+    assert workspace.undo() and workspace.segments == (Segment(100, 500),)
+    assert close_guard.confirm_close_work(window, last_window=False)
+    assert workspace.redo() and workspace.segments == edited
+    offline_cut.rename(stamped_source)
+    assert close_guard.confirm_close_work(window, last_window=False)
+    retried = user_setting_dict[cut_lists.CUT_LISTS_KEY]
+    assert close_guard.confirm_close_work(window, last_window=False)
+    assert user_setting_dict[cut_lists.CUT_LISTS_KEY] is retried
+    assert asked == [[str(stamped_source)]]
+    expected = edited if edit is VideoEditWorkspace.duplicate_selected else ()
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == expected
+    assert cut_lists.remembered_cut_list(str(other), 3000) == (Segment(900, 1300),)
+
+
+def test_quit_anyway_keeps_pending_cuts_if_closing_is_interrupted(
+        workspace, stamped_source, offline_cut, monkeypatch):
+    window = SimpleNamespace(_video_edit=workspace)
+    replies = iter((True, False))
+    monkeypatch.setattr(dialog_rows, "confirm_paths", lambda *_: next(replies))
+    assert workspace.duplicate_selected()
+    stamped_source.write_bytes(b"replacement")
+    assert close_guard.confirm_close_work(window, last_window=False)
+    assert not close_guard.confirm_close_work(window, last_window=False)
+    offline_cut.replace(stamped_source)
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == (Segment(100, 500),)
+    workspace.shutdown()
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == (Segment(100, 500),) * 2
+
+
+@pytest.mark.parametrize("edit", _OFFLINE_EDITS)
+def test_reopening_the_returned_file_keeps_edits_made_while_away(
+        workspace, stamped_source, offline_cut, edit):
+    edit(workspace)
+    expected = (Segment(100, 500),) * 2 if edit is VideoEditWorkspace.duplicate_selected else ()
+    offline_cut.rename(stamped_source)
+    workspace.load(str(stamped_source))
+    assert workspace.segments == (expected or (Segment(0, 3000),))
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == expected
+
+
+@pytest.mark.parametrize("action", ["viewer", "reuse", "switch", "shutdown"])
+def test_retry_pending_edits_before_reusing_or_leaving_the_video(
+        workspace, stamped_source, offline_cut, monkeypatch, action):
+    assert workspace.duplicate_selected()
+    original = str(offline_cut.rename(stamped_source))
+    if action == "viewer":
+        monkeypatch.setattr(workspace, "_current_video", lambda: original)
+        assert workspace.load_viewer_video()
+    elif action == "reuse":
+        workspace.load(original, reuse_current=True)
+    elif action == "switch":
+        monkeypatch.setattr(vw, "_ask_replace_cut_list", lambda *_: True)
+        other = stamped_source.with_name("other.mp4")
+        other.write_bytes(b"other")
+        workspace.load(str(other))
+        assert workspace.source == str(other)
+    else:
+        workspace.shutdown()
+    assert cut_lists.remembered_cut_list(original, 3000) == (Segment(100, 500),) * 2
+    if action == "reuse":
+        assert workspace._status.text() == ""
+        assert workspace.undo() and workspace.segments == (Segment(100, 500),)
+
+
+@pytest.mark.parametrize("edit", _OFFLINE_EDITS)
+def test_declining_a_reload_when_the_save_still_fails_keeps_the_edit_and_undo(
+        workspace, stamped_source, offline_cut, monkeypatch, edit):
+    edit(workspace)
+    edited = workspace.segments
+    offline_cut.rename(stamped_source)
+    monkeypatch.setattr(cut_lists, "source_file_state", lambda _path: None)
+    asked = []
+    monkeypatch.setattr(vw, "_ask_replace_cut_list",
+                        lambda _parent, name: asked.append(name) or False)
+    workspace.load(str(stamped_source))
+    assert asked == [stamped_source.name] and workspace.segments == edited
+    assert workspace.undo() and workspace.segments == (Segment(100, 500),)
+
+
+def test_changed_source_warns_on_edit_without_overwriting_export_results(
+        workspace, stamped_source, monkeypatch):
+    _add_range(workspace, 100, 500, monkeypatch)
+    before = stamped_source.stat()
+    os.utime(stamped_source, (before.st_atime, before.st_mtime + 10))
+    assert workspace.duplicate_selected()
+    assert workspace._status.text() == "Reopen the source."
+    workspace._on_exported(False, "disk full")
+    assert workspace._status.text() == "Export failed: disk full"
+    workspace._on_exported(True, "out.mp4")
+    os.utime(stamped_source, ns=(before.st_atime_ns, before.st_mtime_ns))
+    workspace.load(str(stamped_source), reuse_current=True)
+    assert workspace._status.text() == "Saved out.mp4"
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == (Segment(100, 500),) * 2
+
+
+def test_reset_cannot_erase_the_originals_saved_cuts_after_replacement(
+        workspace, stamped_source, offline_cut, monkeypatch):
+    saved = user_setting_dict[cut_lists.CUT_LISTS_KEY]
+    workspace.reset_segments()
+    stamped_source.write_bytes(b"replacement")
+    asked = []
+    monkeypatch.setattr(vw, "_ask_replace_cut_list",
+                        lambda _parent, name: asked.append(name) or True)
+    workspace.load(str(stamped_source))
+    assert asked == [stamped_source.name]
+    assert user_setting_dict[cut_lists.CUT_LISTS_KEY] is saved
+    offline_cut.replace(stamped_source)
+    assert cut_lists.remembered_cut_list(str(stamped_source), 3000) == (Segment(100, 500),)
 
 
 @pytest.fixture
@@ -985,6 +1218,16 @@ def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
     assert "open in another program" in workspace._status.text()   # noqa: SLF001
     workspace._on_exported(False, "disk full")                 # noqa: SLF001
     assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001
+
+
+def test_source_changes_during_export_are_translated(
+        workspace, queued_export, stamped_source, tmp_path):
+    assert workspace.export_to(str(tmp_path / "out.mp4"))
+    worker, = queued_export
+    stamped_source.unlink()
+    worker.run()
+    assert workspace._status.text() == "Reopen the source."
+    assert workspace._last_output is None and not workspace.export_running
 
 
 def test_a_changed_target_offers_a_new_name_without_announcing_success(workspace):

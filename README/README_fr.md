@@ -130,7 +130,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 ![L'onglet Video Edit avec deux segments sur la chronologie](../Description/Images/en/video.webp)
 
-- Raccourcissez, coupez, dupliquez ou déplacez les segments. Modifiez la vitesse, la taille, la rotation et le volume sans toucher au fichier source.
+- Raccourcissez, coupez, dupliquez ou déplacez les segments. Modifiez la vitesse, la taille, la rotation et le volume sans toucher au fichier source. Rouvrez la vidéo d’origine sans la modifier pour retrouver la liste de coupes.
 - Appuyez sur `P` pour revoir le montage ou accéder à une coupe. Les interruptions de la piste audio sont lues en silence.
 - Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche.
 - Sous Windows, prévisualisez et exportez des centaines de coupes. Les passages courts gardent leur durée, même sur une image fixe.

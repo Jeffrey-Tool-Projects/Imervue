@@ -85,9 +85,7 @@ class MainWindowFeatureTabsMixin:
     def edit_video(self, path: str) -> None:
         """Open *path* in the Video Edit tab (right-click "Edit Video", or a drop on that tab)."""
         self._main_tabs.setCurrentWidget(self._video_page)
-        workspace = self.video_edit_workspace
-        if workspace.source != str(path):
-            workspace.load(str(path))
+        self.video_edit_workspace.load(str(path), reuse_current=True)
 
     def video_tab_is_current(self) -> bool:
         """Whether the Video Edit tab is the one showing."""

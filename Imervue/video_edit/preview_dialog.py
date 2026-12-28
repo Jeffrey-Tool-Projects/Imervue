@@ -32,7 +32,7 @@ from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.preview_plan import PreviewPlan, output_timeline, preview_plan
 from Imervue.video_edit.project import Segment, VideoExportSettings, format_time_ms
 from Imervue.video_edit.timeline_widget import TimelineWidget
-from Imervue.video_edit.workers import ExportWorker, is_empty_output
+from Imervue.video_edit.workers import SOURCE_CHANGED, ExportWorker, is_empty_output
 
 _CUT_LEAD_MS = 2000
 _END_LEAD_MS = 5000
@@ -200,6 +200,14 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
 
     def _fail(self, error: str) -> None:
         self._progress.hide()
+        if error == SOURCE_CHANGED:
+            message = _tr(
+                "video_edit_source_changed",
+                "The source video changed or is unavailable. "
+                "Reopen it before previewing or exporting.")
+            self._message.setText(message)
+            self._message.setToolTip(message)
+            return
         text = _tr("video_edit_preview_error", "Can't preview this edit. {error}")
         detail = error.strip()[-400:]
         if is_empty_output(error):

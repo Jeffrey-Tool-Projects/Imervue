@@ -27,3 +27,16 @@ def file_state(path: str | os.PathLike[str], *, follow_symlinks: bool = True) ->
     except FileNotFoundError:
         return None
     return FileState(info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+
+
+def source_file_state(path: str | os.PathLike[str]) -> FileState | None:
+    """Follow the source as ffmpeg does. An unreadable file cannot be verified."""
+    try:
+        return file_state(path)
+    except (OSError, ValueError):
+        return None
+
+
+def source_matches(path: str, expected: FileState | None) -> bool:
+    """Compare a probed file, leaving stream-only results without a stamp usable."""
+    return expected is None or source_file_state(path) == expected

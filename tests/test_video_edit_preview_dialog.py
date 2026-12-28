@@ -1,6 +1,7 @@
 """Exercise edited playback, timeline navigation and cancellation with a temporary output."""
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from threading import Event
 
@@ -12,6 +13,7 @@ from Imervue.gui.background_jobs import job_registry
 from Imervue.plugin.worker_retirement import drain_retiring_workers
 from Imervue.video_edit import preview_dialog as pd
 from Imervue.video_edit.ffmpeg_command import ProbeResult
+from Imervue.video_edit.file_state import file_state
 from Imervue.video_edit.project import Segment, VideoExportSettings
 from Imervue.video_edit.workers import ExportWorker
 
@@ -24,8 +26,8 @@ _DEFAULTS = VideoExportSettings()
 def preview(qapp, pump_until):
     instances = []
 
-    def make(source="clip.mp4", cuts=_WHOLE, settings=_DEFAULTS):
-        dialog = pd.EditPreviewDialog(source, cuts, settings, _PROBE)
+    def make(source="clip.mp4", cuts=_WHOLE, settings=_DEFAULTS, probe=_PROBE):
+        dialog = pd.EditPreviewDialog(source, cuts, settings, probe)
         dialog._player._audio.setMuted(True)
         closed = []
         dialog.finished.connect(closed.append)
@@ -269,6 +271,28 @@ def test_encoder_failure_is_plain_text_and_cleanup_still_runs(preview, monkeypat
     assert not dialog._progress.isVisible() and not dialog._player.is_active
     dialog.reject()
     assert not folder.exists()
+
+
+def test_preview_rejects_a_changed_source_before_playback(
+        preview, monkeypatch, tmp_path, pump_until):
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"original")
+    probe = replace(_PROBE, source_state=file_state(source))
+
+    def encode(_worker, partial):
+        Path(partial).write_bytes(b"draft")
+        source.unlink()
+
+    monkeypatch.setitem(pd.language_wrapper.language_word_dict, "video_edit_source_changed",
+                        "Reopen the changed source.")
+    monkeypatch.setattr(ExportWorker, "_encode", encode)
+    dialog = preview(str(source), probe=probe)
+    folder = Path(dialog._folder.name)
+    assert pump_until(lambda: dialog._worker is None)
+    assert "Reopen the changed source." in dialog._message.text()
+    assert pd.SOURCE_CHANGED not in dialog._message.toolTip()
+    assert not dialog._player.is_active and not dialog._progress.isVisible()
+    assert not list(folder.iterdir())
 
 
 @pytest.mark.parametrize("error", [

@@ -1,4 +1,4 @@
-"""Closing a window asks before it stops running work or drops Modify annotations."""
+"""Closing a window protects running work, Modify annotations and unsaved video cuts."""
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import pytest
 from PySide6.QtCore import QCoreApplication
 
-from Imervue.gui import close_guard
+from Imervue.gui import close_guard, dialog_rows
 
 
 @pytest.fixture
@@ -75,6 +75,55 @@ def test_unsaved_annotations_are_listed_and_cancel_keeps_the_window(registry, as
         unsaved_annotation_paths=lambda: ["a.png", "b.png"]))
     assert not close_guard.confirm_close_work(window, last_window=True)
     assert calls["annotations"] == [["a.png", "b.png"]]
+
+
+def test_pending_video_saves_wait_for_consent_to_stop_jobs_and_discard_annotations(
+        registry, asked, monkeypatch):
+    calls, replies = asked
+    retried = []
+    window = SimpleNamespace(
+        _video_edit=SimpleNamespace(save_pending_cuts=lambda: retried.append(True)),
+        modify_panel=SimpleNamespace(unsaved_annotation_paths=lambda: ["a.png"]))
+    registry.jobs = [_job("Batch Export", False)]
+    monkeypatch.setattr(dialog_rows, "confirm_paths", lambda *_: pytest.fail("edits saved"))
+    replies["busy"] = False
+    assert not close_guard.confirm_close_work(window, last_window=True)
+    assert not calls["annotations"] and not retried
+    replies.update(busy=True, annotations=False)
+    assert not close_guard.confirm_close_work(window, last_window=True)
+    assert calls["annotations"] == [["a.png"]] and not retried
+    replies["annotations"] = True
+    assert close_guard.confirm_close_work(window, last_window=True)
+    assert retried == [True]
+
+
+@pytest.mark.parametrize(("last_window", "quit_anyway"), [(True, False), (False, True)])
+def test_unsaved_video_edits_list_the_source_and_default_to_cancel_in_any_window(
+        registry, monkeypatch, last_window, quit_anyway):
+    from PySide6.QtWidgets import QDialog, QDialogButtonBox, QLabel, QWidget
+    path = "D:/Videos/clip.mp4"
+    window = QWidget()
+    window._video_edit = SimpleNamespace(save_pending_cuts=lambda: path)
+    lang = close_guard.language_wrapper.language_word_dict
+    monkeypatch.setitem(lang, "close_video_cuts_title", "Keep video edits?")
+    monkeypatch.setitem(lang, "close_video_cuts_text", "Reconnect the source.")
+    monkeypatch.setitem(lang, "close_busy_quit", "Quit now")
+    shown = []
+
+    def respond(dialog):
+        shown.append(dialog.windowTitle())
+        assert dialog.findChild(QLabel).text() == "Reconnect the source."
+        assert dialog.file_list.count() == 1 and dialog.file_list.item(0).toolTip() == path
+        assert dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel).isDefault()
+        assert not dialog.confirm_button.isDefault() and dialog.confirm_button.text() == "Quit now"
+        return QDialog.DialogCode.Accepted if quit_anyway else QDialog.DialogCode.Rejected
+
+    monkeypatch.setattr(dialog_rows.PathListConfirmation, "exec", respond)
+    try:
+        assert close_guard.confirm_close_work(window, last_window=last_window) is quit_anyway
+        assert shown == ["Keep video edits?"]
+    finally:
+        window.deleteLater()
 
 
 def test_no_registry_means_no_running_jobs(qapp, monkeypatch):

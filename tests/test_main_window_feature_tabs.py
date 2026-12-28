@@ -162,30 +162,40 @@ def test_pausing_before_the_workspace_exists_is_harmless(window):
     assert window._video_edit is None
 
 
-def test_edit_video_shows_the_tab_and_loads_the_file_once(qapp, monkeypatch, tmp_path):
+def test_edit_video_shows_the_tab_and_retries_only_a_failed_or_stale_source(
+        window, monkeypatch, tmp_path):
     """Right-click "Edit Video" and drops on Video Edit go through edit_video."""
-    from types import SimpleNamespace
-
-    from PySide6.QtWidgets import QTabWidget, QWidget
-
-    from Imervue.gui.main_window_feature_tabs import MainWindowFeatureTabsMixin
-    tabs = QTabWidget()
-    tabs.addTab(QWidget(), "Imervue")
-    page = QWidget()
-    tabs.addTab(page, "Video Edit")
-    loaded: list = []
-    workspace = SimpleNamespace(source=None)
-    workspace.load = lambda path: (loaded.append(path), setattr(workspace, "source", path))
-    host = SimpleNamespace(_main_tabs=tabs, _video_page=page, video_edit_workspace=workspace)
+    from Imervue.video_edit.file_state import file_state
+    from Imervue.video_edit.workers import ProbeResult, ProbeWorker
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"original")
+    clip = str(source)
+    window.viewer.model.images = [clip]
+    window.viewer.current_index = 0
+    probe = ProbeResult(3000, 160, 120, 25, True, True, source_state=file_state(clip))
+    workspace = window.video_edit_workspace
+    loaded = []
+    monkeypatch.setattr(workspace._player, "open", lambda *_a, **_kw: None)
+    monkeypatch.setattr(ProbeWorker, "start", lambda worker: loaded.append(worker))
     try:
-        assert not MainWindowFeatureTabsMixin.video_tab_is_current(host)
-        clip = str(tmp_path / "clip.mp4")
-        MainWindowFeatureTabsMixin.edit_video(host, clip)
-        MainWindowFeatureTabsMixin.edit_video(host, clip)
-        assert tabs.currentWidget() is page and loaded == [clip]
-        assert MainWindowFeatureTabsMixin.video_tab_is_current(host)
+        assert not window.video_tab_is_current()
+        window.edit_video(clip)
+        window.edit_video(clip)
+        assert window.video_tab_is_current() and workspace.source == clip
+        assert len(loaded) == 1
+        loaded[0].done.emit(clip, None, "read failed")
+        window.edit_video(clip)
+        assert len(loaded) == 2
+        loaded[1].done.emit(clip, probe, "")
+        window.edit_video(clip)
+        assert len(loaded) == 2
+        source.write_bytes(b"changed")
+        window._on_video_tab_shown()
+        assert len(loaded) == 2
+        window.edit_video(clip)
+        assert len(loaded) == 3
     finally:
-        tabs.deleteLater()
+        workspace.shutdown()
 
 
 def test_the_context_menu_offers_edit_video_only_for_a_video(qapp, monkeypatch):

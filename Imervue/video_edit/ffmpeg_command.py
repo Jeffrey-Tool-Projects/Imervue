@@ -16,6 +16,7 @@ from fractions import Fraction
 from heapq import nlargest
 from itertools import pairwise
 
+from Imervue.video_edit.file_state import FileState
 from Imervue.video_edit.project import (
     FORMAT_GIF,
     FORMAT_M4A,
@@ -71,7 +72,7 @@ class VideoEditError(ValueError):
 
 @dataclass(frozen=True)
 class ProbeResult:
-    """What ``ffmpeg -i`` says about a source: length, picture size, rate and streams."""
+    """Stream data and, for a file read by the probe worker, its observed identity."""
 
     duration_ms: int
     width: int
@@ -79,6 +80,7 @@ class ProbeResult:
     fps: float
     has_video: bool
     has_audio: bool
+    source_state: FileState | None = None
 
 
 def probe_command(ffmpeg: str, source: str) -> list[str]:
