@@ -766,6 +766,8 @@ Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen
 
 Wenn der Papierkorb des Systems Dateien nicht aufnehmen kann, prüfen Sie die vollständige Liste. **Keep Them** ist voreingestellt. Mit Enter oder Esc bleiben die Dateien an ihrem Ort. **Delete Forever** löscht alle aufgeführten Einträge endgültig, einschließlich des Inhalts der aufgeführten Ordner.
 
+Wenn Sie die vorgemerkten Löschungen im Menü **File** ausführen, erscheinen behaltene Fotos wieder in der ursprünglichen Reihenfolge im Ordner. Ihr aktueller Filter bleibt wirksam. Löschungen, die Sie währenddessen vornehmen, können Sie weiterhin rückgängig machen.
+
 Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
 
 Prüfen Sie die Pfade vor dem endgültigen Löschen. Einträge, die sich nicht löschen lassen, erscheinen wieder in der Liste. Sie können sie wiederherstellen oder es erneut versuchen. Wenn Sie während des Löschens auf Schließen klicken, schließt sich der Dialog nach der Aktualisierung der Liste.

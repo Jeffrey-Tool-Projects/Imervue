@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,018 | 192,922 |
+| `tests/` | 1,019 | 193,319 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 279 | 44,655 |
+| `Imervue/gui/` | 280 | 44,804 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 98 | 16,165 |
 | `Imervue/multi_language/` | 9 | 18,533 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
-| `Imervue/menu/` | 27 | 4,471 |
+| `Imervue/menu/` | 27 | 4,467 |
 | `Imervue/` 根層 | 17 | 2,242 |
 | `Imervue/plugin/` | 24 | 3,526 |
 | `Imervue/system/` | 41 | 4,334 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,177 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,156** | **391,969** |
+| **總計** | **2,158** | **392,511** |
 
-其中 `Imervue/` 套件本身 1024 檔 / 177,920 行。
+其中 `Imervue/` 套件本身 1025 檔 / 178,065 行。
 
-測試碼與產品碼比約 **0.99 : 1**（192,922 vs 195,097 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.99 : 1**（193,319 vs 195,242 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -773,7 +773,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `timeline_view.py` | 362 | 時間軸檢視（年/月/日分組） |
 | `toast.py` | 341 | 通知堆疊（各主題都用同一組深底白字）：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`，依實際可用寬高換行、移動按鈕或保留頭尾，滑鼠停留時可看完整訊息；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
 | `settings_notice.py` | 40 | `warn_if_settings_unreadable(parent)`：啟動時設定檔讀不到，就用非阻塞 `QMessageBox` 說明已改用預設值、副本會存在哪、怎麼取回（主視窗啟動後 800 ms 呼叫） |
-| `trash_failure_notice.py` | 160 | `offer_permanent_delete(parent, paths)`：提交刪除後送不進回收筒、留在原處的檔案，用 `confirm_paths` 列出所有不同路徑，確認後同步與背景永久刪除都只處理已核對的項目（預設保留；確定就 `delete_outright`，資料夾連內容、檔案連 sidecar 一起刪）；關閉時與 File 選單的立即提交都會呼叫；`commit_pending_in_background(window)` 讓 File 選單的「提交待刪除」在 `FileDeleteWorker` 執行（不再在選單 slot 跑 `trash_batch`），完成後只移除送出的那些 undo 動作，`finish_pending_commit` 在關閉時等它並結算；`offer_permanent_delete_async(parent, paths, on_done)`：問完在 `PermanentDeleteWorker` 刪，`on_done` 在 GUI 執行緒拿到結果；同步版只留給視窗關閉 |
+| `pending_commit.py` | 191 | `PendingCommit` 在移往系統回收筒、確認與後續永久刪除期間保留原始動作。完成後移除成功的路徑，依目前篩選還原保留的照片並重算其他待刪位置。關閉視窗時等待背景工作，結算一次 |
+| `trash_failure_notice.py` | 118 | `offer_permanent_delete` 與 `offer_permanent_delete_async` 在系統回收筒拒收時列出所有不同路徑，預設保留。確認後只刪除核對過的項目，資料夾包含其內容，檔案包含對應的附屬檔案。`commit_pending_in_background` 與 `finish_pending_commit` 分別由 File 選單與關閉視窗呼叫 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
 | `image_issue_panel.py` | 142 | 圖片載入問題面板（dock） |
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
@@ -881,7 +882,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
 | `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
 | `edit_menu.py` | 76 | 主視窗「編輯」選單：復原／重做／複製／貼上／全選／選取切換／刪除／搜尋／跳到圖片，經 `viewer.run_shortcut_action` 執行；按鍵只顯示（`WidgetShortcut`，不與 Modify／Paint 同鍵衝突），開啟時依 Shortcut Settings 更新，離開 Imervue 分頁時停用並說明 |
-| `file_menu.py` | 661 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板，主視窗再加 Language；`_view_menu`）。`add_collections_menu` 供主視窗放進 Library。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時顯示不重複的路徑數，空白或處理中停用。`confirm_commit_pending` 列出所有目標，返回時核對檢視器、操作與路徑）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
+| `file_menu.py` | 657 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板，主視窗再加 Language；`_view_menu`）。`add_collections_menu` 供主視窗放進 Library。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時顯示不重複的路徑數，空白或處理中停用。`confirm_commit_pending` 列出所有目標，返回時核對檢視器、操作與路徑）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
 | `menu_mnemonics.py` | 98 | 頂層選單 Alt 助記鍵：`assign_mnemonics`（慣用字母→標題中其他字母→CJK 標題後綴 `(&X)`，不重複）、`apply_menu_mnemonics`／`refresh_menu_mnemonics`（建選單後、外掛選單加入後、即時切換語言後重套；`retranslation.without_mnemonic` 先剝除） |
 | `tip_menu.py` | 331 | Help 選單（`menu_help_title`，`_help_menu`，留在選單列最後）：快捷鍵速查對話框（Keyboard 分頁依 `KEYBOARD_ROWS` 讀 `shortcut_manager` 目前的綁定） |
 | `filter_menu.py` | 228 | Filter（主視窗放在 Library 內，`parent` 參數）：副檔名 / 色彩標籤 / 星等 / 標籤 / 分揀狀態經 `set_filter_condition` 成為篩選列的條件（可疊加、顯示為 chip），相簿另行過濾，多標籤與進階過濾，RAW+JPEG 堆疊，清除篩選 |

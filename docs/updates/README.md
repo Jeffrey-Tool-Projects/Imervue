@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-36 | 2026-12-28 | Return kept photos to the active folder after emptying pending deletions | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-35 | 2026-12-28 | Keep the current photo and keyboard focus when deleting other files | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-34 | 2026-12-28 | Review every file the system Recycle Bin refused | #viewer #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-33 | 2026-12-28 | Undo the latest available edit or deletion | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
@@ -278,6 +279,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 35 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 36 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

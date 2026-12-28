@@ -733,6 +733,8 @@ When you empty pending deletions, review the file list before confirming. Files 
 
 If the system Recycle Bin cannot accept files, check the full list before deciding. **Keep Them** is the default. Enter or Esc leaves the files on disk. **Delete Forever** removes the listed items permanently, including the contents of listed folders.
 
+After you empty pending deletions from the File menu, kept photos return to their folder in order. Your current filter still applies. Photos deleted while that operation runs stay available for Undo.
+
 In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
 
 Check the paths before confirming permanent deletion. If some items cannot be deleted, they return to the pending list so you can restore them or try again. If you close the dialog during deletion, it closes once the results are in.

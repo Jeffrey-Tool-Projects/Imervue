@@ -347,6 +347,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    When the operating system cannot move a file to its bin, both synchronous and
    background deletion use the full reviewed list of distinct paths. The safe button
    is labelled Keep Them. Large fonts can use more screen width for the warning.
+   `gui/pending_commit.py` keeps a File menu batch on the original viewer until the
+   bin result, any follow-up decision and the final worker exit. It removes only
+   the owned actions, rebases surviving folder positions and restores kept images
+   through the current filter. Shutdown consumes each recorded result once and
+   skips view updates after teardown.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the

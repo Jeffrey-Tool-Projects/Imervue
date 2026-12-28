@@ -764,6 +764,8 @@ Vérifiez la liste des fichiers avant de vider les suppressions en attente. Les 
 
 Si la corbeille du système refuse des fichiers, vérifiez la liste complète. **Keep Them** est sélectionné par défaut. Entrée ou Échap laisse les fichiers à leur emplacement initial. **Delete Forever** supprime définitivement les éléments de la liste, y compris le contenu des dossiers indiqués.
 
+Après le traitement des suppressions en attente dans le menu **File**, les photos conservées retrouvent leur place dans le dossier. Le filtre actuel reste actif. Vous pouvez toujours annuler les suppressions effectuées pendant cette opération.
+
 Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
 
 Vérifiez les chemins avant de confirmer la suppression définitive. Les éléments dont la suppression a échoué réapparaissent dans la liste des suppressions en attente. Vous pouvez les restaurer ou réessayer. Si vous cliquez sur Fermer pendant la suppression, la fenêtre se ferme après la mise à jour de la liste.

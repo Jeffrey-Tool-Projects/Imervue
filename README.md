@@ -155,7 +155,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 | `E` / `R` | Annotate in Modify / rotate clockwise |
 | `Ctrl+F` / `Ctrl+G` | Search by name / go to a number |
 | `Ctrl+L` | Switch between grid and list |
-| `Delete` / `Ctrl+Z` | Delete / undo the latest available action. Restore in `File` > `Recycle Bin`. Review paths first. If the system bin refuses files, keeping them is the default |
+| `Delete` / `Ctrl+Z` | Delete / undo the latest available action. Restore in `File` > `Recycle Bin`. Review paths first. Kept photos return to their folder |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** lists every key, and **File > Keyboard Shortcuts** changes them.

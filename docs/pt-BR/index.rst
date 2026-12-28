@@ -752,6 +752,8 @@ Confira a lista de arquivos antes de esvaziar as exclusões pendentes. Arquivos 
 
 Se a Lixeira do sistema não aceitar os arquivos, confira a lista completa. **Keep Them** é a opção padrão. Pressione Enter ou Esc para manter os arquivos no local original. **Delete Forever** apaga de vez os itens listados, inclusive o conteúdo das pastas da lista.
 
+Quando você esvazia as exclusões pendentes no menu **File**, as fotos mantidas voltam à posição original na pasta. O filtro atual continua ativo. Você ainda pode desfazer as exclusões de outras fotos feitas durante a operação.
+
 Em ``File`` > ``Recycle Bin``, selecione os itens pendentes para restaurar ou excluir definitivamente. Se a lista for atualizada porque um dos itens selecionados mudou, confira os caminhos e selecione os itens novamente.
 
 Confira os caminhos antes de confirmar a exclusão permanente. Os itens que não puderem ser excluídos voltam à lista de pendências. Você pode restaurá-los ou tentar de novo. Se clicar em Fechar durante a exclusão, a janela fechará após a atualização da lista.

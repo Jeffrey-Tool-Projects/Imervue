@@ -258,7 +258,9 @@ def test_commit_pending_asks_before_sending(pending, monkeypatch):
     assert shown == [_FILES, _FILES] and pending.calls == [_FILES]
 
 
-@pytest.mark.parametrize("reason", ["empty", "restored", "worker", "committing", "no_paths"])
+@pytest.mark.parametrize("reason", [
+    "empty", "restored", "worker", "committing", "no_paths", "purging", "fully_detached",
+])
 def test_no_question_or_commit_when_empty_or_busy(pending, monkeypatch, reason):
     stack = pending.viewer.undo_stack
     if reason == "empty":
@@ -269,6 +271,9 @@ def test_no_question_or_commit_when_empty_or_busy(pending, monkeypatch, reason):
         pending._pending_commit_worker = object()
     elif reason == "no_paths":
         del stack[0]["deleted_paths"]
+    elif reason in ("purging", "fully_detached"):
+        action = stack[0] if reason == "purging" else stack[2]
+        action["purging_paths"] = ("in-flight.jpg",)
     else:
         stack[-1]["committing"] = True
     monkeypatch.setattr(dialog_rows, "confirm_paths", lambda *_: pytest.fail("asked"))
@@ -284,6 +289,7 @@ def test_no_question_or_commit_when_empty_or_busy(pending, monkeypatch, reason):
     pytest.param(lambda w, s: s[0].update(mode="delete_external"), id="mode"),
     pytest.param(lambda w, s: s[0].update(restored=True), id="restored"),
     pytest.param(lambda w, s: s[0].update(committing=True), id="committing"),
+    pytest.param(lambda w, s: s[2].update(purging_paths=("busy",)), id="purging"),
     pytest.param(lambda w, s: s.pop(0), id="remove_action"),
     pytest.param(lambda w, s: s.reverse(), id="reorder"),
     pytest.param(lambda w, s: s.extend(_pending(["more.png"])), id="new_action"),

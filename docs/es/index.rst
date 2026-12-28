@@ -760,6 +760,8 @@ Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los q
 
 Si la papelera del sistema no acepta los archivos, revisa la lista completa. **Conservar** es la opción predeterminada. Intro o Esc deja los archivos en su ubicación original. **Eliminar definitivamente** borra los elementos de la lista, incluido el contenido de las carpetas que figuran en ella.
 
+Al vaciar las eliminaciones pendientes desde **Archivo**, las fotos que conserves volverán a su posición en la carpeta. El filtro actual sigue activo. Puedes deshacer las eliminaciones de otras fotos que hagas durante esa operación.
+
 En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
 
 Comprueba las rutas antes de confirmar la eliminación definitiva. Los elementos que no se hayan podido eliminar vuelven a la lista de pendientes. Puedes restaurarlos o volver a intentarlo. Si pulsas Cerrar durante la operación, la ventana se cierra cuando se actualiza la lista.

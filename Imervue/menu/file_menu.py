@@ -12,6 +12,7 @@ from Imervue.gpu_image_view.images.image_loader import open_path
 from Imervue.gpu_image_view.tile_layout import is_active_thumbnail_choice
 from Imervue.gui.browse_controls import show_folder_location
 from Imervue.gui.file_filters import translated_filter, viewer_filter
+from Imervue.gui.pending_commit import commit_busy
 from Imervue.gui.trash_failure_notice import commit_pending_in_background
 from Imervue.menu.recent_menu import rebuild_recent_menu, build_recent_menu
 from Imervue.user_settings.recent_image import add_recent_folder, add_recent_image
@@ -128,11 +129,6 @@ def _pending_actions(window) -> list[dict]:
     return [] if any(a.get("deleted_paths") is None for a in actions) else actions
 
 
-def _committing(window, actions: list[dict]) -> bool:
-    return (getattr(window, "_pending_commit_worker", None) is not None
-            or any(action.get("committing") for action in actions))
-
-
 def _commit_pending_label(count: int) -> str:
     return language_wrapper.language_word_dict.get(
         "file_menu_commit_pending",
@@ -146,7 +142,7 @@ def confirm_commit_pending(window) -> bool:
         return False
     viewer = getattr(window, "viewer", None)
     actions = _pending_actions(window)
-    if not actions or _committing(window, actions):
+    if not actions or commit_busy(window):
         return False
     paths = pending_deletion_list(actions)
     if not paths:
@@ -166,7 +162,7 @@ def confirm_commit_pending(window) -> bool:
         if getattr(window, "viewer", None) is not viewer:
             return False
         current = _pending_actions(window)
-        if _committing(window, current) or len(current) != len(snapshot):
+        if commit_busy(window) or len(current) != len(snapshot):
             return False
         for action, (original, mode, deleted) in zip(current, snapshot, strict=True):
             if (action is not original or action["mode"] != mode
@@ -195,8 +191,8 @@ def _add_delete_and_clipboard_entries(
         count = len(pending_deletion_list(actions))
         commit_action.setText(_commit_pending_label(count))
         confirming = getattr(ui_we_want_to_set, "_confirming_pending_commit", False)
-        commit_action.setEnabled(count > 0 and not confirming
-                                 and not _committing(ui_we_want_to_set, actions))
+        commit_action.setEnabled(
+            count > 0 and not confirming and not commit_busy(ui_we_want_to_set))
 
     file_menu.aboutToShow.connect(refresh_commit_action)
     refresh_commit_action()
