@@ -284,7 +284,7 @@ def test_late_export_seeks_picture_and_keeps_the_original_audio_timeline():
     graph = command[command.index("-filter_complex") + 1]
     assert "[vin0]trim=end=3602.000,tpad=stop_mode=clone:stop_duration=3602.000" in graph
     assert "settb=AVTB,setpts=(PTS-3600101000)/1,fps=25" in graph
-    assert "[1:a]aresample=async=1:first_pts=0,apad=whole_dur=3612.000" in graph
+    assert "[1:a]aresample=async=1:first_pts=0:min_hard_comp=0.001,apad=whole_dur=3612.000" in graph
     assert "[ain0]atrim=start=3600.101:end=3602.000" in graph
     assert "[v0][v1]concat=n=2:v=1:a=0" in graph
     assert "[a0][a1]concat=n=2:v=0:a=1" in graph
@@ -320,7 +320,7 @@ def test_reversed_preview_scales_each_group_and_keeps_the_original_audio_timelin
     assert "split=2[vin0][vin1]" in graph and "split=2[vin2][vin3]" in graph
     assert "[vin0]trim=end=25.000" in graph and "setpts=(PTS-24123000)" in graph
     assert "[vin2]trim=end=4.000" in graph and "setpts=(PTS-3500000)" in graph
-    assert "[2:a]aresample=async=1:first_pts=0,apad=whole_dur=27.000" in graph
+    assert "[2:a]aresample=async=1:first_pts=0:min_hard_comp=0.001,apad=whole_dur=27.000" in graph
     assert "[ain2]atrim=start=3.500:end=4.000" in graph
     assert "[v0][v1][v2][v3]concat=n=4:v=1:a=0" in graph
     assert "[a0][a1][a2][a3]concat=n=4:v=0:a=1" in graph
@@ -511,6 +511,30 @@ def test_short_cuts_do_not_accumulate_extra_frames_or_silence(
                         "atrim=end=2.5,silencedetect=noise=-45dB:d=0.015", "-vn", "-f", "null", "-"])
         assert decoded.returncode == 0, decoded.stderr
         assert "silence_start" not in decoded.stderr
+
+
+@pytest.mark.parametrize(("gap", "boundaries"), [
+    (0, []), (0.059, [1.0, 1.059]),
+], ids=["continuous", "short-gap"])
+def test_export_preserves_short_audio_timestamp_gaps(tmp_path, gap, boundaries):
+    from Imervue.image.video_frames import find_ffmpeg
+
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("no ffmpeg on this machine")
+    source = str(tmp_path / "tone.mkv")
+    output = str(tmp_path / "out.m4a")
+    tone = f"sine=f=860:r=48000:d=2,asetpts='if(gte(T,1),PTS+{gap}/TB,PTS)'"
+    generated = _run([ffmpeg, "-f", "lavfi", "-i", tone, "-c:a", "pcm_s16le", source])
+    assert generated.returncode == 0, generated.stderr
+    result = _run(fc.export_command(ffmpeg, source, output, (Segment(0, 2000),),
+                                    VideoExportSettings(fmt="m4a"), _probe(source)))
+    assert result.returncode == 0, result.stderr
+    decoded = _run([ffmpeg, "-i", output, "-af", "silencedetect=noise=-45dB:d=0.03",
+                    "-f", "null", "-"])
+    assert decoded.returncode == 0, decoded.stderr
+    times = re.findall(r"silence_(?:start|end): ([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in times] == pytest.approx(boundaries, abs=0.01)
 
 
 @pytest.mark.parametrize(("segments", "onsets"), [

@@ -131,7 +131,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 ![The Video Edit tab with two segments on the timeline](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/video.webp)
 
 - Trim, split, duplicate and reorder segments. Adjust speed, size, rotation and volume without changing the source.
-- Press `P` to preview the edit or jump to a cut. Sections before or after the audio track play as silence.
+- Press `P` to preview the edit or jump to a cut. Gaps in the audio track play as silence.
 - Adjust the M4A volume even when video sound is off. You can cancel an export before progress appears.
 - Preview and export hundreds of cuts on Windows. Short cuts keep their timing across the edit.
 

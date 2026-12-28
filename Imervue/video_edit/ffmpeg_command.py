@@ -317,8 +317,11 @@ def _trimmed(stream: str, window: _InputWindow, scale: str = "", *,
             origin = _seconds(window.start_ms)
             source += f"atrim=start={origin},asetpts=PTS-{origin}/TB,"
         end = _seconds(max(segment.end_ms for segment in segments))
+        # Preserve packet gaps below ffmpeg's 100 ms default while allowing
+        # for rounding in containers with millisecond timestamps.
         # Without input packets, apad emits untimestamped silence that concat rejects.
-        parts.append(f"{source}aresample=async=1:first_pts=0,apad=whole_dur={end},"
+        parts.append(f"{source}aresample=async=1:first_pts=0:min_hard_comp=0.001,"
+                     f"apad=whole_dur={end},"
                      "asetpts='if(isnan(PTS),N/SR/TB,PTS)'[aligned]")
         source = "[aligned]"
     elif scale:

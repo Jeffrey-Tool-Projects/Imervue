@@ -131,7 +131,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 ![Der Video-Edit-Tab mit zwei Segmenten auf der Zeitleiste](../Description/Images/en/video.webp)
 
 - Segmente kürzen, teilen, duplizieren und umsortieren. Geschwindigkeit, Größe, Drehung und Lautstärke lassen sich ändern, ohne die Quelldatei anzutasten.
-- Mit `P` den Schnitt abspielen oder zu einer Schnittstelle springen. Abschnitte vor Beginn oder nach Ende der Tonspur bleiben stumm.
+- Mit `P` den Schnitt abspielen oder zu einer Schnittstelle springen. Lücken in der Tonspur bleiben stumm.
 - Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
 - Unter Windows können Sie Hunderte von Abschnitten auf einmal vorab ansehen und exportieren. Auch bei vielen kurzen Schnitten bleibt der Zeitablauf erhalten.
 

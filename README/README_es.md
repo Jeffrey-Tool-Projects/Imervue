@@ -131,7 +131,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 ![La pestaña Video Edit con dos segmentos en la línea de tiempo](../Description/Images/en/video.webp)
 
 - Recorta, divide, duplica y reordena los segmentos. Ajusta la velocidad, el tamaño, la rotación y el volumen sin modificar el archivo de origen.
-- Pulsa `P` para ver el montaje o ir a un corte. Los fragmentos anteriores o posteriores a la pista de audio se reproducen en silencio.
+- Pulsa `P` para ver el montaje o ir a un corte. Los huecos de la pista de audio se reproducen en silencio.
 - Puedes ajustar el volumen de M4A aunque hayas silenciado el vídeo. Puedes cancelar la exportación antes de que se muestre el progreso.
 - En Windows puedes previsualizar y exportar cientos de segmentos de una sola vez. Los cortes breves mantienen su ritmo durante todo el montaje.
 

@@ -1840,7 +1840,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   them in list order. The cut list is kept per video and comes back when the same, unchanged file is opened again; ``Whole Video`` starts over.
 * Double-click a segment or choose ``Trim…`` to change its start and end without moving it. Enter seconds or a timecode like ``1:02.350``, or choose ``Use In–Out`` to copy the marks. Keep at least 100 ms. ``Duplicate`` inserts a copy right after the selected row. Where segments overlap, the selected one takes priority when splitting.
 * ``Preview Edit…`` (``P``) plays the cuts in output order with the current speed, picture and sound settings. The numbered timeline shows the whole edit. Click to seek or use ``Jump to`` to play from two seconds before a cut. Longer edits open with a 30-second section that extends to include any fade it touches. Click elsewhere to load another section, or choose ``Preview Full Edit``. The player uses a temporary MP4 up to 854 × 480 or an audio-only M4A. GIF previews are silent and show timing before palette conversion. Closing the window cancels preparation and removes the preview.
-  If the selected sections fall entirely before the audio starts or after it ends, the preview plays silence for their full length.
+  Preview and export preserve silence before the audio starts, after it ends and during brief gaps in the recording. The sound that follows stays in sync with the picture.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio
   only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip,
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
