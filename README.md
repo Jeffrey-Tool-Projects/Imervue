@@ -119,15 +119,20 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Healing, clone stamp, lens correction, noise reduction, HDR merge, panorama and focus stacking save a new file
 - **Overwrite original** asks first, and **File > Restore Overwritten Files…** brings the earlier version back
 
-### Paint, animate and cut
+### Paint and animate
 
 ![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/paint.webp)
 
 - **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording with pause, resume, preview and export size estimates, and autosave
-- **Video Edit** trims, splits, duplicates and reorders segments, changes speed, size, rotation and volume, and keeps the source intact. Press `P` to preview the edit or jump to a cut. M4A uses the volume control even if video sound is off. You can cancel an export before progress appears
 - **Puppet** builds rigs from a PNG or PSD, or from a Live2D Cubism model with Live2D's own SDK, records motions and streams to OBS; **Desktop Pet** runs the same rigs on your desktop
 
+### Video Edit
+
 ![The Video Edit tab with two segments on the timeline](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/video.webp)
+
+- Trim, split, duplicate and reorder segments. Adjust speed, size, rotation and volume without changing the source.
+- Press `P` to preview the edit or jump to a cut. Sections before or after the audio track play as silence.
+- Adjust the M4A volume even when video sound is off. You can cancel an export before progress appears.
 
 ## Keys worth knowing
 

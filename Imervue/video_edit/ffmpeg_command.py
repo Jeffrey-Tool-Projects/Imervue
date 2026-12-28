@@ -242,7 +242,9 @@ def _trimmed(stream: str, segments: tuple[Segment, ...], scale: str = "", *,
     source = f"[{input_index}:{stream}]"
     if audio:
         end = _seconds(max(segment.end_ms for segment in segments))
-        parts.append(f"{source}aresample=async=1:first_pts=0,apad=whole_dur={end}[aligned]")
+        # Without input packets, apad emits untimestamped silence that concat rejects.
+        parts.append(f"{source}aresample=async=1:first_pts=0,apad=whole_dur={end},"
+                     "asetpts='if(isnan(PTS),N/SR/TB,PTS)'[aligned]")
         source = "[aligned]"
     elif scale:
         scaled = f"[small{input_index}]"

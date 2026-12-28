@@ -119,15 +119,20 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Healing-Brush, Klonstempel, Objektivkorrektur, Rauschreduktion, HDR-Merge, Panorama und Focus-Stacking speichern eine neue Datei
 - **Overwrite original** fragt vorher nach, und **File > Restore Overwritten Files…** holt die frühere Fassung zurück
 
-### Malen, animieren und schneiden
+### Malen und animieren
 
 ![Der Paint-Tab mit Werkzeugpalette und Farbpanel](../Description/Images/en/paint.webp)
 
 - **Paint** bietet 27 Werkzeuge, druckempfindliche Brushes, Masken, Clipping und Mischmodi, Comic-Panels, Rasterfolien und Speedlines, einen Framestreifen mit Onion Skin, Zeitrafferaufzeichnung mit Pause, Vorschau und geschätzter Exportgröße und Autosave
-- **Video Edit** kürzt, teilt, dupliziert und sortiert Segmente, ändert Geschwindigkeit, Größe, Drehung und Lautstärke und lässt die Quelldatei unverändert. Mit `P` lässt sich der Schnitt abspielen und jede Schnittstelle ansteuern. Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen
 - **Puppet** baut Rigs aus einem PNG oder PSD oder, mit Live2Ds eigenem SDK, aus einem Live2D-Cubism-Modell, zeichnet Motions auf und streamt an OBS; **Desktop Pet** lässt dieselben Rigs auf Ihrem Desktop laufen
 
+### Videoschnitt
+
 ![Der Video-Edit-Tab mit zwei Segmenten auf der Zeitleiste](../Description/Images/en/video.webp)
+
+- Segmente kürzen, teilen, duplizieren und umsortieren. Geschwindigkeit, Größe, Drehung und Lautstärke lassen sich ändern, ohne die Quelldatei anzutasten.
+- Mit `P` den Schnitt abspielen oder zu einer Schnittstelle springen. Abschnitte vor Beginn oder nach Ende der Tonspur bleiben stumm.
+- Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
 
 ## Nützliche Tasten
 

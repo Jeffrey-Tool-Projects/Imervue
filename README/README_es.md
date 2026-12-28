@@ -119,15 +119,20 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - El pincel corrector, el sello de clonar, la corrección de lente, la reducción de ruido, la fusión HDR, las panorámicas y el apilado de foco guardan un archivo nuevo
 - **Overwrite original** pregunta antes, y **File > Restore Overwritten Files…** recupera la versión anterior
 
-### Pintar, animar y cortar
+### Pintar y animar
 
 ![La pestaña Paint con su paleta de herramientas y el panel de color](../Description/Images/en/paint.webp)
 
 - **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse con pausa, reanudación, vista previa y estimación del tamaño de exportación y autoguardado
-- **Video Edit** recorta, divide, duplica y reordena segmentos, cambia la velocidad, el tamaño, la rotación y el volumen, y conserva intacto el archivo de origen. Pulsa `P` para ver el montaje o ir a un corte. Puedes ajustar el volumen de M4A aunque hayas silenciado el vídeo. Puedes cancelar la exportación antes de que se muestre el progreso
 - **Puppet** crea rigs a partir de un PNG o PSD, o de un modelo de Live2D Cubism con el SDK de la propia Live2D, graba movimientos y transmite a OBS; **Desktop Pet** muestra esos mismos rigs en tu escritorio
 
+### Edición de vídeo
+
 ![La pestaña Video Edit con dos segmentos en la línea de tiempo](../Description/Images/en/video.webp)
+
+- Recorta, divide, duplica y reordena los segmentos. Ajusta la velocidad, el tamaño, la rotación y el volumen sin modificar el archivo de origen.
+- Pulsa `P` para ver el montaje o ir a un corte. Los fragmentos anteriores o posteriores a la pista de audio se reproducen en silencio.
+- Puedes ajustar el volumen de M4A aunque hayas silenciado el vídeo. Puedes cancelar la exportación antes de que se muestre el progreso.
 
 ## Teclas que conviene conocer
 

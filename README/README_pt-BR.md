@@ -119,15 +119,20 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Pincel de cura, carimbo de clonagem, correção de lente, redução de ruído, mesclagem HDR, panorama e empilhamento de foco salvam um novo arquivo
 - **Overwrite original** pergunta antes, e **File > Restore Overwritten Files…** traz de volta a versão anterior
 
-### Pintar, animar e cortar
+### Pintura e animação
 
 ![A aba Paint com sua paleta de ferramentas e o painel de cores](../Description/Images/en/paint.webp)
 
 - O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin, gravação em time-lapse com pausa, retomada, prévia e estimativa do tamanho do arquivo e salvamento automático
-- O **Video Edit** apara, divide, duplica e reordena segmentos, altera velocidade, tamanho, rotação e volume, e mantém o arquivo de origem intacto. Pressione `P` para conferir a montagem ou ir a um corte. O volume do M4A pode ser ajustado mesmo com o vídeo sem som. Você pode cancelar a exportação mesmo antes de aparecer o progresso
 - O **Puppet** cria rigs a partir de um PNG ou PSD, ou de um modelo do Live2D Cubism com o SDK da própria Live2D, grava motions e transmite para o OBS; o **Desktop Pet** roda os mesmos rigs na sua área de trabalho
 
+### Edição de vídeo
+
 ![A aba Video Edit com dois segmentos na linha do tempo](../Description/Images/en/video.webp)
+
+- Apare, divida, duplique e reordene os trechos. Ajuste a velocidade, o tamanho, a rotação e o volume sem modificar o arquivo de origem.
+- Pressione `P` para conferir a montagem ou ir a um corte. Os trechos antes ou depois da faixa de áudio são reproduzidos em silêncio.
+- Ajuste o volume do M4A mesmo com o vídeo sem som. Você pode cancelar a exportação antes mesmo de aparecer o progresso.
 
 ## Teclas que vale a pena conhecer
 

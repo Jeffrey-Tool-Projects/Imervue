@@ -345,6 +345,33 @@ def test_audio_preview_preserves_initial_silence_when_seeking(sample_video_clip,
     assert [float(t) for t in onsets] == pytest.approx([0.5], abs=0.06)
 
 
+@pytest.mark.parametrize("fmt", ["mp4", "m4a"])
+@pytest.mark.parametrize("start", [0, 6000], ids=["before-audio", "after-audio"])
+def test_preview_joins_silent_cuts_outside_the_audio_track(
+        sample_video_clip, tmp_path, start, fmt):
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    source = str(tmp_path / "short-audio.mp4")
+    output = str(tmp_path / f"preview.{fmt}")
+    generated = _run([ffmpeg, "-stream_loop", "3", "-i", sample_video_clip,
+                      "-itsoffset", "2", "-i", sample_video_clip, "-map", "0:v", "-map", "1:a",
+                      "-c", "copy", source])
+    assert generated.returncode == 0, generated.stderr
+    cuts = (Segment(start, start + 600), Segment(start + 1000, start + 1600))
+    result = _run(fc.export_command(ffmpeg, source, output, cuts, VideoExportSettings(fmt=fmt),
+                                    _probe(source), preview=True))
+    assert result.returncode == 0, result.stderr
+    probe = _probe(output)
+    assert probe.has_audio
+    assert probe.has_video == (fmt == "mp4")
+    assert probe.duration_ms == pytest.approx(1200, abs=60)
+    decoded = _run([ffmpeg, "-i", output, "-af", "silencedetect=noise=-45dB:d=0.1",
+                    "-vn", "-f", "null", "-"])
+    assert decoded.returncode == 0, decoded.stderr
+    durations = re.findall(r"silence_duration: ([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in durations] == pytest.approx([1.2], abs=0.06)
+
+
 @pytest.mark.parametrize(("line", "fraction"), [
     ("out_time_us=1000000", 0.5),
     ("out_time_ms=500000\n", 0.25),

@@ -119,15 +119,20 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - La correction, le tampon de duplication, la correction d'objectif, la réduction du bruit, la fusion HDR, le panorama et l'empilement de focus enregistrent un nouveau fichier
 - **Overwrite original** demande d'abord confirmation, et **File > Restore Overwritten Files…** ramène la version antérieure
 
-### Peindre, animer et monter
+### Peindre et animer
 
 ![L'onglet Paint avec sa palette d'outils et son panneau de couleur](../Description/Images/en/paint.webp)
 
 - **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, l'enregistrement en accéléré avec pause et reprise, un aperçu et une estimation de la taille du fichier, et l'enregistrement automatique
-- **Video Edit** raccourcit, coupe, duplique et réordonne les segments, change la vitesse, la taille, la rotation et le volume, et laisse le fichier source intact. Appuyez sur `P` pour revoir le montage ou accéder à une coupe. Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche
 - **Puppet** construit des rigs à partir d'un PNG ou d'un PSD, ou d'un modèle Live2D Cubism avec le SDK de Live2D, enregistre des mouvements et diffuse vers OBS ; **Desktop Pet** fait vivre les mêmes rigs sur votre bureau
 
+### Montage vidéo
+
 ![L'onglet Video Edit avec deux segments sur la chronologie](../Description/Images/en/video.webp)
+
+- Raccourcissez, coupez, dupliquez ou déplacez les segments. Modifiez la vitesse, la taille, la rotation et le volume sans toucher au fichier source.
+- Appuyez sur `P` pour revoir le montage ou accéder à une coupe. Les passages situés avant ou après la piste audio sont lus en silence.
+- Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche.
 
 ## Les touches à connaître
 
