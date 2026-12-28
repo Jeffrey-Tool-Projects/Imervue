@@ -1729,6 +1729,11 @@ Time-lapse Video
 - The video can be as long as the painting took, also many hours. Imervue warns when the disk is running out of space: while recording, before an export that may not fit, and during the export. A recording stops with 512 MB left and is kept until then.
 - The export runs in the background and needs ffmpeg, like the Video Edit tab.
 
+Choose **Preview…** to check the pace and brush position before saving. Press ``Space`` to pause or resume, or drag the slider to inspect a moment. The preview samples frames and plays in up to eight seconds. The displayed speed applies only to the preview. The timecode follows the exported video. Use the left and right arrow keys to step through the samples.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: A time-lapse preview with play and pause controls, a slider and the video timecode
+
 Manga Menu
 ^^^^^^^^^^
 

@@ -11,15 +11,15 @@ not part of it, and closing its tab ends it.
 from __future__ import annotations
 
 import logging
-from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox, QStyle, QToolButton
+from PySide6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox, QToolButton
 
 from Imervue.gui.dialog_rows import save_path_with_suffix
+from Imervue.gui.tool_icons import tool_icon
 from Imervue.image.video_frames import find_ffmpeg
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.document_status import document_status
@@ -138,7 +138,7 @@ class TimelapseController(QObject):
         self._chip.setAutoRaise(True)
         self._chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self._record_icon = _record_icon()
-        self._pause_icon = self._chip.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause)
+        self._pause_icon = tool_icon("pause")
         self._chip.setIconSize(self._record_icon.availableSizes()[0])
         self._chip.clicked.connect(self._on_chip)
         self._chip.hide()
@@ -380,9 +380,8 @@ class TimelapseController(QObject):
 
     def _ask_settings(self) -> TimelapseSettings | None:
         dialog = TimelapseDialog(
-            self._store.canvas_size, self._store.seconds,
-            TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)), self._workspace,
-            estimate=partial(estimated_bytes, self._store))
+            self._store, TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)),
+            self._workspace)
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         settings = dialog.settings()
         dialog.deleteLater()

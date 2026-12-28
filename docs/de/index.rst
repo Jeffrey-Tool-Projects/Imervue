@@ -1799,6 +1799,11 @@ Zeitraffervideo
 - Das Video kann so lang sein, wie das Malen gedauert hat, auch viele Stunden. Imervue warnt, wenn der Speicherplatz knapp wird: während der Aufzeichnung, vor einem Export, der vielleicht nicht passt, und während des Exports. Bei 512 MB freiem Platz endet die Aufzeichnung; was bis dahin aufgezeichnet wurde, bleibt erhalten.
 - Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
 
+Mit **Preview…** prüfen Sie vor dem Speichern das Tempo und die Pinselposition. Drücken Sie die Leertaste (``Space``), um die Wiedergabe anzuhalten oder fortzusetzen. Mit dem Regler springen Sie zu einer bestimmten Stelle. Die Vorschau zeigt ausgewählte Bilder in höchstens acht Sekunden. Die angezeigte Geschwindigkeit gilt nur für die Vorschau, der Zeitcode für das exportierte Video. Mit der linken und rechten Pfeiltaste wechseln Sie zwischen den Einzelbildern der Vorschau.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: Zeitraffervorschau mit Wiedergabetaste, Positionsregler und Zeitcode des Videos
+
 Manga-Menü
 ^^^^^^^^^^^
 

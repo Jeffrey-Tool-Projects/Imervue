@@ -8,7 +8,6 @@ each part as long as it took to paint.
 from __future__ import annotations
 
 import math
-from collections.abc import Callable
 
 from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
@@ -22,7 +21,9 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.paint.timelapse_preview import TimelapsePreviewDialog
 from Imervue.paint.timelapse_recorder import LONGEST_PAUSE_S
+from Imervue.paint.timelapse_store import TimelapseStore
 from Imervue.paint.timelapse_video import (
     FORMAT_GIF,
     FORMAT_MP4,
@@ -36,6 +37,7 @@ from Imervue.paint.timelapse_video import (
     SIDES,
     TimelapseSettings,
     default_length,
+    estimated_bytes,
     output_size,
     rates_for,
 )
@@ -77,12 +79,11 @@ class _SpeedBox(QDoubleSpinBox):
 class TimelapseDialog(QDialog):
     """Asks for the :class:`TimelapseSettings` of one export."""
 
-    def __init__(self, canvas: tuple[int, int], painting_s: float,
-                 settings: TimelapseSettings, parent=None, *,
-                 estimate: Callable[[TimelapseSettings], int] | None = None) -> None:
+    def __init__(self, store: TimelapseStore, settings: TimelapseSettings, parent=None) -> None:
         super().__init__(parent)
+        self._store = store
+        canvas, painting_s = store.canvas_size, store.seconds
         self._canvas = canvas
-        self._estimate = estimate
         self._chosen_rates = {rates_for(settings.fmt): settings.fps}
         self._painting_s = max(painting_s, _MIN_PAINTING_S)
         self.setWindowTitle(_tr("paint_timelapse_title", "Export Time-lapse"))
@@ -96,6 +97,9 @@ class TimelapseDialog(QDialog):
         self._summary = QLabel()
         layout.addWidget(self._summary)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
+        self._preview = buttons.addButton(_tr("paint_timelapse_preview", "Preview…"),
+                                          QDialogButtonBox.ButtonRole.ActionRole)
+        self._preview.clicked.connect(self._show_preview)
         export = buttons.addButton(_tr("video_edit_export", "Export…"),
                                    QDialogButtonBox.ButtonRole.AcceptRole)
         export.setDefault(True)
@@ -209,6 +213,13 @@ class TimelapseDialog(QDialog):
 
     # ---- reactions -------------------------------------------------------
 
+    def _show_preview(self) -> None:
+        dialog = TimelapsePreviewDialog(self._store, self.settings(), self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
     def _on_format(self, _index: int) -> None:
         with QSignalBlocker(self._rate):
             self._fill_rates()
@@ -238,8 +249,7 @@ class TimelapseDialog(QDialog):
         summary = _tr(
             "paint_timelapse_summary", "The video: {time}, {width} × {height} px").format(
                 time=clock_text(settings.frames / settings.fps), width=width, height=height)
-        if self._estimate is not None:
-            summary += "\n" + _tr(
-                "paint_timelapse_estimate", "{frames} frames · Estimated size {size}").format(
-                    frames=settings.frames, size=size_text(self._estimate(settings)))
+        summary += "\n" + _tr(
+            "paint_timelapse_estimate", "{frames} frames · Estimated size {size}").format(
+                frames=settings.frames, size=size_text(estimated_bytes(self._store, settings)))
         self._summary.setText(summary)

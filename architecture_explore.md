@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,005 | 185,084 |
-| `Imervue/paint/`（含 `docks/`、`tools/`） | 251 | 49,386 |
+| `tests/` | 1,006 | 185,348 |
+| `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,641 |
 | `Imervue/gui/` | 278 | 44,233 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,681 |
-| `Imervue/multi_language/` | 9 | 18,368 |
+| `Imervue/multi_language/` | 9 | 18,383 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
 | `Imervue/menu/` | 27 | 4,440 |
@@ -84,14 +84,14 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 9 | 2,025 |
-| `plugins/`（19 個外掛） | 94 | 17,120 |
-| `scripts/`（開發與發佈工具） | 20 | 3,941 |
+| `plugins/`（19 個外掛） | 94 | 17,126 |
+| `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,129** | **380,928** |
+| **總計** | **2,131** | **381,477** |
 
-其中 `Imervue/` 套件本身 1010 檔 / 174,783 行。
+其中 `Imervue/` 套件本身 1011 檔 / 175,053 行。
 
-測試碼與產品碼比約 **0.96 : 1**（185,084 vs 191,903 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.96 : 1**（185,348 vs 192,179 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -310,11 +310,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3613 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3570 | 繁體中文 |
-| `chinese.py` | 3570 | 簡體中文 |
-| `japanese.py` | 3585 | 日文 |
-| `korean.py` | 3590 | 韓文 |
+| `english.py` | 3616 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3573 | 繁體中文 |
+| `chinese.py` | 3573 | 簡體中文 |
+| `japanese.py` | 3588 | 日文 |
+| `korean.py` | 3593 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -889,7 +889,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 ### 6.14 `Imervue/paint/`
 
-251 個檔、49,386 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
+252 個檔、49,641 行 —— 全樹最大的子系統，是一個完整的點陣繪圖 + 漫畫製作工作區。
 
 #### 核心文件模型與畫布
 
@@ -1006,12 +1006,13 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `timelapse_controller.py` | 537 | `TimelapseController`：File ▸ Time-lapse 選單、狀態列紅點、開始／暫停／繼續／停止／匯出／捨棄，未匯出的內容刪除前先詢問；錄製、匯出前與匯出中磁碟空間快不夠時提醒；`PaintWorkspace.timelapse()` 取用，`confirm_close` 與 `close_tab` 會通知它 |
+| `timelapse_controller.py` | 536 | `TimelapseController`：File ▸ Time-lapse 選單、狀態列紅點、開始／暫停／繼續／停止／匯出／捨棄，未匯出的內容刪除前先詢問；錄製、匯出前與匯出中磁碟空間快不夠時提醒；`PaintWorkspace.timelapse()` 取用，`confirm_close` 與 `close_tab` 會通知它 |
 | `timelapse_recorder.py` | 267 | `TimelapseRecorder`：訂閱 `watch_damage`，依畫過的長度（對角線 1/100）擷取，暫停前送出最後一筆並取消訂閱，繼續時重新計時並擷取目前畫布；單一寫入執行緒，以 128 MiB 為待寫門檻，忙碌時暫停或換文件會額外保留一份最新快照並累計筆畫長度；整張變動另有節流 |
-| `timelapse_store.py` | 265 | `TimelapseStore`：暫存資料夾裡只增不改的 `changes.bin`（有變的像素存成 PNG 片段，連同畫了多長與畫在第幾秒）、`replay(stops)` 逐塊重播並檢查取消要求、`change_bytes` 快取估算所需的片段大小總和、`acquire`／`release`／`retire` 讓匯出中的資料夾晚點刪；剩不到 2 GB 先標記 `low_on_space`、不到 512 MB 就停；`detail`（完成圖每像素的 JPEG 大小）供估算影片容量；啟動時清掉遺留資料夾 |
-| `timelapse_video.py` | 304 | 純邏輯：`TimelapseSettings`、`entry_shares`＋`plan_stops`（匯出時以 `_stop_batches` 分批規劃影格，依步調分配：畫過的長度，或實際作畫的時間）、`estimated_bytes`（預估容量，含 GIF 每格的固定開銷）、`FrameMaker`（縮放、置中、筆刷圈）、GIF 調色盤、ffmpeg 指令 |
+| `timelapse_store.py` | 265 | `TimelapseStore`：暫存資料夾裡只增不改的 `changes.bin`（有變的像素存成 PNG 片段，連同畫了多長與畫在第幾秒）、`replay(stops)` 逐塊重播並檢查取消要求、`change_bytes` 快取估算所需的片段大小總和、`acquire`／`release`／`retire` 讓預覽或匯出中的資料夾晚點刪；剩不到 2 GB 先標記 `low_on_space`、不到 512 MB 就停；`detail`（完成圖每像素的 JPEG 大小）供估算影片容量；啟動時清掉遺留資料夾 |
+| `timelapse_video.py` | 349 | 純邏輯：`TimelapseSettings`、`entry_shares`＋`plan_stops`（匯出時以 `_stop_batches` 分批規劃影格，依步調分配：畫過的長度，或實際作畫的時間）、`estimated_bytes`（預估容量，含 GIF 每格的固定開銷）、`FrameMaker`（縮放、置中、筆刷圈）、`make_preview`（沿用匯出時的取樣與繪圖，最多 60 張加一張停留畫面）、GIF 調色盤、ffmpeg 指令 |
 | `timelapse_export.py` | 120 | `TimelapseExportWorker(FfmpegExportWorker)`：逐格經 stdin 餵給 ffmpeg，準備 GIF 調色盤與重播途中皆可取消；邊寫邊推算剩下的容量，不夠時發 `low_space`，沒救時以 `DISK_FULL` 結束 |
-| `timelapse_dialog.py` | 245 | `TimelapseDialog`：步調、長度與倍速連動（含低於 0.1 倍的慢動作）、切換格式時分別記住影片與 GIF 的影格率、即時顯示影格數與預估容量 |
+| `timelapse_dialog.py` | 255 | `TimelapseDialog`：步調、長度與倍速連動（含低於 0.1 倍的慢動作）、切換格式時分別記住影片與 GIF 的影格率、即時顯示影格數與預估容量、依目前設定開啟預覽 |
+| `timelapse_preview.py` | 201 | `TimelapsePreviewDialog`：在背景讀取抽樣影格，沿用匯出時間軸，八秒內播完。空白鍵切換播放與暫停，方向鍵逐張檢視，關閉時由 `WorkerHostMixin` 取消讀取並等背景執行緒結束 |
 
 #### 工作區骨架與選單
 
@@ -1296,7 +1297,7 @@ from _qt_skip import pytestmark  # noqa: E402,F401
 | dev 頻道發佈 | `test.yml` 的 `dev-version`／`native-wheels`／`publish-dev` job、`scripts/dev_release.py`、`dev.toml` | 推到 `dev` 時 `dev-version` 以 `dev_release.py prepare` 從 `dev.toml` 寫出帶新版號的 `pyproject.toml`（artifact `dev-pyproject`），`native-wheels` 以它建平台 wheel；`lint`／`docs`／`fast`／`extended`／`real-gl` 全過後 `publish-dev` 建 sdist 與純 Python wheel、加入平台 wheel、`native_wheels.py verify` 後上傳；只在該 commit 仍是 `dev` 頂端、且純 Python wheel 與 PyPI 上最新一版不同（或最新一版沒有平台 wheel）時才上傳。版號由 `dev_release.py` 取 PyPI 最新版加一個 patch（`dev.toml` 的版號只是下限），不回寫 repo。建置工具與 release.yml 相同：兩邊都只安裝 `.github/requirements/publish.txt`，並以 `python -m build --no-isolation` 建置（`tests/test_dev_release.py` 把關）；`dev.toml` 與 `pyproject.toml` 出貨內容一致由 `tests/test_packaging_metadata.py` 把關 |
 | 實際 GL regression | `scripts/verify_gl_report.py`、`tests/test_workspace_lifecycle_gl.py`、`tests/test_tile_textures_gl.py` | 獨立 Linux／Mesa／Xvfb job；先 ldd 檢查 XCB／GLX runtime，uncaptured Qt diagnostics，再 no-skip／case count／renderer evidence gate；像素、貼圖容量／zoom／handles 與跨工作區／多文件／異常／多視窗行為；正常 Windows headless jobs 仍 skip GL construction |
 | 正式程式碼複雜度盤點 | `scripts/complexity_inventory.py`（323 行）、`tests/test_complexity_inventory.py` | 依檔名分頁取得 Codacy 指定分支的完整分析，前後核對提交；逐一比對 Imervue 與 plugins 的來源雜湊。超標、缺漏、來源變更、讀取失敗均不可算通過；基準與執行規則記於 `docs/quality/`，不調高門檻或新增排除 |
-| 介紹影片與截圖 | `scripts/make_intro.py`（345 行）、`intro_stage.py`（429 行）、`intro_scenes.py`（421 行）、`intro_photos.py`（317 行）、`tests/test_make_intro.py` | 從程式本身重拍 `Description/`：每種語言一個子程序，暫存設定檔與繪出來的風景照，視窗不顯示在桌面；`intro_stage` 是攝影機（抓視窗、推軌、游標、按鍵標示、寫入 ffmpeg），`intro_scenes` 是各場景，`make_intro` 管語言字詞、排程與動態圖。介面改版後執行 `py scripts/make_intro.py --pictures` |
+| 介紹影片與截圖 | `scripts/make_intro.py`（345 行）、`intro_stage.py`（430 行）、`intro_scenes.py`（429 行）、`intro_photos.py`（317 行）、`tests/test_make_intro.py` | 從程式本身重拍 `Description/`：每種語言一個子程序，暫存設定檔與繪出來的風景照，視窗不顯示在桌面；`intro_stage` 是攝影機（抓視窗時略過已釋放的對話框、推軌、游標、按鍵標示、寫入 ffmpeg），`intro_scenes` 是各場景，`make_intro` 管語言字詞、排程與動態圖。介面改版後執行 `py scripts/make_intro.py --pictures` |
 | 開發效能基準 | `scripts/performance_benchmark.py`（466 行）、`performance_support.py`（187 行）、`performance_gl.py`（88 行）、`performance_ram.py`（107 行）、`performance_autosave.py`（101 行）、`performance_workers.py`（141 行）、`library_concurrency_benchmark.py`（85 行）、`gpu_develop_benchmark.py`（176 行） | 新子程序／隔離 profile、固定合成資料、RSS／原始樣本／真實 GL 像素；Modify 分別記錄 UI 請求、低解析／完整結果、CPU 與 heartbeat，來源雜湊辨識未提交工作樹。Paint 額外記錄同筆畫提交後的 retained history bytes 與明確 damage hints。背景 autosave 分開記錄 UI enqueue、worker materialize／compress-write、request-to-recorded、heartbeat 與 RSS。worker 工具以真實 QDialog／QThread 驗證不可中斷與 blocking stop 下 UI／actual retirement／heartbeat。RAM 工具以提供的 RAW／raster 跑兩個真實 decoder、保留結果、actual bytes／ticket peak／RSS 與 admission refusal，fresh profile 隔離使用者資料。只限 checkout，不進產品 CLI；`docs/performance/` 保存基準／門檻，測試涵蓋擁有權、報告、子程序／GL 與換行無關雜湊 |
 | 原生 C++ 核心 | `setup.py`、`Imervue/native/*.cpp`／`_common.hpp`、`MANIFEST.in`、`.github/workflows/native-wheels.yml`、`scripts/native_wheels.py`（195 行） | `IMERVUE_BUILD_NATIVE=1` 時以 `optional` 擴充模組建置（沒有編譯器仍可安裝，退回 NumPy），`require` 時建置失敗即報錯；未設定則是純 Python wheel。`test.yml` 的 `fast`／`extended` 以 `require` 就地建置並 import 確認。`native-wheels.yml`（reusable，不碰 PyPI token）以 cibuildwheel 4 建 16 個平台 wheel：CPython 3.11–3.14 × Windows x64、Linux x86_64 manylinux、macOS arm64／x86_64（x86_64 在 arm64 runner 交叉編譯，之後 `intel-mac` job 在 `macos-15-intel` 上對每個 Python 以 `native_wheels.py load` 載入並執行兩個核心）；工具來自雜湊鎖定的 `native-wheels.txt`，每個 build 環境以 `--no-isolation` 使用 `native-build.txt` 的 setuptools（與 `publish.txt` 同版，`tests/test_native_wheels.py` 把關）；Windows wheel 由 delvewheel 修復，把 `msvcp140.dll` 換名收進 `imervue.libs` 並在 `Imervue/__init__.py` 加 DLL 路徑（Python 不附 C++ runtime；2026-12-04 在沒有 VC++ redistributable 的機器上驗證過安裝後可用）。`native_wheels.py check` 確認每個 wheel 都含 `_core` 並直接從 wheel 載入本機那一個、以 memoryview 呼叫 `label4`／`flood_fill4`；`verify` 在上傳前要求一個 sdist、一個 `py3-none-any` 與 16 個平台 wheel、版本一致。pull request 也會建 wheel，讓 Linux／macOS 的編譯錯誤在合併到 `main`（會先推 tag）之前出現 |
 | PyPI 套件內容 | `pyproject.toml`、`dev.toml` 的 `[tool.setuptools.packages] find`，`MANIFEST.in` | 兩個 wheel 都只裝一個頂層套件 `Imervue`：`find` 的 `include = ["Imervue", "Imervue.*"]` 把套件探索限制在它底下，否則有 `__init__.py` 的 `tests/` 會被裝成頂層 `tests` 套件。sdist 也不帶測試（`MANIFEST.in` 最後一行的 `prune tests`；少了它 setuptools 會自動把 `tests/test_*.py` 收進 sdist），測試只從 repo 的 checkout 執行。`namespaces = false` 會丟掉沒有 `__init__.py` 的目錄。三件事都由 `tests/test_packaging_metadata.py` 把關 |

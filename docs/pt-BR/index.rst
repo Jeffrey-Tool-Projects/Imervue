@@ -1766,6 +1766,11 @@ Vídeo em time-lapse
 - O vídeo pode durar tanto quanto a pintura levou, até muitas horas. O Imervue avisa quando o espaço em disco está acabando: durante a gravação, antes de uma exportação que talvez não caiba e durante a exportação. A gravação para quando restam 512 MB, e o que foi gravado até então é mantido.
 - A exportação roda em segundo plano e precisa do ffmpeg, como a aba Video Edit.
 
+Escolha **Preview…** para conferir o ritmo e a posição do pincel antes de salvar. Pressione a barra de espaço (``Space``) para pausar ou retomar a reprodução, ou arraste o controle para ver um momento específico. A prévia reproduz uma seleção de quadros em até oito segundos. A velocidade indicada vale apenas para a prévia. O tempo exibido corresponde ao vídeo exportado. Use as setas para a esquerda e para a direita para percorrer os quadros da prévia.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: Prévia do time-lapse com controles de reprodução, barra de posição e tempo do vídeo
+
 Menu Mangá
 ^^^^^^^^^^^
 

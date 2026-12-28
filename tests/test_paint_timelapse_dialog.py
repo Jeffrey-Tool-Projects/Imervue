@@ -1,15 +1,22 @@
 """The Export Time-lapse dialog: length and speed go together, formats change the choices."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 
+from Imervue.paint import timelapse_dialog as td
 from Imervue.paint.timelapse_dialog import TimelapseDialog, clock_text
 from Imervue.paint.timelapse_video import TimelapseSettings
 
 
+def _recording(seconds=600.0, size=(1600, 1200)):
+    return SimpleNamespace(canvas_size=size, seconds=seconds, detail=0.4, change_bytes=lambda _: 0)
+
+
 @pytest.fixture
 def dialog(qapp):
-    made = TimelapseDialog((1600, 1200), 600.0, TimelapseSettings(), None)
+    made = TimelapseDialog(_recording(), TimelapseSettings())
     yield made
     made.deleteLater()
 
@@ -42,12 +49,13 @@ def test_the_summary_says_what_comes_out(dialog):
     assert "1:05" in dialog._summary.text() and "640 × 480" in dialog._summary.text()
 
 
-def test_estimated_size_and_frame_count_follow_export_settings(qapp):
-    def estimate(settings):
+def test_estimated_size_and_frame_count_follow_export_settings(qapp, monkeypatch):
+    def estimate(_store, settings):
         assert settings.fps is not None
         return (settings.frames + settings.side + int(settings.quality == "high")) * 1024
 
-    dialog = TimelapseDialog((1600, 1200), 60, TimelapseSettings(), estimate=estimate)
+    monkeypatch.setattr(td, "estimated_bytes", estimate)
+    dialog = TimelapseDialog(_recording(60), TimelapseSettings())
     try:
         assert "990 frames" in dialog._summary.text() and "991.0 KB" in dialog._summary.text()
         _choose(dialog._quality, "low")
@@ -94,7 +102,7 @@ def test_switching_formats_keeps_the_chosen_video_and_gif_rates(dialog):
 def test_the_dialog_starts_with_the_given_settings(qapp):
     given = TimelapseSettings(fmt="gif", fps=25, hold_s=1.5, side=960, quality="low",
                               show_brush=True, length_s=30.0, pace="painted")
-    dialog = TimelapseDialog((1600, 1200), 600.0, given, None)
+    dialog = TimelapseDialog(_recording(), given)
     try:
         assert dialog.settings() == given
     finally:
@@ -102,7 +110,7 @@ def test_the_dialog_starts_with_the_given_settings(qapp):
 
 
 def test_a_recording_of_no_time_can_still_be_exported(qapp):
-    dialog = TimelapseDialog((10, 10), 0.0, TimelapseSettings(), None)
+    dialog = TimelapseDialog(_recording(0.0, (10, 10)), TimelapseSettings())
     try:
         assert dialog.settings().length_s == 5
     finally:
@@ -143,7 +151,7 @@ def test_speed_accepts_a_local_decimal_separator(dialog):
 
 
 def test_very_short_painting_can_reach_the_longest_duration(qapp):
-    dialog = TimelapseDialog((100, 100), 0.1, TimelapseSettings(), None)
+    dialog = TimelapseDialog(_recording(0.1), TimelapseSettings())
     try:
         assert dialog._speed.value() == pytest.approx(0.02)
         dialog._speed.setValue(0)
@@ -160,7 +168,7 @@ def test_very_short_painting_can_reach_the_longest_duration(qapp):
     (200 * 3600.0, 1.0, 2.0, 100 * 3600.0),     # the longest there is
     (90.0, 500.0, 90.0, 1.0)])                  # and the shortest
 def test_length_and_speed_agree_at_the_ends(qapp, painting_s, asked, speed, length):
-    dialog = TimelapseDialog((100, 100), painting_s, TimelapseSettings(), None)
+    dialog = TimelapseDialog(_recording(painting_s), TimelapseSettings())
     try:
         dialog._speed.setValue(asked)
         assert (dialog._speed.value(), dialog._length.value()) == pytest.approx((speed, length))

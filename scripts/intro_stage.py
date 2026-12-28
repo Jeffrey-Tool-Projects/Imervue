@@ -307,7 +307,8 @@ class Stage:
         for toast in self.window.findChildren(ToastCard):
             if toast.isVisible():       # the overlay above has just covered it
                 painter.drawPixmap(toast.mapTo(self.window, QPoint(0, 0)), toast.grab())
-        self._dialogs = [(dialog, at) for dialog, at in self._dialogs if dialog.isVisible()]
+        self._dialogs = [(dialog, at) for dialog, at in self._dialogs
+                         if isValid(dialog) and dialog.isVisible()]
         for dialog, at in self._dialogs:
             painter.fillRect(QRectF(at.x() - 1, at.y() - 1, dialog.width() + 2,
                                     dialog.height() + 2), QColor(0, 0, 0, 150))

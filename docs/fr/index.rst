@@ -1792,6 +1792,11 @@ Vidéo en accéléré
 - La vidéo peut durer aussi longtemps que la peinture, même de nombreuses heures. Imervue prévient quand l'espace disque vient à manquer : pendant l'enregistrement, avant un export qui risque de ne pas tenir et pendant l'export. L'enregistrement s'arrête quand il reste 512 Mo, et ce qui a été enregistré jusque-là est conservé.
 - L'export se fait en arrière-plan et nécessite ffmpeg, comme l'onglet Video Edit.
 
+Choisissez **Preview…** pour vérifier le rythme et la position du pinceau avant l’enregistrement. Appuyez sur la barre d’espace (``Space``) pour suspendre ou reprendre la lecture, ou faites glisser le curseur pour examiner un instant précis. L’aperçu lit une sélection d’images en huit secondes au maximum. La vitesse affichée ne s’applique qu’à l’aperçu. Le temps indiqué est celui de la vidéo exportée. Les flèches gauche et droite permettent de parcourir les images de l’aperçu une à une.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: Aperçu de la vidéo en accéléré avec commandes de lecture, curseur et temps de la vidéo
+
 Menu Manga
 ^^^^^^^^^^
 

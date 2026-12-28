@@ -446,9 +446,9 @@ def test_declining_a_name_collision_keeps_the_recording_and_the_video(stopped, f
 
 
 def test_export_dialog_shows_the_same_estimate_as_the_disk_check(stopped, monkeypatch):
-    monkeypatch.setattr(tc, "estimated_bytes", lambda _store, _settings: 3 * 1024**3)
     shown = []
     monkeypatch.setattr(tc.TimelapseDialog, "exec",
-                        lambda dialog: shown.append(dialog._summary.text()) or 0)
+                        lambda dialog: shown.append((dialog._summary.text(), dialog.settings())) or 0)
     assert tc.TimelapseController._ask_settings(stopped) is None
-    assert "3.0 GB" in shown[0]
+    summary, settings = shown[0]
+    assert tc.size_text(tc.estimated_bytes(stopped.store, settings)) in summary

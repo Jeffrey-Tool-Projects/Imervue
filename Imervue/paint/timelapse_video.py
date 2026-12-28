@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import io
 import math
+from bisect import bisect_right
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass
 from itertools import chain, tee
@@ -30,9 +31,9 @@ from Imervue.video_edit.project import (
 
 __all__ = [
     "EXTENSIONS", "FORMATS", "FORMAT_GIF", "FORMAT_MP4", "FORMAT_WEBM", "PACES", "PACE_EVEN",
-    "PACE_PAINTED", "QUALITIES", "FrameMaker", "TimelapseSettings", "default_length",
-    "encode_command", "entry_shares", "estimated_bytes", "gif_palette", "output_size", "plan_stops",
-    "rates_for", "video_frames",
+    "PACE_PAINTED", "QUALITIES", "FrameMaker", "PreviewClip", "TimelapseSettings", "default_length",
+    "encode_command", "entry_shares", "estimated_bytes", "gif_palette", "make_preview",
+    "output_size", "plan_stops", "rates_for", "video_frames",
 ]
 
 FORMATS = (FORMAT_MP4, FORMAT_WEBM, FORMAT_GIF)
@@ -57,6 +58,8 @@ _PALETTE_SIDE = 16
 _PALETTE_SAMPLES = 6
 _SAMPLE_SIDE = 512
 _PLAN_BATCH = 4096
+_PREVIEW_SIDE = 384
+_PREVIEW_FRAMES = 60
 # What makes the size of a video: whole pictures this many frames apart (the encoders'
 # own habit; a GIF has one), by quality and beside a good JPEG, and the changes between
 # them, beside their lossless pieces. Measured with real exports.
@@ -157,18 +160,21 @@ def plan_stops(shares: Sequence[float], frames: int) -> np.ndarray:
     return next(_stop_batches(shares, frames, max(1, frames)), np.empty(0, dtype=np.int32))
 
 
-def _stop_batches(shares: Sequence[float], frames: int, batch: int) -> Iterator[np.ndarray]:
+def _stop_batches(shares: Sequence[float], frames: int, batch: int,
+                  samples: tuple[int, ...] | None = None) -> Iterator[np.ndarray]:
     if not shares:
         return
     drawn = np.cumsum(np.asarray(shares, dtype=np.float64))
     drawn -= drawn[0]
     frames = max(1, frames)
     step = float(drawn[-1]) / max(1, frames - 1)
-    for start in range(0, frames, batch):
-        end = min(start + batch, frames)
-        due = np.arange(start, end, dtype=np.float64) * step
-        stops = np.searchsorted(drawn, due, side="right").astype(np.int32)
-        if end == frames:
+    count = frames if samples is None else len(samples)
+    for start in range(0, count, batch):
+        end = min(start + batch, count)
+        indices = (np.arange(start, end, dtype=np.float64) if samples is None
+                   else np.asarray(samples[start:end], dtype=np.float64))
+        stops = np.searchsorted(drawn, indices * step, side="right").astype(np.int32)
+        if end == count:
             stops[-1] = len(shares)
         yield stops
 
@@ -242,11 +248,49 @@ def video_frames(store: TimelapseStore, settings: TimelapseSettings, *,
     """Every frame of the video in order, the finished picture held at the end."""
     if not store.changes:
         return
+    size = output_size(store.canvas_size, settings.side)
+    yield from _render_frames(store, settings, size, cancelled)
+
+
+@dataclass(frozen=True)
+class PreviewClip:
+    """Small RGB frames indexed by their positions in the exported video."""
+
+    size: tuple[int, int]
+    positions: tuple[int, ...]
+    frames: tuple[bytes, ...]
+
+    def frame_at(self, index: int) -> bytes:
+        """The latest available sample at or before the requested frame."""
+        return self.frames[max(0, bisect_right(self.positions, index) - 1)]
+
+
+def make_preview(store: TimelapseStore, settings: TimelapseSettings, *,
+                 progress: Callable[[int, int], None] | None = None,
+                 cancelled: Callable[[], bool] | None = None) -> PreviewClip | None:
+    """Sample the drawing from start to finish and keep one clean frame for the hold."""
+    if not store.changes:
+        return None
+    size = output_size(output_size(store.canvas_size, settings.side), _PREVIEW_SIDE)
+    drawing = settings.drawing_frames
+    count = min(drawing, _PREVIEW_FRAMES)
+    samples = tuple(round(i * (drawing - 1) / (count - 1)) for i in range(count))
+    positions = samples + (drawing,) if settings.frames > drawing else samples
+    frames = []
+    for frame in _render_frames(store, settings, size, cancelled, samples):
+        frames.append(frame)
+        if progress:
+            progress(len(frames), len(positions))
+    return PreviewClip(size, positions, tuple(frames))
+
+
+def _render_frames(store: TimelapseStore, settings: TimelapseSettings, size: tuple[int, int],
+                   cancelled: Callable[[], bool] | None,
+                   samples: tuple[int, ...] | None = None) -> Iterator[bytes]:
     shares = entry_shares(store.changes, settings.pace)
-    batches = _stop_batches(shares, settings.drawing_frames, _PLAN_BATCH)
+    batches = _stop_batches(shares, settings.drawing_frames, _PLAN_BATCH, samples)
     stops, replay_stops = tee(chain.from_iterable(batches))
-    canvas_size = store.canvas_size
-    maker = FrameMaker(output_size(canvas_size, settings.side), canvas_size)
+    maker = FrameMaker(size, store.canvas_size)
     data, shown = b"", 0
     canvases = store.replay(replay_stops, cancelled=cancelled)
     for stop, canvas in zip(stops, canvases, strict=True):
@@ -254,9 +298,10 @@ def video_frames(store: TimelapseStore, settings: TimelapseSettings, *,
             brush = store.changes[stop - 1].brush if settings.show_brush else None
             data, shown = maker.frame(canvas, brush), stop
         yield data
-    if settings.show_brush:
+    hold = settings.frames - settings.drawing_frames
+    if hold and settings.show_brush:
         data = maker.frame(canvas)
-    for _ in range(settings.frames - settings.drawing_frames):
+    for _ in range(hold if samples is None else min(hold, 1)):
         yield data
 
 

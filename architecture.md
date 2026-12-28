@@ -97,6 +97,10 @@ changed region. `TimelapseRecorder` saves the changed pixels, pen travel and pai
 a temporary `TimelapseStore`. Pausing detaches the observer and queues the last stroke.
 When the writer falls behind, a single extra snapshot keeps the latest state without waiting for disk I/O.
 Resuming captures the current canvas once and resets the clock and travel baselines.
+`TimelapseDialog` passes the recording and current settings to `TimelapsePreviewDialog`.
+Its background reader samples up to 60 drawing frames plus one clean frame for the final hold.
+It shares the exporter's frame planner and renderer. The preview uses the output timecode
+and needs no intermediate file. Closing it cancels the read through `WorkerHostMixin`.
 `TimelapseExportWorker` plans frames in batches by distance or time and sends them to ffmpeg.
 Both the dialog and the disk check use `estimated_bytes`. The worker shares
 `video_edit/workers.FfmpegExportWorker` with Video Edit. Both check for cancellation before

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import tracemalloc
+from concurrent.futures import CancelledError
 
 import numpy as np
 import pytest
@@ -244,6 +245,58 @@ def test_the_brush_is_shown_while_painting_only(store):
 def test_an_empty_recording_has_no_frames(tmp_path):
     empty = TimelapseStore(str(tmp_path))
     assert list(tv.video_frames(empty, TimelapseSettings())) == []
+    assert tv.make_preview(empty, TimelapseSettings()) is None
+
+
+@pytest.mark.parametrize("pace", [PACE_EVEN, PACE_PAINTED])
+@pytest.mark.parametrize("hold", [0, 1.25])
+def test_preview_samples_are_the_exported_moments(uneven, pace, hold):
+    settings = TimelapseSettings(length_s=7, fps=24, hold_s=hold, pace=pace)
+    frames = list(tv.video_frames(uneven, settings))
+    clip = tv.make_preview(uneven, settings)
+    assert clip.size == _SIZE
+    assert clip.positions[0] == 0 and settings.drawing_frames - 1 in clip.positions
+    assert clip.positions == tuple(sorted(set(clip.positions)))
+    for pos in clip.positions:
+        assert clip.frame_at(pos) == frames[pos]
+    assert clip.frame_at(settings.frames - 1) == frames[-1]
+    assert clip.frame_at(-1) == frames[0]
+    assert clip.frame_at(clip.positions[1] - 1) == frames[0]
+
+
+def test_a_short_preview_keeps_each_stroke_and_clears_the_brush_on_hold(store):
+    settings = TimelapseSettings(length_s=1, fps=10, fmt="gif", hold_s=1, show_brush=True)
+    clip = tv.make_preview(store, settings)
+    assert clip.positions == tuple(range(11))
+    assert clip.frame_at(9) != clip.frame_at(10)
+    assert [clip.frame_at(i) for i in range(20)] == list(tv.video_frames(store, settings))
+
+
+def test_preview_size_and_work_are_bounded_even_for_a_hundred_hours(tmp_path):
+    recording = TimelapseStore(str(tmp_path))
+    canvas = np.full((504, 1008, 4), 255, dtype=np.uint8)
+    recording.append(canvas, (0, 0), (1008, 504))
+    recording.append(np.full((10, 10, 4), (0, 0, 0, 255), dtype=np.uint8),
+                     (10, 10), (1008, 504), length=1)
+    settings = TimelapseSettings(length_s=tv.MAX_LENGTH_S, fps=60, side=640)
+    clip = tv.make_preview(recording, settings)
+    assert clip.size == (384, 192)
+    assert len(clip.positions) == 61 and clip.positions[-1] == 21_600_000
+    assert len(clip.frame_at(0)) == 384 * 192 * 3
+    assert clip.frame_at(0) != clip.frame_at(settings.frames - 1)
+
+
+def test_a_preview_can_be_cancelled_before_replaying_the_first_patch(store):
+    with pytest.raises(CancelledError):
+        tv.make_preview(store, TimelapseSettings(), cancelled=lambda: True)
+
+
+def test_preview_reports_samples_ready_including_the_final_hold(store):
+    ready = []
+    clip = tv.make_preview(store, TimelapseSettings(),
+                           progress=lambda done, total: ready.append((done, total)))
+    assert ready == [(i, 61) for i in range(1, 62)]
+    assert ready[-1][0] == len(clip.frames)
 
 
 def test_a_canvas_of_another_shape_is_centred_on_white():
