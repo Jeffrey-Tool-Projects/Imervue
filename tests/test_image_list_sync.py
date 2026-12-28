@@ -94,7 +94,7 @@ def test_undo_adds_only_the_missing_row_and_preserves_the_cursor(gallery, column
     g.owner.refresh_list_view()
 
     assert _rows(g) == _paths(expected)
-    assert g.probes == [gone]
+    assert not g.probes
     assert g.events == [("insert", expected.index("a"), expected.index("a"))]
     assert g.table.selected_paths() == [paths[3]]
     assert cursor.isValid() and cursor == g.table.currentIndex()
@@ -115,7 +115,7 @@ def test_many_interleaved_restores_use_bounded_model_notifications(gallery):
     g.show(paths)
 
     assert _rows(g) == paths
-    assert sorted(g.probes) == sorted(paths[1::2])
+    assert not g.probes
     assert "reset" not in g.events and len(g.events) <= 2
     assert cursor.isValid() and cursor == g.table.currentIndex() and cursor.row() == 1100
     assert set(g.table.selected_paths()) == {paths[1100], paths[1600]}
@@ -152,7 +152,7 @@ def test_mixed_refresh_preserves_duplicate_occurrences_and_invalidates_removed_i
     assert not lost.isValid()
     assert g.model._rows[first.row()] is original[1]
     assert g.model._rows[second.row()] is original[2]
-    assert "reset" not in g.events and g.probes == _paths("d")
+    assert "reset" not in g.events and not g.probes
 
 
 def test_additions_keep_equal_sort_keys_in_input_order_and_recheck_ratings(gallery, monkeypatch):

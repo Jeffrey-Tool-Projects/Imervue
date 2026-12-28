@@ -18,19 +18,16 @@ class ImageListDisplayMixin:
         return (get_color_label(row.path) or "").title()
 
     def _resolution_value(self, row) -> str:
-        self._ensure_fetched(row)
         if row.width and row.height:
             return f"{row.width}\u00d7{row.height}"
         return ""
 
     def _size_value(self, row) -> str:
-        self._ensure_fetched(row)
         if row.size_kb is None:
             return ""
         return _fmt_size(row.size_kb)
 
     def _mtime_value(self, row) -> str:
-        self._ensure_fetched(row)
         if row.mtime is None:
             return ""
         return datetime.fromtimestamp(row.mtime).strftime("%Y-%m-%d %H:%M")
@@ -51,7 +48,7 @@ class ImageListDisplayMixin:
     @staticmethod
     def _name_value(row) -> str:
         name = Path(row.path).name
-        if row.missing:
+        if row.is_missing():
             lang = language_wrapper.language_word_dict
             return f"{name}  [{lang.get('tile_missing', 'Missing')}]"
         return name

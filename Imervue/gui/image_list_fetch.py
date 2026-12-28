@@ -1,15 +1,39 @@
 """Track lazy reads, stale results, and bounded retries."""
 
 from __future__ import annotations
+from weakref import ref
 from PySide6.QtCore import (
+    QModelIndex,
+    QObject,
+    QPersistentModelIndex,
     Qt,
     Slot,
 )
 from PySide6.QtGui import QImage
+from shiboken6 import isValid
 
 from Imervue.gui.image_list_rows import _RowMeta
-from Imervue.gui.image_list_worker import _ThumbWorker
+from Imervue.gui.image_list_worker import _ThumbWorker, _ThumbWorkerSignals
 from Imervue.gui.image_list_values import _MAX_THUMB_RETRIES
+
+
+class _PendingRead(QObject):
+    """One GUI-thread receiver per read, even if a path is removed and restored."""
+
+    def __init__(self, model, signals: _ThumbWorkerSignals, row: _RowMeta, index: QModelIndex):
+        super().__init__()
+        self._model = ref(model)
+        self.signals = signals
+        self.row = row
+        self.index = QPersistentModelIndex(index)
+        signals.done.connect(self._receive_thumbnail)
+
+    @Slot(str, QImage, int, int, float, float, bool)
+    def _receive_thumbnail(self, path, img, w, h, size_kb, mtime, ok) -> None:
+        # A queued sender may already have been destroyed and its address reused.
+        model = self._model()
+        if model is not None and isValid(model) and model._reads.get(path) is self:
+            model._on_fetched(path, img, w, h, size_kb, mtime, ok)
 
 
 class ImageListFetchMixin:
@@ -26,6 +50,7 @@ class ImageListFetchMixin:
         for i, row in enumerate(self._rows):
             if row.path not in wanted:
                 continue
+            row.missing = None
             self._retry.pop(row.path, None)
             if row.path in self._in_flight:
                 self._stale.add(row.path)
@@ -37,27 +62,27 @@ class ImageListFetchMixin:
                 [Qt.ItemDataRole.DecorationRole],
             )
 
-    def _ensure_fetched(self, row: _RowMeta) -> None:
+    def _ensure_fetched(self, row: _RowMeta, index: QModelIndex | None = None) -> None:
         if row.fetched or row.path in self._in_flight:
             return
+        if index is None:
+            # A caller outside data() can supply just the row object.
+            found = self._row_index(row.path, row)
+            if found is None:
+                return
+            index = self.index(found[0], self.COL_THUMB)
         self._in_flight.add(row.path)
         worker = _ThumbWorker(row.path)
-        self._reads[row.path] = worker.signals, row
-        worker.signals.done.connect(self._receive_thumbnail)
+        # Only active reads need a position. Qt tracks inserts/removals, and
+        # _apply_layout remaps these alongside the selection on a header sort.
+        self._reads[row.path] = _PendingRead(self, worker.signals, row, index)
         self._pool.start(worker)
-
-    @Slot(str, QImage, int, int, float, float, bool)
-    def _receive_thumbnail(self, path, img, w, h, size_kb, mtime, ok) -> None:
-        # Undo may have reintroduced this path and started a different read.
-        request = self._reads.get(path)
-        if request is not None and self.sender() is request[0]:
-            self._on_fetched(path, img, w, h, size_kb, mtime, ok)
 
     def _forget_rows(self, rows: list[_RowMeta]) -> None:
         for row in rows:
             path = row.path
             request = self._reads.get(path)
-            if request is not None and request[1] is not row:
+            if request is not None and request.row is not row:
                 continue
             self._reads.pop(path, None)
             self._in_flight.discard(path)
@@ -83,22 +108,25 @@ class ImageListFetchMixin:
     ) -> None:
         request = self._reads.pop(path, None)
         self._in_flight.discard(path)
-        found = self._row_index(path, request[1] if request is not None else None)
-        if found is None:
-            return
-        i, row = found
-        if path in self._stale:
-            # Read before another program saved over the file: read it again.
+        if request is None:
+            # Direct delivery without a worker retains the first matching row.
+            found = self._row_index(path)
+            if found is None:
+                return
+            i, row = found
+        else:
+            i, row = request.index.row(), request.row
+            if not 0 <= i < len(self._rows) or self._rows[i] is not row:
+                return
+        if path in self._stale or (not ok and self._bump_retry(path)):
+            # Discard stale reads without charging the transient failure budget.
             self._stale.discard(path)
-            self._ensure_fetched(row)
-            return
-        if not ok and self._bump_retry(path):
-            # Transient stat/decode failure (file mid-move/locked) — retry
-            # instead of caching a permanent placeholder.
-            self._ensure_fetched(row)
+            self._ensure_fetched(row, self.index(i, self.COL_THUMB))
             return
         self._retry.pop(path, None)
-        self._apply_row_meta(row, self._pixmap_from_image(img), w, h, size_kb, mtime, ok)
+        missing = request.signals.missing if request else None
+        self._apply_row_meta(row, self._pixmap_from_image(img), w, h, size_kb, mtime, ok,
+                             missing=missing)
         self.dataChanged.emit(
             self.index(i, 0),
             self.index(i, self.COL_COUNT - 1),

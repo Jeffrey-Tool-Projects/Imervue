@@ -270,6 +270,8 @@ Sie können schon blättern, während Imervue einen großen Ordner einliest. Wen
 
 Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade geladene Foto und der Tastaturfokus im Raster erhalten. Löschen Sie das geöffnete Foto, öffnet sich das nächste verbleibende Foto, am Ende der Liste das vorherige. Nach dem Löschen des letzten Fotos stoppt die Wiedergabe und das leere Raster erscheint.
 
+Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
+
 Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.
 
 .. list-table::

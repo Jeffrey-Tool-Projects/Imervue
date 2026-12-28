@@ -8,10 +8,10 @@ from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPixmap
 from Imervue.gui.image_list_values import _THUMB_SIZE
 
 
-@dataclass
+@dataclass(slots=True)
 class _RowMeta:
     path: str
-    missing: bool = False
+    missing: bool | None = None
     size_kb: float | None = None
     width: int | None = None
     height: int | None = None
@@ -19,17 +19,25 @@ class _RowMeta:
     icon: QIcon | None = None
     fetched: bool = False
 
+    def is_missing(self) -> bool:
+        """Probe a cold row only when a caller needs its presence immediately."""
+        if self.missing is None:
+            self.missing = not Path(self.path).exists()
+        return self.missing
+
 
 class ImageListRowsMixin:
     """Initialize and update cached row values."""
 
     def _row_for_path(self, path: str) -> _RowMeta:
-        row = _RowMeta(path, missing=not Path(path).exists())
+        row = _RowMeta(path)
         if self._metadata_index is None:
             return row
         meta = self._metadata_index.peek(path)
         if meta is None:
             return row
+        # The index only caches successful stats. A later refetch invalidates this.
+        row.missing = False
         row.size_kb = meta.size / 1024 if meta.size else None
         row.width = meta.width
         row.height = meta.height
@@ -49,9 +57,10 @@ class ImageListRowsMixin:
 
     @staticmethod
     def _apply_row_meta(
-        row: _RowMeta, pm: QPixmap, w: int, h: int, size_kb: float, mtime: float, ok: bool
+        row: _RowMeta, pm: QPixmap, w: int, h: int, size_kb: float, mtime: float, ok: bool,
+        *, missing: bool | None = None,
     ) -> None:
-        row.missing = not ok and not Path(row.path).exists()
+        row.missing = False if ok else missing
         row.width = w or None
         row.height = h or None
         row.size_kb = size_kb if ok else None

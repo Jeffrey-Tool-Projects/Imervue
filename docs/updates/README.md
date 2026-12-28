@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-04 | 2026-12-29 | Open large lists without probing every file and discard outdated thumbnails | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-03 | 2026-12-29 | Keep changed files out of pending and permanent deletions | #files #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-02 | 2026-12-29 | Check shared XMP ownership once per folder in bulk deletions | #files #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-01 | 2026-12-29 | Check file identity before removal, retries and sidecar cleanup | #files #viewer #done | [2026-12-b](2026-12-b.md) |
@@ -283,6 +284,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 40 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 41 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -26,6 +26,9 @@ class _ThumbWorkerSignals(QObject):
     # when the stat/decode failed (transient read race), so the model can retry
     # instead of caching a permanent placeholder or stranding the in-flight row.
     done = Signal(str, QImage, int, int, float, float, bool)
+    # Each runnable owns one signal object. Preserve its stat result even when
+    # decoding failed, so the receiving thread needn't repeat the filesystem I/O.
+    missing: bool | None = None
 
 
 class _ThumbWorker(QRunnable):
@@ -37,8 +40,17 @@ class _ThumbWorker(QRunnable):
         self.signals = _ThumbWorkerSignals()
 
     def run(self) -> None:
+        """Send the result and schedule signal cleanup on the owning GUI thread."""
+        try:
+            self._fetch()
+        finally:
+            # A reset can drop the receiver while the pool still owns this runnable.
+            self.signals.deleteLater()
+
+    def _fetch(self) -> None:
         try:
             stat = os.stat(self.path)
+            self.signals.missing = False
             size_kb = stat.st_size / 1024
             mtime = stat.st_mtime
             ensure_pillow_opener(Path(self.path).suffix)
@@ -57,7 +69,9 @@ class _ThumbWorker(QRunnable):
         # Any failure must still emit so the model clears the in-flight marker
         # and can retry rather than leaving the row stuck forever. A null QImage
         # tells the slot to build the placeholder pixmap on the GUI thread.
-        except IMAGE_READ_ERRORS:  # missing or unreadable file: expected
+        except IMAGE_READ_ERRORS as exc:  # missing or unreadable file: expected
+            if isinstance(exc, (FileNotFoundError, NotADirectoryError)):
+                self.signals.missing = True
             self.signals.done.emit(self.path, QImage(), 0, 0, 0.0, 0.0, False)
             return
         except Exception:  # noqa: BLE001 - worker boundary logs the bug and still emits

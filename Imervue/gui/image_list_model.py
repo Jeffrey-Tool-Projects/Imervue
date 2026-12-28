@@ -4,11 +4,10 @@ from __future__ import annotations
 from PySide6.QtCore import (
     QAbstractTableModel,
     QModelIndex,
-    QObject,
     QThreadPool,
 )
 
-from Imervue.gui.image_list_fetch import ImageListFetchMixin
+from Imervue.gui.image_list_fetch import ImageListFetchMixin, _PendingRead
 from Imervue.gui.image_list_rows import ImageListRowsMixin, _RowMeta
 from Imervue.gui.image_list_display import ImageListDisplayMixin
 from Imervue.gui.image_list_cells import ImageListCellsMixin
@@ -62,7 +61,9 @@ class ImageListModel(
         self._sort_state = None
         self._rows: list[_RowMeta] = [self._row_for_path(p) for p in self._source_paths]
         self._pool = QThreadPool.globalInstance()
-        self._reads: dict[str, tuple[QObject, _RowMeta]] = {}
+        self._reads: dict[str, _PendingRead] = {}
+        # Drop the receivers even when Python keeps the deleted model wrapper alive.
+        self.destroyed.connect(lambda *_args, reads=self._reads: reads.clear())
         self._in_flight: set[str] = set()
         # path -> transient fetch-failure retry count (see _MAX_THUMB_RETRIES)
         self._retry: dict[str, int] = {}
@@ -123,7 +124,7 @@ class ImageListModel(
 
     def is_missing_at(self, row: int) -> bool:
         if 0 <= row < len(self._rows):
-            return self._rows[row].missing
+            return self._rows[row].is_missing()
         return False
 
     # --- Lazy loading ---

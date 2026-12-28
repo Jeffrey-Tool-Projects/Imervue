@@ -227,8 +227,12 @@ from explicitly requested dimensions; list rows consume cached values and visibl
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
 In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
 Undo and folder updates reuse surviving rows, their selection and outstanding reads.
-Sorting remaps persistent indexes. Thumbnail results must match the original request
-and row, since a restored file can have the same path as a removed one.
+The model creates rows without probing every file. Cached stats, a visible name or
+a thumbnail result resolve a row's missing status. Each pending read tracks one
+row and a persistent index. Sorting remaps that index with the current selection.
+A result reaches only the original request, even when a photo is restored at the
+same path. Workers defer signal disposal to Qt. Model destruction drops pending
+receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
