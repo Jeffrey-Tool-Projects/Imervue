@@ -273,6 +273,8 @@ Vous pouvez parcourir les photos pendant l’analyse d’un grand dossier. Quand
 
 Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou en cours de chargement et le focus clavier dans la grille sont conservés. Si vous supprimez la photo ouverte, la suivante s’ouvre, ou la précédente en fin de liste. La suppression de la dernière photo arrête la lecture et affiche la grille vide.
 
+Lorsque vous supprimez dans l’arborescence une photo de la liste du dossier ouvert, elle passe d’abord par la corbeille d’Imervue, même si un filtre la masque. Vous pouvez annuler la suppression sans désactiver le filtre. Supprimer à nouveau un élément en attente ne l’envoie pas dans la corbeille du système. Les fichiers absents de la liste y vont toujours directement.
+
 La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 
 Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.

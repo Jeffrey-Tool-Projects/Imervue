@@ -90,9 +90,13 @@ def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
     the worker finishes. Returns the worker, or ``None`` when none was needed.
     Only window shutdown keeps the blocking form, as no event loop is left.
     """
+    if getattr(parent, "_trash_closing", False):
+        return None
     owner = getattr(parent, "_pending_commit_worker", None)
     paths = _confirmed_paths(parent, paths, guard)
     # A nested shutdown may have settled this question while it was open.
+    if getattr(parent, "_trash_closing", False):
+        return None
     if not paths or owner is not getattr(parent, "_pending_commit_worker", None):
         on_done([])
         return None
@@ -103,7 +107,10 @@ def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
         on_done(list(removed))
 
     try:
-        worker = PermanentDeleteWorker(paths, parent, guard=guard)
+        if guard is None:
+            worker = PermanentDeleteWorker(paths, parent)
+        else:
+            worker = PermanentDeleteWorker(paths, parent, guard=guard)
         start_delete_worker(worker, paths, finished)
     except (OSError, RuntimeError):
         logger.exception("Cannot start the permanent delete")

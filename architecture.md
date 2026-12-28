@@ -344,7 +344,15 @@ folder-icon queries before enumeration to reduce competing disk work.
    The Recycle Bin binds each visible row to its
    original pending action, path, kind and position. Restore and Delete Forever recheck
    the selection against the live stack, including after a confirmation dialog returns.
-   The viewer and file tree call `delete_image_rows` for visible photos.
+   The viewer and file tree call `delete_image_rows` for visible photos. The tree
+   also consults the unfiltered list. It groups filtered and visible photos by
+   folder order into one undo entry, updating only visible rows. Pending entries,
+   descendants of selected folders and paths already in the OS queue are excluded.
+   Only loose files go directly to the system bin. `gui/file_tree_trash.py` keeps
+   the queue paused for any follow-up decision. It shares `start_delete_worker`
+   with the File menu. The operation records its result before the thread exits.
+   The GUI delivers it after exit. Closing the tree disarms unfinished callbacks,
+   waits for active operations and sends queued requests to the bin once.
    `actions/delete_view.py` remaps the current and focused indices after removal.
    It keeps a surviving decoder, opens the next or previous neighbour for a removed
    target and releases playback, watchers and stale loads for an empty view.

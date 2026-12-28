@@ -112,6 +112,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
 - Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier
 - Le tri ignore les photos en attente de suppression. Supprimer d’autres photos dans l’arborescence laisse la photo actuelle ouverte.
+- Annulez la suppression depuis l’arborescence, même pour une photo masquée par un filtre
 - Albums intelligents, recherche d'images similaires, recherche par description, et vues chronologique, calendrier et carte
 - Par lots : renommage, conversion, export, géolocalisation et suppression des métadonnées ; les photos renommées ou déplacées dans Imervue gardent leurs notes et leurs tags
 - Les notes, titres, mots-clés et étiquettes de couleur s'échangent avec Lightroom, Bridge, darktable et digiKam par XMP

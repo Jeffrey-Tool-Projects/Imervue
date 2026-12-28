@@ -42,18 +42,42 @@ def _record(worker, done: list[str], failed: list[str]) -> None:
         _deliver(worker)
 
 
-def start_delete_worker(worker, paths: list[str], callback: Callable) -> None:
+def start_delete_worker(worker, paths: list[str], callback: Callable, *,
+                        progress: Callable | None = None) -> None:
     """Store the result immediately and notify the GUI once the worker exits."""
     worker.commit_result = ([], list(paths))
     worker.commit_callback = callback
-    worker.finished_with.connect(partial(_record, worker), Qt.ConnectionType.DirectConnection)
-    worker.finished.connect(partial(_deliver, worker), Qt.ConnectionType.QueuedConnection)
     try:
+        record = partial(_record, worker)
+        if isinstance(worker, QThread):
+            worker.finished_with.connect(record, Qt.ConnectionType.DirectConnection)
+            worker.finished.connect(partial(_deliver, worker), Qt.ConnectionType.QueuedConnection)
+            if progress is not None:
+                worker.progress.connect(progress, Qt.ConnectionType.QueuedConnection)
+        else:
+            # Inline and deferred adapters only supply connect(callback).
+            worker.finished_with.connect(record)
+            if progress is not None:
+                worker.progress.connect(progress)
         worker.start()
     except (OSError, RuntimeError):
-        worker.commit_callback = None
-        worker.deleteLater()
+        if worker.commit_callback is not None:
+            worker.commit_callback = None
+            worker.deleteLater()
         raise
+
+
+def join_without_delivery(worker) -> None:
+    """Disarm a queued result and join the worker when its UI is shutting down."""
+    owned = getattr(worker, "commit_callback", None) is not None
+    if owned:
+        worker.commit_callback = None
+    wait = getattr(worker, "wait", None)
+    running = getattr(worker, "isRunning", None)
+    if callable(wait) and (isinstance(worker, QThread) or not callable(running) or running()):
+        wait()
+    if owned:
+        worker.deleteLater()
 
 
 def _snapshot(action: dict) -> dict:

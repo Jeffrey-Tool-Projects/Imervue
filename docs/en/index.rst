@@ -251,6 +251,8 @@ You can start browsing while Imervue scans a large folder. When more photos appe
 
 Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.
 
+Deleting a photo in the file tree keeps it in Imervue’s Recycle Bin if it belongs to the open folder list, even when a filter hides it. You can undo the deletion without clearing the filter. Selecting an item that is already pending does not send it to the system bin a second time. Files outside this list still go directly to the system bin.
+
 List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
 
 In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
