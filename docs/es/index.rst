@@ -1871,7 +1871,7 @@ La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y ex
 resultado con ffmpeg: el binario de ``imageio-ffmpeg`` del que Imervue ya depende, o un
 ``ffmpeg`` en el ``PATH``. Al cambiar a la pestaña mientras el visor muestra un vídeo, este
 se carga; ``Open Video…`` elige otro archivo y ``Use Viewer's Video`` toma el vídeo actual
-del visor. El archivo original nunca se modifica. Al hacer clic derecho en un vídeo en el visor o en el muro de miniaturas aparece ``Edit Video``, y un vídeo soltado en esta pestaña se abre aquí; una foto soltada en Modify se abre allí para revelarla.
+del visor. El archivo original nunca se modifica. Al hacer clic derecho en un vídeo en el visor o en el muro de miniaturas aparece ``Edit Video``, y un vídeo soltado en esta pestaña se abre aquí; una foto soltada en Modify se abre allí para revelarla. Al abrir otro vídeo se cancela la lectura anterior.
 
 * **Preview** — el propio reproductor del visor: reproducir / pausar, barra de
   búsqueda, volumen, velocidad y bucle. La línea de tiempo de debajo muestra los segmentos
@@ -1891,7 +1891,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
 * ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
   un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
   correctamente, así que una exportación fallida o cancelada no deja nada;
-  ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. También aparece en ``Background Jobs``, que muestra su progreso y puede cancelarla.
+  ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. La lista de tareas en segundo plano (``Background Jobs``) muestra el progreso. Puedes cancelar la exportación allí o en esta pestaña incluso antes de que ffmpeg indique el progreso.
 * ``Save Frame…`` — guarda el fotograma en pantalla como PNG junto al vídeo
   (``clip_frame_01-02-345.png``), sin sobrescribir nunca uno anterior.
 

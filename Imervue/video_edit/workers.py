@@ -4,9 +4,9 @@ Both run ffmpeg as a child process on a ``QThread`` and report back with one
 terminal signal. :class:`FfmpegExportWorker` is what every video export shares;
 :class:`ExportWorker` is the Video Edit tab's. An export writes to a temporary
 file beside the target and moves it into place only when ffmpeg succeeds, so a
-failed or cancelled run never leaves half a video or replaces an earlier one. ``abort`` stops the
-child process; it only touches thread-safe state, so it may be called from
-any thread.
+failed or cancelled run never leaves half a video or replaces an earlier one.
+Any thread can call ``abort`` or ``requestInterruption``. Only the worker waits
+for the child process to exit.
 """
 from __future__ import annotations
 
@@ -17,9 +17,11 @@ import sys
 import tempfile
 import time
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError
+from contextlib import contextmanager
 from pathlib import Path
+from threading import Event
 
 from PySide6.QtCore import QThread, Signal
 
@@ -91,43 +93,88 @@ def move_into_place(partial: str, output: str, *,
     return TARGET_LOCKED
 
 
-class ProbeWorker(QThread):
+class _FfmpegWorker(QThread):
+    """Own one child process and let a caller interrupt blocked pipe I/O."""
+
+    def __init__(self, source: str) -> None:
+        super().__init__()
+        self._source = source
+        self._aborted = Event()
+        self._proc: subprocess.Popen | None = None
+
+    def abort(self) -> None:
+        """Stop the child without waiting for it on the caller's thread."""
+        self._aborted.set()
+        proc = self._proc
+        if proc is not None:
+            try:
+                proc.kill()
+            except OSError as exc:
+                logger.warning("Could not stop ffmpeg: %s", exc)
+
+    def requestInterruption(self) -> None:
+        """Keep Qt's interrupt flag and unblock a pending read or write."""
+        super().requestInterruption()
+        self.abort()
+
+    def _cancel_requested(self) -> bool:
+        return self._aborted.is_set() or self.isInterruptionRequested()
+
+    @contextmanager
+    def _process(self, command: list[str], **options) -> Iterator[subprocess.Popen]:
+        if self._cancel_requested():
+            raise CancelledError
+        with subprocess.Popen(command, **options, **_process_options()) as proc:
+            self._proc = proc
+            try:
+                # A cancellation during Popen could not see the child yet.
+                if self._cancel_requested():
+                    raise CancelledError
+                yield proc
+            finally:
+                self._proc = None
+                terminate_process(proc)
+
+
+class ProbeWorker(_FfmpegWorker):
     """Run ``ffmpeg -i`` on a source and report its :class:`ProbeResult`."""
 
     # (path, ProbeResult or None, error text)
     done = Signal(str, object, str)
 
-    def __init__(self, source: str) -> None:
-        super().__init__()
-        self._source = source
-
     def run(self) -> None:
         """Probe the source; a missing ffmpeg or a timeout is reported, never raised."""
-        ffmpeg = find_ffmpeg()
-        if not ffmpeg:
-            self.done.emit(self._source, None, NO_FFMPEG)
-            return
         try:
-            result = subprocess.run(  # nosec B603  # fixed argv, no shell
-                probe_command(ffmpeg, self._source), capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=_PROBE_TIMEOUT_S,
-                check=False, stdin=subprocess.DEVNULL, **_process_options())
+            probe, error = self._probe()
+        except CancelledError:
+            probe, error = None, CANCELLED
         except (OSError, subprocess.TimeoutExpired) as exc:
             logger.warning("Could not read %s: %s", self._source, exc)
-            self.done.emit(self._source, None, str(exc))
-            return
+            probe, error = None, str(exc)
         except Exception as exc:  # noqa: BLE001 - the tab waits for this signal
             logger.exception("Reading %s failed", self._source)
-            self.done.emit(self._source, None, str(exc))
-            return
-        probe = parse_probe(result.stderr)
+            probe, error = None, str(exc) or type(exc).__name__
+        if self._cancel_requested():
+            probe, error = None, CANCELLED
+        self.done.emit(self._source, probe, error)
+
+    def _probe(self) -> tuple[ProbeResult | None, str]:
+        if self._cancel_requested():
+            raise CancelledError
+        ffmpeg = find_ffmpeg()
+        if not ffmpeg:
+            return None, NO_FFMPEG
+        with self._process(probe_command(ffmpeg, self._source), stdin=subprocess.DEVNULL,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True,
+                           encoding="utf-8", errors="replace") as proc:
+            _, stderr = proc.communicate(timeout=_PROBE_TIMEOUT_S)
+        probe = parse_probe(stderr)
         if not (probe.has_video or probe.has_audio):
-            self.done.emit(self._source, None, result.stderr.strip()[-_STDERR_TAIL:])
-            return
-        self.done.emit(self._source, probe, "")
+            return None, stderr.strip()[-_STDERR_TAIL:]
+        return probe, ""
 
 
-class FfmpegExportWorker(QThread):
+class FfmpegExportWorker(_FfmpegWorker):
     """One video export; ``progress`` carries 0-100, ``done`` (ok, path or error) ends it.
 
     A subclass says how to make the file in :meth:`_encode`.
@@ -137,12 +184,9 @@ class FfmpegExportWorker(QThread):
     done = Signal(bool, str)
 
     def __init__(self, source: str, output: str) -> None:
-        super().__init__()
-        self._source = source
+        super().__init__(source)
         self._output = output
-        self._aborted = False
         self._percent = -1
-        self._proc: subprocess.Popen | None = None
         # Background Jobs shows the export, its progress and result, and can cancel it.
         self.job_state = JobState([source])
 
@@ -153,15 +197,11 @@ class FfmpegExportWorker(QThread):
 
     def abort(self) -> None:
         """Stop the export; the run then reports ``done(False, CANCELLED)``."""
-        self._aborted = True
         self.job_state.request_cancel()
-        terminate_process(self._proc)
+        super().abort()
 
     def _cancel_requested(self) -> bool:
-        """Cancel from its own window, or from Background Jobs (which only asks)."""
-        if not self._aborted and (self.job_state.cancelled or self.isInterruptionRequested()):
-            self.abort()
-        return self._aborted
+        return self.job_state.cancelled or super()._cancel_requested()
 
     def run(self) -> None:
         """Encode to a temporary file, then move it over the target on success."""
@@ -210,14 +250,12 @@ class FfmpegExportWorker(QThread):
         """Run ``command`` while ``drive`` reads or feeds it; return None or the error text."""
         # stderr goes to a file: a pipe nobody reads fills up and stalls ffmpeg.
         with tempfile.TemporaryFile() as stderr:
-            self._proc = subprocess.Popen(  # nosec B603  # fixed argv, no shell
-                command, stderr=stderr, **popen, **_process_options())
-            try:
-                drive(self._proc)
-                code = self._proc.wait()
-            finally:
-                terminate_process(self._proc)
-            if code == 0 or self._aborted:
+            with self._process(command, stderr=stderr, **popen) as proc:
+                drive(proc)
+                if self._cancel_requested():
+                    raise CancelledError
+                code = proc.wait()
+            if code == 0 or self._cancel_requested():
                 return None
             stderr.seek(0)
             tail = stderr.read().decode("utf-8", "replace").strip()[-_STDERR_TAIL:]

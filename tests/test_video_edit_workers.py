@@ -6,11 +6,16 @@ the error-path tests run ``run()`` inline with ffmpeg replaced.
 from __future__ import annotations
 
 import subprocess  # nosec B404
+import sys
+from functools import partial
 from pathlib import Path
+from threading import Event, get_ident
 
 import pytest
 from PySide6.QtCore import Qt
 
+from Imervue.gui.background_jobs_registry import JobRegistry
+from Imervue.plugin.subprocess_util import terminate_process
 from Imervue.video_edit import workers as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.project import Segment, VideoExportSettings
@@ -29,6 +34,47 @@ def _collect(signal) -> list:
     results = []
     signal.connect(lambda *args: results.append(args), Qt.ConnectionType.DirectConnection)
     return results
+
+
+def _run_stalled_ffmpeg(worker, monkeypatch, *, cancel=None, during_launch=False):
+    """Run a real child that reports one progress line, then holds its pipes open."""
+    children, waits = [], []
+    reading = Event()
+
+    class StalledChild(subprocess.Popen):
+        def __init__(self, command, **options):
+            if command[-1].endswith(".part"):
+                Path(command[-1]).write_bytes(b"unfinished")
+            script = "import time; print('out_time_us=100000', flush=True); time.sleep(60)"
+            super().__init__([sys.executable, "-c", script], **options)
+            children.append(self)
+            if during_launch:
+                cancel()
+
+        def communicate(self, *args, **kwargs):
+            reading.set()
+            return super().communicate(*args, **kwargs)
+
+        def wait(self, *args, **kwargs):
+            waits.append(get_ident())
+            return super().wait(*args, **kwargs)
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(vw.subprocess, "Popen", StalledChild)
+    if isinstance(worker, vw.ExportWorker):
+        worker.progress.connect(lambda _percent: reading.set(), Qt.ConnectionType.DirectConnection)
+    worker.start()
+    try:
+        if cancel is not None and not during_launch:
+            assert reading.wait(5), "worker did not start reading"
+            cancel()
+        assert worker.wait(5000), "worker is still waiting on the child"
+        assert len(children) == 1 and children[0].returncode is not None
+        assert get_ident() not in waits, "the caller waited for the child"
+    finally:
+        for child in children:
+            terminate_process(child)
+        worker.wait()
 
 
 def test_partial_path_is_hidden_beside_the_target_without_a_video_extension(tmp_path):
@@ -160,17 +206,76 @@ def test_probe_without_ffmpeg(qapp, monkeypatch):
     assert results == [("clip.mp4", None, vw.NO_FFMPEG)]
 
 
-def test_probe_timeout_is_reported(qapp, monkeypatch):
-    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ff")
-
-    def slow(*_args, **_kwargs):
-        raise subprocess.TimeoutExpired("ff", 30)
-
-    monkeypatch.setattr(vw.subprocess, "run", slow)
+def test_cancel_before_probe_skips_launch(qapp, monkeypatch):
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: pytest.fail("probe was cancelled"))
     worker = vw.ProbeWorker("clip.mp4")
     results = _collect(worker.done)
+    worker.requestInterruption()
     worker.run()
+    assert results == [("clip.mp4", None, vw.CANCELLED)]
+
+
+def test_cannot_stop_child_is_logged_without_raising_on_the_caller(qapp, caplog):
+    class BusyChild:
+        @staticmethod
+        def kill():
+            raise PermissionError("child still busy")
+
+    worker = vw.ProbeWorker("clip.mp4")
+    worker._proc = BusyChild()
+    worker.abort()
+    assert worker._cancel_requested()
+    assert "child still busy" in caplog.text
+
+
+@pytest.mark.parametrize("during_launch", [False, True])
+def test_cancel_probe_reaps_the_child(qapp, monkeypatch, during_launch):
+    worker = vw.ProbeWorker("clip.mp4")
+    results = _collect(worker.done)
+    _run_stalled_ffmpeg(worker, monkeypatch, cancel=worker.requestInterruption,
+                        during_launch=during_launch)
+    assert results == [("clip.mp4", None, vw.CANCELLED)]
+
+
+def test_probe_timeout_is_reported_and_reaps_the_child(qapp, monkeypatch):
+    monkeypatch.setattr(vw, "_PROBE_TIMEOUT_S", 0.05)
+    worker = vw.ProbeWorker("clip.mp4")
+    results = _collect(worker.done)
+    _run_stalled_ffmpeg(worker, monkeypatch)
     assert results[0][1] is None and "timed out" in results[0][2]
+
+
+@pytest.mark.parametrize("cancel_from", ["launch", "workspace", "jobs"])
+def test_cancel_export_reaps_a_silent_encoder(qapp, tmp_path, monkeypatch, cancel_from):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    results = _collect(worker.done)
+    registry = JobRegistry()
+    job = registry.add(worker, "Export")
+    try:
+        cancel = partial(registry.cancel, job) if cancel_from == "jobs" else worker.abort
+        _run_stalled_ffmpeg(worker, monkeypatch, cancel=cancel, during_launch=cancel_from == "launch")
+        registry.poll()
+        assert job.settled and job.state.snapshot().status == "cancelled"
+        assert results == [(False, vw.CANCELLED)]
+        assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
+    finally:
+        registry.deleteLater()
+
+
+def test_export_read_error_reaps_the_child_and_cleans_the_partial(qapp, tmp_path, monkeypatch):
+    def broken(*_args):
+        raise OSError("lost progress pipe")
+
+    monkeypatch.setattr(vw, "progress_fraction", broken)
+    worker = vw.ExportWorker("in.mp4", str(tmp_path / "out.mp4"), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    results = _collect(worker.done)
+    _run_stalled_ffmpeg(worker, monkeypatch)
+    assert results == [(False, "lost progress pipe")]
+    assert worker.job_state.snapshot().status == "failed" and list(tmp_path.iterdir()) == []
 
 
 def test_export_writes_the_target_and_reports_progress(qapp, sample_video_clip, tmp_path,
@@ -270,17 +375,22 @@ def test_process_options(monkeypatch, platform):
     assert ("creationflags" in options) is (platform == "win32")
 
 
-def test_an_unexpected_probe_error_is_still_reported(qapp, monkeypatch):
+@pytest.mark.parametrize(("error", "message"), [
+    (OSError("launch failed"), "launch failed"),
+    (UnicodeError("odd bytes"), "odd bytes"),
+    (MemoryError(), "MemoryError"),
+])
+def test_a_probe_launch_error_is_still_reported(qapp, monkeypatch, error, message):
     monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ff")
 
     def broken(*_args, **_kwargs):
-        raise UnicodeError("odd bytes")
+        raise error
 
-    monkeypatch.setattr(vw.subprocess, "run", broken)
+    monkeypatch.setattr(vw.subprocess, "Popen", broken)
     worker = vw.ProbeWorker("clip.mp4")
     results = _collect(worker.done)
     worker.run()
-    assert results == [("clip.mp4", None, "odd bytes")]
+    assert results == [("clip.mp4", None, message)]
 
 
 def test_an_unexpected_export_error_is_still_reported(qapp, monkeypatch, tmp_path):

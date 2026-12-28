@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,007 | 185,852 |
+| `tests/` | 1,007 | 186,093 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,641 |
 | `Imervue/gui/` | 278 | 44,233 |
 | `Imervue/image/` | 155 | 16,494 |
@@ -83,15 +83,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 10 | 2,247 |
+| `Imervue/video_edit/` | 10 | 2,301 |
 | `plugins/`（19 個外掛） | 94 | 17,136 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,133** | **382,263** |
+| **總計** | **2,133** | **382,558** |
 
-其中 `Imervue/` 套件本身 1012 檔 / 175,325 行。
+其中 `Imervue/` 套件本身 1012 檔 / 175,379 行。
 
-測試碼與產品碼比約 **0.97 : 1**（185,852 vs 192,461 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.97 : 1**（186,093 vs 192,515 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -1012,7 +1012,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `timelapse_video.py` | 349 | 純邏輯：`TimelapseSettings`、`entry_shares`＋`plan_stops`（匯出時以 `_stop_batches` 分批規劃影格，依步調分配：畫過的長度，或實際作畫的時間）、`estimated_bytes`（預估容量，含 GIF 每格的固定開銷）、`FrameMaker`（縮放、置中、筆刷圈）、`make_preview`（沿用匯出時的取樣與繪圖，最多 60 張加一張停留畫面）、GIF 調色盤、ffmpeg 指令 |
 | `timelapse_export.py` | 120 | `TimelapseExportWorker(FfmpegExportWorker)`：逐格經 stdin 餵給 ffmpeg，準備 GIF 調色盤與重播途中皆可取消；邊寫邊推算剩下的容量，不夠時發 `low_space`，沒救時以 `DISK_FULL` 結束 |
 | `timelapse_dialog.py` | 255 | `TimelapseDialog`：步調、長度與倍速連動（含低於 0.1 倍的慢動作）、切換格式時分別記住影片與 GIF 的影格率、即時顯示影格數與預估容量、依目前設定開啟預覽 |
-| `timelapse_preview.py` | 201 | `TimelapsePreviewDialog`：在背景讀取抽樣影格，沿用匯出時間軸，八秒內播完。空白鍵切換播放與暫停，方向鍵逐張檢視，關閉時由 `WorkerHostMixin` 取消讀取並等背景執行緒結束 |
+| `timelapse_preview.py` | 201 | `TimelapsePreviewDialog`：在背景讀取抽樣影格，沿用匯出時間軸，八秒內播完。讀取錯誤會記錄並釋放錄影，空白鍵切換播放與暫停，方向鍵逐張檢視，關閉時由 `WorkerHostMixin` 取消讀取並等背景執行緒結束 |
 
 #### 工作區骨架與選單
 
@@ -1183,13 +1183,13 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `__init__.py` | 7 | 套件說明 |
 | `project.py` | 256 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`duplicate_segment`、`segment_index_at`（重疊時優先選取的片段）、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
 | `ffmpeg_command.py` | 315 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（音訊依時間戳補靜音，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
-| `workers.py` | 256 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功且未取消才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 最多嘗試 5 次，每次先檢查是否取消（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；`abort` 只動旗標與 `terminate_process`，任何執行緒都可呼叫）；Windows 以 `CREATE_NO_WINDOW` 啟動 |
+| `workers.py` | 294 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功且未取消才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 最多嘗試 5 次，每次先檢查是否取消（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；由工作執行緒回收子程序）；兩者共用 `_FfmpegWorker`：`abort`／`requestInterruption` 記錄取消並中斷子程序，啟動前後都檢查旗標，即使進度管線沒有新資料也能停止；Windows 以 `CREATE_NO_WINDOW` 啟動 |
 | `timeline_widget.py` | 137 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框，選取的片段畫在最上層）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 179 | `data_combo`／`select_data`（下拉選單共用，縮時對話框也用）、`VideoSettingsPanel`：輸出設定表單，欄位過長時折行，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
 | `cut_lists.py` | 68 | 依來源影片保存剪輯清單（`user_setting_dict["video_cut_lists"]`，比對檔案大小與修改時間，最多 50 部；`remember_cut_list`、`remembered_cut_list`） |
 | `trim_dialog.py` | 99 | `TrimDialog`：雙擊或按 T 修剪選取的片段。`parse_time_ms` 以整數解析秒數或時間碼，也能帶入現有入點與出點，依影片長度及最短片段長度驗證 |
 | `segment_history.py` | 53 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `CutListState`，包含片段、是否為初始清單與選取列，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 877 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；`shutdown` 中止匯出並等 worker 結束（主視窗 `_release_for_close` 呼叫） |
+| `workspace.py` | 893 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；切換影片或 `shutdown` 時中止舊工作，僅接受目前工作發出的結果和進度，`retire_workers` 在背景等候尚未退出的執行緒 |
 
 ## 7. `plugins/` 外掛實作
 

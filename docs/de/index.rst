@@ -1898,7 +1898,7 @@ Der **Video Edit**-Tab (nach Paint) schneidet ein Video in Segmente und exportie
 mit ffmpeg — der ``imageio-ffmpeg``-Binärdatei, von der Imervue ohnehin abhängt, oder einem
 ``ffmpeg`` im ``PATH``. Wechseln Sie in den Tab, während der Viewer ein Video zeigt, wird es
 geladen; ``Open Video…`` wählt eine andere Datei, und ``Use Viewer's Video`` übernimmt das
-aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtsklick auf ein Video im Viewer oder auf der Miniaturansicht bietet ``Edit Video``, und ein auf diesen Tab gezogenes Video öffnet sich hier; ein auf Modify gezogenes Foto öffnet sich dort zum Entwickeln.
+aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtsklick auf ein Video im Viewer oder auf der Miniaturansicht bietet ``Edit Video``, und ein auf diesen Tab gezogenes Video öffnet sich hier; ein auf Modify gezogenes Foto öffnet sich dort zum Entwickeln. Beim Öffnen eines anderen Videos endet der vorherige Lesevorgang.
 
 * **Preview** — der eigene Player des Viewers: Play / Pause, Suchleiste, Lautstärke,
   Geschwindigkeit und Wiederholen. Die Zeitleiste darunter zeigt die behaltenen Segmente, die
@@ -1917,7 +1917,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``. Es schreibt eine
   temporäre Datei neben das Ziel und ersetzt das Ziel erst, wenn ffmpeg erfolgreich war, sodass
   ein fehlgeschlagener oder abgebrochener Export nichts zurücklässt; ``Show in Folder`` zeigt
-  das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. Er erscheint auch unter ``Background Jobs``, das seinen Fortschritt zeigt und ihn abbrechen kann.
+  das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. ``Background Jobs`` zeigt den Fortschritt an. Sie können den Export dort oder hier im Tab abbrechen, noch bevor ffmpeg einen Fortschritt meldet.
 * ``Save Frame…`` — speichert das angezeigte Bild als PNG neben dem Video
   (``clip_frame_01-02-345.png``), ohne ein früheres zu überschreiben.
 

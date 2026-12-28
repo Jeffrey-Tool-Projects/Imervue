@@ -1866,7 +1866,7 @@ A aba **Video Edit** (depois de Paint) corta um vídeo em segmentos e exporta o 
 ffmpeg — o binário do ``imageio-ffmpeg``, do qual o Imervue já depende, ou um ``ffmpeg`` no
 ``PATH``. Mudar para a aba enquanto o visualizador mostra um vídeo o carrega; ``Open Video…``
 escolhe outro arquivo e ``Use Viewer's Video`` pega o vídeo atual do visualizador. O arquivo
-original nunca é alterado. Clicar com o botão direito num vídeo no visualizador ou no mural de miniaturas oferece ``Edit Video``, e um vídeo solto nesta aba abre aqui; uma foto solta em Modify abre lá para ser revelada.
+original nunca é alterado. Clicar com o botão direito num vídeo no visualizador ou no mural de miniaturas oferece ``Edit Video``, e um vídeo solto nesta aba abre aqui; uma foto solta em Modify abre lá para ser revelada. Abrir outro vídeo cancela a leitura anterior.
 
 * **Preview** — o próprio player do visualizador: play / pause, barra de busca, volume, velocidade
   e repetição. A linha do tempo abaixo dele mostra os segmentos mantidos, as marcas In / Out e o
@@ -1884,7 +1884,7 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
   temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
   exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o
-  resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Também aparece em ``Background Jobs``, que mostra o progresso e pode cancelá-la.
+  resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Acompanhe a exportação em ``Background Jobs``. Você pode cancelá-la ali ou nesta aba mesmo antes de o ffmpeg informar o progresso.
 * ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo
   (``clip_frame_01-02-345.png``), nunca por cima de um anterior.
 

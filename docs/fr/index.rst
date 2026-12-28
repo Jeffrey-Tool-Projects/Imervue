@@ -1892,7 +1892,7 @@ L'onglet **Video Edit** (après Paint) découpe une vidéo en segments et export
 avec ffmpeg — le binaire ``imageio-ffmpeg`` dont Imervue dépend déjà, ou un ``ffmpeg``
 présent dans le ``PATH``. Passer à l'onglet pendant que la visionneuse affiche une vidéo la
 charge ; ``Open Video…`` choisit un autre fichier et ``Use Viewer's Video`` reprend celle de
-la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur une vidéo dans la visionneuse ou sur le mur de vignettes propose ``Edit Video``, et une vidéo déposée sur cet onglet s'y ouvre ; une photo déposée sur Modify s'y ouvre pour être développée.
+la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur une vidéo dans la visionneuse ou sur le mur de vignettes propose ``Edit Video``, et une vidéo déposée sur cet onglet s'y ouvre ; une photo déposée sur Modify s'y ouvre pour être développée. Ouvrir une autre vidéo interrompt la lecture des informations de la précédente.
 
 * **Preview** — le lecteur de la visionneuse : lecture / pause, barre de progression, volume,
   vitesse et boucle. La timeline en dessous affiche les segments conservés, les marques
@@ -1911,7 +1911,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
   écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
   réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;
-  ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Il figure aussi dans ``Background Jobs``, qui affiche sa progression et peut l'annuler.
+  ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Vous pouvez suivre la progression dans ``Background Jobs`` et annuler l’exportation depuis cette liste ou cet onglet avant même que ffmpeg ne signale sa progression.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
   (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.
 

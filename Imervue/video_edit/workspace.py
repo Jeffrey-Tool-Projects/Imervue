@@ -75,7 +75,6 @@ logger = logging.getLogger("Imervue.video_edit")
 _RIGHT_COLUMN_WIDTH = 340
 _LONG_SEEK_MS = 5000
 _DEFAULT_FRAME_MS = 40
-_JOIN_TIMEOUT_MS = 5000
 _PREVIEW_MIN_HEIGHT = 200
 _WELCOME_WIDTH = 420
 _STATUS_LINES = 4
@@ -439,21 +438,25 @@ class VideoEditWorkspace(QWidget):
     def _start_probe(self, path: str) -> None:
         old = self._probe_worker
         if old is not None:
-            old.done.disconnect()
-            old.wait()
+            self._probe_worker = None
+            self._release_worker(old, cancel=True)
         worker = ProbeWorker(path)
-        worker.done.connect(self._on_probed)
+        worker.done.connect(self._probe_finished)
         self._probe_worker = worker
         worker.start()
 
-    def _on_probed(self, path: str, probe: ProbeResult | None, error: str) -> None:
+    def _probe_finished(self, path: str, probe: ProbeResult | None, error: str) -> None:
+        # A queued result can outlive its connection, even when reopening the same path.
         worker = self._probe_worker
-        if path != self._source or (worker is not None and self.sender() is not worker):
+        if worker is None or self.sender() is not worker:
             return
-        if worker is not None:
-            worker.wait()
-            worker.deleteLater()
-            self._probe_worker = None
+        self._probe_worker = None
+        self._release_worker(worker, cancel=False)
+        self._on_probed(path, probe, error)
+
+    def _on_probed(self, path: str, probe: ProbeResult | None, error: str) -> None:
+        if path != self._source:
+            return
         if probe is None:
             self._set_status(_tr("video_edit_read_failed", "Can't read this video: {error}")
                              .format(error=error or "?"))
@@ -706,9 +709,8 @@ class VideoEditWorkspace(QWidget):
             return False
         self._player.pause()
         worker = ExportWorker(self._source, output, self._segments, self._settings, probe)
-        worker.progress.connect(self._progress.setValue)
-        worker.progress.connect(self.export_progress)
-        worker.done.connect(self._on_exported)
+        worker.progress.connect(self._on_export_progress)
+        worker.done.connect(self._export_finished)
         self._export_worker = worker
         from Imervue.gui.background_jobs import job_registry
         job_registry().add(worker, _tr("video_edit_job_title", "Export video: {name}")
@@ -725,12 +727,20 @@ class VideoEditWorkspace(QWidget):
         if self._export_worker is not None:
             self._export_worker.abort()
 
-    def _on_exported(self, ok: bool, message: str) -> None:
+    def _on_export_progress(self, percent: int) -> None:
+        if self._export_worker is not None and self.sender() is self._export_worker:
+            self._progress.setValue(percent)
+            self.export_progress.emit(percent)
+
+    def _export_finished(self, ok: bool, message: str) -> None:
         worker = self._export_worker
-        if worker is not None:
-            worker.wait()
-            worker.deleteLater()
-            self._export_worker = None
+        if worker is None or self.sender() is not worker:
+            return
+        self._export_worker = None
+        self._release_worker(worker, cancel=False)
+        self._on_exported(ok, message)
+
+    def _on_exported(self, ok: bool, message: str) -> None:
         self._progress.setValue(100 if ok else 0)
         self.export_progress.emit(-1)
         if ok:
@@ -776,17 +786,23 @@ class VideoEditWorkspace(QWidget):
         """Pause the preview, e.g. when another tab is shown."""
         self._player.pause()
 
+    def _release_worker(self, worker: ProbeWorker | ExportWorker, *, cancel: bool) -> None:
+        QObject.disconnect(worker, None, self, None)
+        if worker.wait(0):
+            worker.deleteLater()
+            return
+        if cancel:
+            worker.requestInterruption()
+        from Imervue.plugin.worker_retirement import retire_workers
+        retire_workers(self, [worker], lambda: None, cancel=False)
+
     def shutdown(self) -> None:
-        """Stop the export and the preview and join the workers; the window is closing."""
-        for worker in (self._export_worker, self._probe_worker):
-            if worker is None:
-                continue
-            # A late result must reach nothing: the widgets are going away.
-            QObject.disconnect(worker, None, None, None)
-            if isinstance(worker, ExportWorker):
-                worker.abort()
-            worker.wait(_JOIN_TIMEOUT_MS)
+        """Stop playback and cancel pending work without waiting on the GUI thread."""
+        workers = self._export_worker, self._probe_worker
         self._export_worker = self._probe_worker = None
+        for worker in workers:
+            if worker is not None:
+                self._release_worker(worker, cancel=True)
         self._player.shutdown()
 
     # ------------------------------------------------------------------

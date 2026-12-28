@@ -1828,7 +1828,7 @@ The **Video Edit** tab (after Paint) cuts a video into segments and exports the 
 ffmpeg — the ``imageio-ffmpeg`` binary Imervue already depends on, or an ``ffmpeg`` on
 ``PATH``. Switching to the tab while the viewer shows a video loads it; ``Open Video…`` picks
 another file and ``Use Viewer's Video`` takes the viewer's current one. The original file is
-never changed. Right-clicking a video in the viewer or on the thumbnail wall offers ``Edit Video``, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed.
+never changed. Right-clicking a video in the viewer or on the thumbnail wall offers ``Edit Video``, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed. Opening another video cancels the previous read.
 
 * **Preview** — the viewer's own player: play / pause, seek bar, volume, speed and loop. The
   timeline under it shows the kept segments, the In / Out marks and the playhead; click or
@@ -1845,7 +1845,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   out. The settings are remembered, and the output length is shown.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
   temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
-  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. It is also listed in ``Background Jobs``, which shows its progress and can cancel it.
+  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.
 

@@ -97,14 +97,17 @@ def test_arrow_keys_visit_each_sample_once_even_when_the_spacing_varies(
         dialog.deleteLater()
 
 
-def test_load_failure_leaves_a_closeable_preview(qapp, recording, pump_until, monkeypatch):
+@pytest.mark.parametrize("error", [OSError("recording unavailable"), RuntimeError("decoder failed")])
+def test_load_failure_leaves_a_closeable_preview(
+        qapp, recording, pump_until, monkeypatch, caplog, error):
     def fail(*_args, **_kwargs):
-        raise OSError("recording unavailable")
+        raise error
 
     monkeypatch.setattr(tp, "make_preview", fail)
     dialog = tp.TimelapsePreviewDialog(recording, TimelapseSettings())
     try:
         assert pump_until(lambda: dialog._image.text() == "No preview")
+        assert any(record.exc_info and record.exc_info[1] is error for record in caplog.records)
         assert not dialog._timer.isActive() and not dialog._play.isEnabled()
         assert not dialog._seek.isEnabled()
     finally:

@@ -53,8 +53,8 @@ class _PreviewWorker(QThread):
                                      cancelled=self.isInterruptionRequested)
         except CancelledError:
             return
-        except (OSError, ValueError, MemoryError):
-            logger.warning("Could not preview the time-lapse", exc_info=True)
+        except Exception:  # noqa: BLE001 - report decoder errors at the QThread boundary
+            logger.exception("Could not preview the time-lapse")
         finally:
             self._store.release()
 

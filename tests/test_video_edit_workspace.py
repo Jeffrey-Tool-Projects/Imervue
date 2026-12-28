@@ -7,12 +7,14 @@ ffmpeg generates and probe it on the real worker thread.
 from __future__ import annotations
 
 from pathlib import Path
+from threading import Event
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtGui import QFont, QImage
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton, QScrollArea
+from shiboken6 import isValid
 
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit import workspace as vw
@@ -422,6 +424,132 @@ def test_a_late_probe_for_another_file_is_ignored(workspace, tmp_path):
     workspace.load(str(tmp_path / "b.mp4"))
     workspace._on_probed(str(tmp_path / "a.mp4"), ProbeResult(9000, 1, 1, 1.0, True, True), "")  # noqa: SLF001
     assert workspace.segments == (Segment(0, 3000),)
+
+
+@pytest.fixture
+def held_workers(qapp, monkeypatch, pump_until):
+    from Imervue.plugin import worker_retirement
+
+    opened, release = Event(), Event()
+    workers = []
+    widget = VideoEditWorkspace()
+    monkeypatch.setattr(widget._player, "open", lambda *_args, **_kwargs: None)
+    try:
+        yield widget, workers, opened, release
+    finally:
+        release.set()
+        if isValid(widget):
+            widget.shutdown()
+            widget.deleteLater()
+        for worker in workers:
+            if isValid(worker):
+                worker.wait()
+        assert pump_until(lambda: not worker_retirement._RETIRING)
+
+
+def _deleted(worker):
+    if isValid(worker):
+        QCoreApplication.sendPostedEvents(worker, QEvent.Type.DeferredDelete)
+    return not isValid(worker)
+
+
+def test_reopening_the_same_path_replaces_a_blocked_probe_without_a_gui_wait(
+        held_workers, monkeypatch, pump_until):
+    widget, workers, entered, release = held_workers
+    newer = ProbeResult(5000, 320, 200, 30.0, True, True)
+
+    def read(worker):
+        if not entered.is_set():
+            entered.set()
+            release.wait(3)
+            worker.done.emit("clip.mp4", _PROBE, "")
+        else:
+            worker.done.emit("clip.mp4", newer, "")
+
+    monkeypatch.setattr(vw.ProbeWorker, "run", read)
+    widget.load("clip.mp4")
+    first = widget._probe_worker
+    workers.append(first)
+    assert pump_until(entered.is_set)
+    widget.load("clip.mp4")
+    workers.append(widget._probe_worker)
+    assert first.isRunning() and first.isInterruptionRequested()
+    assert pump_until(lambda: widget.probe == newer)
+    release.set()
+    assert pump_until(lambda: _deleted(first))
+    assert widget.probe == newer and widget.segments == (Segment(0, 5000),)
+
+
+def _start_worker(held_workers, monkeypatch, tmp_path, export, run):
+    widget, workers, _, _ = held_workers
+    if export:
+        monkeypatch.setattr(widget, "_start_probe", lambda path: widget._on_probed(path, _PROBE, ""))
+    monkeypatch.setattr(vw.ExportWorker if export else vw.ProbeWorker, "run", run)
+    widget.load("clip.mp4")
+    if export:
+        assert widget.export_to(str(tmp_path / "out.mp4"))
+    worker = widget._export_worker if export else widget._probe_worker
+    workers.append(worker)
+    return worker
+
+
+@pytest.mark.parametrize("export", [False, True])
+def test_closing_releases_the_window_while_a_worker_is_still_stopping(
+        held_workers, monkeypatch, pump_until, tmp_path, export):
+    widget, _, entered, release = held_workers
+
+    def hold(worker):
+        entered.set()
+        release.wait(3)
+
+    worker = _start_worker(held_workers, monkeypatch, tmp_path, export, hold)
+    assert pump_until(entered.is_set)
+    widget.shutdown()
+    assert worker.isRunning() and worker.isInterruptionRequested()
+    widget.deleteLater()
+    QCoreApplication.sendPostedEvents(widget, QEvent.Type.DeferredDelete)
+    assert not isValid(widget)
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+
+
+def _emit_result(worker):
+    if isinstance(worker, vw.ExportWorker):
+        worker.progress.emit(60)
+        worker.done.emit(True, "out.mp4")
+    else:
+        worker.done.emit("clip.mp4", _PROBE, "")
+
+
+@pytest.mark.parametrize("export", [False, True])
+def test_result_can_be_used_before_the_thread_returns(
+        held_workers, monkeypatch, tmp_path, pump_until, export):
+    widget, _, _, release = held_workers
+
+    def slow_exit(worker):
+        _emit_result(worker)
+        release.wait(3)
+
+    worker = _start_worker(held_workers, monkeypatch, tmp_path, export, slow_exit)
+    assert pump_until(lambda: widget._last_output == "out.mp4" if export else widget.probe == _PROBE)
+    assert worker.isRunning() and not worker.isInterruptionRequested()
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+
+
+@pytest.mark.parametrize("export", [False, True])
+def test_queued_results_are_ignored_after_shutdown(held_workers, monkeypatch, tmp_path, export):
+    widget = held_workers[0]
+    progress = []
+    widget.export_progress.connect(progress.append)
+    worker = _start_worker(held_workers, monkeypatch, tmp_path, export, _emit_result)
+    assert worker.wait(5000)
+    before = widget.probe, widget._status.text()
+    widget.shutdown()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.MetaCall)
+    assert (widget.probe, widget._status.text()) == before
+    assert widget._last_output is None
+    assert progress == [] and widget._progress.value() == 0
 
 
 @pytest.mark.parametrize("player_first", [True, False])
