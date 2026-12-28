@@ -107,14 +107,15 @@ def test_audio_filters():
 
 
 def test_one_segment_graph_has_no_split():
-    graph, maps = fc.build_filter_graph((Segment(500, 1500),), VideoExportSettings(), True)
-    assert "split" not in graph
+    graph, maps = fc.build_filter_graph((Segment(500, 1500),), VideoExportSettings(), True,
+                                        source_fps=25.0)
+    assert "split" not in graph and "fps=" not in graph
     assert "[0:v]trim=start=0.500:end=1.500,setpts=PTS-0.500/TB[v0]" in graph
     assert "[aligned]atrim=start=0.500:end=1.500,asetpts=PTS-0.500/TB[a0]" in graph
     assert maps == ["[vout]", "[aout]"]
 
 
-def test_several_segments_are_split_and_joined_in_order():
+def test_unknown_frame_rate_keeps_the_paired_join_in_order():
     segments = (Segment(2000, 3000), Segment(0, 500))
     graph, _ = fc.build_filter_graph(segments, VideoExportSettings(), True)
     assert "[0:v]split=2[vin0][vin1]" in graph
@@ -122,6 +123,38 @@ def test_several_segments_are_split_and_joined_in_order():
     assert "[vin0]trim=start=2.000:end=3.000" in graph
     assert "[v0][a0][v1][a1]concat=n=2:v=1:a=1[vcat][acat]" in graph
     assert "[vcat]pad=" in graph and "[acat]anull[aout]" in graph
+
+
+@pytest.mark.parametrize(("fmt", "fps", "rate", "counts"), [
+    ("mp4", 0, 29.97, [2, 5]), ("mp4", 30, 30, [2, 6]),
+    ("gif", 0, 15, [1, 3]), ("gif", 12, 12, [1, 2]),
+])
+def test_video_cuts_round_scaled_boundaries_at_the_output_rate(fmt, fps, rate, counts):
+    cuts = (Segment(0, 125), Segment(500, 875))
+    settings = VideoExportSettings(fmt=fmt, fps=fps, speed=2.0, height=240, fade_out_s=0.1)
+    graph, _ = fc.build_filter_graph(cuts, settings, True, source_fps=29.97)
+    assert graph.count(f"/2,fps={rate}:start_time=0:eof_action=pass") == 2
+    assert [int(n) for n in re.findall(r"trim=end_frame=(\d+)", graph)] == counts
+    assert f"setpts=N/({rate}*TB),fps={rate}[vcat]" in graph
+    joined = graph.split("[vcat]", 2)[-1]
+    assert "fps=" not in joined and "setpts=" not in joined
+    assert joined.index("scale=") < joined.index("fade=t=out:st=0.150:d=0.100")
+
+
+def test_fractional_rate_rounds_an_exact_half_frame_up():
+    cuts = (Segment(0, 125), Segment(500, 3500))
+    graph, _ = fc.build_filter_graph(cuts, VideoExportSettings(speed=0.5), False, source_fps=9.2)
+    # 3.125 s at half speed is 57.5 frames. The first cut takes two.
+    assert [int(n) for n in re.findall(r"trim=end_frame=(\d+)", graph)] == [2, 56]
+
+
+@pytest.mark.parametrize(("count", "fps"), [(4, 10.0), (2, 1.0)])
+def test_cuts_rounded_to_zero_frames_still_contribute_their_audio(count, fps):
+    cuts = (Segment(0, 100),) * count
+    graph, _ = fc.build_filter_graph(cuts, VideoExportSettings(speed=4.0), True, source_fps=fps)
+    assert graph.count("nullsink") == count - 1
+    assert "[v1]concat=n=1:v=1:a=0" in graph
+    assert f"concat=n={count}:v=0:a=1" in graph
 
 
 def test_silent_source_or_muted_maps_picture_only():
@@ -185,6 +218,28 @@ def test_export_command_shape():
     assert "-vn" in command
 
 
+@pytest.mark.parametrize("preview", [False, True])
+def test_splitting_a_video_without_removing_time_keeps_the_same_command(preview):
+    settings = VideoExportSettings(speed=1.5)
+    whole = (Segment(0, 2000),)
+    split = (Segment(0, 125), Segment(125, 2000))
+    args = ("ff", "in.mp4", "out.mp4")
+    assert fc.export_command(*args, split, settings, _AV, preview=preview) == (
+        fc.export_command(*args, whole, settings, _AV, preview=preview))
+    assert fc.build_filter_graph(split, settings, True, source_fps=25.0, preview=preview) == (
+        fc.build_filter_graph(whole, settings, True, source_fps=25.0, preview=preview))
+
+
+def test_only_touching_video_cuts_merge():
+    cuts = (Segment(0, 125), Segment(125, 250), Segment(251, 400), Segment(399, 500))
+    graph, _ = fc.build_filter_graph(cuts, VideoExportSettings(), True, source_fps=25.0)
+    assert "[vin0]trim=end=0.250" in graph
+    assert "[vin1]trim=end=0.400" in graph and "setpts=(PTS-251000)" in graph
+    assert "[vin2]trim=end=0.500" in graph and "setpts=(PTS-399000)" in graph
+    audio, _ = fc.build_filter_graph(cuts, VideoExportSettings(fmt="m4a"), True)
+    assert "[a0][a1][a2][a3]concat=n=4:v=0:a=1" in audio
+
+
 def test_preview_seeks_and_reduces_the_picture_before_splitting_nearby_cuts():
     cuts = (Segment(5101, 7000), Segment(11_000, 12_000))
     settings = VideoExportSettings(height=480, rotation=90, quality="low")
@@ -193,14 +248,29 @@ def test_preview_seeks_and_reduces_the_picture_before_splitting_nearby_cuts():
     assert "-ss" not in full and "5.101" in full[full.index("-filter_complex") + 1]
     preview = fc.export_command(*args, preview=True)
     assert preview.count("-i") == 1
-    assert preview.index("-ss") < preview.index("-i")
-    assert preview[preview.index("-ss") + 1] == "4.000"
-    assert preview[preview.index("-t") + 1] == "8.000"
+    assert preview[preview.index("-nostats") + 1:preview.index("-i")] == [
+        "-copyts", "-start_at_zero", "-noaccurate_seek", "-ss", "4.000"]
     graph = preview[preview.index("-filter_complex") + 1]
     assert graph.index("scale=") < graph.index("split=2")
-    assert "[vin0]trim=start=1.101:end=3.000" in graph and "[vin1]trim=start=7.000:end=8.000" in graph
+    assert "[vin0]trim=end=7.000" in graph and "[vin1]trim=end=12.000" in graph
+    assert "setpts=(PTS-5101000)" in graph and "setpts=(PTS-11000000)" in graph
+    assert "[0:a]atrim=start=4.000,asetpts=PTS-4.000/TB,aresample=" in graph
     assert "atrim=start=1.101:end=3.000" in graph and "transpose=1" in graph
     assert preview[preview.index("-preset") + 1] == "veryfast"
+
+
+@pytest.mark.parametrize(("cuts", "probe", "duration"), [
+    ((Segment(5101, 7000),), _AV, "3.000"),
+    ((Segment(5101, 7000), Segment(7100, 8000)),
+     ProbeResult(8000, 160, 120, 0.0, has_video=True, has_audio=True), "4.000"),
+])
+def test_single_cut_and_unknown_rate_previews_keep_bounded_seeks(cuts, probe, duration):
+    command = fc.export_command("ff", "in.mp4", "out.mp4", cuts, VideoExportSettings(), probe,
+                                preview=True)
+    assert command[command.index("-nostats") + 1:command.index("-i")] == [
+        "-ss", "4.000", "-t", duration]
+    graph = command[command.index("-filter_complex") + 1]
+    assert "]trim=start=1.101:end=3.000" in graph and "atrim=start=1.101:end=3.000" in graph
 
 
 def test_late_export_seeks_picture_and_keeps_the_original_audio_timeline():
@@ -208,14 +278,16 @@ def test_late_export_seeks_picture_and_keeps_the_original_audio_timeline():
     command = fc.export_command("ff", "in.mp4", "out.mp4", cuts, VideoExportSettings(), _AV)
     assert command[command.index("-nostats") + 1:command.index("-filter_complex")] == [
         "-copyts", "-start_at_zero",
-        "-threads", "2", "-an", "-ss", "3599.000", "-t", "13.000", "-i", "in.mp4",
+        "-threads", "2", "-an", "-noaccurate_seek", "-ss", "3599.000", "-i", "in.mp4",
         "-vn", "-i", "in.mp4",
     ]
     graph = command[command.index("-filter_complex") + 1]
-    assert "[vin0]trim=start=3600.101:end=3602.000,setpts=PTS-3600.101/TB[v0]" in graph
+    assert "[vin0]trim=end=3602.000,tpad=stop_mode=clone:stop_duration=3602.000" in graph
+    assert "settb=AVTB,setpts=(PTS-3600101000)/1,fps=25" in graph
     assert "[1:a]aresample=async=1:first_pts=0,apad=whole_dur=3612.000" in graph
     assert "[ain0]atrim=start=3600.101:end=3602.000" in graph
-    assert "[v0][a0][v1][a1]concat=n=2:v=1:a=1" in graph
+    assert "[v0][v1]concat=n=2:v=1:a=0" in graph
+    assert "[a0][a1]concat=n=2:v=0:a=1" in graph
 
 
 @pytest.mark.parametrize(("cuts", "pictures"), [
@@ -239,18 +311,19 @@ def test_reversed_preview_scales_each_group_and_keeps_the_original_audio_timelin
                                 preview=True)
     assert command[command.index("-nostats") + 1:command.index("-filter_complex")] == [
         "-copyts", "-start_at_zero",
-        "-threads", "2", "-an", "-ss", "23.000", "-t", "4.000", "-i", "in.mp4",
-        "-threads", "2", "-an", "-ss", "2.000", "-t", "2.400", "-i", "in.mp4",
+        "-threads", "2", "-an", "-noaccurate_seek", "-ss", "23.000", "-i", "in.mp4",
+        "-threads", "2", "-an", "-noaccurate_seek", "-ss", "2.000", "-i", "in.mp4",
         "-vn", "-i", "in.mp4",
     ]
     graph = command[command.index("-filter_complex") + 1]
     assert "[0:v]scale=" in graph and "[1:v]scale=" in graph
     assert "split=2[vin0][vin1]" in graph and "split=2[vin2][vin3]" in graph
-    assert "[vin0]trim=start=24.123:end=25.000" in graph
-    assert "[vin2]trim=start=3.500:end=4.000" in graph
+    assert "[vin0]trim=end=25.000" in graph and "setpts=(PTS-24123000)" in graph
+    assert "[vin2]trim=end=4.000" in graph and "setpts=(PTS-3500000)" in graph
     assert "[2:a]aresample=async=1:first_pts=0,apad=whole_dur=27.000" in graph
     assert "[ain2]atrim=start=3.500:end=4.000" in graph
-    assert "[v0][a0][v1][a1][v2][a2][v3][a3]concat=n=4:v=1:a=1" in graph
+    assert "[v0][v1][v2][v3]concat=n=4:v=1:a=0" in graph
+    assert "[a0][a1][a2][a3]concat=n=4:v=0:a=1" in graph
 
 
 @pytest.mark.parametrize(("settings", "probe"), [
@@ -264,9 +337,10 @@ def test_distant_picture_only_cuts_do_not_open_an_audio_input(settings, probe):
     assert command.count("-an") == command.count("-i") == 2
     assert "-vn" not in command and "[aout]" not in command
     graph = command[command.index("-filter_complex") + 1]
-    assert "[0:v]trim=start=0.000:end=0.500" in graph
-    assert "[1:v]trim=start=16.500:end=17.700" in graph
-    assert "[v0][v1]concat=n=2:v=1:a=0" in graph
+    assert "[0:v]trim=end=0.500" in graph
+    assert "[1:v]trim=end=17.700" in graph
+    assert "settb=AVTB,setpts=(PTS-16500000)/1" in graph
+    assert "[v0][v1]concat=n=2:v=1:a=0" in graph and "anullsrc" not in graph
 
 
 def test_long_list_splits_at_the_three_largest_jumps_in_output_order():
@@ -278,7 +352,8 @@ def test_long_list_splits_at_the_three_largest_jumps_in_output_order():
     graph = command[command.index("-filter_complex") + 1]
     assert "[0:v]split=2[vin0][vin1]" in graph and "[2:v]split=2[vin3][vin4]" in graph
     assert "[4:a]aresample=" in graph
-    assert "[v0][a0][v1][a1][v2][a2][v3][a3][v4][a4][v5][a5]concat=n=6:v=1:a=1" in graph
+    assert "[v0][v1][v2][v3][v4][v5]concat=n=6:v=1:a=0" in graph
+    assert "[a0][a1][a2][a3][a4][a5]concat=n=6:v=0:a=1" in graph
 
 
 def test_distant_audio_only_cuts_still_use_a_single_input():
@@ -297,8 +372,10 @@ def test_a_short_preview_near_the_end_does_not_read_the_whole_soundtrack():
                                 preview=True)
     assert command.count("-i") == 1
     assert command[command.index("-ss") + 1] == "887.000"
-    assert command[command.index("-t") + 1] == "5.000"
-    assert "[0:a]aresample=" in command[command.index("-filter_complex") + 1]
+    assert "-t" not in command
+    graph = command[command.index("-filter_complex") + 1]
+    assert "[0:a]atrim=start=887.000,asetpts=PTS-887.000/TB,aresample=" in graph
+    assert "apad=whole_dur=5.000" in graph and "[ain0]atrim=start=3.000:end=5.000" in graph
     muted = fc.export_command("ff", "in.mp4", "out.mp4", nearby,
                               VideoExportSettings(mute=True), _AV, preview=True)
     assert muted.count("-i") == 2 and "-vn" not in muted
@@ -415,6 +492,27 @@ def test_the_generated_clip_is_probed(sample_video_clip):
     assert probe.has_video and probe.has_audio
 
 
+@pytest.mark.parametrize(("preview", "mute"), [(False, False), (False, True), (True, False)])
+def test_short_cuts_do_not_accumulate_extra_frames_or_silence(
+        tmp_path, sample_video_clip, preview, mute):
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    output = str(tmp_path / "out.mp4")
+    cuts = (Segment(0, 125),) * 20
+    result = _run(fc.export_command(ffmpeg, sample_video_clip, output, cuts,
+                                    VideoExportSettings(mute=mute), _probe(sample_video_clip),
+                                    preview=preview))
+    assert result.returncode == 0, result.stderr
+    probe = _probe(output)
+    assert probe.duration_ms == pytest.approx(2500, abs=1000 / 25)
+    assert probe.has_audio is not mute
+    if not mute:
+        decoded = _run([ffmpeg, "-i", output, "-af",
+                        "atrim=end=2.5,silencedetect=noise=-45dB:d=0.015", "-vn", "-f", "null", "-"])
+        assert decoded.returncode == 0, decoded.stderr
+        assert "silence_start" not in decoded.stderr
+
+
 @pytest.mark.parametrize(("segments", "onsets"), [
     ((Segment(0, 3000),), [1.0]),
     ((Segment(0, 400), Segment(600, 1500), Segment(400, 1400)), [0.8, 1.9]),
@@ -467,6 +565,77 @@ def test_distant_cuts_keep_picture_order_and_audio_timing(
     assert [float(t) for t in ends] == pytest.approx(silence_ends, abs=0.06)
 
 
+@pytest.mark.parametrize("fmt", ["mp4", "gif"])
+def test_repeated_one_frame_cuts_at_the_end_keep_their_full_duration(
+        sample_video_clip, tmp_path, fmt):
+    from Imervue.image.video_frames import find_ffmpeg
+    output = str(tmp_path / f"out.{fmt}")
+    cuts = (Segment(1900, 2000),) * 20
+    settings = VideoExportSettings(fmt=fmt, mute=True, fps=10)
+    result = _run(fc.export_command(find_ffmpeg(), sample_video_clip, output, cuts, settings,
+                                    _probe(sample_video_clip)))
+    assert result.returncode == 0, result.stderr
+    probe = _probe(output)
+    assert probe.has_video and not probe.has_audio
+    assert probe.duration_ms == pytest.approx(2000, abs=20)
+
+
+@pytest.mark.parametrize(("cuts", "changes"), [
+    ((Segment(0, 2000),) * 2, [1.8, 3.8]),
+    ((Segment(700, 1500), Segment(0, 2000)), [2.6]),
+])
+def test_sparse_video_holds_the_first_frame_until_the_source_changes(tmp_path, cuts, changes):
+    from Imervue.image.video_frames import find_ffmpeg
+
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("no ffmpeg on this machine")
+    source = str(tmp_path / "sparse.mkv")
+    output = str(tmp_path / "out.mp4")
+    # Keep a single black frame, then five white frames starting at 1.8 s.
+    pattern = ("color=c=black:s=96x64:r=25:d=2,drawbox=color=white:t=fill:enable='gte(n,45)',"
+               "select='eq(n,0)+gte(n,45)'")
+    generated = _run([ffmpeg, "-f", "lavfi", "-i", pattern, "-fps_mode", "vfr",
+                      "-c:v", "libx264", "-bf", "0", source])
+    assert generated.returncode == 0, generated.stderr
+    result = _run(fc.export_command(ffmpeg, source, output, cuts, VideoExportSettings(fps=25),
+                                    _probe(source)))
+    assert result.returncode == 0, result.stderr
+    decoded = _run([ffmpeg, "-i", output, "-vf", "blackdetect=d=0.1", "-f", "null", "-"])
+    assert decoded.returncode == 0, decoded.stderr
+    ends = re.findall(r"black_end:([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in ends] == pytest.approx(changes, abs=0.04)
+
+
+def test_shared_preview_seek_keeps_the_held_picture_and_delayed_sound(tmp_path):
+    from Imervue.image.video_frames import find_ffmpeg
+
+    ffmpeg = find_ffmpeg()
+    if not ffmpeg:
+        pytest.skip("no ffmpeg on this machine")
+    source = str(tmp_path / "delayed.mkv")
+    output = str(tmp_path / "preview.mp4")
+    pattern = ("color=c=black:s=96x64:r=25:d=4,drawbox=color=white:t=fill:enable='gte(n,95)',"
+               "select='eq(n,0)+gte(n,95)'")
+    generated = _run([ffmpeg, "-f", "lavfi", "-i", pattern, "-f", "lavfi", "-i",
+                      "sine=f=541:r=48000:d=1,adelay=3000:all=1", "-fps_mode", "vfr",
+                      "-c:v", "libx264", "-bf", "0", "-c:a", "pcm_s16le", source])
+    assert generated.returncode == 0, generated.stderr
+    cuts = (Segment(2700, 3500), Segment(2000, 4000))
+    command = fc.export_command(ffmpeg, source, output, cuts, VideoExportSettings(fps=25),
+                                _probe(source), preview=True)
+    assert command.count("-i") == 1 and command[command.index("-ss") + 1] == "1.000"
+    result = _run(command)
+    assert result.returncode == 0, result.stderr
+    decoded = _run([ffmpeg, "-i", output, "-vf", "blackdetect=d=0.1",
+                    "-af", "silencedetect=noise=-45dB:d=0.1", "-f", "null", "-"])
+    assert decoded.returncode == 0, decoded.stderr
+    white = re.findall(r"black_end:([0-9.]+)", decoded.stderr)
+    sound = re.findall(r"silence_end: ([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in white] == pytest.approx([2.6], abs=0.04)
+    assert [float(t) for t in sound] == pytest.approx([0.3, 1.8], abs=0.06)
+
+
 def test_reordered_variable_rate_cuts_match_a_continuous_decode(tmp_path):
     from Imervue.image.video_frames import find_ffmpeg
 
@@ -481,8 +650,9 @@ def test_reordered_variable_rate_cuts_match_a_continuous_decode(tmp_path):
     assert generated.returncode == 0, generated.stderr
     cuts = (Segment(40_347, 41_840), Segment(212, 1500))
     settings = VideoExportSettings()
-    graph, _ = fc.build_filter_graph(cuts, settings, True)
-    optimized = fc.export_command(ffmpeg, source, "out.mp4", cuts, settings, _probe(source))
+    probe = _probe(source)
+    graph, _ = fc.build_filter_graph(cuts, settings, True, source_fps=probe.fps)
+    optimized = fc.export_command(ffmpeg, source, "out.mp4", cuts, settings, probe)
 
     def decoded_streams(command):
         frames = tmp_path / "frames.txt"

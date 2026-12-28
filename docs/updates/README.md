@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-13 | 2026-12-28 | Keep short cuts on time in Video Edit | #video #ffmpeg #timing #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-12 | 2026-12-28 | Preview and export long cut lists on Windows | #video #ffmpeg #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-11 | 2026-12-28 | Play cuts entirely outside a source audio track | #video #preview #audio #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-10 | 2026-12-28 | Skip unused video frames between distant cuts | #video #performance #ffmpeg #done | [2026-12-b](2026-12-b.md) |
@@ -255,6 +256,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 12 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 13 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

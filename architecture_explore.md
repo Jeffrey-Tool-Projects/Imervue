@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,009 | 187,173 |
+| `tests/` | 1,009 | 187,343 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,641 |
 | `Imervue/gui/` | 278 | 44,233 |
 | `Imervue/image/` | 155 | 16,494 |
@@ -83,15 +83,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 12 | 2,865 |
+| `Imervue/video_edit/` | 12 | 2,956 |
 | `plugins/`（19 個外掛） | 94 | 17,145 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,137** | **384,275** |
+| **總計** | **2,137** | **384,536** |
 
-其中 `Imervue/` 套件本身 1014 檔 / 176,007 行。
+其中 `Imervue/` 套件本身 1014 檔 / 176,098 行。
 
-測試碼與產品碼比約 **0.97 : 1**（187,173 vs 193,152 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.97 : 1**（187,343 vs 193,243 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -1182,7 +1182,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | --- | ---: | --- |
 | `__init__.py` | 7 | 套件說明 |
 | `project.py` | 256 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`duplicate_segment`、`segment_index_at`（重疊時優先選取的片段）、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
-| `ffmpeg_command.py` | 427 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（`_picture_windows` 依播放順序選擇最多 4 個畫面輸入，略過長片前段或大幅跳轉間不需要的解碼。多輸入時以 `-copyts -start_at_zero` 保持原片時間，音訊只從頭讀取一次，依時間戳補靜音。若選取範圍完全落在音軌外，`apad` 產生的靜音缺少時間戳時，依樣本數補上時間戳，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；單一輸入的預覽從整秒開始讀取所需範圍，分流前先縮小畫面，依旋轉角度控制成片最大尺寸為 854×480。`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
+| `ffmpeg_command.py` | 518 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（`_picture_windows` 依播放順序選擇最多 4 個畫面輸入，略過長片前段或大幅跳轉間不需要的解碼。多輸入時以 `-copyts -start_at_zero` 保持原片時間，音訊只從頭讀取一次，依時間戳補靜音。若選取範圍完全落在音軌外，`apad` 產生的靜音缺少時間戳時，依樣本數補上時間戳，各片段 `split`＋`trim`／`atrim` → 分流接合。多段畫面若已知輸出幀率，依累計時間與倍速計算每段需要的影格數，按照片段內相對時間取樣後依序 `concat`，用影格序號重建時間戳；音軌獨立接合，避免剪接處多出靜音。`setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；多段影片保留剪接起點仍在顯示的影格，依原始時間取樣。單一輸入的預覽從整秒附近讀取所需範圍，共用輸入的音訊以跳轉位置為基準，分流前先縮小畫面，依旋轉角度控制成片最大尺寸為 854×480。`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
 | `workers.py` | 341 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`，正式匯出會登記到 Background Jobs 並可從面板取消，預覽由對話框管理；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功且未取消才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 最多嘗試 5 次，每次先檢查是否取消（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；由工作執行緒回收子程序）；兩者共用 `_FfmpegWorker`：`abort`／`requestInterruption` 記錄取消並中斷子程序，啟動前後都檢查旗標，即使進度管線沒有新資料也能停止；Windows 以 `CREATE_NO_WINDOW` 啟動；影片剪輯的命令列超過作業系統長度上限（`E2BIG` 或 Windows 錯誤 206）時，`ExportWorker` 將相同的濾鏡內容寫入暫存檔，以 `-/filter_complex` 重試一次，待 ffmpeg 結束就清除；取消或失敗若遇到 `.part` 暫時鎖定，工作執行緒會重試刪除 |
 | `timeline_widget.py` | 137 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框，選取的片段畫在最上層）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 190 | `data_combo`／`select_data`（下拉選單共用，縮時對話框也用）、`VideoSettingsPanel`：輸出設定表單，欄位過長時折行，每次修改發出 `changed(VideoExportSettings)`；`preferences()` 保存影片的「移除聲音」選擇。`effective_settings` 讓 M4A 保留音軌並可調整音量，載入設定與變更格式都沿用這項規則。GIF 保持靜音 |
