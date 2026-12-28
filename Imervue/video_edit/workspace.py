@@ -7,7 +7,7 @@ settings and the export. ffmpeg reads the source (:class:`ProbeWorker`) and
 writes the export (:class:`ExportWorker`) off the GUI thread.
 
 Keys while the tab has focus: Space play / pause, I / O mark In / Out, A add the
-In-Out range, S split at the playhead, Delete remove the selected segment,
+In-Out range, S split at the playhead, T trim, D duplicate, Delete remove,
 Left / Right one frame, Shift+Left / Shift+Right five seconds.
 """
 from __future__ import annotations
@@ -16,7 +16,7 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, Qt, Signal
+from PySide6.QtCore import QObject, QRect, QSignalBlocker, QSize, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QFileDialog,
@@ -25,10 +25,10 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLayout,
     QListWidget,
     QProgressBar,
     QPushButton,
-    QScrollArea,
     QSizePolicy,
     QVBoxLayout,
     QWidget,
@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
 from Imervue.gpu_image_view.video_player import VideoPlayerOverlay
 from Imervue.gui.control_tooltips import enable_control_tooltips
 from Imervue.gui.dialog_rows import save_path_with_suffix
+from Imervue.gui.panel_scroll import PanelScrollArea
 from Imervue.image.video_frames import VIDEO_EXTENSIONS, is_video_path
 from Imervue.gui.workspace_widgets import WorkspaceWelcome
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -50,19 +51,21 @@ from Imervue.video_edit.ffmpeg_command import (
     same_file,
     snapshot_name,
 )
-from Imervue.video_edit.segment_history import SegmentHistory
 from Imervue.video_edit.project import (
     SETTINGS_KEY,
     Segment,
     VideoExportSettings,
+    duplicate_segment,
     format_time_ms,
     make_segment,
     move_segment,
     remove_segment,
+    segment_index_at,
     split_segments,
     total_duration_ms,
     whole_video,
 )
+from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker
@@ -76,6 +79,8 @@ _JOIN_TIMEOUT_MS = 5000
 _PREVIEW_MIN_HEIGHT = 200
 _WELCOME_WIDTH = 420
 _STATUS_LINES = 4
+_MIN_SEGMENT_ROWS = 3
+_MAX_SEGMENT_ROWS = 6
 _OPEN_VIDEO = ("video_edit_open", "Open Video…")     # the text's key and its English
 
 
@@ -102,6 +107,52 @@ def video_file_filter() -> str:
     """The Open dialog's filter: every video extension the viewer lists."""
     patterns = " ".join(f"*{ext}" for ext in sorted(VIDEO_EXTENSIONS))
     return f"{_tr('video_edit_videos', 'Videos')} ({patterns})"
+
+
+class _ActionRow(QHBoxLayout):
+    """Wrap actions by their actual size and leave keyboard order unchanged."""
+
+    def minimumSize(self) -> QSize:  # noqa: N802 - Qt override
+        size = QSize(0, 0)
+        for index in range(self.count()):
+            size = size.expandedTo(self.itemAt(index).minimumSize())
+        return size
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 - Qt override
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 - Qt override
+        return self._place(width)
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802 - Qt override
+        QLayout.setGeometry(self, rect)
+        self._place(rect.width(), rect)
+
+    def _place(self, width: int, rect: QRect | None = None) -> int:
+        x = y = 0
+        height = self.sizeHint().height()
+        gap = self.spacing()
+        for index in range(self.count()):
+            item = self.itemAt(index)
+            size = item.sizeHint()
+            if x and x + size.width() > width:
+                x = 0
+                y += height + gap
+            if rect is not None:
+                item.setGeometry(QRect(rect.x() + x, rect.y() + y, size.width(), height))
+            x += size.width() + gap
+        return y + height
+
+
+class _VideoEditScrollArea(PanelScrollArea):
+    """Leave room for both columns of segment actions even with long translations."""
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 - Qt override
+        hint = super().minimumSizeHint()
+        content = self.widget().minimumSizeHint().width()
+        bar = self.verticalScrollBar().sizeHint().width()
+        hint.setWidth(max(scaled_px(_RIGHT_COLUMN_WIDTH), content + bar))
+        return hint
 
 
 class VideoEditWorkspace(QWidget):
@@ -198,16 +249,14 @@ class VideoEditWorkspace(QWidget):
         for widgets in ((self._open_button, self._use_viewer_button, self._snapshot_button),
                         (self._in_button, self._out_button, self._add_button,
                          self._split_button, self._marks_label)):
-            row = QHBoxLayout()
+            row = _ActionRow()
             for widget in widgets:
                 row.addWidget(widget)
-            row.addStretch(1)
             rows.addLayout(row)
         return rows
 
     def _build_right_column(self) -> QWidget:
         panel = QWidget()
-        panel.setFixedWidth(scaled_px(_RIGHT_COLUMN_WIDTH))
         layout = QVBoxLayout(panel)
         layout.setContentsMargins(0, 0, 0, 0)
         body = QWidget()
@@ -219,14 +268,12 @@ class VideoEditWorkspace(QWidget):
         self._settings_panel.changed.connect(self._on_settings_changed)
         output_layout.addWidget(self._settings_panel)
         self._length_label = QLabel()
+        self._length_label.setWordWrap(True)
         output_layout.addWidget(self._length_label)
         column.addWidget(output)
         column.addStretch(1)
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll = _VideoEditScrollArea(body)
         scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        scroll.setWidget(body)
         layout.addWidget(scroll, 1)
         layout.addWidget(self._build_export_box())
         return panel
@@ -236,9 +283,14 @@ class VideoEditWorkspace(QWidget):
         layout = QVBoxLayout(group)
         self._segment_list = QListWidget()
         self._segment_list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._segment_list.currentRowChanged.connect(self._on_segment_selected)
+        self._segment_list.itemSelectionChanged.connect(self._on_segment_selected)
+        self._segment_list.itemDoubleClicked.connect(self.trim_selected)
         layout.addWidget(self._segment_list)
         grid = QGridLayout()
+        self._trim_button = self._button(
+            "video_edit_trim", "Trim…", self.trim_selected, tip="T")
+        self._duplicate_button = self._button(
+            "video_edit_duplicate", "Duplicate", self.duplicate_selected, tip="D")
         self._remove_button = self._button(
             "video_edit_remove", "Remove", self.remove_selected, tip="Delete")
         self._up_button = self._button("video_edit_move_up", "Up", lambda: self.move_selected(-1))
@@ -246,7 +298,8 @@ class VideoEditWorkspace(QWidget):
             "video_edit_move_down", "Down", lambda: self.move_selected(1))
         self._reset_button = self._button(
             "video_edit_reset", "Whole Video", self.reset_segments)
-        for index, button in enumerate((self._up_button, self._down_button,
+        for index, button in enumerate((self._trim_button, self._duplicate_button,
+                                        self._up_button, self._down_button,
                                         self._remove_button, self._reset_button)):
             grid.addWidget(button, index // 2, index % 2)
         layout.addLayout(grid)
@@ -280,6 +333,8 @@ class VideoEditWorkspace(QWidget):
             ("O", self.mark_out),
             ("A", self.add_in_out_segment),
             ("S", self.split_at_playhead),
+            ("T", self.trim_selected),
+            ("D", self.duplicate_selected),
             ("Delete", self.remove_selected),
             ("Ctrl+Z", self.undo),
             ("Ctrl+Y", self.redo),
@@ -441,13 +496,15 @@ class VideoEditWorkspace(QWidget):
         """Set the In mark at the playhead."""
         if self._can_edit():
             self._in_ms = self._player.position_ms()
-            self._refresh()
+            self._refresh_marks()
+            self._refresh_timeline()
 
     def mark_out(self) -> None:
         """Set the Out mark at the playhead."""
         if self._can_edit():
             self._out_ms = self._player.position_ms()
-            self._refresh()
+            self._refresh_marks()
+            self._refresh_timeline()
 
     def add_in_out_segment(self) -> bool:
         """Keep the In-Out range as a segment; the first one replaces the whole-video default."""
@@ -460,82 +517,107 @@ class VideoEditWorkspace(QWidget):
         if segment is None:
             self._set_status(_tr("video_edit_too_short", "That range is too short."))
             return False
-        self._remember()
-        self._segments = (segment,) if self._pristine else self._segments + (segment,)
-        self._pristine = False
+        segments = (segment,) if self._pristine else self._segments + (segment,)
         self._in_ms = self._out_ms = None
         self._set_status("")
-        self._refresh(select=len(self._segments) - 1)
+        self._edit(segments, select=len(segments) - 1)
         return True
 
     def split_at_playhead(self) -> bool:
-        """Split the segment under the playhead in two; return whether one was split."""
+        """Split under the playhead, preferring the selected row for overlapping cuts."""
         if not self._can_edit():
             return False
-        before = self._segments
-        after = split_segments(before, self._player.position_ms())
-        if after == before:
+        position = self._player.position_ms()
+        row = segment_index_at(self._segments, position, selected=self._selected_row())
+        if row is None:
             return False
-        self._remember()
-        self._segments = after
-        self._pristine = False
-        self._refresh()
+        after = split_segments(self._segments, position, index=row)
+        if after == self._segments:
+            return False
+        self._edit(after, select=row)
+        return True
+
+    def trim_selected(self) -> bool:
+        """Adjust the selected segment's source times without changing its place in the list."""
+        row = self._selected_row()
+        if row < 0 or not self._can_edit():
+            return False
+        from Imervue.video_edit.trim_dialog import TrimDialog
+        self._player.pause()
+        before = self._segments
+        dialog = TrimDialog(before[row], self._duration_ms(), self.marks, self)
+        try:
+            if dialog.exec() != TrimDialog.DialogCode.Accepted:
+                return False
+            segment = dialog.segment()
+        finally:
+            dialog.deleteLater()
+        if segment is None or segment == before[row] or self._segments is not before:
+            return False
+        self._edit((*before[:row], segment, *before[row + 1:]), select=row)
+        self._player.seek(segment.start_ms)
+        return True
+
+    def duplicate_selected(self) -> bool:
+        """Insert and select a copy after the selected row."""
+        row = self._selected_row()
+        if row < 0 or not self._can_edit():
+            return False
+        self._edit(duplicate_segment(self._segments, row), select=row + 1)
         return True
 
     def remove_selected(self) -> None:
         """Drop the selected segment."""
-        row = self._segment_list.currentRow()
+        row = self._selected_row()
         if row < 0 or not self._can_edit():
             return
-        self._remember()
-        self._segments = remove_segment(self._segments, row)
-        self._pristine = False
-        self._refresh(select=min(row, len(self._segments) - 1))
+        segments = remove_segment(self._segments, row)
+        self._edit(segments, select=min(row, len(segments) - 1))
 
     def move_selected(self, delta: int) -> None:
         """Move the selected segment ``delta`` places in the output order."""
-        row = self._segment_list.currentRow()
+        row = self._selected_row()
         if row < 0 or not self._can_edit():
             return
-        self._remember()
-        self._segments, row = move_segment(self._segments, row, delta)
-        self._pristine = False
-        self._refresh(select=row)
+        segments, target = move_segment(self._segments, row, delta)
+        if target != row:
+            self._edit(segments, select=target)
 
     def reset_segments(self) -> None:
         """Go back to one segment holding the whole video."""
         if not self._can_edit():
             return
-        if not self._pristine:
-            self._remember()
-        self._segments = whole_video(self._duration_ms())
-        self._pristine = True
         self._in_ms = self._out_ms = None
-        self._refresh()
+        self._edit(whole_video(self._duration_ms()), select=0, pristine=True)
 
-    def _remember(self) -> None:
-        """Record the cut list before an edit, so Ctrl+Z can bring it back."""
-        self._history.record((self._segments, self._pristine))
+    def _cut_state(self) -> CutListState:
+        return CutListState(self._segments, self._pristine, self._selected_row())
+
+    def _edit(self, segments: tuple[Segment, ...], *, select: int, pristine: bool = False) -> None:
+        if segments != self._segments or pristine != self._pristine:
+            self._history.record(self._cut_state())
+        self._segments, self._pristine = segments, pristine
+        self._refresh(select=select)
 
     def undo(self) -> bool:
         """Ctrl+Z: bring back the cut list before the last edit."""
         if not self._can_edit():
             return False
-        state = self._history.undo((self._segments, self._pristine))
+        state = self._history.undo(self._cut_state())
         return self._apply_history_state(state)
 
     def redo(self) -> bool:
         """Ctrl+Y / Ctrl+Shift+Z: re-apply the edit undone last."""
         if not self._can_edit():
             return False
-        state = self._history.redo((self._segments, self._pristine))
+        state = self._history.redo(self._cut_state())
         return self._apply_history_state(state)
 
-    def _apply_history_state(self, state) -> bool:
+    def _apply_history_state(self, state: CutListState | None) -> bool:
         if state is None:
             return False
-        self._segments, self._pristine = state
-        self._refresh()
+        self._segments, self._pristine = state.segments, state.pristine
+        self._refresh(select=state.selected)
         return True
 
     def step(self, delta_ms: int) -> None:
@@ -544,9 +626,15 @@ class VideoEditWorkspace(QWidget):
             self._player.pause()
             self._player.seek(self._player.position_ms() + int(delta_ms))
 
-    def _on_segment_selected(self, row: int) -> None:
+    def _selected_row(self) -> int:
+        selected = self._segment_list.selectedIndexes()
+        return selected[0].row() if selected else -1
+
+    def _on_segment_selected(self) -> None:
+        row = self._selected_row()
         if 0 <= row < len(self._segments):
             self._player.seek(self._segments[row].start_ms)
+        self._refresh_segment_buttons()
         self._refresh_timeline()
 
     def _on_settings_changed(self, settings: VideoExportSettings) -> None:
@@ -730,10 +818,9 @@ class VideoEditWorkspace(QWidget):
             # Black around a video, the theme's canvas behind the card.
             self._preview.setStyleSheet(
                 "QFrame#videoEditPreview { background: black; }" if loaded else "")
-        for widget in (self._in_button, self._out_button, self._add_button, self._split_button,
-                       self._remove_button, self._up_button, self._down_button,
-                       self._reset_button):
+        for widget in (self._in_button, self._out_button, self._add_button, self._reset_button):
             widget.setEnabled(editable)
+        self._split_button.setEnabled(editable and bool(self._segments))
         self._snapshot_button.setEnabled(loaded and not self.export_running)
         self._open_button.setEnabled(not self.export_running)
         self._use_viewer_button.setEnabled(not self.export_running)
@@ -743,21 +830,32 @@ class VideoEditWorkspace(QWidget):
         self._progress.setVisible(self.export_running or self._progress.value() > 0)
         self._reveal_button.setVisible(self._last_output is not None and not self.export_running)
         self._refresh_segment_list(select)
+        self._refresh_segment_buttons()
         self._refresh_marks()
         self._refresh_lengths()
         self._refresh_timeline()
 
+    def _refresh_segment_buttons(self) -> None:
+        row = self._selected_row()
+        active = self._can_edit() and 0 <= row < len(self._segments)
+        for button in (self._trim_button, self._duplicate_button, self._remove_button):
+            button.setEnabled(active)
+        self._up_button.setEnabled(active and row > 0)
+        self._down_button.setEnabled(active and row < len(self._segments) - 1)
+
     def _refresh_segment_list(self, select: int | None) -> None:
-        current = self._segment_list.currentRow() if select is None else select
-        self._segment_list.blockSignals(True)
-        try:
-            self._segment_list.clear()
+        listing = self._segment_list
+        if select is None:
+            select = self._selected_row() if listing.count() else 0
+        with QSignalBlocker(listing):
+            listing.clear()
             for index, segment in enumerate(self._segments):
-                self._segment_list.addItem(segment_label(index, segment))
-            if self._segments:
-                self._segment_list.setCurrentRow(max(0, min(current, len(self._segments) - 1)))
-        finally:
-            self._segment_list.blockSignals(False)
+                listing.addItem(segment_label(index, segment))
+            rows = max(_MIN_SEGMENT_ROWS, min(_MAX_SEGMENT_ROWS, len(self._segments)))
+            row_height = max(listing.sizeHintForRow(0), listing.fontMetrics().height())
+            listing.setFixedHeight(rows * row_height + 2 * listing.frameWidth())
+            if self._segments and select >= 0:
+                listing.setCurrentRow(min(select, len(self._segments) - 1))
 
     def _refresh_marks(self) -> None:
         def text(ms: int | None) -> str:
@@ -772,7 +870,7 @@ class VideoEditWorkspace(QWidget):
             length=format_time_ms(round(total / self._settings.speed))))
 
     def _refresh_timeline(self) -> None:
-        row = self._segment_list.currentRow()
+        row = self._selected_row()
         self._timeline.set_state(
             duration_ms=self._duration_ms(), segments=self._segments,
             selected=row if row >= 0 else None, in_ms=self._in_ms, out_ms=self._out_ms)

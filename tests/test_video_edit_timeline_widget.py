@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtCore import QPoint, QPointF, Qt
-from PySide6.QtGui import QImage, QMouseEvent
+from PySide6.QtGui import QColor, QImage, QMouseEvent, QPalette
 from PySide6.QtWidgets import QApplication
 
 from Imervue.video_edit.project import Segment
@@ -53,6 +53,9 @@ def test_nothing_to_seek_without_a_length(timeline):
 
 
 def test_paints_segments_marks_and_playhead(timeline):
+    palette = timeline.palette()
+    palette.setColor(QPalette.ColorRole.Text, QColor("#ed14aa"))
+    timeline.setPalette(palette)
     timeline.set_state(duration_ms=1000, segments=(Segment(0, 400), Segment(600, 1000)),
                        selected=1, in_ms=100, out_ms=300)
     timeline.set_position(500)
@@ -66,11 +69,25 @@ def test_paints_segments_marks_and_playhead(timeline):
     assert image.pixelColor(30, 2).red() > 200                 # the red Out mark
 
 
+@pytest.mark.parametrize("selected", [0, 1])
+def test_overlapping_ranges_keep_the_selected_colour_on_top(timeline, selected):
+    clip = Segment(100, 900)
+    timeline.set_state(duration_ms=1000, segments=(clip, clip),
+                       selected=selected, in_ms=None, out_ms=None)
+    image = QImage(timeline.size(), QImage.Format.Format_ARGB32)
+    timeline.render(image, QPoint(0, 0))
+    colour = image.pixelColor(20, timeline.height() // 2)
+    if selected == 0:
+        assert colour.blue() > colour.green()
+    else:
+        assert colour.green() > colour.blue()
+
+
 def test_empty_timeline_paints_only_the_track(timeline):
     image = QImage(timeline.size(), QImage.Format.Format_ARGB32)
     image.fill(Qt.GlobalColor.black)
     timeline.render(image, QPoint(0, 0))
-    assert image.pixelColor(50, timeline.height() // 2) == timeline.palette().mid().color()
+    assert image.pixel(50, timeline.height() // 2) == timeline.palette().mid().color().rgba()
 
 
 def test_size_hint_is_wide_and_short(timeline):

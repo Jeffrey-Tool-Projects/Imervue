@@ -92,12 +92,22 @@ def total_duration_ms(segments: tuple[Segment, ...]) -> int:
     return sum(segment.duration_ms for segment in segments)
 
 
-def segment_index_at(segments: tuple[Segment, ...], ms: int) -> int | None:
-    """Index of the first segment holding ``ms``, or ``None``."""
+def segment_index_at(segments: tuple[Segment, ...], ms: int, *,
+                     selected: int = -1) -> int | None:
+    """Prefer the selected range, then the first range holding ``ms``."""
+    if 0 <= selected < len(segments) and segments[selected].contains(ms):
+        return selected
     for index, segment in enumerate(segments):
         if segment.contains(ms):
             return index
     return None
+
+
+def duplicate_segment(segments: tuple[Segment, ...], index: int) -> tuple[Segment, ...]:
+    """Insert a second copy of the range immediately after the original."""
+    if not 0 <= index < len(segments):
+        return segments
+    return segments[:index + 1] + segments[index:]
 
 
 def remove_segment(segments: tuple[Segment, ...], index: int) -> tuple[Segment, ...]:
@@ -121,14 +131,16 @@ def move_segment(segments: tuple[Segment, ...], index: int,
     return tuple(items), target
 
 
-def split_segments(segments: tuple[Segment, ...], at_ms: int) -> tuple[Segment, ...]:
-    """Split the segment holding ``at_ms`` in two at that point.
+def split_segments(segments: tuple[Segment, ...], at_ms: int, *,
+                   index: int | None = None) -> tuple[Segment, ...]:
+    """Split only the given segment. Omit ``index`` to choose the first one holding ``at_ms``.
 
     Nothing changes when no segment holds it, or when either part would be
     shorter than :data:`MIN_SEGMENT_MS`.
     """
-    index = segment_index_at(segments, at_ms)
     if index is None:
+        index = segment_index_at(segments, at_ms)
+    if index is None or not 0 <= index < len(segments) or not segments[index].contains(at_ms):
         return segments
     segment = segments[index]
     first = make_segment(segment.start_ms, at_ms)

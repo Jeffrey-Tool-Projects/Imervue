@@ -53,6 +53,34 @@ def test_total_duration_and_index_at():
     assert vp.segment_index_at(segments, 1500) is None
 
 
+@pytest.mark.parametrize(("selected", "position", "expected"), [
+    (1, 500, 1), (0, 500, 0), (1, 499, 0), (0, 1000, 1), (4, 500, 0), (-1, 2500, None),
+])
+def test_segment_at_prefers_the_selection_only_when_it_contains_the_playhead(
+        selected, position, expected):
+    segments = (Segment(0, 1000), Segment(500, 2500))
+    assert vp.segment_index_at(segments, position, selected=selected) == expected
+
+
+def test_duplicate_preserves_both_neighbours_and_ignores_missing_rows():
+    first, middle, last = Segment(2000, 3000), Segment(500, 1600), Segment(0, 500)
+    segments = (first, middle, last)
+    assert vp.duplicate_segment(segments, 1) == (first, middle, middle, last)
+    assert vp.duplicate_segment(segments, -1) == segments
+    assert vp.duplicate_segment(segments, len(segments)) == segments
+    assert vp.duplicate_segment((), 0) == ()
+
+
+def test_split_never_changes_a_different_overlap_or_extends_a_range():
+    first, second = Segment(0, 1000), Segment(500, 2500)
+    segments = (first, second)
+    assert vp.split_segments(segments, 600, index=1) == (first, Segment(500, 600), Segment(600, 2500))
+    assert vp.split_segments(segments, 599, index=1) == segments
+    assert vp.split_segments(segments, 200, index=1) == segments
+    assert vp.split_segments(segments, 600, index=-1) == segments
+    assert vp.split_segments(segments, 600, index=2) == segments
+
+
 def test_remove_segment_keeps_order_and_ignores_bad_index():
     segments = (Segment(0, 1000), Segment(1000, 2000), Segment(2000, 3000))
     assert vp.remove_segment(segments, 1) == (Segment(0, 1000), Segment(2000, 3000))

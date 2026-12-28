@@ -103,6 +103,7 @@ class VideoSettingsPanel(QWidget):
     def _build_form(self) -> None:
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         rows = (
             ("video_edit_format", "Format:", self._format),
             ("video_edit_speed", "Speed:", self._speed),

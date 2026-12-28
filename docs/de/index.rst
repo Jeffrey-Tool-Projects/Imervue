@@ -1908,6 +1908,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   hinzu. ``Split at Playhead`` teilt das Segment unter dem Abspielkopf in zwei. Die Liste
   **Segments** verschiebt sie (``Up`` / ``Down``), entfernt sie oder stellt sie wieder her
   (``Whole Video``), und der Export fügt sie in Listenreihenfolge zusammen. Die Schnittliste wird pro Video gespeichert und kehrt zurück, wenn dieselbe, unveränderte Datei erneut geöffnet wird; ``Whole Video`` fängt neu an.
+* Ein Doppelklick auf ein Segment oder ``Trim…`` ändert Anfang und Ende, ohne das Segment zu verschieben. Geben Sie Sekunden oder einen Zeitcode wie ``1:02.350`` ein oder übernehmen Sie die Marken mit ``Use In–Out``. Lassen Sie mindestens 100 ms stehen. ``Duplicate`` fügt die Kopie direkt nach der ausgewählten Zeile ein. Bei Überlappungen hat das ausgewählte Segment beim Teilen Vorrang.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (mit erzeugter Palette) oder nur
   Audio (M4A); Geschwindigkeit 0,25×–4× (der Ton behält seine Tonhöhe), Drehen um 90° / 180° /
   270°, Spiegeln, Auflösung (nie vergrößert), Bildrate, Qualität, Ton entfernen, Lautstärke
@@ -3313,6 +3314,10 @@ Video Edit
      - Den In–Out-Bereich als Segment hinzufügen
    * - ``S``
      - Das Segment unter dem Abspielkopf teilen
+   * - ``T``
+     - Das ausgewählte Segment kürzen
+   * - ``D``
+     - Das ausgewählte Segment duplizieren
    * - ``Delete``
      - Das ausgewählte Segment entfernen; ``Ctrl + Z`` / ``Ctrl + Y`` machen jede Änderung der Schnittliste rückgängig bzw. wiederholen sie, und ein anderes Video zu öffnen fragt, bevor die erstellten Segmente verworfen werden
    * - ``Left`` / ``Right``

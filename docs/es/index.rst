@@ -1882,6 +1882,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   predeterminado y los siguientes se suman. ``Split at Playhead`` divide en dos el segmento
   que está bajo el cabezal. La lista **Segments** los mueve (``Up`` / ``Down``), los elimina
   o los restablece (``Whole Video``), y la exportación los une en el orden de la lista. La lista de cortes se guarda por vídeo y vuelve al abrir de nuevo el mismo archivo sin cambios; ``Whole Video`` empieza de nuevo.
+* Haz doble clic en un segmento o elige ``Recortar…`` para cambiar el inicio y el fin sin moverlo. Introduce segundos o un código de tiempo como ``1:02.350`` o pulsa ``Usar entrada y salida`` para copiar las marcas. Conserva al menos 100 ms. ``Duplicar`` inserta la copia justo después de la fila seleccionada. Si los segmentos se solapan, se divide primero el seleccionado.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (con una paleta generada) o solo
   audio (M4A); velocidad de 0,25× a 4× (el sonido conserva su tono), rotación de 90° /
   180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar
@@ -3248,6 +3249,10 @@ Video Edit
      - Añadir el rango In–Out como segmento
    * - ``S``
      - Dividir el segmento que está bajo el cabezal
+   * - ``T``
+     - Recortar el segmento seleccionado
+   * - ``D``
+     - Duplicar el segmento seleccionado
    * - ``Delete``
      - Eliminar el segmento seleccionado; ``Ctrl + Z`` / ``Ctrl + Y`` deshacen y rehacen cualquier cambio de la lista de cortes, y abrir otro vídeo pregunta antes de descartar los segmentos creados
    * - ``Left`` / ``Right``

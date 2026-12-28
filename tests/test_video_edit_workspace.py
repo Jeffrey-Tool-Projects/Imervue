@@ -12,12 +12,14 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QImage
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QFileDialog, QPushButton, QScrollArea
+from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton, QScrollArea
 
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit import workspace as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
+from Imervue.video_edit.segment_history import MAX_STEPS, CutListState, SegmentHistory
+from Imervue.video_edit.trim_dialog import TrimDialog
 from Imervue.video_edit.workspace import VideoEditWorkspace
 
 _PROBE = ProbeResult(3000, 160, 120, 25.0, has_video=True, has_audio=True)
@@ -142,11 +144,229 @@ def test_selecting_a_segment_seeks_to_it(workspace, tmp_path, monkeypatch):
     assert seeks == [1500]
 
 
+def _add_range(widget, start, end, monkeypatch):
+    _seek(widget, start, monkeypatch)
+    widget.mark_in()
+    _seek(widget, end, monkeypatch)
+    widget.mark_out()
+    assert widget.add_in_out_segment()
+
+
+def test_split_prefers_the_selected_overlap(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _add_range(workspace, 0, 2000, monkeypatch)
+    _add_range(workspace, 500, 2500, monkeypatch)
+    _seek(workspace, 1100, monkeypatch)
+    assert workspace.split_at_playhead()
+    assert workspace.segments == (Segment(0, 2000), Segment(500, 1100), Segment(1100, 2500))
+    assert workspace._segment_list.currentRow() == 1
+
+
+def test_undo_and_redo_follow_the_moved_row(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1200, monkeypatch)
+    workspace.split_at_playhead()
+    workspace.move_selected(1)
+    assert workspace._segment_list.currentRow() == 1
+    assert workspace.undo()
+    assert workspace._segment_list.currentRow() == 0
+    assert workspace.redo()
+    assert workspace._segment_list.currentRow() == 1
+    workspace.remove_selected()
+    assert workspace.undo()
+    assert workspace._segment_list.currentRow() == 1
+    assert workspace.segments[1] == Segment(0, 1200)
+
+
+def test_impossible_move_keeps_the_default_and_redo(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace.move_selected(-1)
+    assert not workspace.undo()
+    _add_range(workspace, 500, 2000, monkeypatch)
+    assert workspace.segments == (Segment(500, 2000),)
+    assert workspace.undo()
+    workspace.move_selected(1)
+    assert workspace.redo()
+    assert workspace.segments == (Segment(500, 2000),)
+
+
 def test_editing_without_a_selection_does_nothing(workspace):
     workspace.remove_selected()
     workspace.move_selected(1)
     workspace.mark_in()
+    assert not workspace.trim_selected()
+    assert not workspace.duplicate_selected()
     assert workspace.segments == () and workspace.marks == (None, None)
+
+
+def test_selection_controls_follow_the_row_and_recover_from_an_empty_list(
+        workspace, tmp_path, monkeypatch):
+    actions = [workspace._trim_button, workspace._duplicate_button, workspace._remove_button]
+    assert all(not button.isEnabled() for button in actions)
+    workspace.load(str(tmp_path / "clip.mp4"))
+    assert all(button.isEnabled() for button in actions)
+    assert not workspace._up_button.isEnabled() and not workspace._down_button.isEnabled()
+    _seek(workspace, 1000, monkeypatch)
+    workspace.split_at_playhead()
+    assert not workspace._up_button.isEnabled() and workspace._down_button.isEnabled()
+    workspace._segment_list.setCurrentRow(1)
+    assert workspace._up_button.isEnabled() and not workspace._down_button.isEnabled()
+    workspace.remove_selected()
+    workspace.remove_selected()
+    assert all(not button.isEnabled() for button in actions + [workspace._split_button])
+    assert workspace._reset_button.isEnabled()
+    workspace._reset_button.click()
+    assert all(button.isEnabled() for button in actions)
+
+
+def test_list_grows_for_more_ranges_and_marking_keeps_the_scroll_position(
+        workspace, tmp_path, qapp):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace.show()
+    qapp.processEvents()
+    listing = workspace._segment_list
+    initial = listing.height()
+    for _ in range(5):
+        workspace.duplicate_selected()
+    expanded = listing.height()
+    assert initial < expanded
+    for _ in range(8):
+        workspace.duplicate_selected()
+    qapp.processEvents()
+    assert listing.height() == expanded
+    bar = listing.verticalScrollBar()
+    assert bar.maximum() > 1
+    bar.setValue(1)
+    workspace.mark_in()
+    workspace.mark_out()
+    assert bar.value() == 1
+    assert listing.currentRow() == len(workspace.segments) - 1
+
+
+def test_duplicate_inserts_and_selects_an_independent_copy(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    workspace.split_at_playhead()
+    original, tail = workspace.segments
+    workspace._duplicate_button.click()
+    assert workspace.segments == (original, original, tail)
+    assert workspace._segment_list.currentRow() == 1
+    assert workspace._length_label.text() == "Output length: 0:04.000"
+    assert workspace.undo()
+    assert workspace._segment_list.currentRow() == 0
+    assert workspace.redo()
+    assert workspace._segment_list.currentRow() == 1
+    _seek(workspace, 400, monkeypatch)
+    assert workspace.split_at_playhead()
+    assert workspace.segments == (original, Segment(0, 400), Segment(400, 1000), tail)
+
+
+def _type_trim(monkeypatch, first, last, *, accept=True):
+    opened = []
+
+    def edit(dialog):
+        opened.append(dialog.segment())
+        start, end = dialog.findChildren(QLineEdit)
+        start.setText(first)
+        end.setText(last)
+        if accept:
+            dialog.accept()
+        else:
+            dialog.reject()
+        return dialog.result()
+
+    monkeypatch.setattr(TrimDialog, "exec", edit)
+    return opened
+
+
+def test_trim_and_duplicate_keys_keep_the_new_range_at_the_chosen_position(
+        workspace, tmp_path, qapp, monkeypatch):
+    source = tmp_path / "clip.mp4"
+    source.write_bytes(b"unchanged")
+    workspace.load(str(source))
+    workspace.show()
+    qapp.processEvents()
+    _add_range(workspace, 100, 1200, monkeypatch)
+    _add_range(workspace, 2000, 3000, monkeypatch)
+    workspace._segment_list.setCurrentRow(0)
+    QTest.keyClick(workspace, Qt.Key.Key_D)
+    first, copy, tail = workspace.segments
+    assert copy == first
+    seeks = []
+    monkeypatch.setattr(workspace._player, "seek", seeks.append)
+    opened = _type_trim(monkeypatch, "0:00.333", "2,001")
+    QTest.keyClick(workspace, Qt.Key.Key_T)
+    assert opened == [copy]
+    assert seeks == [333]
+    edited = (first, Segment(333, 2001), tail)
+    assert workspace.segments == edited
+    assert workspace._segment_list.currentRow() == 1
+    assert workspace._length_label.text() == "Output length: 0:03.768"
+    assert workspace.undo() and workspace.segments == (first, copy, tail)
+    assert workspace.redo() and workspace.segments == edited
+    workspace.load(str(source))
+    assert workspace.segments == edited
+    assert source.read_bytes() == b"unchanged"
+
+
+@pytest.mark.parametrize(("first", "last", "accept"), [
+    ("1", "2", False), ("0", "3", True), ("2", "1", True), ("0", "4", True),
+])
+def test_cancelled_unchanged_and_invalid_trims_keep_marks_default_and_redo(
+        workspace, tmp_path, monkeypatch, first, last, accept):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    assert workspace.duplicate_selected()
+    assert workspace.undo()
+    _seek(workspace, 800, monkeypatch)
+    workspace.mark_in()
+    opened = _type_trim(monkeypatch, first, last, accept=accept)
+    workspace._trim_button.click()
+    assert opened == [Segment(0, 3000)]
+    assert workspace.segments == (Segment(0, 3000),)
+    assert workspace.marks == (800, None)
+    assert not workspace.undo()
+    assert workspace.redo()
+    assert len(workspace.segments) == 2
+
+
+def test_double_click_edits_the_clicked_row(workspace, tmp_path, qapp, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    workspace.split_at_playhead()
+    workspace.show()
+    qapp.processEvents()
+    opened = _type_trim(monkeypatch, "1.2", "2.9")
+    rows = workspace._segment_list
+    point = rows.visualItemRect(rows.item(1)).center()
+    QTest.mouseClick(rows.viewport(), Qt.MouseButton.LeftButton, pos=point)
+    QTest.mouseDClick(rows.viewport(), Qt.MouseButton.LeftButton, pos=point)
+    assert opened == [Segment(1000, 3000)]
+    assert workspace.segments == (Segment(0, 1000), Segment(1200, 2900))
+
+
+def test_ctrl_click_deselects_without_leaving_hidden_edit_targets(
+        workspace, tmp_path, qapp, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace.show()
+    qapp.processEvents()
+    opened = _type_trim(monkeypatch, "0.5", "2")
+    listing = workspace._segment_list
+    point = listing.visualItemRect(listing.item(0)).center()
+    QTest.mouseClick(listing.viewport(), Qt.MouseButton.LeftButton,
+                     Qt.KeyboardModifier.ControlModifier, point)
+    assert not listing.selectedItems()
+    for key in (Qt.Key.Key_T, Qt.Key.Key_D, Qt.Key.Key_Delete):
+        QTest.keyClick(workspace, key)
+    assert not opened
+    assert workspace.segments == (Segment(0, 3000),)
+    assert not workspace._remove_button.isEnabled()
+    assert not workspace._trim_button.isEnabled()
+    assert not workspace._duplicate_button.isEnabled()
+    assert not workspace.undo()
+    QTest.mouseClick(listing.viewport(), Qt.MouseButton.LeftButton, pos=point)
+    assert workspace._remove_button.isEnabled()
+    QTest.keyClick(workspace, Qt.Key.Key_Delete)
+    assert workspace.segments == ()
 
 
 def test_settings_are_remembered(workspace, _no_disk_save):
@@ -239,9 +459,13 @@ def test_edit_keys_cannot_change_exporting_segments(workspace, qapp, tmp_path, m
     assert len(workspace.segments) == 2
     before = workspace.segments
     monkeypatch.setattr(vw.ExportWorker, "start", lambda self: None)
+    opened = _type_trim(monkeypatch, "0", "1", accept=False)
     assert workspace.export_to(str(tmp_path / "out.mp4"))
-    for key in (Qt.Key.Key_Delete, Qt.Key.Key_I, Qt.Key.Key_O, Qt.Key.Key_A, Qt.Key.Key_S):
+    for key in (Qt.Key.Key_Delete, Qt.Key.Key_I, Qt.Key.Key_O, Qt.Key.Key_A, Qt.Key.Key_S,
+                Qt.Key.Key_D, Qt.Key.Key_T):
         QTest.keyClick(workspace, key)
+    assert not workspace._trim_button.isEnabled() and not workspace._duplicate_button.isEnabled()
+    assert not opened
     assert workspace.segments == before
     assert workspace.marks == (None, None)
     assert workspace._status.text() == "Exporting…"
@@ -275,6 +499,56 @@ def test_export_controls_stay_in_view_while_scrolling(workspace, qapp, monkeypat
         for control in (workspace._export_button, workspace._cancel_button,
                         workspace._progress, workspace._status):
             assert control.visibleRegion().boundingRect() == control.rect()
+
+
+def test_long_translated_settings_do_not_clip_the_segment_buttons(qapp, monkeypatch):
+    words = vw.language_wrapper.language_word_dict
+    monkeypatch.setitem(words, "video_edit_frame_rate", "Fotogramas por segundo:")
+    monkeypatch.setitem(words, "video_edit_flip_h", "Voltear horizontalmente")
+    monkeypatch.setitem(words, "video_edit_reset", "Vídeo completo")
+    widget = VideoEditWorkspace()
+    try:
+        widget.setFont(QFont("Courier New", 13))
+        widget.resize(1100, 640)
+        widget.show()
+        qapp.processEvents()
+        area = widget.findChild(QScrollArea)
+        assert area.widget().width() <= area.viewport().width()
+        for button in (widget._trim_button, widget._duplicate_button, widget._reset_button):
+            assert button.width() >= button.minimumSizeHint().width()
+            assert button.visibleRegion().boundingRect() == button.rect()
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+
+
+def test_long_marks_and_actions_wrap_without_widening_the_window(workspace, qapp):
+    from itertools import combinations
+
+    workspace.setFont(QFont("Courier New", 12))
+    workspace._add_button.setText("Añadir entrada–salida")
+    workspace._split_button.setText("Dividir en el cabezal")
+    workspace._in_ms = 36_000_000
+    workspace._out_ms = 91_000_000
+    workspace._refresh_marks()
+    controls = (workspace._open_button, workspace._use_viewer_button, workspace._snapshot_button,
+                workspace._in_button, workspace._out_button, workspace._add_button,
+                workspace._split_button, workspace._marks_label)
+    workspace.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    workspace.show()
+    wide = 1024 + sum(item.sizeHint().width() for item in controls[3:])
+    for width in (1024, wide, 1024):
+        workspace.resize(width, 600)
+        qapp.processEvents()
+        assert workspace.width() == width and workspace.height() == 600
+        for item in controls:
+            assert item.width() >= item.minimumSizeHint().width()
+            assert workspace.rect().contains(item.geometry())
+            assert item.geometry().right() <= workspace._timeline.geometry().right()
+        for one, two in combinations((*controls, workspace._timeline), 2):
+            assert not one.geometry().intersects(two.geometry())
+        same_row = workspace._marks_label.y() == workspace._in_button.y()
+        assert same_row == (width == wide)
 
 
 def test_long_export_errors_leave_room_for_settings(workspace, qapp):
@@ -350,6 +624,39 @@ def test_choose_source_loads_the_picked_file(workspace, tmp_path, monkeypatch):
     workspace.choose_source()
     assert workspace.source == picked
     assert "*.mkv" in vw.video_file_filter()
+
+
+def test_trimmed_copies_export_with_sound_and_survive_reopening(
+        qapp, sample_video_clip, tmp_path, pump_until, monkeypatch):
+    widget = VideoEditWorkspace(None)
+    widget._player._audio.setMuted(True)
+    original = Path(sample_video_clip).read_bytes()
+    monkeypatch.setattr(vw, "_ask_replace_cut_list", lambda *args: True)
+    try:
+        widget.load(sample_video_clip)
+        assert pump_until(lambda: widget.probe is not None, timeout=30)
+        _type_trim(monkeypatch, "1.2", "1.6")
+        assert widget.trim_selected()
+        assert widget.duplicate_selected()
+        _type_trim(monkeypatch, "0.08", "0.4")
+        assert widget.trim_selected()
+        cuts = (Segment(1200, 1600), Segment(80, 400))
+        assert widget.segments == cuts
+        output = str(tmp_path / "trim.mp4")
+        assert widget.export_to(output)
+        assert pump_until(lambda: not widget.export_running, timeout=60)
+        assert Path(output).is_file()
+        widget.load(output)
+        assert pump_until(lambda: widget.probe is not None, timeout=30)
+        assert widget.probe.duration_ms == pytest.approx(720, abs=40)
+        assert widget.probe.has_audio
+        widget.load(sample_video_clip)
+        assert pump_until(lambda: widget.probe is not None, timeout=30)
+        assert widget.segments == cuts
+        assert Path(sample_video_clip).read_bytes() == original
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
 
 
 def test_real_clip_probes_exports_and_cancels(qapp, sample_video_clip, tmp_path, pump_until):
@@ -460,15 +767,16 @@ def test_opening_another_video_asks_before_dropping_a_cut_list(workspace, tmp_pa
 
 
 def test_segment_history_limits_and_ignores_repeats():
-    from Imervue.video_edit.segment_history import MAX_STEPS, SegmentHistory
     history = SegmentHistory()
     for i in range(MAX_STEPS + 5):
-        history.record(((i,), False))
-        history.record(((i,), False))
+        state = CutListState((Segment(i, i + 1000),), False, 0)
+        history.record(state)
+        history.record(state)
     assert len(history.undo_states) == MAX_STEPS
-    assert history.undo(((999,), False)) == ((MAX_STEPS + 4,), False)
+    current = CutListState((), False, -1)
+    assert history.undo(current) == state
     history.clear()
-    assert history.undo(((0,), True)) is None and history.redo(((0,), True)) is None
+    assert history.undo(current) is None and history.redo(current) is None
 
 
 def test_a_finished_export_is_announced_with_a_show_in_folder_button(workspace, tmp_path, monkeypatch):

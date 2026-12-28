@@ -84,15 +84,24 @@ class TimelineWidget(QWidget):
 
     def _paint_segments(self, painter: QPainter, track: QRect) -> None:
         for index, segment in enumerate(self._segments):
-            left = self._x(segment.start_ms)
-            rect = QRect(left, track.top() + 4, max(2, self._x(segment.end_ms) - left),
-                         track.height() - 8)
-            painter.fillRect(rect, _SEGMENT_COLOURS[index % len(_SEGMENT_COLOURS)])
-            if index == self._selected:
-                painter.setPen(QPen(self.palette().text(), 2))
-                painter.drawRect(rect.adjusted(1, 1, -1, -1))
-            painter.setPen(Qt.GlobalColor.white)
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(index + 1))
+            if index != self._selected:
+                self._paint_segment(painter, track, index, segment)
+        if self._selected is not None and 0 <= self._selected < len(self._segments):
+            self._paint_segment(painter, track, self._selected, self._segments[self._selected])
+
+    def _paint_segment(self, painter: QPainter, track: QRect, index: int, segment: Segment) -> None:
+        left = self._x(segment.start_ms)
+        rect = QRect(left, track.top() + 4, max(2, self._x(segment.end_ms) - left),
+                     track.height() - 8)
+        colour = QColor(_SEGMENT_COLOURS[index % len(_SEGMENT_COLOURS)])
+        if index == self._selected:
+            colour.setAlpha(255)
+        painter.fillRect(rect, colour)
+        if index == self._selected:
+            painter.setPen(QPen(self.palette().text(), 2))
+            painter.drawRect(rect.adjusted(1, 1, -1, -1))
+        painter.setPen(Qt.GlobalColor.white)
+        painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(index + 1))
 
     def _paint_marks(self, painter: QPainter) -> None:
         for ms, colour in ((self._in_ms, _IN_COLOUR), (self._out_ms, _OUT_COLOUR)):
