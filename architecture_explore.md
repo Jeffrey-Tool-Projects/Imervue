@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,028 | 196,508 |
+| `tests/` | 1,030 | 196,858 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 282 | 45,436 |
+| `Imervue/gui/` | 282 | 45,522 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,698 |
-| `Imervue/multi_language/` | 9 | 18,548 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,709 |
+| `Imervue/multi_language/` | 9 | 18,553 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
 | `Imervue/menu/` | 27 | 4,467 |
@@ -84,14 +84,14 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 18 | 3,783 |
-| `plugins/`（19 個外掛） | 94 | 17,180 |
+| `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,173** | **397,167** |
+| **總計** | **2,175** | **397,620** |
 
-其中 `Imervue/` 套件本身 1031 檔 / 179,529 行。
+其中 `Imervue/` 套件本身 1031 檔 / 179,631 行。
 
-測試碼與產品碼比約 **1.00 : 1**（196,508 vs 196,709 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（196,858 vs 196,812 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -311,11 +311,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3649 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3606 | 繁體中文 |
-| `chinese.py` | 3606 | 簡體中文 |
-| `japanese.py` | 3621 | 日文 |
-| `korean.py` | 3626 | 韓文 |
+| `english.py` | 3650 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3607 | 繁體中文 |
+| `chinese.py` | 3607 | 簡體中文 |
+| `japanese.py` | 3622 | 日文 |
+| `korean.py` | 3627 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -579,7 +579,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `delete.py` | 237 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置與檔案資訊。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
-| `delete_observation.py` | 242 | `observe_delete` 記錄照片與附屬檔案的身分。大批待刪項目由獨立執行緒讀取，無法確認原檔時保留。`guard_for` 合併同名紀錄，還原最後一筆時才取消共用的讀取工作。 |
+| `delete_observation.py` | 253 | `observe_delete` 和 `observe_paths` 記錄照片與附屬檔案的身分。大批項目由獨立執行緒讀取，無法確認原檔時保留。`guard_for` 合併同名紀錄，還原最後一筆時才取消共用的讀取工作。 |
 | `delete_watch.py` | 173 | 短期監看標記到背景讀取之間的目錄異動。Windows 使用變更通知，Linux 使用 inotify。讀取完成、取消或啟動失敗都會釋放資源。 |
 | `delete_view.py` | 162 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
 | `restore.py` | 280 | `remember_positions` 只記錄待刪照片在完整清單的位置。連續刪除時重用已核對的位置，重掃後重新計算缺口。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
@@ -741,10 +741,10 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `annotation_brushes.py` | 207 | 九種自由手繪筆刷的 PIL 繪製與分派（未知筆刷退回 pen）、不透明度套用；`jitter_seed()` 給噴槍／水彩／炭筆／蠟筆穩定的亂數種子（CRC32，不受行程的 str hash 隨機化影響） |
 | `annotation_fonts.py` | 105 | 烘焙文字的字型解析：Windows 字型登錄 → 各平台常見字型 → PIL 預設字型，依 (family, size) 快取 |
 | `file_tree_commands.py` | 136 | 新增資料夾、重新命名、複製與預設程式開啟；保留 sidecar 搬移 |
-| `file_tree_delete.py` | 90 | 單筆、批次與右鍵刪除共用分派。略過待刪與處理中的重複項目。依資料夾完整清單找出可復原的照片，再處理資料夾和其他檔案。 |
+| `file_tree_delete.py` | 100 | 單筆、批次與右鍵刪除共用分派。比對完整清單，保留含有待刪項目的資料夾。混合選取時先登記清單以外的檔案，再通知外掛。 |
 | `file_tree_feedback.py` | 50 | 進度、單筆通知與批次結果；共用可選 toast 的延後訊息建立 |
 | `file_tree_menus.py` | 137 | 空白區、單筆及多選右鍵選單與動態方法回呼 |
-| `file_tree_paths.py` | 246 | 複本命名及刪除目標分類。保留原始路徑與順序，合併等價寫法與重複子項目。POSIX 路徑先篩出大小寫或 Unicode 可能相同的候選，再核對目錄項，保留不同名稱的硬連結。 |
+| `file_tree_paths.py` | 272 | 複本命名及刪除目標分類。合併等價路徑及重複子項目，保留待刪項目的父資料夾。POSIX 路徑會核對大小寫與 Unicode 候選，保留不同名稱的硬連結。 |
 | `file_tree_textures.py` | 46 | 單次 GL context 切換釋放紋理並同步 VRAM 計量 |
 | `file_tree_viewer_delete.py` | 74 | 可見列與篩選隱藏的照片共用一筆可復原操作。依完整資料夾順序記錄位置，只在可見列變動時更新檢視器。傳給外掛的路徑獨立於待刪紀錄。 |
 | `file_tree_view.py` | 283 | 薄 Qt 視圖 `_FileTreeView`（混入 `FileTreeSortMixin`）：`set_root_path` 統一切換根目錄（先存舊狀態、協調排序／搜尋並非同步還原）；`show_folder` 對根目錄之內的資料夾只展開並選取（`keeps_root`），根目錄之外才換根、`FileTreeState`／`FileTreeSearch` 接線、縮圖尺寸、按鍵與滾輪事件；保留選取、隱藏列及垃圾桶工作者狀態，檔案操作以明確方法綁定到各 `file_tree_*` 模組；`directoryLoaded` 一連串只排一次 0 ms 的同步（`_loaded_sync_timer`），不是每個資料夾各走一次整棵樹 |
@@ -756,7 +756,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_tree_preferences.py` | 67 | `TreeSortSettings`：驗證全域設定與正規化根路徑的資料夾覆寫，統一序列化與持久化 |
 | `file_tree_filter.py` | 94 | 重新載入目錄（`set_root_path(..., refresh=True)` 重新 stat）與依名稱、符合項目的祖先篩選已載入列；遞迴搜尋開啟時查詢交給 `FileTreeSearch`、已載入列篩選清空；沒有搜尋時只在先前搜尋藏過列（`_search_filtered`）才走整棵樹取消隱藏 |
 | `file_tree_recycle.py` | 57 | 資料夾軟刪除 undo 記錄與還原前後的隱藏列同步；隱藏列變動後呼叫搜尋的 `exclude_hidden`，結果不列待刪資料夾；待刪除集合有變才讓遞迴搜尋結果 `exclude_hidden` |
-| `file_tree_trash.py` | 172 | 從排入佇列到系統回收筒、確認和永久刪除完成前保留路徑。每批等執行緒退出才交付一次結果。`shutdown` 停止接單、等待已啟動的操作、處理佇列並略過延遲提示。 |
+| `file_tree_trash.py` | 222 | 排隊時記錄檔案與附屬檔案的身分。系統回收、確認、永久刪除與關閉時清理沿用同一份紀錄。等候執行緒退出才交付結果，關閉時集中列出已保留的路徑。 |
 | `folder_thumbnail_model.py` | 179 | `QFileSystemModel` 子類，用資料夾第一張圖當樹狀圖示（`folder_preview_path` 經串流 `first_image_path`：自然排序首張、兩個預覽 worker、略過系統自訂圖示查詢、跳過 `._` 等隱藏檔，和縮圖牆的第一張一致；取代不穩定的 Windows shell 縮圖） |
 | `image_list_cells.py` | 74 | 讀取縮圖或影像資訊時一併傳入列索引，檔名、提示及背景按需共用檔案狀態。 |
 | `image_list_context.py` | 63 | Build list context actions and relocate missing images. |
@@ -1222,7 +1222,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 外掛 | 檔案/行數 | 功用 | 重量級相依 |
 | --- | --- | --- | --- |
 | `safety_review` | 27 / 5,094 | NSFW 偵測與馬賽克（僅生殖器與肛門，**絕不處理乳頭/胸部**）。含手動編輯器、YOLO 資料集匯出、fine-tune 腳本；對話框以 `_dialogs.py` 為對外匯入位置（擁有 Scan All 介面），其餘拆到 `_dialogs_common.py`（`_ensure_deps` 依賴閘門、時間／摘要格式、檢視器重載、`_WorkerHostMixin` 收尾）、`_dialogs_widgets.py`（模式／樣式／範圍／類別設定列與 `_SettingsDialogBase`）、`_dialogs_scan_run.py`（Scan All 鎖定、建 worker、進度與摘要 mixin）、`_dialogs_single.py`／`_dialogs_batch.py`（單張／批次對話框）；手動編輯器 `_manual_dialog.py`（對話框與 `_DetectWorker`）另拆 `_manual_dialog_canvas.py`（畫布狀態與繪製）、`_manual_dialog_input.py`（滑鼠／鍵盤編輯 mixin）、`_manual_dialog_actions.py`（資料集資料夾、YOLO 匯出與套用 mixin）；打碼幾何與繪製集中在 `_censor_core.py`，App 內偵測與凍結環境的 `_runner.py`（以同層檔案載入）共用；`_runner.py` 的 argv 解析在 `_runner_args.py`、批次逐張記帳（輸出路徑、形狀重試/降級、失敗資料夾與 `censor_failed.log`）在 `_runner_batch.py`，同樣以同層檔案載入並由 `_runner` 再匯出；`_workers.py` 留 App 內 `_SingleWorker` / `_BatchWorker` 並再匯出全部 worker 名稱，輸出/失敗路徑在 `_workers_paths.py`，凍結環境的子行程 worker（固定 argv、無 shell，讀 stdout 協定）在 `_workers_subprocess.py`；NudeNet 偵測器一律包成 `_AnyPathDetector`（先 `np.fromfile` + `cv2.imdecode` 解碼再交給它，Windows 上路徑含非 ASCII 字元也讀得到）；存檔一律走 `_censor_core._save_as`（`.tmp` + `os.replace`，覆寫原檔模式失敗也不毀原圖） | nudenet, ultralytics, huggingface_hub |
-| `spanish_translation` | 3 / 2,367 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
+| `spanish_translation` | 3 / 2,368 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
 | `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |

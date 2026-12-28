@@ -267,6 +267,8 @@ Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás 
 
 Al borrar desde el árbol de archivos una foto de la lista de la carpeta abierta, esta pasa primero a la Papelera de Imervue aunque un filtro la oculte. Puedes deshacer la eliminación sin quitar el filtro. Volver a eliminar un elemento pendiente no lo envía a la papelera del sistema. Los archivos fuera de la lista siguen yendo directamente a la papelera del sistema.
 
+Antes de borrar una carpeta, restaura sus elementos pendientes o espera a que termine la eliminación. También se comprueban los archivos que van directamente a la papelera del sistema. Si se sustituye uno de ellos mientras está en cola o durante la confirmación, el archivo nuevo se conserva.
+
 La lista muestra primero los nombres y comprueba los archivos a medida que aparecen sus filas. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. Al restaurar una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 
 Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.

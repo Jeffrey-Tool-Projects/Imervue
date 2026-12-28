@@ -184,20 +184,31 @@ def observe_delete(view, action: dict) -> None:
     """Capture one immutable source per marked name without rereading previous marks."""
     if "observations" in action or action.get("mode") not in ("delete", "delete_external"):
         return
+    action["observations"] = observe_paths(view, action.get("deleted_paths", ()))
+
+
+def observe_paths(view, paths: Iterable[str]) -> dict[str, SnapshotSource]:
+    """Record the entries accepted for one delete command before UI callbacks run."""
     marked_ns = time.time_ns()
-    paths = tuple(dict.fromkeys(action.get("deleted_paths", ())))
+    paths = tuple(dict.fromkeys(paths))
     cached = getattr(view, "_tile_file_signatures", None) or {}
     if len(paths) <= _SYNC_LIMIT:
-        action["observations"] = {path: _read(path, cached.get(path)) for path in paths}
-        return
+        return {path: _read(path, cached.get(path)) for path in paths}
     signatures = {path: cached[path] for path in paths if path in cached}
     batch = _Batch(paths, signatures, marked_ns)
     if not batch.groups:
         batch.run()
-        action["observations"] = {path: batch.results.get(path) for path in paths}
-        return
-    action["observations"] = {path: _Pending(batch, path) for path in paths}
+        return {path: batch.results.get(path) for path in paths}
+    observations = {path: _Pending(batch, path) for path in paths}
     _submit(batch)
+    return observations
+
+
+def cancel_path_observations(sources: Mapping[str, SnapshotSource]) -> None:
+    """Release the watches for a standalone request that cannot run."""
+    for batch in {source._batch for source in sources.values() if isinstance(source, _Pending)}:
+        if not batch.finished.is_set():
+            batch.cancel()
 
 
 def cancel_observations(action: dict | Iterable[dict], remaining: Iterable[dict] = ()) -> None:

@@ -263,6 +263,7 @@ english_word_dict = {
     "tree_recycled": "Moved to Recycle Bin: {name}",
     "tree_delete_selected": "Delete {count} Items",
     "tree_deleted_batch": "Moved {count} items to trash",
+    "tree_held_folders": "Kept {count} folder(s). Finish or undo deletions inside before deleting the folders.",
     "tree_delete_failed_count": "Couldn't delete {count} item(s)",
     "tree_copy_paths": "Copy Paths",
     "tree_search_placeholder": "Search file tree...",

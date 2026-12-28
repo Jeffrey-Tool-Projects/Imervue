@@ -267,6 +267,8 @@ Se você excluir outras fotos na árvore de arquivos, a foto exibida ou em carre
 
 Ao excluir pela árvore de arquivos uma foto da lista da pasta aberta, ela vai primeiro para a Lixeira do Imervue, mesmo que um filtro a oculte. Você pode desfazer a exclusão sem remover o filtro. Excluir novamente um item pendente não o envia para a Lixeira do sistema. Os arquivos fora da lista continuam indo diretamente para a Lixeira do sistema.
 
+Antes de excluir uma pasta, restaure os itens pendentes ou espere a exclusão terminar. Os arquivos que vão direto para a Lixeira do sistema também são verificados antes da remoção. Se um deles for substituído enquanto aguarda na fila ou durante a confirmação, o novo arquivo será preservado.
+
 A lista mostra primeiro os nomes e verifica os arquivos conforme as linhas aparecem na tela. Você pode rolar até o fim de uma pasta grande enquanto as miniaturas são carregadas. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
 
 Ao desfazer uma exclusão na lista, as fotos voltam à posição indicada pela ordenação atual. As linhas selecionadas que continuam visíveis permanecem selecionadas, e o cursor fica na mesma foto se ela ainda estiver visível.

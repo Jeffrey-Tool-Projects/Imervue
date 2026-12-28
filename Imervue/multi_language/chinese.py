@@ -232,6 +232,7 @@ chinese_word_dict = {
     "tree_recycled": "已移至回收站：{name}",
     "tree_delete_selected": "删除 {count} 个项目",
     "tree_deleted_batch": "已将 {count} 个项目移至回收站",
+    "tree_held_folders": "已保留 {count} 个文件夹。请先完成或撤销其中的删除操作，再删除文件夹。",
     "tree_delete_failed_count": "有 {count} 个项目删除失败",
     "tree_copy_paths": "复制路径",
     "tree_search_placeholder": "搜索文件树...",

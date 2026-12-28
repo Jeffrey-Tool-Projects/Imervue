@@ -245,6 +245,7 @@ japanese_word_dict = {
     "tree_recycled": "ごみ箱に移動しました：{name}",
     "tree_delete_selected": "{count} 件を削除",
     "tree_deleted_batch": "{count} 件をゴミ箱に移動しました",
+    "tree_held_folders": "{count} 個のフォルダーを残しました。中の項目の削除を完了するか元に戻してから、フォルダーを削除してください。",
     "tree_delete_failed_count": "{count} 件を削除できませんでした",
     "tree_copy_paths": _JAPANESE_TR30D130B9309230B3,
     "tree_search_placeholder": "ファイルツリーを検索...",

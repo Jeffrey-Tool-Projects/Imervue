@@ -77,7 +77,7 @@ def _capture_trash(monkeypatch) -> list[list[str]]:
     from Imervue.system import trash_ops
     calls: list[list[str]] = []
     monkeypatch.setattr(trash_ops, "trash_batch",
-                        lambda paths: calls.append(list(paths)) or ([], []))
+                        lambda paths, *, guard: calls.append(list(paths)) or ([], []))
     return calls
 
 

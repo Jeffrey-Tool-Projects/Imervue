@@ -14,8 +14,9 @@ class InstantDeleteWorker:
 
     created: list = []
 
-    def __init__(self, paths, parent=None) -> None:
+    def __init__(self, paths, parent=None, *, guard=None) -> None:
         self.paths = list(paths)
+        self.guard = guard
         self._progress_cbs: list = []
         self._finished_cbs: list = []
         self.progress = SimpleNamespace(connect=self._progress_cbs.append)

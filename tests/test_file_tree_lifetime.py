@@ -29,7 +29,7 @@ def queue(qapp, tmp_path, monkeypatch, pump_until):
         progress=[], sent=[], asked=[], removed=[], callbacks=[], gates=[], agree=True,
     )
 
-    def trash(paths, report=None):
+    def trash(paths, report=None, *, guard=None):
         run.sent.append((list(paths), get_ident()))
         if report is not None:
             report(len(paths), len(paths))
@@ -39,7 +39,7 @@ def queue(qapp, tmp_path, monkeypatch, pump_until):
         run.asked.append((paths, get_ident()))
         return run.agree
 
-    def remove(paths, report=None):
+    def remove(paths, report=None, *, guard=None):
         run.removed.append((list(paths), get_ident()))
         return list(paths), []
 

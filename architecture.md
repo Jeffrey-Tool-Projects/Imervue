@@ -353,9 +353,13 @@ folder-icon queries before enumeration to reduce competing disk work.
    also consults the unfiltered list. It groups filtered and visible photos by
    folder order into one undo entry, updating only visible rows. Pending entries,
    descendants of selected folders and paths already in the OS queue are excluded.
-   Only loose files go directly to the system bin. `gui/file_tree_trash.py` keeps
-   the queue paused for any follow-up decision. It shares `start_delete_worker`
-   with the File menu. The operation records its result before the thread exits.
+   A folder stays in place if it contains a pending or queued path. In a mixed
+   selection, the tree reserves loose files and records their identities before
+   viewer or plugin callbacks run. Only these files go directly to the system bin.
+   `gui/file_tree_trash.py` merges the original observations for each worker batch.
+   The queue pauses during confirmation. A retry and the shutdown drain check
+   the same observations. The tree shares `start_delete_worker` with the File menu.
+   The operation records its result before the thread exits.
    The GUI delivers it after exit. Closing the tree disarms unfinished callbacks,
    waits for active operations and sends queued requests to the bin once.
    `actions/delete_view.py` remaps the current and focused indices after removal.

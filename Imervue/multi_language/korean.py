@@ -249,6 +249,7 @@ korean_word_dict = {
     "tree_recycled": "휴지통으로 이동됨: {name}",
     "tree_delete_selected": "{count}개 항목 삭제",
     "tree_deleted_batch": "{count}개 항목을 휴지통으로 이동함",
+    "tree_held_folders": "폴더 {count}개를 그대로 두었습니다. 폴더 안의 항목 삭제를 완료하거나 취소한 후 폴더를 삭제하세요.",
     "tree_delete_failed_count": "{count}개 항목을 삭제하지 못했습니다",
     "tree_copy_paths": _KOREAN_TRACBDB85C20BCF5C0,
     "tree_search_placeholder": "파일 트리 검색...",

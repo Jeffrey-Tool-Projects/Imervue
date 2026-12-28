@@ -253,7 +253,7 @@ def test_name_stays_reserved_through_the_permanent_delete_offer(qapp, tmp_path, 
     tree, main, paths = _big_batch_tree(tmp_path, monkeypatch, 1, worker_cls=FailingDeleteWorker)
     callbacks = []
 
-    def offer(parent, failed, on_done):
+    def offer(parent, failed, on_done, *, guard):
         assert parent is tree and failed == paths
         callbacks.append(on_done)
         if len(callbacks) == 1:
@@ -283,10 +283,10 @@ def test_cannot_start_worker_leaves_every_target_available_for_retry(
     from Imervue.system import trash_ops
 
     class BrokenWorker(InstantDeleteWorker):
-        def __init__(self, paths, parent):
+        def __init__(self, paths, parent, *, guard):
             if stage == "construct":
                 raise OSError("no worker")
-            super().__init__(paths, parent)
+            super().__init__(paths, parent, guard=guard)
             self.deleteLater = Mock()
 
         def start(self):
@@ -313,7 +313,7 @@ def test_cannot_start_worker_leaves_every_target_available_for_retry(
 def test_inline_permanent_completion_does_not_block_the_next_request(qapp, tmp_path, monkeypatch):
     tree, main, paths = _big_batch_tree(tmp_path, monkeypatch, 2, worker_cls=FailingDeleteWorker)
 
-    def offer(parent, failed, on_done):
+    def offer(parent, failed, on_done, *, guard):
         on_done(failed)
         return object()
 
@@ -457,3 +457,10 @@ def test_insensitive_posix_alias_of_a_multiply_linked_photo_stays_protected(posi
     volume.add(original, 2, links=2)
     volume.add("/Photos/Second.jpg", 2, links=2)
     assert file_tree_paths._delete_candidates(["/Photos/frame.jpg"], {original}) == []
+
+
+def test_posix_parent_cannot_bypass_a_held_child_by_changing_case(posix_entries):
+    volume = posix_entries()
+    volume.add("/Photos/Film", 2, mode=stat.S_IFDIR)
+    assert file_tree_paths._delete_candidates(["/photos"], {"/Photos/Film/a.jpg"}) == []
+    assert len(volume.probes) == 2

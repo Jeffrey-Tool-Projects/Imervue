@@ -111,23 +111,49 @@ def _covered_by_parent(key: str, names: _DeleteKeys) -> bool:
     return False
 
 
-def _delete_candidates(paths: Iterable[str], blocked: set[str]) -> list[str]:
+def _held_ancestors(blocked: set[str]) -> _DeleteKeys:
+    """Index each containing directory once, including parents shared by many children."""
+    parents = set()
+    for name in blocked:
+        key, parent = name, os.path.dirname(name)
+        while parent != key and parent not in parents:
+            parents.add(parent)
+            key, parent = parent, os.path.dirname(parent)
+    return _DeleteKeys(parents)
+
+
+def _delete_candidates(
+    paths: Iterable[str], blocked: set[str], *, held: list[str] | None = None,
+) -> list[str]:
     """Keep one existing target per name, excluding retained and selected subtrees."""
     pending = _DeleteKeys(blocked)
-    selected = _DeleteKeys()
+    ancestors = None
+    seen = _DeleteKeys()
     targets = []
+    skipped = False
     for path in paths:
         if not path:
             continue
         key = _delete_key(path)
-        if key in selected or key in pending or (blocked and _covered_by_parent(key, pending)):
+        if key in seen or key in pending or (blocked and _covered_by_parent(key, pending)):
             continue
-        if Path(path).exists():
-            selected.add(key)
-            targets.append((key, path))
+        candidate = Path(path)
+        if not candidate.exists():
+            continue
+        seen.add(key)
+        if blocked and candidate.is_dir():
+            if ancestors is None:
+                ancestors = _held_ancestors(blocked)
+            if key in ancestors:
+                if held is not None:
+                    held.append(path)
+                skipped = True
+                continue
+        targets.append((key, path))
     if len(targets) < 2:
         return [path for _, path in targets]
     # An existing selected ancestor covers a child even if it appeared later.
+    selected = _DeleteKeys(key for key, _ in targets) if skipped else seen
     return [p for key, p in targets if not _covered_by_parent(key, selected)]
 
 

@@ -167,6 +167,7 @@ spanish_word_dict.update({
     "tree_recycled": "Se movió a la papelera de reciclaje: {name}",
     "tree_delete_selected": "Eliminar selección ({count})",
     "tree_deleted_batch": "Elementos enviados a la papelera: {count}",
+    "tree_held_folders": "Se conservaron {count} carpetas. Completa o deshaz las eliminaciones pendientes antes de borrar las carpetas.",
     "tree_delete_failed_count": "Elementos que no se pudieron eliminar: {count}",
     "sort_menu_title": "Ordenar",
     "sort_by_name": "Por nombre",

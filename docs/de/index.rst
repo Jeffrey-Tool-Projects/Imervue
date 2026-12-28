@@ -272,6 +272,8 @@ Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade 
 
 Fotos aus der Liste des geöffneten Ordners landen beim Löschen im Dateibaum zunächst im Papierkorb von Imervue, auch wenn ein Filter sie ausblendet. Sie können den Vorgang bei aktivem Filter rückgängig machen. Erneutes Löschen eines vorgemerkten Eintrags verschiebt ihn nicht vorzeitig in den Systempapierkorb. Dateien außerhalb der Liste gelangen weiterhin direkt dorthin.
 
+Stellen Sie vorgemerkte Einträge im Ordner wieder her oder schließen Sie ihre Löschung ab, bevor Sie den Ordner löschen. Auch Dateien, die direkt in den Systempapierkorb wandern, werden vor dem Entfernen erneut geprüft. Wird eine Datei in der Warteschlange oder während einer Rückfrage ersetzt, bleibt die neue Datei erhalten.
+
 Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 
 Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.

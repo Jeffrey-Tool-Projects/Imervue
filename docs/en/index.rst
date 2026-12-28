@@ -253,6 +253,8 @@ Deleting other photos from the file tree keeps the photo you are viewing or load
 
 Deleting a photo in the file tree keeps it in Imervue’s Recycle Bin if it belongs to the open folder list, even when a filter hides it. You can undo the deletion without clearing the filter. Selecting an item that is already pending does not send it to the system bin a second time. Files outside this list still go directly to the system bin.
 
+If a folder contains a pending deletion, restore that item or finish the deletion before removing the folder. Files sent directly to the system bin are checked again before removal. If a file was replaced while waiting or while you read a warning, the replacement stays on disk.
+
 List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
 
 In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.

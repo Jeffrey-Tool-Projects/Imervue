@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-07 | 2026-12-29 | Protect queued files and keep folders with active deletions | #files #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-06 | 2026-12-29 | Avoid rebuilding the thumbnail index for every single deletion | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-05 | 2026-12-29 | Keep filtered photos recoverable and drain file tree deletions safely | #files #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-04 | 2026-12-29 | Open large lists without probing every file and discard outdated thumbnails | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -286,6 +287,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 43 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 44 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

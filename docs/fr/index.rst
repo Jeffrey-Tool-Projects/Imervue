@@ -275,6 +275,8 @@ Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou
 
 Lorsque vous supprimez dans l’arborescence une photo de la liste du dossier ouvert, elle passe d’abord par la corbeille d’Imervue, même si un filtre la masque. Vous pouvez annuler la suppression sans désactiver le filtre. Supprimer à nouveau un élément en attente ne l’envoie pas dans la corbeille du système. Les fichiers absents de la liste y vont toujours directement.
 
+Avant de supprimer un dossier, restaurez les éléments en attente ou terminez leur suppression. Les fichiers envoyés directement à la corbeille du système sont aussi vérifiés avant le déplacement. Si l’un d’eux est remplacé pendant l’attente ou la confirmation, le nouveau fichier est conservé.
+
 La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 
 Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.
