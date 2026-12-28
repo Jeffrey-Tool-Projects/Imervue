@@ -327,6 +327,9 @@ folder-icon queries before enumeration to reduce competing disk work.
    carry saved folder positions. When a refresh has dropped them, the positions fill the
    gaps while the live folder and filter decide what is visible. The thumbnail queue,
    keyboard focus and current image follow the restored list.
+   Ctrl+Z compares the latest recoverable deletion with the recipe undo position.
+   Completed, empty and in-flight actions stay out of that decision. The notification
+   button also checks the identity of the action so it cannot restore a different batch.
    The File menu lists each path once before emptying pending deletions. Confirmation
    is valid only for that viewer, those pending actions and their original paths.
    The shared path list distinguishes duplicate names and exposes the current path

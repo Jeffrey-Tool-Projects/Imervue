@@ -63,13 +63,21 @@ def record_delete_undo(view, action: dict) -> None:
     view.undo_stack.append(action)
 
 
-def announce_delete(view, action: dict) -> None:
-    """Say what was deleted, with an Undo button that restores exactly that delete.
+def _latest_delete_index(view) -> int | None:
+    stack = getattr(view, "undo_stack", None) or ()
+    for index in range(len(stack) - 1, -1, -1):
+        action = stack[index]
+        if (action.get("mode") in _PENDING_DELETE_MODES
+                and action.get("deleted_paths")
+                and not action.get("restored")
+                and not action.get("committing")
+                and not action.get("purging_paths")):
+            return index
+    return None
 
-    Deleting on the viewer used to show nothing, so a stray Delete went
-    unnoticed. The button restores the delete only while it is still the
-    newest one; a later delete or a commit to the Recycle Bin makes it a no-op.
-    """
+
+def announce_delete(view, action: dict) -> None:
+    """Offer Undo while this action is the newest deletion still eligible for restore."""
     toast = getattr(getattr(view, "main_window", None), "toast", None)
     if toast is None:
         return
@@ -78,8 +86,8 @@ def announce_delete(view, action: dict) -> None:
     count = len(action.get("deleted_paths", ()))
 
     def undo_this() -> None:
-        stack = getattr(view, "undo_stack", None)
-        if stack and stack[-1] is action and not action.get("committing"):
+        index = _latest_delete_index(view)
+        if index is not None and view.undo_stack[index] is action:
             undo_delete(view)
 
     toast.success(lang.get("delete_toast_deleted", "Deleted {count} image(s)").format(count=count),
@@ -87,29 +95,28 @@ def announce_delete(view, action: dict) -> None:
 
 
 def delete_is_latest(view) -> bool:
-    """Whether Ctrl+Z should restore the last delete before undoing a recipe command.
+    """Whether Ctrl+Z should restore the newest eligible delete before a recipe command.
 
-    True when the last delete came after every recipe command still done; an
-    entry recorded without a stamp counts as older than every command.
+    An entry recorded without a stamp counts as older than every command.
     """
-    stack = getattr(view, "undo_stack", None)
-    if not stack:
+    index = _latest_delete_index(view)
+    if index is None:
         return False
     manager = getattr(view, "undo_manager", None)
     if manager is None or not manager.canUndo():
         return True
-    return stack[-1].get("undo_index", -1) >= manager.index()
+    return view.undo_stack[index].get("undo_index", -1) >= manager.index()
 
 
-def delete_current_image(main_gui: GPUImageView):
-    from Imervue.gpu_image_view.tile_textures import free_tile_textures
-
+def delete_current_image(main_gui: GPUImageView) -> None:
+    """Soft-delete the current image when the viewer has a valid index."""
     images = main_gui.model.images
-
-    if not images or main_gui.current_index >= len(images):
+    deleted_index = getattr(main_gui, "current_index", None)
+    if (not isinstance(deleted_index, int) or isinstance(deleted_index, bool)
+            or not 0 <= deleted_index < len(images)):
         return
 
-    deleted_index = main_gui.current_index
+    from Imervue.gpu_image_view.tile_textures import free_tile_textures
     path_to_delete = images[deleted_index]
 
     # ===== 從 model 刪除 =====
@@ -144,9 +151,8 @@ def delete_current_image(main_gui: GPUImageView):
     main_gui.update()
 
 
-def delete_selected_tiles(main_gui):
-    from Imervue.gpu_image_view.tile_textures import free_tile_textures
-
+def delete_selected_tiles(main_gui: GPUImageView) -> None:
+    """Soft-delete selected paths that are still in the current view."""
     if not main_gui.selected_tiles:
         return
 
@@ -156,6 +162,10 @@ def delete_selected_tiles(main_gui):
     # 大量選取時會把 UI 卡住好幾秒。
     doomed = set(main_gui.selected_tiles)
     removed = [(idx, path) for idx, path in enumerate(images) if path in doomed]
+    if not removed:
+        return
+
+    from Imervue.gpu_image_view.tile_textures import free_tile_textures
     deleted_indices = [idx for idx, _path in removed]
     deleted_paths = [path for _idx, path in removed]
     images[:] = [path for path in images if path not in doomed]
@@ -186,6 +196,7 @@ def delete_selected_tiles(main_gui):
 
     main_gui.update()
 
+
 def _refresh_tree_pending(main_gui) -> None:
     """Re-sync the file tree's hidden rows to the current pending set."""
     tree = getattr(getattr(main_gui, "main_window", None), "tree", None)
@@ -196,25 +207,17 @@ def _refresh_tree_pending(main_gui) -> None:
 
 def undo_delete(main_gui: GPUImageView) -> None:
     """Cancel the newest pending deletion and restore its visible photos together."""
-    if not main_gui.undo_stack:
+    index = _latest_delete_index(main_gui)
+    if index is None:
         return
 
-    if main_gui.undo_stack[-1].get("committing"):
-        # The File menu is sending this delete to the Recycle Bin right now.
-        return
-    mode = main_gui.undo_stack[-1].get("mode")
-    if mode == "delete_external":
-        # A folder / file-tree soft-delete: undo just un-hides it (it was never
-        # moved). Popping it also stops the shutdown commit from trashing it.
-        main_gui.undo_stack.pop()
+    action = main_gui.undo_stack.pop(index)
+    if action["mode"] == "delete_external":
         _refresh_tree_pending(main_gui)
         main_gui.update()
         return
-    if mode != "delete":
-        return
 
     from Imervue.gpu_image_view.actions.restore import restore_images, take_photos
-    action = main_gui.undo_stack.pop()
     action["restored"] = True
     rows = take_photos(action, range(len(action["deleted_paths"])))
     restore_images(main_gui, rows)

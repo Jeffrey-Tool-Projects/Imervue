@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,016 | 192,379 |
+| `tests/` | 1,017 | 192,547 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
 | `Imervue/gui/` | 279 | 44,682 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 97 | 16,049 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 97 | 16,052 |
 | `Imervue/multi_language/` | 9 | 18,533 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,160 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,153** | **391,320** |
+| **總計** | **2,154** | **391,491** |
 
-其中 `Imervue/` 套件本身 1023 檔 / 177,831 行。
+其中 `Imervue/` 套件本身 1023 檔 / 177,834 行。
 
-測試碼與產品碼比約 **0.99 : 1**（192,379 vs 194,991 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.99 : 1**（192,547 vs 194,994 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -576,7 +576,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `delete.py` | 271 | **軟刪除 / 復原**：`announce_delete()` 刪除後顯示「已刪除 N 張」與只復原這次刪除的「復原」按鈕；`record_delete_undo()` 為每筆刪除記下當時的 recipe undo 位置，`delete_is_latest()` 讓 Ctrl+Z 先撤銷較晚發生的那一個；先隱藏不落地，`commit_pending_deletions()` 在關閉時一次送 `trash_ops`，回傳留在原處的檔案；`pending_delete_actions()` 給 File 選單的背景提交；標 `committing` 的動作 Undo 不動。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths` |
+| `delete.py` | 274 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
 | `restore.py` | 252 | `remember_positions` 只記錄待刪照片在完整清單的位置。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
 | `select.py` | 232 | 上下張切換（含 wrap-around toast）、跳到上/下一個有圖的兄弟資料夾（和資料夾樹同一個順序：自然排序、略過隱藏資料夾）、框選圖磚；`selected_in_view_order` / `selection_or_all` 依瀏覽順序回傳選取（`selected_tiles` 是 set） |
 | `batch_ops.py` | 290 | 批次重新命名（經 `batch_rename.rename_files`）/ 移動 / 複製（經 `file_transfer.transfer_into`，不覆蓋）/ 旋轉（逐檔走 `lossless_rotate`） |

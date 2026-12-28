@@ -750,9 +750,9 @@ Eliminar imágenes
    * - Eliminar las imágenes seleccionadas
      - Seleccione varias, después ``Delete`` o clic derecho > ``Delete Selected Images``
 
-Una imagen eliminada desaparece de la ventana de inmediato, y ``Ctrl + Z`` la recupera. Los archivos van a la
-Papelera de reciclaje del sistema al cerrar Imervue o al elegir ``File`` >
-``Empty Pending Deletions to Recycle Bin``, que antes muestra cuántos hay.
+Las fotos eliminadas desaparecen de la vista de inmediato. ``Ctrl + Z`` deshace la última edición o eliminación pendiente y omite los elementos ya restaurados o en proceso de eliminación. Deshacer en el aviso solo restaura las fotos pendientes de esa eliminación mientras sea la última que se pueda deshacer.
+
+Los archivos se envían a la papelera del sistema al cerrar Imervue o al elegir ``Archivo`` > ``Vaciar eliminaciones pendientes a la papelera``. Esta opción muestra primero cuántos archivos hay.
 
 Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los que tengan el mismo nombre mostrarán la ruta completa. Selecciona una fila para ver o copiar su ruta. La opción predeterminada es cancelar. Si la lista cambia, abre de nuevo el comando para revisarla.
 

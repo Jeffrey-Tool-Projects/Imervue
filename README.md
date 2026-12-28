@@ -155,7 +155,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 | `E` / `R` | Annotate in Modify / rotate clockwise |
 | `Ctrl+F` / `Ctrl+G` | Search by name / go to a number |
 | `Ctrl+L` | Switch between grid and list |
-| `Delete` / `Ctrl+Z` | Delete / undo. Restore in `File` > `Recycle Bin`. Check paths before emptying the list or deleting permanently |
+| `Delete` / `Ctrl+Z` | Delete / undo the latest available action. Restore in `File` > `Recycle Bin`. Check paths before emptying the list or deleting permanently |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** lists every key, and **File > Keyboard Shortcuts** changes them.

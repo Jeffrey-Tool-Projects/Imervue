@@ -721,7 +721,9 @@ Deleting Images
    * - Delete selected images
      - Select multiple, then ``Delete`` or right-click > ``Delete Selected Images``
 
-A deleted picture leaves the window at once, and ``Ctrl + Z`` brings it back. The files go to the system's
+Deleted photos disappear from the view immediately. ``Ctrl + Z`` undoes the most recent edit or pending deletion, skipping items already restored or being deleted. The Undo button in a deletion notice restores only the remaining photos from that deletion while it is the latest one.
+
+The files go to the system's
 Recycle Bin when you close Imervue, or when you choose ``File`` > ``Empty Pending Deletions to Recycle
 Bin``, which shows how many there are first.
 

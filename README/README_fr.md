@@ -155,7 +155,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 | `E` / `R` | Annoter dans Modify / rotation horaire |
 | `Ctrl+F` / `Ctrl+G` | Rechercher par nom / aller à un numéro |
 | `Ctrl+L` | Basculer entre grille et liste |
-| `Delete` / `Ctrl+Z` | Supprimer / annuler. Restaurez dans `File` > `Recycle Bin`. Vérifiez les chemins avant de vider la liste ou de supprimer définitivement des fichiers |
+| `Delete` / `Ctrl+Z` | Supprimer / annuler la dernière action disponible. Restaurez dans `File` > `Recycle Bin`. Vérifiez les chemins avant de vider la liste ou de supprimer définitivement des fichiers |
 | `Ctrl+Shift+P` | Palette de commandes |
 
 **Help > Keyboard & Mouse Shortcuts** liste toutes les touches, et **File > Keyboard Shortcuts** permet de les changer.

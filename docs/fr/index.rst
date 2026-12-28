@@ -752,7 +752,9 @@ Supprimer des images
    * - Supprimer les images sélectionnées
      - Sélectionner plusieurs, puis ``Delete`` ou clic droit > ``Delete Selected Images``
 
-Une image supprimée quitte aussitôt la fenêtre, et ``Ctrl + Z`` la ramène. Les fichiers partent dans la
+Les photos supprimées disparaissent immédiatement de la vue. ``Ctrl + Z`` annule la dernière modification ou suppression en attente et ignore les éléments déjà restaurés ou en cours de suppression. Le bouton Annuler de la notification ne restaure que les photos encore en attente pour cette suppression, tant qu’elle reste la dernière suppression annulable.
+
+Les fichiers partent dans la
 Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, qui indique d'abord combien il y en a.
 

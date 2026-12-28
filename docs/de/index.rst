@@ -754,9 +754,11 @@ Bilder löschen
    * - Ausgewählte Bilder löschen
      - Mehrere auswählen, dann ``Delete`` oder Rechtsklick > ``Delete Selected Images``
 
-Ein gelöschtes Bild verschwindet sofort aus dem Fenster, und ``Ctrl + Z`` holt es zurück. Die Dateien
+Gelöschte Fotos verschwinden sofort aus der Ansicht. ``Ctrl + Z`` macht die letzte Bearbeitung oder vorgemerkte Löschung rückgängig. Bereits wiederhergestellte Fotos und laufende Löschvorgänge werden übersprungen. Die Schaltfläche in der Meldung stellt nur die noch ausstehenden Fotos dieser Löschung wieder her, solange es die letzte widerrufbare Löschung ist.
+
+Die Dateien
 wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File`` >
-``Empty Pending Deletions to Recycle Bin`` wählen; dort wird zuerst angezeigt, wie viele es sind.
+``Empty Pending Deletions to Recycle Bin`` wählen. Dort wird zuerst angezeigt, wie viele es sind.
 
 Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen Sie den vollständigen Pfad. Wählen Sie eine Zeile aus, um den Pfad zu lesen oder zu kopieren. Abbrechen ist voreingestellt. Wenn sich die Einträge ändern, öffnen Sie den Befehl erneut, um die neue Liste zu prüfen.
 

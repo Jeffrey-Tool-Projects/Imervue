@@ -740,7 +740,9 @@ Excluindo Imagens
    * - Excluir imagens selecionadas
      - Selecione várias, depois ``Delete`` ou clique com o botão direito > ``Delete Selected Images``
 
-Uma imagem excluída some da janela na hora, e ``Ctrl + Z`` a traz de volta. Os arquivos vão para a
+As fotos excluídas desaparecem da tela na hora. ``Ctrl + Z`` desfaz a edição ou exclusão pendente mais recente e ignora os itens já restaurados ou em processo de exclusão. O botão Desfazer da notificação só restaura as fotos pendentes daquela exclusão enquanto ela for a última que puder ser desfeita.
+
+Os arquivos vão para a
 Lixeira do sistema quando você fecha o Imervue ou quando escolhe ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, que antes mostra quantos são.
 
