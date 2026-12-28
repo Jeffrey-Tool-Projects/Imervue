@@ -3259,6 +3259,7 @@ traditional_chinese_word_dict = {
     "video_edit_rotate": "旋轉：",
     "video_edit_save_failed": "無法儲存 {path}。",
     "video_edit_saved": "已儲存 {path}",
+    "video_edit_saving_frame": "正在儲存影格…",
     "video_edit_segments": "片段",
     "video_edit_show_in_folder": _SHOW_IN_FOLDER,
     "video_edit_snapshot": "儲存畫面…",

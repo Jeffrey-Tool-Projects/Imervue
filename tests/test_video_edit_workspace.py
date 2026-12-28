@@ -9,7 +9,7 @@ from __future__ import annotations
 import os
 from dataclasses import replace
 from pathlib import Path
-from threading import Event
+from threading import Event, get_ident
 from types import SimpleNamespace
 
 import pytest
@@ -21,7 +21,7 @@ from shiboken6 import isValid
 
 from Imervue.gui import background_jobs, close_guard, dialog_rows
 from Imervue.user_settings.user_setting_dict import user_setting_dict
-from Imervue.video_edit import cut_lists, workspace as vw
+from Imervue.video_edit import cut_lists, snapshot, workspace as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.file_state import file_state
 from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
@@ -31,6 +31,8 @@ from Imervue.video_edit.trim_dialog import TrimDialog
 from Imervue.video_edit.workspace import VideoEditWorkspace
 
 _PROBE = ProbeResult(3000, 160, 120, 25.0, has_video=True, has_audio=True)
+_FRAME_SOURCE = "take.mp4"
+_FRAME_NAME = "take_frame_00-01-000.png"
 
 
 @pytest.fixture(autouse=True)
@@ -1003,10 +1005,16 @@ def status(workspace):
     workspace.close()
 
 
-def test_long_export_directory_leaves_the_filename_and_reveal_target(workspace, monkeypatch):
+@pytest.fixture
+def revealed(monkeypatch):
     from Imervue.system import file_manager
-    revealed = []
-    monkeypatch.setattr(file_manager, "reveal_or_warn", revealed.append)
+    requests = []
+    monkeypatch.setattr(file_manager, "reveal_in_file_manager",
+                        lambda path, select=True: requests.append((path, select)))
+    return requests
+
+
+def test_long_export_directory_leaves_the_filename_and_reveal_target(workspace, revealed):
     status = workspace._status
     status.setFixedWidth(300)
     path = "directory/" * 24 + "clip.mp4"
@@ -1014,7 +1022,7 @@ def test_long_export_directory_leaves_the_filename_and_reveal_target(workspace, 
     assert status.text() == "Saved clip.mp4"
     assert status.toolTip() == status.accessibleName() == f"Saved {path}"
     workspace._reveal_button.click()
-    assert revealed == [path]
+    assert revealed == [(path, True)]
 
 
 @pytest.mark.parametrize("template", ["Guardado {path}", "{path} を保存しました"])
@@ -1108,6 +1116,9 @@ def test_frame_status_shortens_long_paths_even_on_failure(
 def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monkeypatch):
     workspace.load(str(tmp_path / "clip.mp4"))
     monkeypatch.setattr(workspace._player, "current_frame", lambda: None)   # noqa: SLF001
+    workspace._snapshot_button.click()
+    assert workspace._snapshot_job is None and workspace._snapshot_button.isEnabled()
+    assert workspace._status.text() == "Play or seek the video first."
     assert workspace.save_snapshot() is None
     frame = QImage(8, 6, QImage.Format.Format_RGB32)
     frame.fill(0xFF00FF)
@@ -1119,6 +1130,254 @@ def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monk
     assert Path(second).name == "clip_frame_01-01-234_1.png"
     assert QImage(first).width() == 8
     assert not workspace._reveal_button.isHidden()           # noqa: SLF001
+
+
+def test_save_frame_button_encodes_off_the_gui_thread(workspace, monkeypatch, tmp_path, pump_until):
+    frame = QImage(8, 6, QImage.Format.Format_RGB32)
+    frame.fill(0x123456)
+    gui = get_ident()
+    encoded = []
+    save = QImage.save
+
+    def record_thread(image, path, fmt):
+        encoded.append(get_ident())
+        return save(image, path, fmt)
+
+    workspace.load(str(tmp_path / "clip.mp4"))
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: frame)
+    monkeypatch.setattr(QImage, "save", record_thread)
+    workspace._snapshot_button.click()
+    worker = workspace._snapshot_job
+    try:
+        assert pump_until(lambda: workspace._last_output is not None)
+        assert len(encoded) == 1 and encoded[0] != gui
+        assert QImage(workspace._last_output) == frame
+    finally:
+        if worker is not None and isValid(worker):
+            worker.wait()
+
+
+@pytest.fixture
+def saving_frame(held_workers, monkeypatch, tmp_path, pump_until):
+    widget, workers, entered, release = held_workers
+    monkeypatch.setattr(widget, "_start_probe", lambda path: widget._on_probed(path, _PROBE, ""))
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_saving_frame",
+                        "Guardando fotograma…")
+    widget.load(str(tmp_path / _FRAME_SOURCE))
+    frame = QImage(8, 6, QImage.Format.Format_RGB32)
+    frame.fill(0x121212)
+    monkeypatch.setattr(widget._player, "current_frame", lambda: frame)
+    _seek(widget, 1000, monkeypatch)
+    save = snapshot.save_snapshot
+    gui = get_ident()
+    calls = []
+
+    def hold(image, source, ms):
+        if get_ident() != gui:
+            calls.append((source, ms))
+            entered.set()
+            if not release.wait(10):
+                raise TimeoutError("test did not release the writer")
+        return save(image, source, ms)
+
+    monkeypatch.setattr(snapshot, "save_snapshot", hold)
+    widget._snapshot_button.click()
+    worker = widget._snapshot_job
+    workers.append(worker)
+    assert pump_until(entered.is_set)
+    return widget, worker, release, frame, calls
+
+
+def test_background_capture_keeps_the_edit_responsive_and_saves_the_clicked_frame(
+        saving_frame, tmp_path, monkeypatch, pump_until):
+    widget, worker, release, frame, calls = saving_frame
+    expected = frame.copy()
+    frame.fill(0xF0F0F0)
+    _seek(widget, 1500, monkeypatch)
+    widget._in_button.click()
+    widget._refresh()
+    assert widget.marks == (1500, None)
+    assert widget._status.text() == "Guardando fotograma…"
+    assert widget._open_button.isEnabled() and widget._export_button.isEnabled()
+    assert not widget._snapshot_button.isEnabled()
+    widget._snapshot_button.click()
+    widget._save_frame(background=True)  # Even a queued request may not start a second writer.
+    assert widget._snapshot_job is worker
+    item = widget._segment_list.item(0)
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+    assert widget._segment_list.item(0) is item
+    assert widget._snapshot_button.isEnabled()
+    assert calls == [(tmp_path / _FRAME_SOURCE, 1000)]
+    target = str(tmp_path / _FRAME_NAME)
+    assert widget._last_output == target and QImage(target) == expected
+    assert widget._status.toolTip() == f"Saved {target}"
+    assert not widget._reveal_button.isHidden()
+
+
+@pytest.fixture
+def frame_notices(saving_frame):
+    widget = saving_frame[0]
+    widget.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    widget.show()
+    notices = []
+    widget.toast = SimpleNamespace(
+        success=lambda text, action=None: notices.append(("success", text, action)),
+        error=lambda text: notices.append(("error", text, None)),
+    )
+    return notices
+
+
+@pytest.mark.parametrize("action", [
+    "load", "reopen", "save", "no_frame", "export", "exported", "cancel",
+    "source_error", "target_error", "no_marks", "no_video",
+])
+def test_late_frame_does_not_overwrite_newer_output_or_status(
+        saving_frame, frame_notices, revealed, tmp_path, monkeypatch, action, pump_until):
+    widget, worker, release, _, _ = saving_frame
+    if action in {"load", "reopen"}:
+        widget.load(str(tmp_path / "other.mp4") if action == "load" else widget.source)
+    elif action == "save":
+        _seek(widget, 2000, monkeypatch)
+        assert widget.save_snapshot() == str(tmp_path / "take_frame_00-02-000.png")
+    elif action == "no_frame":
+        monkeypatch.setattr(widget._player, "current_frame", lambda: None)
+        assert widget.save_snapshot() is None
+    elif action == "source_error":
+        monkeypatch.setattr(vw, "source_matches", lambda *_: False)
+        assert not widget.export_to(str(tmp_path / "changed.mp4"))
+    elif action == "target_error":
+        assert not widget.export_to(widget.source)
+    elif action == "no_marks":
+        assert not widget.add_in_out_segment()
+    elif action == "no_video":
+        assert not widget.load_viewer_video()
+    else:
+        monkeypatch.setattr(vw.ExportWorker, "start", lambda self: None)
+        assert widget.export_to(str(tmp_path / "new.mp4"))
+        if action == "exported":
+            widget._export_worker.done.emit(True, str(tmp_path / "new.mp4"))
+        elif action == "cancel":
+            widget._export_worker.done.emit(False, vw.CANCELLED)
+    before = widget._last_output, widget._status.toolTip()
+    assert not widget._snapshot_button.isEnabled()
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+    assert (tmp_path / _FRAME_NAME).is_file()
+    assert (widget._last_output, widget._status.toolTip()) == before
+    assert widget._snapshot_button.isEnabled() is not widget.export_running
+    assert len(frame_notices) == (2 if action == "exported" else 1)
+    level, text, (label, reveal) = frame_notices[-1]
+    assert (level, text, label) == ("success", f"Saved {_FRAME_NAME}", "Show in Folder")
+    reveal()
+    assert revealed == [(str(tmp_path / _FRAME_NAME), True)]
+    if action == "exported":
+        _, _, (_, reveal_export) = frame_notices[0]
+        reveal_export()
+        assert revealed[-1] == (str(tmp_path / "new.mp4"), True)
+
+
+@pytest.mark.parametrize("state", ["visible", "hidden", "another_clip"])
+@pytest.mark.parametrize("saved", [True, False])
+def test_frame_feedback_uses_the_actual_numbered_path_only_once(
+        saving_frame, frame_notices, revealed, tmp_path, monkeypatch, pump_until, state, saved):
+    widget, worker, release, _, _ = saving_frame
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_saved", "Guardado {path}")
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_save_failed",
+                        "No se pudo guardar {path}.")
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_show_in_folder", "Mostrar")
+    previous = tmp_path / _FRAME_NAME
+    previous.write_bytes(b"previous frame")
+    target = previous.with_name(previous.stem + "_1.png")
+    publish = snapshot._publish
+
+    def write(staged, path):
+        if not saved and path == target:
+            raise PermissionError("locked")
+        publish(staged, path)
+
+    monkeypatch.setattr(snapshot, "_publish", write)
+    if state == "hidden":
+        widget.hide()
+    elif state == "another_clip":
+        widget.load(str(tmp_path / "next.mp4"))
+    old = widget._last_output, widget._status.toolTip()
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+    assert previous.read_bytes() == b"previous frame" and target.is_file() is saved
+    template = "Guardado {path}" if saved else "No se pudo guardar {path}."
+    if state == "another_clip":
+        assert (widget._last_output, widget._status.toolTip()) == old
+    else:
+        assert widget._last_output == (str(target) if saved else None)
+        assert widget._status.toolTip() == template.format(path=target)
+    if state == "visible":
+        assert not frame_notices
+        return
+    (level, text, action), = frame_notices
+    assert level == ("success" if saved else "error")
+    assert text == template.format(path=target.name)
+    if saved:
+        label, reveal = action
+        assert label == "Mostrar"
+        widget._show_saved("later.mp4")
+        reveal()
+        assert revealed == [(str(target), True)]
+    else:
+        assert action is None
+
+
+def test_shutting_down_during_a_frame_save_finishes_the_png_after_destruction(
+        saving_frame, tmp_path, pump_until):
+    widget, worker, release, frame, _ = saving_frame
+    widget.shutdown()
+    assert worker.isRunning() and not worker.isInterruptionRequested()
+    widget.deleteLater()
+    assert _deleted(widget)
+    release.set()
+    assert pump_until(lambda: _deleted(worker))
+    assert QImage(str(tmp_path / _FRAME_NAME)) == frame
+
+
+def test_shutdown_ignores_a_frame_already_waiting_for_delivery(saving_frame, frame_notices, pump_until):
+    widget, worker, release, _, _ = saving_frame
+    widget.hide()
+    release.set()
+    assert worker.wait(5000)
+    old_status = widget._status.toolTip()
+    widget.shutdown()
+    assert pump_until(lambda: _deleted(worker))
+    assert widget._last_output is None and widget._status.toolTip() == old_status
+    assert not frame_notices
+
+
+@pytest.mark.parametrize("failure", [OSError("disk full"), RuntimeError("encoder error")])
+def test_frame_button_reports_failure_and_retains_reveal(
+        workspace, monkeypatch, tmp_path, pump_until, failure):
+    def fail(*_):
+        raise failure
+
+    workspace.load(str(tmp_path / _FRAME_SOURCE))
+    _seek(workspace, 1000, monkeypatch)
+    workspace._show_saved("previous.png")
+    workspace._refresh()
+    frame = QImage(2, 2, QImage.Format.Format_RGB32)
+    frame.fill(0x121212)
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: frame)
+    monkeypatch.setattr(snapshot, "save_snapshot", fail)
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_save_failed",
+                        "Échec de l’enregistrement de {path}.")
+    workspace._snapshot_button.click()
+    worker = workspace._snapshot_job
+    try:
+        assert pump_until(lambda: _deleted(worker))
+        assert workspace._last_output == "previous.png" and not workspace._reveal_button.isHidden()
+        assert workspace._snapshot_button.isEnabled()
+        path = tmp_path / _FRAME_NAME
+        assert workspace._status.toolTip() == f"Échec de l’enregistrement de {path}."
+    finally:
+        if isValid(worker):
+            worker.wait()
 
 
 @pytest.mark.parametrize("failure", ["partial", "exception"])

@@ -1,13 +1,27 @@
-"""Video Edit status messages and output paths in the export panel."""
+"""Video Edit status messages, output paths and notifications across tabs."""
 from __future__ import annotations
 
 from pathlib import Path
 
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QFontMetrics, QResizeEvent
-from PySide6.QtWidgets import QLabel, QSizePolicy
+from PySide6.QtWidgets import QLabel, QSizePolicy, QWidget
 
 _STATUS_LINES = 4
+
+
+def announce_output(window: QWidget, path: str, template: str, *, reveal_label: str | None) -> None:
+    """Notify across tabs, binding a successful save's action to its exact file."""
+    toast = getattr(window, "toast", None)
+    if toast is None:
+        return
+    name = Path(path).name
+    message = template.format(path=name, name=name)
+    if reveal_label is None:
+        toast.error(message)
+    else:
+        from Imervue.system.file_manager import reveal_or_warn
+        toast.success(message, action=(reveal_label, lambda: reveal_or_warn(path)))
 
 
 def _fit_name(file: Path, template: str, metrics: QFontMetrics, width: int) -> str:
@@ -28,12 +42,24 @@ class VideoStatusLabel(QLabel):
     def __init__(self) -> None:
         super().__init__()
         self._output: tuple[str, str] | None = None
+        self._saving_frame = False
         self.setTextFormat(Qt.TextFormat.PlainText)
         self.setWordWrap(True)
         self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._fit()
 
+    def begin_frame_save(self, text: str) -> None:
+        """Let the frame result replace only this message, regardless of language."""
+        self.setText(text)
+        self._saving_frame = True
+
+    @property
+    def saving_frame(self) -> bool:
+        """Whether the frame's progress message still owns the status line."""
+        return self._saving_frame
+
     def setText(self, text: str) -> None:  # noqa: N802 - Qt override
+        self._saving_frame = False
         self._output = None
         self.setMinimumHeight(0)
         self.setToolTip(text)

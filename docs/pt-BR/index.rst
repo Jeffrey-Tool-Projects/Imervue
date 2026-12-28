@@ -1902,7 +1902,9 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Acompanhe a exportação em ``Background Jobs``. Você pode cancelá-la ali ou nesta aba mesmo antes de o ffmpeg informar o progresso.
 * ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo
   (``clip_frame_01-02-345.png``), nunca por cima de um anterior.
+  O quadro e a marca de tempo são capturados ao clicar. Você pode continuar a reprodução ou a edição enquanto o PNG é salvo.
   Se o nome já estiver em uso, as próximas cópias terminam em ``_1.png``, ``_2.png`` e assim por diante. Se necessário, o nome do vídeo é encurtado para manter a marca de tempo.
+  Se você mudar de aba ou iniciar uma exportação, uma notificação informará se o quadro foi salvo. Em caso de sucesso, o botão da notificação seleciona o PNG na pasta.
 
 As teclas estão listadas em *Referência de Atalhos de Teclado*.
 

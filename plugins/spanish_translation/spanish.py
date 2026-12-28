@@ -1939,6 +1939,7 @@ spanish_word_dict.update({
     "video_edit_rotate": "Girar:",
     "video_edit_save_failed": "No se pudo guardar {path}.",
     "video_edit_saved": "Guardado {path}",
+    "video_edit_saving_frame": "Guardando fotograma…",
     "video_edit_segments": "Segmentos",
     "video_edit_show_in_folder": "Mostrar en la carpeta",
     "video_edit_snapshot": "Guardar fotograma…",

@@ -69,8 +69,8 @@ from Imervue.video_edit.project import (
 )
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
-from Imervue.video_edit.snapshot import save_snapshot as save_frame_png
-from Imervue.video_edit.status_label import VideoStatusLabel
+from Imervue.video_edit.snapshot_job import SnapshotJob, save_frame
+from Imervue.video_edit.status_label import VideoStatusLabel, announce_output
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
     CANCELLED, SOURCE_CHANGED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker,
@@ -87,6 +87,9 @@ _WELCOME_WIDTH = 420
 _MIN_SEGMENT_ROWS = 3
 _MAX_SEGMENT_ROWS = 6
 _OPEN_VIDEO = ("video_edit_open", "Open Video…")     # the text's key and its English
+_SAVED = ("video_edit_saved", "Saved {path}")
+_SAVE_FAILED = ("video_edit_save_failed", "Could not save {path}.")
+_SHOW_IN_FOLDER = ("video_edit_show_in_folder", "Show in Folder")
 _SOURCE_CHANGED = ("video_edit_source_changed",
                    "The source video changed or is unavailable. "
                    "Reopen it before previewing or exporting.")
@@ -186,6 +189,7 @@ class VideoEditWorkspace(QWidget):
         self._in_ms: int | None = None
         self._out_ms: int | None = None
         self._last_output: str | None = None
+        self._snapshot_job: SnapshotJob | None = None
         self._probe_worker: ProbeWorker | None = None
         self._export_worker: ExportWorker | None = None
         self._preview_dialog: QDialog | None = None
@@ -253,7 +257,7 @@ class VideoEditWorkspace(QWidget):
         self._split_button = self._button(
             "video_edit_split", "Split at Playhead", self.split_at_playhead, tip="S")
         self._snapshot_button = self._button(
-            "video_edit_snapshot", "Save Frame…", self.save_snapshot)
+            "video_edit_snapshot", "Save Frame…", lambda: self._save_frame(background=True))
         self._marks_label = QLabel()
         for widgets in ((self._open_button, self._use_viewer_button, self._snapshot_button),
                         (self._in_button, self._out_button, self._add_button,
@@ -331,8 +335,7 @@ class VideoEditWorkspace(QWidget):
         self._progress = QProgressBar()
         self._progress.setRange(0, 100)
         self._status = VideoStatusLabel()
-        self._reveal_button = self._button(
-            "video_edit_show_in_folder", "Show in Folder", self._reveal_output)
+        self._reveal_button = self._button(*_SHOW_IN_FOLDER, self._reveal_output)
         for widget in (self._progress, self._cancel_button, self._status, self._reveal_button):
             layout.addWidget(widget)
         return box
@@ -452,8 +455,7 @@ class VideoEditWorkspace(QWidget):
         self._kept_segments = ()
         self._pristine = True
         self._in_ms = self._out_ms = None
-        self._last_output = None
-        self._progress.setValue(0)
+        self._reset_output()
         self._player.open(self._source, autoplay=False)
         self._set_status(_tr("video_edit_reading", "Reading the video…"))
         self._start_probe(self._source)
@@ -686,24 +688,55 @@ class VideoEditWorkspace(QWidget):
     # Snapshot and export
     # ------------------------------------------------------------------
     def save_snapshot(self) -> str | None:
-        """Save the frame on screen as a PNG beside the source; return its path."""
+        """Synchronously save the frame on screen as a PNG beside the source and return its path."""
+        return self._save_frame(background=False)
+
+    def _save_frame(self, *, background: bool) -> str | None:
+        if background and (self._snapshot_job is not None or self.export_running):
+            return None
         frame = self._player.current_frame()
         if not self._source or frame is None:
             self._set_status(_tr("video_edit_no_frame", "Play or seek the video first."))
             return None
-        try:
-            target = str(save_frame_png(frame, Path(self._source), self._player.position_ms()))
-        except OSError as exc:
-            self._status.set_path(_tr("video_edit_save_failed", "Could not save {path}."),
-                                  exc.filename)
+        source, position = Path(self._source), self._player.position_ms()
+        if background:
+            self._snapshot_job = SnapshotJob(frame, source, position)
+            self._snapshot_button.setEnabled(False)
+            self._status.begin_frame_save(_tr("video_edit_saving_frame", "Saving frame…"))
+            self._snapshot_job.start_for(self, self._snapshot_finished)
             return None
-        self._show_saved(target)
-        self._refresh()
-        return target
+        return self._report_snapshot(*save_frame(frame, source, position))
+
+    def _snapshot_finished(self, job: SnapshotJob) -> None:
+        if job is not self._snapshot_job:
+            return
+        self._snapshot_job = None
+        saved, target = job.result
+        current = self._status.saving_frame
+        if current:
+            self._report_snapshot(saved, target)
+        else:
+            self._refresh_output_buttons()
+        if not current or not self._status.isVisible():
+            template = _tr(*(_SAVED if saved else _SAVE_FAILED))
+            announce_output(self.window(), target, template,
+                            reveal_label=_tr(*_SHOW_IN_FOLDER) if saved else None)
+
+    def _report_snapshot(self, saved: bool, target: str) -> str | None:
+        if saved:
+            self._show_saved(target)
+        else:
+            self._status.set_path(_tr(*_SAVE_FAILED), target)
+        self._refresh_output_buttons()
+        return target if saved else None
+
+    def _reset_output(self) -> None:
+        self._last_output = None
+        self._progress.setValue(0)
 
     def _show_saved(self, path: str) -> None:
         self._last_output = path
-        self._status.set_path(_tr("video_edit_saved", "Saved {path}"), path)
+        self._status.set_path(_tr(*_SAVED), path)
 
     def suggested_output(self) -> str:
         """A free ``<name>_edit.<ext>`` beside the source."""
@@ -781,8 +814,7 @@ class VideoEditWorkspace(QWidget):
         from Imervue.gui.background_jobs import job_registry
         job_registry().add(worker, _tr("video_edit_job_title", "Export video: {name}")
                            .format(name=Path(output).name))
-        self._last_output = None
-        self._progress.setValue(0)
+        self._reset_output()
         self._set_status(_tr("video_edit_exporting", "Exporting…"))
         self._refresh()
         worker.start()
@@ -811,7 +843,9 @@ class VideoEditWorkspace(QWidget):
         self.export_progress.emit(-1)
         if ok:
             self._show_saved(message)
-            self._announce_export(message)
+            announce_output(self.window(), message,
+                            _tr("video_edit_export_done", "Video exported: {name}"),
+                            reveal_label=_tr(*_SHOW_IN_FOLDER))
         else:
             self._show_export_error(message)
         self._refresh()
@@ -842,21 +876,6 @@ class VideoEditWorkspace(QWidget):
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))
 
-    def _announce_export(self, path: str) -> None:
-        """Tell the user an export finished, even from another tab, with a way to the file.
-
-        The result was only written into this tab's status line, so an export
-        that ended while the user browsed elsewhere went unnoticed.
-        """
-        toast = getattr(self.window(), "toast", None)
-        if toast is None:
-            return
-        from Imervue.system.file_manager import reveal_or_warn
-        toast.success(_tr("video_edit_export_done", "Video exported: {name}").format(
-                          name=Path(path).name),
-                      action=(_tr("video_edit_show_in_folder", "Show in Folder"),
-                              lambda: reveal_or_warn(path)))
-
     def _reveal_output(self) -> None:
         if self._last_output:
             from Imervue.system.file_manager import reveal_or_warn
@@ -870,7 +889,8 @@ class VideoEditWorkspace(QWidget):
         self._player.pause()
 
     def shutdown(self) -> None:
-        """Stop playback and cancel pending work without waiting on the GUI thread."""
+        """Stop playback and detach from a pending frame save without a GUI wait."""
+        self._snapshot_job = None
         if self._preview_dialog is not None and isValid(self._preview_dialog):
             self._preview_dialog.reject()
         workers = self._export_worker, self._probe_worker
@@ -911,7 +931,7 @@ class VideoEditWorkspace(QWidget):
         for widget in (self._in_button, self._out_button, self._add_button, self._reset_button):
             widget.setEnabled(editable)
         self._split_button.setEnabled(editable and bool(self._segments))
-        self._snapshot_button.setEnabled(loaded and not self.export_running)
+        self._refresh_output_buttons()
         self._open_button.setEnabled(not self.export_running)
         self._use_viewer_button.setEnabled(not self.export_running)
         self._export_button.setEnabled(editable and bool(self._segments))
@@ -919,12 +939,16 @@ class VideoEditWorkspace(QWidget):
         self._settings_panel.setEnabled(not self.export_running)
         self._cancel_button.setVisible(self.export_running)
         self._progress.setVisible(self.export_running or self._progress.value() > 0)
-        self._reveal_button.setVisible(self._last_output is not None and not self.export_running)
         self._refresh_segment_list(select)
         self._refresh_segment_buttons()
         self._refresh_marks()
         self._refresh_lengths()
         self._refresh_timeline()
+
+    def _refresh_output_buttons(self) -> None:
+        self._snapshot_button.setEnabled(
+            self._source is not None and not self.export_running and self._snapshot_job is None)
+        self._reveal_button.setVisible(self._last_output is not None and not self.export_running)
 
     def _refresh_segment_buttons(self) -> None:
         row = self._selected_row()

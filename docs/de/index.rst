@@ -1935,7 +1935,9 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. ``Background Jobs`` zeigt den Fortschritt an. Sie können den Export dort oder hier im Tab abbrechen, noch bevor ffmpeg einen Fortschritt meldet.
 * ``Save Frame…`` — speichert das angezeigte Bild als PNG neben dem Video
   (``clip_frame_01-02-345.png``), ohne ein früheres zu überschreiben.
+  Das Bild und der Zeitpunkt werden beim Klicken erfasst. Während die PNG-Datei gespeichert wird, können Sie das Video weiter abspielen oder bearbeiten.
   Ist der Name belegt, enden die nächsten Kopien auf ``_1.png``, ``_2.png`` usw. Bei langen Namen wird nur der Videoname gekürzt. Die Zeitangabe bleibt erhalten.
+  Wenn Sie den Tab wechseln oder einen Export starten, informiert eine Benachrichtigung über das Ergebnis. Bei Erfolg können Sie die PNG-Datei direkt über die Benachrichtigung im Ordner auswählen.
 
 Die Tasten stehen unter *Tastenkürzel-Referenz*.
 

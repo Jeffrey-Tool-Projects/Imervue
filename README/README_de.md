@@ -136,7 +136,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
 - Unter Windows lassen sich Hunderte von Schnitten in der Vorschau abspielen und exportieren. Auch kurze Abschnitte mit Standbildern bleiben im Takt.
 - Bei einer leeren Spur oder fehlenden Bildern behält der Videoeditor die vorhandene Datei bei. Ändert sich die Zieldatei während des Exports, brechen sowohl Video- als auch Zeitrafferexporte ab.
-- Speichern Sie das aktuelle Bild als PNG im Videoordner. Weitere Kopien erhalten eine Nummer. Zeigen Sie im Videoeditor auf die Speicherbestätigung, um den vollständigen Pfad zu sehen.
+- Speichern Sie ein Bild als PNG im Videoordner und arbeiten Sie währenddessen weiter. Weitere Kopien erhalten eine Nummer. Zeigen Sie im Videoeditor auf die Speicherbestätigung, um den vollständigen Pfad zu sehen.
 
 ## Nützliche Tasten
 

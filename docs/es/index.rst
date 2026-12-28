@@ -1908,7 +1908,9 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. La lista de tareas en segundo plano (``Background Jobs``) muestra el progreso. Puedes cancelar la exportación allí o en esta pestaña incluso antes de que ffmpeg indique el progreso.
 * ``Save Frame…`` — guarda el fotograma en pantalla como PNG junto al vídeo
   (``clip_frame_01-02-345.png``), sin sobrescribir nunca uno anterior.
+  El fotograma y la marca de tiempo se capturan al pulsar el botón. Puedes seguir reproduciendo o editando el vídeo mientras se guarda el PNG.
   Si el nombre ya está ocupado, las siguientes copias terminan en ``_1.png``, ``_2.png``, etc. Si el nombre es demasiado largo, se acorta el del vídeo para conservar la marca de tiempo.
+  Si cambias de pestaña o inicias una exportación, una notificación te indica si se guardó el fotograma. Si se guardó, el botón de la notificación selecciona el PNG en su carpeta.
 
 Las teclas se enumeran en *Referencia de atajos de teclado*.
 

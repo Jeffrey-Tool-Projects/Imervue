@@ -3302,6 +3302,7 @@ english_word_dict = {
     "video_edit_rotate": "Rotate:",
     "video_edit_save_failed": "Could not save {path}.",
     "video_edit_saved": "Saved {path}",
+    "video_edit_saving_frame": "Saving frame…",
     "video_edit_segments": "Segments",
     "video_edit_show_in_folder": "Show in Folder",
     "video_edit_snapshot": "Save Frame…",

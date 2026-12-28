@@ -3274,6 +3274,7 @@ japanese_word_dict = {
     "video_edit_rotate": "回転：",
     "video_edit_save_failed": "{path} を保存できませんでした。",
     "video_edit_saved": "{path} を保存しました",
+    "video_edit_saving_frame": "フレームを保存中…",
     "video_edit_segments": "セグメント",
     "video_edit_show_in_folder": "フォルダーに表示",
     "video_edit_snapshot": "フレームを保存…",

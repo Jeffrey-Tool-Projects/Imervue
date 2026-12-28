@@ -3279,6 +3279,7 @@ korean_word_dict = {
     "video_edit_rotate": "회전:",
     "video_edit_save_failed": "{path}을(를) 저장할 수 없습니다.",
     "video_edit_saved": _SAVED_PATH,
+    "video_edit_saving_frame": "프레임 저장 중…",
     "video_edit_segments": "구간",
     "video_edit_show_in_folder": _SHOW_IN_FOLDER,
     "video_edit_snapshot": "프레임 저장…",

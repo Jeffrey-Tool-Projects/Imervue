@@ -1863,7 +1863,9 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.
+  The image and time are captured when you click. You can continue playing or editing while the PNG is saved.
   If the name is taken, the next copy ends in ``_1.png``, then ``_2.png``. Long video names are shortened to keep the timestamp.
+  If you switch tabs or start another export, a notification reports whether the frame was saved. Use its Show in Folder button to select that PNG.
 
 The keys are listed under *Keyboard Shortcuts Reference*.
 
