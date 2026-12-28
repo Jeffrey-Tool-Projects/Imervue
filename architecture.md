@@ -339,6 +339,9 @@ folder-icon queries before enumeration to reduce competing disk work.
    their original undo positions and surviving folder positions account for removals.
    The Recycle Bin and Culling dialogs share `ConfirmedPurgeMixin`. A close request
    takes effect after the GUI handles the result and the worker exits, in either order.
+   When the operating system cannot move a file to its bin, both synchronous and
+   background deletion use the full reviewed list of distinct paths. The safe button
+   is labelled Keep Them. Large fonts can use more screen width for the warning.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the

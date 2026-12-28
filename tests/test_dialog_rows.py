@@ -425,13 +425,17 @@ def test_path_list_confirmation_lists_files_and_defaults_to_cancel(qapp):
 
 
 @pytest.mark.parametrize("key", [Qt.Key.Key_Return, Qt.Key.Key_Escape])
-def test_path_confirmation_opens_on_cancel_and_rejects_keyboard_dismissal(qapp, key):
-    dialog = dialog_rows.PathListConfirmation(None, "T", "Delete?", ["one.png"], "Delete")
+@pytest.mark.parametrize("cancel_label", [None, "保留"])
+def test_path_confirmation_opens_on_cancel_and_rejects_keyboard_dismissal(qapp, key, cancel_label):
+    dialog = dialog_rows.PathListConfirmation(
+        None, "T", "Delete?", ["one.png"], "Delete", cancel_label=cancel_label)
     dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     try:
         dialog.show()
         cancel = dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel)
         assert dialog.focusWidget() is cancel and cancel.isDefault()
+        if cancel_label:
+            assert cancel.text() == cancel_label
         assert not dialog.confirm_button.autoDefault()
         QTest.keyClick(cancel, key)
         assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Rejected

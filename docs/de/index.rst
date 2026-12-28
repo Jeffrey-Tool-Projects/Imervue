@@ -762,6 +762,8 @@ wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File``
 
 Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen Sie den vollständigen Pfad. Wählen Sie eine Zeile aus, um den Pfad zu lesen oder zu kopieren. Abbrechen ist voreingestellt. Wenn sich die Einträge ändern, öffnen Sie den Befehl erneut, um die neue Liste zu prüfen.
 
+Wenn der Papierkorb des Systems Dateien nicht aufnehmen kann, prüfen Sie die vollständige Liste. **Keep Them** ist voreingestellt. Mit Enter oder Esc bleiben die Dateien an ihrem Ort. **Delete Forever** löscht alle aufgeführten Einträge endgültig, einschließlich des Inhalts der aufgeführten Ordner.
+
 Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
 
 Prüfen Sie die Pfade vor dem endgültigen Löschen. Einträge, die sich nicht löschen lassen, erscheinen wieder in der Liste. Sie können sie wiederherstellen oder es erneut versuchen. Wenn Sie während des Löschens auf Schließen klicken, schließt sich der Dialog nach der Aktualisierung der Liste.

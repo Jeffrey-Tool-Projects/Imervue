@@ -760,6 +760,8 @@ Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File
 
 Vérifiez la liste des fichiers avant de vider les suppressions en attente. Les fichiers portant le même nom affichent leur chemin complet. Sélectionnez une ligne pour consulter ou copier le chemin. L’option par défaut est d’annuler. Si la liste change, relancez la commande pour la vérifier.
 
+Si la corbeille du système refuse des fichiers, vérifiez la liste complète. **Keep Them** est sélectionné par défaut. Entrée ou Échap laisse les fichiers à leur emplacement initial. **Delete Forever** supprime définitivement les éléments de la liste, y compris le contenu des dossiers indiqués.
+
 Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
 
 Vérifiez les chemins avant de confirmer la suppression définitive. Les éléments dont la suppression a échoué réapparaissent dans la liste des suppressions en attente. Vous pouvez les restaurer ou réessayer. Si vous cliquez sur Fermer pendant la suppression, la fenêtre se ferme après la mise à jour de la liste.

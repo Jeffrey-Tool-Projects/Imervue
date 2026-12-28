@@ -182,7 +182,7 @@ class PathListConfirmation(QDialog):
     """
 
     def __init__(self, parent: QWidget | None, title: str, text: str,
-                 paths: list[str], confirm_label: str):
+                 paths: list[str], confirm_label: str, *, cancel_label: str | None = None):
         super().__init__(parent)
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
@@ -215,18 +215,24 @@ class PathListConfirmation(QDialog):
             confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
         self.confirm_button.setAutoDefault(False)
         cancel = self.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        if cancel_label:
+            cancel.setText(cancel_label)
         cancel.setDefault(True)
         self.confirm_button.clicked.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
         cancel.setFocus()
-        self.resize(max(460, min(720, self.sizeHint().width())), 360)
+        # A wrapped label's size hint can get narrower as the font grows.
+        # Let large type use the available width before pushing the buttons down.
+        preferred = max(460, self.sizeHint().width(), 19 * self.fontMetrics().height())
+        self.resize(min(preferred, 740, self.screen().availableGeometry().width() - 32), 360)
 
 
 def confirm_paths(parent: QWidget | None, title: str, text: str, paths: list[str],
-                  confirm_label: str) -> bool:
+                  confirm_label: str, *, cancel_label: str | None = None) -> bool:
     """Show :class:`PathListConfirmation`; True only when the user pressed *confirm_label*."""
-    dialog = PathListConfirmation(parent, title, text, paths, confirm_label)
+    dialog = PathListConfirmation(
+        parent, title, text, paths, confirm_label, cancel_label=cancel_label)
     try:
         return dialog.exec() == QDialog.DialogCode.Accepted
     finally:

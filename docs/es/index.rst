@@ -756,6 +756,8 @@ Los archivos se envían a la papelera del sistema al cerrar Imervue o al elegir 
 
 Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los que tengan el mismo nombre mostrarán la ruta completa. Selecciona una fila para ver o copiar su ruta. La opción predeterminada es cancelar. Si la lista cambia, abre de nuevo el comando para revisarla.
 
+Si la papelera del sistema no acepta los archivos, revisa la lista completa. **Conservar** es la opción predeterminada. Intro o Esc deja los archivos en su ubicación original. **Eliminar definitivamente** borra los elementos de la lista, incluido el contenido de las carpetas que figuran en ella.
+
 En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
 
 Comprueba las rutas antes de confirmar la eliminación definitiva. Los elementos que no se hayan podido eliminar vuelven a la lista de pendientes. Puedes restaurarlos o volver a intentarlo. Si pulsas Cerrar durante la operación, la ventana se cierra cuando se actualiza la lista.

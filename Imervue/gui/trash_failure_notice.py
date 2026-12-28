@@ -9,40 +9,49 @@ there to prevent. So the user sees the files and decides.
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Callable, Sequence
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMessageBox, QWidget
+from PySide6.QtWidgets import QWidget
 
+from Imervue.gui.dialog_rows import confirm_paths
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.trash_ops import delete_outright
 
 logger = logging.getLogger("Imervue.trash_failure_notice")
 
-_LISTED = 10          # paths spelled out in the message; the rest become "…"
 
-
-def _ask_to_delete_permanently(parent: QWidget | None, paths: Sequence[str]) -> bool:
+def _ask_to_delete_permanently(parent: QWidget | None, paths: list[str]) -> bool:
     """Whether the user chose to delete *paths* for good; keeping them is the default."""
     lang = language_wrapper.language_word_dict
-    listing = "\n".join(paths[:_LISTED]) + ("\n…" if len(paths) > _LISTED else "")
     text = lang.get(
         "trash_left_in_place",
         "{count} deleted file(s) could not go to the Recycle Bin and are still on disk: "
         "their drive has none (a memory card, USB stick or network share), or another "
         "program is using them.\n\n{paths}\n\nDelete them permanently? This cannot be undone.",
-    ).format(count=len(paths), paths=listing)
-    box = QMessageBox(
-        QMessageBox.Icon.Warning,
-        lang.get("trash_left_in_place_title", "Not moved to the Recycle Bin"), text,
-        QMessageBox.StandardButton.NoButton, parent)
-    delete = box.addButton(lang.get("recycle_bin_purge", "Delete Forever"),
-                           QMessageBox.ButtonRole.DestructiveRole)
-    keep = box.addButton(lang.get("trash_keep_files", "Keep Them"),
-                         QMessageBox.ButtonRole.RejectRole)
-    box.setDefaultButton(keep)
-    box.exec()
-    return box.clickedButton() is delete
+    ).format(count=len(paths), paths="")
+    # Translations reserve a paragraph for {paths}. The list now shows every path.
+    warning = "\n".join(line for line in text.splitlines() if line.strip())
+    return confirm_paths(
+        parent, lang.get("trash_left_in_place_title", "Not moved to the Recycle Bin"),
+        warning, paths, lang.get("recycle_bin_purge", "Delete Forever"),
+        cancel_label=lang.get("trash_keep_files", "Keep Them"))
+
+
+def _confirmed_paths(parent: QWidget | None, paths: Sequence[str]) -> list[str]:
+    """Take one ordered snapshot for the question and the subsequent deletion."""
+    if not paths or isinstance(paths, str):
+        return []
+    # Path("") and Path("folder/.") silently resolve to directories. Check the
+    # final component before normalization, preserving the exact original spelling.
+    separators = os.sep + (os.altsep or "")
+    candidates = list(dict.fromkeys(
+        path for path in paths
+        if isinstance(path, str) and "\0" not in path
+        and os.path.basename(path.rstrip(separators)).strip() not in ("", ".", "..")
+    ))
+    return candidates if candidates and _ask_to_delete_permanently(parent, candidates) else []
 
 
 def offer_permanent_delete(parent: QWidget | None, paths: Sequence[str]) -> list[str]:
@@ -51,8 +60,8 @@ def offer_permanent_delete(parent: QWidget | None, paths: Sequence[str]) -> list
     Returns the paths removed (a folder with its contents, a file with its
     sidecars); nothing is asked when *paths* is empty.
     """
-    paths = list(paths)
-    if not paths or not _ask_to_delete_permanently(parent, paths):
+    paths = _confirmed_paths(parent, paths)
+    if not paths:
         return []
     removed, failed = delete_outright(paths)
     _log_left_on_disk(failed)
@@ -73,8 +82,8 @@ def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
     the worker finishes. Returns the worker, or ``None`` when none was needed.
     Only window shutdown keeps the blocking form, as no event loop is left.
     """
-    paths = list(paths)
-    if not paths or not _ask_to_delete_permanently(parent, paths):
+    paths = _confirmed_paths(parent, paths)
+    if not paths:
         on_done([])
         return None
     from Imervue.system.trash_ops import PermanentDeleteWorker
