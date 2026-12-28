@@ -90,7 +90,7 @@ Les wheels PyPI et le programme Windows contiennent des noyaux compilés qui acc
 
 1. **Ouvrez un dossier** avec **File > Open Folder**, ou déposez-en un sur la fenêtre.
 2. **Cliquez sur une vignette** pour voir la photo sur tout le canevas. La molette zoome, un glissement déplace l'image, les touches fléchées passent à la photo suivante et `Esc` revient à la grille.
-3. **Triez vos prises de vue** au clavier : `1`–`5` donnent une note, `P` retient, `Shift+X` rejette, `F1`–`F5` attribuent une couleur. **More Filters** n'affiche ensuite que ce que vous voulez.
+3. **Triez vos prises de vue** au clavier : `1`–`5` donnent une note, `P` retient, `Shift+X` rejette, `F1`–`F5` attribuent une couleur. **More Filters** n'affiche ensuite que ce que vous voulez. Maintenir une touche de marquage ou `Delete` n’exécute l’action qu’une fois.
 4. **Développez une photo** dans l'onglet **Modify** ; les curseurs ne touchent jamais au fichier. `E` ouvre l'onglet directement sur les outils de dessin.
 5. **Enregistrez** avec **Save copy…**, ou sélectionnez plusieurs photos, puis clic droit > **Batch Operations** > **Batch Export**.
 

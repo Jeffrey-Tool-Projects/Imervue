@@ -326,7 +326,7 @@ Modified (vista previa, etiqueta, valoración, nombre, resolución, tamaño, tip
 Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o pulse ``Enter`` para abrir la
 imagen, y ``Esc`` para volver a la lista.
 
-``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula; todas salvo ``F1`` – ``F5`` siguen la configuración de atajos.
+``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
 
 Modo Deep Zoom
 ^^^^^^^^^^^^^^

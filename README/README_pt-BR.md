@@ -90,7 +90,7 @@ Os pacotes wheel do PyPI e o programa para Windows incluem núcleos compilados q
 
 1. **Abra uma pasta** em **File > Open Folder** ou solte uma sobre a janela.
 2. **Clique em uma miniatura** para ver a foto ocupando toda a área de exibição. A roda do mouse amplia e reduz, arrastar desloca a imagem, as teclas de seta mudam de foto e `Esc` volta à grade.
-3. **Faça a triagem da sessão de fotos** pelo teclado: `1`–`5` avaliam, `P` escolhe, `Shift+X` rejeita, `F1`–`F5` definem uma cor. Depois, **More Filters** mostra só o que você quer.
+3. **Faça a triagem da sessão de fotos** pelo teclado: `1`–`5` avaliam, `P` escolhe, `Shift+X` rejeita, `F1`–`F5` definem uma cor. Depois, **More Filters** mostra só o que você quer. Manter uma tecla de marcação ou `Delete` pressionada executa a ação uma única vez.
 4. **Revele uma foto** na aba **Modify**; os sliders nunca alteram o arquivo. `E` abre a aba direto nas ferramentas de desenho.
 5. **Salve** com **Save copy…** ou selecione várias fotos e clique com o botão direito > **Batch Operations** > **Batch Export**.
 

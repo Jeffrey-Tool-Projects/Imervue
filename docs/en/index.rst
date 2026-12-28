@@ -309,7 +309,7 @@ List (Detail) Mode
 with the columns Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Click a heading to
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
 
-``Delete`` removes the selected rows and ``Ctrl + Z`` brings them back, and the rating (``1`` – ``5``), favourite (``0``), cull (``P`` / ``Shift + X`` / ``U``) and colour (``F1`` – ``F5``) keys mark them, as on the thumbnail wall; all but ``F1`` – ``F5`` follow Shortcut Settings.
+Press ``Delete`` to remove the selected rows and ``Ctrl + Z`` to restore them. As on the thumbnail wall, you can rate (``1`` – ``5``), favourite (``0``), flag (``P`` / ``Shift + X`` / ``U``) or colour (``F1`` – ``F5``) the selection. Custom shortcuts take priority over the default colour keys. Holding a mark key or ``Delete`` triggers the action only once.
 
 Deep Zoom Mode
 ^^^^^^^^^^^^^^

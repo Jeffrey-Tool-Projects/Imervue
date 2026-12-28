@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-19 | 2026-12-28 | Apply photo marks and deletions once per key press | #viewer #shortcuts #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-18 | 2026-12-28 | Keep video cuts with the source that was opened | #video #files #ffmpeg #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-17 | 2026-12-28 | Keep changes made to a destination during video export | #video #paint #timelapse #files #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-16 | 2026-12-28 | Protect an existing video when a selection has no pictures | #video #ffmpeg #export #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
@@ -261,6 +262,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 18 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 19 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

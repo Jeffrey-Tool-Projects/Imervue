@@ -90,7 +90,7 @@ Die PyPI-Wheels und das Windows-Programm enthalten kompilierte Kernel, die das E
 
 1. **Öffnen Sie einen Ordner** über **File > Open Folder** oder ziehen Sie ihn auf das Fenster.
 2. **Klicken Sie auf eine Miniaturansicht**, um das Foto auf der ganzen Leinwand zu sehen. Das Mausrad zoomt, Ziehen verschiebt den Ausschnitt, die Pfeiltasten führen zum nächsten Foto und `Esc` zurück zur Wand.
-3. **Sortieren Sie die Aufnahmen** mit der Tastatur: `1`–`5` bewerten, `P` wählt aus (Pick), `Shift+X` verwirft (Reject), `F1`–`F5` setzen eine Farbe. **More Filters** zeigt dann nur, was Sie sehen möchten.
+3. **Sortieren Sie die Aufnahmen** mit der Tastatur: `1`–`5` bewerten, `P` wählt aus (Pick), `Shift+X` verwirft (Reject), `F1`–`F5` setzen eine Farbe. **More Filters** zeigt dann nur, was Sie sehen möchten. Eine gehaltene Markierungstaste oder `Delete` löst die Aktion nur einmal aus.
 4. **Entwickeln Sie ein Foto** im Tab **Modify**; die Regler verändern die Datei nie. `E` öffnet den Tab direkt mit den Zeichenwerkzeugen.
 5. **Speichern Sie** mit **Save copy…**, oder wählen Sie mehrere Fotos aus und öffnen Sie per Rechtsklick **Batch Operations** > **Batch Export**.
 

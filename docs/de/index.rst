@@ -330,7 +330,7 @@ und einer Liste mit den Spalten Preview · Label · Rating · Name · Resolution
 Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklick auf eine Zeile oder
 ``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
 
-``Delete`` entfernt die markierten Zeilen und ``Ctrl + Z`` holt sie zurück, und die Tasten für Bewertung (``1`` – ``5``), Favorit (``0``), Culling (``P`` / ``Shift + X`` / ``U``) und Farbe (``F1`` – ``F5``) markieren sie, wie im Grid; alle außer ``F1`` – ``F5`` folgen den Tastenkürzel-Einstellungen.
+``Delete`` entfernt die markierten Zeilen und ``Ctrl + Z`` holt sie zurück, und die Tasten für Bewertung (``1`` – ``5``), Favorit (``0``), Culling (``P`` / ``Shift + X`` / ``U``) und Farbe (``F1`` – ``F5``) markieren sie, wie im Grid. Eigene Tastenkürzel haben Vorrang vor den voreingestellten Farbtasten. Eine gehaltene Markierungstaste oder ``Delete`` löst die Aktion nur einmal aus.
 
 Deep-Zoom-Modus
 ^^^^^^^^^^^^^^^

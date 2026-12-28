@@ -90,7 +90,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 1. **Abre una carpeta** con **File > Open Folder**, o suelta una sobre la ventana.
 2. **Haz clic en una miniatura** para ver la foto en todo el lienzo. La rueda acerca y aleja, arrastrar desplaza la vista, las teclas de flecha pasan a la foto siguiente y `Esc` vuelve al muro.
-3. **Clasifica la sesión** con el teclado: `1`–`5` valoran, `P` elige, `Shift+X` rechaza, `F1`–`F5` asignan un color. Después, **More Filters** muestra solo lo que quieres ver.
+3. **Clasifica la sesión** con el teclado: `1`–`5` valoran, `P` elige, `Shift+X` rechaza, `F1`–`F5` asignan un color. Después, **More Filters** muestra solo lo que quieres ver. Mantener pulsada una tecla de marcado o `Delete` solo ejecuta la acción una vez.
 4. **Revela una foto** en la pestaña **Modify**; los deslizadores nunca tocan el archivo. `E` abre la pestaña directamente en las herramientas de dibujo.
 5. **Guarda** con **Save copy…**, o selecciona varias fotos y haz clic derecho > **Batch Operations** > **Batch Export**.
 

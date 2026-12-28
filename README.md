@@ -90,7 +90,7 @@ The PyPI wheels and the Windows program include compiled kernels that make devel
 
 1. **Open a folder** with **File > Open Folder**, or drop one on the window.
 2. **Click a thumbnail** to see the photo on the whole canvas. The wheel zooms, a drag pans, the arrow keys go to the next photo and `Esc` returns to the wall.
-3. **Sort out the shoot** with the keyboard: `1`–`5` rate, `P` picks, `Shift+X` rejects, `F1`–`F5` set a colour. **More Filters** then shows only what you want.
+3. **Sort out the shoot** with the keyboard: `1`–`5` rate, `P` picks, `Shift+X` rejects, `F1`–`F5` set a colour. **More Filters** then shows only what you want. Holding a mark key or `Delete` triggers the action only once.
 4. **Develop a photo** in the **Modify** tab; the sliders never touch the file. `E` opens the tab on its drawing tools.
 5. **Save** with **Save copy…**, or select several photos and right-click > **Batch Operations** > **Batch Export**.
 

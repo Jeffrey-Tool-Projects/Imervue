@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,009 | 188,636 |
+| `tests/` | 1,009 | 188,850 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 278 | 44,245 |
+| `Imervue/gui/` | 278 | 44,246 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,700 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,716 |
 | `Imervue/multi_language/` | 9 | 18,503 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,150 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,138** | **386,169** |
+| **總計** | **2,138** | **386,400** |
 
-其中 `Imervue/` 套件本身 1015 檔 / 176,433 行。
+其中 `Imervue/` 套件本身 1015 檔 / 176,450 行。
 
-測試碼與產品碼比約 **0.97 : 1**（188,636 vs 193,583 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.98 : 1**（188,850 vs 193,600 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -528,7 +528,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `input_controller_zoom.py` | 219 | `InputZoomMixin`：滾輪／鍵盤縮放與縮放極限 toast、雙擊 fit↔100%、minimap 點擊導航、框選放大；擁有 `ZOOM_MIN`/`ZOOM_MAX` 與步進常數 |
 | `tile_selection.py` | 49 | 縮圖牆標準多選的純邏輯：`select_range`（錨點到目標的範圍）、`click_selection`（Ctrl 切換並移動錨點、Shift 選範圍、Ctrl+Shift 加入範圍） |
 | `input_controller_tiles.py` | 177 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、Ctrl／Shift 點選多選（`click_select`）、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
-| `key_input_handler.py` | 298 | 鍵盤事件路由，自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
+| `key_input_handler.py` | 314 | 鍵盤事件路由，縮圖牆、Deep Zoom 和清單共用快捷鍵查詢，長按標記或刪除鍵只執行一次。自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
 | `key_action_dispatcher.py` | 444 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
 | `browse_features.py` | 195 | Deep-zoom 瀏覽行為：filmstrip 導航、閱讀模式捲動、平移夾限 |
 | `history_controller.py` | 119 | Alt+←/→ 瀏覽歷史堆疊 |
@@ -753,7 +753,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_list_cells.py` | 72 | Map Qt item roles to row presentation. |
 | `image_list_context.py` | 63 | Build list context actions and relocate missing images. |
 | `image_list_display.py` | 57 | Render formatted image metadata without starting eager reads. |
-| `image_list_edit.py` | 56 | Apply list edit shortcuts while retaining selection after rebuilds. |
+| `image_list_edit.py` | 57 | 對選取列套用標記、刪除或復原，重新載入後保留選取。自訂快捷鍵優先於預設色標鍵，忽略連續按住時送出的標記與刪除。 |
 | `image_list_fetch.py` | 85 | Track lazy reads, stale results, and bounded retries. |
 | `image_list_keyboard.py` | 33 | Route list activation and copy shortcuts after edit actions. |
 | `image_list_model.py` | 114 | Qt table identity, reset operations, and image-path access.；`remove_paths` 以 `beginRemoveRows` 由下往上移除連續區段，不重設模型 |
