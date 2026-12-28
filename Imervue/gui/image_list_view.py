@@ -113,16 +113,17 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         self.doubleClicked.connect(self._on_activate)
 
     # --- Public API ---
-    def set_paths(self, paths: list[str], metadata_index=None) -> None:
-        """Show *paths*, sorted again by the column the user chose, if any.
-
-        The list is rebuilt after a delete, a folder refresh or a new folder;
-        the header kept its sort arrow while the rows came back in the
-        viewer's order.
-        """
-        self._model.set_paths(paths, metadata_index=metadata_index)
+    def set_paths(self, paths: list[str], metadata_index=None, *,
+                  incremental: bool = False) -> None:
+        """Reload the list, optionally retaining unchanged rows during a browse refresh."""
         header = self.horizontalHeader()
-        self._model.sort(header.sortIndicatorSection(), header.sortIndicatorOrder())
+        column, order = header.sortIndicatorSection(), header.sortIndicatorOrder()
+        if incremental:
+            self._model.sync_paths(paths, metadata_index, column, order)
+            self.viewport().update()
+        else:
+            self._model.set_paths(paths, metadata_index=metadata_index)
+            self._model.sort(column, order)
 
     def remove_paths(self, paths) -> None:
         """Drop *paths* from the list in place (a delete): no rebuild, no re-sort."""

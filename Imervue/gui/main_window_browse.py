@@ -67,8 +67,9 @@ class MainWindowBrowseMixin:
         if self._browse_mode != "list":
             return
         self.image_list_view.set_paths(
-            list(self.viewer.model.images),
+            self.viewer.model.images,
             metadata_index=getattr(self, "_image_metadata_index", None),
+            incremental=True,
         )
 
     def refetch_list_rows(self, paths) -> None:

@@ -3,6 +3,7 @@
 from __future__ import annotations
 from PySide6.QtCore import (
     Qt,
+    Slot,
 )
 from PySide6.QtGui import QImage
 
@@ -41,12 +42,31 @@ class ImageListFetchMixin:
             return
         self._in_flight.add(row.path)
         worker = _ThumbWorker(row.path)
-        worker.signals.done.connect(self._on_fetched)
+        self._reads[row.path] = worker.signals, row
+        worker.signals.done.connect(self._receive_thumbnail)
         self._pool.start(worker)
 
-    def _row_index(self, path: str) -> tuple[int, _RowMeta] | None:
+    @Slot(str, QImage, int, int, float, float, bool)
+    def _receive_thumbnail(self, path, img, w, h, size_kb, mtime, ok) -> None:
+        # Undo may have reintroduced this path and started a different read.
+        request = self._reads.get(path)
+        if request is not None and self.sender() is request[0]:
+            self._on_fetched(path, img, w, h, size_kb, mtime, ok)
+
+    def _forget_rows(self, rows: list[_RowMeta]) -> None:
+        for row in rows:
+            path = row.path
+            request = self._reads.get(path)
+            if request is not None and request[1] is not row:
+                continue
+            self._reads.pop(path, None)
+            self._in_flight.discard(path)
+            self._retry.pop(path, None)
+            self._stale.discard(path)
+
+    def _row_index(self, path: str, target: _RowMeta | None = None) -> tuple[int, _RowMeta] | None:
         for i, row in enumerate(self._rows):
-            if row.path == path:
+            if row.path == path and (target is None or target is row):
                 return i, row
         return None
 
@@ -61,8 +81,9 @@ class ImageListFetchMixin:
     def _on_fetched(
         self, path: str, img: QImage, w: int, h: int, size_kb: float, mtime: float, ok: bool
     ) -> None:
+        request = self._reads.pop(path, None)
         self._in_flight.discard(path)
-        found = self._row_index(path)
+        found = self._row_index(path, request[1] if request is not None else None)
         if found is None:
             return
         i, row = found

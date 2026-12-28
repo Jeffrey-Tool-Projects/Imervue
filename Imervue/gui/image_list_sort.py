@@ -13,17 +13,7 @@ from Imervue.gui.image_list_values import _rating_for
 class ImageListSortMixin:
     """Sort cached rows and preserve persistent selection identity."""
 
-    def sort(self, column: int, order: Qt.SortOrder = Qt.SortOrder.AscendingOrder) -> None:
-        """Sort rows in-place by the chosen column.
-
-        Uses already-fetched metadata; missing numeric values compare as zero.
-        Names sort
-        naturally (``img2`` before ``img10``), like the wall and the folder tree.
-        Column -1 (no sort chosen) keeps the rows as they are.
-        """
-        if column < 0:
-            return
-
+    def _sort_key(self, column: int):
         def _color_key(r):
             from Imervue.user_settings.color_labels import get_color_label, COLORS
 
@@ -45,13 +35,23 @@ class ImageListSortMixin:
             self.COL_LABEL: _color_key,
             self.COL_RATING: lambda r: _rating_for(r.path),
         }
-        key = key_funcs.get(column, key_funcs[self.COL_NAME])
-        reverse = order == Qt.SortOrder.DescendingOrder
+        return key_funcs.get(column, key_funcs[self.COL_NAME])
 
+    def sort(self, column: int, order: Qt.SortOrder = Qt.SortOrder.AscendingOrder) -> None:
+        """Sort by cached values or natural filename, keeping rows as they are for column -1."""
+        if column < 0:
+            return
+        self._sort_state = column, order
+        self._apply_layout(sorted(self._rows, key=self._sort_key(column),
+                                  reverse=order == Qt.SortOrder.DescendingOrder))
+
+    def _apply_layout(self, rows) -> None:
+        if all(a is b for a, b in zip(self._rows, rows, strict=True)):
+            return
         self.layoutAboutToBeChanged.emit()
         old_indexes = self.persistentIndexList()
-        rows_before = self._rows[:]
-        self._rows.sort(key=key, reverse=reverse)
+        rows_before = self._rows
+        self._rows = rows
         # Remap persistent indexes (selection / current) to their rows' new
         # positions — without this the layoutChanged contract leaves them mapped
         # to the old rows, so after a header sort the selection points at the

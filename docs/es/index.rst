@@ -265,6 +265,8 @@ Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuan
 
 Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás viendo o cargando y el foco del teclado en la cuadrícula. Si eliminas la foto abierta, se abre la siguiente disponible o la anterior al final de la lista. Al eliminar la última foto se detiene la reproducción y se muestra la cuadrícula vacía.
 
+Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

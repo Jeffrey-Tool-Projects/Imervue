@@ -4,6 +4,7 @@ from __future__ import annotations
 from PySide6.QtCore import (
     QAbstractTableModel,
     QModelIndex,
+    QObject,
     QThreadPool,
 )
 
@@ -12,6 +13,9 @@ from Imervue.gui.image_list_rows import ImageListRowsMixin, _RowMeta
 from Imervue.gui.image_list_display import ImageListDisplayMixin
 from Imervue.gui.image_list_cells import ImageListCellsMixin
 from Imervue.gui.image_list_sort import ImageListSortMixin
+from Imervue.gui.image_list_sync import ImageListSyncMixin
+
+_MAX_REMOVE_RUNS = 16
 
 
 def _runs(rows: list[int]) -> list[tuple[int, int]]:
@@ -31,6 +35,7 @@ class ImageListModel(
     ImageListDisplayMixin,
     ImageListCellsMixin,
     ImageListSortMixin,
+    ImageListSyncMixin,
     QAbstractTableModel,
 ):
     """Table model over a list of image paths.
@@ -53,8 +58,11 @@ class ImageListModel(
     def __init__(self, paths: list[str] | None = None, metadata_index=None):
         super().__init__()
         self._metadata_index = metadata_index
-        self._rows: list[_RowMeta] = [self._row_for_path(p) for p in (paths or [])]
+        self._source_paths = list(paths or ())
+        self._sort_state = None
+        self._rows: list[_RowMeta] = [self._row_for_path(p) for p in self._source_paths]
         self._pool = QThreadPool.globalInstance()
+        self._reads: dict[str, tuple[QObject, _RowMeta]] = {}
         self._in_flight: set[str] = set()
         # path -> transient fetch-failure retry count (see _MAX_THUMB_RETRIES)
         self._retry: dict[str, int] = {}
@@ -74,32 +82,39 @@ class ImageListModel(
 
     # --- Public helpers ---
     def set_paths(self, paths: list[str], metadata_index=None) -> None:
+        """Reload all rows and forget outstanding thumbnail reads."""
         if metadata_index is not None:
             self._metadata_index = metadata_index
         self.beginResetModel()
-        self._rows = [self._row_for_path(p) for p in paths]
+        self._source_paths = list(paths)
+        self._sort_state = None
+        self._rows = [self._row_for_path(p) for p in self._source_paths]
+        self._reads.clear()
         self._in_flight.clear()
         self._retry.clear()
         self._stale.clear()
         self.endResetModel()
 
     def remove_paths(self, paths) -> None:
-        """Take the rows of *paths* out, keeping every other row and its loaded data.
-
-        A delete used to rebuild the whole table: a model reset, an
-        ``exists()`` per row and a re-sort, for a handful of removed rows.
-        Removes contiguous runs from the bottom up so row numbers stay valid.
-        """
+        """Remove matching rows in place, keeping the other rows and their loaded data."""
         doomed = set(paths)
         rows = [row for row, meta in enumerate(self._rows) if meta.path in doomed]
-        for first, last in reversed(_runs(rows)):
+        self._source_paths = [p for p in self._source_paths if p not in doomed]
+        self._remove_rows(rows)
+
+    def _remove_rows(self, rows: list[int]) -> None:
+        runs = _runs(rows)
+        if len(runs) > _MAX_REMOVE_RUNS:
+            # Thousands of scattered deletes would shift the same rows over and over.
+            doomed = set(rows)
+            kept = [row for i, row in enumerate(self._rows) if i not in doomed]
+            self._apply_layout(kept + [self._rows[i] for i in rows])
+            runs = [(len(kept), len(self._rows) - 1)]
+        for first, last in reversed(runs):
             self.beginRemoveRows(QModelIndex(), first, last)
+            self._forget_rows(self._rows[first:last + 1])
             del self._rows[first:last + 1]
             self.endRemoveRows()
-        for path in doomed:
-            self._in_flight.discard(path)
-            self._retry.pop(path, None)
-            self._stale.discard(path)
 
     def path_at(self, row: int) -> str | None:
         if 0 <= row < len(self._rows):

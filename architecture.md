@@ -225,6 +225,10 @@ Switching paths or closing invalidates the scan generation and cancels pending u
 Rename membership comparisons use sets. `ImageMetadataIndex` separates stat-only priming
 from explicitly requested dimensions; list rows consume cached values and visible-row workers
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
+In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
+Undo and folder updates reuse surviving rows, their selection and outstanding reads.
+Sorting remaps persistent indexes. Thumbnail results must match the original request
+and row, since a restored file can have the same path as a removed one.
 Completed empty scans clear the busy indicator.
 
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,

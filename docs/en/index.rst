@@ -251,6 +251,8 @@ You can start browsing while Imervue scans a large folder. When more photos appe
 
 Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.
 
+In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70
