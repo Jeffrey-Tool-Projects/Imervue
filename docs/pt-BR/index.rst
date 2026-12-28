@@ -746,6 +746,8 @@ Confira a lista de arquivos antes de esvaziar as exclusões pendentes. Arquivos 
 
 Em ``File`` > ``Recycle Bin``, selecione os itens pendentes para restaurar ou excluir definitivamente. Se a lista for atualizada porque um dos itens selecionados mudou, confira os caminhos e selecione os itens novamente.
 
+Confira os caminhos antes de confirmar a exclusão permanente. Os itens que não puderem ser excluídos voltam à lista de pendências. Você pode restaurá-los ou tentar de novo. Se clicar em Fechar durante a exclusão, a janela fechará após a atualização da lista.
+
 Restaurar e ``Ctrl + Z`` mantêm o filtro e a foto que você está vendo. As fotos voltam na ordem da pasta, mesmo se forem restauradas em etapas. Se você restaurar fotos de outra pasta, a pasta atual continua aberta.
 
 Um cartão de memória, um pendrive ou um compartilhamento de rede não tem Lixeira. Os arquivos excluídos

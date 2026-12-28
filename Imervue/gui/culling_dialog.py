@@ -17,8 +17,8 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
-from Imervue.plugin.worker_host import WorkerHostMixin
 from Imervue.gui._apply_save import finalize_worker
+from Imervue.gui.confirmed_purge import ConfirmedPurgeMixin
 from Imervue.library import image_index
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gui.dialog_rows import confirm_paths
@@ -55,13 +55,12 @@ class _AutoCullWorker(QThread):
         self.done.emit(picks, rejects)
 
 
-class CullingDialog(WorkerHostMixin, QDialog):
+class CullingDialog(ConfirmedPurgeMixin, QDialog):
     def __init__(self, ui: ImervueMainWindow, *, paths: list[str] | None = None):
         super().__init__(ui)
         self._ui = ui
         self._worker: _AutoCullWorker | FilePurgeWorker | None = None
         self._purge_targets: list[str] | None = None
-        self._purge_joined = False
         # The photos auto-cull works on: the selection it was opened for, else the folder.
         self._scope = list(paths) if paths else None
         lang = language_wrapper.language_word_dict
@@ -175,9 +174,6 @@ class CullingDialog(WorkerHostMixin, QDialog):
         if index >= 0:
             self._method.setCurrentIndex(index)
 
-    def _busy(self) -> bool:
-        return self._worker is not None or getattr(self, "_worker_retiring", False)
-
     def _auto_cull(self) -> None:
         if self._busy():
             return
@@ -272,21 +268,6 @@ class CullingDialog(WorkerHostMixin, QDialog):
                         *self._radios.values()):
             control.setEnabled(enabled)
 
-    def _stop_worker(self) -> bool:
-        """A confirmed purge cannot be cancelled. Keep its queued result on close."""
-        if not isinstance(self._worker, FilePurgeWorker):
-            return super()._stop_worker()
-        if not getattr(self, "_worker_retiring", False):
-            self._retire_workers([self._worker], cancel=False)
-        return True
-
-    def _worker_retired(self) -> None:
-        # A nested event loop can deliver the join while a toast or view update is running.
-        if isinstance(self._worker, FilePurgeWorker):
-            self._purge_joined = True
-            return
-        super()._worker_retired()
-
     @Slot(list, list)
     def _purge_finished(self, _removed: list[str], failed: list[str]) -> None:
         if self._purge_targets is None or self.sender() is not self._worker:
@@ -295,19 +276,8 @@ class CullingDialog(WorkerHostMixin, QDialog):
         try:
             self._on_rejects_deleted(targets, failed)
         finally:
-            self._finish_purge()
-
-    def _finish_purge(self) -> None:
-        self._set_cull_controls_enabled(True)
-        if not getattr(self, "_worker_retiring", False):
-            finalize_worker(self)
-            self.accept()
-            return
-        # An earlier close already arranged the background join and recorded the result.
-        self._worker = None
-        if self._purge_joined:
-            self._purge_joined = False
-            super()._worker_retired()
+            self._set_cull_controls_enabled(True)
+            self._finish_confirmed_purge(close=True)
 
     def _on_delete_progress(self, done: int, total: int) -> None:
         if hasattr(self._ui, "show_progress"):

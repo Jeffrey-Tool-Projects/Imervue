@@ -727,6 +727,8 @@ When you empty pending deletions, review the file list before confirming. Files 
 
 In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
 
+Check the paths before confirming permanent deletion. If some items cannot be deleted, they return to the pending list so you can restore them or try again. If you close the dialog during deletion, it closes once the results are in.
+
 Restore and ``Ctrl + Z`` keep the current filter and the photo you are viewing. Photos return in folder order, even if you restore them in separate batches. Restoring photos from another folder leaves this folder open.
 
 A memory card, USB stick or network share has no Recycle Bin. Files deleted there are kept until you

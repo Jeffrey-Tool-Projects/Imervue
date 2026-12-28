@@ -27,12 +27,14 @@ def pending_deleted_paths(undo_stack: list[dict]) -> set[str]:
     the delete. Excluding this set at those rebuild points keeps it gone —
     ``undo_delete`` pops the action, so the path leaves the set and reappears.
     """
-    return {
-        path
-        for action in undo_stack
-        if action.get("mode") in _PENDING_DELETE_MODES and not action.get("restored")
-        for path in action.get("deleted_paths", [])
-    }
+    pending = set()
+    for action in undo_stack:
+        if action.get("mode") in _PENDING_DELETE_MODES:
+            if not action.get("restored"):
+                pending.update(action.get("deleted_paths", ()))
+            # Confirmed rows leave the undo list before the disk operation finishes.
+            pending.update(action.get("purging_paths", ()))
+    return pending
 
 
 class _UndoStackOwner(Protocol):

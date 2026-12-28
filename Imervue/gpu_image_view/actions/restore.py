@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from bisect import bisect_left
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from functools import partial
@@ -81,6 +82,22 @@ def take_photos(action: dict, selected: Iterable[int]) -> list[RestorePhoto]:
     if not positions:
         action.pop(_FOLDER_POSITIONS, None)
     return result
+
+
+def rebase_after_purge(actions: Iterable[dict], removed: dict[str, int]) -> None:
+    """Close gaps left by permanent removals in the sparse full-folder positions."""
+    if not removed:
+        return
+    gaps: dict[Path, list[int]] = {}
+    for path, index in removed.items():
+        gaps.setdefault(Path(path).parent, []).append(index)
+    for indices in gaps.values():
+        indices.sort()
+    for action in actions:
+        positions = action.get(_FOLDER_POSITIONS, {})
+        for path, index in positions.items():
+            earlier = gaps.get(Path(path).parent, ())
+            positions[path] = index - bisect_left(earlier, index)
 
 
 def _missing_slots(stack: list[dict], known: dict, folder: Path | None,

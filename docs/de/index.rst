@@ -760,6 +760,8 @@ Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen
 
 Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
 
+Prüfen Sie die Pfade vor dem endgültigen Löschen. Einträge, die sich nicht löschen lassen, erscheinen wieder in der Liste. Sie können sie wiederherstellen oder es erneut versuchen. Wenn Sie während des Löschens auf Schließen klicken, schließt sich der Dialog nach der Aktualisierung der Liste.
+
 Beim Wiederherstellen und mit ``Ctrl + Z`` bleiben der Filter und das angezeigte Foto erhalten. Auch bei schrittweiser Wiederherstellung gilt die Reihenfolge des Ordners. Wenn Sie Fotos aus einem anderen Ordner wiederherstellen, bleibt der aktuelle Ordner geöffnet.
 
 Speicherkarten, USB-Sticks und Netzlaufwerke haben keinen Papierkorb. Dort gelöschte Dateien bleiben

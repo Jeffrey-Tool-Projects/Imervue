@@ -756,6 +756,8 @@ Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los q
 
 En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
 
+Comprueba las rutas antes de confirmar la eliminación definitiva. Los elementos que no se hayan podido eliminar vuelven a la lista de pendientes. Puedes restaurarlos o volver a intentarlo. Si pulsas Cerrar durante la operación, la ventana se cierra cuando se actualiza la lista.
+
 Restaurar y ``Ctrl + Z`` conservan el filtro y la foto que estás viendo. Las fotos recuperan el orden de la carpeta aunque las restaures por separado. Si restauras fotos de otra carpeta, la carpeta actual sigue abierta.
 
 Las tarjetas de memoria, las memorias USB y las unidades de red no tienen Papelera de reciclaje. Los archivos

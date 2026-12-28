@@ -327,6 +327,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    is valid only for that viewer, those pending actions and their original paths.
    The shared path list distinguishes duplicate names and exposes the current path
    to keyboard and screen reader users.
+   Recycle Bin permanent deletion uses the same path list. Selected rows stay hidden
+   through folder refreshes while the worker runs. On completion, failed rows regain
+   their original undo positions and surviving folder positions account for removals.
+   The Recycle Bin and Culling dialogs share `ConfirmedPurgeMixin`. A close request
+   takes effect after the GUI handles the result and the worker exits, in either order.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the

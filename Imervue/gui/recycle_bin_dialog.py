@@ -28,7 +28,7 @@ from itertools import groupby
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtWidgets import (
     QDialog,
     QHBoxLayout,
@@ -39,12 +39,13 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gpu_image_view.actions.delete import pending_deletion_list
 from Imervue.gpu_image_view.actions.restore import (
-    RestorePhoto, reload_thumbnail, restore_images, take_photos,
+    RestorePhoto, rebase_after_purge, reload_thumbnail, restore_images, take_photos,
 )
-from Imervue.gui.dialog_rows import confirm
+from Imervue.gui.confirmed_purge import ConfirmedPurgeMixin
+from Imervue.gui.dialog_rows import confirm_paths
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.plugin.worker_host import WorkerHostMixin
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -100,8 +101,10 @@ def pending_external_paths(undo_stack: list[dict]) -> set[str]:
     """
     out: set[str] = set()
     for action in undo_stack:
-        if action.get("mode") == "delete_external" and not action.get("restored"):
-            out.update(action.get("deleted_paths", []))
+        if action.get("mode") == "delete_external":
+            if not action.get("restored"):
+                out.update(action.get("deleted_paths", []))
+            out.update(action.get("purging_paths", ()))
     return out
 
 
@@ -171,14 +174,77 @@ def _detach_photos(rows: list[_PendingRow]) -> list[RestorePhoto]:
     return result
 
 
-class RecycleBinDialog(WorkerHostMixin, QDialog):
+def _without_rows(original: dict, omitted: set[int]) -> dict:
+    paths = [path for i, path in enumerate(original["deleted_paths"]) if i not in omitted]
+    rows = {"deleted_paths": paths, "restored": not paths}
+    if "indices" in original:
+        rows["indices"] = [index for i, index in enumerate(original["indices"]) if i not in omitted]
+    if "folder_positions" in original:
+        positions = original["folder_positions"]
+        rows["folder_positions"] = {path: positions[path] for path in paths if path in positions}
+    return rows
+
+
+@dataclass(slots=True)
+class _PurgeAction:
+    """Retain the exact confirmed rows until the worker reports which ones failed."""
+
+    action: dict
+    action_idx: int
+    original: dict
+    selected: set[int]
+    paths: tuple[str, ...]
+
+    @classmethod
+    def detach(cls, rows: list[_PendingRow]) -> _PurgeAction:
+        action = rows[0].action
+        original = action.copy()
+        for key in ("deleted_paths", "indices", "folder_positions"):
+            if key in action:
+                original[key] = action[key].copy()
+        selected = {row.path_idx for row in rows}
+        paths = tuple(row.path for row in rows)
+        action.update(_without_rows(original, selected))
+        action["purging_paths"] = paths
+        return cls(action, rows[0].action_idx, original, selected, paths)
+
+    def settle(self, stack: list[dict], live: set[int], failed: set[str]) -> dict | None:
+        """Return the surviving action whose folder ranks still predate this operation."""
+        action = self.action
+        owns = action.get("purging_paths") is self.paths
+        if owns:
+            del action["purging_paths"]
+        original = self.original
+        paths = original["deleted_paths"]
+        retry = {i for i in self.selected if paths[i] in failed}
+        expected = _without_rows(original, self.selected)
+        if (owns and id(action) in live and action.get("mode") == original["mode"]
+                and not action.get("committing")
+                and all(action.get(key) == value for key, value in expected.items())):
+            if retry:
+                action.update(_without_rows(original, self.selected - retry))
+            return action
+        if not retry:
+            return None
+        # Another undo or commit replaced the action. Never modify its replacement.
+        recovery = _without_rows(original, set(range(len(paths))) - retry)
+        recovery["mode"] = original["mode"]
+        if "undo_index" in original:
+            recovery["undo_index"] = original["undo_index"]
+        stack.insert(self.action_idx, recovery)
+        return recovery
+
+
+class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
     """Lists pending soft-deletions with per-item restore / purge."""
 
     def __init__(self, viewer: GPUImageView, parent=None):
         super().__init__(parent)
         self._viewer = viewer
-        # Background purge worker, or None when idle (see WorkerHostMixin).
         self._worker = None
+        self._purge: list[_PurgeAction] | None = None
+        self._purge_peers: list[dict] = []
+        self._confirming = False
         lang = language_wrapper.language_word_dict
         self.setWindowTitle(lang.get("recycle_bin_title", "Recycle Bin"))
         self.setModal(True)
@@ -216,13 +282,13 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
         lang = language_wrapper.language_word_dict
         row = QHBoxLayout()
 
-        btn_restore = QPushButton(lang.get("recycle_bin_restore", "Restore"))
-        btn_restore.clicked.connect(self._restore_selected)
-        row.addWidget(btn_restore)
+        self._restore_button = QPushButton(lang.get("recycle_bin_restore", "Restore"))
+        self._restore_button.clicked.connect(self._restore_selected)
+        row.addWidget(self._restore_button)
 
-        btn_purge = QPushButton(lang.get("recycle_bin_purge", "Delete Forever"))
-        btn_purge.clicked.connect(self._purge_selected)
-        row.addWidget(btn_purge)
+        self._purge_button = QPushButton(lang.get("recycle_bin_purge", "Delete Forever"))
+        self._purge_button.clicked.connect(self._purge_selected)
+        row.addWidget(self._purge_button)
 
         row.addStretch(1)
 
@@ -256,7 +322,13 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
             return []
         return sorted(rows, key=lambda row: (row.action_idx, row.path_idx), reverse=True)
 
+    def _actions_blocked(self) -> bool:
+        return (self._confirming or self._purge is not None or self._busy()
+                or any(action.get("purging_paths") for action in self._viewer.undo_stack))
+
     def _restore_selected(self) -> None:
+        if self._actions_blocked():
+            return
         entries = self._selected_entries()
         if not entries:
             return
@@ -288,37 +360,48 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
         ``send2trash`` shell call costs ~0.27 s, which froze the dialog for
         minutes when purging a few hundred entries one at a time.
         """
+        if self._actions_blocked():
+            return
         entries = self._selected_entries()
-        if not entries:
+        if not entries or any(not row.path or not row.path.strip() for row in entries):
             return
-        if not self._confirm_purge(len(entries)) or self._selected_entries() != entries:
+        external = dict.fromkeys(row.path for row in entries if row.kind == "external")
+        trash_paths = list(external)
+        unlink_paths = list(dict.fromkeys(row.path for row in entries if row.path not in external))
+        visible = self.isVisible()
+        self._confirming = True
+        try:
+            confirmed = self._confirm_purge(unlink_paths + trash_paths)
+        finally:
+            self._confirming = False
+        if not confirmed or (visible and not self.isVisible()) or self._actions_blocked():
             return
-        unlink_paths: list[str] = []
-        trash_paths: list[str] = []
-        for entry in entries:
-            result = self._detach_entry(entry)
-            if not result or not result[0]:
-                continue
-            group = trash_paths if entry.kind == "external" else unlink_paths
-            group.append(result[0])
-        if trash_paths:
-            self._restore_external()  # re-sync the tree's hidden rows once
-        self.refresh()
-        self._purge_in_background(unlink_paths, trash_paths)
+        if self._selected_entries() != entries:
+            return
+        self._purge = [_PurgeAction.detach(list(group))
+                       for _, group in groupby(entries, key=lambda row: row.action_idx)]
+        self._purge_peers = [
+            action for action in self._viewer.undo_stack
+            if action.get("folder_positions") and not action.get("purging_paths")
+        ]
+        try:
+            self._purge_in_background(unlink_paths, trash_paths)
+        except (OSError, RuntimeError):
+            logger.exception("Cannot start the Recycle Bin purge")
+            self._settle_purge(unlink_paths + trash_paths)
+        if self._purge is not None:
+            self._restore_button.setEnabled(False)
+            self._purge_button.setEnabled(False)
+            self.refresh()
 
-    def _confirm_purge(self, count: int) -> bool:
+    def _confirm_purge(self, paths: list[str]) -> bool:
         lang = language_wrapper.language_word_dict
         title = lang.get("recycle_bin_purge", "Delete Forever")
         message = lang.get(
             "recycle_bin_purge_confirm",
             "Permanently delete {count} item(s)? This cannot be undone.",
-        ).format(count=count)
-        agreed = confirm(
-            self,
-            title,
-            message,
-        )
-        return agreed
+        ).format(count=len(paths))
+        return confirm_paths(self, title, message, paths, title)
 
     def _detach_entry(self, entry: _PendingRow) -> tuple[str, int] | None:
         """Restoring a previous row can trigger callbacks that change the stack."""
@@ -341,25 +424,68 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
     def _main_window(self):
         return getattr(self._viewer, "main_window", None)
 
+    @Slot(int, int)
     def _on_purge_progress(self, done: int, total: int) -> None:
+        if self._purge is None or self.sender() is not self._worker:
+            return
         window = self._main_window()
         if hasattr(window, "show_progress"):
             window.show_progress(done, total)
 
+    @Slot(list, list)
     def _on_purge_finished(self, _removed: list, failed: list) -> None:
-        self._worker = None
-        if not failed:
+        if self._purge is None or self.sender() is not self._worker:
             return
-        window = self._main_window()
-        if hasattr(window, "toast"):
+        self._settle_purge(failed)
+
+    def _settle_purge(self, failed: list[str]) -> None:
+        actions, self._purge = self._purge, None
+        try:
+            viewer = self._viewer
+            stack = viewer.undo_stack
+            targets = {path for group in actions for path in group.paths}
+            failures = targets.intersection(failed)
+            gone = targets - failures
+            live = {id(action) for action in stack}
+            survivors = [a for a in self._purge_peers if id(a) in live and not a.get("committing")]
+            self._purge_peers.clear()
+            retry = failures.difference(pending_deletion_list(stack))
+            for group in reversed(actions):
+                remaining = group.settle(stack, live, retry)
+                if remaining is not None:
+                    survivors.append(remaining)
+            # A stack rebuild can copy this batch's marker onto a replacement action.
+            markers = {id(group.paths) for group in actions}
+            for action in stack:
+                if id(action.get("purging_paths")) in markers:
+                    del action["purging_paths"]
+            removed = {p: i for group in actions
+                       for p, i in group.original.get("folder_positions", {}).items() if p in gone}
+            rebase_after_purge(survivors, removed)
+            full = getattr(viewer, "_unfiltered_images", None)
+            if full and not gone.isdisjoint(full):
+                viewer._unfiltered_images = [path for path in full if path not in gone]
+            if any(group.original["mode"] == "delete_external" for group in actions):
+                self._restore_external()
+            self.refresh()
+            if failures:
+                self._warn_failed(len(failures))
+        finally:
+            self._restore_button.setEnabled(True)
+            self._purge_button.setEnabled(True)
+            self._finish_confirmed_purge(close=False)
+
+    def _warn_failed(self, count: int) -> None:
+        toast = getattr(self._main_window(), "toast", None)
+        if toast is not None:
             lang = language_wrapper.language_word_dict
-            window.toast.warning(
+            toast.warning(
                 lang.get(
                     "recycle_bin_purge_failed",
                     "Couldn't delete {count} item(s)",
-                ).format(count=len(failed)),
+                ).format(count=count),
             )
-        logger.warning("Recycle Bin purge failed on %d path(s)", len(failed))
+        logger.warning("Recycle Bin purge failed on %d path(s)", count)
 
 
 def open_recycle_bin_dialog(viewer: GPUImageView, parent=None) -> None:

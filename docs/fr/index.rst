@@ -758,6 +758,8 @@ Vérifiez la liste des fichiers avant de vider les suppressions en attente. Les 
 
 Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
 
+Vérifiez les chemins avant de confirmer la suppression définitive. Les éléments dont la suppression a échoué réapparaissent dans la liste des suppressions en attente. Vous pouvez les restaurer ou réessayer. Si vous cliquez sur Fermer pendant la suppression, la fenêtre se ferme après la mise à jour de la liste.
+
 La restauration et ``Ctrl + Z`` conservent le filtre et la photo affichée. Les photos reprennent l’ordre du dossier, même si vous les restaurez en plusieurs fois. Restaurer des photos d’un autre dossier laisse le dossier actuel ouvert.
 
 Une carte mémoire, une clé USB ou un partage réseau n'a pas de Corbeille. Les fichiers que vous y
