@@ -27,6 +27,7 @@ from Imervue.video_edit.file_state import file_state
 from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
 from Imervue.video_edit.segment_history import MAX_STEPS, CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import select_data
+from Imervue.video_edit.time_dialog import GoToTimeDialog
 from Imervue.video_edit.trim_dialog import TrimDialog
 from Imervue.video_edit.workspace import VideoEditWorkspace
 
@@ -155,6 +156,87 @@ def test_held_delete_still_edits_text_in_a_focused_child(focused_workspace, pump
     _hold_key(field, Qt.Key.Key_Delete)
     assert field.text() == "e"
     assert editor.segments == (Segment(0, 3000),)
+
+
+def test_go_to_time_uses_source_time_once_per_press_and_preserves_the_edit(
+        focused_workspace, monkeypatch):
+    editor = focused_workspace
+    editor._on_settings_changed(VideoExportSettings(speed=2))
+    _add_range(editor, 100, 600, monkeypatch)
+    _add_range(editor, 900, 1400, monkeypatch)
+    _seek(editor, 1245, monkeypatch)
+    editor.mark_in()
+    before = editor._cut_state(), editor.marks
+    opened, seeks = [], []
+
+    def enter(dialog):
+        field = dialog.findChild(QLineEdit)
+        opened.append(field.selectedText())
+        field.setText("2,687")
+        dialog.accept()
+        return dialog.result()
+
+    monkeypatch.setattr(GoToTimeDialog, "exec", enter)
+    monkeypatch.setattr(editor._player, "seek", seeks.append)
+    monkeypatch.setattr(editor._player, "pause", lambda: pytest.fail("unexpected pause"))
+    action, = editor._timeline.actions()
+    assert editor._timeline.contextMenuPolicy() == Qt.ContextMenuPolicy.ActionsContextMenu
+    assert action in editor.actions() and action.shortcut() == QKeySequence("Ctrl+G")
+    assert action.shortcutContext() == Qt.ShortcutContext.WidgetWithChildrenShortcut
+    assert action.isShortcutVisibleInContextMenu() and not action.autoRepeat()
+    _hold_key(editor, Qt.Key.Key_G, Qt.KeyboardModifier.ControlModifier)
+    assert opened == ["0:01.245"] and seeks == [2687]
+    action.trigger()
+    assert seeks == [2687, 2687]
+    assert (editor._cut_state(), editor.marks) == before
+    assert editor.undo() and editor.segments == before[0].segments[:1]
+
+
+def test_go_to_time_needs_a_source_and_a_known_duration(workspace, monkeypatch, tmp_path):
+    monkeypatch.setattr(GoToTimeDialog, "exec", lambda *_: pytest.fail("unexpected time dialog"))
+    monkeypatch.setattr(workspace, "_start_probe", lambda path: None)
+    monkeypatch.setattr(workspace._player, "open", lambda *_args, **_kwargs: None)
+    duration = 0
+    monkeypatch.setattr(workspace._player, "duration_ms", lambda: duration)
+    assert not workspace._time_action.isEnabled() and not workspace.go_to_time()
+    workspace.load(str(tmp_path / "clip.mp4"))
+    assert not workspace._time_action.isEnabled() and not workspace.go_to_time()
+    duration = 3000
+    workspace._on_player_duration(duration)
+    assert workspace._time_action.isEnabled()
+    duration = 0
+    workspace._on_player_duration(duration)
+    assert not workspace._time_action.isEnabled()
+
+
+@pytest.mark.parametrize("change", ["cancel", "replace", "reload", "duration", "hide", "shutdown"])
+def test_go_to_time_rejects_cancelled_or_stale_source_requests(
+        focused_workspace, monkeypatch, change, tmp_path):
+    editor = focused_workspace
+    seeks = []
+
+    def enter(dialog):
+        dialog.findChild(QLineEdit).setText("0.777")
+        if change == "cancel":
+            dialog.reject()
+            return dialog.result()
+        if change == "replace":
+            editor.load(str(tmp_path / "another.mp4"))
+        elif change == "reload":
+            editor.load(editor.source)
+        elif change == "duration":
+            monkeypatch.setattr(editor, "_duration_ms", lambda: 2000)
+        elif change == "hide":
+            editor.hide()
+        else:
+            editor.shutdown()
+        dialog.accept()
+        return dialog.result()
+
+    monkeypatch.setattr(GoToTimeDialog, "exec", enter)
+    monkeypatch.setattr(editor._player, "seek", seeks.append)
+    assert not editor.go_to_time()
+    assert not seeks
 
 
 def test_starts_empty_with_editing_disabled(workspace):

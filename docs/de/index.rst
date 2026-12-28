@@ -3352,6 +3352,10 @@ Video Edit
      - Vorheriger / nächster Frame
    * - ``Shift + Left`` / ``Shift + Right``
      - 5 Sekunden zurück / vor
+   * - ``Ctrl + G``
+     - Zu einer Zeit im Quellvideo oder in der Schnittvorschau springen
+
+Alternativ wählen Sie per Rechtsklick auf die Zeitleiste ``Go to Time…``. Geben Sie Sekunden wie ``62.35`` oder einen Zeitcode wie ``1:02.350`` ein. In der Vorschau zählt die Zeit nach Schnitten und Geschwindigkeitsänderungen. Sie können auch außerhalb des aktuellen Vorschaubereichs springen. Die Endzeit führt zur letzten abspielbaren Millisekunde der Vorschau.
 
 Halten Sie die linke oder rechte Pfeiltaste für fortlaufende Einzelschritte gedrückt. Mit ``Shift`` springen Sie jeweils fünf Sekunden. Bearbeiten, Rückgängig, Wiederholen und Wiedergabe/Pause reagieren einmal pro Tastendruck. Das gilt auch für die Leertaste in der Vorschau.
 

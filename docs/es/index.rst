@@ -3286,6 +3286,10 @@ Video Edit
      - Fotograma anterior / siguiente
    * - ``Shift + Left`` / ``Shift + Right``
      - Retroceder / avanzar 5 segundos
+   * - ``Ctrl + G``
+     - Ir a un instante del vídeo original o de la vista previa de la edición
+
+También puedes hacer clic derecho en la línea de tiempo y elegir ``Ir a un instante…``. Introduce segundos, como ``62,35``, o un código de tiempo como ``1:02.350``. La vista previa usa el tiempo tras los cortes y los cambios de velocidad. Puedes saltar fuera del intervalo actual. Si introduces la hora de finalización, la vista previa se sitúa en el último milisegundo reproducible.
 
 Mantén pulsada la flecha izquierda o derecha para desplazarte fotograma a fotograma. Con ``Shift``, los saltos son de cinco segundos. Editar, deshacer, rehacer y reproducir o pausar se ejecutan una vez por pulsación. Esto también se aplica a la barra espaciadora en la vista previa.
 

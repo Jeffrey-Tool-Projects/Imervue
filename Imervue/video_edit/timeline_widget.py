@@ -63,6 +63,10 @@ class TimelineWidget(QWidget):
         self._position_ms = max(0, int(ms))
         self.update()
 
+    def position_ms(self) -> int:
+        """Return the displayed playhead, including a pending seek to another preview window."""
+        return self._position_ms
+
     # ------------------------------------------------------------------
     # Painting
     # ------------------------------------------------------------------

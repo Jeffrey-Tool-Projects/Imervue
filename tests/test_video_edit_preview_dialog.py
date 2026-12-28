@@ -9,7 +9,7 @@ import pytest
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QMenu, QStyle
+from PySide6.QtWidgets import QLineEdit, QMenu, QStyle
 
 from Imervue.gui.background_jobs import job_registry
 from Imervue.plugin.worker_retirement import drain_retiring_workers
@@ -17,6 +17,7 @@ from Imervue.video_edit import preview_dialog as pd
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.file_state import file_state
 from Imervue.video_edit.project import Segment, VideoExportSettings, format_time_ms
+from Imervue.video_edit.time_dialog import GoToTimeDialog
 from Imervue.video_edit.workers import ExportWorker
 
 _PROBE = ProbeResult(2000, 160, 120, 25, True, True)
@@ -78,6 +79,70 @@ def test_held_space_toggles_preview_once_with_button_focus(preview, monkeypatch,
     assert toggled == [dialog._player] and not clicked
     QTest.keyClick(button, key)
     assert toggled == [dialog._player, dialog._player] and not clicked
+
+
+@pytest.mark.parametrize("playing", [True, False])
+def test_go_to_time_uses_edited_clock_inside_or_beyond_the_preview_window(
+        preview, monkeypatch, pump_until, playing):
+    def start(dialog):
+        dialog._show_time(dialog._request.position_ms)
+
+    opened, seeks = [], []
+    target = "42.123"
+
+    def enter(prompt):
+        field = prompt.findChild(QLineEdit)
+        opened.append(field.selectedText())
+        field.setText(target)
+        prompt.accept()
+        return prompt.result()
+
+    monkeypatch.setattr(pd.EditPreviewDialog, "_start", start)
+    monkeypatch.setattr(GoToTimeDialog, "exec", enter)
+    cuts = (Segment(70_000, 130_000), Segment(10_000, 70_000))
+    dialog = preview(cuts=cuts, settings=replace(_DEFAULTS, speed=2))
+    dialog._navigate(41_000, autoplay=playing)
+    assert dialog._plan.start_ms == 26_000 and dialog._plan.total_ms == 60_000
+    monkeypatch.setattr(pd.VideoPlayerOverlay, "is_active", property(lambda self: True))
+    monkeypatch.setattr(pd.VideoPlayerOverlay, "is_playing", property(lambda self: playing))
+    monkeypatch.setattr(dialog._player, "seek", seeks.append)
+    dialog.activateWindow()
+    dialog._full.setFocus()
+    assert pump_until(dialog._full.hasFocus)
+    action, = dialog._timeline.actions()
+    assert dialog._timeline.contextMenuPolicy() == Qt.ContextMenuPolicy.ActionsContextMenu
+    assert action.shortcutContext() == Qt.ShortcutContext.WidgetWithChildrenShortcut
+    assert not action.autoRepeat() and action.shortcut() == QKeySequence("Ctrl+G")
+    QTest.keyClick(dialog._full, Qt.Key.Key_G, Qt.KeyboardModifier.ControlModifier)
+    assert opened == ["0:41.000"] and seeks == [16_123]
+    assert not dialog._scrub.isActive()
+    target = "3,210"
+    action.trigger()
+    assert opened[-1] == "0:42.123" and dialog._scrub.isActive()
+    assert pump_until(lambda: dialog._plan.start_ms == 0)
+    assert dialog._request.position_ms == 3210 and dialog._request.autoplay is playing
+    assert dialog._plan.segments == (cuts[0],)
+
+
+def test_go_to_time_accepts_preview_end_and_ignores_a_late_result_after_close(preview, monkeypatch):
+    monkeypatch.setattr(pd.EditPreviewDialog, "_start", lambda self: None)
+    dialog = preview()
+    seeks = []
+    monkeypatch.setattr(pd.VideoPlayerOverlay, "is_active", property(lambda self: True))
+    monkeypatch.setattr(dialog._player, "seek", seeks.append)
+
+    def enter(prompt):
+        prompt.findChild(QLineEdit).setText("2")
+        prompt.accept()
+        if seeks:
+            dialog.reject()
+        return prompt.result()
+
+    monkeypatch.setattr(GoToTimeDialog, "exec", enter)
+    assert dialog.go_to_time()
+    assert seeks == [1999]
+    assert not dialog.go_to_time()
+    assert seeks == [1999] and not dialog._scrub.isActive()
 
 
 @pytest.mark.parametrize("joins", [0, 1, 10, 11, 100, 101])

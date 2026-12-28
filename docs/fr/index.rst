@@ -3324,6 +3324,10 @@ Video Edit
      - Image précédente / suivante
    * - ``Shift + Left`` / ``Shift + Right``
      - Reculer / avancer de 5 secondes
+   * - ``Ctrl + G``
+     - Atteindre un instant de la vidéo source ou de l’aperçu du montage
+
+Vous pouvez aussi faire un clic droit sur la chronologie et choisir ``Go to Time…``. Saisissez des secondes, par exemple ``62,35``, ou un code temporel comme ``1:02.350``. L’aperçu tient compte des coupes et des changements de vitesse. Vous pouvez dépasser la plage en cours. Si vous indiquez la fin, l’aperçu atteint la dernière milliseconde lisible.
 
 Maintenez la flèche gauche ou droite pour défiler image par image. Ajoutez ``Shift`` pour avancer ou reculer par pas de cinq secondes. Les commandes de montage, d’annulation, de rétablissement et de lecture ou pause s’exécutent une fois par appui. Il en va de même pour la barre d’espace dans l’aperçu.
 

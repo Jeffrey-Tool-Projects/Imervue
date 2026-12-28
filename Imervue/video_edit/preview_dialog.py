@@ -32,6 +32,8 @@ from Imervue.system.ui_scale import scaled_px
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.preview_plan import PreviewPlan, output_timeline, preview_plan
 from Imervue.video_edit.project import Segment, VideoExportSettings, format_time_ms
+from Imervue.video_edit.shortcuts import install_time_action
+from Imervue.video_edit.time_dialog import ask_time
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import SOURCE_CHANGED, ExportWorker, is_empty_output
 
@@ -130,6 +132,8 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
         self._player.position_changed.connect(self._position)
         self._timeline = TimelineWidget()
         self._timeline.seek_requested.connect(self._seek)
+        self._time_action = install_time_action(self, self._timeline, self.go_to_time)
+        self._time_action.setEnabled(bool(self._source) and self._plan.total_ms > 0)
         self._timeline.setToolTip(_tr("video_edit_preview_seek", "Seek in the edited video"))
         layout.addWidget(self._timeline)
         self._time = QLabel()
@@ -284,6 +288,18 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
                                  out_ms=plan.end_ms if plan.is_partial else None)
         self._timeline.set_position(ms)
 
+    def go_to_time(self) -> bool:
+        """Seek on the finished edit's clock, including positions outside this preview."""
+        if not self._time_action.isEnabled():
+            return False
+        source, duration = self._source, self._plan.total_ms
+        target = ask_time(self, self._timeline.position_ms(), duration)
+        if (target is None or not self._time_action.isEnabled()
+                or source != self._source or duration != self._plan.total_ms):
+            return False
+        self._seek(target)
+        return True
+
     def _seek(self, ms: int) -> None:
         self._scrub.stop()
         ms = min(ms, self._plan.total_ms - 1)
@@ -323,6 +339,7 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
 
     def done(self, result: int) -> None:
         """Discard queued seeks before the worker host begins to close."""
+        self._time_action.setEnabled(False)
         self._scrub.stop()
         self._pending = None
         super().done(result)

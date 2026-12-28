@@ -8,7 +8,7 @@ writes the export (:class:`ExportWorker`) off the GUI thread.
 
 Keys while the tab has focus: Space play / pause, I / O mark In / Out, A add the
 In-Out range, S split at the playhead, T trim, D duplicate, P preview the edit, Delete remove,
-Left / Right one frame, Shift+Left / Shift+Right five seconds.
+Left / Right one frame, Shift+Left / Shift+Right five seconds, Ctrl+G go to a source time.
 """
 from __future__ import annotations
 
@@ -17,7 +17,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QRect, QSignalBlocker, QSize, Qt, Signal
-from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QDialog,
     QFileDialog,
@@ -69,8 +68,10 @@ from Imervue.video_edit.project import (
 )
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
+from Imervue.video_edit.shortcuts import install_time_action, workspace_shortcuts
 from Imervue.video_edit.snapshot_job import SnapshotJob, save_frame
 from Imervue.video_edit.status_label import VideoStatusLabel, announce_output
+from Imervue.video_edit.time_dialog import ask_time
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
     CANCELLED, SOURCE_CHANGED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker,
@@ -80,7 +81,6 @@ from Imervue.video_edit.workers import (
 logger = logging.getLogger("Imervue.video_edit")
 
 _RIGHT_COLUMN_WIDTH = 340
-_LONG_SEEK_MS = 5000
 _DEFAULT_FRAME_MS = 40
 _PREVIEW_MIN_HEIGHT = 200
 _WELCOME_WIDTH = 420
@@ -178,6 +178,7 @@ class VideoEditWorkspace(QWidget):
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._current_video = current_video or (lambda: None)
         self._source: str | None = None
+        self._source_revision = 0
         self._opening_state: FileState | None = None
         self._probe: ProbeResult | None = None
         self._segments: tuple[Segment, ...] = ()
@@ -196,7 +197,8 @@ class VideoEditWorkspace(QWidget):
         layout = QHBoxLayout(self)
         layout.addLayout(self._build_left_column(), 1)
         layout.addWidget(self._build_right_column())
-        self._build_shortcuts()
+        self._shortcuts = workspace_shortcuts(self)
+        self._time_action = install_time_action(self, self._timeline, self.go_to_time)
         self._refresh()
         enable_control_tooltips(self)
 
@@ -340,37 +342,6 @@ class VideoEditWorkspace(QWidget):
             layout.addWidget(widget)
         return box
 
-    def _build_shortcuts(self) -> None:
-        context = Qt.ShortcutContext.WidgetWithChildrenShortcut
-        frame = self._frame_ms
-        commands = (
-            ("Space", self._player.toggle_play),
-            ("I", self.mark_in),
-            ("O", self.mark_out),
-            ("A", self.add_in_out_segment),
-            ("S", self.split_at_playhead),
-            ("T", self.trim_selected),
-            ("D", self.duplicate_selected),
-            ("P", self.preview_edit),
-            ("Delete", self.remove_selected),
-            ("Ctrl+Z", self.undo),
-            ("Ctrl+Y", self.redo),
-            ("Ctrl+Shift+Z", self.redo),
-        )
-        steps = {
-            "Left": lambda: self.step(-frame()),
-            "Right": lambda: self.step(frame()),
-            "Shift+Left": lambda: self.step(-_LONG_SEEK_MS),
-            "Shift+Right": lambda: self.step(_LONG_SEEK_MS),
-        }
-        self._shortcuts = []
-        for keys, slot in (*commands, *steps.items()):
-            shortcut = QShortcut(QKeySequence(keys), self)
-            shortcut.setContext(context)
-            shortcut.setAutoRepeat(keys in steps)
-            shortcut.activated.connect(slot)
-            self._shortcuts.append(shortcut)
-
     # ------------------------------------------------------------------
     # Public state
     # ------------------------------------------------------------------
@@ -452,6 +423,7 @@ class VideoEditWorkspace(QWidget):
             self._player.stop()
         self._history.clear()
         self._source = path
+        self._source_revision += 1
         self._opening_state = state
         self._probe = None
         self._segments = ()
@@ -662,6 +634,18 @@ class VideoEditWorkspace(QWidget):
         if self.save_pending_cuts() is not None:
             self._show_source_changed()
         self._refresh(select=state.selected)
+        return True
+
+    def go_to_time(self) -> bool:
+        """Seek on the original video without changing playback or the cut list."""
+        if not self._source or not self._time_action.isEnabled():
+            return False
+        revision, duration = self._source_revision, self._duration_ms()
+        target = ask_time(self, self._player.position_ms(), duration)
+        if (target is None or revision != self._source_revision
+                or not self._time_action.isEnabled() or duration != self._duration_ms()):
+            return False
+        self._player.seek(target)
         return True
 
     def step(self, delta_ms: int) -> None:
@@ -903,6 +887,7 @@ class VideoEditWorkspace(QWidget):
                 worker.release(self, cancel=True)
         self.save_pending_cuts()
         self._player.shutdown()
+        self._time_action.setEnabled(False)
 
     # ------------------------------------------------------------------
     # Refresh
@@ -989,7 +974,9 @@ class VideoEditWorkspace(QWidget):
 
     def _refresh_timeline(self) -> None:
         row = self._selected_row()
+        duration = self._duration_ms()
+        self._time_action.setEnabled(bool(self._source) and duration > 0)
         self._timeline.set_state(
-            duration_ms=self._duration_ms(), segments=self._segments,
+            duration_ms=duration, segments=self._segments,
             selected=row if row >= 0 else None, in_ms=self._in_ms, out_ms=self._out_ms)
 

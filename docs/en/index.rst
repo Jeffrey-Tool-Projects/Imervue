@@ -3187,6 +3187,10 @@ Video Edit
      - Previous / next frame
    * - ``Shift + Left`` / ``Shift + Right``
      - Back / forward 5 seconds
+   * - ``Ctrl + G``
+     - Go to a time in the source video or the edited preview
+
+You can also right-click the timeline and select ``Go to Time…``. Enter seconds, such as ``62.35``, or a timecode such as ``1:02.350``. In the preview, use the time after cuts and speed changes. You can jump outside the current preview range. If you enter the end time, the preview goes to the last playable millisecond.
 
 Hold the left or right arrow to keep stepping. Hold ``Shift`` too for five-second steps. Editing, undo, redo and play/pause respond once per press. This also applies to ``Space`` in the preview.
 

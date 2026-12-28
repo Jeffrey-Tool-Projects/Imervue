@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-30 | 2026-12-28 | Jump to a time in the original video or edited preview | #video #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-29 | 2026-12-28 | Review the files before emptying pending deletions | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-28 | 2026-12-28 | Restore photos in order without moving the current view | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-27 | 2026-12-28 | Limit video edits and playback toggles to one action per key press | #video #fix #done | [2026-12-b](2026-12-b.md) |
@@ -272,6 +273,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 29 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 30 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

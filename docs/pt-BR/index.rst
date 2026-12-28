@@ -3247,6 +3247,10 @@ Video Edit
      - Quadro anterior / seguinte
    * - ``Shift + Left`` / ``Shift + Right``
      - Voltar / avançar 5 segundos
+   * - ``Ctrl + G``
+     - Ir a um instante no vídeo original ou na prévia da edição
+
+Você também pode clicar com o botão direito na linha do tempo e escolher ``Go to Time…``. Digite segundos, como ``62,35``, ou um código de tempo como ``1:02.350``. A prévia usa o tempo após os cortes e ajustes de velocidade. É possível sair do intervalo atual da prévia. Digitar o horário final leva ao último milissegundo reproduzível da prévia.
 
 Mantenha a seta esquerda ou direita pressionada para avançar ou voltar quadro a quadro. Com ``Shift``, os saltos são de cinco segundos. Editar, desfazer, refazer e reproduzir ou pausar funcionam uma vez por toque. Isso vale também para a barra de espaço na prévia.
 
