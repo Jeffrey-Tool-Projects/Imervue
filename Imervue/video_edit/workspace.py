@@ -70,7 +70,9 @@ from Imervue.video_edit.project import (
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
 from Imervue.video_edit.timeline_widget import TimelineWidget
-from Imervue.video_edit.workers import CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker
+from Imervue.video_edit.workers import (
+    CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker, is_empty_output,
+)
 
 logger = logging.getLogger("Imervue.video_edit")
 
@@ -784,6 +786,11 @@ class VideoEditWorkspace(QWidget):
                 "video_edit_target_locked",
                 "Can't replace the target: it is open in another program. "
                 "Close it there, or export under another name."))
+        elif is_empty_output(message):
+            self._set_status(_tr(
+                "video_edit_empty_output",
+                "Part of the selection has no media. Extend the segment or change its start."))
+            self._status.setToolTip(message)
         else:
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))

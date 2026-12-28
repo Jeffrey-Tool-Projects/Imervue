@@ -3234,6 +3234,7 @@ japanese_word_dict = {
     "video_edit_cancelled": "書き出しをキャンセルしました。",
     "video_edit_cannot_export": "書き出せません：{error}",
     "video_edit_empty": "動画を開くか、Imervue タブで動画を表示すると、ここで編集できます。",
+    "video_edit_empty_output": "一部の区間に映像または音声がありません。区間を延ばすか、開始位置を変えてください。",
     "video_edit_export": "書き出し…",
     "video_edit_export_failed": "書き出しに失敗しました：{error}",
     "video_edit_exporting": "書き出し中…",

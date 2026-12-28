@@ -3219,6 +3219,7 @@ traditional_chinese_word_dict = {
     "video_edit_cancelled": "已取消匯出。",
     "video_edit_cannot_export": "無法匯出：{error}",
     "video_edit_empty": "開啟影片，或在 Imervue 分頁中顯示影片，即可在此編輯。",
+    "video_edit_empty_output": "部分片段缺少影音資料。請延長片段或調整起點。",
     "video_edit_export": "匯出…",
     "video_edit_export_failed": "匯出失敗：{error}",
     "video_edit_exporting": "匯出中…",

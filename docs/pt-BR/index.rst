@@ -1888,9 +1888,9 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   No Windows, você também pode pré-visualizar e exportar centenas de segmentos de uma só vez.
   Cada corte é posicionado no quadro de saída mais próximo do tempo acumulado. Isso evita o acúmulo de erros de arredondamento e a inclusão de silêncio em cada corte.
   Se o trecho começar durante uma imagem estática, o quadro já exibido na tela será preservado. Ao escolher a taxa de quadros original, o movimento após uma longa pausa mantém a taxa do vídeo de origem.
-* ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
-  temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
-  exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o
+* ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``.
+  A exportação grava primeiro um arquivo temporário. Se você cancelar, uma faixa estiver vazia ou faltarem quadros, o arquivo de destino será preservado. Se faltarem dados, tente estender o trecho ou mudar o início. Passe o mouse sobre a mensagem de erro para ver os detalhes.
+  ``Show in Folder`` revela o
   resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Acompanhe a exportação em ``Background Jobs``. Você pode cancelá-la ali ou nesta aba mesmo antes de o ffmpeg informar o progresso.
 * ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo
   (``clip_frame_01-02-345.png``), nunca por cima de um anterior.

@@ -3239,6 +3239,7 @@ korean_word_dict = {
     "video_edit_cancelled": "내보내기를 취소했습니다.",
     "video_edit_cannot_export": "내보낼 수 없습니다: {error}",
     "video_edit_empty": "동영상을 열거나 Imervue 탭에서 동영상을 표시하면 여기서 편집할 수 있습니다.",
+    "video_edit_empty_output": "일부 구간에 영상이나 소리가 없습니다. 구간을 늘리거나 시작 지점을 조정하세요.",
     "video_edit_export": _EXPORT_ELLIPSIS,
     "video_edit_export_failed": "내보내기 실패: {error}",
     "video_edit_exporting": "내보내는 중…",

@@ -1899,6 +1899,7 @@ spanish_word_dict.update({
     "video_edit_cancelled": "Exportación cancelada.",
     "video_edit_cannot_export": "No se puede exportar: {error}",
     "video_edit_empty": "Abre un vídeo, o muéstralo en la pestaña Imervue, para editarlo aquí.",
+    "video_edit_empty_output": "Faltan datos en parte de la selección. Alarga el segmento o cambia su inicio.",
     "video_edit_export": "Exportar…",
     "video_edit_export_failed": "La exportación falló: {error}",
     "video_edit_exporting": "Exportando…",

@@ -271,6 +271,23 @@ def test_encoder_failure_is_plain_text_and_cleanup_still_runs(preview, monkeypat
     assert not folder.exists()
 
 
+@pytest.mark.parametrize("error", [
+    "[vost#0:0/libx264 @ 000001] Empty output stream",
+    "Incomplete video: expected 55 frames, got 30.",
+])
+def test_incomplete_preview_shows_the_translated_hint_and_keeps_the_diagnostic(
+        preview, monkeypatch, pump_until, error):
+    monkeypatch.setitem(pd.language_wrapper.language_word_dict, "video_edit_empty_output",
+                        "Try a longer cut.")
+    monkeypatch.setattr(ExportWorker, "_encode", lambda *_: error)
+    dialog = preview()
+    assert pump_until(lambda: dialog._worker is None)
+    assert "Try a longer cut." in dialog._message.text()
+    assert error not in dialog._message.text()
+    assert dialog._message.toolTip() == error
+    assert not dialog._progress.isVisible() and not dialog._player.is_active
+
+
 def test_unavailable_temporary_folder_can_be_retried(preview, monkeypatch, pump_until):
     def unavailable(**_kwargs):
         raise OSError("no local space")

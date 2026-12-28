@@ -1895,9 +1895,8 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   En Windows también puedes previsualizar y exportar cientos de segmentos de una sola vez.
   Cada corte se sitúa en el fotograma de salida más cercano al tiempo acumulado. Así se evita que los errores de redondeo se acumulen y que aparezcan silencios en cada corte.
   Si un fragmento comienza durante una imagen fija, se conserva el fotograma que ya se veía en pantalla. Con la frecuencia de fotogramas original, el movimiento tras una pausa larga mantiene la frecuencia del vídeo de origen.
-* ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
-  un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
-  correctamente, así que una exportación fallida o cancelada no deja nada;
+* ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``.
+  La exportación crea primero un archivo temporal. Si cancelas, una pista está vacía o faltan fotogramas, se conserva el archivo de destino. Si faltan datos, prueba a alargar el fragmento o cambiar su inicio. Pasa el puntero por el mensaje de error para ver los detalles.
   ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. La lista de tareas en segundo plano (``Background Jobs``) muestra el progreso. Puedes cancelar la exportación allí o en esta pestaña incluso antes de que ffmpeg indique el progreso.
 * ``Save Frame…`` — guarda el fotograma en pantalla como PNG junto al vídeo
   (``clip_frame_01-02-345.png``), sin sobrescribir nunca uno anterior.

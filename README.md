@@ -134,6 +134,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Press `P` to preview the edit or jump to a cut. Gaps in the audio track play as silence.
 - Adjust the M4A volume even when video sound is off. You can cancel an export before progress appears.
 - Preview and export hundreds of cuts on Windows. Short cuts stay on time, even when the picture holds still.
+- If Video Edit detects an empty track or missing frames, it keeps your existing file.
 
 ## Keys worth knowing
 

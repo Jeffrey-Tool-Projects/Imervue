@@ -1915,9 +1915,8 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   Sous Windows, vous pouvez aussi prévisualiser et exporter des centaines de segments en une fois.
   Chaque coupe est placée sur l’image de sortie la plus proche du temps cumulé. Cela évite le cumul des erreurs d’arrondi et les silences superflus aux raccords.
   Si un passage commence sur une image fixe, l’image déjà affichée est conservée. En choisissant la cadence d’origine, vous préservez la fluidité des mouvements après une longue pause.
-* ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
-  écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
-  réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;
+* ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``.
+  L’export écrit d’abord dans un fichier temporaire. En cas d’annulation, de piste vide ou d’images manquantes, le fichier de destination reste intact. Si une partie du contenu manque, essayez d’allonger le passage ou de déplacer son début. Survolez le message d’erreur pour afficher les détails.
   ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Vous pouvez suivre la progression dans ``Background Jobs`` et annuler l’exportation depuis cette liste ou cet onglet avant même que ffmpeg ne signale sa progression.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
   (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.

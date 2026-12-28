@@ -255,6 +255,14 @@ class _FramePlan:
                 f"setpts=N/({self.rate}*TB),fps={self.rate}[vcat]")
 
 
+def expected_frame_count(segments: tuple[Segment, ...], settings: VideoExportSettings,
+                         source_fps: float) -> int | None:
+    """Number of frames the filters should produce, or None for untimed or audio-only edits."""
+    cuts = _merge_adjacent_video_cuts(segments, settings)
+    plan = _FramePlan.for_cuts(cuts, settings, source_fps)
+    return sum(plan.counts) if plan else None
+
+
 @dataclass(frozen=True)
 class _InputWindow:
     cuts: tuple[Segment, ...]
@@ -460,7 +468,8 @@ def export_command(ffmpeg: str, source: str, output: str, segments: tuple[Segmen
     segments = _merge_adjacent_video_cuts(segments, settings)
     shared = _InputWindow(segments)
     plan = _FramePlan.for_cuts(segments, settings, probe.fps)
-    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats"]
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+               "-abort_on", "empty_output_stream", "-progress", "pipe:1", "-nostats"]
     audio = settings.keeps_audio(probe.has_audio)
     pictures = (_picture_windows(segments, preview=preview, audio=audio)
                 if settings.has_video else ())

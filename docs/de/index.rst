@@ -1921,9 +1921,9 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   Unter Windows können Sie auch Hunderte von Abschnitten auf einmal in der Vorschau ansehen und exportieren.
   Jeder Schnitt wird anhand der bis dahin verstrichenen Gesamtzeit auf das nächstgelegene Ausgabebild gelegt. So summieren sich Rundungsfehler nicht und es entstehen keine zusätzlichen Tonpausen an den Schnittstellen.
   Beginnt ein Abschnitt mitten in einem Standbild, bleibt das gerade sichtbare Bild erhalten. Mit der Originalbildrate bleiben auch die Bewegungen nach einem langen Standbild flüssig.
-* ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``. Es schreibt eine
-  temporäre Datei neben das Ziel und ersetzt das Ziel erst, wenn ffmpeg erfolgreich war, sodass
-  ein fehlgeschlagener oder abgebrochener Export nichts zurücklässt; ``Show in Folder`` zeigt
+* ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``.
+  Der Export schreibt zunächst in eine temporäre Datei. Bei einem Abbruch, einer leeren Spur oder zu wenigen Bildern bleibt die vorhandene Zieldatei erhalten. Verlängern Sie in diesem Fall den Abschnitt oder verschieben Sie seinen Anfang. Zeigen Sie mit der Maus auf die Fehlermeldung, um Näheres zu erfahren.
+  ``Show in Folder`` zeigt
   das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. ``Background Jobs`` zeigt den Fortschritt an. Sie können den Export dort oder hier im Tab abbrechen, noch bevor ffmpeg einen Fortschritt meldet.
 * ``Save Frame…`` — speichert das angezeigte Bild als PNG neben dem Video
   (``clip_frame_01-02-345.png``), ohne ein früheres zu überschreiben.

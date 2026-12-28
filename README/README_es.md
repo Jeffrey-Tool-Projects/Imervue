@@ -134,6 +134,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Pulsa `P` para ver el montaje o ir a un corte. Los huecos de la pista de audio se reproducen en silencio.
 - Puedes ajustar el volumen de M4A aunque hayas silenciado el vídeo. Puedes cancelar la exportación antes de que se muestre el progreso.
 - En Windows puedes previsualizar y exportar cientos de cortes. Los fragmentos breves mantienen el ritmo incluso si la imagen está fija.
+- Si se detecta una pista vacía o faltan fotogramas, se conserva el archivo de destino.
 
 ## Teclas que conviene conocer
 

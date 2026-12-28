@@ -922,6 +922,30 @@ def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
     assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001
 
 
+@pytest.mark.parametrize("error", [
+    "[vost#0:0/libx264 @ 000001] Empty output stream",
+    "Could not open encoder before EOF\nNothing was written because a stream received no packets.",
+    "Incomplete video: expected 55 frames, got 30.",
+])
+def test_incomplete_video_shows_an_actionable_hint_and_keeps_the_diagnostic(workspace, error):
+    workspace._on_exported(False, error)
+    hint = "Part of the selection has no media. Extend the segment or change its start."
+    assert hint in workspace._status.text()
+    assert error not in workspace._status.text()
+    assert workspace._status.toolTip() == error
+    assert workspace._progress.isHidden()
+
+
+@pytest.mark.parametrize("error", [
+    "Could not open encoder before EOF",
+    "Encoder failed. The stream received no packets.",
+    "Error opening output file Empty output stream.mp4",
+])
+def test_an_unrelated_encoder_failure_keeps_its_own_message(workspace, error):
+    workspace._on_exported(False, error)
+    assert workspace._status.text() == f"Export failed: {error}"
+
+
 # ---------------------------------------------------------------------------
 # Cut-list undo / redo and the replace question
 # ---------------------------------------------------------------------------

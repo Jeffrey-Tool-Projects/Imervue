@@ -416,6 +416,8 @@ def test_oversized_export_retries_with_the_same_graph_in_a_file(
     index = original.index("-filter_complex")
     graph = Path(retry[index + 1])
     assert retry == [*original[:index], "-/filter_complex", str(graph), *original[index + 2:]]
+    assert retry[retry.index("-abort_on") + 1] == "empty_output_stream"
+    assert retry[retry.index("-loglevel") + 1] == "error"
     assert output.read_bytes() == original[index + 1].encode("utf-8")
     assert not graph.parent.exists()
 
@@ -477,7 +479,8 @@ def test_failed_export_launch_preserves_the_target_and_bounds_retries(
             raise OSError(errno.E2BIG, "argument list too long")
         Path(command[-1]).write_bytes(b"unfinished")
         options["stderr"].write(b"encoder failed")
-        return nullcontext(SimpleNamespace(stdout=[], poll=lambda: 1, wait=lambda: 1))
+        return nullcontext(SimpleNamespace(stdout=["frame=0", "progress=end"],
+                                           poll=lambda: 1, wait=lambda: 1))
 
     monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
     monkeypatch.setattr(vw.subprocess, "Popen", launch)
@@ -488,6 +491,109 @@ def test_failed_export_launch_preserves_the_target_and_bounds_retries(
         graph = Path(attempts[1][attempts[1].index("-/filter_complex") + 1])
         assert not graph.parent.exists()
     assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
+
+
+def _mock_export_progress(monkeypatch, lines, *, retry=False):
+    def launch(command, **_options):
+        if retry and "-filter_complex" in command:
+            raise OSError(errno.E2BIG, "argument list too long")
+        Path(command[-1]).write_bytes(b"new")
+        return nullcontext(SimpleNamespace(stdout=lines, poll=lambda: 0, wait=lambda: 0))
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(vw.subprocess, "Popen", launch)
+
+
+@pytest.mark.parametrize("retry", [False, True])
+@pytest.mark.parametrize(("frames", "error"), [
+    (0, "Incomplete video: expected 25 frames, got 0."),
+    (24, "Incomplete video: expected 25 frames, got 24."),
+    (25, ""),
+    (26, ""),
+])
+def test_only_a_short_final_frame_count_blocks_replacement(
+        qapp, tmp_path, monkeypatch, frames, error, retry):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+
+    lines = ["frame=0", "progress=continue", f"frame=  {frames}\n", "out_time_us=1000000",
+             "progress=end\n"]
+    _mock_export_progress(monkeypatch, lines, retry=retry)
+    worker.run()
+    assert done == [(not error, error or str(output))]
+    assert output.read_bytes() == (b"original" if error else b"new")
+    assert list(tmp_path.iterdir()) == [output]
+    assert worker.job_state.snapshot().items[0].error == error
+
+
+@pytest.mark.parametrize(("lines", "fps"), [
+    (["frame=0", "progress=continue", "progress=end"], 25),
+    (["frame=0", "out_time_us=1000000"], 25),
+    (["frame=N/A", "progress=end"], 25),
+    (["frame=-1", "progress=end"], 25),
+    (["frame=0", "progress=end"], 0),
+    ([], 25),
+])
+def test_missing_or_unusable_frame_counts_allow_an_otherwise_successful_export(
+        qapp, tmp_path, monkeypatch, lines, fps):
+    output = tmp_path / "out.mp4"
+    probe = ProbeResult(2000, 160, 120, fps, True, True)
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), probe)
+    done = _collect(worker.done)
+
+    _mock_export_progress(monkeypatch, lines)
+    worker.run()
+    assert done == [(True, str(output))] and output.read_bytes() == b"new"
+
+
+def test_cancellation_on_the_last_report_takes_priority_over_missing_frames(
+        qapp, tmp_path, monkeypatch):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.progress.connect(lambda _percent: worker.job_state.request_cancel())
+    _mock_export_progress(monkeypatch, ["frame=0", "progress=end"])
+    worker.run()
+    assert done == [(False, vw.CANCELLED)]
+    assert worker.job_state.snapshot().status == "cancelled"
+    assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize(("cuts", "diagnostic"), [
+    ((Segment(123, 225), Segment(705, 807)), None),
+    ((Segment(100, 1100), Segment(26_000, 27_200)),
+     "Incomplete video: expected 55 frames, got 30."),
+])
+def test_missing_pictures_do_not_replace_a_video_even_when_audio_is_complete(
+        qapp, tmp_path, sample_video_clip, cuts, preview, diagnostic):
+    # The entire audio track is present, but the first picture arrives 25 seconds in.
+    source = tmp_path / "late.mp4"
+    subprocess.run([vw.find_ffmpeg(), "-i", sample_video_clip, "-itsoffset", "25",
+                    "-stream_loop", "1", "-i", sample_video_clip, "-map", "1:v", "-map", "0:a",
+                    "-c:v", "copy", "-af", "apad=whole_dur=40", "-c:a", "aac", str(source)],
+                   check=True, capture_output=True, timeout=30)
+    output = _out_dir(tmp_path) / "out.mp4"
+    output.write_bytes(b"earlier result")
+    probe = ProbeResult(40_000, 160, 120, 25.0, has_video=True, has_audio=True)
+    worker = vw.ExportWorker(str(source), str(output), cuts, VideoExportSettings(), probe,
+                             preview=preview)
+    done = _collect(worker.done)
+    worker.run()
+    (ok, error), = done
+    assert not ok, error
+    assert output.read_bytes() == b"earlier result" and list(output.parent.iterdir()) == [output]
+    snap = worker.job_state.snapshot()
+    assert snap.status == "failed" and snap.items[0].error == error
+    assert vw.is_empty_output(error), error
+    if diagnostic:
+        assert error == diagnostic
 
 
 def test_failed_export_keeps_an_existing_file_and_leaves_no_partial(qapp, sample_video_clip,

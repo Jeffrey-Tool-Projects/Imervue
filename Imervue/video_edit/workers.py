@@ -13,6 +13,7 @@ from __future__ import annotations
 import errno
 import logging
 import os
+import re
 import subprocess  # nosec B404  # runs the ffmpeg binary found by find_ffmpeg
 import sys
 import tempfile
@@ -32,6 +33,7 @@ from Imervue.system.best_effort import best_effort
 from Imervue.video_edit.ffmpeg_command import (
     ProbeResult,
     VideoEditError,
+    expected_frame_count,
     export_command,
     output_duration_s,
     parse_probe,
@@ -55,6 +57,15 @@ CANCELLED = "cancelled"
 # done(False, TARGET_LOCKED): the target is open in another program.
 TARGET_LOCKED = "target-locked"
 NO_FFMPEG = "ffmpeg was not found: install imageio-ffmpeg or put ffmpeg on PATH"
+_INCOMPLETE_VIDEO = "Incomplete video: expected "
+_FRAME_COUNT = re.compile(r"frame=\s*([0-9]{1,19})")
+
+
+def is_empty_output(error: str) -> bool:
+    """Whether ffmpeg lacked packets for an output stream or skipped part of the picture."""
+    return (error.startswith(_INCOMPLETE_VIDEO)
+            or re.search(r"(?:^|\n|\] )Empty output stream\.?$", error.strip()) is not None
+            or ("Could not open encoder before EOF" in error and "received no packets" in error))
 
 
 def _process_options() -> dict:
@@ -308,10 +319,8 @@ class ExportWorker(FfmpegExportWorker):
             return NO_FFMPEG
         command = export_command(ffmpeg, self._source, partial, self._segments,
                                  self._settings, self._probe, preview=self._preview)
-        options = {"stdout": subprocess.PIPE, "stdin": subprocess.DEVNULL,
-                   "text": True, "encoding": "utf-8", "errors": "replace"}
         try:
-            return self._run_ffmpeg(command, self._follow_progress, **options)
+            return self._run_export(command)
         except OSError as exc:
             if exc.errno != errno.E2BIG and getattr(exc, "winerror", None) != 206:
                 raise
@@ -325,17 +334,40 @@ class ExportWorker(FfmpegExportWorker):
             graph = Path(directory.name) / "filters.txt"
             graph.write_bytes(command[index + 1].encode("utf-8"))
             retry = [*command[:index], "-/filter_complex", str(graph), *command[index + 2:]]
-            return self._run_ffmpeg(retry, self._follow_progress, **options)
+            return self._run_export(retry)
         finally:
             with best_effort("remove the temporary ffmpeg filter graph", logger):
                 directory.cleanup()
 
-    def _follow_progress(self, proc: subprocess.Popen) -> None:
-        """Read ffmpeg's own progress lines until it ends or the export is cancelled."""
+    def _run_export(self, command: list[str]) -> str | None:
+        """A successful encode can still lack pictures when a cut precedes the first frame."""
         duration_s = output_duration_s(self._segments, self._settings.speed)
-        for line in proc.stdout:
-            if self._cancel_requested():
-                return
-            fraction = progress_fraction(line, duration_s)
-            if fraction is not None:
-                self._report(fraction)
+        final_frames: int | None = None
+
+        def follow_progress(proc: subprocess.Popen) -> None:
+            nonlocal final_frames
+            frames = None
+            for raw_line in proc.stdout:
+                if self._cancel_requested():
+                    return
+                line = raw_line.strip()
+                if line.startswith("frame="):
+                    match = _FRAME_COUNT.fullmatch(line)
+                    frames = int(match[1]) if match else None
+                elif line.startswith("progress="):
+                    # Only trust a count in the final report, never an earlier sample.
+                    final_frames = frames if line == "progress=end" else None
+                    frames = None
+                fraction = progress_fraction(line, duration_s)
+                if fraction is not None:
+                    self._report(fraction)
+
+        error = self._run_ffmpeg(command, follow_progress, stdout=subprocess.PIPE,
+                                 stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
+                                 errors="replace")
+        if error is not None or final_frames is None:
+            return error
+        expected = expected_frame_count(self._segments, self._settings, self._probe.fps)
+        if expected is not None and final_frames < expected:
+            return f"{_INCOMPLETE_VIDEO}{expected} frames, got {final_frames}."
+        return None

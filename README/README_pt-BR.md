@@ -134,6 +134,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Pressione `P` para conferir a montagem ou ir a um corte. As lacunas na faixa de áudio são reproduzidas em silêncio.
 - Ajuste o volume do M4A mesmo com o vídeo sem som. Você pode cancelar a exportação antes mesmo de aparecer o progresso.
 - No Windows, visualize e exporte centenas de cortes. Trechos curtos mantêm o ritmo mesmo quando a imagem fica parada.
+- Se houver uma faixa vazia ou faltarem quadros, o arquivo de destino será preservado.
 
 ## Teclas que vale a pena conhecer
 

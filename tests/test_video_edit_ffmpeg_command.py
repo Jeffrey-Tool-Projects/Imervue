@@ -168,9 +168,29 @@ def test_video_cuts_round_scaled_boundaries_at_the_output_rate(fmt, fps, rate, c
 
 def test_fractional_rate_rounds_an_exact_half_frame_up():
     cuts = (Segment(0, 125), Segment(500, 3500))
-    graph, _ = fc.build_filter_graph(cuts, VideoExportSettings(speed=0.5), False, source_fps=9.2)
+    settings = VideoExportSettings(speed=0.5)
+    graph, _ = fc.build_filter_graph(cuts, settings, False, source_fps=9.2)
     # 3.125 s at half speed is 57.5 frames. The first cut takes two.
     assert [int(n) for n in re.findall(r"trim=end_frame=(\d+)", graph)] == [2, 56]
+    assert fc.expected_frame_count(cuts, settings, 9.2) == 58
+
+
+@pytest.mark.parametrize(("settings", "source_fps", "expected"), [
+    (VideoExportSettings(), 25, 55),
+    (VideoExportSettings(fmt="gif"), 0, 33),
+    (VideoExportSettings(fps=30, speed=2), 0, 33),
+    (VideoExportSettings(), 0, None),
+    (VideoExportSettings(fmt="m4a"), 25, None),
+])
+def test_expected_frame_count_follows_the_output_rate(settings, source_fps, expected):
+    cuts = (Segment(100, 1100), Segment(26_000, 27_200))
+    assert fc.expected_frame_count(cuts, settings, source_fps) == expected
+
+
+def test_empty_and_subframe_selections_have_distinct_frame_counts():
+    settings = VideoExportSettings(speed=4)
+    assert fc.expected_frame_count((), settings, 1) is None
+    assert fc.expected_frame_count((Segment(0, 100), Segment(100, 200)), settings, 1) == 1
 
 
 @pytest.mark.parametrize(("count", "fps"), [(4, 10.0), (2, 1.0)])
@@ -236,9 +256,10 @@ def test_audio_only_from_a_sound_file_is_allowed():
 def test_export_command_shape():
     command = fc.export_command("ff", "in.mp4", "out.m4a", (Segment(0, 1000),),
                                 VideoExportSettings(fmt="m4a"), _AV)
-    assert command[:8] == ["ff", "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1",
-                           "-nostats", "-i"]
-    assert command[8] == "in.mp4" and command[-3:] == ["-f", "ipod", "out.m4a"]
+    assert command[:13] == ["ff", "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+                            "-abort_on", "empty_output_stream", "-progress", "pipe:1",
+                            "-nostats", "-i", "in.mp4"]
+    assert command[-3:] == ["-f", "ipod", "out.m4a"]
     assert command[command.index("-map") + 1] == "[aout]"
     assert "-vn" in command
 

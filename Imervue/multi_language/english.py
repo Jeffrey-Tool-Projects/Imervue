@@ -3262,6 +3262,7 @@ english_word_dict = {
     "video_edit_cancelled": "Export cancelled.",
     "video_edit_cannot_export": "Can't export: {error}",
     "video_edit_empty": "Open a video, or show one in the Imervue tab, to edit it here.",
+    "video_edit_empty_output": "Part of the selection has no media. Extend the segment or change its start.",
     "video_edit_export": _EXPORT_ELLIPSIS,
     "video_edit_export_failed": "Export failed: {error}",
     "video_edit_exporting": "Exporting…",
