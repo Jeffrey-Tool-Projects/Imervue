@@ -1894,6 +1894,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   Si los fragmentos están muy separados, el editor puede omitir la decodificación de los fotogramas que no se usan. El audio se procesa en una sola línea de tiempo para mantener la duración de los silencios y la posición de los cortes.
   En Windows también puedes previsualizar y exportar cientos de segmentos de una sola vez.
   Cada corte se sitúa en el fotograma de salida más cercano al tiempo acumulado. Así se evita que los errores de redondeo se acumulen y que aparezcan silencios en cada corte.
+  Si un fragmento comienza durante una imagen fija, se conserva el fotograma que ya se veía en pantalla. Con la frecuencia de fotogramas original, el movimiento tras una pausa larga mantiene la frecuencia del vídeo de origen.
 * ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
   un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
   correctamente, así que una exportación fallida o cancelada no deja nada;

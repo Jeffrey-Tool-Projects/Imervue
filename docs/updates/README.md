@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-15 | 2026-12-28 | Keep a still frame when a video cut starts partway through it | #video #ffmpeg #timing #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-14 | 2026-12-28 | Keep short recording gaps in Video Edit audio | #video #ffmpeg #audio #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-13 | 2026-12-28 | Keep short cuts on time in Video Edit | #video #ffmpeg #timing #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-12 | 2026-12-28 | Preview and export long cut lists on Windows | #video #ffmpeg #fix #done | [2026-12-b](2026-12-b.md) |
@@ -257,6 +258,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 14 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 15 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

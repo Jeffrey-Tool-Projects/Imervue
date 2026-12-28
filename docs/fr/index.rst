@@ -1914,6 +1914,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   Lorsque les passages sont éloignés, l’éditeur peut éviter de décoder les images inutilisées. Il traite le son sur une seule ligne de temps pour conserver la durée des silences et la position des raccords.
   Sous Windows, vous pouvez aussi prévisualiser et exporter des centaines de segments en une fois.
   Chaque coupe est placée sur l’image de sortie la plus proche du temps cumulé. Cela évite le cumul des erreurs d’arrondi et les silences superflus aux raccords.
+  Si un passage commence sur une image fixe, l’image déjà affichée est conservée. En choisissant la cadence d’origine, vous préservez la fluidité des mouvements après une longue pause.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
   écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
   réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;

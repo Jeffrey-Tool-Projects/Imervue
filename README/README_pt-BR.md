@@ -133,7 +133,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Apare, divida, duplique e reordene os trechos. Ajuste a velocidade, o tamanho, a rotação e o volume sem modificar o arquivo de origem.
 - Pressione `P` para conferir a montagem ou ir a um corte. As lacunas na faixa de áudio são reproduzidas em silêncio.
 - Ajuste o volume do M4A mesmo com o vídeo sem som. Você pode cancelar a exportação antes mesmo de aparecer o progresso.
-- No Windows, você pode pré-visualizar e exportar centenas de segmentos de uma só vez. Os cortes curtos mantêm o ritmo ao longo da edição.
+- No Windows, visualize e exporte centenas de cortes. Trechos curtos mantêm o ritmo mesmo quando a imagem fica parada.
 
 ## Teclas que vale a pena conhecer
 

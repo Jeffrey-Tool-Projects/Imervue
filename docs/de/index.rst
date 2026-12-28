@@ -1920,6 +1920,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   Liegen die Abschnitte weit auseinander, kann der Editor beim Dekodieren ungenutzte Bilder überspringen. Der Ton bleibt auf einer durchgehenden Zeitachse, damit Pausen und Übergänge an der richtigen Stelle bleiben.
   Unter Windows können Sie auch Hunderte von Abschnitten auf einmal in der Vorschau ansehen und exportieren.
   Jeder Schnitt wird anhand der bis dahin verstrichenen Gesamtzeit auf das nächstgelegene Ausgabebild gelegt. So summieren sich Rundungsfehler nicht und es entstehen keine zusätzlichen Tonpausen an den Schnittstellen.
+  Beginnt ein Abschnitt mitten in einem Standbild, bleibt das gerade sichtbare Bild erhalten. Mit der Originalbildrate bleiben auch die Bewegungen nach einem langen Standbild flüssig.
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``. Es schreibt eine
   temporäre Datei neben das Ziel und ersetzt das Ziel erst, wenn ffmpeg erfolgreich war, sodass
   ein fehlgeschlagener oder abgebrochener Export nichts zurücklässt; ``Show in Folder`` zeigt

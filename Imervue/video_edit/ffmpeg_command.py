@@ -56,7 +56,8 @@ _TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]
 _DURATION_RE = re.compile(r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
 # Applied to one stream line only, after a plain substring test picked it.
 _SIZE_RE = re.compile(r"\b(\d{2,5})x(\d{2,5})\b")
-_FPS_RE = re.compile(r"(\d{1,6}(?:\.\d{1,6})?) fps")
+_RATE_RE = re.compile(r"\s(\d{1,3}(?:\.\d{1,6})?) (fps|tbr)\b")
+_MAX_NOMINAL_FPS = 120
 _STREAM = "Stream #"
 _VIDEO_TAG = ": Video: "
 _AUDIO_TAG = ": Audio: "
@@ -105,8 +106,13 @@ def parse_probe(text: str) -> ProbeResult:
         sizes = _SIZE_RE.findall(video_line.split(_VIDEO_TAG, 1)[1])
         if sizes:
             width, height = int(sizes[-1][0]), int(sizes[-1][1])
-        rate = _FPS_RE.search(video_line)
-        fps = float(rate[1]) if rate else 0.0
+        # Long holds pull the average below the rate of the moving pictures.
+        # Very high tbr values can be the clock frequency (e.g. 1k or 90000).
+        rates = {unit: float(value) for value, unit in _RATE_RE.findall(video_line)}
+        fps = rates.get("fps", 0.0)
+        nominal = rates.get("tbr", 0.0)
+        if fps < nominal <= _MAX_NOMINAL_FPS:
+            fps = nominal
     has_audio = any(_AUDIO_TAG in line for line in streams)
     return ProbeResult(duration_ms, width, height, fps,
                        has_video=bool(video_line), has_audio=has_audio)
@@ -213,7 +219,7 @@ class _FramePlan:
     def for_cuts(cls, segments: tuple[Segment, ...], settings: VideoExportSettings,
                  source_fps: float) -> _FramePlan | None:
         fps = _video_fps(settings, source_fps)
-        if not settings.has_video or len(segments) < 2 or not fps:
+        if not settings.has_video or not segments or not fps:
             return None
         # Rounding cumulative boundaries avoids drift. Keep decimal rates
         # exact so a boundary at 57.5 frames cannot round down to 57.
@@ -235,10 +241,11 @@ class _FramePlan:
             return f"trim=end={end},nullsink"
         # The picture at the cut may have begun much earlier. Let fps discard
         # the prefix after extending the last available picture through the cut.
+        label = "vcat" if len(self.counts) == 1 else f"v{index}"
         return (f"trim=end={end},tpad=stop_mode=clone:stop_duration={end},"
                 f"settb=AVTB,setpts=(PTS-{cut.start_ms * _US_PER_MS})/{self.speed:g},"
                 f"fps={self.rate}:start_time=0:eof_action=pass,"
-                f"tpad=stop_mode=clone:stop={count},trim=end_frame={count}[v{index}]")
+                f"tpad=stop_mode=clone:stop={count},trim=end_frame={count}[{label}]")
 
     def join(self) -> str:
         # concat cannot infer a single frame's duration. Number frames again
@@ -350,7 +357,8 @@ def _joined(shared: _InputWindow, video: bool, audio: bool, scale: str,
         for index, window in enumerate(pictures or (shared,)):
             parts += _trimmed("v", window, scale, input_index=index, plan=plan)
     if plan:
-        parts.append(plan.join())
+        if len(plan.counts) > 1:
+            parts.append(plan.join())
         video = False
     if audio:
         parts += _trimmed("a", shared, input_index=len(pictures))

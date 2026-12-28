@@ -1887,6 +1887,7 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   Quando os trechos estão distantes, o editor pode pular a decodificação dos quadros que ficam de fora. O áudio permanece em uma única linha do tempo para preservar a duração dos silêncios e a posição dos cortes.
   No Windows, você também pode pré-visualizar e exportar centenas de segmentos de uma só vez.
   Cada corte é posicionado no quadro de saída mais próximo do tempo acumulado. Isso evita o acúmulo de erros de arredondamento e a inclusão de silêncio em cada corte.
+  Se o trecho começar durante uma imagem estática, o quadro já exibido na tela será preservado. Ao escolher a taxa de quadros original, o movimento após uma longa pausa mantém a taxa do vídeo de origem.
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``. Grava um arquivo
   temporário ao lado do destino e só substitui o destino quando o ffmpeg tem sucesso, então uma
   exportação que falha ou é cancelada não deixa nada para trás; ``Show in Folder`` revela o

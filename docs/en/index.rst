@@ -1849,6 +1849,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   For cuts far apart, the editor can skip decoding unused video frames. Audio stays on a single timeline so gaps and joins keep their timing.
   On Windows, you can preview and export long cut lists in one go.
   Video Edit uses the total time up to each cut to choose the nearest output frame. Rounding errors don’t build up, and the editor doesn’t add silence between cuts.
+  A cut that starts during a still frame keeps the picture on screen. With the frame rate set to ``Original``, motion after a long pause uses the source’s playback rate.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
   temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
   failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.
