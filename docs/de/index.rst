@@ -1925,7 +1925,8 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   Jeder Schnitt wird anhand der bis dahin verstrichenen Gesamtzeit auf das nächstgelegene Ausgabebild gelegt. So summieren sich Rundungsfehler nicht und es entstehen keine zusätzlichen Tonpausen an den Schnittstellen.
   Beginnt ein Abschnitt mitten in einem Standbild, bleibt das gerade sichtbare Bild erhalten. Mit der Originalbildrate bleiben auch die Bewegungen nach einem langen Standbild flüssig.
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``.
-  Der Export schreibt zunächst in eine temporäre Datei. Bei einem Abbruch, einer leeren Spur oder zu wenigen Bildern bleibt die vorhandene Zieldatei erhalten. Verlängern Sie in diesem Fall den Abschnitt oder verschieben Sie seinen Anfang. Zeigen Sie mit der Maus auf die Fehlermeldung, um Näheres zu erfahren.
+  Der Export schreibt zunächst in eine temporäre Datei. Bei einem Abbruch, einer leeren Spur oder zu wenigen Bildern bleibt die vorhandene Zieldatei erhalten. Verlängern Sie in diesem Fall den Abschnitt oder verschieben Sie seinen Anfang.
+  Lange Dateinamen von Videos und Einzelbildern behalten ihre Endung. Zeigen Sie für den vollständigen Pfad auf die Speicherbestätigung, für Einzelheiten auf die Fehlermeldung und für den ganzen Text auf die gekürzte Benachrichtigung.
   Ändert sich die Zieldatei während des Exports, bricht Imervue ab, bevor es sie ersetzt. Prüfen Sie die Datei und versuchen Sie es erneut oder wählen Sie einen anderen Namen.
   ``Show in Folder`` zeigt
   das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. ``Background Jobs`` zeigt den Fortschritt an. Sie können den Export dort oder hier im Tab abbrechen, noch bevor ffmpeg einen Fortschritt meldet.

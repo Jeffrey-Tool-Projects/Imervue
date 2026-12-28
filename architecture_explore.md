@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,009 | 188,850 |
+| `tests/` | 1,009 | 189,062 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 278 | 44,246 |
+| `Imervue/gui/` | 278 | 44,325 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,716 |
 | `Imervue/multi_language/` | 9 | 18,503 |
@@ -83,15 +83,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 13 | 3,232 |
+| `Imervue/video_edit/` | 14 | 3,297 |
 | `plugins/`（19 個外掛） | 94 | 17,150 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,138** | **386,400** |
+| **總計** | **2,139** | **386,756** |
 
-其中 `Imervue/` 套件本身 1015 檔 / 176,450 行。
+其中 `Imervue/` 套件本身 1016 檔 / 176,594 行。
 
-測試碼與產品碼比約 **0.98 : 1**（188,850 vs 193,600 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.98 : 1**（189,062 vs 193,744 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -767,7 +767,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `breadcrumb_bar.py` | 175 | 麵包屑路徑列（`current_path()` 給上一層導覽；無捲軸；寬度等於路徑本身，照片名稱緊接在後；比可用空間寬時捲到尾端，顏色取自調色盤） |
 | `browse_controls.py` | 121 | 位置列右側的 `BrowseControls`：縮圖大小滑桿（拖曳放開才套用，`show_size` 跟著 View 選單與 Ctrl+滾輪）與縮圖格／清單切換，點擊不搶鍵盤焦點；`show_folder_location` 是「目前顯示哪個資料夾」的唯一寫法（清空照片名稱、更新路徑列） |
 | `timeline_view.py` | 362 | 時間軸檢視（年/月/日分組） |
-| `toast.py` | 262 | 通知堆疊（各主題都用同一組深底白字）：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
+| `toast.py` | 341 | 通知堆疊（各主題都用同一組深底白字）：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`，依實際可用寬高換行、移動按鈕或保留頭尾，滑鼠停留時可看完整訊息；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
 | `settings_notice.py` | 40 | `warn_if_settings_unreadable(parent)`：啟動時設定檔讀不到，就用非阻塞 `QMessageBox` 說明已改用預設值、副本會存在哪、怎麼取回（主視窗啟動後 800 ms 呼叫） |
 | `trash_failure_notice.py` | 151 | `offer_permanent_delete(parent, paths)`：提交刪除後送不進回收筒、留在原處的檔案，列出來問使用者要不要永久刪除（預設保留；確定就 `delete_outright`，資料夾連內容、檔案連 sidecar 一起刪）；關閉時與 File 選單的立即提交都會呼叫；`commit_pending_in_background(window)` 讓 File 選單的「提交待刪除」在 `FileDeleteWorker` 執行（不再在選單 slot 跑 `trash_batch`），完成後只移除送出的那些 undo 動作，`finish_pending_commit` 在關閉時等它並結算；`offer_permanent_delete_async(parent, paths, on_done)`：問完在 `PermanentDeleteWorker` 刪，`on_done` 在 GUI 執行緒拿到結果；同步版只留給視窗關閉 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
@@ -1186,13 +1186,14 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | `ffmpeg_command.py` | 540 | 純函式。`parse_probe` 讀取 `ffmpeg -i` 的長度、尺寸與影音軌道。若 `tbr` 高於平均幀率且不超過 120 fps，採用該播放幀率以保留靜止後的動作。`check_exportable` 驗證片段與軌道，`export_command` 要求 FFmpeg 在輸出軌道為空時失敗，`expected_frame_count` 供匯出完成時比對。`_picture_windows` 最多開 4 個畫面輸入，跳過無用區間並保留原始時間。`_FramePlan` 依累計時間、倍速及輸出幀率分配影格，保留起點仍在顯示的畫面。多段畫面用 `concat` 重建連續時間，音訊獨立接合，`aresample` 以 1 毫秒為修正門檻。`apad` 補靜音時若缺時間戳，按樣本數補上。預覽先縮至 854×480 以內，共用輸入的音訊以跳轉位置為基準。支援倍速、旋轉、翻轉、縮放、淡入淡出、音量、MP4／WebM 偶數尺寸與 GIF 調色盤。`progress_fraction` 讀取以微秒計的 `out_time_us` 或 `out_time_ms`。另有 `same_file`、`changes_speed`、`MUXERS` 與 `snapshot_name`。 |
 | `workers.py` | 459 | `ProbeWorker` 在背景讀取來源資訊，逾時 30 秒。成功時將來源的 `FileState` 存入 `ProbeResult`。匯出與預覽在編碼前後比對來源，發現變動則回報 `SOURCE_CHANGED` 並保留目標檔。`FfmpegExportWorker` 管理影片與繪畫縮時輸出的 `JobState`、進度及取消，stderr 寫入暫存檔。`ExportWorker` 在確認編碼成功、未取消且可取得的最終影格數符合預期後，才允許 `move_into_place` 安裝輸出。影片與繪畫縮時匯出在選定檔名時記錄目標狀態，編碼前及每次嘗試寫入前都重新比對，若有變動則保留原狀並回報 `TARGET_CHANGED`。部分檔以 `.<name>.<hex>.part` 放在目標旁，避免縮圖牆開啟鎖定。遇到 `PermissionError` 最多嘗試替換 5 次，每次先檢查取消，仍失敗回報 `TARGET_LOCKED`。取消或失敗時清除暫存，短暫鎖定會重試。命令太長（`E2BIG` 或 Windows 206）時用 `-/filter_complex` 讀取暫存檔並重試。`_FfmpegWorker` 在啟動前後檢查取消，`abort` 與 `requestInterruption` 可中斷程序，Windows 使用 `CREATE_NO_WINDOW`，工作執行緒負責回收並發出 `done`。 |
 | `timeline_widget.py` | 137 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框，選取的片段畫在最上層）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
+| `status_label.py` | 70 | `VideoStatusLabel` 依可用寬度、字型與語言顯示完整路徑、檔名或保留副檔名的簡稱。保留原文供工具提示及螢幕閱讀器使用。 |
 | `settings_panel.py` | 190 | `data_combo`／`select_data`（下拉選單共用，縮時對話框也用）、`VideoSettingsPanel`：輸出設定表單，欄位過長時折行，每次修改發出 `changed(VideoExportSettings)`；`preferences()` 保存影片的「移除聲音」選擇。`effective_settings` 讓 M4A 保留音軌並可調整音量，載入設定與變更格式都沿用這項規則。GIF 保持靜音 |
 | `cut_lists.py` | 92 | `remember_cut_list` 與 `remembered_cut_list` 在 `video_cut_lists` 保存最近 50 部影片的清單。保存與清除前先核對來源，還原時比對裝置、檔案識別碼、大小和奈秒修改時間。舊清單首次通過大小與秒數比對後補記身分。原檔放回時，重新開啟、切換或關閉會重試儲存未寫入的修改。 |
 | `trim_dialog.py` | 99 | `TrimDialog`：雙擊或按 T 修剪選取的片段。`parse_time_ms` 以整數解析秒數或時間碼，也能帶入現有入點與出點，依影片長度及最短片段長度驗證 |
 | `preview_plan.py` | 92 | `output_timeline` 累計片段長度後才依倍速取整，`preview_plan` 把成片時間映射回原片範圍，保留片段順序與重複區段。可預覽完整剪輯或指定位置附近 30 秒，碰到淡入淡出會延伸到片頭或片尾。GIF 用靜音 MP4 模擬影格率，M4A 僅含聲音 |
 | `preview_dialog.py` | 292 | `EditPreviewDialog` 以獨立播放器試播剪輯，可跳至接點前 2 秒或片尾前 5 秒。拖曳時只處理最後的位置，已產生的區間可直接定位。來源改變或無法取得時提示重新開啟。預覽與匯出若缺少片段資料，會提示調整起點或長度，工具提示保留原始錯誤。`_PreviewWorker` 共用匯出流程，關閉時由對話框或取消工作的背景執行緒清除暫存檔 |
 | `segment_history.py` | 53 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `CutListState`，包含片段、是否為初始清單與選取列，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 973 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時，開啟另一支影片或重新載入已變更的同名影片都會先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（預覽剪輯、匯出、進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、P、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；切換影片或 `shutdown` 時中止舊工作，僅接受目前工作發出的結果和進度，`retire_workers` 在背景等候尚未退出的執行緒 |
+| `workspace.py` | 968 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時，開啟另一支影片或重新載入已變更的同名影片都會先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（預覽剪輯、匯出、進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、P、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；切換影片或 `shutdown` 時中止舊工作，僅接受目前工作發出的結果和進度，`retire_workers` 在背景等候尚未退出的執行緒 |
 
 ## 7. `plugins/` 外掛實作
 

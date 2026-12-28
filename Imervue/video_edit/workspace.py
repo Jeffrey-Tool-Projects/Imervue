@@ -70,6 +70,7 @@ from Imervue.video_edit.project import (
 )
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
+from Imervue.video_edit.status_label import VideoStatusLabel
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
     CANCELLED, SOURCE_CHANGED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker,
@@ -83,7 +84,6 @@ _LONG_SEEK_MS = 5000
 _DEFAULT_FRAME_MS = 40
 _PREVIEW_MIN_HEIGHT = 200
 _WELCOME_WIDTH = 420
-_STATUS_LINES = 4
 _MIN_SEGMENT_ROWS = 3
 _MAX_SEGMENT_ROWS = 6
 _OPEN_VIDEO = ("video_edit_open", "Open Video…")     # the text's key and its English
@@ -330,10 +330,7 @@ class VideoEditWorkspace(QWidget):
         self._cancel_button = self._button("video_edit_cancel", "Cancel", self.cancel_export)
         self._progress = QProgressBar()
         self._progress.setRange(0, 100)
-        self._status = QLabel()
-        self._status.setTextFormat(Qt.TextFormat.PlainText)
-        self._status.setWordWrap(True)
-        self._status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self._status = VideoStatusLabel()
         self._reveal_button = self._button(
             "video_edit_show_in_folder", "Show in Folder", self._reveal_output)
         for widget in (self._progress, self._cancel_button, self._status, self._reveal_button):
@@ -696,15 +693,17 @@ class VideoEditWorkspace(QWidget):
             return None
         source = Path(self._source)
         name = Path(snapshot_name(source.stem, self._player.position_ms()))
-        target = free_names(source.parent, [name.stem], name.suffix)[0]
-        if not frame.save(str(target), "PNG"):
-            self._set_status(_tr("video_edit_save_failed", "Could not save {path}.")
-                             .format(path=target))
+        target = str(free_names(source.parent, [name.stem], name.suffix)[0])
+        if not frame.save(target, "PNG"):
+            self._status.set_path(_tr("video_edit_save_failed", "Could not save {path}."), target)
             return None
-        self._last_output = str(target)
-        self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=target))
+        self._show_saved(target)
         self._refresh()
-        return str(target)
+        return target
+
+    def _show_saved(self, path: str) -> None:
+        self._last_output = path
+        self._status.set_path(_tr("video_edit_saved", "Saved {path}"), path)
 
     def suggested_output(self) -> str:
         """A free ``<name>_edit.<ext>`` beside the source."""
@@ -811,8 +810,7 @@ class VideoEditWorkspace(QWidget):
         self._progress.setValue(100 if ok else 0)
         self.export_progress.emit(-1)
         if ok:
-            self._last_output = message
-            self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
+            self._show_saved(message)
             self._announce_export(message)
         else:
             self._show_export_error(message)
@@ -887,9 +885,6 @@ class VideoEditWorkspace(QWidget):
     # Refresh
     # ------------------------------------------------------------------
     def _set_status(self, text: str) -> None:
-        # A multiline ffmpeg diagnostic must leave room for the settings above.
-        self._status.setMaximumHeight(_STATUS_LINES * self._status.fontMetrics().lineSpacing())
-        self._status.setToolTip(text)
         self._status.setText(text)
 
     def save_pending_cuts(self) -> str | None:

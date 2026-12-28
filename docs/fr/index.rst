@@ -1919,7 +1919,8 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   Chaque coupe est placée sur l’image de sortie la plus proche du temps cumulé. Cela évite le cumul des erreurs d’arrondi et les silences superflus aux raccords.
   Si un passage commence sur une image fixe, l’image déjà affichée est conservée. En choisissant la cadence d’origine, vous préservez la fluidité des mouvements après une longue pause.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``.
-  L’export écrit d’abord dans un fichier temporaire. En cas d’annulation, de piste vide ou d’images manquantes, le fichier de destination reste intact. Si une partie du contenu manque, essayez d’allonger le passage ou de déplacer son début. Survolez le message d’erreur pour afficher les détails.
+  L’export écrit d’abord dans un fichier temporaire. En cas d’annulation, de piste vide ou d’images manquantes, le fichier de destination reste intact. Si une partie du contenu manque, essayez d’allonger le passage ou de déplacer son début.
+  Les noms longs des vidéos et des images gardent leur extension. Survolez la confirmation d’enregistrement pour voir le chemin complet, une erreur pour en lire les détails ou une notification abrégée pour lire le message en entier.
   Si le fichier de destination change en cours d’export, Imervue s’arrête avant de le remplacer. Vérifiez le fichier et réessayez ou choisissez un autre nom.
   ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Vous pouvez suivre la progression dans ``Background Jobs`` et annuler l’exportation depuis cette liste ou cet onglet avant même que ffmpeg ne signale sa progression.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo

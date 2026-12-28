@@ -134,7 +134,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Mit `P` den Schnitt abspielen oder zu einer Schnittstelle springen. Lücken in der Tonspur bleiben stumm.
 - Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
 - Unter Windows lassen sich Hunderte von Schnitten in der Vorschau abspielen und exportieren. Auch kurze Abschnitte mit Standbildern bleiben im Takt.
-- Bei einer leeren Spur oder fehlenden Bildern behält der Videoeditor die vorhandene Datei bei. Ändert sich die Zieldatei während des Exports, brechen sowohl Video- als auch Zeitrafferexporte ab.
+- Bei einer leeren Spur oder fehlenden Bildern behält der Videoeditor die vorhandene Datei bei. Ändert sich die Zieldatei während des Exports, brechen sowohl Video- als auch Zeitrafferexporte ab. Zeigen Sie im Videoeditor auf die Speicherbestätigung, um den vollständigen Pfad zu sehen.
 
 ## Nützliche Tasten
 

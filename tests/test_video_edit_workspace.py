@@ -994,6 +994,114 @@ def test_long_export_errors_leave_room_for_settings(workspace, qapp):
     assert error in workspace._status.toolTip()
 
 
+@pytest.fixture
+def status(workspace):
+    workspace.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    workspace.resize(1024, 600)
+    workspace.show()
+    yield workspace._status
+    workspace.close()
+
+
+def test_long_export_directory_leaves_the_filename_and_reveal_target(workspace, monkeypatch):
+    from Imervue.system import file_manager
+    revealed = []
+    monkeypatch.setattr(file_manager, "reveal_or_warn", revealed.append)
+    status = workspace._status
+    status.setFixedWidth(300)
+    path = "directory/" * 24 + "clip.mp4"
+    workspace._on_exported(True, path)
+    assert status.text() == "Saved clip.mp4"
+    assert status.toolTip() == status.accessibleName() == f"Saved {path}"
+    workspace._reveal_button.click()
+    assert revealed == [path]
+
+
+@pytest.mark.parametrize("template", ["Guardado {path}", "{path} を保存しました"])
+def test_export_keeps_a_filename_that_fits_on_its_own_line(
+        workspace, status, qapp, monkeypatch, template):
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_saved", template)
+    name = "mountain view.webm"
+    path = "long folder/" * 13 + name
+    font = status.font()
+    font.setPointSize(18)
+    status.setFont(font)
+    status.setFixedWidth(status.fontMetrics().horizontalAdvance(name) + 8)
+    workspace._on_exported(True, path)
+    qapp.processEvents()
+    assert status.text() == template.format(path=name)
+    assert status.height() >= status.heightForWidth(status.width())
+    assert status.toolTip() == status.accessibleName() == template.format(path=path)
+
+
+def test_short_path_refits_after_style_changes_and_stays_cleared(workspace, status):
+    path = "directory/<b>.mp4"
+    full = f"Saved {path}"
+    status.setFixedWidth(status.fontMetrics().horizontalAdvance(full) + 8)
+    workspace._on_exported(True, path)
+    assert status.textFormat() == Qt.TextFormat.PlainText
+    assert status.text() == status.toolTip() == status.accessibleName() == full
+    status.setStyleSheet("padding-left: 20px")
+    assert status.text() == "Saved <b>.mp4"
+    workspace._set_status("")
+    status.setStyleSheet("")
+    assert status.text() == status.toolTip() == status.accessibleName() == ""
+
+
+def test_long_export_name_keeps_the_extension_and_translation_when_resized(
+        workspace, status, monkeypatch):
+    template = "{path} を保存しました"
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_saved", template)
+    font = status.font()
+    font.setPixelSize(12)
+    status.setFont(font)
+    status.setFixedWidth(260)
+    path = "dir/" + "W" * 80 + "_end.mp4"
+    full = template.format(path=path)
+    workspace._on_exported(True, path)
+    assert status.fontMetrics().horizontalAdvance(status.text()) <= status.contentsRect().width()
+    assert "…" in status.text() and status.text().endswith(".mp4 を保存しました")
+    assert status.toolTip() == status.accessibleName() == full
+    status.setFixedWidth(status.fontMetrics().horizontalAdvance(full) + 8)
+    assert status.text() == full
+    font.setPixelSize(20)
+    status.setFont(font)
+    assert "…" in status.text() and status.text().endswith(".mp4 を保存しました")
+    assert status.maximumHeight() == 4 * status.fontMetrics().lineSpacing()
+    diagnostic = "Incomplete video: expected 55 frames, got 30."
+    workspace._on_exported(False, diagnostic)
+    status.setFixedWidth(300)
+    assert "no media" in status.text()
+    assert status.toolTip() == diagnostic
+    assert status.accessibleName() == status.text()
+
+
+@pytest.mark.parametrize("saved", [True, False])
+def test_frame_status_shortens_long_paths_even_on_failure(
+        workspace, status, qapp, monkeypatch, saved):
+    source = Path("directory/" * 12 + "W" * 70 + ".mp4")
+    workspace.load(str(source))
+    frame = SimpleNamespace(save=lambda *_: saved)
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: frame)
+    _seek(workspace, 0, monkeypatch)
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_save_failed",
+                        "No se pudo guardar {path}.")
+    font = status.font()
+    font.setPixelSize(20)
+    status.setFont(font)
+    status.setFixedWidth(260)
+    path = str(source.with_name(f"{source.stem}_frame_00-00-000.png"))
+    result = workspace.save_snapshot()
+    qapp.processEvents()
+    assert result == (path if saved else None)
+    assert status.height() >= status.heightForWidth(status.width())
+    assert "WW" in status.text() and "…" in status.text()
+    assert status.text().endswith(".png" if saved else ".png.")
+    full = f"Saved {path}" if saved else f"No se pudo guardar {path}."
+    assert status.toolTip() == status.accessibleName() == full
+    assert workspace._reveal_button.isHidden() is not saved
+
+
 def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monkeypatch):
     workspace.load(str(tmp_path / "clip.mp4"))
     monkeypatch.setattr(workspace._player, "current_frame", lambda: None)   # noqa: SLF001

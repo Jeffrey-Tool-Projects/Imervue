@@ -134,7 +134,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Appuyez sur `P` pour revoir le montage ou accéder à une coupe. Les interruptions de la piste audio sont lues en silence.
 - Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche.
 - Sous Windows, prévisualisez et exportez des centaines de coupes. Les passages courts gardent leur durée, même sur une image fixe.
-- En cas de piste vide ou d’images manquantes, l’éditeur vidéo préserve le fichier existant. Les exports vidéo et accéléré s’arrêtent si le fichier de destination change en cours d’export.
+- En cas de piste vide ou d’images manquantes, l’éditeur vidéo préserve le fichier existant. Les exports vidéo et accéléré s’arrêtent si le fichier de destination change en cours d’export. Dans l’éditeur vidéo, survolez la confirmation d’enregistrement pour voir le chemin complet.
 
 ## Les touches à connaître
 

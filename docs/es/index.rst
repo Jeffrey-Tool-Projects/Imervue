@@ -1899,7 +1899,8 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   Cada corte se sitúa en el fotograma de salida más cercano al tiempo acumulado. Así se evita que los errores de redondeo se acumulen y que aparezcan silencios en cada corte.
   Si un fragmento comienza durante una imagen fija, se conserva el fotograma que ya se veía en pantalla. Con la frecuencia de fotogramas original, el movimiento tras una pausa larga mantiene la frecuencia del vídeo de origen.
 * ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``.
-  La exportación crea primero un archivo temporal. Si cancelas, una pista está vacía o faltan fotogramas, se conserva el archivo de destino. Si faltan datos, prueba a alargar el fragmento o cambiar su inicio. Pasa el puntero por el mensaje de error para ver los detalles.
+  La exportación crea primero un archivo temporal. Si cancelas, una pista está vacía o faltan fotogramas, se conserva el archivo de destino. Si faltan datos, prueba a alargar el fragmento o cambiar su inicio.
+  Los nombres largos de vídeos y fotogramas conservan la extensión. Pasa el puntero por la confirmación de guardado para ver la ruta completa, por un error para ver los detalles o por una notificación abreviada para leer todo el mensaje.
   Si el archivo de destino cambia durante la exportación, Imervue se detiene antes de sustituirlo. Revisa el archivo y vuelve a intentarlo o elige otro nombre.
   ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. La lista de tareas en segundo plano (``Background Jobs``) muestra el progreso. Puedes cancelar la exportación allí o en esta pestaña incluso antes de que ffmpeg indique el progreso.
 * ``Save Frame…`` — guarda el fotograma en pantalla como PNG junto al vídeo

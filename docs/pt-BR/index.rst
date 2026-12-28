@@ -1892,7 +1892,8 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   Cada corte é posicionado no quadro de saída mais próximo do tempo acumulado. Isso evita o acúmulo de erros de arredondamento e a inclusão de silêncio em cada corte.
   Se o trecho começar durante uma imagem estática, o quadro já exibido na tela será preservado. Ao escolher a taxa de quadros original, o movimento após uma longa pausa mantém a taxa do vídeo de origem.
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``.
-  A exportação grava primeiro um arquivo temporário. Se você cancelar, uma faixa estiver vazia ou faltarem quadros, o arquivo de destino será preservado. Se faltarem dados, tente estender o trecho ou mudar o início. Passe o mouse sobre a mensagem de erro para ver os detalhes.
+  A exportação grava primeiro um arquivo temporário. Se você cancelar, uma faixa estiver vazia ou faltarem quadros, o arquivo de destino será preservado. Se faltarem dados, tente estender o trecho ou mudar o início.
+  Nomes longos de vídeos e quadros mantêm a extensão. Passe o mouse sobre a confirmação de salvamento para ver o caminho completo, sobre um erro para ver detalhes ou sobre uma notificação abreviada para ler a mensagem inteira.
   Se o arquivo de destino mudar durante a exportação, o Imervue para antes de substituí-lo. Confira o arquivo e tente novamente ou escolha outro nome.
   ``Show in Folder`` revela o
   resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Acompanhe a exportação em ``Background Jobs``. Você pode cancelá-la ali ou nesta aba mesmo antes de o ffmpeg informar o progresso.
