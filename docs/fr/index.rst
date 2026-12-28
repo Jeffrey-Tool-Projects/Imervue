@@ -1912,6 +1912,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   mémorisés et la durée de sortie est affichée.
   En M4A, vous pouvez régler le volume de la piste audio d’origine. En revenant au format MP4 ou WebM, vous retrouvez le réglage précédent de suppression du son.
   Lorsque les passages sont éloignés, l’éditeur peut éviter de décoder les images inutilisées. Il traite le son sur une seule ligne de temps pour conserver la durée des silences et la position des raccords.
+  Sous Windows, vous pouvez aussi prévisualiser et exporter des centaines de segments en une fois.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
   écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
   réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;

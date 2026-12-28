@@ -133,6 +133,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Segmente kürzen, teilen, duplizieren und umsortieren. Geschwindigkeit, Größe, Drehung und Lautstärke lassen sich ändern, ohne die Quelldatei anzutasten.
 - Mit `P` den Schnitt abspielen oder zu einer Schnittstelle springen. Abschnitte vor Beginn oder nach Ende der Tonspur bleiben stumm.
 - Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
+- Unter Windows können Sie auch Hunderte von Abschnitten auf einmal in der Vorschau ansehen und exportieren.
 
 ## Nützliche Tasten
 

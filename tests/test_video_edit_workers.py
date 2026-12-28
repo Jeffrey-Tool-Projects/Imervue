@@ -5,11 +5,15 @@ the error-path tests run ``run()`` inline with ffmpeg replaced.
 """
 from __future__ import annotations
 
+import errno
+import re
 import subprocess  # nosec B404
 import sys
+from contextlib import nullcontext
 from functools import partial
 from pathlib import Path
 from threading import Event, get_ident
+from types import SimpleNamespace
 
 import pytest
 from PySide6.QtCore import Qt
@@ -160,19 +164,74 @@ def test_cancel_during_a_locked_target_retry(tmp_path, monkeypatch):
     assert result == vw.CANCELLED and target.read_bytes() == b"original"
 
 
-def test_a_locked_partial_does_not_hide_the_export_failure(qapp, tmp_path, monkeypatch, caplog):
+def test_cancelled_export_retries_a_briefly_locked_partial(qapp, tmp_path, monkeypatch):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    unlink = Path.unlink
+    attempts = []
+
+    def locked_once(path, *, missing_ok=False):
+        if path.suffix == ".part":
+            attempts.append((path, get_ident()))
+            if len(attempts) == 1:
+                raise PermissionError("ffmpeg still holds the partial")
+        unlink(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", locked_once)
+    _run_stalled_ffmpeg(worker, monkeypatch, cancel=worker.abort)
+    assert done == [(False, vw.CANCELLED)]
+    assert worker.job_state.snapshot().status == "cancelled"
+    assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
+    assert len(attempts) == 2 and attempts[0] == attempts[1]
+    assert attempts[0][1] != get_ident()
+
+
+def test_cancel_during_partial_cleanup_keeps_the_job_and_signal_in_sync(
+        qapp, tmp_path, monkeypatch):
     worker = vw.FfmpegExportWorker("source", str(tmp_path / "out.mp4"))
     done = _collect(worker.done)
+    unlink = Path.unlink
+
+    def fail(partial):
+        Path(partial).write_bytes(b"unfinished")
+        return "encoder failed"
+
+    def locked_until_cancel(path, *, missing_ok=False):
+        if not worker.job_state.cancelled:
+            raise PermissionError("partial is locked")
+        unlink(path, missing_ok=missing_ok)
+
+    monkeypatch.setattr(worker, "_encode", fail)
+    monkeypatch.setattr(Path, "unlink", locked_until_cancel)
+    monkeypatch.setattr(vw.time, "sleep", lambda _seconds: worker.job_state.request_cancel())
+    worker.run()
+    snapshot = worker.job_state.snapshot()
+    assert done == [(False, vw.CANCELLED)]
+    assert snapshot.status == snapshot.items[0].status == "cancelled"
+    assert worker.job_state.failed_paths() == () and list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("error", [PermissionError, OSError])
+def test_a_locked_partial_does_not_hide_the_export_failure(
+        qapp, tmp_path, monkeypatch, caplog, error):
+    worker = vw.FfmpegExportWorker("source", str(tmp_path / "out.mp4"))
+    done = _collect(worker.done)
+    sleeps = []
 
     def locked(*_args, **_kwargs):
-        raise PermissionError("partial is locked")
+        raise error("partial is locked")
 
     monkeypatch.setattr(worker, "_encode", lambda _path: "encoder failed")
     monkeypatch.setattr(Path, "unlink", locked)
+    monkeypatch.setattr(vw.time, "sleep", sleeps.append)
     worker.run()
     assert done == [(False, "encoder failed")]
     assert worker.job_state.snapshot().status == "failed"
     assert "partial is locked" in caplog.text
+    assert tuple(sleeps) == (vw._PARTIAL_RETRY_DELAYS_S if error is PermissionError else ())
 
 
 def test_probe_reports_a_real_clip(qapp, sample_video_clip, pump_until):
@@ -296,6 +355,139 @@ def test_export_writes_the_target_and_reports_progress(qapp, sample_video_clip, 
     assert output.stat().st_size > 0
     assert progress and progress[-1] == (100,)
     assert [p.name for p in folder.iterdir() if ".part" in p.name] == []
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="exercise the Windows command line limit")
+def test_windows_export_with_many_cuts(qapp, tmp_path, sample_video_clip):
+    version = subprocess.run([vw.find_ffmpeg(), "-version"], capture_output=True, check=True,
+                             timeout=10).stdout
+    major = re.match(rb"ffmpeg version n?(\d+)\.", version)
+    if major and int(major[1]) < 7:
+        pytest.skip("older ffmpeg may not support -/filter_complex")
+    output = _out_dir(tmp_path) / "out.mp4"
+    cuts = (Segment(0, 120),) * 240
+    worker = vw.ExportWorker(sample_video_clip, str(output), cuts, VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    assert done == [(True, str(output))]
+    reader = vw.ProbeWorker(str(output))
+    results = _collect(reader.done)
+    reader.run()
+    _, probe, error = results[0]
+    assert not error and probe.has_video and probe.has_audio
+    assert probe.duration_ms == pytest.approx(28_800, abs=80)
+
+
+@pytest.mark.parametrize("preview", [False, True])
+@pytest.mark.parametrize("platform", ["windows", "posix"])
+def test_oversized_export_retries_with_the_same_graph_in_a_file(
+        qapp, tmp_path, monkeypatch, preview, platform):
+    output = tmp_path / "out.mp4"
+    cuts = (Segment(0, 120),) * 240
+    settings = VideoExportSettings()
+    worker = vw.ExportWorker("in.mp4", str(output), cuts, settings, _AV, preview=preview)
+    done, progress = _collect(worker.done), _collect(worker.progress)
+    attempts = []
+
+    def launch(command, **_options):
+        attempts.append(command.copy())
+        if len(attempts) == 1:
+            if platform == "windows":
+                error = OSError("command line too long")
+                error.winerror = 206
+                raise error
+            raise OSError(errno.E2BIG, "argument list too long")
+
+        def read_graph_at_exit():
+            graph = Path(command[command.index("-/filter_complex") + 1])
+            Path(command[-1]).write_bytes(graph.read_bytes())
+            return 0
+
+        return nullcontext(SimpleNamespace(stdout=["progress=end"], poll=lambda: 0,
+                                           wait=read_graph_at_exit))
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(vw.subprocess, "Popen", launch)
+    worker.run()
+    assert done == [(True, str(output))] and progress == [(100,)]
+    original, retry = attempts
+    assert original == vw.export_command("ffmpeg", "in.mp4", original[-1], cuts, settings,
+                                         _AV, preview=preview)
+    index = original.index("-filter_complex")
+    graph = Path(retry[index + 1])
+    assert retry == [*original[:index], "-/filter_complex", str(graph), *original[index + 2:]]
+    assert output.read_bytes() == original[index + 1].encode("utf-8")
+    assert not graph.parent.exists()
+
+
+@pytest.mark.parametrize("error", [None, "encoder failed"])
+def test_graph_cleanup_failure_preserves_the_encoder_result(
+        qapp, tmp_path, monkeypatch, caplog, error):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    cleanup = vw.tempfile.TemporaryDirectory.cleanup
+
+    def encode(command, *_args, **_kwargs):
+        if "-filter_complex" in command:
+            raise OSError(errno.E2BIG, "argument list too long")
+        Path(command[-1]).write_bytes(b"replacement")
+        return error
+
+    def locked(directory):
+        cleanup(directory)
+        raise PermissionError("graph directory is locked")
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(worker, "_run_ffmpeg", encode)
+    monkeypatch.setattr(vw.tempfile.TemporaryDirectory, "cleanup", locked)
+    worker.run()
+    assert done == [(error is None, error or str(output))]
+    assert "graph directory is locked" in caplog.text
+    assert output.read_bytes() == (b"original" if error else b"replacement")
+    assert list(tmp_path.iterdir()) == [output]
+
+
+@pytest.mark.parametrize(("outcomes", "expected"), [
+    (("permission",), "access denied"),
+    (("cancel",), vw.CANCELLED),
+    (("encoder",), "encoder failed"),
+    (("long", "encoder"), "encoder failed"),
+    (("long", "long"), str(OSError(errno.E2BIG, "argument list too long"))),
+])
+def test_failed_export_launch_preserves_the_target_and_bounds_retries(
+        qapp, tmp_path, monkeypatch, outcomes, expected):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    attempts = []
+
+    def launch(command, **options):
+        attempts.append(command.copy())
+        outcome = outcomes[len(attempts) - 1]
+        if outcome == "permission":
+            raise PermissionError("access denied")
+        if outcome == "cancel":
+            worker.abort()
+        if outcome in ("long", "cancel"):
+            raise OSError(errno.E2BIG, "argument list too long")
+        Path(command[-1]).write_bytes(b"unfinished")
+        options["stderr"].write(b"encoder failed")
+        return nullcontext(SimpleNamespace(stdout=[], poll=lambda: 1, wait=lambda: 1))
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(vw.subprocess, "Popen", launch)
+    worker.run()
+    assert done == [(False, expected)]
+    assert len(attempts) == len(outcomes)
+    if len(attempts) == 2:
+        graph = Path(attempts[1][attempts[1].index("-/filter_complex") + 1])
+        assert not graph.parent.exists()
+    assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
 
 
 def test_failed_export_keeps_an_existing_file_and_leaves_no_partial(qapp, sample_video_clip,

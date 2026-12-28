@@ -10,6 +10,7 @@ for the child process to exit.
 """
 from __future__ import annotations
 
+import errno
 import logging
 import os
 import subprocess  # nosec B404  # runs the ffmpeg binary found by find_ffmpeg
@@ -49,6 +50,7 @@ _PERCENT = 100
 # search indexer; moving the export over the target retries that long.
 _MOVE_ATTEMPTS = 5
 _MOVE_RETRY_S = 0.2
+_PARTIAL_RETRY_DELAYS_S = (0.01, 0.04, 0.1)
 CANCELLED = "cancelled"
 # done(False, TARGET_LOCKED): the target is open in another program.
 TARGET_LOCKED = "target-locked"
@@ -71,6 +73,18 @@ def partial_path(output: str) -> str:
     """
     target = Path(output)
     return str(target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.part"))
+
+
+def _discard_partial(partial: str) -> None:
+    """Windows can briefly hold the output even after a stopped ffmpeg has exited."""
+    path = Path(partial)
+    for delay in _PARTIAL_RETRY_DELAYS_S:
+        try:
+            path.unlink(missing_ok=True)
+            return
+        except PermissionError:
+            time.sleep(delay)
+    path.unlink(missing_ok=True)
 
 
 def move_into_place(partial: str, output: str, *,
@@ -234,7 +248,9 @@ class FfmpegExportWorker(_FfmpegWorker):
             error = move_into_place(partial, self._output, cancelled=self._cancel_requested)
         if error is not None:
             with best_effort("delete the partial video", logger):
-                Path(partial).unlink(missing_ok=True)
+                _discard_partial(partial)
+            if self._cancel_requested():
+                error = CANCELLED
             if error != CANCELLED:
                 self.job_state.record(self._source, error=error)
             self.job_state.finish(error=error)
@@ -292,9 +308,27 @@ class ExportWorker(FfmpegExportWorker):
             return NO_FFMPEG
         command = export_command(ffmpeg, self._source, partial, self._segments,
                                  self._settings, self._probe, preview=self._preview)
-        return self._run_ffmpeg(command, self._follow_progress, stdout=subprocess.PIPE,
-                                stdin=subprocess.DEVNULL, text=True,
-                                encoding="utf-8", errors="replace")
+        options = {"stdout": subprocess.PIPE, "stdin": subprocess.DEVNULL,
+                   "text": True, "encoding": "utf-8", "errors": "replace"}
+        try:
+            return self._run_ffmpeg(command, self._follow_progress, **options)
+        except OSError as exc:
+            if exc.errno != errno.E2BIG and getattr(exc, "winerror", None) != 206:
+                raise
+        if self._cancel_requested():
+            raise CancelledError
+        # Many cuts can exceed the OS command line limit. The slash tells
+        # ffmpeg to read this option's value from the file instead.
+        index = command.index("-filter_complex")
+        directory = tempfile.TemporaryDirectory()
+        try:
+            graph = Path(directory.name) / "filters.txt"
+            graph.write_bytes(command[index + 1].encode("utf-8"))
+            retry = [*command[:index], "-/filter_complex", str(graph), *command[index + 2:]]
+            return self._run_ffmpeg(retry, self._follow_progress, **options)
+        finally:
+            with best_effort("remove the temporary ffmpeg filter graph", logger):
+                directory.cleanup()
 
     def _follow_progress(self, proc: subprocess.Popen) -> None:
         """Read ffmpeg's own progress lines until it ends or the export is cancelled."""

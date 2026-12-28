@@ -1892,6 +1892,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   se muestra la duración del resultado.
   En M4A puedes ajustar el volumen de la pista de audio original. Al volver a MP4 o WebM se recupera tu elección anterior de conservar o quitar el sonido.
   Si los fragmentos están muy separados, el editor puede omitir la decodificación de los fotogramas que no se usan. El audio se procesa en una sola línea de tiempo para mantener la duración de los silencios y la posición de los cortes.
+  En Windows también puedes previsualizar y exportar cientos de segmentos de una sola vez.
 * ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
   un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
   correctamente, así que una exportación fallida o cancelada no deja nada;

@@ -133,6 +133,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Raccourcissez, coupez, dupliquez ou déplacez les segments. Modifiez la vitesse, la taille, la rotation et le volume sans toucher au fichier source.
 - Appuyez sur `P` pour revoir le montage ou accéder à une coupe. Les passages situés avant ou après la piste audio sont lus en silence.
 - Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche.
+- Sous Windows, vous pouvez aussi prévisualiser et exporter des centaines de segments en une fois.
 
 ## Les touches à connaître
 
