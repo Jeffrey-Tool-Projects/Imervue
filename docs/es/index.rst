@@ -1889,6 +1889,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar
   el sonido, volumen de 0 a 200 % y fundido de entrada / salida. Los ajustes se recuerdan y
   se muestra la duración del resultado.
+  En M4A puedes ajustar el volumen de la pista de audio original. Al volver a MP4 o WebM se recupera tu elección anterior de conservar o quitar el sonido.
 * ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
   un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
   correctamente, así que una exportación fallida o cancelada no deja nada;

@@ -1909,6 +1909,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   270°, retournement, résolution (jamais agrandie), fréquence d'images, qualité,
   suppression du son, volume 0–200 % et fondu d'entrée / de sortie. Les réglages sont
   mémorisés et la durée de sortie est affichée.
+  En M4A, vous pouvez régler le volume de la piste audio d’origine. En revenant au format MP4 ou WebM, vous retrouvez le réglage précédent de suppression du son.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``. Il
   écrit un fichier temporaire à côté de la cible et ne remplace la cible que si ffmpeg
   réussit, si bien qu'un export échoué ou annulé ne laisse rien derrière lui ;

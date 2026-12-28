@@ -68,7 +68,7 @@ from Imervue.video_edit.project import (
     whole_video,
 )
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
-from Imervue.video_edit.settings_panel import VideoSettingsPanel
+from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker
 
@@ -181,7 +181,6 @@ class VideoEditWorkspace(QWidget):
         self._probe_worker: ProbeWorker | None = None
         self._export_worker: ExportWorker | None = None
         self._preview_dialog: QDialog | None = None
-        self._settings = VideoExportSettings.from_dict(user_setting_dict.get(SETTINGS_KEY))
         layout = QHBoxLayout(self)
         layout.addLayout(self._build_left_column(), 1)
         layout.addWidget(self._build_right_column())
@@ -266,7 +265,9 @@ class VideoEditWorkspace(QWidget):
         column.addWidget(self._build_segment_group())
         output = QGroupBox(_tr("video_edit_output", "Output"))
         output_layout = QVBoxLayout(output)
-        self._settings_panel = VideoSettingsPanel(self._settings)
+        preferences = VideoExportSettings.from_dict(user_setting_dict.get(SETTINGS_KEY))
+        self._settings = effective_settings(preferences)
+        self._settings_panel = VideoSettingsPanel(preferences)
         self._settings_panel.changed.connect(self._on_settings_changed)
         output_layout.addWidget(self._settings_panel)
         self._length_label = QLabel()
@@ -651,7 +652,7 @@ class VideoEditWorkspace(QWidget):
 
     def _on_settings_changed(self, settings: VideoExportSettings) -> None:
         self._settings = settings
-        user_setting_dict[SETTINGS_KEY] = settings.to_dict()
+        user_setting_dict[SETTINGS_KEY] = self._settings_panel.preferences().to_dict()
         schedule_save()
         self._refresh_lengths()
 

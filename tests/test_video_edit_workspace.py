@@ -21,6 +21,7 @@ from Imervue.video_edit import workspace as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.project import SETTINGS_KEY, Segment, VideoExportSettings
 from Imervue.video_edit.segment_history import MAX_STEPS, CutListState, SegmentHistory
+from Imervue.video_edit.settings_panel import select_data
 from Imervue.video_edit.trim_dialog import TrimDialog
 from Imervue.video_edit.workspace import VideoEditWorkspace
 
@@ -430,6 +431,23 @@ def test_settings_are_remembered(workspace, _no_disk_save):
     finally:
         other.shutdown()
         other.deleteLater()
+
+
+def test_m4a_previews_after_muting_and_remembers_the_video_mute(workspace, tmp_path, monkeypatch):
+    from Imervue.video_edit.preview_dialog import EditPreviewDialog
+
+    workspace.load(str(tmp_path / "clip.mp4"))
+    panel = workspace._settings_panel
+    panel._mute.click()
+    select_data(panel._format, "m4a")
+    previews = []
+    monkeypatch.setattr(EditPreviewDialog, "_start", lambda self: None)
+    monkeypatch.setattr(EditPreviewDialog, "exec", lambda dialog: previews.append(dialog._settings))
+    assert workspace.preview_edit(), workspace._status.text()
+    assert previews == [VideoExportSettings(fmt="m4a")]
+    panel._volume.setValue(75)
+    assert user_setting_dict[SETTINGS_KEY] == VideoExportSettings(
+        fmt="m4a", mute=True, volume=75).to_dict()
 
 
 def test_output_length_follows_segments_and_speed(workspace, tmp_path):
