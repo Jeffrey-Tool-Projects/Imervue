@@ -774,10 +774,7 @@ Las tarjetas de memoria, las memorias USB y las unidades de red no tienen Papele
 que elimina allí se conservan hasta que cierra Imervue, que entonces los enumera y pregunta si debe
 eliminarlos de forma permanente.
 
-Sus sidecars van con ellas: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` e
-``IMG.xmp``, salvo que el RAW de un par RAW + JPEG todavía use este último. Un
-sidecar abandonado pegaría su valoración y sus ediciones al siguiente ``IMG.*``
-que la cámara escriba con el mismo nombre.
+Al eliminar una foto también se eliminan sus archivos ``IMG.JPG.xmp`` e ``IMG.JPG.annotations.json``. Imervue conserva ``IMG.xmp`` si otro archivo ``IMG.*``, como la foto RAW, todavía lo usa o si no puede comprobar el contenido de la carpeta. Lo mismo se aplica al eliminar varias fotos.
 
 Operaciones por lotes
 ^^^^^^^^^^^^^^^^^^^^^

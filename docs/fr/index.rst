@@ -778,10 +778,7 @@ Une carte mémoire, une clé USB ou un partage réseau n'a pas de Corbeille. Les
 supprimez sont conservés jusqu'à la fermeture d'Imervue, qui en affiche alors la liste et demande s'il
 faut les supprimer définitivement.
 
-Leurs sidecars les suivent : ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` et
-``IMG.xmp``, sauf si le RAW d'une paire RAW + JPEG utilise encore ce dernier. Un
-sidecar laissé derrière collerait sa note et ses retouches au prochain ``IMG.*``
-que l'appareil écrit sous le même nom.
+La suppression d’une photo entraîne celle des fichiers associés ``IMG.JPG.xmp`` et ``IMG.JPG.annotations.json``. Imervue conserve ``IMG.xmp`` si un autre fichier ``IMG.*``, par exemple la photo RAW, l’utilise encore ou si le dossier ne peut pas être vérifié. Cette règle s’applique aussi aux suppressions par lot.
 
 Opérations par lots
 ^^^^^^^^^^^^^^^^^^^^

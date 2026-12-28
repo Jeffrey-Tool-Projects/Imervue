@@ -780,10 +780,7 @@ Speicherkarten, USB-Sticks und Netzlaufwerke haben keinen Papierkorb. Dort gelö
 erhalten, bis Sie Imervue schließen; dann listet Imervue sie auf und fragt, ob sie endgültig gelöscht
 werden sollen.
 
-Ihre Sidecars gehen mit: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` und
-``IMG.xmp``, außer das RAW eines RAW-+-JPEG-Paars nutzt Letzteres noch. Eine
-zurückgelassene Sidecar-Datei würde Bewertung und Bearbeitung an das nächste
-``IMG.*`` hängen, das die Kamera unter demselben Namen schreibt.
+Beim Löschen eines Fotos werden auch die zugehörigen Dateien ``IMG.JPG.xmp`` und ``IMG.JPG.annotations.json`` entfernt. Imervue behält ``IMG.xmp``, wenn eine andere Datei wie etwa das RAW-Foto mit demselben Basisnamen ``IMG.*`` sie noch benötigt oder der Ordner nicht geprüft werden kann. Das gilt auch beim Löschen mehrerer Fotos.
 
 Stapeloperationen
 ^^^^^^^^^^^^^^^^^

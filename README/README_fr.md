@@ -114,6 +114,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Albums intelligents, recherche d'images similaires, recherche par description, et vues chronologique, calendrier et carte
 - Par lots : renommage, conversion, export, géolocalisation et suppression des métadonnées ; les photos renommées ou déplacées dans Imervue gardent leurs notes et leurs tags
 - Les notes, titres, mots-clés et étiquettes de couleur s'échangent avec Lightroom, Bridge, darktable et digiKam par XMP
+- La suppression d’un JPEG conserve le fichier XMP partagé avec le RAW
 
 ### Développer sans perdre l'original
 

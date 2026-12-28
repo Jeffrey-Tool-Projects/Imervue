@@ -766,10 +766,7 @@ Um cartão de memória, um pendrive ou um compartilhamento de rede não tem Lixe
 ali são mantidos até você fechar o Imervue, que então os lista e pergunta se devem ser excluídos
 permanentemente.
 
-Os sidecars vão junto: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` e
-``IMG.xmp``, a menos que o RAW de um par RAW + JPEG ainda use este último. Um
-sidecar deixado para trás grudaria a avaliação e as edições no próximo ``IMG.*``
-que a câmera gravar com o mesmo nome.
+Ao excluir uma foto, os arquivos associados ``IMG.JPG.xmp`` e ``IMG.JPG.annotations.json`` também são removidos. O Imervue mantém ``IMG.xmp`` se outro arquivo ``IMG.*``, como a foto em RAW, ainda o utiliza ou se não puder verificar a pasta. Isso também vale para a exclusão em lote.
 
 Operações em Lote
 ^^^^^^^^^^^^^^^^^^

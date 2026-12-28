@@ -293,17 +293,20 @@ def _carry_sidecars_of(src: Path, dst: Path, *, move: bool, carried: dict[str, s
             logger.warning("Could not carry %s to %s", side, new_side, exc_info=True)
 
 
-def sidecars_of(path: str) -> list[str]:
+def sidecars_of(path: str, *, owners: AdobeSidecarOwners | None = None) -> list[str]:
     """The sidecars beside *path* that belong to it alone, whether or not *path* still exists.
 
     ``IMG.JPG.xmp`` and ``IMG.JPG.annotations.json`` always; ``IMG.xmp`` only
-    while no other ``IMG.*`` (the RAW of a RAW + JPEG pair) uses it.
+    when the directory confirms no other ``IMG.*`` still uses it. A deletion
+    batch can share *owners* after all of its images have been removed.
     """
     image = Path(path)
     if image.is_dir():
         return []
+    if owners is None:
+        owners = AdobeSidecarOwners()
     return [str(side) for side, _unused, adobe in _sidecar_pairs(image, image)
-            if side.is_file() and not (adobe and _shares_adobe_sidecar(image))]
+            if side.is_file() and (not adobe or owners.shared(image) is False)]
 
 
 def follow_saved_data(files: Mapping[str, str], folders: Mapping[str, str] | None = None, *,

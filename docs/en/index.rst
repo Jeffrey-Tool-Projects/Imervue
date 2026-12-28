@@ -746,10 +746,7 @@ Restore and ``Ctrl + Z`` keep the current filter and the photo you are viewing. 
 A memory card, USB stick or network share has no Recycle Bin. Files deleted there are kept until you
 close Imervue, which then lists them and asks whether to delete them permanently.
 
-Their sidecars go with them: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` and
-``IMG.xmp``, unless the RAW of a RAW + JPEG pair still uses that last one. A
-sidecar left behind would attach its rating and edits to the next ``IMG.*`` the
-camera writes under the same name.
+Deleting a photo also removes its ``IMG.JPG.xmp`` and ``IMG.JPG.annotations.json`` sidecars. Imervue keeps ``IMG.xmp`` if another ``IMG.*`` file such as a RAW photo still uses it, or if it cannot check the folder. This also applies to batch deletions.
 
 Batch Operations
 ^^^^^^^^^^^^^^^^

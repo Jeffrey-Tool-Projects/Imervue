@@ -207,11 +207,14 @@ def _sidecars_along(done: Sequence[str], files: set[str], handler: ChunkHandler,
     a raw developer's edits — to the next ``IMG.*`` the camera writes under
     the same name. See :func:`Imervue.system.file_transfer.sidecars_of`.
     """
-    from Imervue.system.file_transfer import sidecars_of
+    from Imervue.system.file_transfer import AdobeSidecarOwners, sidecars_of
     listed = set(done)
-    owners = (path for path in done if path in files)
-    candidates = (guard.sidecars(owners) if guard is not None
-                  else (side for path in owners for side in sidecars_of(path)))
+    photos = (path for path in done if path in files)
+    if guard is not None:
+        candidates = guard.sidecars(photos)
+    else:
+        owners = AdobeSidecarOwners()
+        candidates = (side for path in photos for side in sidecars_of(path, owners=owners))
     sidecars = list(dict.fromkeys(side for side in candidates if side not in listed))
     if not sidecars:
         return

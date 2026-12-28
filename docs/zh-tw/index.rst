@@ -651,9 +651,7 @@ Imervue 會照顧好屬於照片的一切。在這裡重新命名、移動或刪
 
 記憶卡、USB 隨身碟與網路磁碟沒有資源回收筒。在這些位置刪除的檔案會保留到你關閉 Imervue 為止，屆時會列出這些檔案，並詢問是否要永久刪除。
 
-sidecar 會一起移過去：``IMG.JPG.xmp``、``IMG.JPG.annotations.json`` 與
-``IMG.xmp``；RAW + JPEG 成對時，RAW 仍在使用的 ``IMG.xmp`` 會留下。留下的 sidecar
-會把評等和編輯套到相機之後以同名寫入的 ``IMG.*`` 上。
+刪除照片時，會一併移除該照片的 ``IMG.JPG.xmp`` 和 ``IMG.JPG.annotations.json`` 附屬檔案。如果 RAW 原檔等其他 ``IMG.*`` 檔案仍在使用 ``IMG.xmp`` ，或無法讀取資料夾來確認，Imervue 會保留這份 XMP。批次刪除也適用。
 
 批次操作
 ^^^^^^^^^

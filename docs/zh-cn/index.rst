@@ -651,9 +651,7 @@ Imervue 会照管属于照片的一切。在这里重命名、移动或删除照
 
 存储卡、U 盘和网络共享没有回收站。在那里删除的文件会一直保留到你关闭 Imervue，届时会列出这些文件，并询问是否永久删除。
 
-sidecar 会一起移过去：``IMG.JPG.xmp``、``IMG.JPG.annotations.json`` 与
-``IMG.xmp``；RAW + JPEG 成对时，RAW 仍在使用的 ``IMG.xmp`` 会留下。留下的 sidecar
-会把评级和编辑套到相机之后以同名写入的 ``IMG.*`` 上。
+删除照片时会一并移除照片的 ``IMG.JPG.xmp`` 和 ``IMG.JPG.annotations.json`` 附属文件。如果 RAW 原片等其他 ``IMG.*`` 文件仍在使用 ``IMG.xmp`` ，或者无法读取文件夹进行确认，Imervue 会保留这份 XMP。批量删除也适用。
 
 批量操作
 ^^^^^^^^^
