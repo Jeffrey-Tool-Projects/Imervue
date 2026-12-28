@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,030 | 196,858 |
+| `tests/` | 1,032 | 197,384 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
 | `Imervue/gui/` | 282 | 45,522 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,709 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
 | `Imervue/multi_language/` | 9 | 18,553 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
-| `Imervue/menu/` | 27 | 4,467 |
+| `Imervue/menu/` | 28 | 4,672 |
 | `Imervue/` 根層 | 17 | 2,250 |
 | `Imervue/plugin/` | 24 | 3,526 |
 | `Imervue/system/` | 42 | 4,610 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,175** | **397,620** |
+| **總計** | **2,178** | **398,361** |
 
-其中 `Imervue/` 套件本身 1031 檔 / 179,631 行。
+其中 `Imervue/` 套件本身 1032 檔 / 179,846 行。
 
-測試碼與產品碼比約 **1.00 : 1**（196,858 vs 196,812 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（197,384 vs 197,027 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -485,7 +485,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | --- | ---: | --- |
 | `gpu_image_view.py` | 375 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（不巢狀：繪製中又來的重繪延到這一幀之後；每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
 | `view_recipe.py` | 93 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖（`annotate=True` 時切到註解頁）、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
-| `view_browse_actions.py` | 100 | `ViewBrowseActionsMixin`：當前路徑、狀態列同步、書籤切換、剪貼簿貼上、快捷鍵動作、瀏覽歷史、色標／cull、隨機跳圖、縮放位置記憶與本地化 toast |
+| `view_browse_actions.py` | 101 | `ViewBrowseActionsMixin` 同步目前路徑與狀態列。處理書籤、剪貼簿、快捷鍵、瀏覽歷史、色標、篩選、隨機跳圖與縮放位置。右鍵書籤沿用開啟選單時的路徑。 |
 | `view_resources.py` | 216 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 110 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
 | `view_state_init.py` | 282 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
@@ -493,7 +493,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `shown_file_watch.py` | 87 | `ShownFileWatch`：deep zoom 顯示中那張圖的檔案監看；`load_deep_zoom_image` 每次載入時 `follow` 並記下大小與修改時間，之後每 `POLL_MS`（500 ms）用 `os.stat` 量一次，變了之後又連續一次沒變（寫完了）才經 `_reload_rewritten_image` 重新載入並重解縮圖；外部編輯器就地覆寫、寫副本再改名蓋過去、保留原修改時間的存檔都看得到。刻意不用 `QFileSystemWatcher` 監看檔案：在 Windows 上它讓其他程式改名蓋過去的存檔約一成被拒絕存取（實測 600 次 54 次），資料夾監看與 `os.stat` 都不會 |
 | `view_fitting.py` | 304 | `ViewFittingMixin`：fit window/width/height、新圖初始視圖、版面／換螢幕／載入後的 settle 重算（`settle_poll`） |
 | `prefetch_memory.py` | 127 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
-| `view_mouse.py` | 222 | `ViewMouseMixin`：滾輪縮放（含放大鏡倍率、格線與閱讀模式捲動；觸控板的像素捲動在 deep zoom 平移）、按壓／拖曳／放開（deep zoom 左鍵拖曳平移、Ctrl+拖曳框選縮放）、雙擊切換 |
+| `view_mouse.py` | 222 | `ViewMouseMixin` 處理滾輪、觸控板、平移、框選縮放與雙擊。右鍵選單依點擊位置取圖，鍵盤選單依焦點取圖，兩者皆優先沿用選取範圍。 |
 | `gl_renderer.py` | 349 | 現代 OpenGL 渲染器（VBO + GLSL），shader 編譯失敗時退回 immediate mode |
 | `tile_grid_renderer.py` | 295 | 繪製、載入與淘汰共用 TileViewport；選取、鍵盤焦點、placeholder 與格線取目前主題的顏色。略過零面積的格子，超出本幀上傳額度時先畫 placeholder 並要求下一幀。畫完格線且無延後的上傳後，才允許排程預讀 |
 | `tile_viewport.py` | 180 | 縮圖牆的唯一幾何來源：欄位水平置中（`grid_offset_x` 之上再加邊距）、列距 = 格子 + 檔名行（`caption_height`，跟著 UI 縮放）、`image_rect` 讓照片水平置中並貼齊格子底線；列／欄 buffer 候選與 cached 最大尺寸。繪製／載入／淘汰共用，捲動也只走 `clamp_wall_scroll` / `reveal_tile` / `scroll_to_tile` |
@@ -578,7 +578,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `delete.py` | 237 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置與檔案資訊。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
+| `delete.py` | 246 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置與檔案資訊。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
 | `delete_observation.py` | 253 | `observe_delete` 和 `observe_paths` 記錄照片與附屬檔案的身分。大批項目由獨立執行緒讀取，無法確認原檔時保留。`guard_for` 合併同名紀錄，還原最後一筆時才取消共用的讀取工作。 |
 | `delete_watch.py` | 173 | 短期監看標記到背景讀取之間的目錄異動。Windows 使用變更通知，Linux 使用 inotify。讀取完成、取消或啟動失敗都會釋放資源。 |
 | `delete_view.py` | 162 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
@@ -839,7 +839,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 #### 批次 / 匯出 / 管理
 
-`batch_convert_dialog.py`(529) 批次格式轉換（來源編輯後重掃、移除原圖前確認清單、registered JobState／failed-only retry、unique atomic 輸出／來源另存，經 `upright_image` 解碼、帶回描述性 EXIF 與 sRGB ICC；「刪除原檔」只把單影格點陣靜態圖一次送進資源回收筒） · `batch_export_dialog.py`(491) 批次匯出（格式、品質、縮放、浮水印、metadata；有顯影後端時多一列「運算裝置」，預設選第一個後端，worker 在自己的執行緒開啟算繪器、結束時關閉，`result_ready` 一定從 `finally` 發出） · `export_dialog.py`(270) 單張匯出（預設檔名經 `free_names` 挑還沒被占用的；目標就是原圖本身時另外詢問，其他既有檔案經 `dialog_rows.may_replace`，預設不取代） · `export_source.py`(55) `recipe_base_image()`（recipe 套用的底圖：轉正，舊幾何 recipe 例外；智慧裁切、人臉偵測在它上面算座標）、`upright_image()`（`image_loader.decode_image` 的別名入口；AI 放大與批次轉換共用） · `shown_qimage.py`(33) `shown_qimage(path, *, max_edge)`：檢視器解碼成 QImage，讀不到回傳空 QImage（比較、雙圖、多螢幕、資料夾縮圖取代 `QPixmap(path)`）、`open_export_source(path, renderer=None)`：兩個匯出共用的來源（經 `decode_image_file`：RAW 全尺寸、SVG 點陣化、sRGB、依 EXIF 轉正，再經 `develop_backends.render` 套 recipe，批次匯出可傳入 GPU 算繪器；輸出不帶 ICC 與轉向標籤，所以都烘進像素）· `export_metadata_combo.py`(44) `metadata_row()`：兩個匯出對話框共用的「Metadata」下拉（全部／位置以外／無），選擇記在 user settings `export_metadata` ·
+`batch_convert_dialog.py`(529) 批次格式轉換（來源編輯後重掃、移除原圖前確認清單、registered JobState／failed-only retry、unique atomic 輸出／來源另存，經 `upright_image` 解碼、帶回描述性 EXIF 與 sRGB ICC；「刪除原檔」只把單影格點陣靜態圖一次送進資源回收筒） · `batch_export_dialog.py`(491) 批次匯出（格式、品質、縮放、浮水印、metadata；有顯影後端時多一列「運算裝置」，預設選第一個後端，worker 在自己的執行緒開啟算繪器、結束時關閉，`result_ready` 一定從 `finally` 發出） · `export_dialog.py`(270) 單張匯出（右鍵選單傳入原先指向的路徑，預設檔名經 `free_names` 挑還沒被占用的；目標就是原圖本身時另外詢問，其他既有檔案經 `dialog_rows.may_replace`，預設不取代） · `export_source.py`(55) `recipe_base_image()`（recipe 套用的底圖：轉正，舊幾何 recipe 例外；智慧裁切、人臉偵測在它上面算座標）、`upright_image()`（`image_loader.decode_image` 的別名入口；AI 放大與批次轉換共用） · `shown_qimage.py`(33) `shown_qimage(path, *, max_edge)`：檢視器解碼成 QImage，讀不到回傳空 QImage（比較、雙圖、多螢幕、資料夾縮圖取代 `QPixmap(path)`）、`open_export_source(path, renderer=None)`：兩個匯出共用的來源（經 `decode_image_file`：RAW 全尺寸、SVG 點陣化、sRGB、依 EXIF 轉正，再經 `develop_backends.render` 套 recipe，批次匯出可傳入 GPU 算繪器；輸出不帶 ICC 與轉向標籤，所以都烘進像素）· `export_metadata_combo.py`(44) `metadata_row()`：兩個匯出對話框共用的「Metadata」下拉（全部／位置以外／無），選擇記在 user settings `export_metadata` ·
 `optimize_dialog.py`(113) 目標檔案大小 · `gif_video_dialog.py`(414) 多張圖做 GIF／MP4（ffmpeg 由 `video_frames.find_ffmpeg` 找）（預設輸出經 `free_names` 挑沒被占用的 `output.gif`；既有檔案經 `dialog_rows.may_replace` 詢問） · `contact_sheet_dialog.py`(239) Layout 預設選單（選了填入格線，手動改就回到 Custom） ·
 `web_gallery_dialog.py`(160) · `slideshow_mp4_dialog.py`(194) · `image_organizer_dialog.py`(221) 圖片整理對話框：預覽計畫樹、開始／進度／結果、搬移後經 `follow_saved_data` 在 GUI 執行緒重新對應評分等資料（re-export 規劃與 worker 的名稱） · `image_organizer_plan.py`(106) 整理規劃純邏輯（不依賴 Qt）：掃描資料夾、依日期／解析度／類型／大小／固定張數分組（`plan_organization`） · `image_organizer_worker.py`(109) `_OrganizerWorker`（QThread：逐組複製或搬移、同名加 `_N`、帶上 sidecar，`result_ready` 一定發出） · `image_organizer_ui.py`(169) `OrganizerLayoutMixin`：來源、規則、各規則選項、輸出、複製／搬移、預覽樹與按鈕列 ·
 `duplicate_detection_dialog.py`(310) 重複圖片對話框：檔案雜湊 + pHash 掃描、結果樹與縮圖（re-export 掃描與分群名稱） · `duplicate_detection_scan.py`(148) `_ScanWorker`（QThread：MD5 精確比對或 dHash 感知比對，逐檔發出進度與重複群組） · `duplicate_detection_clusters.py`(42) 重複分群純邏輯（不依賴 Qt）：union-find 依漢明距離合併、依掃描順序輸出群組 · `duplicate_detection_actions.py`(122) `DuplicateActionsMixin`：「選取多餘」（保留最佳）與批次刪除（`FileDeleteWorker`、資源回收筒拒收時詢問永久刪除） · `image_sanitize_dialog.py`(390) 淨化重繪對話框（剝除所有隱藏資料；re-export 核心與 worker 的名稱） · `image_sanitize_core.py`(314) 淨化純邏輯（不依賴 Qt）：從原始像素重建、LSB 擾亂、可選放大（`UpscaleSpec`）、日期 + 亂數命名、`SanitizeSettings` · `image_sanitize_worker.py`(130) `_SanitizeWorker`（QThread：先備妥傳統縮放或 ONNX session，再逐檔淨化，遞迴時鏡像子資料夾）·
@@ -876,17 +876,18 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `extra_tools_open_views.py` | 116 | Views（含 Timeline）、Workflow、Export 子選單的 `_open_*` 進入點 |
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
 | `extra_tools_open_effects.py` | 174 | Develop 的創意特效、Retouch & Transform、Multi-Image 子選單的 `_open_*` 進入點 |
-| `right_click_menu.py` | 182 | Compose the ordered context menu and preserve action entry points. |
-| `right_click_current.py` | 128 | Build current-image clipboard, reveal, export, wallpaper, OCR and Edit Video (`video_to_edit`) actions; on the wall the current image is the pointed / focused tile when nothing is selected. |
-| `right_click_recovery.py` | 79 | Relocate missing images and retry failed deep-zoom or thumbnail loads. |
-| `right_click_navigation.py` | 78 | Build image navigation, parent-folder, comparison and slideshow actions. |
-| `right_click_library.py` | 74 | Build query, event, image-info, bookmark, tag and album actions. |
-| `right_click_maintenance.py` | 90 | Run library maintenance and ordered staging-tray operations. |
-| `right_click_pages.py` | 87 | Split and combine multipage documents with read-error reporting. |
-| `right_click_batch.py` | 75 | Build batch commands with trigger-time selection evaluation. |
+| `right_click_target.py` | 138 | `MenuTarget` stores the paths from the live selection, pointer, keyboard focus or zoom view. Recheck the target or decoder at activation. |
+| `right_click_menu.py` | 193 | Bind the viewer menu before adding actions and plugins. Release the popup on every exit. |
+| `right_click_current.py` | 121 | Use the captured path for Copy Path, reveal, export, wallpaper and Edit Video. Copy Image and OCR require the matching active decoder. |
+| `right_click_recovery.py` | 80 | Relocate the original missing photo if it still has a row. Retry only the targeted load. |
+| `right_click_navigation.py` | 80 | Build image navigation, parent-folder, comparison and slideshow actions. |
+| `right_click_library.py` | 83 | Use the menu target for image info, bookmarks, tags and albums. Also open search and events. |
+| `right_click_maintenance.py` | 93 | Run library maintenance and ordered staging-tray operations. |
+| `right_click_pages.py` | 90 | Split and combine multipage documents with read-error reporting. |
+| `right_click_batch.py` | 92 | Pass captured paths to batch actions. Verify the live selection before commands that read it again. |
 | `right_click_metadata.py` | 118 | Run metadata, culling, orientation and dated-import batches with count reporting. |
-| `right_click_edit.py` | 81 | Build editing and deletion actions and apply lossless rotation. |
-| `right_click_extra.py` | 94 | Build optional-tool actions and load their dialogs on activation. |
+| `right_click_edit.py` | 106 | Verify the captured photo or selection before deleting, modifying or rotating. |
+| `right_click_extra.py` | 97 | Build optional-tool actions and load their dialogs on activation. |
 | `edit_menu.py` | 76 | 主視窗「編輯」選單：復原／重做／複製／貼上／全選／選取切換／刪除／搜尋／跳到圖片，經 `viewer.run_shortcut_action` 執行；按鍵只顯示（`WidgetShortcut`，不與 Modify／Paint 同鍵衝突），開啟時依 Shortcut Settings 更新，離開 Imervue 分頁時停用並說明 |
 | `file_menu.py` | 657 | File 選單後接 Edit（`edit_menu`）與 View（縮圖大小、瀏覽模式、密度、面板，主視窗再加 Language；`_view_menu`）。`add_collections_menu` 供主視窗放進 Library。File：開啟資料夾/圖片、將目前圖片開成新的 Paint 文件、Collections 子選單（顯示最愛／書籤／Tags & Albums／暫存區，`_add_collections_menu`）、「清空待刪除項目到資源回收筒（N）…」（開選單時顯示不重複的路徑數，空白或處理中停用。`confirm_commit_pending` 列出所有目標，返回時核對檢視器、操作與路徑）、新視窗、檔案關聯註冊、剪貼簿貼上、書籤、標籤相簿、快捷鍵設定、偏好設定、回收桶、多帳號、Session、工作區、外部編輯器 |
 | `menu_mnemonics.py` | 98 | 頂層選單 Alt 助記鍵：`assign_mnemonics`（慣用字母→標題中其他字母→CJK 標題後綴 `(&X)`，不重複）、`apply_menu_mnemonics`／`refresh_menu_mnemonics`（建選單後、外掛選單加入後、即時切換語言後重套；`retranslation.without_mnemonic` 先剝除） |

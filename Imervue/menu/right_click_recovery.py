@@ -6,7 +6,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QMenu
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gui.file_filters import viewer_filter
-from Imervue.menu.right_click_current import _current_image_path
+from Imervue.menu.right_click_target import menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -14,19 +14,22 @@ if TYPE_CHECKING:
 
 
 def _relocate_missing_action(main_gui: GPUImageView, menu: QMenu) -> None:
-    path = _current_image_path(main_gui)
+    target = menu_target(main_gui, menu)
+    path = target.path
     if not path or Path(path).exists():
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(
         lang.get("missing_relocate", "Relocate Missing File..."),
     )
-    action.triggered.connect(lambda: _relocate_missing(main_gui, path))
+    action.triggered.connect(
+        lambda: target.is_current(main_gui) and _relocate_missing(main_gui, path))
 
 
 def _relocate_missing(main_gui: GPUImageView, old_path: str) -> None:
     from PySide6.QtWidgets import QFileDialog
 
+    had_row = old_path in main_gui.model.images
     lang = language_wrapper.language_word_dict
     new_path, _ = QFileDialog.getOpenFileName(
         main_gui,
@@ -39,8 +42,9 @@ def _relocate_missing(main_gui: GPUImageView, old_path: str) -> None:
     try:
         idx = main_gui.model.images.index(old_path)
     except ValueError:
-        idx = main_gui.current_index
-    if 0 <= idx < len(main_gui.model.images):
+        if had_row:
+            return
+    else:
         main_gui.model.images[idx] = new_path
         main_gui.current_index = idx
     main_gui.offline_paths.discard(old_path)
@@ -50,25 +54,22 @@ def _relocate_missing(main_gui: GPUImageView, old_path: str) -> None:
 
 
 def _retry_load_action(main_gui: GPUImageView, menu: QMenu) -> None:
-    path = _current_image_path(main_gui)
-    tile_path = getattr(main_gui, "_hover_tile_path", None)
-    if tile_path in getattr(main_gui, "tile_errors", {}):
-        path = tile_path
-    elif getattr(main_gui, "_deep_zoom_error", None):
-        path = main_gui._deep_zoom_error[0]
+    target = menu_target(main_gui, menu)
+    path = target.path
     if not path:
         return
-    if path not in getattr(main_gui, "tile_errors", {}) and (
-        not getattr(main_gui, "_deep_zoom_error", None) or main_gui._deep_zoom_error[0] != path
-    ):
+    error = getattr(main_gui, "_deep_zoom_error", None)
+    zoom_error = target.source == "zoom" and error and error[0] == path
+    if not zoom_error and path not in getattr(main_gui, "tile_errors", {}):
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(lang.get("image_retry_load", "Retry Load"))
-    action.triggered.connect(lambda: _retry_load(main_gui, path))
+    action.triggered.connect(lambda: target.is_current(main_gui) and _retry_load(main_gui, path))
 
 
 def _retry_load(main_gui: GPUImageView, path: str) -> None:
-    if getattr(main_gui, "_deep_zoom_error", None) and main_gui._deep_zoom_error[0] == path:
+    error = getattr(main_gui, "_deep_zoom_error", None)
+    if not getattr(main_gui, "tile_grid_mode", False) and error and error[0] == path:
         main_gui._deep_zoom_error = None
         main_gui.load_deep_zoom_image(path)
         return

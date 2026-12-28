@@ -143,6 +143,15 @@ def delete_current_image(main_gui: GPUImageView) -> None:
         _delete_in_viewer(main_gui, [index], from_tiles=False)
 
 
+def delete_image_path(main_gui: GPUImageView, path: str) -> None:
+    """Soft-delete one captured path if it still has a row in this view."""
+    from Imervue.gpu_image_view.view_state import resolve_loaded_index
+
+    index = resolve_loaded_index(main_gui.model.images, main_gui.current_index, path)
+    if index is not None:
+        _delete_in_viewer(main_gui, [index], from_tiles=main_gui.tile_grid_mode)
+
+
 def delete_selected_tiles(main_gui: GPUImageView) -> None:
     """Soft-delete selected paths that are still in the current view."""
     if not main_gui.selected_tiles:

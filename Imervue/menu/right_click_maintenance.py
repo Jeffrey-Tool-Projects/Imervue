@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QMenu
 from Imervue.multi_language.language_wrapper import language_wrapper
 import os
 from Imervue.gpu_image_view.actions.select import selected_in_view_order
+from Imervue.menu.right_click_target import menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -56,25 +57,27 @@ def _staging_tray_actions(main_gui: GPUImageView, menu: QMenu) -> None:
         return
     lang = language_wrapper.language_word_dict
     tray_menu = menu.addMenu(lang.get("staging_tray_title", "Staging Tray"))
-    add_action = tray_menu.addAction(
-        lang.get("staging_tray_add_selected", "Add selected tiles"),
-    )
-    add_action.triggered.connect(lambda: _add_to_staging_tray(main_gui))
+    target = menu_target(main_gui, menu)
+    if target.paths:
+        add_action = tray_menu.addAction(
+            lang.get("staging_tray_add_selected", "Add selected tiles"),
+        )
+        add_action.triggered.connect(
+            lambda: target.is_current(main_gui) and _add_to_staging_tray(main_gui, target.paths))
     open_action = tray_menu.addAction(
         lang.get("staging_tray_open", "Open Staging Tray"),
     )
     open_action.triggered.connect(lambda: _open_staging_tray(main_gui))
 
 
-def _add_to_staging_tray(main_gui: GPUImageView) -> None:
+def _add_to_staging_tray(main_gui: GPUImageView, paths: tuple[str, ...] | None = None) -> None:
     from Imervue.library import staging_tray
 
-    paths = selected_in_view_order(main_gui)
-    if not paths and main_gui.deep_zoom and main_gui.model.images:
-        paths = [main_gui.model.images[main_gui.current_index]]
+    if paths is None:
+        paths = tuple(selected_in_view_order(main_gui)) or menu_target(main_gui).paths
     if not paths:
         return
-    staging_tray.add_many(paths)
+    staging_tray.add_many(list(paths))
     if hasattr(main_gui.main_window, "toast"):
         lang = language_wrapper.language_word_dict
         main_gui.main_window.toast.success(

@@ -9,6 +9,7 @@ from Imervue.gpu_image_view.actions.compare_dialog import open_compare_dialog
 from Imervue.gpu_image_view.actions.slideshow import open_slideshow_dialog
 from Imervue.gpu_image_view.actions.select import switch_to_next_image
 from Imervue.gpu_image_view.actions.select import switch_to_previous_image
+from Imervue.menu.right_click_target import menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -37,24 +38,25 @@ def _compare_action(main_gui: GPUImageView, menu: QMenu):
 
 
 def switch_actions(main_gui: GPUImageView, menu: QMenu):
-    if main_gui.deep_zoom:
+    target = menu_target(main_gui, menu)
+    if target.has_pixels(main_gui):
         next_image_action = menu.addAction(
             language_wrapper.language_word_dict.get("right_click_menu_next_image")
         )
-        next_image_action.triggered.connect(lambda: switch_to_next_image(main_gui=main_gui))
+        next_image_action.triggered.connect(
+            lambda: target.has_pixels(main_gui) and switch_to_next_image(main_gui=main_gui))
         previous_image_action = menu.addAction(
             language_wrapper.language_word_dict.get("right_click_menu_previous_image")
         )
-        previous_image_action.triggered.connect(lambda: switch_to_previous_image(main_gui=main_gui))
+        previous_image_action.triggered.connect(
+            lambda: target.has_pixels(main_gui) and switch_to_previous_image(main_gui=main_gui))
 
 
 def go_to_parent_folder_action(main_gui: GPUImageView, menu: QMenu):
     images = main_gui.model.images
     if images:
-        current_path = None
-        if main_gui.deep_zoom and 0 <= main_gui.current_index < len(images):
-            current_path = images[main_gui.current_index]
-        elif main_gui.tile_grid_mode:
+        current_path = menu_target(main_gui, menu).path
+        if not current_path and main_gui.tile_grid_mode:
             current_path = images[0]
 
         if current_path:

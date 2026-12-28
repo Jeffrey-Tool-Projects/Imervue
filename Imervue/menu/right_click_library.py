@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from PySide6.QtWidgets import QMenu
 from Imervue.gui.tag_album_dialog import build_album_submenu
 from Imervue.gui.tag_album_dialog import build_tag_submenu
-from Imervue.image.info import get_image_info_at_pos
+from Imervue.image.info import build_image_info, get_image_info_at_pos
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.image.info import show_image_info_dialog
-from Imervue.menu.right_click_current import _current_image_path
+from Imervue.menu.right_click_target import bound_menu_target, menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -40,7 +41,13 @@ def _open_events(main_gui: GPUImageView):
 
 
 def image_info_action(main_gui: GPUImageView, local_pos, menu: QMenu):
-    info = get_image_info_at_pos(main_gui=main_gui, position=local_pos)
+    target = bound_menu_target(menu)
+    if target is None:
+        info = get_image_info_at_pos(main_gui=main_gui, position=local_pos)
+    elif target.path:
+        info = build_image_info(main_gui, Path(target.path))
+    else:
+        return
     if info:
         action = menu.addAction(
             language_wrapper.language_word_dict.get("right_click_menu_image_info")
@@ -53,7 +60,8 @@ def image_info(main_gui: GPUImageView, info):
 
 
 def _bookmark_action(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    target = menu_target(main_gui, menu)
+    path = target.path
     if not path:
         return
     lang = language_wrapper.language_word_dict
@@ -63,11 +71,12 @@ def _bookmark_action(main_gui: GPUImageView, menu: QMenu):
         action = menu.addAction(lang.get("bookmark_remove_current", "Remove Bookmark"))
     else:
         action = menu.addAction(lang.get("bookmark_add_current", "Add Bookmark"))
-    action.triggered.connect(lambda: main_gui._toggle_bookmark())
+    action.triggered.connect(
+        lambda: target.is_current(main_gui) and main_gui._toggle_bookmark(path=path))
 
 
 def _tag_album_actions(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    path = menu_target(main_gui, menu).path
     if not path:
         return
     build_tag_submenu(main_gui, path, menu)

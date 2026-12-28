@@ -291,6 +291,13 @@ folder-icon queries before enumeration to reduce competing disk work.
    shared process RAM cap and fair window quotas, independently of texture VRAM. Cancelled
    workers retain tickets until completion; stale identities and destroyed owners cannot
    deliver results. Refused promoted requests fall back to ordinary foreground loading.
+   The viewer resolves a context menu once, in `menu/right_click_target.py`.
+   A live selection wins. Otherwise mouse input uses the tile under the pointer
+   and keyboard input uses the visible focus ring. In zoom mode the source
+   follows the active photo. A hidden zoom decoder cannot supply grid actions.
+   Export uses the captured path. Delete and rotation verify the target again
+   when the user acts. A batch that reads the selection checks it first.
+   The popup releases its actions on close, including when a plugin raises.
 3. **Edit and delete** — single-image tool: `_open_<feature>()` in `menu/extra_tools_open_*.py` →
    `gui/<feature>_dialog.py` → `EffectWorker` (`gui/_apply_save.py`) → `image/<feature>.py` → saved
    copy. Modify tab: slider edits → `Recipe` (`image/recipe.py`) persisted by `image/recipe_store.py`.

@@ -8,6 +8,7 @@ from PySide6.QtCore import QThreadPool
 from Imervue.gpu_image_view.actions.keyboard_actions import copy_image_to_clipboard
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.gui.export_dialog import open_export_dialog
+from Imervue.menu.right_click_target import menu_target
 from functools import partial
 from Imervue.system.file_manager import reveal_or_warn
 from Imervue.system.wallpaper import set_desktop_wallpaper
@@ -18,36 +19,25 @@ if TYPE_CHECKING:
 
 
 def _current_image_path(main_gui: GPUImageView) -> str | None:
-    images = main_gui.model.images
-    if not images:
+    wall = getattr(main_gui, "tile_grid_mode", False)
+    if wall and len(getattr(main_gui, "selected_tiles", ()) or ()) > 1:
         return None
-    if getattr(main_gui, "_deep_zoom_error", None):
-        return main_gui._deep_zoom_error[0]
-    if main_gui.deep_zoom and 0 <= main_gui.current_index < len(images):
-        return images[main_gui.current_index]
-    if getattr(main_gui, "tile_grid_mode", False) and not getattr(main_gui, "selected_tiles", None):
-        # On the wall: the tile under the pointer (or the keyboard focus), the
-        # one the rating keys act on. Show in Explorer, Copy Path, Export and
-        # the rest used to be missing from a tile's menu.
-        from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
-        targets = resolve_cull_targets(main_gui)
-        return targets[0] if len(targets) == 1 else None
-    return None
+    error = getattr(main_gui, "_deep_zoom_error", None)
+    if error and not wall and main_gui.model.images:
+        return error[0]
+    return menu_target(main_gui).path
 
 
-def video_to_edit(main_gui: GPUImageView) -> str | None:
+def video_to_edit(main_gui: GPUImageView, menu: QMenu | None = None) -> str | None:
     """The video a right-click names: the one playing, or the video tile pointed at."""
     from Imervue.image.video_frames import is_video_path
-    path = _current_image_path(main_gui)
-    if path is None:
-        viewer_path = getattr(main_gui.main_window, "_viewer_current_path", None)
-        path = viewer_path() if callable(viewer_path) else None
+    path = menu_target(main_gui, menu).path
     return path if path and is_video_path(path) else None
 
 
 def _edit_video_action(main_gui: GPUImageView, menu: QMenu):
     """"Edit Video": open the video in the Video Edit tab (it was reachable only by the tab)."""
-    path = video_to_edit(main_gui)
+    path = video_to_edit(main_gui, menu)
     edit = getattr(main_gui.main_window, "edit_video", None)
     if path is None or edit is None:
         return
@@ -57,7 +47,7 @@ def _edit_video_action(main_gui: GPUImageView, menu: QMenu):
 
 
 def _show_in_explorer_action(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    path = menu_target(main_gui, menu).path
     if not path:
         return
 
@@ -67,7 +57,7 @@ def _show_in_explorer_action(main_gui: GPUImageView, menu: QMenu):
 
 
 def _copy_path_action(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    path = menu_target(main_gui, menu).path
     if not path:
         return
 
@@ -85,24 +75,26 @@ def _copy_path_action(main_gui: GPUImageView, menu: QMenu):
 
 
 def _copy_image_action(main_gui: GPUImageView, menu: QMenu):
-    if not main_gui.deep_zoom:
+    target = menu_target(main_gui, menu)
+    if not target.has_pixels(main_gui):
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(lang.get("right_click_copy_image", "Copy Image"))
-    action.triggered.connect(lambda: copy_image_to_clipboard(main_gui))
+    action.triggered.connect(
+        lambda: target.has_pixels(main_gui) and copy_image_to_clipboard(main_gui))
 
 
 def _export_action(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    path = menu_target(main_gui, menu).path
     if not path:
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(lang.get("right_click_export", "Export / Save As..."))
-    action.triggered.connect(lambda: open_export_dialog(main_gui))
+    action.triggered.connect(lambda: open_export_dialog(main_gui, source_path=path))
 
 
 def _set_wallpaper_action(main_gui: GPUImageView, menu: QMenu):
-    path = _current_image_path(main_gui)
+    path = menu_target(main_gui, menu).path
     if not path:
         return
 
@@ -115,11 +107,12 @@ def _set_wallpaper_action(main_gui: GPUImageView, menu: QMenu):
 
 
 def _ocr_action(main_gui: GPUImageView, menu: QMenu):
-    if not main_gui.deep_zoom:
+    target = menu_target(main_gui, menu)
+    if not target.has_pixels(main_gui):
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(lang.get("ocr_extract", "Extract Text (OCR)"))
-    action.triggered.connect(lambda: _open_ocr(main_gui))
+    action.triggered.connect(lambda: target.has_pixels(main_gui) and _open_ocr(main_gui))
 
 
 def _open_ocr(main_gui: GPUImageView):

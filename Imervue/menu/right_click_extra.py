@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QMenu
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.menu.right_click_target import menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -11,25 +12,27 @@ if TYPE_CHECKING:
 
 
 def _extra_tools_submenu(main_gui: GPUImageView, menu: QMenu):
+    target = menu_target(main_gui, menu)
     lang = language_wrapper.language_word_dict
     extra_menu = menu.addMenu(lang.get("extra_tools_menu", "Extra Tools"))
 
     # 批次格式轉換
     if main_gui.model.images:
         action = extra_menu.addAction(lang.get("batch_convert_title", "Batch Format Conversion"))
-        action.triggered.connect(lambda: _do_batch_convert(main_gui))
+        action.triggered.connect(
+            lambda: target.matches_selection(main_gui) and _do_batch_convert(main_gui))
 
     # AI 圖片放大 — single image
-    if main_gui.deep_zoom:
-        images = main_gui.model.images
-        if images and 0 <= main_gui.current_index < len(images):
-            path = images[main_gui.current_index]
-            action = extra_menu.addAction(lang.get("upscale_quick", "AI Upscale — Current Image"))
-            action.triggered.connect(lambda: _do_upscale_single(main_gui, path))
+    path = target.path
+    if path and target.has_pixels(main_gui):
+        action = extra_menu.addAction(lang.get("upscale_quick", "AI Upscale — Current Image"))
+        action.triggered.connect(
+            lambda: target.has_pixels(main_gui) and _do_upscale_single(main_gui, path))
     # AI 圖片放大 — batch
-    if main_gui.tile_grid_mode and main_gui.tile_selection_mode and main_gui.selected_tiles:
+    if target.source == "selection":
         action = extra_menu.addAction(lang.get("upscale_batch", "AI Upscale — Selected Images"))
-        action.triggered.connect(lambda: _do_upscale_batch(main_gui))
+        action.triggered.connect(
+            lambda: target.matches_selection(main_gui) and _do_upscale_batch(main_gui))
 
     # 重複圖片偵測
     if main_gui.model.images:

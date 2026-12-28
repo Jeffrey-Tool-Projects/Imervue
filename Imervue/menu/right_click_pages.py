@@ -8,6 +8,7 @@ from Imervue.multi_language.language_wrapper import language_wrapper
 import logging
 from Imervue.gpu_image_view.actions.select import selected_in_view_order
 from Imervue.menu.right_click_current import _current_image_path
+from Imervue.menu.right_click_target import menu_target
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -15,20 +16,22 @@ if TYPE_CHECKING:
 
 
 def _split_pages_action(main_gui: GPUImageView, menu: QMenu):
-    if not main_gui.deep_zoom:
+    target = menu_target(main_gui, menu)
+    if not target.has_pixels(main_gui):
         return
     lang = language_wrapper.language_word_dict
     action = menu.addAction(lang.get("multipage_split", "Split Pages…"))
-    action.triggered.connect(lambda: _split_multipage(main_gui))
+    action.triggered.connect(
+        lambda: target.has_pixels(main_gui) and _split_multipage(main_gui, target.path))
 
 
-def _split_multipage(main_gui: GPUImageView) -> None:
+def _split_multipage(main_gui: GPUImageView, path: str | None = None) -> None:
     from PySide6.QtWidgets import QFileDialog
     from PIL import Image
     from Imervue.image.multipage import page_count, split_multipage
     from Imervue.image.read_errors import IMAGE_READ_ERRORS
 
-    path = _current_image_path(main_gui)
+    path = path or _current_image_path(main_gui)
     if not path:
         return
     lang = language_wrapper.language_word_dict

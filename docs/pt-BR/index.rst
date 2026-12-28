@@ -261,6 +261,8 @@ Modo de Grade de Miniaturas
 Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas. O nome do arquivo fica
 embaixo de cada foto.
 
+Clique com o botão direito em uma miniatura para abrir o menu da foto. Pelo teclado, mova o foco para a foto e pressione Shift + F10. Se já houver fotos selecionadas, o menu se aplicará à seleção nos dois casos.
+
 Você já pode ver as fotos enquanto o Imervue examina uma pasta grande. Quando novas fotos aparecem ou você restaura fotos, a grade prioriza as miniaturas visíveis e mantém os carregamentos em andamento. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.
 
 Se você excluir outras fotos na árvore de arquivos, a foto exibida ou em carregamento e o foco do teclado na grade serão mantidos. Se excluir a foto aberta, a próxima foto disponível será aberta. No fim da lista, será aberta a anterior. Ao excluir a última foto, a reprodução para e a grade fica vazia.
