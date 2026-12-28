@@ -68,12 +68,12 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,007 | 186,093 |
+| `tests/` | 1,009 | 186,691 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,641 |
 | `Imervue/gui/` | 278 | 44,233 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,681 |
-| `Imervue/multi_language/` | 9 | 18,433 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 95 | 15,700 |
+| `Imervue/multi_language/` | 9 | 18,478 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
 | `Imervue/menu/` | 27 | 4,440 |
@@ -83,15 +83,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
-| `Imervue/video_edit/` | 10 | 2,301 |
-| `plugins/`（19 個外掛） | 94 | 17,136 |
+| `Imervue/video_edit/` | 12 | 2,733 |
+| `plugins/`（19 個外掛） | 94 | 17,145 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,133** | **382,558** |
+| **總計** | **2,137** | **383,661** |
 
-其中 `Imervue/` 套件本身 1012 檔 / 175,379 行。
+其中 `Imervue/` 套件本身 1014 檔 / 175,875 行。
 
-測試碼與產品碼比約 **0.97 : 1**（186,093 vs 192,515 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.97 : 1**（186,691 vs 193,020 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -310,11 +310,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3626 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3583 | 繁體中文 |
-| `chinese.py` | 3583 | 簡體中文 |
-| `japanese.py` | 3598 | 日文 |
-| `korean.py` | 3603 | 韓文 |
+| `english.py` | 3635 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3592 | 繁體中文 |
+| `chinese.py` | 3592 | 簡體中文 |
+| `japanese.py` | 3607 | 日文 |
+| `korean.py` | 3612 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -504,7 +504,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `overlay_inspect.py` | 174 | `OverlayInspectMixin`：像素格線與 hover RGB HUD、deep zoom 與圖磚牆放大鏡、橡皮筋縮放框 |
 | `overlay_filmstrip.py` | 141 | `OverlayFilmstripMixin`：底部 filmstrip（縮圖 pixmap 快取、缺圖時要求縮圖）、載入中低解析預覽與「Loading…」膠囊、載入失敗面板 |
 | `overlay_style.py` | 26 | 疊層共用的字型與顏色常數，以及 numpy RGBA → `QPixmap` 轉換 |
-| `video_player.py` | 491 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
+| `video_player.py` | 510 | `VideoPlayerOverlay`：deep zoom 開影片時蓋在 GL 檢視器上的 QtMultimedia 播放器，影片編輯分頁也嵌入同一個類別當預覽（`QMediaPlayer` + `QAudioOutput` + `QVideoSink`）；每個解碼影格以 `toImage` 轉成 `QImage` 後 letterbox 繪製（不用 `QVideoWidget`，避免原生子視窗疊在 `QOpenGLWidget` 上），底部控制列有播放／暫停、可點擊跳轉的進度列、時間、靜音、音量、速度、循環；第一個影格到之前與播放失敗時不蓋住封面影格，失敗只畫原因。自身與所有控制項 `NoFocus`，鍵盤留給檢視器；點擊播放／暫停、雙擊全螢幕、滾輪調音量；音量／靜音／循環存在 `user_setting_dict["video_player"]`，剪輯預覽可停用寫回及內建時間顯示。等 Qt 媒體可定位時才執行最後一次跳轉；`stop` 清空 source 以釋放檔案（才能刪除／改名）；`open(autoplay=False)` 停在暫停狀態以解出第一張影格；找不到 multimedia 後端（`isAvailable()` 為 False，Qt 不會發 `errorOccurred`）時直接顯示原因；對外的 `position_changed`／`duration_changed`（經 slot 轉送：qint64 訊號不能直接接 `Signal(int)`）、`seek`、`position_ms`、`duration_ms`、`current_frame`、`is_playing` 給影片編輯分頁用 |
 | `video_playback.py` | 138 | 影片播放器的純運算：時間碼、跳轉與速度階梯（`PLAYBACK_RATES` 0.25×–4×）、滾輪音量、letterbox 矩形、`player_is_stale` 判斷、`VideoPlayerPrefs`（`to_dict`／`from_dict`，壞值退回預設） |
 | `tile_badges.py` | 134 | 圖磚徽章繪製（隨 UI 縮放）：pick ✓／reject ✕ 徽章（reject 調暗）、附首字母的色彩標籤條、收藏、書籤、星等、堆疊數、日期、影片播放圓鈕（純 `QPainter`，不需 GL） |
 | `texture_upload.py` | 162 | 統一 RGBA 材質上傳（含 RGB→RGBA padding） |
@@ -1176,20 +1176,22 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ### 6.20 `Imervue/video_edit/`
 
-影片編輯分頁（主分頁 3，Paint 之後）。把一段影片切成有順序的片段，套用變速、旋轉、翻轉、縮放、影格率、品質、音量、淡入淡出後用 ffmpeg 一次匯出。純邏輯與 Qt 殼分開：`project.py`、`ffmpeg_command.py` 不 import Qt。ffmpeg 一律在 QThread 上跑，GUI 執行緒不等子行程。
+影片編輯分頁（主分頁 3，Paint 之後）。把一段影片切成有順序的片段，套用變速、旋轉、翻轉、縮放、影格率、品質、音量、淡入淡出後用 ffmpeg 一次匯出。純邏輯與 Qt 殼分開：`project.py`、`ffmpeg_command.py`、`preview_plan.py` 不 import Qt。ffmpeg 一律在 QThread 上跑，GUI 執行緒不等子行程。
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__init__.py` | 7 | 套件說明 |
 | `project.py` | 256 | 純資料：`Segment`（`[start_ms, end_ms)`，`to_dict`／`from_dict`）、`make_segment`（任一順序、夾在影片長度內、短於 `MIN_SEGMENT_MS` 給 `None`）、`whole_video`、`split_segments`、`move_segment`、`remove_segment`、`duplicate_segment`、`segment_index_at`（重疊時優先選取的片段）、`total_duration_ms`；`VideoExportSettings`（格式 MP4／WebM／GIF／M4A、速度、旋轉、翻轉、高度、影格率、品質、靜音、音量、淡入淡出；`from_dict` 逐欄驗證，布林只收真的 bool），存在 `user_setting_dict["video_edit"]`；時間軸像素換算 `ms_to_x`／`x_to_ms`、`format_time_ms` |
-| `ffmpeg_command.py` | 315 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（音訊依時間戳補靜音，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
-| `workers.py` | 294 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`、登記到 Background Jobs 並可從面板取消；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功且未取消才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 最多嘗試 5 次，每次先檢查是否取消（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；由工作執行緒回收子程序）；兩者共用 `_FfmpegWorker`：`abort`／`requestInterruption` 記錄取消並中斷子程序，啟動前後都檢查旗標，即使進度管線沒有新資料也能停止；Windows 以 `CREATE_NO_WINDOW` 啟動 |
+| `ffmpeg_command.py` | 341 | 純函式（另有 `same_file`、各格式的 muxer `MUXERS`、速度比較用容差的 `changes_speed`）：`export_command` 組出一次 ffmpeg 執行（音訊依時間戳補靜音，各片段 `split`＋`trim`／`atrim` → 影音共同 `concat` → `setpts`／`atempo` 鏈（每個 0.5–2.0）、`transpose`／翻轉、`scale`（不放大、高度取偶數）、`fps`、`fade`／`afade`（各不超過一半長度）、`volume`，MP4／WebM 補偶數尺寸與 yuv420p，GIF 走 `palettegen`／`paletteuse`），`check_exportable` 先擋下無片段、無畫面、靜音的純音訊；`parse_probe` 讀 `ffmpeg -i` 的 stderr（長度、尺寸、fps、有無音訊）；預覽從整秒開始讀取所需範圍，分流前先縮小畫面，依旋轉角度控制成片最大尺寸為 854×480。`progress_fraction` 讀 `-progress` 的 `out_time_us`（`out_time_ms` 其實也是微秒）；`snapshot_name` |
+| `workers.py` | 307 | `ProbeWorker`（`ffmpeg -i`，30 s 逾時）、`FfmpegExportWorker`（匯出共用基底，`_run_ffmpeg(command, drive)`；`ExportWorker` 與 Paint 的 `TimelapseExportWorker` 繼承；帶 `JobState`，正式匯出會登記到 Background Jobs 並可從面板取消，預覽由對話框管理；stdout 讀進度、stderr 寫暫存檔以免管線塞滿；輸出先寫到目標旁、**不帶影片副檔名**的 `.<name>.<hex>.part`（帶 `.mp4` 的話瀏覽器會把它列進縮圖牆、打開來做縮圖而鎖住檔案），格式改由 `-f` 指定；ffmpeg 成功且未取消才由 `move_into_place` 以 `os.replace` 蓋上去，`PermissionError` 最多嘗試 5 次，每次先檢查是否取消（防毒或索引器剛寫完會短暫占用），仍鎖住就回報 `TARGET_LOCKED`；失敗或取消就刪掉暫存檔；`run()` 最後有記 log 的廣泛處理，一定發出 `done`；由工作執行緒回收子程序）；兩者共用 `_FfmpegWorker`：`abort`／`requestInterruption` 記錄取消並中斷子程序，啟動前後都檢查旗標，即使進度管線沒有新資料也能停止；Windows 以 `CREATE_NO_WINDOW` 啟動 |
 | `timeline_widget.py` | 137 | `TimelineWidget`：畫整段來源、保留的片段（編號、選取框，選取的片段畫在最上層）、入點／出點與其間範圍、播放頭，軌道與播放頭取自 palette；點擊或拖曳發出 `seek_requested(ms)` |
 | `settings_panel.py` | 179 | `data_combo`／`select_data`（下拉選單共用，縮時對話框也用）、`VideoSettingsPanel`：輸出設定表單，欄位過長時折行，每次修改發出 `changed(VideoExportSettings)`；依格式停用用不到的控制項（GIF 無聲音、M4A 無畫面） |
 | `cut_lists.py` | 68 | 依來源影片保存剪輯清單（`user_setting_dict["video_cut_lists"]`，比對檔案大小與修改時間，最多 50 部；`remember_cut_list`、`remembered_cut_list`） |
 | `trim_dialog.py` | 99 | `TrimDialog`：雙擊或按 T 修剪選取的片段。`parse_time_ms` 以整數解析秒數或時間碼，也能帶入現有入點與出點，依影片長度及最短片段長度驗證 |
+| `preview_plan.py` | 92 | `output_timeline` 累計片段長度後才依倍速取整，`preview_plan` 把成片時間映射回原片範圍，保留片段順序與重複區段。可預覽完整剪輯或指定位置附近 30 秒，碰到淡入淡出會延伸到片頭或片尾。GIF 用靜音 MP4 模擬影格率，M4A 僅含聲音 |
+| `preview_dialog.py` | 279 | `EditPreviewDialog` 以獨立播放器試播剪輯，可跳至接點前 2 秒或片尾前 5 秒。拖曳時只處理最後的位置，已產生的區間可直接定位。`_PreviewWorker` 共用匯出流程，關閉時由對話框或取消工作的背景執行緒清除暫存檔 |
 | `segment_history.py` | 53 | `SegmentHistory`：剪輯清單的 undo／redo（最多 100 個 `CutListState`，包含片段、是否為初始清單與選取列，重複不記，新編輯清掉 redo） |
-| `workspace.py` | 893 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；切換影片或 `shutdown` 時中止舊工作，僅接受目前工作發出的結果和進度，`retire_workers` 在背景等候尚未退出的執行緒 |
+| `workspace.py` | 915 | `VideoEditWorkspace`（沒有影片時以 `WorkspaceWelcome` 卡片提供開啟方式；`export_progress` 訊號；匯出完成以視窗 toast 告知並附「在資料夾中顯示」；Ctrl+Z／Ctrl+Y 復原剪輯清單；有編輯時開另一支影片先詢問；拒絕匯出到正在編輯的原始影片：它也開在預覽裡，Windows 不能覆蓋）：預覽（嵌入 `VideoPlayerOverlay`）、時間軸、操作鈕（`_ActionRow` 依內容寬度換行，開啟／使用檢視器的影片／存畫面；入點／出點／加入／分割）、片段清單（原位修剪、複製到下一列、上下移、移除、整段影片），取消反白即停用片段操作，右欄依控制項最小寬度調整、輸出設定、固定匯出區（預覽剪輯、匯出、進度、取消、在資料夾中顯示），取得媒體資訊前與匯出中共用按鈕與快捷鍵的編輯限制；第一個加入的入點–出點取代預設的整段影片，之後累加；快捷鍵 Space、I、O、A、S、T、D、P、Delete、←／→（一格）、Shift+←／→（5 秒），`WidgetWithChildrenShortcut`；切換影片或 `shutdown` 時中止舊工作，僅接受目前工作發出的結果和進度，`retire_workers` 在背景等候尚未退出的執行緒 |
 
 ## 7. `plugins/` 外掛實作
 
@@ -1203,7 +1205,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 外掛 | 檔案/行數 | 功用 | 重量級相依 |
 | --- | --- | --- | --- |
 | `safety_review` | 27 / 5,094 | NSFW 偵測與馬賽克（僅生殖器與肛門，**絕不處理乳頭/胸部**）。含手動編輯器、YOLO 資料集匯出、fine-tune 腳本；對話框以 `_dialogs.py` 為對外匯入位置（擁有 Scan All 介面），其餘拆到 `_dialogs_common.py`（`_ensure_deps` 依賴閘門、時間／摘要格式、檢視器重載、`_WorkerHostMixin` 收尾）、`_dialogs_widgets.py`（模式／樣式／範圍／類別設定列與 `_SettingsDialogBase`）、`_dialogs_scan_run.py`（Scan All 鎖定、建 worker、進度與摘要 mixin）、`_dialogs_single.py`／`_dialogs_batch.py`（單張／批次對話框）；手動編輯器 `_manual_dialog.py`（對話框與 `_DetectWorker`）另拆 `_manual_dialog_canvas.py`（畫布狀態與繪製）、`_manual_dialog_input.py`（滑鼠／鍵盤編輯 mixin）、`_manual_dialog_actions.py`（資料集資料夾、YOLO 匯出與套用 mixin）；打碼幾何與繪製集中在 `_censor_core.py`，App 內偵測與凍結環境的 `_runner.py`（以同層檔案載入）共用；`_runner.py` 的 argv 解析在 `_runner_args.py`、批次逐張記帳（輸出路徑、形狀重試/降級、失敗資料夾與 `censor_failed.log`）在 `_runner_batch.py`，同樣以同層檔案載入並由 `_runner` 再匯出；`_workers.py` 留 App 內 `_SingleWorker` / `_BatchWorker` 並再匯出全部 worker 名稱，輸出/失敗路徑在 `_workers_paths.py`，凍結環境的子行程 worker（固定 argv、無 shell，讀 stdout 協定）在 `_workers_subprocess.py`；NudeNet 偵測器一律包成 `_AnyPathDetector`（先 `np.fromfile` + `cv2.imdecode` 解碼再交給它，Windows 上路徑含非 ASCII 字元也讀得到）；存檔一律走 `_censor_core._save_as`（`.tmp` + `os.replace`，覆寫原檔模式失敗也不毀原圖） | nudenet, ultralytics, huggingface_hub |
-| `spanish_translation` | 3 / 2,301 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
+| `spanish_translation` | 3 / 2,332 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
 | `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |

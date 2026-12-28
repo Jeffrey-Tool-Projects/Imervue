@@ -71,6 +71,21 @@ def test_prefs_load_from_settings(qapp):
         widget.deleteLater()
 
 
+def test_temporary_player_respects_initial_preferences_but_keeps_changes_local(qapp, _no_disk_save):
+    saved = {"volume": 0.25, "muted": True, "loop": False}
+    user_setting_dict[SETTINGS_KEY] = saved.copy()
+    widget = VideoPlayerOverlay(remember_preferences=False)
+    try:
+        assert widget.prefs == VideoPlayerPrefs(0.25, True, False)
+        widget.set_volume(0.5)
+        widget.set_loop(True)
+        assert widget.prefs == VideoPlayerPrefs(0.5, False, True)
+        assert user_setting_dict[SETTINGS_KEY] == saved and not _no_disk_save
+    finally:
+        widget.shutdown()
+        widget.deleteLater()
+
+
 def test_open_shows_and_stop_releases(overlay, tmp_path):
     clip = tmp_path / "clip.mp4"
     clip.write_bytes(b"")
@@ -280,6 +295,38 @@ def test_idle_player_reports_nothing_and_ignores_seeks(overlay):
     assert overlay.current_frame() is None
     overlay.seek(500)
     assert overlay._player.position() == 0                       # noqa: SLF001
+
+
+def test_a_seek_immediately_after_open_lands_on_the_latest_request(overlay, sample_video_clip,
+                                                                   pump_until):
+    overlay._audio.setMuted(True)
+    overlay.open(sample_video_clip, autoplay=False)
+    overlay.seek(200)
+    overlay.seek(1400)
+    assert pump_until(lambda: overlay.current_frame() is not None and overlay.duration_ms() > 0)
+    assert overlay.position_ms() == pytest.approx(1400, abs=50)
+    assert not overlay.is_playing
+
+
+def test_relative_seek_while_opening_starts_at_the_pending_request(
+        overlay, sample_video_clip, pump_until):
+    overlay.open(sample_video_clip, autoplay=False)
+    overlay.seek(1500)
+    overlay.seek_by(-250)
+    assert pump_until(lambda: overlay.current_frame() is not None)
+    assert overlay.position_ms() == pytest.approx(1250, abs=50)
+
+
+@pytest.mark.parametrize("stop", [True, False])
+def test_a_seek_does_not_leak_into_a_reopened_file(overlay, sample_video_clip, stop, pump_until):
+    overlay._audio.setMuted(True)
+    overlay.open(sample_video_clip, autoplay=False)
+    overlay.seek(1400)
+    if stop:
+        overlay.stop()
+    overlay.open(sample_video_clip, autoplay=False)
+    assert pump_until(lambda: overlay.current_frame() is not None)
+    assert overlay.position_ms() < 100
 
 
 def test_position_and_duration_signals_carry_ints(overlay):

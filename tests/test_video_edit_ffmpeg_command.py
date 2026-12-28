@@ -185,6 +185,64 @@ def test_export_command_shape():
     assert "-vn" in command
 
 
+def test_preview_seeks_to_late_footage_and_reduces_the_picture_before_splitting():
+    cuts = (Segment(3_611_000, 3_612_000), Segment(3_600_101, 3_602_000))
+    settings = VideoExportSettings(height=480, rotation=90, quality="low")
+    args = ("ff", "in.mp4", "out.mp4", cuts, settings, _AV)
+    full = fc.export_command(*args)
+    assert "-ss" not in full and "3600.101" in full[full.index("-filter_complex") + 1]
+    preview = fc.export_command(*args, preview=True)
+    assert preview.index("-ss") < preview.index("-i")
+    assert preview[preview.index("-ss") + 1] == "3600.000"
+    assert preview[preview.index("-t") + 1] == "12.000"
+    graph = preview[preview.index("-filter_complex") + 1]
+    assert graph.index("scale=") < graph.index("split=2")
+    assert "trim=start=11.000:end=12.000" in graph and "trim=start=0.101:end=2.000" in graph
+    assert "atrim=start=0.101:end=2.000" in graph and "transpose=1" in graph
+    assert preview[preview.index("-preset") + 1] == "veryfast"
+
+
+@pytest.mark.parametrize(("rotation", "height", "expected"), [
+    (0, 480, (854, 214)), (90, 480, (120, 480)), (0, 120, (480, 120)),
+])
+def test_preview_bounds_the_picture_and_keeps_sound_and_timing(
+        sample_video_clip, tmp_path, rotation, height, expected):
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    source = str(tmp_path / "wide.mp4")
+    output = str(tmp_path / "preview.mp4")
+    wide = _run([ffmpeg, "-i", sample_video_clip, "-vf", "scale=1200:300,setsar=1", source])
+    assert wide.returncode == 0, wide.stderr
+    settings = VideoExportSettings(rotation=rotation, height=height)
+    cuts = (Segment(1440, 1800), Segment(200, 640), Segment(1440, 1800))
+    result = _run(fc.export_command(ffmpeg, source, output, cuts, settings, _probe(source),
+                                    preview=True))
+    assert result.returncode == 0, result.stderr
+    probe = _probe(output)
+    assert (probe.width, probe.height) == expected
+    assert probe.duration_ms == pytest.approx(1160, abs=70)
+    assert probe.has_audio
+
+
+def test_audio_preview_preserves_initial_silence_when_seeking(sample_video_clip, tmp_path):
+    from Imervue.image.video_frames import find_ffmpeg
+    ffmpeg = find_ffmpeg()
+    source = str(tmp_path / "delayed.mp4")
+    output = str(tmp_path / "preview.m4a")
+    generated = _run([ffmpeg, "-i", sample_video_clip, "-itsoffset", "1", "-i",
+                      sample_video_clip, "-map", "0:v", "-map", "1:a", "-c", "copy", source])
+    assert generated.returncode == 0, generated.stderr
+    cuts = (Segment(500, 1500),)
+    result = _run(fc.export_command(ffmpeg, source, output, cuts, VideoExportSettings(fmt="m4a"),
+                                    _probe(source), preview=True))
+    assert result.returncode == 0, result.stderr
+    assert not _probe(output).has_video
+    decoded = _run([ffmpeg, "-i", output, "-af", "silencedetect=noise=-45dB:d=0.1",
+                    "-vn", "-f", "null", "-"])
+    onsets = re.findall(r"silence_end: ([0-9.]+)", decoded.stderr)
+    assert [float(t) for t in onsets] == pytest.approx([0.5], abs=0.06)
+
+
 @pytest.mark.parametrize(("line", "fraction"), [
     ("out_time_us=1000000", 0.5),
     ("out_time_ms=500000\n", 0.25),

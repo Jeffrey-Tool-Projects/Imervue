@@ -1909,6 +1909,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   **Segments** verschiebt sie (``Up`` / ``Down``), entfernt sie oder stellt sie wieder her
   (``Whole Video``), und der Export fügt sie in Listenreihenfolge zusammen. Die Schnittliste wird pro Video gespeichert und kehrt zurück, wenn dieselbe, unveränderte Datei erneut geöffnet wird; ``Whole Video`` fängt neu an.
 * Ein Doppelklick auf ein Segment oder ``Trim…`` ändert Anfang und Ende, ohne das Segment zu verschieben. Geben Sie Sekunden oder einen Zeitcode wie ``1:02.350`` ein oder übernehmen Sie die Marken mit ``Use In–Out``. Lassen Sie mindestens 100 ms stehen. ``Duplicate`` fügt die Kopie direkt nach der ausgewählten Zeile ein. Bei Überlappungen hat das ausgewählte Segment beim Teilen Vorrang.
+* ``Preview Edit…`` (``P``) spielt die Segmente in Ausgabereihenfolge mit den gewählten Einstellungen für Tempo, Bild und Ton ab. Die nummerierte Zeitleiste zeigt den gesamten Schnitt. Klicken Sie auf eine Stelle oder wählen Sie unter ``Jump to`` einen Übergang, um zwei Sekunden davor zu starten. Bei längeren Videos umfasst die Vorschau zunächst 30 Sekunden und schließt angeschnittene Blenden vollständig ein. Klicken Sie auf eine andere Stelle oder wählen Sie ``Preview Full Edit``. Die Vorschau nutzt eine temporäre MP4-Datei mit bis zu 854 × 480 Pixeln oder eine M4A-Datei für reinen Ton. Bei GIFs sehen Sie die Abfolge ohne Ton vor der Palettenumwandlung. Schließen beendet die Vorbereitung und löscht die Vorschau.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (mit erzeugter Palette) oder nur
   Audio (M4A); Geschwindigkeit 0,25×–4× (der Ton behält seine Tonhöhe), Drehen um 90° / 180° /
   270°, Spiegeln, Auflösung (nie vergrößert), Bildrate, Qualität, Ton entfernen, Lautstärke
@@ -3318,6 +3319,8 @@ Video Edit
      - Das ausgewählte Segment kürzen
    * - ``D``
      - Das ausgewählte Segment duplizieren
+   * - ``P``
+     - Schnitt in Ausgabereihenfolge abspielen
    * - ``Delete``
      - Das ausgewählte Segment entfernen; ``Ctrl + Z`` / ``Ctrl + Y`` machen jede Änderung der Schnittliste rückgängig bzw. wiederholen sie, und ein anderes Video zu öffnen fragt, bevor die erstellten Segmente verworfen werden
    * - ``Left`` / ``Right``

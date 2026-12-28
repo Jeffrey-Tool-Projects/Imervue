@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from Imervue.video_edit.project import (
     FORMAT_GIF,
@@ -26,8 +26,10 @@ from Imervue.video_edit.project import (
 # atempo accepts 0.5 to 2.0 per filter; other speeds chain several.
 _ATEMPO_MIN = 0.5
 _ATEMPO_MAX = 2.0
-_GIF_DEFAULT_FPS = 15
-_MS_PER_S = 1000.0
+GIF_DEFAULT_FPS = 15
+PREVIEW_HEIGHT = 480
+_PREVIEW_WIDTH = 854
+_MS_PER_S = 1000
 _US_PER_S = 1_000_000.0
 # libx264 and VP9 with 4:2:0 chroma need an even width and height.
 _EVEN_SIZE = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
@@ -153,7 +155,7 @@ def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]
     if settings.height:
         # Never enlarge, and keep the height even for the 4:2:0 encoders.
         filters.append(f"scale=-2:'trunc(min({settings.height},ih)/2)*2':flags=lanczos")
-    fps = settings.fps or (_GIF_DEFAULT_FPS if settings.fmt == FORMAT_GIF else 0)
+    fps = settings.fps or (GIF_DEFAULT_FPS if settings.fmt == FORMAT_GIF else 0)
     if fps:
         filters.append(f"fps={fps}")
     filters += _fades("fade", settings, duration_s)
@@ -174,7 +176,7 @@ def _seconds(ms: int) -> str:
     return f"{ms / _MS_PER_S:.3f}"
 
 
-def _trimmed(stream: str, segments: tuple[Segment, ...]) -> list[str]:
+def _trimmed(stream: str, segments: tuple[Segment, ...], scale: str = "") -> list[str]:
     """Cut each stream relative to the selected time, including any initial silence."""
     audio = stream == "a"
     prefix = "a" if audio else ""
@@ -185,6 +187,9 @@ def _trimmed(stream: str, segments: tuple[Segment, ...]) -> list[str]:
         end = _seconds(max(segment.end_ms for segment in segments))
         parts.append(f"[0:a]aresample=async=1:first_pts=0,apad=whole_dur={end}[aligned]")
         source = "[aligned]"
+    elif scale:
+        parts.append(f"[0:v]{scale}[small]")
+        source = "[small]"
     if count > 1:
         parts.append(f"{source}{prefix}split={count}"
                      + "".join(f"[{stream}in{i}]" for i in range(count)))
@@ -196,10 +201,10 @@ def _trimmed(stream: str, segments: tuple[Segment, ...]) -> list[str]:
     return parts
 
 
-def _joined(segments: tuple[Segment, ...], video: bool, audio: bool) -> list[str]:
+def _joined(segments: tuple[Segment, ...], video: bool, audio: bool, scale: str) -> list[str]:
     """Join picture and sound together so rounding to frame boundaries cannot accumulate drift."""
     streams = ("v" if video else "") + ("a" if audio else "")
-    parts = [part for stream in streams for part in _trimmed(stream, segments)]
+    parts = [part for stream in streams for part in _trimmed(stream, segments, scale)]
     inputs = "".join(f"[{stream}{i}]" for i in range(len(segments)) for stream in streams)
     outputs = "".join(f"[{stream}cat]" for stream in streams)
     parts.append(f"{inputs}concat=n={len(segments)}:v={int(video)}:a={int(audio)}{outputs}")
@@ -212,12 +217,24 @@ def _chain(parts: list[str], label: str, filters: list[str], out: str) -> None:
     parts.append(f"{label}{','.join(filters) or null}{out}")
 
 
+def _preview_scale(settings: VideoExportSettings) -> str:
+    """Reduce frames before ffmpeg queues them for a later, out-of-order cut."""
+    width, height = _PREVIEW_WIDTH, min(settings.height or PREVIEW_HEIGHT, PREVIEW_HEIGHT)
+    if settings.rotation in (90, 270):
+        width, height = height, width
+    return (f"scale='min({width},iw)':'min({height},ih)':force_original_aspect_ratio=decrease:"
+            "force_divisible_by=2:flags=bilinear")
+
+
 def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSettings,
-                       has_audio: bool) -> tuple[str, list[str]]:
+                       has_audio: bool, *, preview: bool = False) -> tuple[str, list[str]]:
     """The ``-filter_complex`` graph and the ``-map`` labels of its outputs."""
     duration_s = output_duration_s(segments, settings.speed)
     audio = settings.keeps_audio(has_audio)
-    parts = _joined(segments, settings.has_video, audio)
+    scale = _preview_scale(settings) if preview and settings.has_video else ""
+    parts = _joined(segments, settings.has_video, audio, scale)
+    if scale:
+        settings = replace(settings, height=0)
     maps: list[str] = []
     if settings.has_video:
         label = "[vcat]"
@@ -235,12 +252,13 @@ def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSetti
     return ";".join(parts), maps
 
 
-def encoder_args(settings: VideoExportSettings, has_audio: bool) -> list[str]:
+def encoder_args(settings: VideoExportSettings, has_audio: bool, *,
+                 preview: bool = False) -> list[str]:
     """Codec and container options for the output format."""
     audio = settings.keeps_audio(has_audio)
     bitrate = _AUDIO_BITRATE[settings.quality]
     if settings.fmt == FORMAT_MP4:
-        args = ["-c:v", "libx264", "-preset", "medium",
+        args = ["-c:v", "libx264", "-preset", "veryfast" if preview else "medium",
                 "-crf", str(_CRF[FORMAT_MP4][settings.quality])]
         if audio:
             args += ["-c:a", "aac", "-b:a", bitrate]
@@ -266,17 +284,25 @@ def check_exportable(segments: tuple[Segment, ...], settings: VideoExportSetting
 
 
 def export_command(ffmpeg: str, source: str, output: str, segments: tuple[Segment, ...],
-                   settings: VideoExportSettings, probe: ProbeResult) -> list[str]:
+                   settings: VideoExportSettings, probe: ProbeResult, *,
+                   preview: bool = False) -> list[str]:
     """The whole ffmpeg command line of one export; see :func:`check_exportable`."""
     check_exportable(segments, settings, probe)
-    graph, maps = build_filter_graph(segments, settings, probe.has_audio)
-    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats",
-               "-i", source, "-filter_complex", graph]
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats"]
+    if preview:
+        # Seek on a whole second. The trim filters then cut on the original audio sample grid.
+        start = min(cut.start_ms for cut in segments) // _MS_PER_S * _MS_PER_S
+        end = max(cut.end_ms for cut in segments)
+        command += ["-ss", _seconds(start), "-t", _seconds(end - start)]
+        segments = tuple(Segment(cut.start_ms - start, cut.end_ms - start) for cut in segments)
+    graph, maps = build_filter_graph(segments, settings, probe.has_audio, preview=preview)
+    command += ["-i", source, "-filter_complex", graph]
     for label in maps:
         command += ["-map", label]
     if settings.fmt == FORMAT_M4A:
         command.append("-vn")
-    return command + encoder_args(settings, probe.has_audio) + ["-f", MUXERS[settings.fmt], output]
+    command += encoder_args(settings, probe.has_audio, preview=preview)
+    return command + ["-f", MUXERS[settings.fmt], output]
 
 
 def same_file(a: str, b: str) -> bool:

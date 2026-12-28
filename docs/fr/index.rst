@@ -1903,6 +1903,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   tête de lecture. La liste **Segments** les déplace (``Up`` / ``Down``), les supprime ou
   les rétablit (``Whole Video``), et l'export les enchaîne dans l'ordre de la liste. La liste de coupes est conservée par vidéo et revient quand le même fichier, inchangé, est rouvert ; ``Whole Video`` repart de zéro.
 * Double-cliquez sur un segment ou choisissez ``Trim…`` pour ajuster le début et la fin sans déplacer le segment. Entrez des secondes ou un code temporel comme ``1:02.350``, ou reprenez les repères avec ``Use In–Out``. Gardez au moins 100 ms. ``Duplicate`` place une copie juste après la ligne sélectionnée. Si des segments se chevauchent, la coupe porte en priorité sur le segment sélectionné.
+* ``Preview Edit…`` (``P``) lit les segments dans l’ordre de sortie avec les réglages actuels de vitesse, d’image et de son. La chronologie numérotée affiche tout le montage. Cliquez pour vous déplacer ou choisissez une coupe dans ``Jump to`` pour lancer la lecture deux secondes avant. Sur une vidéo longue, l’aperçu couvre d’abord 30 secondes et inclut en entier les fondus qui chevauchent cet intervalle. Cliquez ailleurs ou choisissez ``Preview Full Edit``. L’aperçu utilise un MP4 temporaire de 854 × 480 pixels au maximum ou un M4A pour le son seul. Pour un GIF, vous voyez le rythme sans son avant la conversion de palette. Fermer la fenêtre annule la préparation et supprime l’aperçu.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (avec une palette générée) ou
   audio seul (M4A) ; vitesse 0,25×–4× (le son garde sa hauteur), rotation 90° / 180° /
   270°, retournement, résolution (jamais agrandie), fréquence d'images, qualité,
@@ -3291,6 +3292,8 @@ Video Edit
      - Ajuster les limites du segment sélectionné
    * - ``D``
      - Dupliquer le segment sélectionné
+   * - ``P``
+     - Prévisualiser le montage dans l’ordre de sortie
    * - ``Delete``
      - Supprimer le segment sélectionné ; ``Ctrl + Z`` / ``Ctrl + Y`` annulent et rétablissent toute modification de la liste de coupes, et ouvrir une autre vidéo demande confirmation avant d'abandonner les segments créés
    * - ``Left`` / ``Right``

@@ -1839,6 +1839,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   moves (``Up`` / ``Down``), removes or restores (``Whole Video``) them, and the export joins
   them in list order. The cut list is kept per video and comes back when the same, unchanged file is opened again; ``Whole Video`` starts over.
 * Double-click a segment or choose ``Trim…`` to change its start and end without moving it. Enter seconds or a timecode like ``1:02.350``, or choose ``Use In–Out`` to copy the marks. Keep at least 100 ms. ``Duplicate`` inserts a copy right after the selected row. Where segments overlap, the selected one takes priority when splitting.
+* ``Preview Edit…`` (``P``) plays the cuts in output order with the current speed, picture and sound settings. The numbered timeline shows the whole edit. Click to seek or use ``Jump to`` to play from two seconds before a cut. Longer edits open with a 30-second section that extends to include any fade it touches. Click elsewhere to load another section, or choose ``Preview Full Edit``. The player uses a temporary MP4 up to 854 × 480 or an audio-only M4A. GIF previews are silent and show timing before palette conversion. Closing the window cancels preparation and removes the preview.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio
   only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip,
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
@@ -3153,6 +3154,8 @@ Video Edit
      - Trim the selected segment
    * - ``D``
      - Duplicate the selected segment
+   * - ``P``
+     - Preview the edit in output order
    * - ``Delete``
      - Remove the selected segment; ``Ctrl + Z`` / ``Ctrl + Y`` undo and redo any cut-list edit, and opening another video asks before it drops the segments you made
    * - ``Left`` / ``Right``

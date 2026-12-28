@@ -7,7 +7,7 @@ settings and the export. ffmpeg reads the source (:class:`ProbeWorker`) and
 writes the export (:class:`ExportWorker`) off the GUI thread.
 
 Keys while the tab has focus: Space play / pause, I / O mark In / Out, A add the
-In-Out range, S split at the playhead, T trim, D duplicate, Delete remove,
+In-Out range, S split at the playhead, T trim, D duplicate, P preview the edit, Delete remove,
 Left / Right one frame, Shift+Left / Shift+Right five seconds.
 """
 from __future__ import annotations
@@ -16,9 +16,10 @@ import logging
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QRect, QSignalBlocker, QSize, Qt, Signal
+from PySide6.QtCore import QRect, QSignalBlocker, QSize, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
+    QDialog,
     QFileDialog,
     QFrame,
     QGridLayout,
@@ -33,6 +34,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from Imervue.gpu_image_view.video_player import VideoPlayerOverlay
 from Imervue.gui.control_tooltips import enable_control_tooltips
@@ -178,6 +180,7 @@ class VideoEditWorkspace(QWidget):
         self._last_output: str | None = None
         self._probe_worker: ProbeWorker | None = None
         self._export_worker: ExportWorker | None = None
+        self._preview_dialog: QDialog | None = None
         self._settings = VideoExportSettings.from_dict(user_setting_dict.get(SETTINGS_KEY))
         layout = QHBoxLayout(self)
         layout.addLayout(self._build_left_column(), 1)
@@ -307,8 +310,14 @@ class VideoEditWorkspace(QWidget):
     def _build_export_box(self) -> QWidget:
         box = QWidget()
         layout = QVBoxLayout(box)               # its default margins match the groups above
+        self._preview_button = self._button(
+            "video_edit_preview", "Preview Edit…", self.preview_edit, tip="P")
         self._export_button = self._button("video_edit_export", "Export…", self.choose_export)
         self._export_button.setProperty("primary", True)
+        actions = QHBoxLayout()
+        actions.addWidget(self._preview_button)
+        actions.addWidget(self._export_button, 1)
+        layout.addLayout(actions)
         self._cancel_button = self._button("video_edit_cancel", "Cancel", self.cancel_export)
         self._progress = QProgressBar()
         self._progress.setRange(0, 100)
@@ -318,8 +327,7 @@ class VideoEditWorkspace(QWidget):
         self._status.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self._reveal_button = self._button(
             "video_edit_show_in_folder", "Show in Folder", self._reveal_output)
-        for widget in (self._export_button, self._progress, self._cancel_button,
-                       self._status, self._reveal_button):
+        for widget in (self._progress, self._cancel_button, self._status, self._reveal_button):
             layout.addWidget(widget)
         return box
 
@@ -334,6 +342,7 @@ class VideoEditWorkspace(QWidget):
             ("S", self.split_at_playhead),
             ("T", self.trim_selected),
             ("D", self.duplicate_selected),
+            ("P", self.preview_edit),
             ("Delete", self.remove_selected),
             ("Ctrl+Z", self.undo),
             ("Ctrl+Y", self.redo),
@@ -439,7 +448,7 @@ class VideoEditWorkspace(QWidget):
         old = self._probe_worker
         if old is not None:
             self._probe_worker = None
-            self._release_worker(old, cancel=True)
+            old.release(self, cancel=True)
         worker = ProbeWorker(path)
         worker.done.connect(self._probe_finished)
         self._probe_worker = worker
@@ -451,7 +460,7 @@ class VideoEditWorkspace(QWidget):
         if worker is None or self.sender() is not worker:
             return
         self._probe_worker = None
-        self._release_worker(worker, cancel=False)
+        worker.release(self, cancel=False)
         self._on_probed(path, probe, error)
 
     def _on_probed(self, path: str, probe: ProbeResult | None, error: str) -> None:
@@ -684,15 +693,35 @@ class VideoEditWorkspace(QWidget):
         if path:
             self.export_to(path)
 
-    def _check_exportable(self) -> ProbeResult | None:
+    def preview_edit(self) -> bool:
+        """Play the current cuts and effects without changing the source playhead or exporting."""
+        if not self._can_edit() or not self._segments or self._preview_dialog is not None:
+            return False
+        probe = self._check_exportable(preview=True)
+        if probe is None:
+            return False
+        from Imervue.video_edit.preview_dialog import EditPreviewDialog
+        self._player.pause()
+        dialog = EditPreviewDialog(self._source, self._segments, self._settings, probe, self)
+        self._preview_dialog = dialog
+        try:
+            dialog.exec()
+        finally:
+            self._preview_dialog = None
+            if isValid(dialog):
+                dialog.deleteLater()
+        return True
+
+    def _check_exportable(self, *, preview: bool = False) -> ProbeResult | None:
         if self._source is None or self._probe is None:
             self._set_status(_tr("video_edit_not_ready", "Open a video first."))
             return None
         try:
             check_exportable(self._segments, self._settings, self._probe)
         except VideoEditError as exc:
-            self._set_status(_tr("video_edit_cannot_export", "Can't export: {error}")
-                             .format(error=exc))
+            text = (_tr("video_edit_preview_error", "Can't preview this edit. {error}") if preview
+                    else _tr("video_edit_cannot_export", "Can't export: {error}"))
+            self._set_status(text.format(error=exc))
             return None
         return self._probe
 
@@ -737,7 +766,7 @@ class VideoEditWorkspace(QWidget):
         if worker is None or self.sender() is not worker:
             return
         self._export_worker = None
-        self._release_worker(worker, cancel=False)
+        worker.release(self, cancel=False)
         self._on_exported(ok, message)
 
     def _on_exported(self, ok: bool, message: str) -> None:
@@ -786,23 +815,15 @@ class VideoEditWorkspace(QWidget):
         """Pause the preview, e.g. when another tab is shown."""
         self._player.pause()
 
-    def _release_worker(self, worker: ProbeWorker | ExportWorker, *, cancel: bool) -> None:
-        QObject.disconnect(worker, None, self, None)
-        if worker.wait(0):
-            worker.deleteLater()
-            return
-        if cancel:
-            worker.requestInterruption()
-        from Imervue.plugin.worker_retirement import retire_workers
-        retire_workers(self, [worker], lambda: None, cancel=False)
-
     def shutdown(self) -> None:
         """Stop playback and cancel pending work without waiting on the GUI thread."""
+        if self._preview_dialog is not None and isValid(self._preview_dialog):
+            self._preview_dialog.reject()
         workers = self._export_worker, self._probe_worker
         self._export_worker = self._probe_worker = None
         for worker in workers:
             if worker is not None:
-                self._release_worker(worker, cancel=True)
+                worker.release(self, cancel=True)
         self._player.shutdown()
 
     # ------------------------------------------------------------------
@@ -841,6 +862,7 @@ class VideoEditWorkspace(QWidget):
         self._open_button.setEnabled(not self.export_running)
         self._use_viewer_button.setEnabled(not self.export_running)
         self._export_button.setEnabled(editable and bool(self._segments))
+        self._preview_button.setEnabled(editable and bool(self._segments))
         self._settings_panel.setEnabled(not self.export_running)
         self._cancel_button.setVisible(self.export_running)
         self._progress.setVisible(self.export_running or self._progress.value() > 0)

@@ -23,7 +23,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import QThread, Signal
+from PySide6.QtCore import QObject, QThread, Signal
 
 from Imervue.image.video_frames import find_ffmpeg
 from Imervue.plugin.subprocess_util import terminate_process
@@ -119,6 +119,17 @@ class _FfmpegWorker(QThread):
 
     def _cancel_requested(self) -> bool:
         return self._aborted.is_set() or self.isInterruptionRequested()
+
+    def release(self, owner: QObject, *, cancel: bool) -> None:
+        """Detach from a GUI owner and finish any outstanding join in the background."""
+        QObject.disconnect(self, None, owner, None)
+        if self.wait(0):
+            self.deleteLater()
+            return
+        if cancel:
+            self.requestInterruption()
+        from Imervue.plugin.worker_retirement import retire_workers
+        retire_workers(owner, [self], lambda: None, cancel=False)
 
     @contextmanager
     def _process(self, command: list[str], **options) -> Iterator[subprocess.Popen]:
@@ -267,18 +278,20 @@ class ExportWorker(FfmpegExportWorker):
     """Export the Video Edit tab's segments."""
 
     def __init__(self, source: str, output: str, segments: tuple[Segment, ...],
-                 settings: VideoExportSettings, probe: ProbeResult) -> None:
+                 settings: VideoExportSettings, probe: ProbeResult, *,
+                 preview: bool = False) -> None:
         super().__init__(source, output)
         self._segments = segments
         self._settings = settings
         self._probe = probe
+        self._preview = preview
 
     def _encode(self, partial: str) -> str | None:
         ffmpeg = find_ffmpeg()
         if not ffmpeg:
             return NO_FFMPEG
         command = export_command(ffmpeg, self._source, partial, self._segments,
-                                 self._settings, self._probe)
+                                 self._settings, self._probe, preview=self._preview)
         return self._run_ffmpeg(command, self._follow_progress, stdout=subprocess.PIPE,
                                 stdin=subprocess.DEVNULL, text=True,
                                 encoding="utf-8", errors="replace")

@@ -1883,6 +1883,7 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   que está bajo el cabezal. La lista **Segments** los mueve (``Up`` / ``Down``), los elimina
   o los restablece (``Whole Video``), y la exportación los une en el orden de la lista. La lista de cortes se guarda por vídeo y vuelve al abrir de nuevo el mismo archivo sin cambios; ``Whole Video`` empieza de nuevo.
 * Haz doble clic en un segmento o elige ``Recortar…`` para cambiar el inicio y el fin sin moverlo. Introduce segundos o un código de tiempo como ``1:02.350`` o pulsa ``Usar entrada y salida`` para copiar las marcas. Conserva al menos 100 ms. ``Duplicar`` inserta la copia justo después de la fila seleccionada. Si los segmentos se solapan, se divide primero el seleccionado.
+* ``Vista previa…`` (``P``) reproduce los segmentos en orden de salida con los ajustes actuales de velocidad, imagen y sonido. La línea de tiempo numerada muestra todo el montaje. Haz clic en ella o elige un corte en ``Ir a`` para empezar dos segundos antes. En vídeos largos se cargan 30 segundos y se amplía el intervalo para incluir los fundidos completos. Haz clic en otro punto o elige ``Ver montaje completo``. La vista previa usa un MP4 temporal de hasta 854 × 480 o un M4A de solo audio. En GIF se ve el ritmo sin sonido antes de convertir la paleta. Al cerrar la ventana se cancela la preparación y se borra la vista previa.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (con una paleta generada) o solo
   audio (M4A); velocidad de 0,25× a 4× (el sonido conserva su tono), rotación de 90° /
   180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar
@@ -3253,6 +3254,8 @@ Video Edit
      - Recortar el segmento seleccionado
    * - ``D``
      - Duplicar el segmento seleccionado
+   * - ``P``
+     - Ver el montaje en el orden de salida
    * - ``Delete``
      - Eliminar el segmento seleccionado; ``Ctrl + Z`` / ``Ctrl + Y`` deshacen y rehacen cualquier cambio de la lista de cortes, y abrir otro vídeo pregunta antes de descartar los segmentos creados
    * - ``Left`` / ``Right``

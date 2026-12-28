@@ -124,7 +124,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 ![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/paint.webp)
 
 - **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording with pause, resume, preview and export size estimates, and autosave
-- **Video Edit** trims, splits, duplicates and reorders segments, changes speed, size, rotation and volume, and keeps the source intact. You can cancel an export even before progress appears
+- **Video Edit** trims, splits, duplicates and reorders segments, changes speed, size, rotation and volume, and keeps the source intact. Press `P` to preview the edit or jump to a cut. You can cancel an export before progress appears
 - **Puppet** builds rigs from a PNG or PSD, or from a Live2D Cubism model with Live2D's own SDK, records motions and streams to OBS; **Desktop Pet** runs the same rigs on your desktop
 
 ![The Video Edit tab with two segments on the timeline](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/video.webp)

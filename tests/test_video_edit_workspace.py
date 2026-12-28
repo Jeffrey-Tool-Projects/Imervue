@@ -55,6 +55,8 @@ def test_starts_empty_with_editing_disabled(workspace):
     assert workspace.source is None and workspace.segments == ()
     assert not workspace._placeholder.isHidden()             # noqa: SLF001
     assert not workspace._export_button.isEnabled()          # noqa: SLF001
+    assert not workspace._preview_button.isEnabled()
+    assert not workspace.preview_edit()
     assert not workspace._in_button.isEnabled()              # noqa: SLF001
     assert workspace._open_button.isEnabled()                # noqa: SLF001
     assert "black" not in workspace._preview.styleSheet()    # noqa: SLF001
@@ -82,8 +84,54 @@ def test_loading_starts_with_the_whole_video(workspace, tmp_path):
     assert workspace._placeholder.isHidden()                 # noqa: SLF001
     assert "black" in workspace._preview.styleSheet()        # noqa: SLF001
     assert workspace._export_button.isEnabled()              # noqa: SLF001
+    assert workspace._preview_button.isEnabled()
     assert workspace._segment_list.count() == 1              # noqa: SLF001
     assert workspace._segment_list.item(0).text() == "1.  0:00.000 – 0:03.000  (3.0 s)"  # noqa: SLF001
+
+
+def test_preview_shortcut_keeps_source_and_uses_the_current_edit_and_settings(
+        workspace, monkeypatch, tmp_path, qapp):
+    from Imervue.video_edit.preview_dialog import EditPreviewDialog
+    source = str(tmp_path / "clip.mp4")
+    calls = []
+    monkeypatch.setattr(workspace._player, "pause", lambda: calls.append("pause"))
+    monkeypatch.setattr(EditPreviewDialog, "_start", lambda self: None)
+
+    def view(dialog):
+        calls.append((dialog._source, dialog._segments, dialog._settings, dialog._probe))
+        dialog.reject()
+
+    monkeypatch.setattr(EditPreviewDialog, "exec", view)
+    workspace.load(source)
+    _add_range(workspace, 2100, 2500, monkeypatch)
+    _add_range(workspace, 100, 500, monkeypatch)
+    settings = VideoExportSettings(speed=2, rotation=90)
+    workspace._on_settings_changed(settings)
+    workspace._last_output = "earlier.mp4"
+    before = workspace.segments, workspace.marks, workspace._cut_state()
+    workspace.show()
+    qapp.processEvents()
+    calls.clear()
+    QTest.keyClick(workspace, Qt.Key.Key_P)
+    assert calls == ["pause", (source, before[0], settings, _PROBE)]
+    assert (workspace.segments, workspace.marks, workspace._cut_state()) == before
+    assert workspace._last_output == "earlier.mp4" and not workspace.export_running
+    assert workspace.undo() and workspace.segments == before[0][:1]
+    workspace.remove_selected()
+    assert not workspace.segments and not workspace._preview_button.isEnabled()
+    assert not workspace.preview_edit()
+
+
+def test_preview_refuses_muted_audio_only_output_and_a_running_export(workspace, tmp_path,
+                                                                     monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace._on_settings_changed(VideoExportSettings(fmt="m4a", mute=True))
+    assert not workspace.preview_edit()
+    assert "audio-only" in workspace._status.text()
+    workspace._on_settings_changed(VideoExportSettings())
+    monkeypatch.setattr(VideoEditWorkspace, "export_running", property(lambda self: True))
+    workspace._refresh()
+    assert not workspace._preview_button.isEnabled() and not workspace.preview_edit()
 
 
 def test_first_in_out_range_replaces_the_default_then_ranges_add_up(workspace, tmp_path,
