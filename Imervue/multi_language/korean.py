@@ -2137,6 +2137,9 @@ korean_word_dict = {
     "recycle_bin_purge": "영구 삭제",
     "recycle_bin_purge_confirm": "{count}개 항목을 영구 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
     "recycle_bin_purge_failed": "{count}개 항목을 삭제하지 못했습니다",
+    "recycle_bin_protected_title": "디스크에 남겨 둔 항목",
+    "recycle_bin_protected": "변경되었거나 확인할 수 없는 항목 {count}개를 그대로 두었습니다. 다시 삭제하기 전에 확인하세요.",
+    "recycle_bin_review": "목록 확인",
     "close": "닫기",
     # 레이어
     "layers_title": "레이어",

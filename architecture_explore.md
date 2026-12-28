@@ -68,30 +68,30 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,022 | 194,233 |
+| `tests/` | 1,024 | 195,300 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 281 | 44,958 |
+| `Imervue/gui/` | 282 | 45,075 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 98 | 16,165 |
-| `Imervue/multi_language/` | 9 | 18,533 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 100 | 16,590 |
+| `Imervue/multi_language/` | 9 | 18,548 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
 | `Imervue/menu/` | 27 | 4,467 |
-| `Imervue/` 根層 | 17 | 2,242 |
+| `Imervue/` 根層 | 17 | 2,250 |
 | `Imervue/plugin/` | 24 | 3,526 |
 | `Imervue/system/` | 42 | 4,610 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 18 | 3,783 |
-| `plugins/`（19 個外掛） | 94 | 17,177 |
+| `plugins/`（19 個外掛） | 94 | 17,180 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,163** | **393,855** |
+| **總計** | **2,168** | **395,490** |
 
-其中 `Imervue/` 套件本身 1027 檔 / 178,495 行。
+其中 `Imervue/` 套件本身 1030 檔 / 179,060 行。
 
-測試碼與產品碼比約 **0.99 : 1**（194,233 vs 195,672 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（195,300 vs 196,240 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -138,7 +138,7 @@ py -m Imervue [--debug] [--software_opengl] [--new-window] [files...]
 
 ## 4. 頂層結構：一個主視窗、四個固定分頁 + 兩個隨選工作區
 
-`ImervueMainWindow(QMainWindow)`（`Imervue/Imervue_main_window.py`，560 行）是唯一的協調者；篩選列、遺失檔、資料夾監看、分頁、螢幕、檢視模式、狀態列、瀏覽模式、工作區分頁切換、隨選工作區分頁（`main_window_feature_tabs.py`）、導覽與拖放各由 `Imervue/gui/main_window_*.py` 的 mixin 提供。
+`ImervueMainWindow(QMainWindow)`（`Imervue/Imervue_main_window.py`，568 行）是唯一的協調者；篩選列、遺失檔、資料夾監看、分頁、螢幕、檢視模式、狀態列、瀏覽模式、工作區分頁切換、隨選工作區分頁（`main_window_feature_tabs.py`）、導覽與拖放各由 `Imervue/gui/main_window_*.py` 的 mixin 提供。
 中央是一個 `QTabWidget`：
 
 ```
@@ -228,7 +228,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `__main__.py` | 170 | `main()`：先設定 logging 與 excepthook，再 import Qt；CLI 參數解析（多個檔案、`--new-window`）、凍結環境修補（僅 Windows 預設 nt backend）、QApplication 建立、已有執行個體就交出路徑後結束、主視窗啟動與監聽之後的啟動 |
-| `Imervue_main_window.py` | 560 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
+| `Imervue_main_window.py` | 568 | `ImervueMainWindow`：分頁協調者（3 個核心分頁 + 2 個選用分頁）（建構與啟動順序、服務／選單、What's New、剪貼簿註解、關閉確認後明確 shutdown Puppet／Desktop Pet 工作區、最後一個視窗的收尾）；其餘職責來自 `gui/main_window_*.py` 的十二個 mixin |
 | `cli.py` | 199 | Headless CLI 入口、原生／MCP 命令分派與 list-ops；保留公開函式與共用命令表的匯入路徑。 |
 | `cli_paths.py` | 70 | 輸入影像集合、RAW 輸出副檔名、目的路徑與共用 parent-traversal 驗證；保留各參數診斷。 |
 | `cli_native.py` | 105 | 原生影像 writer adapters：保留 upright/sRGB/high-bit-depth 解碼及各編碼器選項。 |
@@ -311,11 +311,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3646 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3603 | 繁體中文 |
-| `chinese.py` | 3603 | 簡體中文 |
-| `japanese.py` | 3618 | 日文 |
-| `korean.py` | 3623 | 韓文 |
+| `english.py` | 3649 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3606 | 繁體中文 |
+| `chinese.py` | 3606 | 簡體中文 |
+| `japanese.py` | 3621 | 日文 |
+| `korean.py` | 3626 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -577,7 +577,9 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `delete.py` | 227 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
+| `delete.py` | 237 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置與檔案資訊。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
+| `delete_observation.py` | 242 | `observe_delete` 記錄照片與附屬檔案的身分。大批待刪項目由獨立執行緒讀取，無法確認原檔時保留。`guard_for` 合併同名紀錄，還原最後一筆時才取消共用的讀取工作。 |
+| `delete_watch.py` | 173 | 短期監看標記到背景讀取之間的目錄異動。Windows 使用變更通知，Linux 使用 inotify。讀取完成、取消或啟動失敗都會釋放資源。 |
 | `delete_view.py` | 160 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
 | `restore.py` | 252 | `remember_positions` 只記錄待刪照片在完整清單的位置。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
 | `select.py` | 232 | 上下張切換（含 wrap-around toast）、跳到上/下一個有圖的兄弟資料夾（和資料夾樹同一個順序：自然排序、略過隱藏資料夾）、框選圖磚；`selected_in_view_order` / `selection_or_all` 依瀏覽順序回傳選取（`selected_tiles` 是 set） |
@@ -700,7 +702,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `annotation_dialog.py` | 813 | macOS Preview 式標註對話框（只剩剪貼簿影像與沒有 Modify 分頁時使用；`annotate_in_modify` 把 E／Annotate 導到 Modify 分頁；編輯器版面、工具、快捷鍵、狀態列）；左側工具鈕與兩側面板寬度依標籤與 UI 縮放計算，不再寫死像素 |
 | `annotation_file_actions.py` | 203 | `AnnotationFileActionsMixin`：標註的存檔／另存（`.tmp` 原子寫入；寫回原檔時經 `save_over_source` 保留 metadata）；模組層 `ask_save_as_path`（無法寫出的副檔名補 `.png`）/ `write_annotated` 也供 Modify 分頁在 RAW／HEIC／多影格上改存副本、複製到剪貼簿、存／讀 `.imervue_annot.json` 專案 |
 | `confirmed_purge.py` | 44 | 挑片與資源回收筒共用 `ConfirmedPurgeMixin`，收到關閉請求後等 GUI 套用結果及背景工作結束，期間保持介面可用 |
-| `dialog_rows.py` | 296 | 批次／資料夾／單張工具對話框共用的列與路徑挑選：`save_path_into()` / `open_path_into()`（檔案對話框選到的路徑寫入輸入框；`save_path_into` 也回傳它，取消時回傳 None）、`save_path_with_suffix()`（補副檔名後檢查最終檔名）、`may_replace()`（目標已存在又不是存檔對話框確認過的，經 `ask_to_replace()` 問要不要取代，預設不取代）、`PathListConfirmation` / `confirm_paths()`（列出檔案，同名時顯示完整路徑。鍵盤可查看及複製路徑，警示寬高配合螢幕與字級，初始焦點與預設皆為取消。`cancel_label` 可將按鈕標為保留）、`confirm_once(parent, key, title, text)`（帶「不再詢問」的是／否確認，Yes 且勾選才記入 `skipped_confirmations`，`reset_skipped_confirmations()` 全部重問；測試以 `_ask_with_dont_ask_again` 自動回答）、`confirm(parent, title, text)`（刪除、清空、覆寫前的是／否確認，預設「否」；Qt 自己會把「是」設成預設，所有 `QMessageBox.question` 都要指定預設按鈕，`test_questions_default_to_no` 守著）、`image_save_filter()`（PNG / JPEG / TIFF 存檔篩選）；`path_browse_row()`（路徑輸入框＋瀏覽…）、`folder_picker_row()`（再加前置標籤）、`quality_slider()`（「品質：N」標籤＋0–100 滑桿）、`action_button_row()`（靠右按鈕列）；檔案對話框與顯示切換由呼叫端負責 |
+| `dialog_rows.py` | 298 | 批次／資料夾／單張工具對話框共用的列與路徑挑選：`save_path_into()` / `open_path_into()`（檔案對話框選到的路徑寫入輸入框；`save_path_into` 也回傳它，取消時回傳 None）、`save_path_with_suffix()`（補副檔名後檢查最終檔名）、`may_replace()`（目標已存在又不是存檔對話框確認過的，經 `ask_to_replace()` 問要不要取代，預設不取代）、`PathListConfirmation` / `confirm_paths()`（列出檔案，同名時顯示完整路徑。鍵盤可查看及複製路徑，警示寬高配合螢幕與字級，初始焦點與預設皆為取消。`cancel_label` 可將按鈕標為保留。`confirm_label=None` 時僅提供關閉，不能確認刪除）、`confirm_once(parent, key, title, text)`（帶「不再詢問」的是／否確認，Yes 且勾選才記入 `skipped_confirmations`，`reset_skipped_confirmations()` 全部重問；測試以 `_ask_with_dont_ask_again` 自動回答）、`confirm(parent, title, text)`（刪除、清空、覆寫前的是／否確認，預設「否」；Qt 自己會把「是」設成預設，所有 `QMessageBox.question` 都要指定預設按鈕，`test_questions_default_to_no` 守著）、`image_save_filter()`（PNG / JPEG / TIFF 存檔篩選）；`path_browse_row()`（路徑輸入框＋瀏覽…）、`folder_picker_row()`（再加前置標籤）、`quality_slider()`（「品質：N」標籤＋0–100 滑桿）、`action_button_row()`（靠右按鈕列）；檔案對話框與顯示切換由呼叫端負責 |
 | `color_swatch.py` | 46 | `ColorSwatchButton`：以目前顏色填滿的按鈕，點擊開啟 `QColorDialog`，`rgb()` 讀回（邊框與說明文字對話框用） |
 | `file_filters.py` | 38 | 檔案對話框篩選字串：`name_filter(label, exts)`、`translated_filter(key, default, exts)`、`image_filter(exts)`（標籤走語言字典，副檔名樣式留在程式）；`viewer_filter()` 直接取 `formats.VIEWER_EXTENSIONS`，開啟圖片與重新定位遺失檔案的對話框因此列出檢視器能開的全部格式 |
 | `slider_spin.py` | 78 | `make_slider_spin()` / `link_slider_spin()`：滑桿與數字框雙向同步，數字框寬度至少為設計值、不足時依內容加寬（訊號阻斷、每次編輯只回報一次）；取代各面板手寫的 `blockSignals` 配對 |
@@ -775,8 +777,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `timeline_view.py` | 362 | 時間軸檢視（年/月/日分組） |
 | `toast.py` | 341 | 通知堆疊（各主題都用同一組深底白字）：每個宿主一個 `ToastManager`，最多同時顯示 3 張 `ToastCard`，依實際可用寬高換行、移動按鈕或保留頭尾，滑鼠停留時可看完整訊息；可帶一個動作按鈕、點擊關閉、滑鼠移入暫停計時、依層級決定顯示時間、以無障礙 Alert 通報；宿主是 `QMainWindow` 時疊在中央元件上（主視窗以自己為宿主，各分頁都看得到）；`ToastWidget.show_message` 保留舊呼叫 |
 | `settings_notice.py` | 40 | `warn_if_settings_unreadable(parent)`：啟動時設定檔讀不到，就用非阻塞 `QMessageBox` 說明已改用預設值、副本會存在哪、怎麼取回（主視窗啟動後 800 ms 呼叫） |
-| `pending_commit.py` | 191 | `PendingCommit` 在移往系統回收筒、確認與後續永久刪除期間保留原始動作。完成後移除成功的路徑，依目前篩選還原保留的照片並重算其他待刪位置。關閉視窗時等待背景工作，結算一次 |
-| `trash_failure_notice.py` | 118 | `offer_permanent_delete` 與 `offer_permanent_delete_async` 在系統回收筒拒收時列出所有不同路徑，預設保留。確認後只刪除核對過的項目，資料夾包含其內容，檔案包含對應的附屬檔案。`commit_pending_in_background` 與 `finish_pending_commit` 分別由 File 選單與關閉視窗呼叫 |
+| `deletion_notice.py` | 42 | `notify_protected` 提供保留項目的唯讀路徑清單。關閉程式與在回收筒中永久刪除時直接顯示，其他情況可從通知開啟。 |
+| `pending_commit.py` | 206 | `PendingCommit` 在移往系統回收筒、確認與後續永久刪除期間保留原始動作與同一份 `DeletionGuard`。完成後移除成功的路徑，依目前篩選還原保留的照片並重算其他待刪位置。關閉視窗時等待背景工作，結算一次 |
+| `trash_failure_notice.py` | 126 | `offer_permanent_delete` 與 `offer_permanent_delete_async` 在系統回收筒拒收時列出所有不同路徑，預設保留。確認後重新核對檔案，略過已變更或無法確認的項目。資料夾包含其內容，檔案包含對應的附屬檔案。`commit_pending_in_background` 與 `finish_pending_commit` 分別由 File 選單與關閉視窗呼叫 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
 | `image_issue_panel.py` | 142 | 圖片載入問題面板（dock） |
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
@@ -857,7 +860,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 #### 設定 / 系統
 
 `preferences_dialog.py`(466) 偏好設定（分區塊捲動，搜尋欄與按鈕常駐，Ctrl+F 聚焦搜尋欄，單張照片評分或挑片後自動前進開關、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(528) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
-`workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(493) 資源回收筒（`_PendingRow` 保留原操作、路徑和位置。還原、永久刪除與確認返回時核對待刪項目，若已變動則更新清單，照片分批還原和 Ctrl+Z 共用 `restore_images`。永久刪除先列出路徑，`_PurgeAction` 保留原位置，失敗項目回到待刪清單） ·
+`workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(543) 資源回收筒（`_PendingRow` 保留原操作、路徑和位置。還原、永久刪除與確認返回時核對待刪項目，若已變動則更新清單，照片分批還原和 Ctrl+Z 共用 `restore_images`。永久刪除先列出路徑，`_PurgeAction` 保留原位置和檔案紀錄，失敗或無法核對的項目回到待刪清單） ·
 `cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
 
@@ -1218,7 +1221,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 外掛 | 檔案/行數 | 功用 | 重量級相依 |
 | --- | --- | --- | --- |
 | `safety_review` | 27 / 5,094 | NSFW 偵測與馬賽克（僅生殖器與肛門，**絕不處理乳頭/胸部**）。含手動編輯器、YOLO 資料集匯出、fine-tune 腳本；對話框以 `_dialogs.py` 為對外匯入位置（擁有 Scan All 介面），其餘拆到 `_dialogs_common.py`（`_ensure_deps` 依賴閘門、時間／摘要格式、檢視器重載、`_WorkerHostMixin` 收尾）、`_dialogs_widgets.py`（模式／樣式／範圍／類別設定列與 `_SettingsDialogBase`）、`_dialogs_scan_run.py`（Scan All 鎖定、建 worker、進度與摘要 mixin）、`_dialogs_single.py`／`_dialogs_batch.py`（單張／批次對話框）；手動編輯器 `_manual_dialog.py`（對話框與 `_DetectWorker`）另拆 `_manual_dialog_canvas.py`（畫布狀態與繪製）、`_manual_dialog_input.py`（滑鼠／鍵盤編輯 mixin）、`_manual_dialog_actions.py`（資料集資料夾、YOLO 匯出與套用 mixin）；打碼幾何與繪製集中在 `_censor_core.py`，App 內偵測與凍結環境的 `_runner.py`（以同層檔案載入）共用；`_runner.py` 的 argv 解析在 `_runner_args.py`、批次逐張記帳（輸出路徑、形狀重試/降級、失敗資料夾與 `censor_failed.log`）在 `_runner_batch.py`，同樣以同層檔案載入並由 `_runner` 再匯出；`_workers.py` 留 App 內 `_SingleWorker` / `_BatchWorker` 並再匯出全部 worker 名稱，輸出/失敗路徑在 `_workers_paths.py`，凍結環境的子行程 worker（固定 argv、無 shell，讀 stdout 協定）在 `_workers_subprocess.py`；NudeNet 偵測器一律包成 `_AnyPathDetector`（先 `np.fromfile` + `cv2.imdecode` 解碼再交給它，Windows 上路徑含非 ASCII 字元也讀得到）；存檔一律走 `_censor_core._save_as`（`.tmp` + `os.replace`，覆寫原檔模式失敗也不毀原圖） | nudenet, ultralytics, huggingface_hub |
-| `spanish_translation` | 3 / 2,364 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
+| `spanish_translation` | 3 / 2,367 | 西班牙文語言外掛，示範在 `register_languages()` 裡呼叫 `register_language()` | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
 | `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |

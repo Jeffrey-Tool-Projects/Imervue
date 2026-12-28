@@ -733,6 +733,10 @@ Bin``, which shows how many there are first.
 
 When you empty pending deletions, review the file list before confirming. Files with the same name show their full paths. Select a row to read or copy its path. Cancel is the default. If the pending items change, open the command again to review the new list.
 
+Before removing a pending item, Imervue checks it against the file it recorded. It keeps files that have changed or cannot be verified, including new or edited sidecars. Review the skipped paths before deleting again. If a photo is still in the pending list, restore it first.
+
+Use **Review** in the notification to see which paths were kept. The Recycle Bin and the closing window show this list directly. On a network share that cannot be monitored, check the files again and mark up to eight at a time.
+
 If the system Recycle Bin cannot accept files, check the full list before deciding. **Keep Them** is the default. Enter or Esc leaves the files on disk. **Delete Forever** removes the listed items permanently, including the contents of listed folders.
 
 After you empty pending deletions from the File menu, kept photos return to their folder in order. Your current filter still applies. Photos deleted while that operation runs stay available for Undo.

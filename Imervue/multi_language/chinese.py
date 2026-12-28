@@ -2117,6 +2117,9 @@ chinese_word_dict = {
     "recycle_bin_purge": "永久删除",
     "recycle_bin_purge_confirm": "确定永久删除 {count} 个项目？此操作无法撤销。",
     "recycle_bin_purge_failed": "有 {count} 个项目删除失败",
+    "recycle_bin_protected_title": "已保留的项目",
+    "recycle_bin_protected": "有 {count} 个项目已更改或无法核对，已保留在原处。请检查后再重新删除。",
+    "recycle_bin_review": "查看列表",
     "close": "关闭",
     # 图层
     "layers_title": "图层",

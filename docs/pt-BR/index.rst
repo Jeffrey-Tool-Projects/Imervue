@@ -752,6 +752,10 @@ Lixeira do sistema quando você fecha o Imervue ou quando escolhe ``File`` >
 
 Confira a lista de arquivos antes de esvaziar as exclusões pendentes. Arquivos com o mesmo nome mostram o caminho completo. Selecione uma linha para ler ou copiar o caminho. A opção padrão é cancelar. Se a lista mudar, abra o comando novamente para conferi-la.
 
+Antes de concluir uma exclusão pendente, o Imervue compara o arquivo com as informações registradas. Arquivos alterados ou que não puderam ser verificados são mantidos, incluindo arquivos associados novos ou editados. Confira os caminhos ignorados antes de tentar excluir novamente. Se a foto ainda estiver na lista de exclusões pendentes, restaure-a primeiro.
+
+Clique em **Review** na notificação para ver os caminhos preservados. A lista abre automaticamente na Lixeira e ao fechar a janela. Se não for possível monitorar alterações em uma pasta de rede, confira os arquivos novamente e marque no máximo oito por vez para exclusão.
+
 Se a Lixeira do sistema não aceitar os arquivos, confira a lista completa. **Keep Them** é a opção padrão. Pressione Enter ou Esc para manter os arquivos no local original. **Delete Forever** apaga de vez os itens listados, inclusive o conteúdo das pastas da lista.
 
 Quando você esvazia as exclusões pendentes no menu **File**, as fotos mantidas voltam à posição original na pasta. O filtro atual continua ativo. Você ainda pode desfazer as exclusões de outras fotos feitas durante a operação.

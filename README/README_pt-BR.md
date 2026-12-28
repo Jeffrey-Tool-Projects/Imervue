@@ -115,6 +115,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Renomeia, converte, exporta, aplica geotags e remove metadados em lote; fotos renomeadas ou movidas no Imervue mantêm suas avaliações e tags
 - Troca avaliações, títulos, palavras-chave e rótulos de cor com Lightroom, Bridge, darktable e digiKam por meio de XMP
 - Ao excluir um JPEG, o arquivo XMP compartilhado com o RAW é mantido
+- Fotos e arquivos associados que mudaram ou não puderam ser verificados são mantidos ao concluir exclusões pendentes
 
 ### Revelar sem perder o original
 

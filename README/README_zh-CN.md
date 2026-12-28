@@ -115,6 +115,7 @@ PyPI 的 wheel 和 Windows 版程序已包含编译好的 C++ 内核，显影和
 - 批量重命名、转换、导出、添加地理标记和清除元数据；在 Imervue 中重命名或移动的照片会保留评分和标签
 - 评分、标题、关键字和颜色标签可以通过 XMP 与 Lightroom、Bridge、darktable 和 digiKam 互通
 - 删除 JPEG 时保留与 RAW 原片共用的 XMP
+- 清理待删除项目时，保留已更改或无法核对的照片和附属文件
 
 ### 显影不伤原图
 

@@ -324,7 +324,20 @@ folder-icon queries before enumeration to reduce competing disk work.
    Restore opens new modified tabs, falling back
    to older readable versions without replacing edits. Native metadata keeps panel layouts.
    Delete: soft delete in `gpu_image_view/actions/delete.py` → `commit_pending_deletions()` →
-   one batch through `system/trash_ops.py`. The Recycle Bin binds each visible row to its
+   one batch through `system/trash_ops.py`. `actions/delete_observation.py` records
+   file identities and candidate sidecars at marking time. For more than eight paths
+   a dedicated reader takes the snapshots while short-lived, nonrecursive directory
+   watches on Windows and Linux detect changes before the reader catches up.
+   A changed or unwatchable group stays on disk. Platforms without watch support
+   and local groups over the Windows watch budget use immediate snapshots.
+   Undo cancels a reader only after its last pending row is restored.
+   The same `DeletionGuard` follows a batch through the bin, any offer to delete
+   permanently, explicit purge and shutdown. It checks metadata just before
+   each operation. It cannot lock the filesystem between a check and the OS call
+   or track edits inside the descendants of a marked directory.
+   `gui/deletion_notice.py` offers a read-only list of protected paths. The bin
+   shows it directly after purge, as does the main window during shutdown.
+   The Recycle Bin binds each visible row to its
    original pending action, path, kind and position. Restore and Delete Forever recheck
    the selection against the live stack, including after a confirmation dialog returns.
    The viewer and file tree call `delete_image_rows` for visible photos.

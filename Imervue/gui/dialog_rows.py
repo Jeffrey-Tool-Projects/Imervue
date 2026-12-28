@@ -175,14 +175,10 @@ class _ConfirmationWarning(QLabel):
 
 
 class PathListConfirmation(QDialog):
-    """A question that shows every file it is about to act on, with Cancel as the default.
-
-    For actions that can't be undone on many files (a permanent delete): a
-    count alone hid which files they were, and a picked photo could go with them.
-    """
+    """Show all paths with Cancel as the default, or just Close for read-only review."""
 
     def __init__(self, parent: QWidget | None, title: str, text: str,
-                 paths: list[str], confirm_label: str, *, cancel_label: str | None = None):
+                 paths: list[str], confirm_label: str | None, *, cancel_label: str | None = None):
         super().__init__(parent)
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
@@ -210,15 +206,21 @@ class PathListConfirmation(QDialog):
         if paths:
             self.file_list.setCurrentRow(0)
         layout.addWidget(detail)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.confirm_button = self.buttons.addButton(
-            confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
-        self.confirm_button.setAutoDefault(False)
-        cancel = self.buttons.button(QDialogButtonBox.StandardButton.Cancel)
-        if cancel_label:
+        standard = QDialogButtonBox.StandardButton
+        dismiss = standard.Close if confirm_label is None else standard.Cancel
+        self.buttons = QDialogButtonBox(dismiss)
+        cancel = self.buttons.button(dismiss)
+        self.confirm_button = None
+        if confirm_label is None:
+            cancel.setText(language_wrapper.language_word_dict.get("close", "Close"))
+        else:
+            self.confirm_button = self.buttons.addButton(
+                confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
+            self.confirm_button.setAutoDefault(False)
+            self.confirm_button.clicked.connect(self.accept)
+        if cancel_label and confirm_label is not None:
             cancel.setText(cancel_label)
         cancel.setDefault(True)
-        self.confirm_button.clicked.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
         cancel.setFocus()
@@ -229,12 +231,12 @@ class PathListConfirmation(QDialog):
 
 
 def confirm_paths(parent: QWidget | None, title: str, text: str, paths: list[str],
-                  confirm_label: str, *, cancel_label: str | None = None) -> bool:
-    """Show :class:`PathListConfirmation`; True only when the user pressed *confirm_label*."""
+                  confirm_label: str | None, *, cancel_label: str | None = None) -> bool:
+    """Show every path. A read-only review with no confirm label always returns False."""
     dialog = PathListConfirmation(
         parent, title, text, paths, confirm_label, cancel_label=cancel_label)
     try:
-        return dialog.exec() == QDialog.DialogCode.Accepted
+        return dialog.exec() == QDialog.DialogCode.Accepted and confirm_label is not None
     finally:
         dialog.deleteLater()
 

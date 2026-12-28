@@ -2132,6 +2132,9 @@ japanese_word_dict = {
     "recycle_bin_purge": "完全に削除",
     "recycle_bin_purge_confirm": "{count} 個の項目を完全に削除しますか？この操作は取り消せません。",
     "recycle_bin_purge_failed": "{count} 件を削除できませんでした",
+    "recycle_bin_protected_title": "ディスク上に残した項目",
+    "recycle_bin_protected": "変更されたか確認できなかったため、{count} 件の項目を残しました。もう一度削除する前に内容をご確認ください。",
+    "recycle_bin_review": "確認",
     "close": "閉じる",
     # レイヤー
     "layers_title": "レイヤー",

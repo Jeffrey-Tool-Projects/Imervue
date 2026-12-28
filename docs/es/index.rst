@@ -760,6 +760,10 @@ Los archivos se envían a la papelera del sistema al cerrar Imervue o al elegir 
 
 Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los que tengan el mismo nombre mostrarán la ruta completa. Selecciona una fila para ver o copiar su ruta. La opción predeterminada es cancelar. Si la lista cambia, abre de nuevo el comando para revisarla.
 
+Antes de eliminar un elemento pendiente, Imervue lo compara con los datos registrados. Conserva los archivos modificados o que no se puedan verificar, incluidos los archivos asociados nuevos o editados. Revisa las rutas omitidas antes de volver a eliminar. Si una foto sigue en la lista de eliminaciones pendientes, restáurala primero.
+
+Pulsa **Revisar** en la notificación para ver las rutas que se conservaron. La lista se abre automáticamente en la Papelera y al cerrar la ventana. Si no se pueden detectar cambios en una carpeta de red, vuelve a comprobar los archivos y marca un máximo de ocho a la vez para eliminarlos.
+
 Si la papelera del sistema no acepta los archivos, revisa la lista completa. **Conservar** es la opción predeterminada. Intro o Esc deja los archivos en su ubicación original. **Eliminar definitivamente** borra los elementos de la lista, incluido el contenido de las carpetas que figuran en ella.
 
 Al vaciar las eliminaciones pendientes desde **Archivo**, las fotos que conserves volverán a su posición en la carpeta. El filtro actual sigue activo. Puedes deshacer las eliminaciones de otras fotos que hagas durante esa operación.

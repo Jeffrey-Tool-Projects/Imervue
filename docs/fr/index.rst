@@ -764,6 +764,10 @@ Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File
 
 Vérifiez la liste des fichiers avant de vider les suppressions en attente. Les fichiers portant le même nom affichent leur chemin complet. Sélectionnez une ligne pour consulter ou copier le chemin. L’option par défaut est d’annuler. Si la liste change, relancez la commande pour la vérifier.
 
+Avant de supprimer un élément en attente, Imervue le compare aux informations enregistrées. Les fichiers modifiés ou impossibles à vérifier sont conservés, y compris les fichiers associés ajoutés ou modifiés. Vérifiez les chemins ignorés avant de relancer la suppression. Si une photo figure encore dans la liste des suppressions en attente, restaurez-la d’abord.
+
+Cliquez sur **Review** dans la notification pour voir les chemins conservés. La liste s’ouvre directement dans la corbeille et à la fermeture de la fenêtre. Si les modifications sur un partage réseau ne peuvent pas être surveillées, revérifiez les fichiers et marquez-en huit au maximum à la fois pour la suppression.
+
 Si la corbeille du système refuse des fichiers, vérifiez la liste complète. **Keep Them** est sélectionné par défaut. Entrée ou Échap laisse les fichiers à leur emplacement initial. **Delete Forever** supprime définitivement les éléments de la liste, y compris le contenu des dossiers indiqués.
 
 Après le traitement des suppressions en attente dans le menu **File**, les photos conservées retrouvent leur place dans le dossier. Le filtre actuel reste actif. Vous pouvez toujours annuler les suppressions effectuées pendant cette opération.

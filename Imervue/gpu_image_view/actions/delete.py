@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, Protocol
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+    from Imervue.system.deletion_guard import DeletionGuard
 
 logger = logging.getLogger("Imervue.delete")
 
@@ -57,7 +58,9 @@ def record_delete_undo(view, action: dict) -> None:
     how many recipe commands were done when the delete happened, so Ctrl+Z
     can take back whichever came last (:func:`delete_is_latest`).
     """
+    from Imervue.gpu_image_view.actions.delete_observation import observe_delete
     from Imervue.gpu_image_view.actions.restore import remember_positions
+    observe_delete(view, action)
     remember_positions(view, action)
     manager = getattr(view, "undo_manager", None)
     action["undo_index"] = manager.index() if manager is not None else 0
@@ -164,7 +167,9 @@ def undo_delete(main_gui: GPUImageView) -> None:
     if index is None:
         return
 
+    from Imervue.gpu_image_view.actions.delete_observation import cancel_observations
     action = main_gui.undo_stack.pop(index)
+    cancel_observations(action, main_gui.undo_stack)
     if action["mode"] == "delete_external":
         _refresh_tree_pending(main_gui)
         main_gui.update()
@@ -196,13 +201,12 @@ def pending_deletion_list(undo_stack: list[dict]) -> list[str]:
     ))
 
 
-def commit_pending_deletions(main_gui: _UndoStackOwner) -> list[str]:
+def commit_pending_deletions(main_gui: _UndoStackOwner, *,
+                             guard: DeletionGuard | None = None) -> list[str]:
     """Send every still-pending soft deletion to the system Recycle Bin, then clear the undo stack.
 
-    Returns the paths left in place: on a drive without a Recycle Bin (which
-    Windows would have deleted for good) or held by another program. The
-    caller offers to delete those permanently
-    (:func:`Imervue.gui.trash_failure_notice.offer_permanent_delete`).
+    Return only ordinary failures eligible for a permanent-delete offer.
+    Pass the same guard to that offer so a replacement cannot inherit consent.
 
     Viewer images went the same way as file-tree entries: recoverable from
     the OS bin, as the manual promises. They used to be unlinked, so a photo
@@ -213,11 +217,17 @@ def commit_pending_deletions(main_gui: _UndoStackOwner) -> list[str]:
     ``trash_batch`` in groups rather than looped per path: one ``send2trash``
     call costs ~0.27 s on Windows however few files it carries.
     """
+    from Imervue.gpu_image_view.actions.delete_observation import guard_for
     from Imervue.system.trash_ops import trash_batch
     paths = pending_deletion_list(main_gui.undo_stack)
     failed: list[str] = []
     if paths:
-        trashed, failed = trash_batch(paths)
+        if guard is None:
+            guard = guard_for(pending_delete_actions(main_gui.undo_stack))
+        if guard is None:
+            trashed, failed = trash_batch(paths)
+        else:
+            trashed, failed = trash_batch(paths, guard=guard)
         logger.info("Sent %d pending deletion(s) to the Recycle Bin", len(trashed))
         for path in failed:
             logger.warning("Couldn't send to the Recycle Bin, left in place: %s", path)

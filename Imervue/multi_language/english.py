@@ -2160,6 +2160,9 @@ english_word_dict = {
     "recycle_bin_purge": "Delete Forever",
     "recycle_bin_purge_confirm": "Permanently delete {count} item(s)? This cannot be undone.",
     "recycle_bin_purge_failed": "Couldn't delete {count} item(s)",
+    "recycle_bin_protected_title": "Items kept on disk",
+    "recycle_bin_protected": "Kept {count} item(s) because they changed or could not be verified. Review them before deleting again.",
+    "recycle_bin_review": "Review",
     "close": _ENGLISH_CLOSE,
     # Layers
     "layers_title": "Layers",

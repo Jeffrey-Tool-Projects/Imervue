@@ -17,6 +17,7 @@ from PySide6.QtWidgets import QWidget
 from Imervue.gui.dialog_rows import confirm_paths
 from Imervue.gui.pending_commit import PendingCommit, commit_busy, start_delete_worker
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.system.deletion_guard import DeletionGuard
 from Imervue.system.trash_ops import delete_outright
 
 logger = logging.getLogger("Imervue.trash_failure_notice")
@@ -39,7 +40,8 @@ def _ask_to_delete_permanently(parent: QWidget | None, paths: list[str]) -> bool
         cancel_label=lang.get("trash_keep_files", "Keep Them"))
 
 
-def _confirmed_paths(parent: QWidget | None, paths: Sequence[str]) -> list[str]:
+def _confirmed_paths(parent: QWidget | None, paths: Sequence[str],
+                     guard: DeletionGuard | None) -> list[str]:
     """Take one ordered snapshot for the question and the subsequent deletion."""
     if not paths or isinstance(paths, str):
         return []
@@ -49,21 +51,26 @@ def _confirmed_paths(parent: QWidget | None, paths: Sequence[str]) -> list[str]:
     candidates = list(dict.fromkeys(
         path for path in paths
         if isinstance(path, str) and "\0" not in path
+        and (guard is None or path not in guard.protected)
         and os.path.basename(path.rstrip(separators)).strip() not in ("", ".", "..")
     ))
     return candidates if candidates and _ask_to_delete_permanently(parent, candidates) else []
 
 
-def offer_permanent_delete(parent: QWidget | None, paths: Sequence[str]) -> list[str]:
+def offer_permanent_delete(parent: QWidget | None, paths: Sequence[str], *,
+                           guard: DeletionGuard | None = None) -> list[str]:
     """List the files left in place and delete them for good if the user says so.
 
     Returns the paths removed (a folder with its contents, a file with its
     sidecars); nothing is asked when *paths* is empty.
     """
-    paths = _confirmed_paths(parent, paths)
+    paths = _confirmed_paths(parent, paths, guard)
     if not paths:
         return []
-    removed, failed = delete_outright(paths)
+    if guard is None:
+        removed, failed = delete_outright(paths)
+    else:
+        removed, failed = delete_outright(paths, guard=guard)
     _log_left_on_disk(failed)
     return removed
 
@@ -74,7 +81,8 @@ def _log_left_on_disk(failed: Sequence[str]) -> None:
 
 
 def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
-                                 on_done: Callable[[list[str]], None]):
+                                 on_done: Callable[[list[str]], None], *,
+                                 guard: DeletionGuard | None = None):
     """Like :func:`offer_permanent_delete`, but the deleting runs on a worker thread.
 
     *on_done* gets the removed paths on the GUI thread: at once (``[]``) when
@@ -83,7 +91,7 @@ def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
     Only window shutdown keeps the blocking form, as no event loop is left.
     """
     owner = getattr(parent, "_pending_commit_worker", None)
-    paths = _confirmed_paths(parent, paths)
+    paths = _confirmed_paths(parent, paths, guard)
     # A nested shutdown may have settled this question while it was open.
     if not paths or owner is not getattr(parent, "_pending_commit_worker", None):
         on_done([])
@@ -95,7 +103,7 @@ def offer_permanent_delete_async(parent: QWidget | None, paths: Sequence[str],
         on_done(list(removed))
 
     try:
-        worker = PermanentDeleteWorker(paths, parent)
+        worker = PermanentDeleteWorker(paths, parent, guard=guard)
         start_delete_worker(worker, paths, finished)
     except (OSError, RuntimeError):
         logger.exception("Cannot start the permanent delete")

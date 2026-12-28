@@ -766,6 +766,10 @@ wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File``
 
 Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen Sie den vollständigen Pfad. Wählen Sie eine Zeile aus, um den Pfad zu lesen oder zu kopieren. Abbrechen ist voreingestellt. Wenn sich die Einträge ändern, öffnen Sie den Befehl erneut, um die neue Liste zu prüfen.
 
+Vor dem Löschen vergleicht Imervue die vorgemerkten Dateien mit den zuvor erfassten Angaben. Geänderte oder nicht überprüfbare Dateien sowie neue oder bearbeitete Sidecars bleiben erhalten. Prüfen Sie die übersprungenen Pfade, bevor Sie erneut löschen. Ist ein Foto noch zum Löschen vorgemerkt, stellen Sie es zuerst wieder her.
+
+Über **Review** in der Benachrichtigung sehen Sie die Pfade der behaltenen Dateien. Im Papierkorb und beim Schließen des Fensters erscheint die Liste direkt. Prüfen Sie die Dateien auf einer nicht überwachbaren Netzwerkfreigabe erneut und markieren Sie höchstens acht auf einmal zum Löschen.
+
 Wenn der Papierkorb des Systems Dateien nicht aufnehmen kann, prüfen Sie die vollständige Liste. **Keep Them** ist voreingestellt. Mit Enter oder Esc bleiben die Dateien an ihrem Ort. **Delete Forever** löscht alle aufgeführten Einträge endgültig, einschließlich des Inhalts der aufgeführten Ordner.
 
 Wenn Sie die vorgemerkten Löschungen im Menü **File** ausführen, erscheinen behaltene Fotos wieder in der ursprünglichen Reihenfolge im Ordner. Ihr aktueller Filter bleibt wirksam. Löschungen, die Sie währenddessen vornehmen, können Sie weiterhin rückgängig machen.

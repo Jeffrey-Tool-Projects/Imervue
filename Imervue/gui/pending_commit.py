@@ -9,7 +9,9 @@ from itertools import chain
 from PySide6.QtCore import QThread, Qt
 
 from Imervue.gpu_image_view.actions.delete import pending_delete_actions, pending_deletion_list
+from Imervue.gpu_image_view.actions.delete_observation import guard_for
 from Imervue.gpu_image_view.actions.restore import rebase_after_purge, restore_images, take_photos
+from Imervue.gui.deletion_notice import notify_protected
 
 logger = logging.getLogger("Imervue.pending_commit")
 
@@ -68,6 +70,7 @@ class PendingCommit:
         self.viewer = window.viewer
         self.offer = offer
         self.actions = pending_delete_actions(self.viewer.undo_stack)
+        self.guard = guard_for(self.actions)
         self.paths = pending_deletion_list(self.actions)
         self.photos = [_snapshot(a) for a in self.actions if a["mode"] == "delete"]
         self.external = any(a["mode"] == "delete_external" for a in self.actions)
@@ -84,7 +87,10 @@ class PendingCommit:
         if not self.paths:
             return None
         try:
-            worker = FileDeleteWorker(self.paths, parent=self.window)
+            if self.guard is None:
+                worker = FileDeleteWorker(self.paths, parent=self.window)
+            else:
+                worker = FileDeleteWorker(self.paths, parent=self.window, guard=self.guard)
             for action in self.actions:
                 action["committing"] = self.marker
             self._own(worker)
@@ -114,10 +120,15 @@ class PendingCommit:
 
     def _trashed(self, done: list[str], failed: list[str]) -> None:
         self.refused = set(self.paths).intersection(failed).difference(done)
+        if self.guard is not None:
+            self.refused.difference_update(self.guard.protected)
         paths = [path for path in self.paths if path in self.refused]
         logger.info("Sent %d pending deletion(s) to the Recycle Bin", len(done))
         try:
-            self.permanent = self.offer(self.window, paths, self._settle)
+            if self.guard is None:
+                self.permanent = self.offer(self.window, paths, self._settle)
+            else:
+                self.permanent = self.offer(self.window, paths, self._settle, guard=self.guard)
         except (OSError, RuntimeError):
             logger.exception("Cannot complete the permanent deletion request")
             self._settle([])
@@ -155,6 +166,8 @@ class PendingCommit:
             # A path that disappeared during the question is absent from both
             # worker lists. Only an explicit failure is still on disk.
             kept.intersection_update(self.permanent.commit_result[1])
+        if self.guard is not None:
+            kept.update(self.guard.protected.intersection(self.paths))
         gone = set(self.paths).difference(kept)
         try:
             stack = self.viewer.undo_stack
@@ -172,6 +185,8 @@ class PendingCommit:
                 self._refresh(kept)
         finally:
             self._release()
+        if self.guard is not None and (self.closing or self._view_active()):
+            notify_protected(self.window, self.guard.protected, closing=self.closing)
 
     def _view_active(self) -> bool:
         return not self.closing and getattr(self.window, "viewer", None) is self.viewer

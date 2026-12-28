@@ -23,6 +23,7 @@ Design notes:
 from __future__ import annotations
 
 import logging
+from collections.abc import Mapping
 from dataclasses import dataclass
 from itertools import groupby
 from pathlib import Path
@@ -40,10 +41,12 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.gpu_image_view.actions.delete import pending_deletion_list
+from Imervue.gpu_image_view.actions.delete_observation import cancel_observations, guard_for
 from Imervue.gpu_image_view.actions.restore import (
     RestorePhoto, rebase_after_purge, reload_thumbnail, restore_images, take_photos,
 )
 from Imervue.gui.confirmed_purge import ConfirmedPurgeMixin
+from Imervue.gui.deletion_notice import notify_protected
 from Imervue.gui.dialog_rows import confirm_paths
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -158,6 +161,24 @@ class _PendingRow:
         return index == self.original_index
 
 
+def _observations_for(action: dict, paths: list[str]) -> dict:
+    sources = action.get("observations")
+    if not isinstance(sources, Mapping):
+        return {}
+    return {path: sources[path] for path in paths if path in sources}
+
+
+def _release_restored(rows: list[_PendingRow], stack: list[dict]) -> None:
+    changed = {row.action_idx: row.action for row in rows if "observations" in row.action}
+    complete = [action for action in changed.values() if not action["deleted_paths"]]
+    cancel_observations(complete, stack)
+    for action in changed.values():
+        if action["deleted_paths"]:
+            action["observations"] = _observations_for(action, action["deleted_paths"])
+        else:
+            del action["observations"]
+
+
 def _detach_photos(rows: list[_PendingRow]) -> list[RestorePhoto]:
     """Detach selected paths in one pass per action, preserving unselected indices."""
     result = []
@@ -182,6 +203,8 @@ def _without_rows(original: dict, omitted: set[int]) -> dict:
     if "folder_positions" in original:
         positions = original["folder_positions"]
         rows["folder_positions"] = {path: positions[path] for path in paths if path in positions}
+    if "observations" in original:
+        rows["observations"] = _observations_for(original, paths)
     return rows
 
 
@@ -202,6 +225,8 @@ class _PurgeAction:
         for key in ("deleted_paths", "indices", "folder_positions"):
             if key in action:
                 original[key] = action[key].copy()
+        if "observations" in action:
+            original["observations"] = _observations_for(action, original["deleted_paths"])
         selected = {row.path_idx for row in rows}
         paths = tuple(row.path for row in rows)
         action.update(_without_rows(original, selected))
@@ -245,6 +270,8 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
         self._purge: list[_PurgeAction] | None = None
         self._purge_peers: list[dict] = []
         self._confirming = False
+        self._reviewing = False
+        self._close_after_review: int | None = None
         lang = language_wrapper.language_word_dict
         self.setWindowTitle(lang.get("recycle_bin_title", "Recycle Bin"))
         self.setModal(True)
@@ -326,6 +353,14 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
         return (self._confirming or self._purge is not None or self._busy()
                 or any(action.get("purging_paths") for action in self._viewer.undo_stack))
 
+    def done(self, result: int) -> None:
+        """Defer retirement while disabling this bin would disable the review's Close button."""
+        if self._reviewing:
+            if self._close_after_review is None:
+                self._close_after_review = result
+            return
+        super().done(result)
+
     def _restore_selected(self) -> None:
         if self._actions_blocked():
             return
@@ -336,10 +371,13 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
         if external:
             for entry in external:
                 self._detach_entry(entry)
+            _release_restored(external, self._viewer.undo_stack)
             self._restore_external()
         photos = [entry for entry in entries if entry.kind == "image"]
         if photos and all(row.is_current(self._viewer.undo_stack) for row in photos):
-            restore_images(self._viewer, _detach_photos(photos), reload=self._reload_thumbnail)
+            detached = _detach_photos(photos)
+            _release_restored(photos, self._viewer.undo_stack)
+            restore_images(self._viewer, detached, reload=self._reload_thumbnail)
         self.refresh()
 
     def _restore_external(self) -> None:
@@ -415,7 +453,8 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
         if not unlink_paths and not trash_paths:
             return
         from Imervue.system.trash_ops import FilePurgeWorker
-        worker = FilePurgeWorker(unlink_paths, trash_paths, parent=self)
+        guard = guard_for(group.original for group in self._purge)
+        worker = FilePurgeWorker(unlink_paths, trash_paths, parent=self, guard=guard)
         worker.progress.connect(self._on_purge_progress)
         worker.finished_with.connect(self._on_purge_finished)
         self._worker = worker
@@ -443,13 +482,16 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
         try:
             viewer = self._viewer
             stack = viewer.undo_stack
+            guard = getattr(self._worker, "guard", None)
+            protected = guard.protected if guard is not None else set()
             targets = {path for group in actions for path in group.paths}
-            failures = targets.intersection(failed)
-            gone = targets - failures
+            failures = targets.intersection(failed).difference(protected)
+            retained = failures | targets.intersection(protected)
+            gone = targets - retained
             live = {id(action) for action in stack}
             survivors = [a for a in self._purge_peers if id(a) in live and not a.get("committing")]
             self._purge_peers.clear()
-            retry = failures.difference(pending_deletion_list(stack))
+            retry = retained.difference(pending_deletion_list(stack))
             for group in reversed(actions):
                 remaining = group.settle(stack, live, retry)
                 if remaining is not None:
@@ -470,7 +512,15 @@ class RecycleBinDialog(ConfirmedPurgeMixin, QDialog):
             self.refresh()
             if failures:
                 self._warn_failed(len(failures))
+            if protected:
+                self._reviewing = self.isVisible()
+                notify_protected(self._main_window(), protected,
+                                 modal_parent=self if self._reviewing else None)
         finally:
+            self._reviewing = False
+            if self._close_after_review is not None:
+                result, self._close_after_review = self._close_after_review, None
+                super().done(result)
             self._restore_button.setEnabled(True)
             self._purge_button.setEnabled(True)
             self._finish_confirmed_purge(close=False)
