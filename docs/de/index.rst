@@ -3349,6 +3349,8 @@ Video Edit
    * - ``Shift + Left`` / ``Shift + Right``
      - 5 Sekunden zurück / vor
 
+Halten Sie die linke oder rechte Pfeiltaste für fortlaufende Einzelschritte gedrückt. Mit ``Shift`` springen Sie jeweils fünf Sekunden. Bearbeiten, Rückgängig, Wiederholen und Wiedergabe/Pause reagieren einmal pro Tastendruck. Das gilt auch für die Leertaste in der Vorschau.
+
 ----
 
 Referenz der Menüs Image, Library und Tools

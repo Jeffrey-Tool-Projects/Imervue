@@ -3283,6 +3283,8 @@ Video Edit
    * - ``Shift + Left`` / ``Shift + Right``
      - Retroceder / avanzar 5 segundos
 
+Mantén pulsada la flecha izquierda o derecha para desplazarte fotograma a fotograma. Con ``Shift``, los saltos son de cinco segundos. Editar, deshacer, rehacer y reproducir o pausar se ejecutan una vez por pulsación. Esto también se aplica a la barra espaciadora en la vista previa.
+
 ----
 
 Referencia de los menús Image, Library y Tools

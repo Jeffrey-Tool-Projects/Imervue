@@ -140,7 +140,8 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
         times.addWidget(self._range)
         layout.addLayout(times)
         layout.addLayout(self._build_footer())
-        QShortcut(QKeySequence(Qt.Key.Key_Space), self, self._player.toggle_play)
+        play = QShortcut(QKeySequence(Qt.Key.Key_Space), self, self._player.toggle_play)
+        play.setAutoRepeat(False)
 
     def _build_footer(self) -> QHBoxLayout:
         row = QHBoxLayout()

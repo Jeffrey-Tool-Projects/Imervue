@@ -3184,6 +3184,8 @@ Video Edit
    * - ``Shift + Left`` / ``Shift + Right``
      - Back / forward 5 seconds
 
+Hold the left or right arrow to keep stepping. Hold ``Shift`` too for five-second steps. Editing, undo, redo and play/pause respond once per press. This also applies to ``Space`` in the preview.
+
 ----
 
 Image, Library and Tools Menu Reference

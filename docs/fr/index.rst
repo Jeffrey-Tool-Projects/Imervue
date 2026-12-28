@@ -3321,6 +3321,8 @@ Video Edit
    * - ``Shift + Left`` / ``Shift + Right``
      - Reculer / avancer de 5 secondes
 
+Maintenez la flèche gauche ou droite pour défiler image par image. Ajoutez ``Shift`` pour avancer ou reculer par pas de cinq secondes. Les commandes de montage, d’annulation, de rétablissement et de lecture ou pause s’exécutent une fois par appui. Il en va de même pour la barre d’espace dans l’aperçu.
+
 ----
 
 Référence des menus Image, Library et Tools

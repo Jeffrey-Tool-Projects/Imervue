@@ -6,7 +6,8 @@ from pathlib import Path
 from threading import Event
 
 import pytest
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QKeyEvent, QKeySequence, QShortcut
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QMenu, QStyle
 
@@ -54,6 +55,29 @@ def jump_preview(preview, monkeypatch):
         return preview(cuts=_WHOLE * (joins + 1), settings=settings, show=False)
 
     return make
+
+
+def test_held_space_toggles_preview_once_with_button_focus(preview, monkeypatch, qapp, pump_until):
+    toggled, clicked = [], []
+    monkeypatch.setattr(pd.EditPreviewDialog, "_start", lambda self: None)
+    monkeypatch.setattr(pd.VideoPlayerOverlay, "toggle_play", lambda self: toggled.append(self))
+    dialog = preview()
+    button = dialog._full
+    button.clicked.connect(clicked.append)
+    dialog.activateWindow()
+    button.setFocus()
+    assert pump_until(button.hasFocus)
+    play = next(s for s in dialog.findChildren(QShortcut) if s.key() == QKeySequence(Qt.Key.Key_Space))
+    assert play.context() == Qt.ShortcutContext.WindowShortcut
+    key = Qt.Key.Key_Space
+    QTest.keyPress(button, key)
+    for _ in range(3):
+        qapp.sendEvent(button, QKeyEvent(QEvent.Type.KeyPress, key,
+                                          Qt.KeyboardModifier.NoModifier, " ", True))
+    QTest.keyRelease(button, key)
+    assert toggled == [dialog._player] and not clicked
+    QTest.keyClick(button, key)
+    assert toggled == [dialog._player, dialog._player] and not clicked
 
 
 @pytest.mark.parametrize("joins", [0, 1, 10, 11, 100, 101])

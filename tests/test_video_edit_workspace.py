@@ -14,7 +14,7 @@ from types import SimpleNamespace
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
-from PySide6.QtGui import QFont, QImage
+from PySide6.QtGui import QFont, QImage, QKeyEvent, QKeySequence
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton, QScrollArea
 from shiboken6 import isValid
@@ -68,6 +68,93 @@ def workspace(qapp, monkeypatch):
 
 def _seek(widget, ms, monkeypatch):
     monkeypatch.setattr(widget._player, "position_ms", lambda: ms)   # noqa: SLF001
+
+
+@pytest.fixture
+def focused_workspace(workspace, pump_until, monkeypatch, tmp_path):
+    monkeypatch.setattr(workspace._player, "open", lambda *_args, **_kwargs: None)
+    workspace.load(str(tmp_path / "clip.mp4"))
+    workspace.show()
+    workspace.activateWindow()
+    workspace.setFocus()
+    assert pump_until(workspace.hasFocus)
+    return workspace
+
+
+def _hold_key(target, key, modifiers=Qt.KeyboardModifier.NoModifier):
+    for repeat in (False, True, True, True):
+        if repeat:
+            release = QKeyEvent(QEvent.Type.KeyRelease, key, modifiers, "", True)
+            QCoreApplication.sendEvent(target, release)
+        press = QKeyEvent(QEvent.Type.KeyPress, key, modifiers, "", repeat)
+        QCoreApplication.sendEvent(target, press)
+    QCoreApplication.sendEvent(target, QKeyEvent(QEvent.Type.KeyRelease, key, modifiers))
+
+
+@pytest.mark.parametrize("key", [Qt.Key.Key_Delete, Qt.Key.Key_D])
+def test_holding_edit_or_history_keys_changes_one_cut_per_press(focused_workspace, key):
+    editor = focused_workspace
+    original = tuple(Segment(i * 300, i * 300 + 200) for i in range(8))
+    editor._edit(original, select=2)
+    delete = key == Qt.Key.Key_Delete
+    expected = original[:2] + original[3:] if delete else original[:3] + original[2:]
+    _hold_key(editor, key)
+    assert editor.segments == expected
+    QTest.keyClick(editor, key)
+    twice = editor.segments
+    assert len(twice) == (6 if delete else 10)
+
+    ctrl = Qt.KeyboardModifier.ControlModifier
+    _hold_key(editor, Qt.Key.Key_Z, ctrl)
+    assert editor.segments == expected
+    QTest.keyClick(editor, Qt.Key.Key_Z, ctrl)
+    assert editor.segments == original
+    if delete:
+        _hold_key(editor, Qt.Key.Key_Y, ctrl)
+    else:
+        _hold_key(editor, Qt.Key.Key_Z, ctrl | Qt.KeyboardModifier.ShiftModifier)
+    assert editor.segments == expected
+    assert editor.redo() and editor.segments == twice
+
+
+def test_only_the_four_stepping_shortcuts_repeat(focused_workspace, monkeypatch):
+    editor = focused_workspace
+    repeated = {s.key().toString(QKeySequence.SequenceFormat.PortableText)
+                for s in editor._shortcuts if s.autoRepeat()}
+    assert repeated == {"Left", "Right", "Shift+Left", "Shift+Right"}
+    assert all(s.context() == Qt.ShortcutContext.WidgetWithChildrenShortcut
+               for s in editor._shortcuts)
+    steps = []
+    monkeypatch.setattr(editor, "step", steps.append)
+    for key, direction in ((Qt.Key.Key_Left, -1), (Qt.Key.Key_Right, 1)):
+        _hold_key(editor, key)
+        _hold_key(editor, key, Qt.KeyboardModifier.ShiftModifier)
+        assert steps == [direction * 40] * 4 + [direction * 5000] * 4
+        steps.clear()
+
+
+def test_held_space_activates_the_playback_shortcut_once_per_tap(focused_workspace):
+    editor = focused_workspace
+    key = Qt.Key.Key_Space
+    play = next(s for s in editor._shortcuts if s.key() == QKeySequence(key))
+    taps = []
+    play.activated.connect(lambda: taps.append(key))
+    _hold_key(editor, key)
+    assert taps == [key]
+    QTest.keyClick(editor, key)
+    assert taps == [key, key]
+
+
+def test_held_delete_still_edits_text_in_a_focused_child(focused_workspace, pump_until):
+    editor = focused_workspace
+    field = QLineEdit("abcde", editor)
+    field.show()
+    field.setFocus()
+    field.setCursorPosition(0)
+    assert pump_until(field.hasFocus)
+    _hold_key(field, Qt.Key.Key_Delete)
+    assert field.text() == "e"
+    assert editor.segments == (Segment(0, 3000),)
 
 
 def test_starts_empty_with_editing_disabled(workspace):

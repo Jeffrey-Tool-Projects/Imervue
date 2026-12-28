@@ -3244,6 +3244,8 @@ Video Edit
    * - ``Shift + Left`` / ``Shift + Right``
      - Voltar / avançar 5 segundos
 
+Mantenha a seta esquerda ou direita pressionada para avançar ou voltar quadro a quadro. Com ``Shift``, os saltos são de cinco segundos. Editar, desfazer, refazer e reproduzir ou pausar funcionam uma vez por toque. Isso vale também para a barra de espaço na prévia.
+
 ----
 
 Referência dos Menus Image, Library e Tools

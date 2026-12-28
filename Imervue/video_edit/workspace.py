@@ -343,7 +343,7 @@ class VideoEditWorkspace(QWidget):
     def _build_shortcuts(self) -> None:
         context = Qt.ShortcutContext.WidgetWithChildrenShortcut
         frame = self._frame_ms
-        bindings = (
+        commands = (
             ("Space", self._player.toggle_play),
             ("I", self.mark_in),
             ("O", self.mark_out),
@@ -356,15 +356,18 @@ class VideoEditWorkspace(QWidget):
             ("Ctrl+Z", self.undo),
             ("Ctrl+Y", self.redo),
             ("Ctrl+Shift+Z", self.redo),
-            ("Left", lambda: self.step(-frame())),
-            ("Right", lambda: self.step(frame())),
-            ("Shift+Left", lambda: self.step(-_LONG_SEEK_MS)),
-            ("Shift+Right", lambda: self.step(_LONG_SEEK_MS)),
         )
+        steps = {
+            "Left": lambda: self.step(-frame()),
+            "Right": lambda: self.step(frame()),
+            "Shift+Left": lambda: self.step(-_LONG_SEEK_MS),
+            "Shift+Right": lambda: self.step(_LONG_SEEK_MS),
+        }
         self._shortcuts = []
-        for keys, slot in bindings:
+        for keys, slot in (*commands, *steps.items()):
             shortcut = QShortcut(QKeySequence(keys), self)
             shortcut.setContext(context)
+            shortcut.setAutoRepeat(keys in steps)
             shortcut.activated.connect(slot)
             self._shortcuts.append(shortcut)
 
