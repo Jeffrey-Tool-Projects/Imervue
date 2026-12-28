@@ -263,6 +263,8 @@ embaixo de cada foto.
 
 Você já pode ver as fotos enquanto o Imervue examina uma pasta grande. Quando novas fotos aparecem ou você restaura fotos, a grade prioriza as miniaturas visíveis e mantém os carregamentos em andamento.
 
+Se você excluir outras fotos na árvore de arquivos, a foto exibida ou em carregamento e o foco do teclado na grade serão mantidos. Se excluir a foto aberta, a próxima foto disponível será aberta. No fim da lista, será aberta a anterior. Ao excluir a última foto, a reprodução para e a grade fica vazia.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

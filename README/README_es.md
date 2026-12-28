@@ -109,7 +109,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Las miniaturas visibles tienen prioridad al explorar carpetas grandes o restaurar fotos
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas
 - Opción de pasar a la siguiente foto al valorar, elegir o rechazar con el teclado
-- La selección conserva la vista actual y omite las fotos pendientes de eliminación.
+- La selección omite las fotos pendientes de eliminación. Si eliminas otras fotos del árbol de archivos, la foto actual sigue abierta.
 - Álbumes inteligentes, búsqueda de imágenes similares, búsqueda por descripción y vistas de línea de tiempo, calendario y mapa
 - Renombrar, convertir, exportar, geoetiquetar y eliminar metadatos por lotes; las fotos que renombras o mueves en Imervue conservan sus valoraciones y etiquetas
 - Las valoraciones, los títulos, las palabras clave y las etiquetas de color se intercambian con Lightroom, Bridge, darktable y digiKam mediante XMP

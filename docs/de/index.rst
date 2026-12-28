@@ -268,6 +268,8 @@ direkt über seinem Dateinamen.
 
 Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort.
 
+Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade geladene Foto und der Tastaturfokus im Raster erhalten. Löschen Sie das geöffnete Foto, öffnet sich das nächste verbleibende Foto, am Ende der Liste das vorherige. Nach dem Löschen des letzten Fotos stoppt die Wiedergabe und das leere Raster erscheint.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

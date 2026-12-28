@@ -323,6 +323,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    one batch through `system/trash_ops.py`. The Recycle Bin binds each visible row to its
    original pending action, path, kind and position. Restore and Delete Forever recheck
    the selection against the live stack, including after a confirmation dialog returns.
+   The viewer and file tree call `delete_image_rows` for visible photos.
+   `actions/delete_view.py` remaps the current and focused indices after removal.
+   It keeps a surviving decoder, opens the next or previous neighbour for a removed
+   target and releases playback, watchers and stale loads for an empty view.
+   The table drops affected rows in place. Plugins receive a copy of the paths.
    Restore and Undo share `gpu_image_view/actions/restore.py`. Only the removed photos
    carry saved folder positions. When a refresh has dropped them, the positions fill the
    gaps while the live folder and filter decide what is visible. The thumbnail queue,

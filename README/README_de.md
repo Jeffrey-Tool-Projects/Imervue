@@ -109,7 +109,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Sichtbare Miniaturen haben beim Einlesen großer Ordner und beim Wiederherstellen von Fotos Vorrang
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen
 - Auf Wunsch nach dem Bewerten, Auswählen oder Verwerfen per Tastatur zum nächsten Foto wechseln
-- Die Bildauswahl behält die aktuelle Ansicht bei und überspringt zur Löschung vorgemerkte Fotos.
+- Die Bildauswahl überspringt vorgemerkte Löschungen. Beim Löschen anderer Fotos im Dateibaum bleibt das aktuelle Foto geöffnet.
 - Smart-Alben, Suche nach ähnlichen Bildern, Suche per Beschreibung sowie Zeitleisten-, Kalender- und Kartenansicht
 - Umbenennen, Konvertieren, Exportieren, Geotaggen und Entfernen von Metadaten im Stapel; in Imervue umbenannte oder verschobene Fotos behalten Bewertungen und Tags
 - Bewertungen, Titel, Stichwörter und Farbetiketten werden über XMP mit Lightroom, Bridge, darktable und digiKam ausgetauscht

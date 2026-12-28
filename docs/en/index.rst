@@ -249,6 +249,8 @@ After opening a folder, all images are displayed as thumbnails. The file name is
 
 You can start browsing while Imervue scans a large folder. When more photos appear or you restore photos, the grid gives priority to thumbnails on screen and keeps work already in progress.
 
+Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

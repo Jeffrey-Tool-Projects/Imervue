@@ -263,6 +263,8 @@ archivo.
 
 Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuando se añaden o se restauran fotos, se da prioridad a las miniaturas visibles y se mantienen las cargas en curso.
 
+Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás viendo o cargando y el foco del teclado en la cuadrícula. Si eliminas la foto abierta, se abre la siguiente disponible o la anterior al final de la lista. Al eliminar la última foto se detiene la reproducción y se muestra la cuadrícula vacía.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

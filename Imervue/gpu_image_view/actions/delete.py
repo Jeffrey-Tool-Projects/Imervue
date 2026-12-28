@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Protocol
 
 # Heavy imports (OpenGL, rawpy via LoadThumbnailWorker) are deferred so this
@@ -108,93 +109,45 @@ def delete_is_latest(view) -> bool:
     return view.undo_stack[index].get("undo_index", -1) >= manager.index()
 
 
+def delete_image_rows(view: GPUImageView, indices: list[int], release_textures: Callable,
+                      *, from_tiles: bool = False) -> dict:
+    """Record and apply one batch of visible rows in ascending index order."""
+    from Imervue.gpu_image_view.actions.delete_view import apply_image_removal
+
+    paths = [view.model.images[index] for index in indices]
+    action = {"mode": "delete", "deleted_paths": paths, "indices": indices, "restored": False}
+    record_delete_undo(view, action)
+    apply_image_removal(view, indices, paths, release_textures, from_tiles=from_tiles)
+    return action
+
+
+def _delete_in_viewer(view, indices: list[int], *, from_tiles: bool) -> None:
+    from Imervue.gpu_image_view.tile_textures import free_tile_textures
+
+    action = delete_image_rows(view, indices, free_tile_textures, from_tiles=from_tiles)
+    announce_delete(view, action)
+    manager = getattr(view.main_window, "plugin_manager", None)
+    if manager is not None:
+        manager.dispatch_image_deleted(action["deleted_paths"].copy(), view)
+
+
 def delete_current_image(main_gui: GPUImageView) -> None:
     """Soft-delete the current image when the viewer has a valid index."""
-    images = main_gui.model.images
-    deleted_index = getattr(main_gui, "current_index", None)
-    if (not isinstance(deleted_index, int) or isinstance(deleted_index, bool)
-            or not 0 <= deleted_index < len(images)):
-        return
+    from Imervue.gpu_image_view.actions.delete_view import current_image_row
 
-    from Imervue.gpu_image_view.tile_textures import free_tile_textures
-    path_to_delete = images[deleted_index]
-
-    # ===== 從 model 刪除 =====
-    images.pop(deleted_index)
-
-    # ===== 存入 undo stack（統一格式）=====
-    action = {
-        "mode": "delete",
-        "deleted_paths": [path_to_delete],
-        "indices": [deleted_index],
-        "restored": False,
-    }
-    record_delete_undo(main_gui, action)
-    announce_delete(main_gui, action)
-
-    # Plugin hook: image deleted
-    if hasattr(main_gui.main_window, "plugin_manager"):
-        main_gui.main_window.plugin_manager.dispatch_image_deleted([path_to_delete], main_gui)
-
-    # ===== 清 GPU texture（帶 context + VRAM 帳目同步，避免洩漏與空白牆）=====
-    free_tile_textures(main_gui, [path_to_delete])
-
-    # ===== 更新 current_index =====
-    if images:
-        main_gui.current_index = min(deleted_index, len(images) - 1)
-        main_gui.load_deep_zoom_image(images[main_gui.current_index])
-    else:
-        main_gui.deep_zoom = None
-        main_gui.current_index = 0
-        main_gui.tile_grid_mode = True
-
-    main_gui.update()
+    index = current_image_row(main_gui)
+    if index is not None:
+        _delete_in_viewer(main_gui, [index], from_tiles=False)
 
 
 def delete_selected_tiles(main_gui: GPUImageView) -> None:
     """Soft-delete selected paths that are still in the current view."""
     if not main_gui.selected_tiles:
         return
-
-    images = main_gui.model.images
-
-    # 單趟掃描 + 一次重建清單。逐一 images.index()/pop() 是 O(n·m)，
-    # 大量選取時會把 UI 卡住好幾秒。
-    doomed = set(main_gui.selected_tiles)
-    removed = [(idx, path) for idx, path in enumerate(images) if path in doomed]
-    if not removed:
-        return
-
-    from Imervue.gpu_image_view.tile_textures import free_tile_textures
-    deleted_indices = [idx for idx, _path in removed]
-    deleted_paths = [path for _idx, path in removed]
-    images[:] = [path for path in images if path not in doomed]
-
-    action = {
-        "mode": "delete",
-        "deleted_paths": deleted_paths,
-        "indices": deleted_indices,
-        "restored": False,
-    }
-    record_delete_undo(main_gui, action)
-    announce_delete(main_gui, action)
-
-    # Plugin hook: image deleted
-    if hasattr(main_gui.main_window, "plugin_manager"):
-        main_gui.main_window.plugin_manager.dispatch_image_deleted(deleted_paths, main_gui)
-
-    # GPU — 一次釋放整批紋理（帶 context + VRAM 帳目同步，避免洩漏與空白牆）
-    free_tile_textures(main_gui, deleted_paths)
-
-    # CPU cache
-    for path in deleted_paths:
-        main_gui.tile_cache.pop(path, None)
-
-    main_gui.selected_tiles.clear()
-    main_gui.tile_selection_mode = False
-    main_gui.tile_rects.clear()
-
-    main_gui.update()
+    selected = set(main_gui.selected_tiles)
+    indices = [i for i, path in enumerate(main_gui.model.images) if path in selected]
+    if indices:
+        _delete_in_viewer(main_gui, indices, from_tiles=True)
 
 
 def _refresh_tree_pending(main_gui) -> None:

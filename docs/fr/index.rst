@@ -271,6 +271,8 @@ fichier est écrit juste sous chaque photo.
 
 Vous pouvez parcourir les photos pendant l’analyse d’un grand dossier. Quand des photos sont ajoutées ou restaurées, la grille charge en priorité les vignettes visibles et poursuit les chargements en cours.
 
+Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou en cours de chargement et le focus clavier dans la grille sont conservés. Si vous supprimez la photo ouverte, la suivante s’ouvre, ou la précédente en fin de liste. La suppression de la dernière photo arrête la lecture et affiche la grille vide.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70
