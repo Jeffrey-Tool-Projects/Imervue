@@ -1,6 +1,8 @@
 """What the time-lapse recorder captures, and when."""
 from __future__ import annotations
 
+from threading import Event
+
 import numpy as np
 import pytest
 
@@ -106,6 +108,94 @@ def test_pauses_are_left_out_of_the_time(pen):
     assert pen.recorder.seconds == pytest.approx(1.0 + 2.0)
 
 
+def test_manual_pause_excludes_intermediate_edits_time_and_pen_travel(pen):
+    pen.now = 1
+    pen.dab(20, 20, moved=15)
+    pen.recorder.set_paused(True)
+    pen.now = 301
+    pen.dab(40, 20, colour=120, moved=700)
+    pen.recorder.set_paused(True)
+    assert pen.recorder.paused and not pen.recorder.pending
+    assert not pen.recorder.capture()
+    pen.dab(40, 20, colour=60, moved=300)
+    pen.recorder.set_paused(False)
+    pen.now += 0.5
+    pen.recorder.set_paused(False)
+    pen.dab(60, 20, moved=12)
+    assert pen.entries() == 4
+    assert [change.at for change in pen.store.changes] == pytest.approx([0, 1, 1, 1.5])
+    assert [change.length for change in pen.store.changes] == pytest.approx([0, 15, 0, 12])
+    before, resumed, after = (frame.copy() for frame in pen.store.replay([2, 3, 4]))
+    assert before[20, 20, 0] == 0 and before[20, 40, 0] == 255
+    assert resumed[20, 40, 0] == 60 and resumed[20, 60, 0] == 255
+    np.testing.assert_array_equal(after, pen.document.composite()[..., :3])
+
+
+def test_stop_while_paused_ends_on_the_last_active_stroke(pen, monkeypatch):
+    monkeypatch.setattr(tr, "_MAX_BACKLOG_BYTES", 0)
+    pen.dab(40, 40)
+    expected = pen.document.composite()[..., :3].copy()
+    pen.recorder.set_paused(True)
+    pen.dab(80, 20)
+    pen.document.invalidate_composite()
+    np.testing.assert_array_equal(pen.finished(), expected)
+    assert not pen.document._damage_watchers
+
+
+def test_a_pause_without_edits_adds_no_frame(pen):
+    pen.recorder.set_paused(True)
+    pen.now += 60
+    pen.recorder.set_paused(False)
+    assert pen.entries() == 1 and pen.recorder.seconds == 0
+
+
+def test_pausing_keeps_one_last_snapshot_without_waiting_for_a_slow_disk(pen, monkeypatch):
+    pen.recorder._writer.submit(lambda: None).result()
+    writing, release, timed_out = Event(), Event(), Event()
+    append = pen.store.append
+
+    def slow_append(*args, **kwargs):
+        writing.set()
+        if not release.wait(3):
+            timed_out.set()
+        return append(*args, **kwargs)
+
+    monkeypatch.setattr(pen.store, "append", slow_append)
+    monkeypatch.setattr(tr, "_MAX_BACKLOG_BYTES", 1)
+    pen.dab(10, 10)
+    assert pen.recorder.capture()
+    try:
+        assert writing.wait(3)
+        for x in range(20, 220, 10):
+            pen.recorder.set_paused(False)
+            pen.now += 0.5
+            pen.dab(x, 20, moved=10)
+            pen.recorder.set_paused(True)
+            assert not timed_out.is_set()
+            assert pen.recorder.writing and not pen.recorder.pending
+        expected = pen.document.composite()[..., :3].copy()
+        pen.dab(250, 50)
+    finally:
+        release.set()
+    np.testing.assert_array_equal(pen.finished(), expected)
+    assert len(pen.store.changes) == 3 and not pen.recorder.writing
+    assert pen.store.changes[-1].length == 200
+    assert pen.store.changes[-1].at == 10
+
+
+def test_a_new_document_is_captured_only_on_resume(pen):
+    pen.recorder.set_paused(True)
+    other = PaintDocument()
+    other.load_image(np.full((80, 90, 4), 255, dtype=np.uint8))
+    pen.recorder.watch(other)
+    other.active_layer().image[..., :3] = 40
+    other.invalidate_composite()
+    assert not pen.recorder.pending
+    pen.recorder.set_paused(False)
+    assert (pen.finished() == 40).all() and len(pen.store.changes) == 2
+    assert pen.store.canvas_size == (90, 80)
+
+
 def test_every_entry_knows_when_it_was_painted(pen):
     for now, x in ((1.0, 10), (1.5, 150), (601.5, 280)):      # the last after ten minutes away
         pen.now = now
@@ -147,6 +237,7 @@ def test_the_time_goes_on_with_another_document(pen):
 
 
 def test_changes_gather_while_the_writer_is_behind(pen, monkeypatch):
+    pen.recorder._writer.submit(lambda: None).result()
     monkeypatch.setattr(tr, "_MAX_BACKLOG_BYTES", 0)
     pen.recorder._backlog = 1             # noqa: SLF001 - as if a copy were waiting
     pen.dab(40, 40)

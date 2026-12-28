@@ -79,6 +79,56 @@ def test_move_into_place_reports_other_errors_at_once(tmp_path, monkeypatch):
     assert "No such file" in vw.move_into_place(str(tmp_path / "p"), str(tmp_path / "t"))
 
 
+def test_cancelling_before_install_keeps_the_previous_video(qapp, tmp_path, monkeypatch):
+    target = tmp_path / "out.mp4"
+    target.write_bytes(b"original")
+    worker = vw.FfmpegExportWorker("source", str(target))
+    done = _collect(worker.done)
+
+    def finish_encoding(partial):
+        Path(partial).write_bytes(b"replacement")
+        worker.job_state.request_cancel()
+
+    monkeypatch.setattr(worker, "_encode", finish_encoding)
+    worker.run()
+    assert done == [(False, vw.CANCELLED)]
+    assert target.read_bytes() == b"original" and list(tmp_path.glob("*.part")) == []
+
+
+def test_cancel_during_a_locked_target_retry(tmp_path, monkeypatch):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"replacement")
+    target.write_bytes(b"original")
+    attempts = []
+    replace = vw.os.replace
+
+    def locked_once(src, dst):
+        attempts.append(dst)
+        if len(attempts) == 1:
+            raise PermissionError("locked")
+        replace(src, dst)
+
+    monkeypatch.setattr(vw.os, "replace", locked_once)
+    monkeypatch.setattr(vw.time, "sleep", lambda _seconds: None)
+    result = vw.move_into_place(str(partial), str(target), cancelled=lambda: bool(attempts))
+    assert result == vw.CANCELLED and target.read_bytes() == b"original"
+
+
+def test_a_locked_partial_does_not_hide_the_export_failure(qapp, tmp_path, monkeypatch, caplog):
+    worker = vw.FfmpegExportWorker("source", str(tmp_path / "out.mp4"))
+    done = _collect(worker.done)
+
+    def locked(*_args, **_kwargs):
+        raise PermissionError("partial is locked")
+
+    monkeypatch.setattr(worker, "_encode", lambda _path: "encoder failed")
+    monkeypatch.setattr(Path, "unlink", locked)
+    worker.run()
+    assert done == [(False, "encoder failed")]
+    assert worker.job_state.snapshot().status == "failed"
+    assert "partial is locked" in caplog.text
+
+
 def test_probe_reports_a_real_clip(qapp, sample_video_clip, pump_until):
     worker = vw.ProbeWorker(sample_video_clip)
     results = _collect(worker.done)

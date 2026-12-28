@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gpu_image_view.video_player import VideoPlayerOverlay
 from Imervue.gui.control_tooltips import enable_control_tooltips
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.image.video_frames import VIDEO_EXTENSIONS, is_video_path
 from Imervue.gui.workspace_widgets import WorkspaceWelcome
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -588,9 +589,8 @@ class VideoEditWorkspace(QWidget):
         ext = self._settings.extension
         path, _ = QFileDialog.getSaveFileName(
             self, _tr("video_edit_export", "Export…"), self.suggested_output(), f"*{ext}")
+        path = save_path_with_suffix(self, path, ext)
         if path:
-            if not path.lower().endswith(ext):
-                path += ext
             self.export_to(path)
 
     def _check_exportable(self) -> ProbeResult | None:

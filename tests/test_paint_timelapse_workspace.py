@@ -3,12 +3,14 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
+from PIL import Image, ImageSequence
 
 from Imervue.paint import timelapse_controller as tc
 from Imervue.paint import tool_state as ts
 from Imervue.paint.canvas import PointerEvent
 from Imervue.paint.paint_workspace import PaintWorkspace
 from Imervue.paint.timelapse_store import TimelapseStore
+from Imervue.paint.timelapse_video import TimelapseSettings
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 from _qt_skip import pytestmark  # noqa: E402,F401
@@ -67,6 +69,31 @@ def test_undo_is_part_of_the_recording(workspace):
     workspace.undo()
     timelapse.stop()
     np.testing.assert_array_equal(_finished(timelapse.store), blank)
+
+
+def test_a_paused_stroke_undone_before_resume_is_absent_from_the_gif(workspace, tmp_path):
+    workspace.load_image(np.full((240, 440, 4), 255, dtype=np.uint8))
+    lapse = workspace.timelapse()
+    lapse.start()
+    _stroke(workspace, 40)
+    lapse._pause.trigger()
+    _stroke(workspace, 90)
+    workspace.undo()
+    _stroke(workspace, 140)
+    lapse._pause.trigger()
+    _stroke(workspace, 190)
+    lapse.stop(ask=False)
+    path = tmp_path / "painting.gif"
+    settings = TimelapseSettings(fmt="gif", fps=10, length_s=2, hold_s=0)
+    worker = tc.TimelapseExportWorker(lapse.store, str(path), settings)
+    worker.run()
+    assert worker.job_state.snapshot().status == "succeeded"
+    with Image.open(path) as gif:
+        frames = [np.asarray(frame.convert("RGB")) for frame in ImageSequence.Iterator(gif)]
+    assert len(frames) == 20 and frames[0].min() == 255
+    assert all(frame[90, :, 1].min() == 255 for frame in frames)
+    for y in (40, 140, 190):
+        assert frames[-1][y, :, 1].min() < 100
 
 
 def test_closing_the_recorded_tab_keeps_the_recording(workspace):

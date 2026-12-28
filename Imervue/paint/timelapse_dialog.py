@@ -7,6 +7,10 @@ each part as long as it took to paint.
 """
 from __future__ import annotations
 
+import math
+from collections.abc import Callable
+
+from PySide6.QtCore import QSignalBlocker
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -35,9 +39,10 @@ from Imervue.paint.timelapse_video import (
     output_size,
     rates_for,
 )
+from Imervue.system.disk_space import size_text
 from Imervue.video_edit.settings_panel import data_combo, select_data
 
-_SLOWEST = 0.1
+_MIN_PAINTING_S = 0.1
 
 
 def _tr(key: str, fallback: str) -> str:
@@ -51,14 +56,35 @@ def clock_text(seconds: float) -> str:
     return f"{hours}:{minutes:02d}:{secs:02d}" if hours else f"{minutes}:{secs:02d}"
 
 
+class _SpeedBox(QDoubleSpinBox):
+    """Keep short recordings editable even when stretched over many hours."""
+
+    def __init__(self, painting_s: float) -> None:
+        super().__init__()
+        self.setDecimals(14)
+        self.setRange(painting_s / MAX_LENGTH_S, painting_s / MIN_LENGTH_S)
+        self.setStepType(self.StepType.AdaptiveDecimalStepType)
+        self.setSuffix("×")
+
+    def textFromValue(self, value: float) -> str:
+        """Show small fractions without scientific notation or trailing zeroes."""
+        decimals = max(1, 3 - math.floor(math.log10(value))) if value > 0 else 1
+        locale = self.locale()
+        text = locale.toString(value, "f", decimals).rstrip(locale.zeroDigit())
+        return text + locale.zeroDigit() if text.endswith(locale.decimalPoint()) else text
+
+
 class TimelapseDialog(QDialog):
     """Asks for the :class:`TimelapseSettings` of one export."""
 
     def __init__(self, canvas: tuple[int, int], painting_s: float,
-                 settings: TimelapseSettings, parent=None) -> None:
+                 settings: TimelapseSettings, parent=None, *,
+                 estimate: Callable[[TimelapseSettings], int] | None = None) -> None:
         super().__init__(parent)
         self._canvas = canvas
-        self._painting_s = max(painting_s, _SLOWEST)
+        self._estimate = estimate
+        self._chosen_rates = {rates_for(settings.fmt): settings.fps}
+        self._painting_s = max(painting_s, _MIN_PAINTING_S)
         self.setWindowTitle(_tr("paint_timelapse_title", "Export Time-lapse"))
         layout = QVBoxLayout(self)
         layout.addWidget(QLabel(_tr(
@@ -89,9 +115,7 @@ class TimelapseDialog(QDialog):
             (_tr("video_edit_format_gif", "GIF"), FORMAT_GIF),
         ])
         self._length = self._number(MIN_LENGTH_S, MAX_LENGTH_S, " s")
-        # Only speeds a video can be that long or short for, so the two never disagree.
-        slowest = max(_SLOWEST, self._painting_s / MAX_LENGTH_S)
-        self._speed = self._number(slowest, max(slowest, self._painting_s / MIN_LENGTH_S), "×")
+        self._speed = _SpeedBox(self._painting_s)
         self._pace = data_combo([
             (_tr("paint_timelapse_pace_even", "Even"), PACE_EVEN),
             (_tr("paint_timelapse_pace_painted", "As it was painted"), PACE_PAINTED),
@@ -148,12 +172,14 @@ class TimelapseDialog(QDialog):
         self._speed.valueChanged.connect(self._on_speed)
         self._hold.valueChanged.connect(self._refresh_summary)
         self._side.currentIndexChanged.connect(self._refresh_summary)
+        self._rate.currentIndexChanged.connect(self._on_rate)
+        self._quality.currentIndexChanged.connect(self._refresh_summary)
 
     # ---- values ----------------------------------------------------------
 
     def _show(self, settings: TimelapseSettings) -> None:
         select_data(self._format, settings.fmt)
-        self._fill_rates(settings.fps)
+        self._fill_rates()
         select_data(self._pace, settings.pace)
         length = default_length(self._painting_s)
         self._length.setValue(length)
@@ -164,8 +190,9 @@ class TimelapseDialog(QDialog):
         self._quality.setEnabled(settings.fmt != FORMAT_GIF)
         self._brush.setChecked(settings.show_brush)
 
-    def _fill_rates(self, wanted: int | None) -> None:
+    def _fill_rates(self) -> None:
         rates = rates_for(self._format.currentData())
+        wanted = self._chosen_rates.get(rates)
         self._rate.clear()
         for rate in rates:
             self._rate.addItem(f"{rate} fps", rate)
@@ -183,8 +210,13 @@ class TimelapseDialog(QDialog):
     # ---- reactions -------------------------------------------------------
 
     def _on_format(self, _index: int) -> None:
-        self._fill_rates(self._rate.currentData())
+        with QSignalBlocker(self._rate):
+            self._fill_rates()
         self._quality.setEnabled(self._format.currentData() != FORMAT_GIF)
+        self._refresh_summary()
+
+    def _on_rate(self, _index: int) -> None:
+        self._chosen_rates[rates_for(self._format.currentData())] = self._rate.currentData()
         self._refresh_summary()
 
     def _on_length(self, seconds: float) -> None:
@@ -197,14 +229,17 @@ class TimelapseDialog(QDialog):
 
     @staticmethod
     def _set_quietly(box: QDoubleSpinBox, value: float) -> None:
-        box.blockSignals(True)
-        box.setValue(value)
-        box.blockSignals(False)
+        with QSignalBlocker(box):
+            box.setValue(value)
 
     def _refresh_summary(self, *_args) -> None:
         settings = self.settings()
         width, height = output_size(self._canvas, settings.side)
-        self._summary.setText(_tr(
+        summary = _tr(
             "paint_timelapse_summary", "The video: {time}, {width} × {height} px").format(
-                time=clock_text(settings.length_s + settings.hold_s),
-                width=width, height=height))
+                time=clock_text(settings.frames / settings.fps), width=width, height=height)
+        if self._estimate is not None:
+            summary += "\n" + _tr(
+                "paint_timelapse_estimate", "{frames} frames · Estimated size {size}").format(
+                    frames=settings.frames, size=size_text(self._estimate(settings)))
+        self._summary.setText(summary)

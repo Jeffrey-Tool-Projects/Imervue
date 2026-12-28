@@ -5,7 +5,7 @@
 > persisted files in §11, known traps in §12) is [`architecture_explore.md`](architecture_explore.md),
 > written in Traditional Chinese. This file does not repeat its tables.
 >
-> Last verified: 2026-12-10; corresponding commit: `git log -1 -- architecture.md`.
+> Last updated on 2026-12-28. See `git log -1 -- architecture.md`.
 
 ## 1. Purpose
 
@@ -92,11 +92,18 @@ only runs when no saved layout was restored. `gui/browser_empty_state.py` follow
 paint/resize/show events to offer welcome, empty-folder and no-match recovery actions,
 without polling or changing the image model.
 
-Paint records time-lapses from the document, not from the screen: `PaintDocument.watch_damage`
-announces each changed box, `TimelapseRecorder` appends the differing pixels, with how much was
-drawn and when, to a `TimelapseStore` in a temporary folder, and `TimelapseExportWorker` replays
-them into ffmpeg as a background job, spaced by either of the two. It shares
-`video_edit/workers.FfmpegExportWorker` with the Video Edit export.
+Paint records time-lapses from the document. `PaintDocument.watch_damage` announces each
+changed region. `TimelapseRecorder` saves the changed pixels, pen travel and painting time in
+a temporary `TimelapseStore`. Pausing detaches the observer and queues the last stroke.
+When the writer falls behind, a single extra snapshot keeps the latest state without waiting for disk I/O.
+Resuming captures the current canvas once and resets the clock and travel baselines.
+`TimelapseExportWorker` plans frames in batches by distance or time and sends them to ffmpeg.
+Both the dialog and the disk check use `estimated_bytes`. The worker shares
+`video_edit/workers.FfmpegExportWorker` with Video Edit. Both check for cancellation before
+replacing the destination and on each retry.
+
+Save dialogs that append an extension use `gui.dialog_rows.save_path_with_suffix` to check
+the final name. If the new name already exists, `may_replace` asks before writing it.
 
 Paint routes Ctrl+O, Ctrl+S and Ctrl+Shift+S through the document file menu.
 Each tab tracks its source and save destination separately. Saving a layered

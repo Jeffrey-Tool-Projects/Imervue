@@ -269,6 +269,45 @@ def test_may_replace_a_missing_file_without_asking(qapp, questions, tmp_path):
     assert questions["asked"] == []
 
 
+def test_an_appended_suffix_checks_the_final_name_only(qapp, questions, tmp_path):
+    from PySide6.QtWidgets import QMessageBox
+
+    choose = dialog_rows.save_path_with_suffix
+    picked = str(tmp_path / "sunset.v2")
+    target = tmp_path / "sunset.v2.mp4"
+    assert choose(None, "", ".mp4") == ""
+    assert choose(None, picked, ".mp4") == str(target)
+    target.write_bytes(b"first cut")
+    assert choose(None, str(target), ".mp4") == str(target)
+    assert choose(None, "SCENE.MP4", ".mp4") == "SCENE.MP4"
+    assert not questions["asked"]
+    assert choose(None, picked, ".mp4") == ""
+    assert target.name in questions["asked"][0][1]
+    questions["reply"] = QMessageBox.StandardButton.Yes
+    assert choose(None, picked, ".mp4") == str(target)
+
+
+@pytest.mark.parametrize("suffix", [".pdf", ".mp4"])
+def test_declining_an_appended_suffix_never_starts_a_render(
+        qapp, questions, tmp_path, monkeypatch, suffix):
+    from PySide6.QtCore import QThreadPool
+    from Imervue.gui.contact_sheet_dialog import ContactSheetDialog
+    from Imervue.gui.slideshow_mp4_dialog import SlideshowMp4Dialog
+
+    picked = tmp_path / "album"
+    target = picked.with_suffix(suffix)
+    target.write_bytes(b"original")
+    monkeypatch.setattr(dialog_rows.QFileDialog, "getSaveFileName", lambda *_: (str(picked), ""))
+    monkeypatch.setattr(QThreadPool, "globalInstance", lambda: pytest.fail("started a render"))
+    dialog = (ContactSheetDialog if suffix == ".pdf" else SlideshowMp4Dialog)(None)
+    try:
+        dialog._export(["image.png"])
+        assert target.name in questions["asked"][0][1]
+        assert target.read_bytes() == b"original"
+    finally:
+        dialog.deleteLater()
+
+
 def test_may_replace_what_the_save_dialog_confirmed(qapp, questions, tmp_path):
     taken = tmp_path / "out.gif"
     taken.write_bytes(b"x")

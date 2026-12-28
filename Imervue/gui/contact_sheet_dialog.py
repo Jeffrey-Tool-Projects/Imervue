@@ -21,6 +21,7 @@ from Imervue.export.contact_sheet import (
 )
 from Imervue.export.contact_sheet_layouts import LAYOUT_NAMES, cells_per_page, layout_options
 from Imervue.gpu_image_view.actions.select import selection_or_all
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -205,10 +206,9 @@ class ContactSheetDialog(QDialog):
             "contact_sheet.pdf",
             "PDF (*.pdf)",
         )
+        out_path = save_path_with_suffix(self, out_path, ".pdf")
         if not out_path:
             return
-        if not out_path.lower().endswith(".pdf"):
-            out_path += ".pdf"
         opts = ContactSheetOptions(
             rows=self._rows_spin.value(),
             cols=self._cols_spin.value(),

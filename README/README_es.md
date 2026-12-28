@@ -123,7 +123,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 ![La pestaña Paint con su paleta de herramientas y el panel de color](../Description/Images/en/paint.webp)
 
-- **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse y autoguardado
+- **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse con pausa, reanudación y estimación del tamaño de exportación y autoguardado
 - **Video Edit** conserva, divide y reordena segmentos, cambia la velocidad, el tamaño, la rotación y el volumen, y nunca modifica el archivo de origen
 - **Puppet** crea rigs a partir de un PNG o PSD, o de un modelo de Live2D Cubism con el SDK de la propia Live2D, graba movimientos y transmite a OBS; **Desktop Pet** muestra esos mismos rigs en tu escritorio
 

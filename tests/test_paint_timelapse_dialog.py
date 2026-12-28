@@ -42,6 +42,29 @@ def test_the_summary_says_what_comes_out(dialog):
     assert "1:05" in dialog._summary.text() and "640 × 480" in dialog._summary.text()
 
 
+def test_estimated_size_and_frame_count_follow_export_settings(qapp):
+    def estimate(settings):
+        assert settings.fps is not None
+        return (settings.frames + settings.side + int(settings.quality == "high")) * 1024
+
+    dialog = TimelapseDialog((1600, 1200), 60, TimelapseSettings(), estimate=estimate)
+    try:
+        assert "990 frames" in dialog._summary.text() and "991.0 KB" in dialog._summary.text()
+        _choose(dialog._quality, "low")
+        assert "990.0 KB" in dialog._summary.text()
+        _choose(dialog._rate, 24)
+        assert "792 frames" in dialog._summary.text() and "792.0 KB" in dialog._summary.text()
+        _choose(dialog._format, "gif")
+        assert "495.0 KB" in dialog._summary.text()
+        dialog._hold.setValue(0)
+        dialog._speed.setValue(3)
+        assert "300.0 KB" in dialog._summary.text()
+        _choose(dialog._side, 640)
+        assert "940.0 KB" in dialog._summary.text()
+    finally:
+        dialog.deleteLater()
+
+
 def test_sizes_the_canvas_does_not_reach_are_not_offered(dialog):
     sides = [dialog._side.itemData(i) for i in range(dialog._side.count())]
     assert sides == [0, 1280, 960, 640]
@@ -53,6 +76,19 @@ def test_a_gif_has_its_own_rates_and_no_quality(dialog):
     assert dialog.settings().fps == 15 and not dialog._quality.isEnabled()
     _choose(dialog._format, "webm")
     assert dialog.settings().fps == 30 and dialog._quality.isEnabled()
+
+
+def test_switching_formats_keeps_the_chosen_video_and_gif_rates(dialog):
+    _choose(dialog._rate, 60)
+    _choose(dialog._format, "gif")
+    _choose(dialog._rate, 25)
+    _choose(dialog._format, "webm")
+    assert dialog.settings().fps == 60
+    _choose(dialog._rate, 24)
+    _choose(dialog._format, "mp4")
+    assert dialog.settings().fps == 24
+    _choose(dialog._format, "gif")
+    assert dialog.settings().fps == 25
 
 
 def test_the_dialog_starts_with_the_given_settings(qapp):
@@ -84,6 +120,39 @@ def test_at_1x_the_video_is_as_long_as_the_painting(dialog):
     _choose(dialog._pace, "painted")
     dialog._speed.setValue(1)
     assert dialog.settings().length_s == 600
+
+
+def test_slow_motion_speed_matches_the_selected_duration(dialog):
+    dialog._length.setValue(60_000)
+    assert dialog._speed.value() == pytest.approx(0.01)
+    assert dialog._speed.cleanText() == dialog._speed.locale().toString(0.01, "f", 2)
+    dialog._speed.setValue(0.005)
+    assert dialog.settings().length_s == 120_000
+
+
+def test_speed_accepts_a_local_decimal_separator(dialog):
+    from PySide6.QtCore import QLocale, Qt
+    from PySide6.QtTest import QTest
+
+    dialog.setLocale(QLocale("de_DE"))
+    dialog._speed.selectAll()
+    QTest.keyClicks(dialog._speed, "0,005")
+    QTest.keyClick(dialog._speed, Qt.Key.Key_Return)
+    assert dialog._speed.cleanText() == "0,005"
+    assert dialog.settings().length_s == 120_000
+
+
+def test_very_short_painting_can_reach_the_longest_duration(qapp):
+    dialog = TimelapseDialog((100, 100), 0.1, TimelapseSettings(), None)
+    try:
+        assert dialog._speed.value() == pytest.approx(0.02)
+        dialog._speed.setValue(0)
+        assert dialog._speed.value() > 0
+        speed, ok = dialog._speed.locale().toDouble(dialog._speed.cleanText())
+        assert ok and speed == pytest.approx(0.1 / 360_000, rel=0.001)
+        assert dialog.settings().length_s == 360_000
+    finally:
+        dialog.deleteLater()
 
 
 @pytest.mark.parametrize(("painting_s", "asked", "speed", "length"), [

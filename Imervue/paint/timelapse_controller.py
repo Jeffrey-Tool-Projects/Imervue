@@ -11,13 +11,15 @@ not part of it, and closing its tab ends it.
 from __future__ import annotations
 
 import logging
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox, QToolButton
+from PySide6.QtWidgets import QDialog, QFileDialog, QMenu, QMessageBox, QStyle, QToolButton
 
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.image.video_frames import find_ffmpeg
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.document_status import document_status
@@ -110,6 +112,11 @@ class TimelapseController(QObject):
         return self._recorder is not None
 
     @property
+    def paused(self) -> bool:
+        """Whether recording is suspended on its original tab."""
+        return self._recorder is not None and self._recorder.paused
+
+    @property
     def store(self) -> TimelapseStore | None:
         """The stopped recording that can be exported, if there is one."""
         return self._store
@@ -130,9 +137,9 @@ class TimelapseController(QObject):
         self._chip = QToolButton(self._workspace)
         self._chip.setAutoRaise(True)
         self._chip.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
-        icon = _record_icon()
-        self._chip.setIcon(icon)
-        self._chip.setIconSize(icon.availableSizes()[0])
+        self._record_icon = _record_icon()
+        self._pause_icon = self._chip.style().standardIcon(QStyle.StandardPixmap.SP_MediaPause)
+        self._chip.setIconSize(self._record_icon.availableSizes()[0])
         self._chip.clicked.connect(self._on_chip)
         self._chip.hide()
         self._workspace.statusBar().addPermanentWidget(self._chip)
@@ -147,6 +154,11 @@ class TimelapseController(QObject):
             "Record how this canvas is painted, to export it as a video. "
             "Pauses are left out."))
         self._record.triggered.connect(self.toggle)
+        self._pause = menu.addAction("")
+        self._pause.triggered.connect(self._toggle_pause)
+        self._pause.setToolTip(_tr(
+            "paint_timelapse_pause_tip",
+            "Resume with the current canvas. Edits made during the pause appear all at once."))
         self._export = menu.addAction(_export_text())
         self._export.triggered.connect(lambda: self.export())
         self._discard = menu.addAction(_tr("paint_timelapse_discard", "Discard Recording"))
@@ -159,6 +171,10 @@ class TimelapseController(QObject):
     def refresh(self, *_args) -> None:
         """Bring the menu and the status-bar button up to date."""
         self._record.setChecked(self.recording)
+        self._pause.setEnabled(self.recording)
+        self._pause.setText(_tr("paint_timelapse_resume", "Resume Recording") if self.paused
+                            else _tr("paint_timelapse_pause", "Pause Recording"))
+        self._chip.setIcon(self._pause_icon if self.paused else self._record_icon)
         self._export.setEnabled(self._store is not None and not self.exporting)
         self._discard.setEnabled(self.recording or self._store is not None)
         self._chip.setVisible(self.recording or self.exporting)
@@ -172,6 +188,13 @@ class TimelapseController(QObject):
 
     def _show_recording(self) -> None:
         elapsed = clock_text(self._recorder.seconds)
+        if self.paused:
+            self._chip.setText(_tr("paint_timelapse_paused", "Paused · {tab} · {time}")
+                               .format(tab=self._tab_name(), time=elapsed))
+            self._chip.setToolTip(_tr(
+                "paint_timelapse_paused_tip",
+                "Click to stop and export up to the pause. Resume from File > Time-lapse."))
+            return
         if self._workspace.canvas() is self._canvas:
             self._chip.setText(_tr("paint_timelapse_chip", "Recording {time}")
                                .format(time=elapsed))
@@ -208,6 +231,12 @@ class TimelapseController(QObject):
             self.stop()
         self.refresh()
 
+    def _toggle_pause(self) -> None:
+        if self._recorder is not None:
+            self._recorder.set_paused(not self.paused)
+            self._schedule_capture()
+            self.refresh()
+
     def start(self) -> bool:
         """Start recording the active canvas; False when it did not start."""
         if self.recording:
@@ -241,6 +270,7 @@ class TimelapseController(QObject):
         if self._recorder is not None and document is not self._document:
             self._document = document
             self._recorder.watch(document)
+            self._schedule_capture()
 
     def _brush_mark(self) -> BrushMark | None:
         at = self._workspace._dispatcher.pointer_at   # noqa: SLF001
@@ -260,11 +290,11 @@ class TimelapseController(QObject):
         if recorder is None:
             return
         recorder.capture()
-        if recorder.error:
-            self._end(ask=False)
-            return
-        if recorder.pending:          # the writer is behind: try again
+        if recorder.pending or recorder.writing:
             self._timer.start()
+        if recorder.error:
+            self.stop(ask=False)
+            return
         if recorder.store.low_on_space and not self._warned_low:
             self._warned_low = True
             self._warn_low_disk(recorder.store)
@@ -280,18 +310,15 @@ class TimelapseController(QObject):
                 "and what was recorded until then is kept.").format(
                     free=size_text(free), limit=size_text(MIN_FREE_BYTES)))
 
-    def stop(self) -> bool:
-        """End the recording and ask how to export it; True when an export started."""
-        if not self.recording:
-            return False
-        return self._end(ask=True)
-
     def canvas_closing(self, canvas) -> None:
         """*canvas*'s tab is about to go: keep what was recorded of it."""
         if self.recording and canvas is self._canvas:
-            self._end(ask=False)
+            self.stop(ask=False)
 
-    def _end(self, *, ask: bool) -> bool:
+    def stop(self, *, ask: bool = True) -> bool:
+        """End the recording, optionally offer export and return whether an export started."""
+        if not self.recording:
+            return False
         recorder, canvas = self._recorder, self._canvas
         self._timer.stop()
         self._remember_place(canvas)
@@ -354,7 +381,8 @@ class TimelapseController(QObject):
     def _ask_settings(self) -> TimelapseSettings | None:
         dialog = TimelapseDialog(
             self._store.canvas_size, self._store.seconds,
-            TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)), self._workspace)
+            TimelapseSettings.from_dict(user_setting_dict.get(SETTING_KEY)), self._workspace,
+            estimate=partial(estimated_bytes, self._store))
         accepted = dialog.exec() == QDialog.DialogCode.Accepted
         settings = dialog.settings()
         dialog.deleteLater()
@@ -371,9 +399,7 @@ class TimelapseController(QObject):
         path, _ = QFileDialog.getSaveFileName(
             self._workspace, _tr("paint_timelapse_title", "Export Time-lapse"),
             str(suggested), f"*{ext}")
-        if path and not path.lower().endswith(ext):
-            path += ext
-        return path
+        return save_path_with_suffix(self._workspace, path, ext)
 
     def _has_room(self, output: str, settings: TimelapseSettings) -> bool:
         """Whether the disk of *output* can take the video, or the user wants to try."""

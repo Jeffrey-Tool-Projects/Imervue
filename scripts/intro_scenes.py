@@ -398,12 +398,18 @@ class Film:
         stage._mouse(QEvent.Type.MouseButtonRelease, left, none, canvas)        # noqa: SLF001
 
     def _lapse(self, page) -> None:
+        from functools import partial
+
         from Imervue.paint.timelapse_dialog import TimelapseDialog
-        from Imervue.paint.timelapse_video import TimelapseSettings
+        from Imervue.paint.timelapse_video import TimelapseSettings, estimated_bytes
         stage = self.stage
         stage.say(*self.words.lapse)
-        seconds = page.timelapse()._recorder.seconds     # noqa: SLF001
-        dialog = TimelapseDialog((2400, 1600), seconds, TimelapseSettings(), self.window)
+        page.timelapse().stop(ask=False)
+        for card in page.toast.visible_cards():
+            card.dismiss()
+        store = page.timelapse().store
+        dialog = TimelapseDialog(store.canvas_size, store.seconds, TimelapseSettings(),
+                                 self.window, estimate=partial(estimated_bytes, store))
         stage.open(dialog, 130)
         stage.pointer_shown = False
         stage.look((WINDOW[0] / 2, 130 + dialog.height() / 2), 1.25)

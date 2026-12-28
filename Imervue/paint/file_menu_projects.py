@@ -9,6 +9,7 @@ from __future__ import annotations
 import zipfile
 from typing import TYPE_CHECKING
 
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.gui.file_filters import translated_filter
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -103,8 +104,9 @@ class FileMenuProjectsMixin:
         project = self._current_project()
         if project is None:
             return False
-        if not path.lower().endswith(PROJECT_FILE_EXTENSION):
-            path += PROJECT_FILE_EXTENSION
+        path = save_path_with_suffix(self._workspace, path, PROJECT_FILE_EXTENSION)
+        if not path:
+            return False
         try:
             save_project(project, path)
         except (OSError, ValueError) as exc:

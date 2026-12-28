@@ -329,6 +329,21 @@ def test_choose_export_adds_the_extension(workspace, tmp_path, monkeypatch):
     assert started == [str(tmp_path / "x.gif")]
 
 
+def test_choose_export_protects_an_existing_video_after_adding_the_extension(
+        workspace, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+
+    workspace.load(str(tmp_path / "clip.mp4"))
+    target = tmp_path / "previous.mp4"
+    target.write_bytes(b"previous")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(target.with_suffix("")), ""))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.No)
+    started = []
+    monkeypatch.setattr(workspace, "export_to", started.append)
+    workspace.choose_export()
+    assert started == []
+
+
 def test_choose_source_loads_the_picked_file(workspace, tmp_path, monkeypatch):
     picked = str(tmp_path / "pick.mkv")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_a: (picked, ""))

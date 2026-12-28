@@ -76,7 +76,7 @@ class TimelapseExportWorker(FfmpegExportWorker):
         with tempfile.TemporaryDirectory(prefix="imervue_palette_") as folder:
             palette = Path(folder) / "palette.png"
             if self._settings.fmt == FORMAT_GIF:
-                palette.write_bytes(gif_palette(self._store))
+                palette.write_bytes(gif_palette(self._store, cancelled=self._cancel_requested))
             command = encode_command(ffmpeg, partial, size, self._settings, str(palette))
             error = self._run_ffmpeg(command, lambda proc: self._feed(proc, partial),
                                      stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
@@ -87,7 +87,8 @@ class TimelapseExportWorker(FfmpegExportWorker):
         total = self._settings.frames
         try:
             with proc.stdin as pipe:
-                for sent, frame in enumerate(video_frames(self._store, self._settings), 1):
+                frames = video_frames(self._store, self._settings, cancelled=self._cancel_requested)
+                for sent, frame in enumerate(frames, 1):
                     if self._cancel_requested():
                         return
                     pipe.write(frame)

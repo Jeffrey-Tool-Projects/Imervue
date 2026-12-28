@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import io
+import tracemalloc
 
 import numpy as np
 import pytest
@@ -126,6 +127,35 @@ def test_a_video_may_take_many_hours():
     assert stops.nbytes < 2_000_000 and (stops[0], stops[-1]) == (1, 3)
 
 
+def test_a_long_export_starts_without_allocating_the_whole_timeline(store):
+    settings = TimelapseSettings(length_s=3600, fps=60)
+    next(tv.video_frames(store, TimelapseSettings()))
+    frames = tv.video_frames(store, settings)
+    tracing = tracemalloc.is_tracing()
+    if not tracing:
+        tracemalloc.start()
+    try:
+        before = tracemalloc.get_traced_memory()[0]
+        assert (_picture(next(frames)) == _WHITE).all()
+        retained = tracemalloc.get_traced_memory()[0] - before
+        assert retained < 512 * 1024
+    finally:
+        frames.close()
+        if not tracing:
+            tracemalloc.stop()
+
+
+@pytest.mark.parametrize("pace", [PACE_EVEN, PACE_PAINTED])
+def test_a_long_export_keeps_the_same_pace_across_batches(uneven, pace):
+    settings = TimelapseSettings(length_s=1000, fps=30, hold_s=0, pace=pace)
+    times = (1, 2, 3, 4) if pace == PACE_EVEN else (0.25, 0.5, 1, 4)
+    moments = np.linspace(0, 4, settings.frames)
+    expected = np.searchsorted(times, moments, side="right") * 10
+    red = [int((_picture(frame)[0, :, 1] == 0).sum())
+           for frame in tv.video_frames(uneven, settings)]
+    np.testing.assert_array_equal(red, expected)
+
+
 # --- how large it will be -----------------------------------------------------------
 
 def test_longer_larger_and_better_videos_are_expected_to_need_more(store):
@@ -142,16 +172,23 @@ def test_a_smaller_video_is_expected_to_need_less(tmp_path, fmt):
     recording.append(np.full((1000, 2000, 4), 200, dtype=np.uint8), (0, 0), (2000, 1000))
     recording.append(np.full((400, 400, 4), 90, dtype=np.uint8), (0, 0), (2000, 1000), length=5)
     recording.finish()
-    whole, reduced = (estimated_bytes(recording, TimelapseSettings(fmt=fmt, side=side))
-                      for side in (0, 640))
+    whole, reduced = (estimated_bytes(recording, TimelapseSettings(
+        fmt=fmt, side=side, fps=tv.rates_for(fmt)[0], length_s=1, hold_s=0)) for side in (0, 640))
     assert 0 < reduced < whole / 5
 
 
-def test_a_gif_grows_with_the_drawing_not_with_the_seconds(store):
+def test_a_gif_needs_space_even_for_frames_with_no_new_drawing(store):
     store.finish()
     short, long = (estimated_bytes(store, TimelapseSettings(fmt="gif", fps=15, length_s=length))
                    for length in (10, 1000))
-    assert short == long
+    assert long - short >= (1000 - 10) * 15 * 20
+
+
+def test_a_new_change_counts_even_after_an_earlier_estimate(store):
+    settings = TimelapseSettings()
+    first = estimated_bytes(store, settings)
+    store.append(np.full((20, 40, 4), 255, dtype=np.uint8), (0, 0), _SIZE)
+    assert estimated_bytes(store, settings) > first
 
 
 @pytest.mark.parametrize("stored", [{}, {"pace": "sideways"}, {"pace": None}, {"pace": ["even"]}])

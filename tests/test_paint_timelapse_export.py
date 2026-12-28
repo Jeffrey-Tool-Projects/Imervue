@@ -9,7 +9,7 @@ from PySide6.QtCore import Qt
 from Imervue.image.video_frames import FrameReader
 from Imervue.paint import timelapse_export as te
 from Imervue.paint.timelapse_store import TimelapseStore
-from Imervue.paint.timelapse_video import TimelapseSettings
+from Imervue.paint.timelapse_video import TimelapseSettings, estimated_bytes
 from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG
 
 _SIZE = (64, 48)
@@ -71,6 +71,20 @@ def test_a_place_that_cannot_be_written_is_reported(qapp, store, tmp_path):
     assert store.folder.exists()                          # it can be exported elsewhere
 
 
+def test_estimate_tracks_the_cost_of_holding_a_gif_frame(qapp, store, folder):
+    output = folder / "drawing.gif"
+    estimates, sizes = [], []
+    for hold in (0, 30):
+        settings = TimelapseSettings(fmt="gif", fps=10, length_s=1, hold_s=hold)
+        assert _run(store, output, settings)[1] == [(True, str(output))]
+        with Image.open(output) as gif:
+            assert gif.n_frames == settings.frames
+        estimates.append(estimated_bytes(store, settings))
+        sizes.append(output.stat().st_size)
+    assert sizes[1] > sizes[0]
+    assert estimates[1] - estimates[0] == pytest.approx(sizes[1] - sizes[0], rel=0.25)
+
+
 def test_cancelling_leaves_nothing(qapp, store, folder):
     worker = te.TimelapseExportWorker(store, str(folder / "drawing.mp4"), _SHORT)
     done: list = []
@@ -78,6 +92,30 @@ def test_cancelling_leaves_nothing(qapp, store, folder):
     worker.job_state.request_cancel()                     # what Background Jobs does
     worker.run()
     assert done == [(False, CANCELLED)] and list(folder.iterdir()) == []
+
+
+@pytest.mark.parametrize("fmt", ["mp4", "gif"])
+def test_cancel_during_replay_stops_before_the_next_patch(qapp, store, folder, monkeypatch, fmt):
+    target = folder / f"old.{fmt}"
+    target.write_bytes(b"original")
+    settings = TimelapseSettings(fmt=fmt, length_s=1, fps=2, hold_s=0)
+    worker = te.TimelapseExportWorker(store, str(target), settings)
+    done, decoded = [], []
+    worker.done.connect(lambda *args: done.append(args), Qt.ConnectionType.DirectConnection)
+    lay = store._lay
+
+    def cancel_after_two(log, change, canvas):
+        result = lay(log, change, canvas)
+        decoded.append(change)
+        if len(decoded) == 2:
+            worker.job_state.request_cancel()
+        return result
+
+    monkeypatch.setattr(store, "_lay", cancel_after_two)
+    worker.run()
+    assert done == [(False, CANCELLED)]
+    assert len(decoded) == 2
+    assert list(folder.iterdir()) == [target] and target.read_bytes() == b"original"
 
 
 def test_without_ffmpeg(qapp, store, folder, monkeypatch):

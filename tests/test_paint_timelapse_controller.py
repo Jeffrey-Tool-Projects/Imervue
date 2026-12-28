@@ -123,6 +123,48 @@ def test_only_recording_is_offered_at_first(timelapse):
     assert timelapse._chip.isHidden()
 
 
+def test_pause_menu_tracks_the_recorded_tab_and_stops_without_resuming(workspace, timelapse):
+    assert not timelapse._pause.isEnabled()
+    _record_something(timelapse, workspace)
+    canvas = workspace.canvas()
+    expected = canvas.document().composite()[..., :3].copy()
+    timelapse._pause.trigger()
+    assert timelapse.recording and timelapse.unsaved and timelapse.paused
+    assert "Resume" in timelapse._pause.text() and "Paused" in timelapse._chip.text()
+    workspace._tabs.setCurrentIndex(1)
+    assert "Sketch" in timelapse._chip.text()
+    canvas.open_picture(10)
+    timelapse._chip.click()
+    assert not timelapse.paused and not timelapse.recording
+    assert not timelapse._pause.isEnabled() and timelapse._export.isEnabled()
+    np.testing.assert_array_equal(next(timelapse.store.replay([2])), expected)
+
+
+def test_resume_records_the_current_canvas_and_later_strokes(workspace, timelapse):
+    _record_something(timelapse, workspace)
+    timelapse._pause.trigger()
+    workspace.canvas().paint(30)
+    timelapse._pause.trigger()
+    assert not timelapse.paused and "Recording" in timelapse._chip.text()
+    workspace.canvas().paint(50)
+    timelapse.stop()
+    store = timelapse.store
+    assert len(store.changes) == 4
+    np.testing.assert_array_equal(next(store.replay([4])),
+                                  workspace.canvas().document().composite()[..., :3])
+
+
+def test_initial_disk_failure_is_reported_even_before_the_first_stroke(
+        timelapse, workspace, monkeypatch, pump_until):
+    def fail(*_args, **_kwargs):
+        raise OSError(DISK_ALMOST_FULL)
+
+    monkeypatch.setattr(TimelapseStore, "append", fail)
+    assert timelapse.start()
+    assert pump_until(lambda: not timelapse.recording)
+    assert timelapse.store is None and workspace.toast.shown[-1][0] == "error"
+
+
 def test_the_menu_entry_starts_and_stops(workspace, timelapse):
     timelapse._record.trigger()
     assert timelapse.recording and timelapse._record.isChecked()
@@ -387,9 +429,26 @@ def test_the_file_is_suggested_beside_the_picture(workspace, timelapse, folder, 
 
 
 def test_the_settings_are_remembered(workspace, stopped, monkeypatch):
-    monkeypatch.undo()                                   # the real _ask_settings
     monkeypatch.setattr(tc, "schedule_save", lambda: None)
     monkeypatch.setattr(tc.TimelapseDialog, "exec",
                         lambda dialog: dialog._hold.setValue(7) or 1)
-    assert stopped._ask_settings().hold_s == 7
+    assert tc.TimelapseController._ask_settings(stopped).hold_s == 7
     assert user_setting_dict[tc.SETTING_KEY]["hold_s"] == 7
+
+
+def test_declining_a_name_collision_keeps_the_recording_and_the_video(stopped, folder, monkeypatch):
+    target = folder / "before.mp4"
+    target.write_bytes(b"original")
+    monkeypatch.setattr(tc.QFileDialog, "getSaveFileName", lambda *_: (str(folder / "before"), ""))
+    monkeypatch.setattr(tc.QMessageBox, "question", lambda *_: tc.QMessageBox.StandardButton.No)
+    assert stopped._ask_output(_SHORT) == ""
+    assert stopped.unsaved and target.read_bytes() == b"original"
+
+
+def test_export_dialog_shows_the_same_estimate_as_the_disk_check(stopped, monkeypatch):
+    monkeypatch.setattr(tc, "estimated_bytes", lambda _store, _settings: 3 * 1024**3)
+    shown = []
+    monkeypatch.setattr(tc.TimelapseDialog, "exec",
+                        lambda dialog: shown.append(dialog._summary.text()) or 0)
+    assert tc.TimelapseController._ask_settings(stopped) is None
+    assert "3.0 GB" in shown[0]

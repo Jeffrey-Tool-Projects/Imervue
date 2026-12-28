@@ -217,6 +217,14 @@ def may_replace(parent: QWidget | None, path: str, confirmed: str | None) -> boo
     return ask_to_replace(parent, text.format(name=Path(path).name))
 
 
+def save_path_with_suffix(parent: QWidget | None, path: str, suffix: str) -> str:
+    """Complete a Save dialog path, asking before replacing a file Qt never saw."""
+    if not path or path.lower().endswith(suffix.lower()):
+        return path
+    target = path + suffix
+    return target if may_replace(parent, target, None) else ""
+
+
 def open_path_into(
     parent: QWidget, edit: QLineEdit, title: str, file_filter: str, *, start: str = "",
 ) -> None:

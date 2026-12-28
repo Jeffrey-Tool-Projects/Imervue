@@ -58,6 +58,9 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-03 | 2026-12-28 | Confirm replacement after adding a file extension | #files #paint #video #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-02 | 2026-12-28 | Plan long videos in batches and honour cancellation | #paint #timelapse #video #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-01 | 2026-12-28 | Pause a time-lapse and see the export size | #paint #timelapse #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261223-04 | 2026-12-23 | A time-lapse may last many hours; reminders when a disk runs short | #paint #timelapse #done | [2026-12](2026-12.md) |
 | U-20261223-03 | 2026-12-23 | Time-lapse at the speed it was painted | #paint #timelapse #done | [2026-12](2026-12.md) |
 | U-20261223-02 | 2026-12-23 | The last Pillow advisory accepted until 13.1.0 | #security #dependencies #decision #done | [2026-12](2026-12.md) |
@@ -242,6 +245,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 156 |
+| [2026-12.md](2026-12.md) | 2026-12 | 157 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 3 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

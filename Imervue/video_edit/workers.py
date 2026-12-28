@@ -18,12 +18,14 @@ import tempfile
 import time
 import uuid
 from collections.abc import Callable
+from concurrent.futures import CancelledError
 from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
 
 from Imervue.image.video_frames import find_ffmpeg
 from Imervue.plugin.subprocess_util import terminate_process
+from Imervue.system.best_effort import best_effort
 from Imervue.video_edit.ffmpeg_command import (
     ProbeResult,
     VideoEditError,
@@ -69,9 +71,12 @@ def partial_path(output: str) -> str:
     return str(target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.part"))
 
 
-def move_into_place(partial: str, output: str) -> str | None:
-    """Move ``partial`` over ``output``; return None, :data:`TARGET_LOCKED` or the error text."""
+def move_into_place(partial: str, output: str, *,
+                    cancelled: Callable[[], bool] | None = None) -> str | None:
+    """Replace the target unless cancelled, returning None or the reason it failed."""
     for attempt in range(_MOVE_ATTEMPTS):
+        if cancelled and cancelled():
+            return CANCELLED
         try:
             os.replace(partial, output)
             return None
@@ -162,19 +167,23 @@ class FfmpegExportWorker(QThread):
         """Encode to a temporary file, then move it over the target on success."""
         partial = partial_path(self._output)
         try:
-            error = self._encode(partial)
+            error = CANCELLED if self._cancel_requested() else self._encode(partial)
+        except CancelledError:
+            self.abort()
+            error = CANCELLED
         except (OSError, VideoEditError) as exc:
             logger.warning("Video export to %s failed: %s", self._output, exc)
             error = str(exc)
         except Exception as exc:  # noqa: BLE001 - the window waits for this signal
             logger.exception("Video export to %s failed", self._output)
             error = str(exc) or type(exc).__name__
-        if self._aborted:
+        if self._cancel_requested():
             error = CANCELLED
         if error is None:
-            error = move_into_place(partial, self._output)
+            error = move_into_place(partial, self._output, cancelled=self._cancel_requested)
         if error is not None:
-            Path(partial).unlink(missing_ok=True)
+            with best_effort("delete the partial video", logger):
+                Path(partial).unlink(missing_ok=True)
             if error != CANCELLED:
                 self.job_state.record(self._source, error=error)
             self.job_state.finish(error=error)
