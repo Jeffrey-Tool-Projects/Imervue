@@ -1,6 +1,6 @@
 # Imervue 架構全覽 (architecture_explore)
 
-> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-28 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
+> 產出日期：2026-08-03（全樹掃描）· 最後同步：2026-12-29 · 對應提交見 `git log -1 -- architecture_explore.md` · 分支 `dev` · 版本 `1.0.102`
 >
 > 本文件是一次「全樹掃描」的結果：以 AST 逐檔擷取模組 docstring、類別與公開函式，
 > 再交叉比對實際程式碼撰寫而成。散文用繁體中文，模組名 / 路徑 / 型別一律保留英文。
@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,027 | 196,270 |
+| `tests/` | 1,028 | 196,508 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
 | `Imervue/gui/` | 282 | 45,436 |
 | `Imervue/image/` | 155 | 16,494 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 100 | 16,590 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,698 |
 | `Imervue/multi_language/` | 9 | 18,548 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,180 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,171** | **396,821** |
+| **總計** | **2,173** | **397,167** |
 
-其中 `Imervue/` 套件本身 1030 檔 / 179,421 行。
+其中 `Imervue/` 套件本身 1031 檔 / 179,529 行。
 
-測試碼與產品碼比約 **1.00 : 1**（196,270 vs 196,601 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（196,508 vs 196,709 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -497,7 +497,8 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `gl_renderer.py` | 349 | 現代 OpenGL 渲染器（VBO + GLSL），shader 編譯失敗時退回 immediate mode |
 | `tile_grid_renderer.py` | 295 | 繪製、載入與淘汰共用 TileViewport；選取、鍵盤焦點、placeholder 與格線取目前主題的顏色。略過零面積的格子，超出本幀上傳額度時先畫 placeholder 並要求下一幀。畫完格線且無延後的上傳後，才允許排程預讀 |
 | `tile_viewport.py` | 180 | 縮圖牆的唯一幾何來源：欄位水平置中（`grid_offset_x` 之上再加邊距）、列距 = 格子 + 檔名行（`caption_height`，跟著 UI 縮放）、`image_rect` 讓照片水平置中並貼齊格子底線；列／欄 buffer 候選與 cached 最大尺寸。繪製／載入／淘汰共用，捲動也只走 `clamp_wall_scroll` / `reveal_tile` / `scroll_to_tile` |
-| `thumbnail_queue.py` | 129 | 純運算 bounded 工作計畫；可見格全部取得縮圖或回報錯誤後才預讀上下各一個畫面（`LOOKAHEAD_SCREENS`）、捲動替換 unstarted work、路徑位置索引（尾端追加只索引新檔，明確重新整理時核對原清單順序）、當前工作進度、filmstrip／retry 與 full-size extent 的 bounded backfill |
+| `thumbnail_positions.py` | 58 | `ThumbnailPositions` 依最初出現的順序索引路徑。單張刪除只記錄空位，查詢時扣除前方空位並核對現有路徑。累積至多 4,096 個空位後重整位置。 |
+| `thumbnail_queue.py` | 149 | 純運算 bounded 工作計畫；可見格全部取得縮圖或回報錯誤後才預讀上下各一個畫面（`LOOKAHEAD_SCREENS`）、捲動替換 unstarted work、路徑位置索引（尾端追加只索引新檔，單張移除核對位置，重複路徑或索引不符時重建。明確重新整理時核對原清單順序）、當前工作進度、filmstrip／retry 與 full-size extent 的 bounded backfill |
 | `deep_zoom_renderer.py` | 281 | Deep-zoom 圖磚 + minimap GL 繪製（minimap 只在圖片超出畫布時顯示，見 `fit_view.minimap_visible`；底片條的 letterbox 帶照畫） |
 | `overlay_painter.py` | 172 | `OverlayPainter`：`QPainter` 疊層的編排——依狀態挑出啟用的疊層並固定繪製順序、逐層隔離例外、合成到離屏 `QImage`；各疊層由下列四個 mixin 提供（文字與幾何在 `osd_text.py`、`hud_geometry.py`，圖磚徽章在 `tile_badges.py`） |
 | `overlay_tiles.py` | 276 | `OverlayTilesMixin`：圖磚牆疊層——檔名標題、徽章、placeholder 轉圈、掃描中整牆轉圈（下方提示可直接點資料夾面板的圖片進 Deep Zoom）、載入失敗／遺失面板，以及會補畫淡入最後一幀的重繪計時器 |
@@ -580,8 +581,8 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `delete.py` | 237 | **軟刪除 / 復原**。`record_delete_undo()` 記下當時的編輯位置與檔案資訊。`_latest_delete_index()` 略過已還原、空白及處理中的紀錄。`delete_is_latest()` 讓 Ctrl+Z 先復原最近的編輯或刪除，`announce_delete()` 的通知只還原原來那一批。`pending_deleted_paths` 也會隱藏處理中的 `purging_paths`。`pending_delete_actions()` 供 File 選單背景提交，`commit_pending_deletions()` 在關閉時批次送往系統資源回收筒並回報未移動的檔案 |
 | `delete_observation.py` | 242 | `observe_delete` 記錄照片與附屬檔案的身分。大批待刪項目由獨立執行緒讀取，無法確認原檔時保留。`guard_for` 合併同名紀錄，還原最後一筆時才取消共用的讀取工作。 |
 | `delete_watch.py` | 173 | 短期監看標記到背景讀取之間的目錄異動。Windows 使用變更通知，Linux 使用 inotify。讀取完成、取消或啟動失敗都會釋放資源。 |
-| `delete_view.py` | 160 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
-| `restore.py` | 252 | `remember_positions` 只記錄待刪照片在完整清單的位置。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
+| `delete_view.py` | 162 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
+| `restore.py` | 280 | `remember_positions` 只記錄待刪照片在完整清單的位置。連續刪除時重用已核對的位置，重掃後重新計算缺口。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
 | `select.py` | 232 | 上下張切換（含 wrap-around toast）、跳到上/下一個有圖的兄弟資料夾（和資料夾樹同一個順序：自然排序、略過隱藏資料夾）、框選圖磚；`selected_in_view_order` / `selection_or_all` 依瀏覽順序回傳選取（`selected_tiles` 是 set） |
 | `batch_ops.py` | 290 | 批次重新命名（經 `batch_rename.rename_files`）/ 移動 / 複製（經 `file_transfer.transfer_into`，不覆蓋）/ 旋轉（逐檔走 `lossless_rotate`） |
 | `compare_dialog.py` | 235 | 圖片比對：並排(2/4)、疊加(alpha)、差異(gain-boost)、A\|B 分割；`CompareDialog` 建構挑選面板與分頁、選取檢查與 `_warn`，`open_compare_dialog` 入口；仍是檢視與影像運算各名稱的匯入位置 |

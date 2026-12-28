@@ -35,6 +35,28 @@ def _pending_positions(stack: list[dict]) -> dict[str, int]:
     return positions
 
 
+def _single_rank(view, full: list[str], earlier: dict[str, int], path: str,
+                 visible_index: int) -> int | None:
+    """Translate a visible slot past earlier deletions in an unchanged full folder."""
+    queue = getattr(view, "_tile_queue", None)
+    if (queue is not None and queue.images is view.model.images
+            and len(queue.positions) == len(queue.images)
+            and len(full) == len(queue.images) + len(earlier) and path not in earlier):
+        index = visible_index
+        for gap in sorted(earlier.values()):
+            if gap > index:
+                break
+            index += 1
+        if 0 <= index < len(full) and full[index] == path:
+            return index
+    # A filter may hide arbitrary rows. A native search also preserves the first
+    # occurrence if the list contains duplicate paths.
+    try:
+        return full.index(path)
+    except ValueError:
+        return None
+
+
 def remember_positions(view: GPUImageView, action: dict) -> None:
     """Keep only the deleted paths' ranks while the full folder order is available."""
     full = getattr(view, "_unfiltered_images", None)
@@ -50,6 +72,12 @@ def remember_positions(view: GPUImageView, action: dict) -> None:
         if all(0 <= i < len(full) and full[i] == path for path, i in direct.items()):
             action[_FOLDER_POSITIONS] = direct
             return
+    if (len(paths) == len(indices) == 1
+            and all(0 <= i < len(full) and full[i] == path for path, i in earlier.items())):
+        index = _single_rank(view, full, earlier, paths[0], indices[0])
+        if index is not None:
+            action[_FOLDER_POSITIONS] = {paths[0]: index}
+        return
     deleted = set(paths)
     found = {}
     for index, path in enumerate(full):

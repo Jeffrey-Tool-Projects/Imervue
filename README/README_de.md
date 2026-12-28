@@ -111,7 +111,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Die Listenansicht prüft Dateien beim Blättern und öffnet große Ordner schneller
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen
 - Auf Wunsch nach dem Bewerten, Auswählen oder Verwerfen per Tastatur zum nächsten Foto wechseln
-- Die Bildauswahl überspringt vorgemerkte Löschungen. Beim Löschen anderer Fotos im Dateibaum bleibt das aktuelle Foto geöffnet.
+- Die Bildauswahl überspringt vorgemerkte Löschungen. Beim Löschen anderer Fotos im Dateibaum bleibt das aktuelle Foto geöffnet. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
 - Auch im Filter ausgeblendete Fotos nach dem Löschen im Dateibaum wiederherstellen
 - Smart-Alben, Suche nach ähnlichen Bildern, Suche per Beschreibung sowie Zeitleisten-, Kalender- und Kartenansicht
 - Umbenennen, Konvertieren, Exportieren, Geotaggen und Entfernen von Metadaten im Stapel; in Imervue umbenannte oder verschobene Fotos behalten Bewertungen und Tags

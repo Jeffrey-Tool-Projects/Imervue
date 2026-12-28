@@ -111,7 +111,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - La vista de lista comprueba los archivos al navegar para abrir antes las carpetas grandes
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas
 - Opción de pasar a la siguiente foto al valorar, elegir o rechazar con el teclado
-- La selección omite las fotos pendientes de eliminación. Si eliminas otras fotos del árbol de archivos, la foto actual sigue abierta.
+- La selección omite las fotos pendientes de eliminación. Si eliminas otras fotos del árbol de archivos, la foto actual sigue abierta. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
 - Deshaz la eliminación de fotos desde el árbol de archivos incluso si un filtro las oculta
 - Álbumes inteligentes, búsqueda de imágenes similares, búsqueda por descripción y vistas de línea de tiempo, calendario y mapa
 - Renombrar, convertir, exportar, geoetiquetar y eliminar metadatos por lotes; las fotos que renombras o mueves en Imervue conservan sus valoraciones y etiquetas

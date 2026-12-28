@@ -46,10 +46,11 @@ def _keep_focus_visible(view) -> None:
     clamp_wall_scroll(view)
 
 
-def _drop_thumbnails(view, removed: set[str]) -> None:
+def _drop_thumbnails(view, removed: set[str], single: tuple[int, str] | None) -> None:
     queue = getattr(view, "_tile_queue", None)
     if queue is not None:
-        queue.sync(view.model.images)
+        # A batch can cancel out an earlier append before the queue saw it.
+        queue.sync(view.model.images, removed=single, verify_order=single is None)
         if hasattr(queue, "requested"):
             queue.requested.difference_update(removed)
         urgent = getattr(queue, "urgent", {})
@@ -126,8 +127,9 @@ def apply_image_removal(view: GPUImageView, indices: list[int], paths: list[str]
     target_removed = target in removed
     if getattr(view, "_unfiltered_images", None) is images:
         view._unfiltered_images = images.copy()
+    single = None
     if len(indices) == 1:
-        images.pop(indices[0])
+        single = (indices[0], images.pop(indices[0]))
     else:
         images[:] = [path for path in images if path not in removed]
 
@@ -147,7 +149,7 @@ def apply_image_removal(view: GPUImageView, indices: list[int], paths: list[str]
     if hasattr(view, "tile_rects"):
         view.tile_rects.clear()
     release_textures(view, paths)
-    _drop_thumbnails(view, removed)
+    _drop_thumbnails(view, removed, single)
     if not images or (wall and target_removed):
         _leave_zoom(view)
     elif not wall and target_removed and images[view.current_index] != target:

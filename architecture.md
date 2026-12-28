@@ -277,7 +277,12 @@ folder-icon queries before enumeration to reduce competing disk work.
    `ThumbnailQueue` admits only current viewport/buffer and explicit jobs within pool slots,
    coalesces filmstrip/retry work and validates generation plus indexed membership.
    When a folder scan appends a batch, the queue checks the indexed prefix and adds
-   only new positions. Inserting restored photos keeps active workers. The viewport
+   only new positions. A single deletion from a verified list of unique photos
+   records the gap in `ThumbnailPositions`. A lookup subtracts earlier gaps from
+   the original slot. The queue compacts after at most 4,096 gaps and rebuilds
+   for duplicates or mismatches. When prior folder positions still match, Undo
+   can record the next photo's rank without walking every path in Python.
+   Inserting restored photos keeps active workers. The viewport
    plan supplies progress without querying the thumbnail cache for the whole folder.
    Explicit refreshes also check for in-place reordering outside the paint loop.
    Full-size mode keeps bounded discovery of overlapping image extents. Escape preserves

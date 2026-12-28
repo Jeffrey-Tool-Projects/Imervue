@@ -266,7 +266,7 @@ Miniaturansicht-Raster-Modus
 Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeigt. Jedes Foto steht
 direkt über seinem Dateinamen.
 
-Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort.
+Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
 
 Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade geladene Foto und der Tastaturfokus im Raster erhalten. Löschen Sie das geöffnete Foto, öffnet sich das nächste verbleibende Foto, am Ende der Liste das vorherige. Nach dem Löschen des letzten Fotos stoppt die Wiedergabe und das leere Raster erscheint.
 

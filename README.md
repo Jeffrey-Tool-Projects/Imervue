@@ -111,7 +111,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - List view checks files as you browse, so large folders open faster
 - Stars, favourites, colour labels, pick / reject flags, nested tags, albums, bookmarks and notes
 - Optionally move to the next photo after rating, picking or rejecting with the keyboard
-- Culling skips pending deletions. Deleting other photos in the file tree keeps the current photo in view.
+- Culling skips pending deletions. Deleting other photos in the file tree keeps the current photo in view. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
 - Undo file tree deletions even when a filter hides the photo
 - Smart albums, similar-image search, search by description, and timeline, calendar and map views
 - Batch rename, convert, export, geotag and strip metadata; photos renamed or moved in Imervue keep their ratings and tags
