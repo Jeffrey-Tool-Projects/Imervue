@@ -8,10 +8,12 @@ persistence stay with the caller.
 from __future__ import annotations
 
 import os
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
@@ -153,6 +155,25 @@ def confirm_once(parent: QWidget | None, key: str, title: str, text: str) -> boo
     return answer
 
 
+class _ConfirmationWarning(QLabel):
+    """Reserve the wrapped warning's full height before the list takes the remaining room."""
+
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self._fit_height()
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802 - Qt override
+        super().changeEvent(event)
+        if self.isVisible() and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._fit_height()
+
+    def _fit_height(self) -> None:
+        # heightForWidth includes the old minimum, even after the label widens.
+        self.setMinimumHeight(0)
+        self.setMinimumHeight(self.heightForWidth(self.width()))
+
+
 class PathListConfirmation(QDialog):
     """A question that shows every file it is about to act on, with Cancel as the default.
 
@@ -165,26 +186,41 @@ class PathListConfirmation(QDialog):
         super().__init__(parent)
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
-        message = QLabel(text)
+        message = _ConfirmationWarning(text)
         message.setWordWrap(True)
         layout.addWidget(message)
         self.file_list = QListWidget()
-        for path in paths:
-            item = QListWidgetItem(Path(path).name)
-            item.setToolTip(str(path))
+        self.file_list.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+        names = [Path(path).name or str(path) for path in paths]
+        counts = Counter(names)
+        for path, name in zip(paths, names, strict=True):
+            full = str(path)
+            item = QListWidgetItem(full if counts[name] > 1 else name)
+            item.setToolTip(full)
+            item.setData(Qt.ItemDataRole.AccessibleTextRole, full)
             self.file_list.addItem(item)
         layout.addWidget(self.file_list)
+        # The full path must also be available without hovering over a row.
+        detail = QLineEdit()
+        detail.setReadOnly(True)
+        detail.setAccessibleName(language_wrapper.language_word_dict.get(
+            "recycle_bin_col_path", "Path"))
+        self.file_list.currentItemChanged.connect(
+            lambda item, _old: detail.setText(item.toolTip() if item else ""))
+        if paths:
+            self.file_list.setCurrentRow(0)
+        layout.addWidget(detail)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
         self.confirm_button = self.buttons.addButton(
             confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
         self.confirm_button.setAutoDefault(False)
         cancel = self.buttons.button(QDialogButtonBox.StandardButton.Cancel)
         cancel.setDefault(True)
-        cancel.setFocus()
         self.confirm_button.clicked.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
-        self.resize(460, 360)
+        cancel.setFocus()
+        self.resize(max(460, min(720, self.sizeHint().width())), 360)
 
 
 def confirm_paths(parent: QWidget | None, title: str, text: str, paths: list[str],

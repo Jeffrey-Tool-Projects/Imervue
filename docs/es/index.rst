@@ -752,6 +752,8 @@ Una imagen eliminada desaparece de la ventana de inmediato, y ``Ctrl + Z`` la re
 Papelera de reciclaje del sistema al cerrar Imervue o al elegir ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, que antes muestra cuántos hay.
 
+Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los que tengan el mismo nombre mostrarán la ruta completa. Selecciona una fila para ver o copiar su ruta. La opción predeterminada es cancelar. Si la lista cambia, abre de nuevo el comando para revisarla.
+
 En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
 
 Restaurar y ``Ctrl + Z`` conservan el filtro y la foto que estás viendo. Las fotos recuperan el orden de la carpeta aunque las restaures por separado. Si restauras fotos de otra carpeta, la carpeta actual sigue abierta.

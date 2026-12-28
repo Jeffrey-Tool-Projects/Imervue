@@ -756,6 +756,8 @@ Ein gelöschtes Bild verschwindet sofort aus dem Fenster, und ``Ctrl + Z`` holt 
 wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File`` >
 ``Empty Pending Deletions to Recycle Bin`` wählen; dort wird zuerst angezeigt, wie viele es sind.
 
+Prüfen Sie vor dem Leeren der Löschliste die Dateien. Bei gleichem Namen sehen Sie den vollständigen Pfad. Wählen Sie eine Zeile aus, um den Pfad zu lesen oder zu kopieren. Abbrechen ist voreingestellt. Wenn sich die Einträge ändern, öffnen Sie den Befehl erneut, um die neue Liste zu prüfen.
+
 Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
 
 Beim Wiederherstellen und mit ``Ctrl + Z`` bleiben der Filter und das angezeigte Foto erhalten. Auch bei schrittweiser Wiederherstellung gilt die Reihenfolge des Ordners. Wenn Sie Fotos aus einem anderen Ordner wiederherstellen, bleibt der aktuelle Ordner geöffnet.

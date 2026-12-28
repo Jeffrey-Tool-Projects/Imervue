@@ -153,7 +153,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 | `E` / `R` | Im Modify-Tab mit Anmerkungen versehen / im Uhrzeigersinn drehen |
 | `Ctrl+F` / `Ctrl+G` | Nach Namen suchen / zu einer Bildnummer springen |
 | `Ctrl+L` | Zwischen Raster und Liste wechseln |
-| `Delete` / `Ctrl+Z` | Löschen / rückgängig machen. Vor dem Schließen können Sie unter `File` > `Recycle Bin` mehrere Fotos in ihrer ursprünglichen Reihenfolge wiederherstellen |
+| `Delete` / `Ctrl+Z` | Löschen / rückgängig machen. Wiederherstellen unter `File` > `Recycle Bin`. Pfade vor dem Verschieben in den Papierkorb prüfen |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** listet alle Tasten auf, und unter **File > Keyboard Shortcuts** ändern Sie sie.

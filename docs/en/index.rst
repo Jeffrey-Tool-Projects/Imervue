@@ -723,6 +723,8 @@ A deleted picture leaves the window at once, and ``Ctrl + Z`` brings it back. Th
 Recycle Bin when you close Imervue, or when you choose ``File`` > ``Empty Pending Deletions to Recycle
 Bin``, which shows how many there are first.
 
+When you empty pending deletions, review the file list before confirming. Files with the same name show their full paths. Select a row to read or copy its path. Cancel is the default. If the pending items change, open the command again to review the new list.
+
 In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
 
 Restore and ``Ctrl + Z`` keep the current filter and the photo you are viewing. Photos return in folder order, even if you restore them in separate batches. Restoring photos from another folder leaves this folder open.

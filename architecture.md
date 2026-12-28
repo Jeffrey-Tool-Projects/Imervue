@@ -323,6 +323,10 @@ folder-icon queries before enumeration to reduce competing disk work.
    carry saved folder positions. When a refresh has dropped them, the positions fill the
    gaps while the live folder and filter decide what is visible. The thumbnail queue,
    keyboard focus and current image follow the restored list.
+   The File menu lists each path once before emptying pending deletions. Confirmation
+   is valid only for that viewer, those pending actions and their original paths.
+   The shared path list distinguishes duplicate names and exposes the current path
+   to keyboard and screen reader users.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the

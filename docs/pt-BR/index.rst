@@ -742,6 +742,8 @@ Uma imagem excluída some da janela na hora, e ``Ctrl + Z`` a traz de volta. Os 
 Lixeira do sistema quando você fecha o Imervue ou quando escolhe ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, que antes mostra quantos são.
 
+Confira a lista de arquivos antes de esvaziar as exclusões pendentes. Arquivos com o mesmo nome mostram o caminho completo. Selecione uma linha para ler ou copiar o caminho. A opção padrão é cancelar. Se a lista mudar, abra o comando novamente para conferi-la.
+
 Em ``File`` > ``Recycle Bin``, selecione os itens pendentes para restaurar ou excluir definitivamente. Se a lista for atualizada porque um dos itens selecionados mudou, confira os caminhos e selecione os itens novamente.
 
 Restaurar e ``Ctrl + Z`` mantêm o filtro e a foto que você está vendo. As fotos voltam na ordem da pasta, mesmo se forem restauradas em etapas. Se você restaurar fotos de outra pasta, a pasta atual continua aberta.

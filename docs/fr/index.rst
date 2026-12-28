@@ -754,6 +754,8 @@ Une image supprimée quitte aussitôt la fenêtre, et ``Ctrl + Z`` la ramène. L
 Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File`` >
 ``Empty Pending Deletions to Recycle Bin``, qui indique d'abord combien il y en a.
 
+Vérifiez la liste des fichiers avant de vider les suppressions en attente. Les fichiers portant le même nom affichent leur chemin complet. Sélectionnez une ligne pour consulter ou copier le chemin. L’option par défaut est d’annuler. Si la liste change, relancez la commande pour la vérifier.
+
 Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
 
 La restauration et ``Ctrl + Z`` conservent le filtre et la photo affichée. Les photos reprennent l’ordre du dossier, même si vous les restaurez en plusieurs fois. Restaurer des photos d’un autre dossier laisse le dossier actuel ouvert.

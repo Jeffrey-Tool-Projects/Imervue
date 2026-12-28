@@ -7,11 +7,14 @@ reorder or rewire an entry.
 from __future__ import annotations
 
 import sys
+from operator import setitem
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtWidgets import QMainWindow, QMenu
+from PySide6.QtWidgets import QDialogButtonBox, QLabel, QMainWindow, QMenu
 
+from Imervue.gpu_image_view.actions.delete import pending_deletion_list
+from Imervue.gui import dialog_rows
 from Imervue.menu import file_menu as fm
 from Imervue.multi_language.language_wrapper import language_wrapper
 
@@ -211,25 +214,123 @@ def test_commit_pending_entry_shows_the_count_and_is_disabled_when_empty(window)
     assert "(2)" in action.text()
 
 
-def test_commit_pending_asks_before_sending(window, monkeypatch):
-    from Imervue.gui import dialog_rows
-    sent: list = []
-    monkeypatch.setattr(fm, "commit_pending_in_background", sent.append)
-    window.viewer.undo_stack = _pending(["a.png"])
-    asked: list[str] = []
-    monkeypatch.setattr(dialog_rows, "confirm", lambda _p, _t, text: asked.append(text) or False)
-    assert fm.confirm_commit_pending(window) is False
-    assert sent == [] and "1" in asked[0]
-    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: True)
-    assert fm.confirm_commit_pending(window) is True
-    assert sent == [window]
+_FILES = ["one/same.jpg", "two/same.jpg", "three.png"]
 
 
-def test_commit_pending_with_nothing_pending_asks_nothing(window, monkeypatch):
-    from Imervue.gui import dialog_rows
-    monkeypatch.setattr(dialog_rows, "confirm", lambda *_a: pytest.fail("asked"))
-    window.viewer.undo_stack = []
-    assert fm.confirm_commit_pending(window) is False
+@pytest.fixture
+def pending(window, monkeypatch):
+    window.viewer.undo_stack = [
+        *_pending(_FILES[:1]), {"mode": "rotate"},
+        {"mode": "delete", "deleted_paths": ["restored.png"], "restored": True},
+        {"mode": "delete_external", "deleted_paths": list(_FILES)},
+    ]
+
+    def send(parent):
+        assert parent is window
+        window.calls.append(pending_deletion_list(parent.viewer.undo_stack))
+        return object()
+
+    monkeypatch.setattr(fm, "commit_pending_in_background", send)
+    monkeypatch.setattr(dialog_rows, "confirm", lambda *_: pytest.fail("count alone"))
+    return window
+
+
+def test_commit_pending_asks_before_sending(pending, monkeypatch):
+    lang = language_wrapper.language_word_dict
+    monkeypatch.setitem(lang, "file_menu_commit_pending_title", "Send to Bin")
+    monkeypatch.setitem(lang, "file_menu_commit_pending_text", "Move {count} files?")
+    shown = []
+
+    def respond(dialog):
+        assert dialog.parent() is pending and dialog.windowTitle() == "Send to Bin"
+        assert dialog.findChild(QLabel).text() == "Move 3 files?"
+        assert dialog.confirm_button.text() == "Send to Bin"
+        cancel = dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        assert cancel.isDefault() and not dialog.confirm_button.isDefault()
+        items = dialog.file_list
+        shown.append([items.item(i).toolTip() for i in range(items.count())])
+        (cancel if len(shown) == 1 else dialog.confirm_button).click()
+        return dialog.result()
+
+    monkeypatch.setattr(dialog_rows.PathListConfirmation, "exec", respond)
+    assert not fm.confirm_commit_pending(pending) and not pending.calls
+    assert fm.confirm_commit_pending(pending)
+    assert shown == [_FILES, _FILES] and pending.calls == [_FILES]
+
+
+@pytest.mark.parametrize("reason", ["empty", "restored", "worker", "committing", "no_paths"])
+def test_no_question_or_commit_when_empty_or_busy(pending, monkeypatch, reason):
+    stack = pending.viewer.undo_stack
+    if reason == "empty":
+        stack.clear()
+    elif reason == "restored":
+        stack[:] = [stack[1], stack[2]]
+    elif reason == "worker":
+        pending._pending_commit_worker = object()
+    elif reason == "no_paths":
+        del stack[0]["deleted_paths"]
+    else:
+        stack[-1]["committing"] = True
+    monkeypatch.setattr(dialog_rows, "confirm_paths", lambda *_: pytest.fail("asked"))
+    assert not fm.confirm_commit_pending(pending) and not pending.calls
+    assert not _commit_action(fm.build_file_menu(pending)).isEnabled()
+
+
+@pytest.mark.parametrize("change", [
+    pytest.param(lambda w, s: setitem(s[0]["deleted_paths"], 0, "other.png"), id="rename"),
+    pytest.param(lambda w, s: s[-1]["deleted_paths"].pop(0), id="duplicate_removed"),
+    pytest.param(lambda w, s: s[0]["deleted_paths"].append("more.png"), id="more_paths"),
+    pytest.param(lambda w, s: s[0].update(deleted_paths=None), id="paths_cleared"),
+    pytest.param(lambda w, s: s[0].update(mode="delete_external"), id="mode"),
+    pytest.param(lambda w, s: s[0].update(restored=True), id="restored"),
+    pytest.param(lambda w, s: s[0].update(committing=True), id="committing"),
+    pytest.param(lambda w, s: s.pop(0), id="remove_action"),
+    pytest.param(lambda w, s: s.reverse(), id="reorder"),
+    pytest.param(lambda w, s: s.extend(_pending(["more.png"])), id="new_action"),
+    pytest.param(lambda w, s: setitem(s, 0, dict(s[0])), id="identical_replacement"),
+    pytest.param(lambda w, s: setattr(w, "viewer", SimpleNamespace(undo_stack=s)), id="viewer"),
+    pytest.param(lambda w, s: setattr(w, "_pending_commit_worker", object()), id="worker"),
+])
+def test_confirming_a_stale_list_never_sends_the_new_one(pending, monkeypatch, change):
+    def accept(parent, _title, _text, paths=None, _label=None):
+        if paths is not None:
+            assert paths == _FILES
+        change(parent, parent.viewer.undo_stack)
+        return True
+
+    monkeypatch.setattr(dialog_rows, "confirm", accept)
+    monkeypatch.setattr(dialog_rows, "confirm_paths", accept)
+    assert not fm.confirm_commit_pending(pending)
+    assert not pending.calls
+
+
+def test_reentry_is_blocked_but_unrelated_edits_do_not_invalidate_consent(pending, monkeypatch):
+    shown = []
+
+    def accept(*_args):
+        shown.append(True)
+        assert len(shown) == 1
+        assert not fm.confirm_commit_pending(pending)
+        pending.viewer.undo_stack.append({"mode": "rotate"})
+        return True
+
+    monkeypatch.setattr(dialog_rows, "confirm_paths", accept)
+    _commit_action(fm.build_file_menu(pending)).trigger()
+    assert shown == [True] and pending.calls == [_FILES]
+
+
+def test_retry_after_an_interrupted_question_and_a_declined_dispatch(pending, monkeypatch):
+    def interrupted(*_args):
+        raise RuntimeError("dialog interrupted")
+
+    monkeypatch.setattr(dialog_rows, "confirm_paths", interrupted)
+    with pytest.raises(RuntimeError, match="dialog interrupted"):
+        fm.confirm_commit_pending(pending)
+    monkeypatch.setattr(dialog_rows, "confirm_paths", lambda *_args: True)
+    with monkeypatch.context() as busy:
+        busy.setattr(fm, "commit_pending_in_background", lambda _window: None)
+        assert not fm.confirm_commit_pending(pending)
+    assert fm.confirm_commit_pending(pending) and pending.calls == [_FILES]
 
 
 def test_collections_gather_bookmarks_albums_tray_and_favourites(window, monkeypatch):

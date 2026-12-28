@@ -2,7 +2,10 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtWidgets import QLabel, QLineEdit, QPushButton, QSlider, QWidget
+from PySide6.QtCore import QPoint, QRect, Qt
+from PySide6.QtGui import QFont
+from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QDialogButtonBox, QLabel, QLineEdit, QPushButton, QSlider, QWidget
 
 from Imervue.gui import dialog_rows
 from Imervue.gui.dialog_rows import (
@@ -408,7 +411,6 @@ def test_the_real_question_defaults_to_no_and_offers_the_box(qapp, monkeypatch):
 
 
 def test_path_list_confirmation_lists_files_and_defaults_to_cancel(qapp):
-    from PySide6.QtWidgets import QDialogButtonBox
     dialog = dialog_rows.PathListConfirmation(
         None, "T", "Delete?", ["C:/a/one.png", "C:/b/two.jpg"], "Delete permanently")
     try:
@@ -418,6 +420,105 @@ def test_path_list_confirmation_lists_files_and_defaults_to_cancel(qapp):
         assert cancel.isDefault()
         assert not dialog.confirm_button.isDefault()
         assert dialog.confirm_button.text() == "Delete permanently"
+    finally:
+        dialog.deleteLater()
+
+
+@pytest.mark.parametrize("key", [Qt.Key.Key_Return, Qt.Key.Key_Escape])
+def test_path_confirmation_opens_on_cancel_and_rejects_keyboard_dismissal(qapp, key):
+    dialog = dialog_rows.PathListConfirmation(None, "T", "Delete?", ["one.png"], "Delete")
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    try:
+        dialog.show()
+        cancel = dialog.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        assert dialog.focusWidget() is cancel and cancel.isDefault()
+        assert not dialog.confirm_button.autoDefault()
+        QTest.keyClick(cancel, key)
+        assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Rejected
+    finally:
+        dialog.deleteLater()
+
+
+def _check_confirmation_layout(dialog):
+    question = dialog.findChild(QLabel)
+    assert question.height() >= question.heightForWidth(question.width())
+    assert dialog.width() <= 768 and dialog.height() <= 520
+    assert dialog.file_list.viewport().height() >= dialog.file_list.sizeHintForRow(0)
+    for button in dialog.buttons.buttons():
+        assert button.width() >= button.fontMetrics().horizontalAdvance(button.text())
+    for control in (dialog.file_list, dialog.findChild(QLineEdit), *dialog.buttons.buttons()):
+        assert dialog.rect().contains(QRect(control.mapTo(dialog, QPoint()), control.size()))
+    return question.height()
+
+
+@pytest.mark.parametrize("language", ["English", "Japanese"])
+def test_wrapped_warning_fits_on_open_resize_and_font_changes(qapp, language):
+    words = dialog_rows.language_wrapper.choose_language_dict[language]
+    text = (words["culling_confirm_delete"].format(n=3)
+            + "\n" + words["culling_confirm_delete_hint"])
+    paths = ["a/one.jpg", "b/one.jpg", "x" * 180 + "/two.png"]
+    dialog = dialog_rows.PathListConfirmation(
+        None, "T", text, paths, words["culling_delete_confirm_button"])
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    try:
+        font = QFont(dialog.font())
+        font.setPointSize(22)
+        dialog.setFont(font)
+        dialog.show()
+        qapp.processEvents()
+        _check_confirmation_layout(dialog)
+        dialog.resize(410, 260)
+        qapp.processEvents()
+        narrow = _check_confirmation_layout(dialog)
+        dialog.resize(720, 360)
+        qapp.processEvents()
+        # A different fallback font may fit the same number of lines at both widths.
+        assert _check_confirmation_layout(dialog) <= narrow
+        font.setPointSize(11)
+        dialog.setFont(font)
+        dialog.resize(460, 360)
+        qapp.processEvents()
+        small = _check_confirmation_layout(dialog)
+        font.setPointSize(22)
+        dialog.setFont(font)
+        qapp.processEvents()
+        assert _check_confirmation_layout(dialog) > small
+    finally:
+        dialog.deleteLater()
+
+
+def test_confirmation_disambiguates_names_and_shows_each_path_by_keyboard(qapp, monkeypatch):
+    monkeypatch.setitem(dialog_rows.language_wrapper.language_word_dict, "recycle_bin_col_path",
+                        "Selected file")
+    paths = ["C:/one/camera/shot.jpg", "C:/two/camera/shot.jpg", "C:/three/solo.png"]
+    dialog = dialog_rows.PathListConfirmation(None, "T", "Move?", paths, "Move")
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    try:
+        dialog.show()
+        listing = dialog.file_list
+        items = [listing.item(i) for i in range(listing.count())]
+        assert "one" in items[0].text() and "two" in items[1].text()
+        assert items[2].text() == "solo.png"
+        assert [item.toolTip() for item in items] == paths
+        assert [item.data(Qt.ItemDataRole.AccessibleTextRole) for item in items] == paths
+        detail = dialog.findChild(QLineEdit)
+        assert detail.isReadOnly() and detail.accessibleName() == "Selected file"
+        assert detail.text() == paths[0]
+        listing.setFocus()
+        QTest.keyClick(listing, Qt.Key.Key_Down)
+        assert detail.text() == paths[1]
+        QTest.keyClick(listing, Qt.Key.Key_End)
+        assert detail.text() == paths[2]
+        QTest.keyClick(dialog, Qt.Key.Key_Return)
+        assert not dialog.isVisible() and dialog.result() == dialog.DialogCode.Rejected
+    finally:
+        dialog.deleteLater()
+
+
+def test_path_confirmation_accepts_an_empty_list_without_a_selection(qapp):
+    dialog = dialog_rows.PathListConfirmation(None, "T", "Move?", [], "Move")
+    try:
+        assert dialog.file_list.currentRow() == -1 and not dialog.findChild(QLineEdit).text()
     finally:
         dialog.deleteLater()
 
