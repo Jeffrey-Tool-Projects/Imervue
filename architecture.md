@@ -319,6 +319,10 @@ folder-icon queries before enumeration to reduce competing disk work.
    one batch through `system/trash_ops.py`. The Recycle Bin binds each visible row to its
    original pending action, path, kind and position. Restore and Delete Forever recheck
    the selection against the live stack, including after a confirmation dialog returns.
+   Restore and Undo share `gpu_image_view/actions/restore.py`. Only the removed photos
+   carry saved folder positions. When a refresh has dropped them, the positions fill the
+   gaps while the live folder and filter decide what is visible. The thumbnail queue,
+   keyboard focus and current image follow the restored list.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the

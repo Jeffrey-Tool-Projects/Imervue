@@ -744,6 +744,8 @@ Lixeira do sistema quando você fecha o Imervue ou quando escolhe ``File`` >
 
 Em ``File`` > ``Recycle Bin``, selecione os itens pendentes para restaurar ou excluir definitivamente. Se a lista for atualizada porque um dos itens selecionados mudou, confira os caminhos e selecione os itens novamente.
 
+Restaurar e ``Ctrl + Z`` mantêm o filtro e a foto que você está vendo. As fotos voltam na ordem da pasta, mesmo se forem restauradas em etapas. Se você restaurar fotos de outra pasta, a pasta atual continua aberta.
+
 Um cartão de memória, um pendrive ou um compartilhamento de rede não tem Lixeira. Os arquivos excluídos
 ali são mantidos até você fechar o Imervue, que então os lista e pergunta se devem ser excluídos
 permanentemente.

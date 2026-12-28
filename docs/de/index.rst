@@ -758,6 +758,8 @@ wandern in den Papierkorb des Systems, wenn Sie Imervue schließen oder ``File``
 
 Unter ``File`` > ``Recycle Bin`` können Sie einzelne Einträge wiederherstellen oder endgültig löschen. Wenn sich ein ausgewählter Eintrag ändert, wird die Liste aktualisiert. Prüfen Sie dann die Pfade und wählen Sie die Einträge erneut aus.
 
+Beim Wiederherstellen und mit ``Ctrl + Z`` bleiben der Filter und das angezeigte Foto erhalten. Auch bei schrittweiser Wiederherstellung gilt die Reihenfolge des Ordners. Wenn Sie Fotos aus einem anderen Ordner wiederherstellen, bleibt der aktuelle Ordner geöffnet.
+
 Speicherkarten, USB-Sticks und Netzlaufwerke haben keinen Papierkorb. Dort gelöschte Dateien bleiben
 erhalten, bis Sie Imervue schließen; dann listet Imervue sie auf und fragt, ob sie endgültig gelöscht
 werden sollen.

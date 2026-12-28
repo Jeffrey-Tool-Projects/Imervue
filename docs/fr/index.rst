@@ -756,6 +756,8 @@ Corbeille du système quand vous fermez Imervue, ou quand vous choisissez ``File
 
 Dans ``File`` > ``Recycle Bin``, sélectionnez les éléments en attente à restaurer ou à supprimer définitivement. Si la liste s’actualise à la suite d’une modification de la sélection, vérifiez les chemins et sélectionnez à nouveau les éléments.
 
+La restauration et ``Ctrl + Z`` conservent le filtre et la photo affichée. Les photos reprennent l’ordre du dossier, même si vous les restaurez en plusieurs fois. Restaurer des photos d’un autre dossier laisse le dossier actuel ouvert.
+
 Une carte mémoire, une clé USB ou un partage réseau n'a pas de Corbeille. Les fichiers que vous y
 supprimez sont conservés jusqu'à la fermeture d'Imervue, qui en affiche alors la liste et demande s'il
 faut les supprimer définitivement.

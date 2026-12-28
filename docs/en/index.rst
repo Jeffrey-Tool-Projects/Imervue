@@ -725,6 +725,8 @@ Bin``, which shows how many there are first.
 
 In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
 
+Restore and ``Ctrl + Z`` keep the current filter and the photo you are viewing. Photos return in folder order, even if you restore them in separate batches. Restoring photos from another folder leaves this folder open.
+
 A memory card, USB stick or network share has no Recycle Bin. Files deleted there are kept until you
 close Imervue, which then lists them and asks whether to delete them permanently.
 

@@ -273,7 +273,8 @@ def test_dialog_restore_reinserts_into_image_list(qapp, tmp_path):
                 "indices": [2],
                 "restored": False,
             }]
-            self.model = type("M", (), {"images": ["/x", "/y", "/z"]})()
+            siblings = [str(tmp_path / f"{name}.png") for name in "xyz"]
+            self.model = type("M", (), {"images": siblings})()
             self.thumbnail_size = 256
             self._load_generation = 0
             self.thread_pool = type("T", (), {"start": lambda *a, **kw: None})()
@@ -416,7 +417,7 @@ def test_current_bin_selection_handles_multiple_actions_and_paths(selected_bin, 
     viewer = dialog._viewer
     if restore:
         dialog._restore_selected()
-        assert sorted(viewer.model.images) == ["b.png", "d.png"]
+        assert viewer.model.images == ["b.png", "d.png"]
         dialog._purge_in_background.assert_not_called()
     else:
         dialog._purge_selected()

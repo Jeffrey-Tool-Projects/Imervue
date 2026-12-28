@@ -54,6 +54,8 @@ def record_delete_undo(view, action: dict) -> None:
     how many recipe commands were done when the delete happened, so Ctrl+Z
     can take back whichever came last (:func:`delete_is_latest`).
     """
+    from Imervue.gpu_image_view.actions.restore import remember_positions
+    remember_positions(view, action)
     manager = getattr(view, "undo_manager", None)
     action["undo_index"] = manager.index() if manager is not None else 0
     view.undo_stack.append(action)
@@ -190,10 +192,8 @@ def _refresh_tree_pending(main_gui) -> None:
         refresh()
 
 
-def undo_delete(main_gui: GPUImageView):
-    from Imervue.gpu_image_view.images.load_thumbnail_worker import LoadThumbnailWorker
-    from Imervue.gpu_image_view.tile_loader import track_tile_worker
-
+def undo_delete(main_gui: GPUImageView) -> None:
+    """Cancel the newest pending deletion and restore its visible photos together."""
     if not main_gui.undo_stack:
         return
 
@@ -211,32 +211,11 @@ def undo_delete(main_gui: GPUImageView):
     if mode != "delete":
         return
 
+    from Imervue.gpu_image_view.actions.restore import restore_images, take_photos
     action = main_gui.undo_stack.pop()
-    paths = action["deleted_paths"]
-    indices = action["indices"]
-
-    # ===== 依 index 排序插回 =====
-    for path, idx in sorted(zip(paths, indices, strict=False), key=lambda x: x[1]):
-        main_gui.model.images.insert(idx, path)
-
-        # ===== 重新載入 thumbnail（tile grid 用）=====
-        worker = LoadThumbnailWorker(path, main_gui.thumbnail_size, main_gui._load_generation)
-        worker.signals.finished.connect(main_gui.add_thumbnail)
-        # Track so a folder switch mid-restore cancels these and they self-evict
-        # on finish instead of leaking until the next tile-grid load.
-        track_tile_worker(main_gui, worker)
-        main_gui.thread_pool.start(worker)
-
-    # ===== 如果在 deep zoom 模式，重新載入當前圖 =====
-    if main_gui.deep_zoom and main_gui.model.images:
-        main_gui.current_index = min(main_gui.current_index, len(main_gui.model.images) - 1)
-        current_path = main_gui.model.images[main_gui.current_index]
-        main_gui.load_deep_zoom_image(current_path)
-
-    # ===== 標記這個 action 已被還原 =====
     action["restored"] = True
-
-    main_gui.update()
+    rows = take_photos(action, range(len(action["deleted_paths"])))
+    restore_images(main_gui, rows)
 
 
 def pending_delete_actions(undo_stack: list[dict]) -> list[dict]:

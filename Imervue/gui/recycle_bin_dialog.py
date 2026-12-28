@@ -6,8 +6,7 @@ shutdown. Until then a deletion is reversible. This dialog surfaces every
 *pending* deletion so users can:
 
 * See exactly what will go to the system Recycle Bin at shutdown.
-* Restore individual items (puts the path back at its saved index and
-  reloads the thumbnail).
+* Restore selected items together in the current folder's browse order.
 * Permanently delete individual items right now — the entry leaves the undo
   stack immediately and the disk work runs on a background worker in
   grouped batches (see :mod:`Imervue.system.trash_ops`).
@@ -16,8 +15,8 @@ Design notes:
 
 * Each row keeps the original action and the path displayed to the user.
   A stale selection refreshes the list before any files are affected.
-* ``remove_path_from_action`` keeps ``deleted_paths`` and ``indices`` aligned
-  and marks empty actions restored so shutdown skips them.
+* Removing paths keeps ``deleted_paths`` and ``indices`` aligned and marks
+  empty actions restored so shutdown skips them.
 * The list view is read-only; users act on the toolbar / context-menu
   buttons, not by editing rows.
 """
@@ -25,6 +24,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
+from itertools import groupby
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -39,6 +39,9 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from Imervue.gpu_image_view.actions.restore import (
+    RestorePhoto, reload_thumbnail, restore_images, take_photos,
+)
 from Imervue.gui.dialog_rows import confirm
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.plugin.worker_host import WorkerHostMixin
@@ -152,6 +155,22 @@ class _PendingRow:
         return index == self.original_index
 
 
+def _detach_photos(rows: list[_PendingRow]) -> list[RestorePhoto]:
+    """Detach selected paths in one pass per action, preserving unselected indices."""
+    result = []
+    for _, group in groupby(reversed(rows), key=lambda row: row.action_idx):
+        selected = list(group)
+        action = selected[0].action
+        result.extend(take_photos(action, (row.path_idx for row in selected)))
+        removed = {row.path_idx for row in selected}
+        for key in ("deleted_paths", "indices"):
+            if key in action:
+                action[key][:] = [item for i, item in enumerate(action[key]) if i not in removed]
+        if not action["deleted_paths"]:
+            action["restored"] = True
+    return result
+
+
 class RecycleBinDialog(WorkerHostMixin, QDialog):
     """Lists pending soft-deletions with per-item restore / purge."""
 
@@ -241,22 +260,15 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
         entries = self._selected_entries()
         if not entries:
             return
-        for entry in entries:
-            self._restore_one(entry)
-        self.refresh()
-
-    def _restore_one(self, entry: _PendingRow) -> None:
-        result = self._detach_entry(entry)
-        if result is None:
-            return
-        path, original_index = result
-        if entry.kind == "external":
+        external = [entry for entry in entries if entry.kind == "external"]
+        if external:
+            for entry in external:
+                self._detach_entry(entry)
             self._restore_external()
-            return
-        images = self._viewer.model.images
-        insert_at = max(0, min(original_index, len(images)))
-        images.insert(insert_at, path)
-        self._reload_thumbnail(path)
+        photos = [entry for entry in entries if entry.kind == "image"]
+        if photos and all(row.is_current(self._viewer.undo_stack) for row in photos):
+            restore_images(self._viewer, _detach_photos(photos), reload=self._reload_thumbnail)
+        self.refresh()
 
     def _restore_external(self) -> None:
         """Un-hide restored folders / files by re-syncing the file tree."""
@@ -266,19 +278,7 @@ class RecycleBinDialog(WorkerHostMixin, QDialog):
             refresh()
 
     def _reload_thumbnail(self, path: str) -> None:
-        try:
-            from Imervue.gpu_image_view.images.load_thumbnail_worker import (
-                LoadThumbnailWorker,
-            )
-        except ImportError:
-            logger.debug("LoadThumbnailWorker unavailable — skipping reload")
-            return
-        viewer = self._viewer
-        worker = LoadThumbnailWorker(
-            path, viewer.thumbnail_size, viewer._load_generation,
-        )
-        worker.signals.finished.connect(viewer.add_thumbnail)
-        viewer.thread_pool.start(worker)
+        reload_thumbnail(self._viewer, path)
 
     def _purge_selected(self) -> None:
         """Detach the selected entries, then delete them on a worker thread.

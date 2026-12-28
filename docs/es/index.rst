@@ -754,6 +754,8 @@ Papelera de reciclaje del sistema al cerrar Imervue o al elegir ``File`` >
 
 En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
 
+Restaurar y ``Ctrl + Z`` conservan el filtro y la foto que estás viendo. Las fotos recuperan el orden de la carpeta aunque las restaures por separado. Si restauras fotos de otra carpeta, la carpeta actual sigue abierta.
+
 Las tarjetas de memoria, las memorias USB y las unidades de red no tienen Papelera de reciclaje. Los archivos
 que elimina allí se conservan hasta que cierra Imervue, que entonces los enumera y pregunta si debe
 eliminarlos de forma permanente.

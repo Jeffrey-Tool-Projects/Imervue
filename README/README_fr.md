@@ -153,7 +153,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 | `E` / `R` | Annoter dans Modify / rotation horaire |
 | `Ctrl+F` / `Ctrl+G` | Rechercher par nom / aller à un numéro |
 | `Ctrl+L` | Basculer entre grille et liste |
-| `Delete` / `Ctrl+Z` | Supprimer / annuler. Avant de fermer Imervue, restaurez les fichiers de votre choix dans `File` > `Recycle Bin` |
+| `Delete` / `Ctrl+Z` | Supprimer / annuler. Avant de fermer Imervue, restaurez plusieurs photos dans l’ordre via `File` > `Recycle Bin` |
 | `Ctrl+Shift+P` | Palette de commandes |
 
 **Help > Keyboard & Mouse Shortcuts** liste toutes les touches, et **File > Keyboard Shortcuts** permet de les changer.
