@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-06 | 2026-12-28 | Check optional workspace layouts with and without Rigora | #tests #gui #rigora #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-05 | 2026-12-28 | Trim and duplicate video segments in place | #video #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-04 | 2026-12-28 | Preview a Paint time-lapse before export | #paint #timelapse #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-03 | 2026-12-28 | Confirm replacement after adding a file extension | #files #paint #video #done | [2026-12-b](2026-12-b.md) |
@@ -248,6 +249,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 5 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 6 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

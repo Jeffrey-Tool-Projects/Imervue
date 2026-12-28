@@ -68,7 +68,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,007 | 185,826 |
+| `tests/` | 1,007 | 185,852 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,641 |
 | `Imervue/gui/` | 278 | 44,233 |
 | `Imervue/image/` | 155 | 16,494 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,136 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,133** | **382,237** |
+| **總計** | **2,133** | **382,263** |
 
 其中 `Imervue/` 套件本身 1012 檔 / 175,325 行。
 
-測試碼與產品碼比約 **0.97 : 1**（185,826 vs 192,461 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **0.97 : 1**（185,852 vs 192,461 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
