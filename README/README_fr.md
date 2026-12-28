@@ -106,6 +106,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 - Ouvre les JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 et bien d'autres, les RAW de tous les grands fabricants d'appareils photo, et les vidéos avec le son
 - Grille de vignettes, liste triable, deux images côte à côte, doubles pages de droite à gauche pour les mangas, et miroir sur un second écran
+- Les vignettes visibles sont prioritaires pendant l’analyse des grands dossiers et la restauration des photos
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
 - Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier
 - Le tri conserve la vue en cours et ignore les photos en attente de suppression.

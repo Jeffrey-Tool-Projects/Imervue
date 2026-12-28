@@ -32,10 +32,22 @@ class ThumbnailQueue:
         self._background_cursor = 0
         self._background: dict[str, None] = {}
 
-    def sync(self, images: list[str]) -> None:
-        """Rebind after a source-list replacement or insertion/deletion."""
-        if images is not self.images or len(images) != self._length:
-            self._bind(images)
+    def sync(self, images: list[str], *, verify_order: bool = False) -> None:
+        """Rebind changed lists, checking for in-place reorders only on explicit refresh."""
+        if images is self.images and len(images) == self._length:
+            if verify_order and images != list(self.positions):
+                self._bind(images)
+            return
+        # The old list may have been edited in place. For unique paths the
+        # index keys retain the exact original order, independent of that list.
+        if (len(images) > self._length and len(self.positions) == self._length
+                and images[:self._length] == list(self.positions)):
+            for index in range(self._length, len(images)):
+                self.positions.setdefault(images[index], index)
+            self.images = images
+            self._length = len(images)
+            return
+        self._bind(images)
 
     def contains(self, images: list[str], path: str) -> bool:
         """Check membership in O(1), rebuilding after legacy list mutations."""

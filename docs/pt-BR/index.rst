@@ -261,6 +261,8 @@ Modo de Grade de Miniaturas
 Depois de abrir uma pasta, todas as imagens são exibidas como miniaturas. O nome do arquivo fica
 embaixo de cada foto.
 
+Você já pode ver as fotos enquanto o Imervue examina uma pasta grande. Quando novas fotos aparecem ou você restaura fotos, a grade prioriza as miniaturas visíveis e mantém os carregamentos em andamento.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

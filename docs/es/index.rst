@@ -261,6 +261,8 @@ Modo cuadrícula de miniaturas
 Al abrir una carpeta, todas sus imágenes se muestran como miniaturas. Cada foto se apoya sobre su nombre de
 archivo.
 
+Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuando se añaden o se restauran fotos, se da prioridad a las miniaturas visibles y se mantienen las cargas en curso.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

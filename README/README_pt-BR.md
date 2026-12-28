@@ -106,6 +106,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 e outros formatos, RAW de todos os principais fabricantes de câmeras e vídeo com som
 - Grade de miniaturas, lista ordenável, duas imagens lado a lado, páginas duplas da direita para a esquerda para mangá e espelhamento em um segundo monitor
+- As miniaturas visíveis têm prioridade ao analisar pastas grandes ou restaurar fotos
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
 - Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
 - A seleção mantém a visualização atual e ignora fotos com exclusão pendente.

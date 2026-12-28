@@ -74,9 +74,12 @@ def needs_filmstrip_thumbnail(path, tile_cache, pending, images) -> bool:
     return path in images
 
 
-def _carry_renamed(view: GPUImageView, old_images: list[str], image_paths: list[str]) -> None:
+def _carry_renamed(view: GPUImageView, removed: list[str], old_images: list[str],
+                   image_paths: list[str]) -> None:
     """Hand a renamed file's thumbnail, selection and signature to its new name."""
-    rename_map = _detect_renamed_cached_paths(view, old_images, image_paths)
+    old_set = set(old_images)
+    added = [path for path in image_paths if path not in old_set]
+    rename_map = _detect_renamed_cached_paths(view, removed, added)
     if not rename_map:
         return
     from Imervue.image.browser_state import migrate_view_path_state
@@ -87,10 +90,13 @@ def _carry_renamed(view: GPUImageView, old_images: list[str], image_paths: list[
             signatures[new] = signatures.pop(old)
 
 
-def _refocus(view: GPUImageView, old_focus_path: str | None, image_paths: list[str]) -> None:
+def _refocus(view: GPUImageView, old_focus_path: str | None, image_paths: list[str],
+             positions: dict[str, int] | None) -> None:
     """Keep the focus on its image, else near where it was, else on none."""
-    if old_focus_path is not None and old_focus_path in image_paths:
-        view.focused_tile_index = image_paths.index(old_focus_path)
+    paths = image_paths if positions is None else positions
+    if old_focus_path is not None and old_focus_path in paths:
+        view.focused_tile_index = (image_paths.index(old_focus_path) if positions is None
+                                   else positions[old_focus_path])
     elif image_paths:
         view.focused_tile_index = min(max(getattr(view, "focused_tile_index", 0), 0),
                                       len(image_paths) - 1)
@@ -99,22 +105,42 @@ def _refocus(view: GPUImageView, old_focus_path: str | None, image_paths: list[s
         view.focused_tile_index = NO_FOCUS
 
 
+def _only_inserted(before: list[str], after: list[str]) -> bool:
+    """Recognize one scan batch or a group restored in the middle without hashing every path."""
+    added = len(after) - len(before)
+    if added <= 0:
+        return False
+    if after[:len(before)] == before:
+        return True
+    for index, path in enumerate(before):
+        if after[index] != path:
+            return after[index + added:] == before[index:]
+    return True
+
+
 def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str]) -> None:
     """Update the thumbnail wall without dropping warm cache or scroll state."""
-    image_paths = list(image_paths)
-    old_images = list(view.model.images)
+    if not isinstance(image_paths, list):
+        image_paths = list(image_paths)
+    old_images = view.model.images
+    queue = getattr(view, "_tile_queue", None)
+    keep_workers = queue is not None and queue.generation == view._load_generation
     if old_images == image_paths:
+        if keep_workers:
+            queue.sync(old_images, verify_order=True)
         return
 
-    _carry_renamed(view, old_images, image_paths)
-    new_set = set(image_paths)
-    removed = [p for p in old_images if p not in new_set]
-    queue = getattr(view, "_tile_queue", None)
     # A folder scan's later batches only add images. The decodes already
     # running are for images that stay listed, so let them land; cancelling
     # threw their work away and queued the same files again behind them.
-    keep_workers = (not removed and queue is not None
-                    and queue.generation == view._load_generation)
+    removed = []
+    new_set = None
+    if not keep_workers or not _only_inserted(old_images, image_paths):
+        new_set = set(image_paths)
+        removed = [path for path in old_images if path not in new_set]
+        if removed:
+            _carry_renamed(view, removed, old_images, image_paths)
+            keep_workers = False
     if not keep_workers:
         view._cancel_tile_workers()
         view._load_generation += 1
@@ -129,17 +155,17 @@ def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str]) -> No
         else None
     )
     view.model.set_images(image_paths)
-    view.selected_tiles.intersection_update(new_set)
-
-    _refocus(view, old_focus_path, image_paths)
-
-    missing = [
-        path for path in image_paths
-        if path not in view.tile_cache and path not in getattr(view, "tile_errors", {})
-    ]
+    positions = None
+    if keep_workers:
+        queue.sync(view.model.images)
+        positions = queue.positions
+    if new_set is not None:
+        view.selected_tiles.intersection_update(new_set)
+    else:
+        stale = [path for path in view.selected_tiles if path not in positions]
+        view.selected_tiles.difference_update(stale)
+    _refocus(view, old_focus_path, image_paths, positions)
     view.tile_grid_mode = True
-    view._tile_load_total = len(missing)
-    view._tile_load_count = 0
     # Worker spawning lives in tile_loader, which imports this module.
     from Imervue.gpu_image_view.tile_loader import (
         _spawn_thumbnail_workers, pump_thumbnail_workers, start_offline_sweep,
@@ -170,16 +196,9 @@ def _drop_tile_path(view: GPUImageView, path: str) -> None:
     free_tile_textures(view, (path,))
 
 
-def _detect_renamed_cached_paths(view: GPUImageView, old_images, new_images) -> dict[str, str]:
+def _detect_renamed_cached_paths(view: GPUImageView, old_only, new_only) -> dict[str, str]:
     signatures = getattr(view, "_tile_file_signatures", {})
-    if not isinstance(signatures, dict):
-        return {}
-    new_set, old_set = set(new_images), set(old_images)
-    old_only = [p for p in old_images if p not in new_set]
-    if not old_only:
-        return {}      # nothing left the list, so nothing was renamed: no stat
-    new_only = [p for p in new_images if p not in old_set]
-    if not new_only:
+    if not new_only or not isinstance(signatures, dict):
         return {}
     by_sig: dict[tuple[int, int, str], list[str]] = {}
     for old in old_only:

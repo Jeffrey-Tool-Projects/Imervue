@@ -268,6 +268,10 @@ folder-icon queries before enumeration to reduce competing disk work.
    The wall shares `TileViewport` candidates across drawing, decoding and texture admission.
    `ThumbnailQueue` admits only current viewport/buffer and explicit jobs within pool slots,
    coalesces filmstrip/retry work and validates generation plus indexed membership.
+   When a folder scan appends a batch, the queue checks the indexed prefix and adds
+   only new positions. Inserting restored photos keeps active workers. The viewport
+   plan supplies progress without querying the thumbnail cache for the whole folder.
+   Explicit refreshes also check for in-place reordering outside the paint loop.
    Full-size mode keeps bounded discovery of overlapping image extents. Escape preserves
    the managed warm cache and saved grid position; cold or stale sources initialize a queue.
    Neighbor prefetch uses actual pyramid bytes plus decoder/queued-result tickets under a

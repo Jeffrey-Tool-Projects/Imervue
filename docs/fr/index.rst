@@ -269,6 +269,8 @@ Mode grille de vignettes
 Une fois un dossier ouvert, toutes les images s'affichent sous forme de vignettes. Le nom de
 fichier est écrit juste sous chaque photo.
 
+Vous pouvez parcourir les photos pendant l’analyse d’un grand dossier. Quand des photos sont ajoutées ou restaurées, la grille charge en priorité les vignettes visibles et poursuit les chargements en cours.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

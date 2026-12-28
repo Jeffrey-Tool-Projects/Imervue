@@ -8,6 +8,7 @@ import pytest
 from PySide6.QtCore import QMutex
 
 from Imervue.gpu_image_view import tile_loader
+from Imervue.gpu_image_view.tile_viewport import viewport_for
 from tests.test_tile_loader import _FakeWorker, _fake_view
 
 
@@ -37,6 +38,131 @@ def _finish(view, worker):
     array = np.ones((20, 32, 4), dtype=np.uint8)
     for callback in tuple(worker.signals.finished.connected):
         callback(array, worker.path, worker.generation)
+
+
+class _ObservedCache(dict):
+    def __init__(self):
+        super().__init__()
+        self.probes = []
+
+    def __contains__(self, path):
+        self.probes.append(path)
+        return super().__contains__(path)
+
+
+@pytest.mark.parametrize("index", [0, 50_000, 100_000])
+def test_inserting_into_a_large_wall_only_probes_requested_thumbnails(
+        queued_view, monkeypatch, index):
+    view = queued_view
+    queue = view._tile_queue
+    active = queue.active.copy()
+    queue.request("99999", filmstrip=True)
+    cache = view.tile_cache = _ObservedCache()
+    view.focused_tile_index = 90_000
+    view.selected_tiles = {"450", "90000", "stale"}
+    paths = view.model.images.copy()
+    paths.insert(index, "inserted")
+    swept = []
+    monkeypatch.setattr(tile_loader, "start_offline_sweep", swept.append)
+
+    tile_loader.sync_tile_grid_incremental(view, paths)
+
+    assert view._load_generation == 1 and view._tile_queue is queue
+    assert queue.images is view.model.images and queue.images is not paths
+    assert queue.active == active and queue.urgent["99999"] == "filmstrip"
+    assert queue.positions["inserted"] == index
+    assert view.focused_tile_index == queue.positions["90000"] == paths.index("90000")
+    assert view.selected_tiles == {"450", "90000"}
+    visible = {paths[i] for i in viewport_for(view).indices(buffer=0)}
+    assert queue.requested == visible | set(active) | {"99999"}
+    assert len(cache.probes) <= 2 * len(queue.requested)
+    assert set(cache.probes) <= queue.requested
+    assert (view._tile_load_count, view._tile_load_total) == (0, len(queue.requested))
+    assert swept == [view]
+
+
+def test_append_keeps_progress_local_to_the_current_wall(monkeypatch):
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    cache = _ObservedCache()
+    view = _fake_view(["ready", "broken", "offline", "loading"], cache=cache)
+    cache["ready"] = object()
+    view.tile_errors["broken"] = "bad pixels"
+    view.offline_paths.add("offline")
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    cache.probes.clear()
+    tile_loader.sync_tile_grid_incremental(view, [*view.model.images, *map(str, range(1000))])
+    assert set(cache.probes) <= view._tile_queue.requested
+    assert (view._tile_load_count, view._tile_load_total) == (3, 4)
+    assert [w.path for w in view.thumbnail_pool.started] == ["loading"]
+
+
+def test_append_after_a_same_length_legacy_edit_rebuilds_the_actual_order(monkeypatch):
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    view = _fake_view(["a", "b", "c"], cache={"a": 1, "b": 2, "c": 3})
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    view.model.images[:] = ["c", "changed", "a"]
+    view.focused_tile_index = 2
+    view.selected_tiles = {"changed", "b"}
+    tile_loader.sync_tile_grid_incremental(view, [*view.model.images, "c", "d"])
+    assert view._tile_queue.positions == {"c": 0, "changed": 1, "a": 2, "d": 4}
+    assert view.focused_tile_index == 2 and view.selected_tiles == {"changed"}
+
+
+@pytest.mark.parametrize("change", ["reorder", "append", "replace"])
+def test_sync_with_an_already_edited_model_repairs_stale_indices_without_new_jobs(
+        monkeypatch, change):
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    view = _fake_view(["a", "b", "c"])
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    queue = view._tile_queue
+    workers = list(view.thumbnail_pool.started)
+    if change == "reorder":
+        view.model.images.reverse()
+    elif change == "append":
+        view.model.images.append("d")
+    else:
+        view.model.set_images(["c", "a", "b"])
+    tile_loader.sync_tile_grid_incremental(view, view.model.images)
+    assert view._tile_queue is queue and queue.images is view.model.images
+    assert queue.positions == {path: index for index, path in enumerate(view.model.images)}
+    assert view.thumbnail_pool.started == workers
+
+
+def test_many_insertions_and_duplicate_paths_keep_their_first_index_and_workers(monkeypatch):
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    view = _fake_view(["a", "b", "c", "c"])
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    running = view._tile_queue.active.copy()
+    view.focused_tile_index = 3
+    view.selected_tiles = {"b", "c"}
+    paths = ["c", "a", "x", "b", "y", "c"]
+    tile_loader.sync_tile_grid_incremental(view, paths)
+    assert view._load_generation == 1 and view.model.images == paths
+    assert view._tile_queue.positions == {"c": 0, "a": 1, "x": 2, "b": 3, "y": 4}
+    assert view.focused_tile_index == 0 and view.selected_tiles == {"b", "c"}
+    assert all(view._tile_queue.active[p] is w for p, w in running.items())
+
+
+def test_larger_list_can_also_rename_or_remove_paths_in_original_order(monkeypatch):
+    from Imervue.gpu_image_view import tile_loader_sync
+
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    view = _fake_view(["same", "b", "a", "gone"], cache={"same": 0, "b": 1, "a": 2, "gone": 3})
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    view.selected_tiles = {"a", "gone"}
+    view._tile_file_signatures = {"a": (1, 2, ".jpg"), "b": (1, 2, ".jpg"), "gone": (4, 5, ".jpg")}
+    checked = []
+
+    def signature(path):
+        checked.append(path)
+        return (1, 2, ".jpg") if path.startswith("renamed") else None
+
+    monkeypatch.setattr(tile_loader_sync, "file_signature", signature)
+    tile_loader.sync_tile_grid_incremental(view, ["same", "renamed-y", "renamed-x", "new", "extra"])
+    assert checked == ["renamed-y", "renamed-x", "new", "extra"]
+    assert view._load_generation == view._tile_queue.generation == 2
+    assert view.tile_cache == {"same": 0, "renamed-y": 1, "renamed-x": 2}
+    assert view.selected_tiles == {"renamed-x"}
 
 
 def test_hundred_thousand_paths_create_only_worker_slots_for_visible_buffer(queued_view):

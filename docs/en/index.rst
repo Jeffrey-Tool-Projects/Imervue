@@ -247,6 +247,8 @@ Thumbnail Grid Mode
 
 After opening a folder, all images are displayed as thumbnails. The file name is below each photo.
 
+You can start browsing while Imervue scans a large folder. When more photos appear or you restore photos, the grid gives priority to thumbnails on screen and keeps work already in progress.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70

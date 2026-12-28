@@ -266,6 +266,8 @@ Miniaturansicht-Raster-Modus
 Nach dem Öffnen eines Ordners werden alle Bilder als Miniaturansichten angezeigt. Jedes Foto steht
 direkt über seinem Dateinamen.
 
+Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70
