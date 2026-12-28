@@ -8,13 +8,14 @@ from threading import Event
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
+from PySide6.QtWidgets import QMenu, QStyle
 
 from Imervue.gui.background_jobs import job_registry
 from Imervue.plugin.worker_retirement import drain_retiring_workers
 from Imervue.video_edit import preview_dialog as pd
 from Imervue.video_edit.ffmpeg_command import ProbeResult
 from Imervue.video_edit.file_state import file_state
-from Imervue.video_edit.project import Segment, VideoExportSettings
+from Imervue.video_edit.project import Segment, VideoExportSettings, format_time_ms
 from Imervue.video_edit.workers import ExportWorker
 
 _PROBE = ProbeResult(2000, 160, 120, 25, True, True)
@@ -26,13 +27,14 @@ _DEFAULTS = VideoExportSettings()
 def preview(qapp, pump_until):
     instances = []
 
-    def make(source="clip.mp4", cuts=_WHOLE, settings=_DEFAULTS, probe=_PROBE):
+    def make(source="clip.mp4", cuts=_WHOLE, settings=_DEFAULTS, probe=_PROBE, *, show=True):
         dialog = pd.EditPreviewDialog(source, cuts, settings, probe)
         dialog._player._audio.setMuted(True)
         closed = []
         dialog.finished.connect(closed.append)
         instances.append((dialog, closed))
-        dialog.show()
+        if show:
+            dialog.show()
         return dialog
 
     yield make
@@ -41,6 +43,134 @@ def preview(qapp, pump_until):
             dialog.reject()
         assert pump_until(lambda closed=closed: bool(closed))
         dialog.deleteLater()
+
+
+@pytest.fixture
+def jump_preview(preview, monkeypatch):
+    monkeypatch.setattr(pd.EditPreviewDialog, "_start", lambda self: None)
+
+    def make(joins, *, rows=12, settings=_DEFAULTS):
+        monkeypatch.setattr(pd, "_jump_rows", lambda menu, height: rows)
+        return preview(cuts=_WHOLE * (joins + 1), settings=settings, show=False)
+
+    return make
+
+
+@pytest.mark.parametrize("joins", [0, 1, 10, 11, 100, 101])
+def test_jump_menu_keeps_short_lists_and_single_tails_direct(jump_preview, joins):
+    dialog = jump_preview(joins)
+    start, *actions, end = dialog._jump.menu().actions()
+    assert start.menu() is None and end.menu() is None
+    if joins <= 10:
+        assert all(action.menu() is None for action in actions)
+        assert [action.text() for action in actions] == [
+            f"{i} → {i + 1}    {format_time_ms(2000 * i)}" for i in range(1, joins + 1)]
+    elif joins == 100:
+        assert [action.text() for action in actions] == [
+            f"{i + 1}–{i + 10}" for i in range(0, joins, 10)]
+    else:
+        group, tail = actions
+        assert group.text() == f"1–{joins - 1}"
+        assert group.menu().isEmpty()
+        assert tail.menu() is None
+        assert tail.text() == f"{joins} → {joins + 1}    {format_time_ms(2000 * joins)}"
+        tail.trigger()
+        assert dialog._request.position_ms == 2000 * joins - 2000
+    end.trigger()
+    assert dialog._request.position_ms == max(0, 2000 * (joins + 1) - 5000)
+    start.trigger()
+    assert dialog._request.position_ms == 0
+
+
+@pytest.mark.parametrize("rows", [10, 12])
+def test_large_jump_menu_populates_only_opened_ranges_once_at_output_times(jump_preview, rows):
+    dialog = jump_preview(749, rows=rows, settings=replace(_DEFAULTS, speed=1.25))
+    groups = dialog._jump.menu().actions()[1:-1]
+    assert [action.text() for action in groups] == [
+        "1–100", "101–200", "201–300", "301–400", "401–500", "501–600", "601–700", "701–749"]
+    assert all(action.menu().isEmpty() for action in groups)
+    last = groups[-1].menu()
+    last.aboutToShow.emit()
+    ranges = last.actions()
+    assert [action.text() for action in ranges] == [
+        "701–710", "711–720", "721–730", "731–740", "741–749"]
+    assert all(action.menu().isEmpty() for action in ranges)
+    leaf = ranges[-1].menu()
+    leaf.aboutToShow.emit()
+    joins = leaf.actions()
+    assert [action.text() for action in joins] == [
+        f"{i} → {i + 1}    {format_time_ms(i * 1600)}" for i in range(741, 750)]
+    last.aboutToShow.emit()
+    leaf.aboutToShow.emit()
+    assert last.actions() == ranges and leaf.actions() == joins
+    assert groups[0].menu().isEmpty() and ranges[0].menu().isEmpty()
+    for index in (0, 4, 8):
+        joins[index].trigger()
+        target = (741 + index) * 1600
+        assert dialog._request.position_ms == target - 2000
+        assert dialog._plan.start_ms == min(target - 15_000, 750 * 1600 - 30_000)
+
+
+def test_jump_row_limit_counts_menu_padding_and_the_actual_qt_row_height(qapp):
+    menu = QMenu()
+    try:
+        start = menu.addAction("Start")
+        row = menu.actionGeometry(start).height()
+        frame = menu.style().pixelMetric(QStyle.PixelMetric.PM_MenuDesktopFrameWidth, None, menu)
+        nine_rows = menu.sizeHint().height() + 8 * row + 2 * frame
+        assert pd._jump_rows(menu, nine_rows - 1) == 8
+        assert pd._jump_rows(menu, nine_rows) == 9
+        assert pd._jump_rows(menu, nine_rows + 10 * row) == 12
+        assert pd._jump_rows(menu, row) == 3
+    finally:
+        menu.deleteLater()
+
+
+@pytest.mark.parametrize(("rows", "joins"), [(3, 11), (8, 51), (9, 7), (9, 10), (9, 749), (11, 100)])
+def test_short_screen_fits_every_level_and_keeps_all_jump_targets(
+        jump_preview, monkeypatch, rows, joins):
+    targets = []
+    monkeypatch.setattr(pd.EditPreviewDialog, "_navigate",
+                        lambda self, at_ms, lead_ms=0: targets.append((at_ms, lead_ms)))
+    dialog = jump_preview(joins, rows=rows)
+    root = dialog._jump.menu()
+
+    def visit(menu):
+        actions = menu.actions()
+        assert 0 < len(actions) <= rows
+        if menu is root:
+            assert not actions[0].menu() and not actions[-1].menu()
+        else:
+            assert len(actions) <= 10
+        for action in actions:
+            group = action.menu()
+            if group is None:
+                action.trigger()
+            else:
+                assert group.isEmpty()
+                group.aboutToShow.emit()
+                visit(group)
+
+    visit(root)
+    assert targets == [(0, 0), *((2000 * i, 2000) for i in range(1, joins + 1)),
+                       (2000 * (joins + 1), 5000)]
+
+
+def test_opening_jump_menu_rechecks_screen_space_without_rebuilding_unchanged_groups(
+        jump_preview, monkeypatch):
+    dialog = jump_preview(10)
+    menu = dialog._jump.menu()
+    assert len(menu.actions()) == 12
+    rows = 8
+    monkeypatch.setattr(pd, "_jump_rows", lambda menu, height: rows)
+    menu.aboutToShow.emit()
+    compact = menu.actions()
+    assert len(compact) <= rows and compact[1].menu()
+    menu.aboutToShow.emit()
+    assert menu.actions() == compact
+    rows = 12
+    menu.aboutToShow.emit()
+    assert len(menu.actions()) == 12 and all(not action.menu() for action in menu.actions())
 
 
 @pytest.mark.parametrize("fmt", ["mp4", "webm", "gif", "m4a"])

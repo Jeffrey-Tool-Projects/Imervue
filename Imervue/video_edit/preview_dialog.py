@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QSizePolicy,
+    QStyle,
     QVBoxLayout,
     QWidget,
 )
@@ -37,10 +38,21 @@ from Imervue.video_edit.workers import SOURCE_CHANGED, ExportWorker, is_empty_ou
 _CUT_LEAD_MS = 2000
 _END_LEAD_MS = 5000
 _SCRUB_DELAY_MS = 150
+_JOINS_PER_MENU = 10
 
 
 def _tr(key: str, fallback: str) -> str:
     return language_wrapper.language_word_dict.get(key, fallback)
+
+
+def _jump_rows(menu: QMenu, height: int) -> int:
+    """Count single-column rows using the styled Start action and the screen's work area."""
+    menu.ensurePolished()
+    first = menu.actionGeometry(menu.actions()[0])
+    frame = menu.style().pixelMetric(QStyle.PixelMetric.PM_MenuDesktopFrameWidth, None, menu)
+    room = height - 2 * (first.top() + frame)
+    # Keep Start, at least one range and End reachable even on a very short screen.
+    return max(3, min(_JOINS_PER_MENU + 2, room // max(1, first.height())))
 
 
 @dataclass(frozen=True)
@@ -132,15 +144,13 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
 
     def _build_footer(self) -> QHBoxLayout:
         row = QHBoxLayout()
-        self._jump = QPushButton(_tr("video_edit_preview_jump", "Jump to"))
+        self._jump = QPushButton(_tr("video_edit_preview_jump", "Jump to"), self)
         menu = QMenu(self._jump)
         menu.addAction(_tr("video_edit_trim_start", "Start"), partial(self._navigate, 0))
-        for index, start in enumerate(self._starts[1:], 1):
-            title = f"{index} → {index + 1}    {format_time_ms(start)}"
-            menu.addAction(title, partial(self._navigate, start, _CUT_LEAD_MS))
-        menu.addAction(_tr("video_edit_trim_end", "End"),
-                       partial(self._navigate, self._plan.total_ms, _END_LEAD_MS))
         self._jump.setMenu(menu)
+        self._jump_rows = 0
+        self._refresh_jump_menu()
+        menu.aboutToShow.connect(self._refresh_jump_menu)
         row.addWidget(self._jump)
         self._full = QPushButton(_tr("video_edit_preview_full", "Preview Full Edit"))
         self._full.clicked.connect(lambda: self._navigate(None))
@@ -151,6 +161,38 @@ class EditPreviewDialog(WorkerHostMixin, QDialog):
         close.rejected.connect(self.reject)
         row.addWidget(close)
         return row
+
+    def _refresh_jump_menu(self) -> None:
+        """Recheck the work area if the dialog moved screens or the font changed."""
+        menu = self._jump.menu()
+        rows = _jump_rows(menu, self._jump.screen().availableGeometry().height())
+        if rows == self._jump_rows:
+            return
+        self._jump_rows = rows
+        for action in menu.actions()[1:]:
+            menu.removeAction(action)
+            (action.menu() or action).deleteLater()
+        self._add_joins(menu, 1, len(self._starts), rows - 2)
+        menu.addAction(_tr("video_edit_trim_end", "End"),
+                       partial(self._navigate, self._plan.total_ms, _END_LEAD_MS))
+
+    def _add_joins(self, menu: QMenu, first: int, stop: int, limit: int) -> None:
+        """Use decimal ranges when they fit, smaller groups on short screens."""
+        nested = min(_JOINS_PER_MENU, self._jump_rows)
+        base = _JOINS_PER_MENU if nested == _JOINS_PER_MENU else min(5, nested)
+        stride = 1
+        while stop - first > stride * limit:
+            stride *= base
+        for index in range(first, stop, stride):
+            end = min(index + stride, stop)
+            if end == index + 1:
+                start = self._starts[index]
+                title = f"{index} → {index + 1}    {format_time_ms(start)}"
+                menu.addAction(title, partial(self._navigate, start, _CUT_LEAD_MS))
+            else:
+                group = menu.addMenu(f"{index}–{end - 1}")
+                group.aboutToShow.connect(partial(self._add_joins, group, index, end, nested),
+                                          Qt.ConnectionType.SingleShotConnection)
 
     def _start(self) -> None:
         self._player.stop()

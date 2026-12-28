@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-23 | 2026-12-28 | Find cuts in long edits and read narrow timeline segments | #video #performance #accessibility #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-22 | 2026-12-28 | Protect earlier PNGs when saving a video frame | #video #files #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-21 | 2026-12-28 | Advance to the next photo after a rating, pick or reject | #viewer #shortcuts #preferences #accessibility #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-20 | 2026-12-28 | Keep long output names readable in confirmation messages | #video #viewer #accessibility #fix #done | [2026-12-b](2026-12-b.md) |
@@ -265,6 +266,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 22 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 23 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

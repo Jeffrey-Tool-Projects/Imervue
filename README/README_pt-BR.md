@@ -132,7 +132,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 ![A aba Video Edit com dois segmentos na linha do tempo](../Description/Images/en/video.webp)
 
 - Apare, divida, duplique e reordene os trechos. Ajuste a velocidade, o tamanho, a rotação e o volume sem modificar o arquivo de origem. Ao reabrir o vídeo original sem alterações, você recupera a lista de cortes.
-- Pressione `P` para conferir a montagem ou ir a um corte. As lacunas na faixa de áudio são reproduzidas em silêncio.
+- Pressione `P` para conferir a montagem. Listas longas agrupam os cortes por número. As lacunas na faixa de áudio são reproduzidas em silêncio.
 - Ajuste o volume do M4A mesmo com o vídeo sem som. Você pode cancelar a exportação antes mesmo de aparecer o progresso.
 - No Windows, visualize e exporte centenas de cortes. Trechos curtos mantêm o ritmo mesmo quando a imagem fica parada.
 - Se uma faixa estiver vazia ou faltarem quadros, o editor de vídeo preserva o arquivo de destino. A exportação de vídeo ou de lapso de tempo é interrompida se o destino mudar durante o processo.
