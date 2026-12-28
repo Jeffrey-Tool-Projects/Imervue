@@ -3332,6 +3332,7 @@ english_word_dict = {
     "video_edit_volume": "Volume:",
     "video_edit_same_as_source": "Choose another file: the export can't replace the video being edited.",
     "video_edit_target_locked": "Can't replace the target: it is open in another program. Close it there, or export under another name.",
+    "video_edit_target_changed": "The destination changed during export. Choose another name or try again.",
     "confirm_dont_ask_again": "Don't ask again",
     "modify_confirm_overwrite_title": "Overwrite the original?",
     "modify_confirm_overwrite_text": "{name} will be replaced by the edited image. The adjustments are baked into its pixels and the original can't be restored.",

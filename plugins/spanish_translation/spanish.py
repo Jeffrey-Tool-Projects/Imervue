@@ -1969,6 +1969,7 @@ spanish_word_dict.update({
     "video_edit_volume": "Volumen:",
     "video_edit_same_as_source": "Elige otro archivo: la exportación no puede reemplazar el vídeo que se está editando.",
     "video_edit_target_locked": "No se puede reemplazar el destino: está abierto en otro programa. Ciérralo allí o exporta con otro nombre.",
+    "video_edit_target_changed": "El archivo de destino cambió durante la exportación. Elige otro nombre o vuelve a intentarlo.",
     "confirm_dont_ask_again": "No volver a preguntar",
     "modify_confirm_overwrite_title": "¿Sobrescribir el original?",
     "modify_confirm_overwrite_text": "{name} se reemplazará por la imagen editada. Los ajustes se aplican a los píxeles y el original no se podrá recuperar.",

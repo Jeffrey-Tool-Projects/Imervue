@@ -1,6 +1,8 @@
 """Writing a recorded time-lapse with the real ffmpeg, and what happens when it cannot."""
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -10,7 +12,8 @@ from Imervue.image.video_frames import FrameReader
 from Imervue.paint import timelapse_export as te
 from Imervue.paint.timelapse_store import TimelapseStore
 from Imervue.paint.timelapse_video import TimelapseSettings, estimated_bytes
-from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG
+from Imervue.video_edit.file_state import file_state
+from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_CHANGED
 
 _SIZE = (64, 48)
 _SHORT = TimelapseSettings(length_s=1, hold_s=0.5, fps=24, side=0)
@@ -92,6 +95,40 @@ def test_cancelling_leaves_nothing(qapp, store, folder):
     worker.job_state.request_cancel()                     # what Background Jobs does
     worker.run()
     assert done == [(False, CANCELLED)] and list(folder.iterdir()) == []
+
+
+def test_a_new_destination_during_export_preserves_the_recording_for_retry(qapp, store, folder):
+    output = folder / "drawing.mp4"
+    worker = te.TimelapseExportWorker(store, str(output), _SHORT)
+    done = []
+    worker.done.connect(lambda *args: done.append(args), Qt.ConnectionType.DirectConnection)
+    worker.progress.connect(lambda percent: output.write_bytes(b"other") if percent == 100 else None)
+    worker.run()
+    assert output.read_bytes() == b"other" and list(folder.iterdir()) == [output]
+    assert done == [(False, TARGET_CHANGED)] and worker.job_state.snapshot().status == "failed"
+    retry = folder / "retry.mp4"
+    assert _run(store, retry)[1] == [(True, str(retry))]
+    assert retry.stat().st_size > 0
+
+
+def test_checking_a_confirmed_destination_again_can_fail_and_releases_the_recording(
+        qapp, store, folder, monkeypatch):
+    target = folder / "drawing.mp4"
+    target.write_bytes(b"original")
+    worker = te.TimelapseExportWorker(store, str(target), _SHORT, expected=file_state(target))
+    stat = os.stat
+
+    def locked(path, **kwargs):
+        if path == str(target):
+            raise PermissionError("locked")
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(os, "stat", locked)
+    monkeypatch.setattr(worker, "_encode", lambda _partial: pytest.fail("target inaccessible"))
+    store.retire()
+    worker.run()
+    assert worker.job_state.snapshot().status == "failed"
+    assert not store.folder.exists() and target.read_bytes() == b"original"
 
 
 @pytest.mark.parametrize("fmt", ["mp4", "gif"])

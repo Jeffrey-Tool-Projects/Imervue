@@ -3289,6 +3289,7 @@ traditional_chinese_word_dict = {
     "video_edit_volume": "音量：",
     "video_edit_same_as_source": "請選擇其他檔案：匯出不能覆蓋正在編輯的影片。",
     "video_edit_target_locked": "無法覆蓋目標檔：它正被其他程式開啟。請先在該程式中關閉，或改用其他檔名匯出。",
+    "video_edit_target_changed": "匯出期間，目標檔已變更。請另選檔名或重試。",
     "confirm_dont_ask_again": "不再詢問",
     "modify_confirm_overwrite_title": "覆寫原檔？",
     "modify_confirm_overwrite_text": "{name} 會被編輯後的圖片取代。調整會寫進像素，原圖無法復原。",

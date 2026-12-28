@@ -30,6 +30,7 @@ from PySide6.QtCore import QObject, QThread, Signal
 from Imervue.image.video_frames import find_ffmpeg
 from Imervue.plugin.subprocess_util import terminate_process
 from Imervue.system.best_effort import best_effort
+from Imervue.system.job_state import JobState
 from Imervue.video_edit.ffmpeg_command import (
     ProbeResult,
     VideoEditError,
@@ -40,8 +41,8 @@ from Imervue.video_edit.ffmpeg_command import (
     probe_command,
     progress_fraction,
 )
+from Imervue.video_edit.file_state import ExpectedDestination, FileState, file_state
 from Imervue.video_edit.project import Segment, VideoExportSettings
-from Imervue.system.job_state import JobState
 
 logger = logging.getLogger("Imervue.video_edit")
 
@@ -56,6 +57,7 @@ _PARTIAL_RETRY_DELAYS_S = (0.01, 0.04, 0.1)
 CANCELLED = "cancelled"
 # done(False, TARGET_LOCKED): the target is open in another program.
 TARGET_LOCKED = "target-locked"
+TARGET_CHANGED = "target-changed"
 NO_FFMPEG = "ffmpeg was not found: install imageio-ffmpeg or put ffmpeg on PATH"
 _INCOMPLETE_VIDEO = "Incomplete video: expected "
 _FRAME_COUNT = re.compile(r"frame=\s*([0-9]{1,19})")
@@ -86,35 +88,83 @@ def partial_path(output: str) -> str:
     return str(target.with_name(f".{target.name}.{uuid.uuid4().hex[:8]}.part"))
 
 
+def export_destination(output: str) -> tuple[FileState | None, str]:
+    """Capture the confirmed destination before any further prompts or queued work."""
+    try:
+        return file_state(output, follow_symlinks=False), ""
+    except PermissionError:
+        return None, TARGET_LOCKED
+    except (OSError, ValueError) as exc:
+        return None, str(exc) or type(exc).__name__
+
+
 def _discard_partial(partial: str) -> None:
     """Windows can briefly hold the output even after a stopped ffmpeg has exited."""
     path = Path(partial)
-    for delay in _PARTIAL_RETRY_DELAYS_S:
-        try:
-            path.unlink(missing_ok=True)
-            return
-        except PermissionError:
-            time.sleep(delay)
-    path.unlink(missing_ok=True)
+    with best_effort("delete the partial video", logger):
+        for delay in _PARTIAL_RETRY_DELAYS_S:
+            try:
+                path.unlink(missing_ok=True)
+                return
+            except PermissionError:
+                time.sleep(delay)
+        path.unlink(missing_ok=True)
+
+
+def _install_new(partial: str, output: str, cancelled: Callable[[], bool] | None) -> str | None:
+    """Refuse a name taken even after the last check, where the filesystem allows it."""
+    if sys.platform == "win32":
+        os.rename(partial, output)
+        return None
+    try:
+        os.link(partial, output)
+    except OSError as exc:
+        if exc.errno not in {errno.EPERM, errno.ENOSYS, errno.ENOTSUP, errno.EOPNOTSUPP}:
+            raise
+        # On volumes without hard links (e.g. exFAT), the last check and atomic
+        # rename are separate, as when replacing an existing destination.
+        if file_state(output, follow_symlinks=False) is not None:
+            return TARGET_CHANGED
+        if cancelled and cancelled():
+            return CANCELLED
+        os.replace(partial, output)
+    else:
+        _discard_partial(partial)
+    return None
 
 
 def move_into_place(partial: str, output: str, *,
+                    expected: ExpectedDestination = ...,
                     cancelled: Callable[[], bool] | None = None) -> str | None:
-    """Replace the target unless cancelled, returning None or the reason it failed."""
+    """Install only over the expected destination. None means it must still be absent.
+
+    Standalone callers can omit the snapshot to guard changes across retries only.
+    """
     for attempt in range(_MOVE_ATTEMPTS):
         if cancelled and cancelled():
             return CANCELLED
         try:
+            current = file_state(output, follow_symlinks=False)
+            if cancelled and cancelled():
+                return CANCELLED
+            if expected is ...:
+                expected = current
+            elif current != expected:
+                return TARGET_CHANGED
+            if current is None:
+                return _install_new(partial, output, cancelled)
             os.replace(partial, output)
             return None
+        except FileExistsError:
+            return TARGET_CHANGED
         except PermissionError as exc:
-            if attempt == _MOVE_ATTEMPTS - 1:
-                logger.warning("The export target %s stays locked: %s", output, exc)
+            if expected is ... or attempt == _MOVE_ATTEMPTS - 1:
+                logger.warning("The export target %s is locked: %s", output, exc)
                 return TARGET_LOCKED
             time.sleep(_MOVE_RETRY_S)
         except OSError as exc:
             logger.warning("Could not move the export into place: %s", exc)
-            return str(exc)
+            return str(exc) or type(exc).__name__
     return TARGET_LOCKED
 
 
@@ -219,9 +269,10 @@ class FfmpegExportWorker(_FfmpegWorker):
     progress = Signal(int)
     done = Signal(bool, str)
 
-    def __init__(self, source: str, output: str) -> None:
+    def __init__(self, source: str, output: str, *, expected: ExpectedDestination = ...) -> None:
         super().__init__(source)
         self._output = output
+        self._expected = expected
         self._percent = -1
         # Background Jobs shows the export, its progress and result, and can cancel it.
         self.job_state = JobState([source])
@@ -232,7 +283,7 @@ class FfmpegExportWorker(_FfmpegWorker):
         return self._output
 
     def abort(self) -> None:
-        """Stop the export; the run then reports ``done(False, CANCELLED)``."""
+        """Stop the export if its output has not already been installed."""
         self.job_state.request_cancel()
         super().abort()
 
@@ -240,26 +291,32 @@ class FfmpegExportWorker(_FfmpegWorker):
         return self.job_state.cancelled or super()._cancel_requested()
 
     def run(self) -> None:
-        """Encode to a temporary file, then move it over the target on success."""
+        """Install a successful encode only if the destination stayed unchanged."""
         partial = partial_path(self._output)
         try:
-            error = CANCELLED if self._cancel_requested() else self._encode(partial)
+            if self._cancel_requested():
+                raise CancelledError
+            current = file_state(self._output, follow_symlinks=False)
+            if self._cancel_requested():
+                raise CancelledError
+            if self._expected is not ... and current != self._expected:
+                error = TARGET_CHANGED
+            else:
+                error = self._encode(partial)
+            if error is None:
+                error = move_into_place(partial, self._output, expected=current,
+                                        cancelled=self._cancel_requested)
         except CancelledError:
             self.abort()
             error = CANCELLED
         except (OSError, VideoEditError) as exc:
             logger.warning("Video export to %s failed: %s", self._output, exc)
-            error = str(exc)
+            error = str(exc) or type(exc).__name__
         except Exception as exc:  # noqa: BLE001 - the window waits for this signal
             logger.exception("Video export to %s failed", self._output)
             error = str(exc) or type(exc).__name__
-        if self._cancel_requested():
-            error = CANCELLED
-        if error is None:
-            error = move_into_place(partial, self._output, cancelled=self._cancel_requested)
         if error is not None:
-            with best_effort("delete the partial video", logger):
-                _discard_partial(partial)
+            _discard_partial(partial)
             if self._cancel_requested():
                 error = CANCELLED
             if error != CANCELLED:
@@ -268,7 +325,7 @@ class FfmpegExportWorker(_FfmpegWorker):
             self.done.emit(False, error)
             return
         self.job_state.record(self._source, output=self._output)
-        self.job_state.finish()
+        self.job_state.finish(committed=True)
         self.done.emit(True, self._output)
 
     def _encode(self, partial: str) -> str | None:
@@ -306,8 +363,8 @@ class ExportWorker(FfmpegExportWorker):
 
     def __init__(self, source: str, output: str, segments: tuple[Segment, ...],
                  settings: VideoExportSettings, probe: ProbeResult, *,
-                 preview: bool = False) -> None:
-        super().__init__(source, output)
+                 preview: bool = False, expected: ExpectedDestination = ...) -> None:
+        super().__init__(source, output, expected=expected)
         self._segments = segments
         self._settings = settings
         self._probe = probe

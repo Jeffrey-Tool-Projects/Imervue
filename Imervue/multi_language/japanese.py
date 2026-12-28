@@ -3304,6 +3304,7 @@ japanese_word_dict = {
     "video_edit_volume": "音量：",
     "video_edit_same_as_source": "別のファイルを選んでください：編集中の動画には上書きできません。",
     "video_edit_target_locked": "書き出し先を置き換えられません：他のプログラムで開かれています。そちらで閉じるか、別の名前で書き出してください。",
+    "video_edit_target_changed": "書き出し中に保存先のファイルが変更されました。別の名前を選ぶか、もう一度お試しください。",
     "confirm_dont_ask_again": "今後は確認しない",
     "modify_confirm_overwrite_title": "元ファイルを上書きしますか？",
     "modify_confirm_overwrite_text": "{name} は編集後の画像に置き換えられます。調整はピクセルに焼き込まれ、元の画像には戻せません。",

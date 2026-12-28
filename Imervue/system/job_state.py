@@ -84,7 +84,7 @@ class JobState:
                 self._failures += 1
             else:
                 self._successes += 1
-                self._outputs += bool(output)
+                self._outputs += bool(output) and not skipped
             if not self._external_progress:
                 self._current += 1
 
@@ -97,14 +97,16 @@ class JobState:
                 self._current, self._total = current, total
                 self._external_progress = True
 
-    def finish(self, *, error: str = "") -> None:
-        """Finish in O(1); pending item statuses resolve only when details are requested."""
+    def finish(self, *, error: str = "", committed: bool = False) -> None:
+        """Finish in O(1). Only a complete set of committed outputs beats a late cancel."""
         with self._lock:
             if self._status in TERMINAL:
                 return
             self._terminal_error = error or "Worker did not complete this item"
             failed = self._failures + self._pending
-            if self._cancel:
+            if committed and not error and self._outputs == len(self._items) > 0:
+                self._status = "succeeded"
+            elif self._cancel:
                 self._status = "cancelled"
             elif failed and self._successes:
                 self._status = "partial"

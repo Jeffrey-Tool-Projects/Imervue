@@ -1765,6 +1765,7 @@ Vídeo em time-lapse
 - A gravação é mantida até você começar outra ou fechar o Imervue; assim, **Export Time-lapse…** pode gravá-la de novo em outro tamanho. O Imervue pergunta antes de apagar uma que nunca foi exportada.
 - O vídeo pode durar tanto quanto a pintura levou, até muitas horas. O Imervue avisa quando o espaço em disco está acabando: durante a gravação, antes de uma exportação que talvez não caiba e durante a exportação. A gravação para quando restam 512 MB, e o que foi gravado até então é mantido.
 - A exportação roda em segundo plano e precisa do ffmpeg, como a aba Video Edit.
+  Se o arquivo de destino mudar durante a exportação, o Imervue para antes de substituí-lo. Confira o arquivo e tente novamente ou escolha outro nome.
 
 Escolha **Preview…** para conferir o ritmo e a posição do pincel antes de salvar. Pressione a barra de espaço (``Space``) para pausar ou retomar a reprodução, ou arraste o controle para ver um momento específico. A prévia reproduz uma seleção de quadros em até oito segundos. A velocidade indicada vale apenas para a prévia. O tempo exibido corresponde ao vídeo exportado. Use as setas para a esquerda e para a direita para percorrer os quadros da prévia.
 
@@ -1890,6 +1891,7 @@ original nunca é alterado. Clicar com o botão direito num vídeo no visualizad
   Se o trecho começar durante uma imagem estática, o quadro já exibido na tela será preservado. Ao escolher a taxa de quadros original, o movimento após uma longa pausa mantém a taxa do vídeo de origem.
 * ``Export…`` — roda em segundo plano com barra de progresso e ``Cancel``.
   A exportação grava primeiro um arquivo temporário. Se você cancelar, uma faixa estiver vazia ou faltarem quadros, o arquivo de destino será preservado. Se faltarem dados, tente estender o trecho ou mudar o início. Passe o mouse sobre a mensagem de erro para ver os detalhes.
+  Se o arquivo de destino mudar durante a exportação, o Imervue para antes de substituí-lo. Confira o arquivo e tente novamente ou escolha outro nome.
   ``Show in Folder`` revela o
   resultado. Enquanto roda, o título da aba mostra a porcentagem, e ao terminar aparece um aviso com ``Show in Folder``, mesmo em outra aba. Acompanhe a exportação em ``Background Jobs``. Você pode cancelá-la ali ou nesta aba mesmo antes de o ffmpeg informar o progresso.
 * ``Save Frame…`` — salva o quadro exibido como PNG ao lado do vídeo

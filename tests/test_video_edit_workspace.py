@@ -6,8 +6,10 @@ ffmpeg generates and probe it on the real worker thread.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from threading import Event
+from types import SimpleNamespace
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QEvent, Qt
@@ -16,6 +18,7 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QFileDialog, QLineEdit, QPushButton, QScrollArea
 from shiboken6 import isValid
 
+from Imervue.gui import background_jobs
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 from Imervue.video_edit import workspace as vw
 from Imervue.video_edit.ffmpeg_command import ProbeResult
@@ -671,7 +674,7 @@ def test_previous_export_state_cleared_on_load_or_error(workspace, tmp_path):
     assert not workspace._progress.isHidden()
     workspace.load(str(tmp_path / "b.mp4"))
     assert workspace._progress.isHidden() and workspace._reveal_button.isHidden()
-    for error in (vw.CANCELLED, vw.TARGET_LOCKED, "disk full"):
+    for error in (vw.CANCELLED, vw.TARGET_CHANGED, vw.TARGET_LOCKED, "disk full"):
         workspace._progress.setValue(90)
         workspace._on_exported(False, error)
         assert workspace._progress.isHidden()
@@ -812,6 +815,68 @@ def test_choose_export_protects_an_existing_video_after_adding_the_extension(
     assert started == []
 
 
+@pytest.fixture
+def queued_export(workspace, tmp_path, monkeypatch):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    jobs = []
+    monkeypatch.setattr(background_jobs, "job_registry",
+                        lambda: SimpleNamespace(add=lambda worker, _title: jobs.append(worker)))
+    monkeypatch.setattr(vw.ExportWorker, "start", lambda self: None)
+    return jobs
+
+
+@pytest.mark.parametrize("when", ["after_choice", "before_run"])
+def test_export_remembers_the_destination_before_other_checks(
+        workspace, queued_export, tmp_path, monkeypatch, when):
+    target = tmp_path / "out.mp4"
+    encoded = []
+
+    def encode(worker, partial):
+        encoded.append(partial)
+        Path(partial).write_bytes(b"export")
+
+    monkeypatch.setattr(vw.ExportWorker, "_encode", encode)
+    if when == "after_choice":
+        target.write_bytes(b"old")
+
+        def check_again():
+            target.write_bytes(b"new edit")
+            return _PROBE
+
+        def choose(*_args):
+            monkeypatch.setattr(workspace, "_check_exportable", check_again)
+            return str(target), ""
+
+        monkeypatch.setattr(QFileDialog, "getSaveFileName", choose)
+        workspace.choose_export()
+    else:
+        assert workspace.export_to(str(target))
+        target.write_bytes(b"new edit")
+    worker, = queued_export
+    worker.run()
+    assert target.read_bytes() == b"new edit" and not encoded
+    assert worker.job_state.snapshot().items[0].error == vw.TARGET_CHANGED
+    assert not workspace.export_running and "destination changed" in workspace._status.text()
+
+
+@pytest.mark.parametrize("error", [PermissionError("locked"), OSError("unreadable")])
+def test_inaccessible_export_target_does_not_queue_a_job(
+        workspace, queued_export, tmp_path, monkeypatch, error):
+    target = str(tmp_path / "out.mp4")
+    stat = os.stat
+
+    def deny(path, **kwargs):
+        if path == target:
+            raise error
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(os, "stat", deny)
+    assert not workspace.export_to(target)
+    assert not queued_export and not workspace.export_running
+    assert ("another program" if isinstance(error, PermissionError) else "unreadable") in (
+        workspace._status.text())
+
+
 def test_choose_source_loads_the_picked_file(workspace, tmp_path, monkeypatch):
     picked = str(tmp_path / "pick.mkv")
     monkeypatch.setattr(QFileDialog, "getOpenFileName", lambda *_a: (picked, ""))
@@ -920,6 +985,13 @@ def test_a_locked_target_gets_a_plain_message(workspace, tmp_path):
     assert "open in another program" in workspace._status.text()   # noqa: SLF001
     workspace._on_exported(False, "disk full")                 # noqa: SLF001
     assert workspace._status.text() == "Export failed: disk full"   # noqa: SLF001
+
+
+def test_a_changed_target_offers_a_new_name_without_announcing_success(workspace):
+    workspace._on_exported(False, vw.TARGET_CHANGED)
+    assert workspace._status.text() == (
+        "The destination changed during export. Choose another name or try again.")
+    assert workspace._last_output is None and workspace._progress.isHidden()
 
 
 @pytest.mark.parametrize("error", [

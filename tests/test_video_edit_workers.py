@@ -6,7 +6,9 @@ the error-path tests run ``run()`` inline with ffmpeg replaced.
 from __future__ import annotations
 
 import errno
+import os
 import re
+import shutil
 import subprocess  # nosec B404
 import sys
 from contextlib import nullcontext
@@ -105,8 +107,9 @@ def test_move_into_place_retries_a_briefly_locked_target(tmp_path, monkeypatch):
     monkeypatch.setattr(vw.time, "sleep", lambda _s: None)
     partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
     partial.write_bytes(b"new")
+    target.write_bytes(b"original")
     assert vw.move_into_place(str(partial), str(target)) is None
-    assert len(calls) == 3 and target.read_bytes() == b"new"
+    assert len(calls) == 3 and target.read_bytes() == b"new" and not partial.exists()
 
 
 def test_move_into_place_reports_a_target_that_stays_locked(tmp_path, monkeypatch):
@@ -116,6 +119,7 @@ def test_move_into_place_reports_a_target_that_stays_locked(tmp_path, monkeypatc
     sleeps = []
     monkeypatch.setattr(vw.os, "replace", refuse)
     monkeypatch.setattr(vw.time, "sleep", sleeps.append)
+    (tmp_path / "t").write_bytes(b"original")
     assert vw.move_into_place(str(tmp_path / "p"), str(tmp_path / "t")) == vw.TARGET_LOCKED
     assert len(sleeps) == vw._MOVE_ATTEMPTS - 1                       # noqa: SLF001
 
@@ -126,7 +130,137 @@ def test_move_into_place_reports_other_errors_at_once(tmp_path, monkeypatch):
 
     monkeypatch.setattr(vw.os, "replace", gone)
     monkeypatch.setattr(vw.time, "sleep", lambda _s: pytest.fail("no retry"))
+    (tmp_path / "t").write_bytes(b"original")
     assert "No such file" in vw.move_into_place(str(tmp_path / "p"), str(tmp_path / "t"))
+
+
+def test_move_into_place_rechecks_the_original_target_after_a_lock(tmp_path, monkeypatch):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"replacement")
+    target.write_bytes(b"original")
+    replace = os.replace
+
+    def locked_once(src, dst):
+        if target.read_bytes() == b"original":
+            raise PermissionError("locked")
+        replace(src, dst)
+
+    monkeypatch.setattr(os, "replace", locked_once)
+    monkeypatch.setattr(vw.time, "sleep", lambda _seconds: target.write_bytes(b"other edit"))
+    result = vw.move_into_place(str(partial), str(target))
+    assert target.read_bytes() == b"other edit"
+    assert result == vw.TARGET_CHANGED and partial.read_bytes() == b"replacement"
+
+
+def test_move_cannot_retry_without_a_readable_initial_destination(tmp_path, monkeypatch):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"replacement")
+    target.write_bytes(b"original")
+    stat = os.stat
+
+    def unreadable_once(path, **kwargs):
+        if path == str(target) and target.read_bytes() == b"original":
+            target.write_bytes(b"other edit")
+            raise PermissionError("locked")
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(os, "stat", unreadable_once)
+    monkeypatch.setattr(vw.time, "sleep", lambda _seconds: None)
+    result = vw.move_into_place(str(partial), str(target))
+    assert target.read_bytes() == b"other edit" and result == vw.TARGET_LOCKED
+
+
+def test_new_target_appearing_during_the_install_is_kept(tmp_path, monkeypatch):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"replacement")
+    operation = "rename" if sys.platform == "win32" else "link"
+    install = getattr(os, operation)
+
+    def competing_writer(src, dst):
+        target.write_bytes(b"other edit")
+        install(src, dst)
+
+    monkeypatch.setattr(os, operation, competing_writer)
+    result = vw.move_into_place(str(partial), str(target))
+    assert target.read_bytes() == b"other edit"
+    assert result == vw.TARGET_CHANGED and partial.exists()
+
+
+@pytest.mark.parametrize("cleanup_error", [False, True])
+def test_posix_install_succeeds_even_if_removing_the_link_fails(
+        tmp_path, monkeypatch, caplog, cleanup_error):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"new")
+
+    def refuse(*_args, **_kwargs):
+        raise OSError("could not unlink partial")
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(os, "link", shutil.copyfile)
+    if cleanup_error:
+        monkeypatch.setattr(Path, "unlink", refuse)
+    assert vw.move_into_place(str(partial), str(target)) is None
+    assert target.read_bytes() == b"new" and partial.exists() is cleanup_error
+    assert ("could not unlink partial" in caplog.text) is cleanup_error
+
+
+@pytest.mark.parametrize("outcome", ["success", "conflict", "cancel", "io_error"])
+def test_install_on_a_posix_volume_without_hard_links(tmp_path, monkeypatch, outcome):
+    partial, target = tmp_path / "p.part", tmp_path / "out.mp4"
+    partial.write_bytes(b"new")
+    cancel = Event()
+
+    def unsupported(*_args):
+        if outcome == "conflict":
+            target.write_bytes(b"other")
+        if outcome == "cancel":
+            cancel.set()
+        if outcome == "io_error":
+            raise OSError(errno.EIO, "disk error")
+        raise OSError(errno.ENOTSUP, "no hard links")
+
+    monkeypatch.setattr(sys, "platform", "linux")
+    monkeypatch.setattr(os, "link", unsupported)
+    result = vw.move_into_place(str(partial), str(target), cancelled=cancel.is_set)
+    if outcome == "success":
+        assert result is None and not partial.exists() and target.read_bytes() == b"new"
+    elif outcome == "conflict":
+        assert target.read_bytes() == b"other" and result == vw.TARGET_CHANGED
+    else:
+        assert not target.exists() and partial.read_bytes() == b"new"
+        assert result == vw.CANCELLED if outcome == "cancel" else "disk error" in result
+
+
+@pytest.mark.parametrize("when", ["before", "after", "cancel"])
+def test_export_stops_if_the_destination_cannot_be_checked(qapp, tmp_path, monkeypatch, when):
+    target = tmp_path / "out.mp4"
+    target.write_bytes(b"original")
+    worker = vw.FfmpegExportWorker("source", str(target))
+    done = _collect(worker.done)
+    stat = os.stat
+    encoded = []
+
+    def encode(partial):
+        encoded.append(partial)
+        Path(partial).write_bytes(b"new")
+
+    def check(path, **kwargs):
+        if path == str(target) and (when == "before" or encoded):
+            if when != "cancel":
+                raise PermissionError("no access to destination")
+            worker.job_state.request_cancel()
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(worker, "_encode", encode)
+    monkeypatch.setattr(os, "stat", check)
+    monkeypatch.setattr(vw.time, "sleep", lambda _seconds: None)
+    worker.run()
+    assert target.read_bytes() == b"original" and list(tmp_path.iterdir()) == [target]
+    assert bool(encoded) == (when != "before")
+    expected = {"before": "no access to destination", "after": vw.TARGET_LOCKED,
+                "cancel": vw.CANCELLED}
+    assert done == [(False, expected[when])]
+    assert worker.job_state.snapshot().status == ("cancelled" if when == "cancel" else "failed")
 
 
 def test_cancelling_before_install_keeps_the_previous_video(qapp, tmp_path, monkeypatch):
@@ -142,7 +276,40 @@ def test_cancelling_before_install_keeps_the_previous_video(qapp, tmp_path, monk
     monkeypatch.setattr(worker, "_encode", finish_encoding)
     worker.run()
     assert done == [(False, vw.CANCELLED)]
+    assert worker.job_state.snapshot().status == "cancelled"
     assert target.read_bytes() == b"original" and list(tmp_path.glob("*.part")) == []
+
+
+@pytest.mark.parametrize("operation", ["rename", "replace", "unlink"])
+def test_cancellation_after_install_cannot_undo_a_successful_export(
+        qapp, tmp_path, monkeypatch, operation):
+    output = tmp_path / "out.mp4"
+    worker = vw.FfmpegExportWorker("source", str(output))
+    done = _collect(worker.done)
+    if operation == "replace":
+        output.write_bytes(b"old")
+    if operation == "unlink":
+        monkeypatch.setattr(sys, "platform", "linux")
+        monkeypatch.setattr(os, "link", shutil.copyfile)
+    else:
+        monkeypatch.setattr(sys, "platform", "win32")
+    original = getattr(os, operation)
+
+    def cancel_during_install(*args, **kwargs):
+        original(*args, **kwargs)
+        worker.abort()
+
+    def encode(partial):
+        Path(partial).write_bytes(b"new")
+
+    monkeypatch.setattr(os, operation, cancel_during_install)
+    monkeypatch.setattr(worker, "_encode", encode)
+    worker.run()
+    snap = worker.job_state.snapshot()
+    assert worker.job_state.cancelled and done == [(True, str(output))]
+    assert output.read_bytes() == b"new" and list(tmp_path.iterdir()) == [output]
+    assert snap.status == snap.items[0].status == "succeeded"
+    assert snap.items[0].output == str(output)
 
 
 def test_cancel_during_a_locked_target_retry(tmp_path, monkeypatch):
@@ -504,6 +671,67 @@ def _mock_export_progress(monkeypatch, lines, *, retry=False):
     monkeypatch.setattr(vw.subprocess, "Popen", launch)
 
 
+@pytest.mark.parametrize("queued", [False, True])
+@pytest.mark.parametrize("change", ["created", "removed", "resized", "edited", "replaced"])
+def test_export_keeps_a_destination_changed_while_queued_or_encoding(
+        qapp, tmp_path, monkeypatch, change, queued):
+    output = tmp_path / "out.mp4"
+    if change != "created":
+        output.write_bytes(b"old")
+    expected, error = vw.export_destination(str(output))
+    assert not error
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV, expected=expected)
+    done = _collect(worker.done)
+
+    def change_destination(_percent):
+        if change == "removed":
+            output.unlink()
+        elif change == "created":
+            output.write_bytes(b"other")
+        else:
+            before = output.stat()
+            path = tmp_path / "other.mp4" if change == "replaced" else output
+            path.write_bytes(b"other" if change == "resized" else b"alt")
+            offset = 2_000_000_000 if change == "edited" else 0
+            os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns + offset))
+            if change == "replaced":
+                path.replace(output)
+
+    if queued:
+        change_destination(0)
+    else:
+        worker.progress.connect(change_destination)
+    _mock_export_progress(monkeypatch, ["frame=25", "progress=end"])
+    worker.run()
+    if change == "removed":
+        assert list(tmp_path.iterdir()) == []
+    else:
+        assert output.read_bytes() == (b"other" if change in {"created", "resized"} else b"alt")
+        assert list(tmp_path.iterdir()) == [output]
+    assert done == [(False, vw.TARGET_CHANGED)]
+    snapshot = worker.job_state.snapshot()
+    assert snapshot.status == snapshot.items[0].status == "failed"
+    assert snapshot.items[0].error == vw.TARGET_CHANGED and not snapshot.items[0].output
+    assert worker.job_state.failed_paths() == ("in.mp4",)
+
+
+@pytest.mark.parametrize("confirmed", [False, True])
+def test_an_unchanged_confirmation_or_a_deferred_check_allows_replacement(
+        qapp, tmp_path, monkeypatch, confirmed):
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"old")
+    options = {"expected": vw.file_state(output)} if confirmed else {}
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV, **options)
+    if not confirmed:
+        output.write_bytes(b"before run")
+    done = _collect(worker.done)
+    _mock_export_progress(monkeypatch, ["frame=25", "progress=end"])
+    worker.run()
+    assert done == [(True, str(output))] and output.read_bytes() == b"new"
+
+
 @pytest.mark.parametrize("retry", [False, True])
 @pytest.mark.parametrize(("frames", "error"), [
     (0, "Incomplete video: expected 25 frames, got 0."),
@@ -658,12 +886,13 @@ def test_move_failure_is_reported(qapp, sample_video_clip, tmp_path, monkeypatch
     monkeypatch.setattr(vw.time, "sleep", lambda _s: None)
     folder = _out_dir(tmp_path)
     output = folder / "out.mp4"
+    output.write_bytes(b"original")
     worker = vw.ExportWorker(sample_video_clip, str(output), (Segment(0, 500),),
                              VideoExportSettings(), _AV)
     done = _collect(worker.done)
     worker.run()
     assert done == [(False, vw.TARGET_LOCKED)]
-    assert list(folder.iterdir()) == []
+    assert list(folder.iterdir()) == [output] and output.read_bytes() == b"original"
 
 
 @pytest.mark.parametrize("platform", ["win32", "linux"])

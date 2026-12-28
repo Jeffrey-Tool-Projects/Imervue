@@ -1728,6 +1728,7 @@ Time-lapse Video
 - The recording is kept until you start another or close Imervue, so **Export Time-lapse…** can write it again in another size. Imervue asks before it deletes one that was never exported.
 - The video can be as long as the painting took, also many hours. Imervue warns when the disk is running out of space: while recording, before an export that may not fit, and during the export. A recording stops with 512 MB left and is kept until then.
 - The export runs in the background and needs ffmpeg, like the Video Edit tab.
+  If the destination file changes during export, Imervue stops before replacing it. Check the file and try again, or choose another name.
 
 Choose **Preview…** to check the pace and brush position before saving. Press ``Space`` to pause or resume, or drag the slider to inspect a moment. The preview samples frames and plays in up to eight seconds. The displayed speed applies only to the preview. The timecode follows the exported video. Use the left and right arrow keys to step through the samples.
 
@@ -1852,6 +1853,7 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   A cut that starts during a still frame keeps the picture on screen. With the frame rate set to ``Original``, motion after a long pause uses the source’s playback rate.
 * ``Export…`` — runs in the background with a progress bar and ``Cancel``.
   It writes to a temporary file first. If you cancel, a track is empty or fewer frames arrive than expected, the original target stays in place. Try extending the segment or moving its start. Hover over the error to read the details.
+  If the destination file changes during export, Imervue stops before replacing it. Check the file and try again, or choose another name.
   ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.

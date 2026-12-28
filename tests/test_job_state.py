@@ -52,6 +52,43 @@ def test_finish_with_mixed_results_and_repeat_packets():
     assert not state.cancelled and state.snapshot().current == 2
 
 
+def test_a_late_cancel_still_wins_by_default_even_after_output():
+    state = JobState(["one"])
+    state.record("one", output="out")
+    state.request_cancel()
+    state.finish()
+    assert state.snapshot().status == "cancelled"
+
+
+@pytest.mark.parametrize(("second", "error", "cancel", "status"), [
+    ({"output": "b"}, "", True, "succeeded"),
+    ({"output": "b"}, "failed to finalize", True, "cancelled"),
+    ({"output": "b"}, "failed to finalize", False, "failed"),
+    ({"error": "disk full"}, "", True, "cancelled"),
+    ({"error": "disk full"}, "", False, "partial"),
+    (None, "", True, "cancelled"),
+    ({}, "", True, "cancelled"),
+    ({"skipped": True, "output": "existing"}, "", True, "cancelled"),
+])
+def test_committed_outputs_override_cancel_only_when_complete(second, error, cancel, status):
+    state = JobState(["one", "two"])
+    state.record("one", output="a")
+    if second is not None:
+        state.record("two", **second)
+    if cancel:
+        state.request_cancel()
+    state.finish(error=error, committed=True)
+    assert state.snapshot().status == status
+    assert state.cancelled is cancel
+
+
+def test_nothing_committed_cannot_override_cancel():
+    state = JobState()
+    state.request_cancel()
+    state.finish(committed=True)
+    assert state.snapshot().status == "cancelled"
+
+
 def test_discovery_and_parallel_publication():
     state = JobState()
     paths = [str(i) for i in range(1000)]

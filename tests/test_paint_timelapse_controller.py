@@ -1,6 +1,8 @@
 """File > Time-lapse: recording, stopping, keeping and dropping, on a stand-in workspace."""
 from __future__ import annotations
 
+import os
+from pathlib import Path
 from types import SimpleNamespace
 
 import numpy as np
@@ -15,7 +17,7 @@ from Imervue.paint.timelapse_export import DISK_FULL
 from Imervue.paint.timelapse_store import DISK_ALMOST_FULL, TimelapseStore
 from Imervue.paint.timelapse_video import TimelapseSettings
 from Imervue.user_settings.user_setting_dict import user_setting_dict
-from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_LOCKED
+from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_CHANGED, TARGET_LOCKED
 
 _SHORT = TimelapseSettings(length_s=1, hold_s=0, fps=24, side=0)
 
@@ -348,8 +350,94 @@ def test_the_export_runs_in_the_background(workspace, stopped, folder, monkeypat
     assert not stopped.unsaved and stopped._export.isEnabled()     # again, in another size
 
 
+@pytest.fixture
+def queued_export(stopped, folder, monkeypatch):
+    jobs = []
+    monkeypatch.setattr(background_jobs, "job_registry", lambda: SimpleNamespace(
+        add=lambda worker, _title, owned: jobs.append(worker)))
+    monkeypatch.setattr(tc.TimelapseExportWorker, "start", lambda self: None)
+    monkeypatch.setattr(stopped, "_ask_settings", lambda: _SHORT)
+    monkeypatch.setattr(stopped, "_ask_output", lambda _settings: str(folder / "drawing.mp4"))
+    yield jobs
+    if stopped.exporting:
+        stopped._worker.abort()
+        stopped._worker.run()
+
+
+@pytest.mark.parametrize("when", ["low_space", "before_run"])
+def test_another_writer_after_choosing_a_name_keeps_their_video(
+        workspace, stopped, queued_export, folder, monkeypatch, when):
+    target = folder / "drawing.mp4"
+    encoded = []
+
+    def encode(worker, partial):
+        encoded.append(partial)
+        Path(partial).write_bytes(b"export")
+
+    def proceed(_needed, _free):
+        target.write_bytes(b"another video")
+        return True
+
+    monkeypatch.setattr(tc.TimelapseExportWorker, "_encode", encode)
+    if when == "low_space":
+        monkeypatch.setattr(tc, "free_bytes", lambda _folder: 0)
+        monkeypatch.setattr(stopped, "_try_anyway", proceed)
+        assert stopped.export()
+    else:
+        target.write_bytes(b"old")
+        assert stopped.export_to(str(target), _SHORT)
+        target.write_bytes(b"another video")
+    worker, = queued_export
+    worker.run()
+    assert target.read_bytes() == b"another video" and not encoded
+    assert worker.job_state.snapshot().items[0].error == TARGET_CHANGED
+    assert stopped.unsaved and not stopped.exporting
+    assert "destination changed" in workspace.toast.shown[-1][1]
+    recording = stopped.store.folder
+    stopped.drop()
+    assert not recording.exists()
+
+
+@pytest.mark.parametrize("error", [PermissionError("locked"), OSError("unreadable")])
+def test_inaccessible_destination_keeps_the_recording_without_a_job(
+        workspace, stopped, queued_export, folder, monkeypatch, error):
+    target = str(folder / "drawing.mp4")
+    stat = os.stat
+
+    def deny(path, **kwargs):
+        if path == target:
+            raise error
+        return stat(path, **kwargs)
+
+    monkeypatch.setattr(os, "stat", deny)
+    monkeypatch.setattr(stopped, "_has_room", lambda *_args: pytest.fail("target inaccessible"))
+    assert not stopped.export()
+    assert not queued_export and stopped.unsaved and not stopped.exporting
+    level, text = workspace.toast.shown[-1]
+    assert level == "error" and ("another program" if isinstance(error, PermissionError)
+                                 else "unreadable") in text
+    recording = stopped.store.folder
+    stopped.drop()
+    assert not recording.exists()
+
+
+def test_a_recording_dropped_during_the_space_prompt_is_never_queued(
+        stopped, queued_export, monkeypatch):
+    recording = stopped.store.folder
+
+    def proceed(_needed, _free):
+        stopped.drop()
+        return True
+
+    monkeypatch.setattr(tc, "free_bytes", lambda _folder: 0)
+    monkeypatch.setattr(stopped, "_try_anyway", proceed)
+    assert not stopped.export()
+    assert not queued_export and not recording.exists()
+
+
 @pytest.mark.parametrize(("message", "level", "words"), [
     (CANCELLED, "info", "cancelled"), (TARGET_LOCKED, "error", "another program"),
+    (TARGET_CHANGED, "error", "The destination changed during export. Choose another name"),
     (DISK_FULL, "error", "another disk"), ("Permission denied", "error", "Permission denied")])
 def test_an_export_that_failed_keeps_the_recording(workspace, stopped, message, level, words):
     stopped._worker = SimpleNamespace(reads=lambda _store: True)
@@ -359,15 +447,10 @@ def test_an_export_that_failed_keeps_the_recording(workspace, stopped, message, 
 
 
 @pytest.fixture
-def chosen(stopped, folder, monkeypatch):
+def chosen(queued_export, monkeypatch):
     """The settings and the place are chosen; what is exported then, and the questions asked."""
-    exported, asked = [], []
-    monkeypatch.setattr(stopped, "_ask_settings", lambda: _SHORT)
-    monkeypatch.setattr(stopped, "_ask_output", lambda _settings: str(folder / "drawing.mp4"))
-    monkeypatch.setattr(stopped, "export_to",
-                        lambda output, _settings: exported.append(output) or True)
     monkeypatch.setattr(tc, "estimated_bytes", lambda _store, _settings: 2 * 1024**3)
-    return SimpleNamespace(exported=exported, asked=asked)
+    return SimpleNamespace(exported=queued_export, asked=[])
 
 
 @pytest.mark.parametrize("free", [None, 3 * 1024**3])

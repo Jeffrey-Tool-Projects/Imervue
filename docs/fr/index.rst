@@ -1791,6 +1791,7 @@ Vidéo en accéléré
 - L'enregistrement est conservé jusqu'à ce que vous en commenciez un autre ou fermiez Imervue ; **Export Time-lapse…** peut donc l'écrire de nouveau dans une autre taille. Imervue demande confirmation avant d'en supprimer un qui n'a jamais été exporté.
 - La vidéo peut durer aussi longtemps que la peinture, même de nombreuses heures. Imervue prévient quand l'espace disque vient à manquer : pendant l'enregistrement, avant un export qui risque de ne pas tenir et pendant l'export. L'enregistrement s'arrête quand il reste 512 Mo, et ce qui a été enregistré jusque-là est conservé.
 - L'export se fait en arrière-plan et nécessite ffmpeg, comme l'onglet Video Edit.
+  Si le fichier de destination change en cours d’export, Imervue s’arrête avant de le remplacer. Vérifiez le fichier et réessayez ou choisissez un autre nom.
 
 Choisissez **Preview…** pour vérifier le rythme et la position du pinceau avant l’enregistrement. Appuyez sur la barre d’espace (``Space``) pour suspendre ou reprendre la lecture, ou faites glisser le curseur pour examiner un instant précis. L’aperçu lit une sélection d’images en huit secondes au maximum. La vitesse affichée ne s’applique qu’à l’aperçu. Le temps indiqué est celui de la vidéo exportée. Les flèches gauche et droite permettent de parcourir les images de l’aperçu une à une.
 
@@ -1917,6 +1918,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   Si un passage commence sur une image fixe, l’image déjà affichée est conservée. En choisissant la cadence d’origine, vous préservez la fluidité des mouvements après une longue pause.
 * ``Export…`` — s'exécute en arrière-plan avec une barre de progression et ``Cancel``.
   L’export écrit d’abord dans un fichier temporaire. En cas d’annulation, de piste vide ou d’images manquantes, le fichier de destination reste intact. Si une partie du contenu manque, essayez d’allonger le passage ou de déplacer son début. Survolez le message d’erreur pour afficher les détails.
+  Si le fichier de destination change en cours d’export, Imervue s’arrête avant de le remplacer. Vérifiez le fichier et réessayez ou choisissez un autre nom.
   ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Vous pouvez suivre la progression dans ``Background Jobs`` et annuler l’exportation depuis cette liste ou cet onglet avant même que ffmpeg ne signale sa progression.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
   (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.

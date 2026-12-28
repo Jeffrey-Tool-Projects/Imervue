@@ -27,6 +27,7 @@ from Imervue.paint.timelapse_video import (
 )
 from Imervue.plugin.subprocess_util import terminate_process
 from Imervue.system.disk_space import free_bytes
+from Imervue.video_edit.file_state import ExpectedDestination
 from Imervue.video_edit.workers import NO_FFMPEG, FfmpegExportWorker
 
 __all__ = ["DISK_FULL", "TimelapseExportWorker"]
@@ -48,8 +49,9 @@ class TimelapseExportWorker(FfmpegExportWorker):
     #: (bytes still needed, bytes free), once, when the disk looks too small for the rest.
     low_space = Signal(object, object)
 
-    def __init__(self, store: TimelapseStore, output: str, settings: TimelapseSettings) -> None:
-        super().__init__(output, output)
+    def __init__(self, store: TimelapseStore, output: str, settings: TimelapseSettings, *,
+                 expected: ExpectedDestination = ...) -> None:
+        super().__init__(output, output, expected=expected)
         self._store = store
         self._settings = settings
         self._look_at = 0.0

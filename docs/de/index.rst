@@ -1798,6 +1798,7 @@ Zeitraffervideo
 - Die Aufzeichnung bleibt erhalten, bis Sie eine neue beginnen oder Imervue schließen; mit **Export Time-lapse…** lässt sie sich also noch einmal in anderer Größe ausgeben. Bevor eine nie exportierte Aufzeichnung gelöscht wird, fragt Imervue nach.
 - Das Video kann so lang sein, wie das Malen gedauert hat, auch viele Stunden. Imervue warnt, wenn der Speicherplatz knapp wird: während der Aufzeichnung, vor einem Export, der vielleicht nicht passt, und während des Exports. Bei 512 MB freiem Platz endet die Aufzeichnung; was bis dahin aufgezeichnet wurde, bleibt erhalten.
 - Der Export läuft im Hintergrund und braucht wie der Tab Video Edit ffmpeg.
+  Ändert sich die Zieldatei während des Exports, bricht Imervue ab, bevor es sie ersetzt. Prüfen Sie die Datei und versuchen Sie es erneut oder wählen Sie einen anderen Namen.
 
 Mit **Preview…** prüfen Sie vor dem Speichern das Tempo und die Pinselposition. Drücken Sie die Leertaste (``Space``), um die Wiedergabe anzuhalten oder fortzusetzen. Mit dem Regler springen Sie zu einer bestimmten Stelle. Die Vorschau zeigt ausgewählte Bilder in höchstens acht Sekunden. Die angezeigte Geschwindigkeit gilt nur für die Vorschau, der Zeitcode für das exportierte Video. Mit der linken und rechten Pfeiltaste wechseln Sie zwischen den Einzelbildern der Vorschau.
 
@@ -1923,6 +1924,7 @@ aktuelle Video des Viewers. Die Originaldatei wird nie verändert. Ein Rechtskli
   Beginnt ein Abschnitt mitten in einem Standbild, bleibt das gerade sichtbare Bild erhalten. Mit der Originalbildrate bleiben auch die Bewegungen nach einem langen Standbild flüssig.
 * ``Export…`` — läuft im Hintergrund mit Fortschrittsbalken und ``Cancel``.
   Der Export schreibt zunächst in eine temporäre Datei. Bei einem Abbruch, einer leeren Spur oder zu wenigen Bildern bleibt die vorhandene Zieldatei erhalten. Verlängern Sie in diesem Fall den Abschnitt oder verschieben Sie seinen Anfang. Zeigen Sie mit der Maus auf die Fehlermeldung, um Näheres zu erfahren.
+  Ändert sich die Zieldatei während des Exports, bricht Imervue ab, bevor es sie ersetzt. Prüfen Sie die Datei und versuchen Sie es erneut oder wählen Sie einen anderen Namen.
   ``Show in Folder`` zeigt
   das Ergebnis. Der Tab-Titel zeigt dabei den Prozentsatz, und nach dem Ende erscheint ein Hinweis mit ``Show in Folder``, auch auf einem anderen Tab. ``Background Jobs`` zeigt den Fortschritt an. Sie können den Export dort oder hier im Tab abbrechen, noch bevor ffmpeg einen Fortschritt meldet.
 * ``Save Frame…`` — speichert das angezeigte Bild als PNG neben dem Video

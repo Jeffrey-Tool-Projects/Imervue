@@ -3309,6 +3309,7 @@ korean_word_dict = {
     "video_edit_volume": "음량:",
     "video_edit_same_as_source": "다른 파일을 선택하세요. 편집 중인 동영상에는 덮어쓸 수 없습니다.",
     "video_edit_target_locked": "대상 파일을 바꿀 수 없습니다. 다른 프로그램에서 열려 있습니다. 그 프로그램에서 닫거나 다른 이름으로 내보내세요.",
+    "video_edit_target_changed": "내보내는 동안 대상 파일이 변경되었습니다. 다른 이름을 선택하거나 다시 시도하세요.",
     "confirm_dont_ask_again": "다시 묻지 않기",
     "modify_confirm_overwrite_title": "원본을 덮어쓸까요?",
     "modify_confirm_overwrite_text": "{name} 파일이 편집한 이미지로 바뀝니다. 조정 내용이 픽셀에 적용되며 원본은 복원할 수 없습니다.",

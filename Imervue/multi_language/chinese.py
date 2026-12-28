@@ -3289,6 +3289,7 @@ chinese_word_dict = {
     "video_edit_volume": "音量：",
     "video_edit_same_as_source": "请选择其他文件：导出不能覆盖正在编辑的视频。",
     "video_edit_target_locked": "无法覆盖目标文件：它正被其他程序打开。请先在该程序中关闭，或换个文件名导出。",
+    "video_edit_target_changed": "导出期间，目标文件已更改。请选择其他文件名或重试。",
     "confirm_dont_ask_again": "不再询问",
     "modify_confirm_overwrite_title": "覆盖原文件？",
     "modify_confirm_overwrite_text": "{name} 将被编辑后的图片替换。调整会写入像素，原图无法恢复。",

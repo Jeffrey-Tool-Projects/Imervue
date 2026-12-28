@@ -71,7 +71,8 @@ from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
-    CANCELLED, TARGET_LOCKED, ExportWorker, ProbeWorker, is_empty_output,
+    CANCELLED, TARGET_CHANGED, TARGET_LOCKED, ExportWorker, ProbeWorker, export_destination,
+    is_empty_output,
 )
 
 logger = logging.getLogger("Imervue.video_edit")
@@ -730,6 +731,10 @@ class VideoEditWorkspace(QWidget):
 
     def export_to(self, output: str) -> bool:
         """Start exporting to ``output`` in the background; return whether it started."""
+        expected, error = export_destination(output)
+        if error:
+            self._show_export_error(error)
+            return False
         probe = self._check_exportable()
         if probe is None or self.export_running:
             return False
@@ -740,7 +745,8 @@ class VideoEditWorkspace(QWidget):
                 "Choose another file: the export can't replace the video being edited."))
             return False
         self._player.pause()
-        worker = ExportWorker(self._source, output, self._segments, self._settings, probe)
+        worker = ExportWorker(self._source, output, self._segments, self._settings, probe,
+                              expected=expected)
         worker.progress.connect(self._on_export_progress)
         worker.done.connect(self._export_finished)
         self._export_worker = worker
@@ -779,8 +785,17 @@ class VideoEditWorkspace(QWidget):
             self._last_output = message
             self._set_status(_tr("video_edit_saved", "Saved {path}").format(path=message))
             self._announce_export(message)
-        elif message == CANCELLED:
+        else:
+            self._show_export_error(message)
+        self._refresh()
+
+    def _show_export_error(self, message: str) -> None:
+        if message == CANCELLED:
             self._set_status(_tr("video_edit_cancelled", "Export cancelled."))
+        elif message == TARGET_CHANGED:
+            self._set_status(_tr(
+                "video_edit_target_changed",
+                "The destination changed during export. Choose another name or try again."))
         elif message == TARGET_LOCKED:
             self._set_status(_tr(
                 "video_edit_target_locked",
@@ -794,7 +809,6 @@ class VideoEditWorkspace(QWidget):
         else:
             self._set_status(_tr("video_edit_export_failed", "Export failed: {error}")
                              .format(error=message))
-        self._refresh()
 
     def _announce_export(self, path: str) -> None:
         """Tell the user an export finished, even from another tab, with a way to the file.

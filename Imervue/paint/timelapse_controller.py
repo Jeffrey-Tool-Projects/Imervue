@@ -38,7 +38,9 @@ from Imervue.paint.timelapse_video import EXTENSIONS, TimelapseSettings, estimat
 from Imervue.system.disk_space import free_bytes, size_text
 from Imervue.system.free_names import free_names
 from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
-from Imervue.video_edit.workers import CANCELLED, NO_FFMPEG, TARGET_LOCKED
+from Imervue.video_edit.workers import (
+    CANCELLED, NO_FFMPEG, TARGET_CHANGED, TARGET_LOCKED, export_destination,
+)
 
 if TYPE_CHECKING:
     from Imervue.paint.paint_workspace import PaintWorkspace
@@ -373,10 +375,10 @@ class TimelapseController(QObject):
             return False
         settings = self._ask_settings()
         output = self._ask_output(settings) if settings is not None else ""
-        if not output or not self._has_room(output, settings):
+        if not output:
             self._offer_later()
             return False
-        return self.export_to(output, settings)
+        return self.export_to(output, settings, check_space=True)
 
     def _ask_settings(self) -> TimelapseSettings | None:
         dialog = TimelapseDialog(
@@ -420,12 +422,24 @@ class TimelapseController(QObject):
         box.deleteLater()
         return clicked is anyway
 
-    def export_to(self, output: str, settings: TimelapseSettings) -> bool:
-        """Write the kept recording to *output*; False when there is none or one is running."""
-        if self._store is None or self.exporting:
+    def export_to(self, output: str, settings: TimelapseSettings, *,
+                  check_space: bool = False) -> bool:
+        """Write the kept recording to *output*, optionally asking about low disk space."""
+        store = self._store
+        if store is None or self.exporting:
+            return False
+        expected, error = export_destination(output)
+        if error:
+            self._on_exported(False, error)
+            return False
+        if check_space and not self._has_room(output, settings):
+            self._offer_later()
+            return False
+        # The low-space question runs a nested event loop.
+        if self._store is not store or self.exporting:
             return False
         from Imervue.gui.background_jobs import job_registry
-        worker = TimelapseExportWorker(self._store, output, settings)
+        worker = TimelapseExportWorker(store, output, settings, expected=expected)
         worker.progress.connect(self._on_progress)
         worker.done.connect(self._on_exported)
         worker.low_space.connect(self._on_low_space)
@@ -462,6 +476,10 @@ class TimelapseController(QObject):
                 "The export stopped because the disk is full. Free some space, make the video "
                 "shorter or smaller, or save it to another disk."),
                 action=(_export_text(), self.export))
+        elif message == TARGET_CHANGED:
+            self._toast("error", _tr(
+                "video_edit_target_changed",
+                "The destination changed during export. Choose another name or try again."))
         elif message == TARGET_LOCKED:
             self._toast("error", _tr(
                 "video_edit_target_locked",
