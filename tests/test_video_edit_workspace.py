@@ -1078,10 +1078,12 @@ def test_long_export_name_keeps_the_extension_and_translation_when_resized(
 
 @pytest.mark.parametrize("saved", [True, False])
 def test_frame_status_shortens_long_paths_even_on_failure(
-        workspace, status, qapp, monkeypatch, saved):
-    source = Path("directory/" * 12 + "W" * 70 + ".mp4")
+        workspace, status, qapp, monkeypatch, saved, tmp_path):
+    source = tmp_path / ("W" * 70 + ".mp4")
     workspace.load(str(source))
-    frame = SimpleNamespace(save=lambda *_: saved)
+    frame = QImage(8, 6, QImage.Format.Format_RGB32) if saved else QImage()
+    if saved:
+        frame.fill(0xFF00FF)
     monkeypatch.setattr(workspace._player, "current_frame", lambda: frame)
     _seek(workspace, 0, monkeypatch)
     monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_save_failed",
@@ -1094,6 +1096,7 @@ def test_frame_status_shortens_long_paths_even_on_failure(
     result = workspace.save_snapshot()
     qapp.processEvents()
     assert result == (path if saved else None)
+    assert Path(path).exists() is saved
     assert status.height() >= status.heightForWidth(status.width())
     assert "WW" in status.text() and "…" in status.text()
     assert status.text().endswith(".png" if saved else ".png.")
@@ -1116,6 +1119,72 @@ def test_snapshot_needs_a_frame_then_saves_a_free_name(workspace, tmp_path, monk
     assert Path(second).name == "clip_frame_01-01-234_1.png"
     assert QImage(first).width() == 8
     assert not workspace._reveal_button.isHidden()           # noqa: SLF001
+
+
+@pytest.mark.parametrize("failure", ["partial", "exception"])
+def test_failed_snapshot_preserves_previous_reveal_and_reports_png(
+        workspace, tmp_path, monkeypatch, failure):
+    def fail(path, fmt):
+        assert fmt == "PNG"
+        Path(path).write_bytes(b"partial PNG")
+        if failure == "exception":
+            raise OSError("disk full")
+        return False
+
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1234, monkeypatch)
+    previous = tmp_path / "previous.png"
+    previous.write_bytes(b"previous frame")
+    workspace._show_saved(str(previous))
+    workspace._refresh()
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: SimpleNamespace(save=fail))
+    monkeypatch.setitem(vw.language_wrapper.language_word_dict, "video_edit_save_failed",
+                        "No se pudo guardar {path}.")
+    assert workspace.save_snapshot() is None
+    attempted = tmp_path / "clip_frame_00-01-234.png"
+    assert workspace._status.toolTip() == f"No se pudo guardar {attempted}."
+    assert workspace._last_output == str(previous)
+    assert not workspace._reveal_button.isHidden()
+    assert list(tmp_path.iterdir()) == [previous]
+    assert previous.read_bytes() == b"previous frame"
+
+
+@pytest.mark.parametrize("race", [True, False])
+def test_snapshot_never_overwrites_a_concurrent_or_unlisted_file(
+        workspace, tmp_path, monkeypatch, race):
+    workspace.load(str(tmp_path / "clip.mp4"))
+    _seek(workspace, 1000, monkeypatch)
+    original = tmp_path / "clip_frame_00-01-000.png"
+    target = tmp_path / "clip_frame_00-01-000_1.png"
+    other_frame = b"another writer"
+    frame = QImage(8, 6, QImage.Format.Format_RGB32)
+    frame.fill(0x12AB34)
+    writes, scans = [], []
+    listdir = os.listdir
+
+    def unreadable(folder):
+        if Path(folder) == tmp_path:
+            scans.append(folder)
+            raise PermissionError("cannot list this folder")
+        return listdir(folder)
+
+    def encode(path, fmt):
+        writes.append(path)
+        if race:
+            original.write_bytes(other_frame)
+        return frame.save(path, fmt)
+
+    if not race:
+        original.write_bytes(other_frame)
+    monkeypatch.setattr(workspace._player, "current_frame", lambda: SimpleNamespace(save=encode))
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "listdir", unreadable)
+        result = workspace.save_snapshot()
+    assert original.read_bytes() == other_frame
+    assert result == workspace._last_output == str(target)
+    assert QImage(result) == frame
+    assert not scans and len(writes) == 1
+    assert set(tmp_path.iterdir()) == {original, target}
 
 
 def test_export_refused_reports_why(workspace, tmp_path):

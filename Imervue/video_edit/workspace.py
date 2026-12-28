@@ -51,7 +51,6 @@ from Imervue.video_edit.ffmpeg_command import (
     VideoEditError,
     check_exportable,
     same_file,
-    snapshot_name,
 )
 from Imervue.video_edit.file_state import FileState, source_file_state, source_matches
 from Imervue.video_edit.project import (
@@ -70,6 +69,7 @@ from Imervue.video_edit.project import (
 )
 from Imervue.video_edit.segment_history import CutListState, SegmentHistory
 from Imervue.video_edit.settings_panel import VideoSettingsPanel, effective_settings
+from Imervue.video_edit.snapshot import save_snapshot as save_frame_png
 from Imervue.video_edit.status_label import VideoStatusLabel
 from Imervue.video_edit.timeline_widget import TimelineWidget
 from Imervue.video_edit.workers import (
@@ -691,11 +691,11 @@ class VideoEditWorkspace(QWidget):
         if not self._source or frame is None:
             self._set_status(_tr("video_edit_no_frame", "Play or seek the video first."))
             return None
-        source = Path(self._source)
-        name = Path(snapshot_name(source.stem, self._player.position_ms()))
-        target = str(free_names(source.parent, [name.stem], name.suffix)[0])
-        if not frame.save(target, "PNG"):
-            self._status.set_path(_tr("video_edit_save_failed", "Could not save {path}."), target)
+        try:
+            target = str(save_frame_png(frame, Path(self._source), self._player.position_ms()))
+        except OSError as exc:
+            self._status.set_path(_tr("video_edit_save_failed", "Could not save {path}."),
+                                  exc.filename)
             return None
         self._show_saved(target)
         self._refresh()

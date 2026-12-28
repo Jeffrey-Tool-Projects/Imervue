@@ -1927,6 +1927,7 @@ la visionneuse. Le fichier d'origine n'est jamais modifié. Un clic droit sur un
   ``Show in Folder`` affiche le résultat. Le titre de l'onglet affiche le pourcentage pendant l'export, et une notification avec ``Show in Folder`` apparaît à la fin, même depuis un autre onglet. Vous pouvez suivre la progression dans ``Background Jobs`` et annuler l’exportation depuis cette liste ou cet onglet avant même que ffmpeg ne signale sa progression.
 * ``Save Frame…`` — enregistre l'image affichée en PNG à côté de la vidéo
   (``clip_frame_01-02-345.png``), sans jamais écraser une précédente.
+  Si le nom est déjà pris, les copies suivantes se terminent par ``_1.png``, ``_2.png``, etc. Seul le nom de la vidéo est raccourci si nécessaire pour conserver le repère temporel.
 
 Les touches sont listées sous *Référence des raccourcis clavier*.
 
