@@ -162,6 +162,8 @@ carte graphique et les aides à la navigation, avec un champ de recherche en hau
 que vous le choisissez. **Confirmations** y rétablit les questions que vous avez désactivées avec
 **Don't ask again**.
 
+Dans **Preferences** > **Browsing**, activez le passage à la photo suivante après une note, une sélection ou un rejet. Cette option est désactivée par défaut. Le raccourci agit sur la photo affichée dans Deep Zoom, la vignette encadrée ou l’unique ligne sélectionnée, puis avance dans l’ordre affiché. La suppression d’une note et le marquage d’un groupe ne font pas avancer. La navigation s’arrête à la dernière photo. Dans une petite fenêtre, la recherche et les boutons restent visibles pendant le défilement des réglages. Dans les préférences, appuyez sur ``Ctrl + F`` pour revenir au champ de recherche.
+
 ``File`` > ``Profiles`` conserve plusieurs jeux de réglages côte à côte, par exemple un pour le travail
 et un pour la maison.
 

@@ -349,22 +349,18 @@ class KeyActionDispatcher:
             view._toggle_bookmark()
 
     def _delete_current(self) -> None:
-        """Delete the selection, the open image, or the tile the keys or pointer are on.
-
-        On the wall Delete needed selection mode; the focused or hovered tile
-        (the same target the rating and label keys use) is deleted now.
-        """
+        """Use the wall's mark targets even when a zoomed image remains behind it."""
         view = self.view
         if view.tile_grid_mode and view.tile_selection_mode and view.selected_tiles:
             delete_selected_tiles(view)
-        elif view.deep_zoom:
-            delete_current_image(view)
         elif view.tile_grid_mode:
             from Imervue.gpu_image_view.cull_actions import resolve_cull_targets
             targets = resolve_cull_targets(view)
             if targets:
                 view.selected_tiles = set(targets)
                 delete_selected_tiles(view)
+        elif view.deep_zoom:
+            delete_current_image(view)
 
     def _open_parent_folder(self) -> None:
         """Alt+Up: browse the folder above the current one."""

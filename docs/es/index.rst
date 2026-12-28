@@ -158,6 +158,8 @@ gráfica y las ayudas de exploración, con un campo de búsqueda en la parte sup
 lo elige. En esa ventana, **Confirmations** recupera las preguntas que haya desactivado con
 **Don't ask again**.
 
+En **Preferencias** > **Navegación**, activa **Avanzar al valorar, elegir o rechazar una foto** para revisar las fotos sin pulsar las flechas. La opción está desactivada de forma predeterminada. El atajo actúa sobre la foto abierta en Deep Zoom, la miniatura con el foco o la única fila seleccionada y avanza en el orden visible. Quitar una valoración o marcar un grupo no cambia de foto. El avance se detiene en la última foto. En una ventana pequeña puedes desplazarte por los ajustes sin perder de vista el buscador ni los botones. En Preferencias, pulsa ``Ctrl + F`` para volver al buscador.
+
 ``File`` > ``Profiles`` guarda varios conjuntos de ajustes independientes, por ejemplo uno para el trabajo
 y otro para casa.
 

@@ -24,6 +24,7 @@ from Imervue.gpu_image_view.actions.select import (
     switch_to_previous_image,
 )
 from Imervue.gpu_image_view.actions.slideshow import stop_slideshow, toggle_slideshow_pause
+from Imervue.gpu_image_view.review_advance import advance_enabled, mark_applied, review_position
 from Imervue.gpu_image_view.tile_focus import (
     DOWN,
     LEFT,
@@ -129,7 +130,25 @@ class KeyInputHandler:
         if action.startswith("label_"):
             view._apply_color_label(action.removeprefix("label_"))
             return
+        if advance_enabled(action):
+            self._review_mark(action)
+            return
         view._key_dispatch.dispatch(action)
+
+    def _review_mark(self, action: str) -> None:
+        """Mark the visible photo, then move only if the same neighbour is still next."""
+        view = self._view
+        position = review_position(view)
+        if position is None and not view.tile_grid_mode:
+            return
+        view._key_dispatch.dispatch(action)
+        if (position is None or position.following is None
+                or position != review_position(view) or not mark_applied(action, position.path)):
+            return
+        if position.wall:
+            self._move_grid_focus(Qt.Key.Key_Right)
+        else:
+            switch_to_next_image(main_gui=view)
 
     def _handle_builtin(self, key, modifiers) -> bool:
         """Handle the hard-wired keys; returns True when consumed."""

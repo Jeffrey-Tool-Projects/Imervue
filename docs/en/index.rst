@@ -148,6 +148,8 @@ card and the browsing aids, with a search field on top. There are seven themes; 
 the default, **Modern Light** its light counterpart, and a theme shows as soon as you pick it.
 **Confirmations** there brings back the questions you turned off with **Don't ask again**.
 
+In **Preferences** > **Browsing**, turn on **Advance after rating, picking or rejecting a photo** to review photos without pressing an arrow between them. The option is off by default. A rating, pick or reject shortcut moves to the next photo in Deep Zoom, from the focused thumbnail or from one selected list row, following the visible order. Clearing a rating and marking a group leave you in place. Advancing stops at the last photo. In a small window you can scroll the settings while search and the buttons stay visible. Press ``Ctrl + F`` in Preferences to search again.
+
 ``File`` > ``Profiles`` keeps several sets of settings side by side, for example one for work and one
 for home.
 

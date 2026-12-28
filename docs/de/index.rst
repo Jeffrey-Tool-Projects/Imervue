@@ -162,6 +162,8 @@ Grafikkarte und die Hilfen beim Durchsuchen; ganz oben steht ein Suchfeld. Es gi
 zu sehen, wenn Sie es auswählen. **Confirmations** holt dort die Rückfragen zurück, die Sie mit
 **Don't ask again** abgeschaltet haben.
 
+Unter **Preferences** > **Browsing** können Sie den automatischen Wechsel nach einer Bewertung oder einer Pick- oder Reject-Markierung einschalten. Die Option ist zunächst aus. Das Tastenkürzel führt in Deep Zoom, vom fokussierten Miniaturbild oder von einer einzelnen ausgewählten Listenzeile aus zum nächsten Foto in der angezeigten Reihenfolge. Beim Entfernen einer Bewertung, beim Markieren einer Gruppe und am letzten Foto bleiben Sie an Ort und Stelle. In kleinen Fenstern können Sie durch die Einstellungen scrollen. Suche und Schaltflächen bleiben sichtbar. Mit ``Ctrl + F`` kehren Sie in den Einstellungen zum Suchfeld zurück.
+
 ``File`` > ``Profiles`` hält mehrere Sätze von Einstellungen nebeneinander bereit, zum Beispiel einen
 für die Arbeit und einen für zu Hause.
 

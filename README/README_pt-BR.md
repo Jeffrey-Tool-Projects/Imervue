@@ -107,6 +107,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 e outros formatos, RAW de todos os principais fabricantes de câmeras e vídeo com som
 - Grade de miniaturas, lista ordenável, duas imagens lado a lado, páginas duplas da direita para a esquerda para mangá e espelhamento em um segundo monitor
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
+- Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
 - Álbuns inteligentes, pesquisa de imagens similares, pesquisa por descrição e visualizações de linha do tempo, calendário e mapa
 - Renomeia, converte, exporta, aplica geotags e remove metadados em lote; fotos renomeadas ou movidas no Imervue mantêm suas avaliações e tags
 - Troca avaliações, títulos, palavras-chave e rótulos de cor com Lightroom, Bridge, darktable e digiKam por meio de XMP

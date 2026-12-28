@@ -15,7 +15,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -23,14 +24,19 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QApplication,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QLabel,
+    QLayout,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QSpinBox,
     QVBoxLayout,
+    QWidget,
 )
 
+from Imervue.gpu_image_view.review_advance import ADVANCE_AFTER_MARK
 from Imervue.gui.muted_text import hint_style
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.best_effort import best_effort
@@ -69,14 +75,43 @@ class PreferencesDialog(QDialog):
         lang = language_wrapper.language_word_dict
         self.setWindowTitle(lang.get("preferences_title", "Preferences"))
         self.setModal(True)
-        self.resize(440, 320)
+        self.resize(self.sizeHint())
 
         layout = QVBoxLayout(self)
         self._search = QLineEdit()
         self._search.setPlaceholderText(lang.get("preferences_search", "Search settings…"))
         self._search.setClearButtonEnabled(True)
         layout.addWidget(self._search)
+        find = QShortcut(QKeySequence.StandardKey.Find, self)
+        find.setContext(Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        find.activated.connect(self._focus_search)
         self._sections: list[tuple[QGroupBox, QFormLayout]] = []
+        self._scroll = self._build_sections()
+        layout.addWidget(self._scroll, 1)
+        self._search.textChanged.connect(self._filter_sections)
+        layout.addWidget(self._build_button_box())
+        # The theme applies as it is picked; Cancel puts the one in use back.
+        self._theme_at_open = str(self._theme_combo.currentData())
+        self._theme_combo.currentIndexChanged.connect(self._preview_theme)
+
+    def sizeHint(self) -> QSize:
+        """Leave room for the window frame on small displays."""
+        preferred = QSize(700, 620)
+        screen = self.screen()
+        if screen is not None:
+            return preferred.boundedTo(screen.availableGeometry().size() * 0.9)
+        return preferred
+
+    def _build_sections(self) -> QScrollArea:
+        lang = language_wrapper.language_word_dict
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        body = QWidget()
+        layout = QVBoxLayout(body)
+        layout.setSizeConstraint(QLayout.SizeConstraint.SetMinimumSize)
+        layout.setContentsMargins(0, 0, 6, 0)
         for key, fallback, build in (
                 ("preferences_section_performance", "Performance", self._build_vram_form),
                 ("preferences_section_interface", "Interface", self._build_ui_scale_form),
@@ -89,17 +124,40 @@ class PreferencesDialog(QDialog):
             box.setLayout(form)
             layout.addWidget(box)
             self._sections.append((box, form))
-        self._search.textChanged.connect(self._filter_sections)
         layout.addStretch(1)
-        layout.addWidget(self._build_button_box())
-        # The theme applies as it is picked; Cancel puts the one in use back.
-        self._theme_at_open = str(self._theme_combo.currentData())
-        self._theme_combo.currentIndexChanged.connect(self._preview_theme)
+        scroll.setWidget(body)
+        return scroll
+
+    def _focus_search(self) -> None:
+        self._search.setFocus(Qt.FocusReason.ShortcutFocusReason)
+        self._search.selectAll()
+
+    def focusNextPrevChild(self, forward: bool) -> bool:
+        """Follow Tab and Backtab into the form from the search field or footer."""
+        moved = super().focusNextPrevChild(forward)
+        if moved:
+            # Let QScrollArea finish centring the new focus before revealing its leading edge.
+            QTimer.singleShot(0, self, self._reveal_focus)
+        return moved
+
+    def _reveal_focus(self) -> None:
+        field = self.focusWidget()
+        if field is None or not self._scroll.isAncestorOf(field):
+            return
+        # Include the entire field height and keep the checkbox indicator in view.
+        margin = 8
+        rect = field.rect()
+        rect.setWidth(min(rect.width(), self._scroll.viewport().width() - 2 * margin))
+        center = field.mapTo(self._scroll.widget(), rect.center())
+        self._scroll.ensureVisible(center.x(), center.y(), rect.width() // 2 + margin,
+                                   rect.height() // 2 + margin)
 
     def _filter_sections(self, query: str) -> None:
         from Imervue.gui.preferences_search import filter_section
         for box, form in self._sections:
             filter_section(box, form, query)
+        self._scroll.verticalScrollBar().setValue(0)
+        self._scroll.horizontalScrollBar().setValue(0)
 
     def _preview_theme(self, _index: int) -> None:
         """Show the picked theme at once instead of after a restart."""
@@ -235,6 +293,14 @@ class PreferencesDialog(QDialog):
         self._smooth_nav_check.setChecked(
             bool(user_setting_dict.get("smooth_navigation_enabled", False)))
 
+        self._advance_after_mark_check = QCheckBox(lang.get(
+            "preferences_advance_after_mark", "Advance after rating, picking or rejecting a photo"))
+        self._advance_after_mark_check.setToolTip(lang.get(
+            "preferences_advance_hint",
+            "Use a keyboard shortcut on one photo. Advancing stops at the last photo."))
+        self._advance_after_mark_check.setChecked(
+            user_setting_dict.get(ADVANCE_AFTER_MARK, False) is True)
+
         from Imervue.gui.hover_preview import HOVER_DELAY_RANGE, hover_preview_settings
         hover_on, hover_delay = hover_preview_settings()
         self._hover_check = QCheckBox(lang.get(
@@ -260,7 +326,7 @@ class PreferencesDialog(QDialog):
 
         hint = QLabel(
             lang.get("preferences_browsing_hint",
-                     "Deep-zoom browsing aids — applied immediately.")
+                     "Browsing changes take effect when you click OK.")
         )
         hint.setStyleSheet(_hint_label_style())
         hint.setWordWrap(True)
@@ -268,6 +334,7 @@ class PreferencesDialog(QDialog):
         form.addRow("", self._filmstrip_check)
         form.addRow("", self._transition_check)
         form.addRow("", self._smooth_nav_check)
+        form.addRow("", self._advance_after_mark_check)
         form.addRow("", self._hover_check)
         form.addRow(lang.get("preferences_hover_delay", "Preview delay:"), self._hover_delay_spin)
         form.addRow("", self._stack_check)
@@ -343,6 +410,7 @@ class PreferencesDialog(QDialog):
         self._filmstrip_check.setChecked(True)
         self._transition_check.setChecked(True)
         self._smooth_nav_check.setChecked(False)
+        self._advance_after_mark_check.setChecked(False)
         from Imervue.gui.hover_preview import HOVER_DELAY_MS
         self._hover_check.setChecked(True)
         self._hover_delay_spin.setValue(HOVER_DELAY_MS)
@@ -359,6 +427,7 @@ class PreferencesDialog(QDialog):
             self._transition_check.isChecked())
         user_setting_dict["smooth_navigation_enabled"] = bool(
             self._smooth_nav_check.isChecked())
+        user_setting_dict[ADVANCE_AFTER_MARK] = self._advance_after_mark_check.isChecked()
         from Imervue.gui.hover_preview import HOVER_DELAY_KEY, HOVER_ENABLED_KEY
         user_setting_dict[HOVER_ENABLED_KEY] = bool(self._hover_check.isChecked())
         user_setting_dict[HOVER_DELAY_KEY] = int(self._hover_delay_spin.value())

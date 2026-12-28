@@ -1,8 +1,9 @@
 """Apply list edit shortcuts while retaining selection after rebuilds."""
 
 from __future__ import annotations
-from PySide6.QtCore import QEvent, QItemSelectionModel, Qt
+from PySide6.QtCore import QEvent, QItemSelectionModel, QModelIndex, QPersistentModelIndex, Qt
 
+from Imervue.gpu_image_view.review_advance import advance_enabled, mark_applied
 from Imervue.gui.image_list_values import LIST_MARK_ACTIONS
 
 
@@ -40,18 +41,37 @@ class ImageListEditMixin:
         action = shortcut_action(event)
         if consume_edit_repeat(event, action):
             return True
-        if action in LIST_MARK_ACTIONS and self.selected_paths():
-            window.mark_list_selection(action, self.selected_paths())
+        if action in LIST_MARK_ACTIONS and (paths := self.selected_paths()):
+            self._mark_rows(action, paths)
         elif action == "undo":
             window.undo_from_list()
         elif action == "delete" and self.selected_paths():
             row = min(index.row() for index in self.selectionModel().selectedRows())
             window.delete_list_selection(self.selected_paths())
             if self._model.rowCount():
-                target = self._model.index(min(row, self._model.rowCount() - 1), 0)
-                flags = QItemSelectionModel.SelectionFlag
-                self.selectionModel().setCurrentIndex(target, flags.ClearAndSelect | flags.Rows)
+                self._select_row_at(self._model.index(min(row, self._model.rowCount() - 1), 0))
         else:
             return False
         event.accept()
         return True
+
+    def _mark_rows(self, action: str, paths: list[str]) -> None:
+        """Follow the table's sort order and discard a pending move if the list changes."""
+        current = self.currentIndex()
+        following = None
+        if (len(paths) == 1 and advance_enabled(action) and current.isValid()
+                and self._model.path_at(current.row()) == paths[0]):
+            following = QPersistentModelIndex(self._next_visible_index())
+        self._main_window.mark_list_selection(action, paths)
+        if (following is not None and following.isValid() and following.row() > current.row()
+                and self.currentIndex() == current and self.selected_paths() == paths
+                and mark_applied(action, paths[0]) and self._next_visible_index() == following):
+            self._select_row_at(QModelIndex(following))
+
+    def _next_visible_index(self) -> QModelIndex:
+        return self.moveCursor(self.CursorAction.MoveDown, Qt.KeyboardModifier.NoModifier)
+
+    def _select_row_at(self, index: QModelIndex) -> None:
+        flags = QItemSelectionModel.SelectionFlag
+        self.selectionModel().setCurrentIndex(index, flags.ClearAndSelect | flags.Rows)
+        self.scrollTo(index)

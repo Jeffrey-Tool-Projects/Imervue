@@ -220,6 +220,13 @@ Rename membership comparisons use sets. `ImageMetadataIndex` separates stat-only
 from explicitly requested dimensions; list rows consume cached values and visible-row workers
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
 Completed empty scans clear the busy indicator.
+
+`advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
+`review_advance.py` checks the active image and its neighbour before and after dispatch.
+The table uses a persistent index for the next visible row, so it follows its own sort order.
+An active thumbnail wall takes its targets from selection, focus or hover even if a zoomed
+image remains in memory. The last item stays put regardless of the arrow-key loop setting.
+
 File-tree previews use streaming `first_image_path` selection instead of sorting
 all candidates, limit preview decoding to two workers, and disable custom system
 folder-icon queries before enumeration to reduce competing disk work.

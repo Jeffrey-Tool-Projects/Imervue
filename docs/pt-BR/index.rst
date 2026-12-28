@@ -157,6 +157,8 @@ os auxílios de navegação, com um campo de busca no topo. São sete temas; **M
 **Modern Light** é o equivalente claro, e o tema aparece assim que você o escolhe. Ali,
 **Confirmations** traz de volta as perguntas que você desativou com **Don't ask again**.
 
+Em **Preferences** > **Browsing**, ative o avanço automático depois de avaliar, escolher ou rejeitar uma foto. A opção vem desativada. O atalho atua na foto aberta no Deep Zoom, na miniatura com foco ou na única linha selecionada e avança na ordem exibida. Remover uma avaliação ou marcar um grupo mantém a posição atual. O avanço para na última foto. Em janelas pequenas, você pode rolar as configurações sem perder de vista a busca e os botões. Nas preferências, pressione ``Ctrl + F`` para voltar à busca.
+
 ``File`` > ``Profiles`` mantém vários conjuntos de configurações lado a lado, por exemplo um para o
 trabalho e outro para casa.
 
