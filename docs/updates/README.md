@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261228-25 | 2026-12-28 | Keep the current view and pending Undo intact when culling | #viewer #culling #fix #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-24 | 2026-12-28 | Keep editing while a video frame is saved | #video #performance #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-23 | 2026-12-28 | Find cuts in long edits and read narrow timeline segments | #video #performance #accessibility #done | [2026-12-b](2026-12-b.md) |
 | U-20261228-22 | 2026-12-28 | Protect earlier PNGs when saving a video frame | #video #files #fix #done | [2026-12-b](2026-12-b.md) |
@@ -267,6 +268,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 24 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 25 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -568,6 +568,8 @@ of each group that looks alike, or rejects the blurry or the low-quality ones; i
 you set by hand. **Delete all rejects** removes the rejected files from the disk for good, after listing
 them.
 
+Photos pending deletion in the Recycle Bin are excluded from culling. Closing cancels an automatic selection that has yet to be applied. Once you confirm permanent deletion, closing waits for its results. The current filter and order stay in place. An open photo stays on screen if it survives, otherwise another visible photo opens when available.
+
 Photo Workflow
 ^^^^^^^^^^^^^^
 

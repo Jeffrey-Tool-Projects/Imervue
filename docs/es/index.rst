@@ -592,6 +592,8 @@ las rechazadas o las imágenes sin marca.
 de baja calidad; nunca cambia una marca que haya puesto usted a mano. **Delete all rejects** elimina del
 disco para siempre los archivos rechazados, después de mostrarle la lista.
 
+La selección excluye las fotos que esperan en la papelera. Cerrar la ventana cancela una selección automática aún sin aplicar. Tras confirmar la eliminación permanente, la ventana se cierra cuando se actualiza la lista. Se conservan el filtro y el orden. Si se elimina la foto abierta, se muestra otra foto visible, si la hay.
+
 Flujo de trabajo de fotos (Photo Workflow)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

@@ -233,6 +233,13 @@ The table uses a persistent index for the next visible row, so it follows its ow
 An active thumbnail wall takes its targets from selection, focus or hover even if a zoomed
 image remains in memory. The last item stays put regardless of the arrow-key loop setting.
 
+Culling excludes images pending Undo when it plans a run, applies its flags and confirms
+permanent removal. A dismissed automatic run discards its result. A confirmed purge keeps
+its result handler connected until it has updated the index and the live view, even if the
+dialog receives a close request. The full list and filtered view each lose just the paths
+that disappeared. The thumbnail grid reuses surviving tiles, and Deep Zoom follows the
+currently loading or displayed path when it survives.
+
 File-tree previews use streaming `first_image_path` selection instead of sorting
 all candidates, limit preview decoding to two workers, and disable custom system
 folder-icon queries before enumeration to reduce competing disk work.

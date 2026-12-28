@@ -586,6 +586,8 @@ automática mantém a imagem mais nítida de cada grupo de imagens parecidas, ou
 de baixa qualidade; ela nunca altera uma marca que você definiu à mão. **Delete all rejects** remove do
 disco, em definitivo, os arquivos rejeitados, depois de listá-los.
 
+A seleção exclui as fotos que aguardam exclusão na lixeira. Fechar a janela cancela a seleção automática ainda não aplicada. Após a confirmação da exclusão permanente, a janela aguarda a atualização da lista antes de fechar. O filtro e a ordem são mantidos. Se a foto aberta for excluída, outra foto visível será aberta, se houver.
+
 Fluxo de Trabalho de Fotos (Photo Workflow)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

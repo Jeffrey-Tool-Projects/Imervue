@@ -108,6 +108,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Thumbnail wall, sortable list, two pictures side by side, right-to-left double pages for manga, and a second-monitor mirror
 - Stars, favourites, colour labels, pick / reject flags, nested tags, albums, bookmarks and notes
 - Optionally move to the next photo after rating, picking or rejecting with the keyboard
+- Culling preserves the current view and skips photos awaiting Undo.
 - Smart albums, similar-image search, search by description, and timeline, calendar and map views
 - Batch rename, convert, export, geotag and strip metadata; photos renamed or moved in Imervue keep their ratings and tags
 - Ratings, titles, keywords and colour labels are exchanged with Lightroom, Bridge, darktable and digiKam through XMP

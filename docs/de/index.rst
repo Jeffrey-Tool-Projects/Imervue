@@ -594,6 +594,8 @@ aus jeder Gruppe ähnlicher Bilder das schärfste oder verwirft die unscharfen o
 Qualität; eine von Hand gesetzte Markierung ändert es nie. **Delete all rejects** löscht die verworfenen
 Dateien endgültig von der Festplatte, nachdem sie aufgelistet wurden.
 
+Fotos, die im Papierkorb auf das Löschen warten, sind von der Auswahl ausgeschlossen. Schließen verwirft eine noch nicht angewandte automatische Auswahl. Nach Bestätigung der endgültigen Löschung schließt sich das Fenster erst nach der Aktualisierung. Filter und Reihenfolge bleiben erhalten. Wird das geöffnete Foto gelöscht, öffnet sich nach Möglichkeit ein anderes sichtbares Foto.
+
 Foto-Workflow
 ^^^^^^^^^^^^^
 

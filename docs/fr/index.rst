@@ -596,6 +596,8 @@ images floues ou de faible qualité ; il ne modifie jamais un marqueur que vous 
 **Delete all rejects** supprime définitivement du disque les fichiers rejetés, après en avoir affiché
 la liste.
 
+Les photos en attente de suppression dans la corbeille sont exclues du tri. Fermer la fenêtre annule un tri automatique qui n’a pas encore été appliqué. Après confirmation d’une suppression définitive, la fenêtre se ferme une fois la liste mise à jour. Le filtre et l’ordre restent en place. Si la photo affichée est supprimée, une autre photo de la liste s’ouvre, le cas échéant.
+
 Flux de travail photo (Photo Workflow)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
