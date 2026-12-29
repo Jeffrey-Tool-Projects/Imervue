@@ -271,6 +271,8 @@ fichier est écrit juste sous chaque photo.
 
 Faites un clic droit sur une vignette pour ouvrir le menu de cette photo. Au clavier, placez le focus sur la photo et appuyez sur Maj + F10. Si des photos sont déjà sélectionnées, le menu s’applique à la sélection dans les deux cas.
 
+Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’afficher dans son dossier. Si le fichier est introuvable, indiquez son nouvel emplacement. Au clavier, le menu s’applique à la ligne sélectionnée qui a le focus. La copie des chemins reprend toutes les lignes sélectionnées dans l’ordre affiché.
+
 Vous pouvez parcourir les photos pendant l’analyse d’un grand dossier. Quand des photos sont ajoutées ou restaurées, la grille charge en priorité les vignettes visibles et poursuit les chargements en cours. Dans les grands dossiers, vous pouvez supprimer les photos une à une sans reconstruire tout l’index des vignettes à chaque fois.
 
 Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou en cours de chargement et le focus clavier dans la grille sont conservés. Si vous supprimez la photo ouverte, la suivante s’ouvre, ou la précédente en fin de liste. La suppression de la dernière photo arrête la lecture et affiche la grille vide.

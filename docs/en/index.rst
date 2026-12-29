@@ -249,6 +249,8 @@ After opening a folder, all images are displayed as thumbnails. The file name is
 
 Right-click a thumbnail to act on that photo. With the keyboard, move the focus to a photo and press Shift + F10. If any photos are selected, the menu applies to the selection in either case.
 
+In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
+
 You can start browsing while Imervue scans a large folder. When more photos appear or you restore photos, the grid gives priority to thumbnails on screen and keeps work already in progress. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
 
 Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.

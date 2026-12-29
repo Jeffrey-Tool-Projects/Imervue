@@ -263,6 +263,8 @@ archivo.
 
 Haz clic con el botón derecho en una miniatura para abrir el menú de esa foto. Con el teclado, lleva el foco a la foto y pulsa Mayús + F10. Si ya hay fotos seleccionadas, el menú se aplica a la selección en ambos casos.
 
+En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
+
 Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuando se añaden o se restauran fotos, se da prioridad a las miniaturas visibles y se mantienen las cargas en curso. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
 
 Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás viendo o cargando y el foco del teclado en la cuadrícula. Si eliminas la foto abierta, se abre la siguiente disponible o la anterior al final de la lista. Al eliminar la última foto se detiene la reproducción y se muestra la cuadrícula vacía.

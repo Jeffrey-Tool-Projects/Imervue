@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,033 | 197,837 |
+| `tests/` | 1,034 | 198,152 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 283 | 45,766 |
+| `Imervue/gui/` | 283 | 45,819 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
 | `Imervue/multi_language/` | 9 | 18,553 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,180** | **399,058** |
+| **總計** | **2,181** | **399,426** |
 
-其中 `Imervue/` 套件本身 1033 檔 / 180,090 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,143 行。
 
-測試碼與產品碼比約 **1.00 : 1**（197,837 vs 197,271 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（198,152 vs 197,324 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -759,9 +759,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_tree_trash.py` | 222 | 排隊時記錄檔案與附屬檔案的身分。系統回收、確認、永久刪除與關閉時清理沿用同一份紀錄。等候執行緒退出才交付結果，關閉時集中列出已保留的路徑。 |
 | `folder_thumbnail_model.py` | 179 | `QFileSystemModel` 子類，用資料夾第一張圖當樹狀圖示（`folder_preview_path` 經串流 `first_image_path`：自然排序首張、兩個預覽 worker、略過系統自訂圖示查詢、跳過 `._` 等隱藏檔，和縮圖牆的第一張一致；取代不穩定的 Windows shell 縮圖） |
 | `image_list_cells.py` | 76 | 依欄位顯示已讀取的檔案資訊，僅在需要時載入縮圖。讀取排序資料時在欄名顯示「…」。 |
-| `image_list_context.py` | 63 | Build list context actions and relocate missing images. |
+| `image_list_context.py` | 100 | 右鍵鎖定指向列，鍵盤鎖定目前選取列。選單關閉後釋放動作。重新定位前後都核對持久索引、主檢視清單與檔案狀態。 |
 | `image_list_display.py` | 54 | 格式化快取的尺寸、大小及時間，遺失檔案在名稱旁顯示提示。 |
-| `image_list_edit.py` | 77 | 對選取列套用標記、刪除或復原，重新載入後保留選取。啟用自動前進時，按清單排序移到下一個可見的列，並保持欄位。自訂快捷鍵優先於預設色標鍵，忽略連續按住時送出的標記與刪除。 |
+| `image_list_edit.py` | 95 | 依完整選取區間讀取路徑與刪除後的游標位置。保留自訂快捷鍵優先順序，忽略標記與刪除鍵的自動重複。自動前進遵循清單順序，保留欄位。 |
 | `image_list_fetch.py` | 146 | 用 `_PendingRead` 和持久索引追蹤每筆縮圖。捨棄過期結果，限制重試次數。檔案改寫時清除舊值並更新目前的排序。 |
 | `image_list_keyboard.py` | 33 | Route list activation and copy shortcuts after edit actions. |
 | `image_list_model.py` | 135 | 保留來源次序與表頭排序。批次刪除連續列，將大量分散刪除集中到末尾。銷毀模型時取消排序並釋放縮圖接收物件。 |
@@ -770,7 +770,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_list_sort_worker.py` | 65 | 只讀取排序所缺的檔案屬性或影像尺寸，不建立縮圖。每讀一個檔案前檢查取消狀態，完成後傳回不可變的結果。 |
 | `image_list_sync.py` | 113 | 依路徑與出現次數重用列，將復原列放回正確位置。清單異動時重新核對排序需要的資料。 |
 | `image_list_values.py` | 69 | Rating values, star geometry, and human-readable file sizes. |
-| `image_list_view.py` | 216 | `set_paths` 可完整載入或增量更新，`remove_paths` 直接移除指定列。離開清單時暫停排序讀取，回來後繼續。 |
+| `image_list_view.py` | 214 | 顯示表格，依畫面順序傳回完整選取列。支援完整載入、增量更新與直接移除。離開清單時暫停排序讀取，回來後繼續。 |
 | `image_list_worker.py` | 83 | 背景讀取縮圖和檔案資訊。解碼失敗時仍保留已讀取的檔案大小與修改時間。傳回獨立的 `QImage`，再排程釋放訊號物件。 |
 | `dual_image_view.py` | 200 | 雙圖 Split / Manga / RTL；可選 max_edge 限制來源預覽，原本完整尺寸 constructor 保持相容 |
 | `exif_sidebar.py` | 440 | 圖片資訊面板（EXIF、星等元件、備註），由主視窗放進「Image Info」dock；沒有開啟圖片時只顯示說明，不列編輯鈕、星等與備註；`set_active()` 跟著 dock 的顯示狀態開關 EXIF 讀取；尺寸經 `scaled_px` 跟著 UI 縮放，顏色取自主題調色盤 |

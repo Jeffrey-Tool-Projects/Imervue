@@ -243,6 +243,11 @@ Reversing the order reuses the scan. A new column, a new folder, or a changed fi
 the old request. Hiding the table pauses the scan. The GUI applies the latest order once
 the values arrive and keeps rows with unknown values last in either direction.
 
+In the list menu, Open and Reveal use the row under the pointer or the selected row with
+keyboard focus. Copy Path expands the full-row ranges in display order. Relocation tracks
+one row through the menu and the file dialog with a persistent index. Both the table and
+the viewer must still contain the old path. Only a confirmed missing file can be relinked.
+
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
 `review_advance.py` checks the active image and its neighbour before and after dispatch.
 The table uses a persistent index for the next visible row, so it follows its own sort order.

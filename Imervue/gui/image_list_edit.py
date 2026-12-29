@@ -10,6 +10,22 @@ from Imervue.gui.image_list_values import LIST_MARK_ACTIONS
 class ImageListEditMixin:
     """Apply list edit shortcuts while retaining selection after rebuilds."""
 
+    def _selected_paths_and_anchor(self) -> tuple[list[str], int]:
+        """Read the selection once, keeping the first selected row for Delete."""
+        selection = self.selectionModel()
+        spans = selection.selection()
+        if all(span.width() == self._model.COL_COUNT for span in spans):
+            # Select All is a single range. Avoid building a Qt index for each row.
+            rows = [
+                row for span in sorted(spans, key=lambda span: span.top())
+                for row in range(span.top(), span.bottom() + 1)
+            ]
+        else:
+            # Several partial ranges can together cover one complete row.
+            rows = sorted(index.row() for index in selection.selectedRows())
+        paths = [path for row in rows if (path := self._model.path_at(row))]
+        return paths, rows[0] if rows else -1
+
     def event(self, event: QEvent) -> bool:
         """Catch repeated Tab edits before QTableView rebuilds the press without its repeat flag."""
         if (event.type() == QEvent.Type.KeyPress
@@ -45,9 +61,11 @@ class ImageListEditMixin:
             self._mark_rows(action, paths)
         elif action == "undo":
             window.undo_from_list()
-        elif action == "delete" and self.selected_paths():
-            row = min(index.row() for index in self.selectionModel().selectedRows())
-            window.delete_list_selection(self.selected_paths())
+        elif action == "delete":
+            paths, row = self._selected_paths_and_anchor()
+            if not paths:
+                return False
+            window.delete_list_selection(paths)
             if self._model.rowCount():
                 self._select_row_at(self._model.index(min(row, self._model.rowCount() - 1), 0))
         else:

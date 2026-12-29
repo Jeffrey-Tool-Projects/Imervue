@@ -135,11 +135,9 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         self._model.refetch(paths)
 
     def selected_paths(self) -> list[str]:
-        return [
-            self._model.path_at(idx.row())
-            for idx in self.selectionModel().selectedRows()
-            if self._model.path_at(idx.row())
-        ]
+        """Return the fully selected paths in the table's current display order."""
+        paths, _ = self._selected_paths_and_anchor()
+        return paths
 
     # --- Events ---
     def hideEvent(self, event) -> None:

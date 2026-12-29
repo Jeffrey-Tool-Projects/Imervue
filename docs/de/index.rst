@@ -268,6 +268,8 @@ direkt über seinem Dateinamen.
 
 Klicken Sie mit der rechten Maustaste auf eine Miniaturansicht, um das Menü für dieses Foto zu öffnen. Mit der Tastatur setzen Sie den Fokus auf das Foto und drücken Umschalt + F10. Sind bereits Fotos ausgewählt, gilt das Menü in beiden Fällen für die Auswahl.
 
+Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffnen oder im Ordner anzuzeigen. Fehlt die Datei, können Sie den neuen Speicherort angeben. Öffnen Sie das Menü per Tastatur, gilt die Aktion für die ausgewählte Zeile mit Fokus. Beim Kopieren der Pfade bleibt die Reihenfolge aller ausgewählten Zeilen erhalten.
+
 Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
 
 Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade geladene Foto und der Tastaturfokus im Raster erhalten. Löschen Sie das geöffnete Foto, öffnet sich das nächste verbleibende Foto, am Ende der Liste das vorherige. Nach dem Löschen des letzten Fotos stoppt die Wiedergabe und das leere Raster erscheint.
