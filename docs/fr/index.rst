@@ -3780,9 +3780,18 @@ Sous-menu Workflow
      - Enregistre, modifie, nettoie et rejoue des macros d'actions de note, de favori,
        d'étiquette de couleur et d'étiquette sur les images sélectionnées.
    * - ``Watched Folder``
-     - Tant que la boîte de dialogue est ouverte, surveille un dossier (sous-dossiers compris) et
-       attribue un préréglage de développement choisi à chaque nouvelle image qui arrive, pour
-       des workflows de capture connectée ou d'importation sans intervention.
+     - Sélectionnez un dossier et un préréglage. Si vous souhaitez inclure les sous-dossiers,
+       cochez cette option avant de démarrer la surveillance. Imervue ignore les photos déjà
+       présentes et enregistre les réglages de chaque nouveau lot en une fois. Le compteur
+       indique le nombre de photos auxquelles le préréglage a été appliqué. Si l’enregistrement
+       échoue, corrigez le problème puis réessayez. Imervue conserve le préréglage et inclut les
+       photos arrivées depuis qui sont encore dans le dossier. Dès que le dossier redevient
+       accessible, vous pouvez relancer l’analyse. Les fichiers vides ou illisibles restent en
+       attente. Les photos déjà traitées restent inchangées. Arrêter la surveillance ou fermer la
+       fenêtre vide la liste d’attente.
+       Sous Windows, Imervue attend si le fichier est encore ouvert en écriture. Pour un
+       transfert en plusieurs étapes, utilisez une extension temporaire comme ``.part`` et
+       renommez le fichier une fois le transfert terminé.
 
 Sous-menu Workspaces
 ^^^^^^^^^^^^^^^^^^^^

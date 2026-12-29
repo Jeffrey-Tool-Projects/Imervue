@@ -135,6 +135,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 
 - Exposure, white balance, tonal ranges, tone curve, `.cube` LUTs, split toning, local masks and layers are kept as a recipe for the photo, so you can change or reset them at any time
 - Apply a preset to a selection in one save, or merge its active adjustments. The wall and filmstrip show the updated photos
+- Watch a folder for new photos and apply a preset to each incoming batch. You can include subfolders
 - Healing, clone stamp, lens correction, noise reduction, HDR merge, panorama and focus stacking save a new file
 - **Overwrite original** asks first, and **File > Restore Overwritten Files…** brings the earlier version back
 - If Imervue detects that another photo has taken the original's place, it stops the overwrite

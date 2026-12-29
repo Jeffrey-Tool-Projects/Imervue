@@ -3598,8 +3598,15 @@ Workflow
      - Records, edits, cleans up and replays macros of rating, favourite, colour-label and tag
        actions on the selected images.
    * - ``Watched Folder``
-     - While the dialog is open, watches a folder (including subfolders) and assigns a chosen
-       develop preset to every new image that arrives, for hands-off tethered or import workflows.
+     - Choose a folder and a preset. Select Include subfolders if needed, then start watching.
+       Imervue skips existing photos and saves each group of arrivals once. The count includes
+       only photos that received the preset. If a scan or save fails, click Retry after fixing
+       the problem. Empty or unreadable files stay in the queue. A retry applies the same preset
+       to waiting photos and later arrivals still present, skipping completed photos. Stopping or
+       closing the dialog clears the queue.
+       On Windows, Imervue waits when it detects a file open for writing. For transfers in
+       several steps, use a temporary extension such as ``.part`` and rename the file when the
+       transfer finishes.
 
 Workspaces
 ^^^^^^^^^^

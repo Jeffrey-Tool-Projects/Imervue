@@ -528,6 +528,15 @@ folder-icon queries before enumeration to reduce competing disk work.
    reconciled before bulk actions. Bounded 500-row pages and optional 800px source comparison
    keep presentation separate from full checked targets. Preset application and Batch Export
    receive the same non-rejected sources without changing viewer selection or folder context.
+   Watched Folder takes a complete inventory at start. Subfolders are opt-in
+   for the observer and the scan. An interrupted scan leaves the last complete
+   inventory intact. The dialog sends arrivals to the preset store in groups
+   and updates the count and viewer only for accepted paths. On a save failure,
+   it keeps the preset, pending paths and completed master identities for an
+   explicit retry. Copies of a completed master leave the queue without another
+   write. On Windows the dialog waits if it detects an active writer. Incomplete
+   scans offer a rescan. Late events from earlier sessions are ignored. Closing or
+   stopping the dialog clears the pending work and stops the observer.
    Paint file state: document_status belongs to the canvas's actual document identity and
    keeps source, editable save destination, flat export and per-document recovery result
    separate from the canonical tab dirty map. document_files saves a specified tab or all

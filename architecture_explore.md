@@ -68,10 +68,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,055 | 207,560 |
+| `tests/` | 1,055 | 208,261 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 285 | 47,167 |
-| `Imervue/image/` | 157 | 17,065 |
+| `Imervue/gui/` | 285 | 47,297 |
+| `Imervue/image/` | 157 | 17,076 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,448 |
 | `Imervue/multi_language/` | 9 | 18,558 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -79,7 +79,7 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `Imervue/menu/` | 28 | 4,700 |
 | `Imervue/` 根層 | 17 | 2,250 |
 | `Imervue/plugin/` | 24 | 3,526 |
-| `Imervue/system/` | 42 | 4,623 |
+| `Imervue/system/` | 42 | 4,704 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,206** | **411,578** |
+| **總計** | **2,206** | **412,501** |
 
-其中 `Imervue/` 套件本身 1037 檔 / 182,862 行。
+其中 `Imervue/` 套件本身 1037 檔 / 183,084 行。
 
-測試碼與產品碼比約 **1.04 : 1**（207,560 vs 200,068 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.04 : 1**（208,261 vs 200,290 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -284,12 +284,12 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `unreadable_guard.py` | 63 | `UnreadableFileGuard`：存檔在啟動時讀不到（JSON 壞掉、被其他程式占用）就 `note_unreadable`；每次存檔前 `clear_to_save`，第一次覆寫前先另存 `<檔名>.unreadable-<日期>-<時間>`，存不了副本就回 False、不覆寫（`user_setting_dict`、`recipe_store` 使用） |
 | `free_names.py` | 33 | `free_names(directory, stems, ext)`：資料夾裡還沒被占用的檔名（`photo_clahe.png`，被占用就 `_1`、`_2`…；一組檔案共用一個編號；依檔案系統的大小寫規則比對，列不出內容的資料夾視為空的），寫新檔在使用者檔案旁邊的工具都經由它挑名（`_apply_save.output_path(s)`、Export 與 GIF／影片對話框的預設檔名、多頁拆分、EXIF 清除的副本；右鍵「依 EXIF 自動旋轉」經 `output_path`） |
 | `hidden_files.py` | 37 | `is_hidden(entry)`：資料夾列舉要跳過的檔案，名稱以點開頭（macOS 在記憶卡與網路磁碟上寫的 `._photo.jpg`、`.Trashes`、`.Spotlight-V100`）或帶 Windows 隱藏屬性（檔案總管與資料夾樹也不顯示，`$RECYCLE.BIN`）；`DirEntry` 用列舉時已讀到的屬性，路徑則多一次 `stat`；讀不到的檔案不算隱藏 |
-| `image_listing.py` | 65 | `list_images(folder, extensions, *, recursive=False, should_stop=None)` 與固定額外記憶體 `first_image_path`：批次工具、CLI 的資料夾參數、圖庫掃描、監看資料夾、樹狀圖示共用的資料夾列舉（依副檔名、自然排序、跳過隱藏檔，遞迴時不進隱藏資料夾，遞迴時每個資料夾前問 `should_stop`，讀不了的資料夾只列出讀到的部分）；Batch Convert、EXIF 清除、影像整理、影像淨化、AI 放大、重複偵測、`cli.iter_image_paths`、`maintenance.scan_image_files`、`watch_folder.scan_images`、`folder_preview_path`、MCP 的 `list_images`／`find_similar`／`collection_stats`／smart album、resource 清單（`tools_read._folder_images`、`resources.list_resources`）都用它 |
+| `image_listing.py` | 71 | `list_images(folder, extensions, *, recursive=False, should_stop=None, on_error=None)` 與固定額外記憶體 `first_image_path`：批次工具、CLI 的資料夾參數、圖庫掃描、監看資料夾、樹狀圖示共用的資料夾列舉（依副檔名、自然排序、跳過隱藏檔，遞迴時不進隱藏資料夾，遞迴時每個資料夾前問 `should_stop`，預設保留讀取成功的部分，監看服務用錯誤回呼要求完整清單）；Batch Convert、EXIF 清除、影像整理、影像淨化、AI 放大、重複偵測、`cli.iter_image_paths`、`maintenance.scan_image_files`、`watch_folder.scan_images`、`folder_preview_path`、MCP 的 `list_images`／`find_similar`／`collection_stats`／smart album、resource 清單（`tools_read._folder_images`、`resources.list_resources`）都用它 |
 | `natural_sort.py` | 29 | `natural_key(name)`：和檔案總管一樣的自然排序鍵（`img2` 在 `img10` 之前，不分大小寫，全形數字也算數字；相等時依小寫、原名定序）；檢視器的名稱排序（縮圖格、上下張、資料夾快取）、`sort_menu`、網頁相簿與各批次對話框的清單都用它，和檔案樹的 numeric `QCollator` 一致 |
 | `pillow_setup.py` | 25 | `configure_pillow()`：GUI（`__main__.main`）、直接執行的 CLI、MCP server 啟動時套用的 Pillow 設定：`raise_pixel_limit()` 加上 `ImageFile.LOAD_TRUNCATED_IMAGES`，中途截斷的 JPEG／PNG／TIFF／GIF／BMP（下載或複製中斷、從故障記憶卡救回）像瀏覽器一樣讀到截斷處，不再整張打不開；整個行程生效，測試不經過這裡，所以測試裡仍是 Pillow 預設 |
 | `pixel_limit.py` | 87 | `raise_pixel_limit()`：把 Pillow 的 `MAX_IMAGE_PIXELS` 依實體記憶體放寬（`total_memory_bytes()`；拒絕點落在解碼需要全部記憶體處，16 GB 約 13 億像素，不低於 Pillow 預設），由 `pillow_setup.configure_pillow()` 呼叫；`decode_slot(pixels)`：超過 Pillow 預設的巨圖一次只解一張（`image_loader` 的點陣解碼與縮圖使用），避免縮圖 worker 同時解多張全景圖耗盡記憶體 |
 | `ui_scale.py` | 102 | 應用程式全域 UI 縮放係數（必須在任何 widget 佈局前套用）；`scale_factor()` / `scaled_px()` / `font_px()` 讓以像素寫死的寬高與 `font-size` 跟著縮放；`uniform_button_size(buttons, base)`：縮放後的基準尺寸再放大到最長的標籤，一組按鈕同尺寸（像素寫死的按鈕在日文、韓文或放大 UI 時會截字） |
-| `watch_folder.py` | 139 | 監控資料夾自動化：新檔案進來自動套用動作；預設收檢視器能開的每種靜態格式（連線拍攝的 RAW 也算）；經 `list_images` 列舉，Mac 複製進來的 `._` 檔不觸發動作 |
+| `watch_folder.py` | 214 | 監看資料夾的新照片，預設只看當層，勾選後包含子資料夾。完整掃描後依序逐檔通知，再送出整批，讀取失敗保留上次清單，可手動重試。在 Windows 檢查是否仍有程式寫入新檔；預設收檢視器能開的每種靜態格式（連線拍攝的 RAW 也算）；經 `list_images` 列舉，Mac 複製進來的 `._` 檔不觸發動作 |
 
 ### 6.3 `Imervue/user_settings/`
 
@@ -380,14 +380,14 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
 | `recipe_file_identity.py` | 112 | 取檔案開頭、中間和結尾各 4 KB，保留現行與舊版內容鍵。以大小、修改時間和檔案識別碼核對最近 8,192 個路徑。開檔後核對來源，讀取內容時釋放快取鎖。 |
 | `develop_preview.py` | 151 | Modify 的純 CPU 預覽：共享不變來源、快取完整幾何／低解析像素、縮放局部遮罩座標；全尺寸模式與 `Recipe.apply` 像素相同，每個具名階段之間檢查取消 |
-| `recipe_store.py` | 296 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。`apply_preset_changes` 另以 `RecipeChanges` 傳回主設定識別碼和合併欄位。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
+| `recipe_store.py` | 305 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。`apply_preset_changes` 另以 `RecipeChanges` 傳回主設定識別碼和合併欄位。重試時另列已處理過同一主設定的副本，保留後續手動編輯。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
 | `recipe_store_identity.py` | 93 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 與解碼查詢共用同一套舊版設定移轉流程 |
 | `recipe_store_persistence.py` | 134 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守。批次寫入失敗會清掉暫存檔、回報錯誤。逐張編輯遇到寫入錯誤時仍保留記憶體裡的更新；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
 | `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
 | `develop_backends.py` | 136 | CPU fallback reason 與 generation-specific provider leases，保留其他視窗 GPU registration |
 | `recipe_diff.py` | 63 | 兩個 recipe 的 diff 與選擇性合併 |
-| `develop_presets.py` | 109 | 管理具名顯影預設。讀取預設集時複製巢狀設定。`write_preset` 回傳獲接受的路徑、識別碼與合併欄位供畫面更新。既有套用與合併函式回傳照片數，也能逐張寫入自訂的儲存介面。 |
+| `develop_presets.py` | 111 | 管理具名顯影預設。讀取預設集時複製巢狀設定。`write_preset` 回傳獲接受的路徑、識別碼與合併欄位供畫面更新。監看重試可傳入已完成的識別碼，避免重寫。既有套用與合併函式回傳照片數，也能逐張寫入自訂的儲存介面。 |
 
 #### 色調 / 顏色
 
@@ -662,7 +662,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-285 個檔、47,167 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+285 個檔、47,297 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -864,7 +864,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `preferences_dialog.py`(466) 偏好設定（分區塊捲動，搜尋欄與按鈕常駐，Ctrl+F 聚焦搜尋欄，單張照片評分或挑片後自動前進開關、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(528) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
 `workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(543) 資源回收筒（`_PendingRow` 保留原操作、路徑和位置。還原、永久刪除與確認返回時核對待刪項目，若已變動則更新清單，照片分批還原和 Ctrl+Z 共用 `restore_images`。永久刪除先列出路徑，`_PurgeAction` 保留原位置和檔案紀錄，失敗或無法核對的項目回到待刪清單） ·
-`cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(111) · `macro_manager_dialog.py`(334) ·
+`cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(241) 分批套用預設集，更新已存檔的照片，偵測到檔案仍在寫入時等候，儲存失敗可重試 · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
 
 ### 6.13 `Imervue/menu/`
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,055 個 Python 檔、207,560 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,055 個 Python 檔、208,261 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

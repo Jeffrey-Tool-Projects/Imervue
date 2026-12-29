@@ -3668,9 +3668,17 @@ Fluxo de Trabalho (Workflow)
      - Grava, edita, limpa e reproduz macros de ações de avaliação, favorito, etiqueta de cor e tag
        nas imagens selecionadas.
    * - ``Watched Folder``
-     - Enquanto o diálogo está aberto, monitora uma pasta (incluindo subpastas) e atribui uma
-       predefinição de revelação escolhida a cada nova imagem que chega, para fluxos de captura tethered
-       ou de importação sem intervenção.
+     - Escolha uma pasta e uma predefinição. Para incluir as subpastas, marque essa opção antes
+       de iniciar o monitoramento. O Imervue ignora as fotos que já estavam na pasta e salva os
+       ajustes de cada novo lote de uma vez. O contador mostra quantas fotos receberam a
+       predefinição. Se não for possível salvar, resolva o problema e tente novamente. O Imervue
+       mantém a predefinição e inclui também as fotos que chegaram depois e ainda estão na pasta.
+       Quando a pasta estiver acessível, tente novamente para fazer outra verificação. Arquivos
+       vazios ou ilegíveis ficam na lista de espera. Fotos já processadas permanecem inalteradas.
+       Ao interromper o monitoramento ou fechar a janela, a lista de espera é esvaziada.
+       No Windows, o Imervue aguarda se detectar um arquivo aberto para gravação. Para
+       transferências em várias etapas, use uma extensão temporária como ``.part`` e renomeie o
+       arquivo ao concluir a transferência.
 
 Espaços de Trabalho (Workspaces)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

@@ -21,7 +21,7 @@ import logging
 import os
 import sys
 import threading
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Set
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -45,11 +45,12 @@ _STORE_FILENAME = "recipes.json"
 
 @dataclass
 class RecipeChanges:
-    """Accepted occurrences and shared masters, with the field mask for a merge."""
+    """Accepted edits, the merge mask, and retry paths resolved by earlier edits."""
 
     paths: list[str] = field(default_factory=list)
     identities: set[str] = field(default_factory=set)
     merge_fields: frozenset[str] | None = None
+    already_applied: set[str] = field(default_factory=set)
 
     @classmethod
     def for_preset(cls, recipe: Recipe, merge: bool) -> RecipeChanges:
@@ -183,8 +184,9 @@ class RecipeStore(
 
     def apply_preset_changes(
         self, paths: Iterable[str | Path], recipe: Recipe, *, merge: bool = False,
+        completed_identities: Set[str] = frozenset(),
     ) -> RecipeChanges:
-        """Capture the preset once and report the masters accepted by the write."""
+        """Write each target except masters already handled by an earlier attempt."""
         try:
             snapshot = deepcopy(recipe)
             selection = list(map(str, paths))
@@ -194,17 +196,24 @@ class RecipeStore(
                 with self._lock:
                     revision = self._rekey_revision
                 targets = []
+                already_applied = set()
                 for path in selection:
                     identity, legacy = file_identities(path)
-                    if identity:
+                    if not identity:
+                        continue
+                    if identity in completed_identities:
+                        already_applied.add(path)
+                    else:
                         targets.append((path, identity, legacy))
                 with self._lock:
                     if revision != self._rekey_revision:
                         continue
                     if not targets:
-                        return RecipeChanges()
+                        return RecipeChanges(already_applied=already_applied)
                     self._ensure_loaded()
-                    return self._apply_preset_locked(targets, snapshot, merge)
+                    changes = self._apply_preset_locked(targets, snapshot, merge)
+                    changes.already_applied = already_applied
+                    return changes
         except (TypeError, IndexError) as exc:
             raise ValueError(f"Invalid recipe data: {exc}") from exc
         raise RuntimeError("Photos changed while applying the preset. Please try again.")

@@ -3794,9 +3794,18 @@ Workflow — Arbeitsablauf
      - Zeichnet Macros aus Bewertungs-, Favoriten-, Farbetikett- und Tag-Aktionen auf den
        ausgewählten Bildern auf, bearbeitet, bereinigt und spielt sie ab.
    * - ``Watched Folder``
-     - Überwacht, solange der Dialog geöffnet ist, einen Ordner (einschließlich Unterordnern) und
-       weist jedem neu eintreffenden Bild ein gewähltes Entwicklungs-Preset zu, für Tethering- oder
-       Import-Workflows ohne Handarbeit.
+     - Wähle einen Ordner und eine Vorgabe. Wenn du auch Unterordner überwachen möchtest,
+       aktiviere diese Option vor dem Start. Bereits vorhandene Fotos bleiben außen vor. Imervue
+       speichert die Einstellungen für jede Gruppe neuer Fotos in einem Schritt und zeigt an, wie
+       viele Fotos die Vorgabe erhalten haben. Schlägt das Speichern fehl, behebe das Problem und
+       versuche es erneut. Imervue behält die Vorgabe bei und berücksichtigt auch später
+       hinzugekommene Fotos, die noch im Ordner liegen. Sobald der Ordner wieder erreichbar ist,
+       kannst du den Scan erneut starten. Leere oder unlesbare Dateien bleiben auf der
+       Warteliste. Bereits bearbeitete Fotos bleiben beim erneuten Versuch unverändert. Wenn du
+       die Überwachung beendest oder den Dialog schließt, wird die Warteliste geleert.
+       Erkennt Imervue unter Windows, dass eine Datei noch geschrieben wird, wartet es. Verwende
+       bei einer Übertragung in mehreren Schritten eine vorläufige Endung wie ``.part`` und
+       benenne die Datei erst nach Abschluss um.
 
 Workspaces — Arbeitsbereiche
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

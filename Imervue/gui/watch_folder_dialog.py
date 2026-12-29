@@ -7,9 +7,15 @@ lives in :mod:`Imervue.system.watch_folder`.
 """
 from __future__ import annotations
 
+import logging
+from dataclasses import dataclass
+from enum import Enum, auto
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QDialog,
     QFileDialog,
@@ -20,15 +26,47 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
 from Imervue.gui.dialog_rows import folder_picker_row
-from Imervue.image.develop_presets import DevelopPresetStore, apply_recipe_to_paths
-from Imervue.image.recipe_store import recipe_store
+from Imervue.image.develop_presets import DevelopPresetStore, write_preset
+from Imervue.image.recipe import Recipe
+from Imervue.image.recipe_store import RecipeChanges, recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.system.watch_folder import WatchFolderService
+from Imervue.system.watch_folder import WatchFolderService, has_active_writer
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+
+logger = logging.getLogger("Imervue.gui.watch_folder_dialog")
+_WRITER_CHECK_MS = 500
+
+
+class _PendingReason(Enum):
+    WRITING = auto()
+    SAVE_FAILED = auto()
+    SCAN_FAILED = auto()
+
+
+@dataclass
+class _PendingBatch:
+    recipe: Recipe
+    paths: set[str]
+    completed: frozenset[str]
+    reason: _PendingReason
+
+
+def _ready_photos(paths: list[str]) -> tuple[list[str], set[str]]:
+    ready, writing = [], set()
+    for path in paths:
+        try:
+            if has_active_writer(path):
+                writing.add(path)
+            elif Path(path).stat().st_size:
+                ready.append(path)
+        except OSError as exc:
+            logger.debug("Waiting for watched photo %s: %s", path, exc)
+    return ready, writing
 
 
 class WatchFolderDialog(QDialog):
@@ -38,8 +76,14 @@ class WatchFolderDialog(QDialog):
         super().__init__(viewer if isinstance(viewer, QWidget) else parent)
         self._viewer = viewer
         self._preset_store = DevelopPresetStore(user_setting_dict)
-        self._service = WatchFolderService(self._process, parent=self)
-        self._service.processed.connect(self._on_processed)
+        self._service = WatchFolderService(parent=self)
+        self._service.arrived.connect(self._process)
+        self._service.scan_status_changed.connect(self._on_scan_status_changed)
+        self._writer_timer = QTimer(self)
+        self._writer_timer.setSingleShot(True)
+        self._writer_timer.setInterval(_WRITER_CHECK_MS)
+        self._writer_timer.timeout.connect(self._check_writers)
+        self._pending: _PendingBatch | None = None
         self._count = 0
         lang = language_wrapper.language_word_dict
         self.setWindowTitle(lang.get("watch_folder_title", "Watched Folder"))
@@ -49,6 +93,9 @@ class WatchFolderDialog(QDialog):
     def _build_ui(self, lang: dict) -> None:
         folder_row, self._folder_edit = folder_picker_row(
             lang.get("duplicate_source", "Source folder:"), self._browse)
+        self._recursive = QCheckBox(lang.get("duplicate_recursive", "Include subfolders"))
+        self._scope = [folder_row.itemAt(i).widget() for i in range(folder_row.count())]
+        self._scope.append(self._recursive)
 
         self._preset_combo = QComboBox()
         self._preset_combo.addItems(self._preset_store.names())
@@ -56,15 +103,23 @@ class WatchFolderDialog(QDialog):
         self._toggle = QPushButton(lang.get("watch_folder_start", "Start Watching"))
         self._toggle.clicked.connect(self._toggle_watching)
         self._status = QLabel("")
+        self._status.setTextFormat(Qt.TextFormat.PlainText)
+        self._status.setWordWrap(True)
+        self._status.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self._retry = QPushButton(lang.get("image_issues_retry", "Retry"))
+        self._retry.clicked.connect(self._retry_pending)
+        self._retry.hide()
 
         layout = QVBoxLayout(self)
         layout.addLayout(folder_row)
+        layout.addWidget(self._recursive)
         preset_row = QHBoxLayout()
         preset_row.addWidget(QLabel(lang.get("watch_folder_preset", "Apply preset:")))
         preset_row.addWidget(self._preset_combo, 1)
         layout.addLayout(preset_row)
         layout.addWidget(self._toggle)
         layout.addWidget(self._status)
+        layout.addWidget(self._retry)
 
     def _browse(self) -> None:
         folder = QFileDialog.getExistingDirectory(self)
@@ -72,39 +127,114 @@ class WatchFolderDialog(QDialog):
             self._folder_edit.setText(folder)
 
     def _toggle_watching(self) -> None:
-        lang = language_wrapper.language_word_dict
         if self._service.root:
-            self._service.stop()
-            self._toggle.setText(lang.get("watch_folder_start", "Start Watching"))
-            self._status.setText("")
+            self._stop()
             return
-        self._count = 0
-        if self._service.start(self._folder_edit.text().strip()):
-            self._toggle.setText(lang.get("watch_folder_stop", "Stop Watching"))
+        root = self._folder_edit.text().strip()
+        if self._service.start(root, recursive=self._recursive.isChecked()):
             self._update_status()
         else:
-            self._status.setText(
-                lang.get("watch_folder_unavailable", "Could not watch this folder."))
+            self._status.setText(language_wrapper.language_word_dict.get(
+                "watch_folder_unavailable", "Could not watch this folder."))
 
-    def _process(self, path: str) -> None:
-        name = self._preset_combo.currentText()
-        recipe = self._preset_store.get(name)
-        if recipe is not None:
-            apply_recipe_to_paths(recipe, [path], recipe_store)
-
-    def _on_processed(self, count: int) -> None:
-        self._count += count
+    def _stop(self) -> None:
+        self._writer_timer.stop()
+        self._service.stop()
+        self._pending = None
+        self._count = 0
         self._update_status()
+
+    def _process(self, paths: list[str]) -> None:
+        if self._pending is not None:
+            self._pending.paths.update(paths)
+            self._update_status()
+            return
+        recipe = self._preset_store.get(self._preset_combo.currentText())
+        if recipe is not None:
+            self._apply(recipe, paths)
+
+    def _retry_pending(self) -> None:
+        pending = self._pending
+        current = self._service.recheck()
+        if current is not None and pending is not None and self._pending is pending:
+            self._apply(pending.recipe, sorted(pending.paths & current), pending.completed)
+
+    def _on_scan_status_changed(self) -> None:
+        pending = self._pending
+        if self._service.scan_failed and pending and pending.reason is _PendingReason.WRITING:
+            self._writer_timer.stop()
+            pending.reason = _PendingReason.SCAN_FAILED
+        self._update_status()
+
+    def _check_writers(self) -> None:
+        pending = self._pending
+        if pending is None or pending.reason is not _PendingReason.WRITING:
+            return
+        self._writer_timer.stop()
+        try:
+            if all(has_active_writer(path) for path in pending.paths):
+                self._writer_timer.start()
+                return
+        except OSError as exc:
+            logger.debug("Cannot check a watched photo for an active writer: %s", exc)
+            pending.reason = _PendingReason.SAVE_FAILED
+            self._update_status()
+            return
+        self._retry_pending()
+
+    def _apply(
+        self, recipe: Recipe, paths: list[str], completed: frozenset[str] = frozenset(),
+    ) -> None:
+        ready, writing = _ready_photos(paths)
+        changes = RecipeChanges()
+        if ready:
+            try:
+                changes = write_preset(recipe, ready, recipe_store, completed_identities=completed)
+            except (OSError, ValueError, RuntimeError):
+                logger.exception("Could not apply a preset to watched photos")
+        waiting = set(paths).difference(changes.paths, changes.already_applied)
+        self._pending = None
+        if waiting:
+            reason = _PendingReason.WRITING if waiting == writing else _PendingReason.SAVE_FAILED
+            self._pending = _PendingBatch(recipe, waiting, completed | changes.identities, reason)
+            if reason is _PendingReason.WRITING:
+                self._writer_timer.start()
+        self._count += len(changes.paths)
+        self._update_status()
+        if changes.paths:
+            notify_recipe_changes(self._viewer, changes)
 
     def _update_status(self) -> None:
         lang = language_wrapper.language_word_dict
-        self._status.setText(
-            lang.get("watch_folder_watching", "Watching {path} — {n} processed").format(
-                path=self._service.root, n=self._count))
+        root = self._service.root
+        for control in self._scope:
+            control.setEnabled(not root)
+        self._preset_combo.setEnabled(self._pending is None)
+        manual = self._pending is not None and self._pending.reason is not _PendingReason.WRITING
+        self._retry.setVisible(manual or self._service.scan_failed)
+        self._status.setToolTip(root)
+        if not root:
+            self._toggle.setText(lang.get("watch_folder_start", "Start Watching"))
+            self._status.clear()
+            return
+        self._toggle.setText(lang.get("watch_folder_stop", "Stop Watching"))
+        path = self._status.fontMetrics().elidedText(
+            root, Qt.TextElideMode.ElideMiddle, self.minimumWidth() - 60)
+        status = lang.get("watch_folder_watching", "Watching {path} — {n} processed").format(
+            path=path, n=self._count)
+        if self._service.scan_failed:
+            status += "\n" + lang.get("watch_folder_unavailable", "Could not watch this folder.")
+        if self._pending is not None:
+            waiting = f"{lang.get('jobs_pending', 'Pending')} {len(self._pending.paths)}"
+            if self._pending.reason is _PendingReason.SAVE_FAILED:
+                waiting = f"{lang.get('annotation_save_failed', 'Save failed')} — {waiting}"
+            status += f"\n{waiting}"
+        self._status.setText(status)
 
-    def closeEvent(self, event) -> None:  # noqa: N802 — Qt override
-        self._service.stop()
-        super().closeEvent(event)
+    def done(self, result: int) -> None:
+        """Stop importing on every dialog exit, including Escape."""
+        self._stop()
+        super().done(result)
 
 
 def open_watch_folder(viewer: GPUImageView) -> None:

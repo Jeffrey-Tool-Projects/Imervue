@@ -3725,9 +3725,18 @@ Flujo de trabajo (Workflow)
      - Graba, edita, depura y reproduce macros de acciones de valoración, favorito, etiqueta de
        color y etiqueta sobre las imágenes seleccionadas.
    * - ``Watched Folder``
-     - Mientras el diálogo está abierto, vigila una carpeta (incluidas las subcarpetas) y asigna un
-       predefinido de revelado elegido a cada imagen nueva que llega, para flujos de captura
-       conectada o de importación sin intervención.
+     - Elige una carpeta y un ajuste preestablecido. Si quieres incluir las subcarpetas, activa
+       esa opción antes de iniciar la vigilancia. Imervue omite las fotos que ya estaban en la
+       carpeta y guarda los ajustes de cada lote nuevo de una vez. El contador indica cuántas
+       fotos recibieron el ajuste. Si falla el guardado, soluciona el problema y pulsa
+       Reintentar. Imervue conserva el ajuste e incluye las fotos que hayan llegado después y
+       sigan en la carpeta. Cuando la carpeta vuelva a estar disponible, pulsa Reintentar para
+       analizarla. Los archivos vacíos o ilegibles siguen en espera. Las fotos ya procesadas se
+       mantienen intactas. Al detener la vigilancia o cerrar el diálogo se vacía la lista de
+       espera.
+       En Windows, Imervue espera si detecta que el archivo sigue abierto para escritura. Si
+       transfieres el archivo en varias etapas, usa una extensión temporal como ``.part`` y
+       cámbiala al terminar.
 
 Espacios de trabajo (Workspaces)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

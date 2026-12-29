@@ -8,7 +8,7 @@ unit-testable without any UI.
 """
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Set
 from copy import deepcopy
 from typing import Any
 
@@ -76,10 +76,12 @@ class DevelopPresetStore:
 
 def write_preset(
     recipe: Recipe, paths: Iterable[str], store: Any, *, merge: bool = False,
+    completed_identities: Set[str] = frozenset(),
 ) -> RecipeChanges:
-    """Write the preset and report accepted photos and their shared masters."""
+    """Write the preset, preserving completed masters on a native store retry."""
     if type(store) is RecipeStore:
-        return store.apply_preset_changes(paths, recipe, merge=merge)
+        return store.apply_preset_changes(paths, recipe, merge=merge,
+                                          completed_identities=completed_identities)
 
     snapshot = deepcopy(recipe)
     changes = RecipeChanges.for_preset(snapshot, merge)

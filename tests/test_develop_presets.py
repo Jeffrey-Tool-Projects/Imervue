@@ -293,6 +293,26 @@ def test_changes_report_only_accepted_master_keys_and_the_original_mask(store, p
     assert changes.merge_fields == ({"exposure"} if merge else None)
 
 
+def test_completed_master_is_resolved_by_the_same_sample_that_selects_writes(
+        store, photos, monkeypatch):
+    first, second, alias = photos
+    completed = store.identity_for(first)
+    store.set(completed, Recipe(exposure=.4))
+    samples = []
+
+    def observe(path):
+        samples.append(path)
+        return file_identities(path)
+
+    monkeypatch.setattr(store_module, "file_identities", observe)
+    changes = write_preset(Recipe(exposure=-1), [alias, second], store,
+                           completed_identities={completed})
+    assert samples == [str(alias), str(second)]
+    assert changes.already_applied == {str(alias)}
+    assert changes.paths == [str(second)] and changes.identities == {store.identity_for(second)}
+    assert store.get(completed) == Recipe(exposure=.4)
+
+
 def test_batch_skips_unreadable_entries_and_missing_photos(tmp_path, photos, batch, store):
     first, second, _ = photos
     key, _ = file_identities(first)

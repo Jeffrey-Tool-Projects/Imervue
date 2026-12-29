@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import os
 
+import pytest
+
 from _hidden_attr import hide, windows_only
 
 from Imervue.system.image_listing import first_image_path, list_images
@@ -47,6 +49,25 @@ def test_a_missing_folder_lists_nothing(tmp_path):
     missing = str(tmp_path / "nope")
     assert list_images(missing, _EXTS) == []
     assert list_images(missing, _EXTS, recursive=True) == []
+
+
+@pytest.mark.parametrize("recursive", [False, True])
+def test_incomplete_listing_can_report_the_failed_folder(tmp_path, monkeypatch, recursive):
+    _touch(tmp_path, "top.png", "sub/inside.png")
+    blocked = tmp_path / "sub" if recursive else tmp_path
+    scan = os.scandir
+
+    def deny(folder):
+        if os.fspath(folder) == str(blocked):
+            raise PermissionError(str(blocked))
+        return scan(folder)
+
+    monkeypatch.setattr(os, "scandir", deny)
+    errors = []
+    found = list_images(str(tmp_path), _EXTS, recursive=recursive, on_error=errors.append)
+    assert _names(found) == (["top.png"] if recursive else [])
+    assert [str(error) for error in errors] == [str(blocked)]
+    assert list_images(str(tmp_path), _EXTS, recursive=recursive) == found
 
 
 def test_should_stop_ends_a_recursive_walk_early(tmp_path):
