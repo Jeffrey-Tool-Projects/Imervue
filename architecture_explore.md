@@ -68,30 +68,30 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,055 | 208,261 |
+| `tests/` | 1,055 | 208,976 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 285 | 47,297 |
-| `Imervue/image/` | 157 | 17,076 |
+| `Imervue/gui/` | 285 | 47,497 |
+| `Imervue/image/` | 157 | 17,123 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,448 |
-| `Imervue/multi_language/` | 9 | 18,558 |
+| `Imervue/multi_language/` | 9 | 18,638 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,529 |
 | `Imervue/menu/` | 28 | 4,700 |
 | `Imervue/` 根層 | 17 | 2,250 |
 | `Imervue/plugin/` | 24 | 3,526 |
-| `Imervue/system/` | 42 | 4,704 |
+| `Imervue/system/` | 42 | 4,705 |
 | `Imervue/export/` | 8 | 1,036 |
 | `Imervue/user_settings/` | 11 | 1,336 |
 | `Imervue/sessions/` + `macros/` + `external/` | 8 | 800 |
 | `Imervue/video_edit/` | 18 | 3,783 |
-| `plugins/`（19 個外掛） | 94 | 17,206 |
+| `plugins/`（19 個外掛） | 94 | 17,255 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,206** | **412,501** |
+| **總計** | **2,206** | **413,593** |
 
-其中 `Imervue/` 套件本身 1037 檔 / 183,084 行。
+其中 `Imervue/` 套件本身 1037 檔 / 183,412 行。
 
-測試碼與產品碼比約 **1.04 : 1**（208,261 vs 200,290 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.04 : 1**（208,976 vs 200,667 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -266,7 +266,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `theme_controls.py` | 148 | 主題色的核取方塊、下拉、數字欄位與關閉鈕：`write_control_icons` 把線條圖示寫成 SVG 到 `user_data_dir()/theme`（檔名帶內容雜湊，已存在就不重寫），`themed_controls` 回傳接在主題 QSS 後的規則；資料夾寫不進去時記 log 並維持 Fusion 原樣 |
 | `ui_font.py` | 62 | 介面字型：Windows 上拉丁字用 Segoe UI、各語言配自己的 CJK 字型，啟動時（UI 縮放之前）把過小的系統字級提到 `BASE_POINT_SIZE`；切換語言時 `set_font_families` 只換字型不改字級；macOS / Linux 維持桌面字型 |
 | `best_effort.py` | 29 | `best_effort(step)`：不中斷呼叫端地執行一段收尾步驟，失敗時以 warning 帶 traceback 記錄（取代無聲的 `suppress(Exception)`） |
-| `qt_translations.py` | 60 | `install_qt_translations(app, language)`：依介面語言載入 PySide6 附帶的 `qtbase_<locale>.qm`，讓 Qt 內建字串（確定 / 取消、是 / 否、檔案對話框、分頁關閉提示）跟著翻譯；英文或外掛語言不裝 |
+| `qt_translations.py` | 61 | `install_qt_translations(app, language)`：依介面語言載入 PySide6 附帶的 `qtbase_<locale>.qm`，讓 Qt 內建字串（確定 / 取消、是 / 否、檔案對話框、分頁關閉提示）跟著翻譯；西班牙文外掛可使用 `qtbase_es`。英文及未對應的語言會卸下舊翻譯 |
 | `job_state.py` | 174 | 以鎖保護每項工作的成功、失敗與跳過紀錄。摘要和結束判定為 O(1)，已完成寫入的影片在後續清理時收到取消仍記為成功。 |
 | `first_run_language.py` | 39 | 第一次執行時依系統偏好的介面語言選內建語言（`language_for_locale`、`adopt_system_language`）；已存的選擇不動 |
 | `single_instance.py` | 102 | 單一執行個體：每位使用者一個本機 socket（`InstanceServer`），之後的啟動把路徑以一行 JSON 交給執行中的視窗（`send_to_running_instance`）；格式錯誤的行略過 |
@@ -311,11 +311,11 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `language_wrapper.py` | 161 | 單例 `language_wrapper`；`language_word_dict` 整個 session 是同一個物件，`reset_language()` 就地清空重填，快取它的 `self._lang` 在即時切換後也讀到新語言（外掛字串進來前先經 `translation_validation` 檢查、記錄問題，空字串或 `{placeholder}` 與英文不符的丟掉，改顯示內建文字）。內建 5 語言；`register_language()` 供外掛新增語言（重複註冊就地更新，作用中語言會重填），`merge_translations()` 供外掛補鍵（不覆寫既有鍵） |
-| `english.py` | 3651 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
-| `traditional_chinese.py` | 3608 | 繁體中文 |
-| `chinese.py` | 3608 | 簡體中文 |
-| `japanese.py` | 3623 | 日文 |
-| `korean.py` | 3628 | 韓文 |
+| `english.py` | 3667 | 英文字典（**正規來源**，其他語言以它為鍵集基準） |
+| `traditional_chinese.py` | 3624 | 繁體中文 |
+| `chinese.py` | 3624 | 簡體中文 |
+| `japanese.py` | 3639 | 日文 |
+| `korean.py` | 3644 | 韓文 |
 | `retranslation.py` | 123 | 即時換語言的純邏輯（`mnemonic_safe()` 讓選單／按鈕標籤的 `&` 照字面顯示，`translate_text` 也認得 `&&` 標籤）：`text_lookup()` 以同鍵建立「舊語言字串 → 新語言字串」對照（缺鍵回退英文），`translate_text()` 比對完全相同、前後空白、結尾冒號／省略號，以及「名稱: 值」的名稱部分 |
 | `translation_validation.py` | 156 | 字典進入 `LanguageWrapper` 前的驗證（缺鍵 / 空值 / placeholder；`register_language` 與 `merge_translations` 都會跑） |
 
@@ -378,16 +378,16 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_optional_effects.py` | 76 | Levels、channel mixer、gradient map、lens flare、film grain 共用 lazy import/decode/apply 政策；decode 錯誤仍向外傳遞。 |
 | `recipe_color_effects.py` | 76 | Split toning、LUT 與 threshold/posterize 各自的轉換及例外政策；保留 threshold 部分結果。 |
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
-| `recipe_file_identity.py` | 112 | 取檔案開頭、中間和結尾各 4 KB，保留現行與舊版內容鍵。以大小、修改時間和檔案識別碼核對最近 8,192 個路徑。開檔後核對來源，讀取內容時釋放快取鎖。 |
+| `recipe_file_identity.py` | 115 | 取檔案開頭、中間和結尾各 4 KB，保留現行與舊版內容鍵。以大小、修改時間和檔案識別碼核對最近 8,192 個路徑。開檔後核對來源，讀取內容時釋放快取鎖。另存具名預設集時在輸入名稱前和寫入前重新取樣。 |
 | `develop_preview.py` | 151 | Modify 的純 CPU 預覽：共享不變來源、快取完整幾何／低解析像素、縮放局部遮罩座標；全尺寸模式與 `Recipe.apply` 像素相同，每個具名階段之間檢查取消 |
-| `recipe_store.py` | 305 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。`apply_preset_changes` 另以 `RecipeChanges` 傳回主設定識別碼和合併欄位。重試時另列已處理過同一主設定的副本，保留後續手動編輯。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
+| `recipe_store.py` | 318 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。另存預設集時用 `get_for_preset` 依現行或舊版識別碼唯讀查詢，區分未編修與無法讀取。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。`apply_preset_changes` 另以 `RecipeChanges` 傳回主設定識別碼和合併欄位。重試時另列已處理過同一主設定的副本，保留後續手動編輯。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
 | `recipe_store_identity.py` | 93 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 與解碼查詢共用同一套舊版設定移轉流程 |
 | `recipe_store_persistence.py` | 134 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守。批次寫入失敗會清掉暫存檔、回報錯誤。逐張編輯遇到寫入錯誤時仍保留記憶體裡的更新；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
 | `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
 | `develop_backends.py` | 136 | CPU fallback reason 與 generation-specific provider leases，保留其他視窗 GPU registration |
 | `recipe_diff.py` | 63 | 兩個 recipe 的 diff 與選擇性合併 |
-| `develop_presets.py` | 111 | 管理具名顯影預設。讀取預設集時複製巢狀設定。`write_preset` 回傳獲接受的路徑、識別碼與合併欄位供畫面更新。監看重試可傳入已完成的識別碼，避免重寫。既有套用與合併函式回傳照片數，也能逐張寫入自訂的儲存介面。 |
+| `develop_presets.py` | 142 | 管理具名顯影預設。讀寫預設集時檢查裁切、曲線、調整值、圖層和遮罩容器。讀取時複製巢狀設定，保留原始可編修的數值。`write_preset` 回傳獲接受的路徑、識別碼與合併欄位供畫面更新。監看重試可傳入已完成的識別碼，避免重寫。既有套用與合併函式回傳照片數，也能逐張寫入自訂的儲存介面。 |
 
 #### 色調 / 顏色
 
@@ -662,7 +662,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-285 個檔、47,297 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+285 個檔、47,497 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -720,7 +720,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `control_tooltips_fields.py` | 84 | 畫布類別名稱對照提示、數值範圍／下拉／按鍵序列／文字欄位、標籤與停駐面板提示；不讀輸入值 |
 | `control_tooltips_views.py` | 47 | 分頁提示生成與改名追蹤（保留自訂分頁提示）、項目檢視列與表頭的顯示文字提示，保留模型 ToolTipRole |
 | `tooltip_text.py` | 165 | 多語言提示範本、`plain_label`（標籤：去 mnemonic）與 `plain_help`（說明文字：`&` 保留）、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
-| `live_language.py` | 274 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder |
+| `live_language.py` | 314 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder。顯影預設集的自訂名稱不翻譯。限制選單的最小寬度，滑鼠移入可看全名。工作流程選單仍會翻譯第一列的提示 |
 | `main_window_filter.py` | 282 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分，加上 Filter 選單的顏色／類型／分揀條件，`set_filter_condition`、`MENU_ONLY_CONDITIONS`）、套用並盡量保住目前圖片、狀態存回 |
 | `main_window_missing.py` | 309 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤。重試當前大圖或開啟縮圖牆指定的新檔，保留篩選與返回位置。若圖庫寫入失敗，顯示錯誤並保留原始列供重試。 |
 | `main_window_folders.py` | 440 | `MainWindowFoldersMixin` 將改名配對交給縮圖牆和大圖檢視器，取消已離開檔案的預載。輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整時保留大圖，若原圖離開清單則開啟鄰圖並同步清單。負責資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，由 GUI 執行緒的 `finish_read` 排除過期紀錄；資料夾工作階段改 `schedule_save()` 延後寫入 |
@@ -796,7 +796,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `settle_poll.py` | 58 | **有界重試**：視窗還在 settle 時反覆重跑佈局步驟（解決 `singleShot(0)` 跨不了 OS 視窗變更的問題）；`owner=` 讓鏈隨物件銷毀而停 |
 | `workspace_manager.py` | 158 | 具名工作區預設（幾何 + 佈局快照，含 Imervue / Modify 兩個分頁的 dock 版面） |
 | `query_search.py` | 41 | 查詢字串輸入 → 過濾縮圖牆 |
-| `photo_workflow_dialog.py` | 295 | 每視窗 modeless 搜尋→比較→挑片→既有顯影 preset→既有批次匯出；500 筆分頁、保留隱藏勾選／preset／回程，外部 DB 挑片同步，800px 來源比較。只通知檢視器更新已套用預設集的照片 |
+| `photo_workflow_dialog.py` | 318 | 每視窗 modeless 搜尋→比較→挑片→既有顯影 preset→既有批次匯出；500 筆分頁、保留隱藏勾選／preset／回程，外部 DB 挑片同步，800px 來源比較。只通知檢視器更新已套用預設集的照片。從選項資料取得預設集名稱，區分提示列和同名預設集 |
 | `background_jobs.py` | 159 | 跨視窗背景工作面板外殼：`job_registry()` 每個 QApplication 一份（存在 app 屬性）、`drain_background_jobs()`、`BackgroundJobsDialog`（取消／停止錄影、失敗重試、完整 JSON 報告、雙擊或「Open output」開啟成功輸出、開啟所在資料夾）與 `open_background_jobs()`；re-export `Job` / `JobRegistry` / `RetryFactory` |
 | `background_jobs_registry.py` | 174 | `Job` + `JobRegistry`：register 時 setParent(None) 持有執行緒直到 actual exit；`add_activity` 追蹤 GUI 持有的錄影 activity（取消即完成片段，完成訊號後才 settle）；100ms 輪詢 immutable summaries、cooperative cancel、failure-only 單次 retry、單張 completed results、Clear finished、結束時 drain |
 | `background_jobs_rows.py` | 105 | `JobRowsMixin`：工作摘要列（未 settle 的 terminal 顯示 finishing）、選取工作的 bounded 500 筆明細列（重建後保留選取的輸出列）與按鈕啟用狀態（activity 顯示 Stop） |
@@ -817,7 +817,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `filmic_tonemap_dialog.py`(128) · `tone_equalizer_dialog.py`(118) · `detail_equalizer_dialog.py`(113) ·
 `auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(122) · `clahe_dialog.py`(102) ·
 `defringe_dialog.py`(117) · `graduated_density_dialog.py`(135) · `soft_proof_dialog.py`(128) ·
-`develop_presets_dialog.py`(163) 批次套用與合併。儲存失敗時保留選取，顯示錯誤。 · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(183) 分割滑桿對照 ·
+`develop_presets_dialog.py`(249) 儲存前複查照片與目標預設集，確認覆寫時顯示原名、預設選「否」。重新命名時提示名稱重複。儲存後選取新名稱。批次套用與合併失敗時保留選取，顯示錯誤。 · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(183) 分割滑桿對照 ·
 `layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
@@ -864,7 +864,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 
 `preferences_dialog.py`(466) 偏好設定（分區塊捲動，搜尋欄與按鈕常駐，Ctrl+F 聚焦搜尋欄，單張照片評分或挑片後自動前進開關、主題選了即套用、取消還原；VRAM、UI 縮放、主題、瀏覽輔助、懸停預覽開關與延遲、RAW+JPEG 堆疊與剪貼簿自動標註（也在 Filter／File 選單）、重問已略過的確認問題） · `preferences_search.py`(56) 偏好設定搜尋：依標籤、勾選框、選項與說明文字隱藏不符的列，標題相符則整區保留 · `shortcut_settings_dialog.py`(528) 改綁已使用的快捷鍵前先確認，可搜尋動作與按鍵、每列「清除」解除綁定，唯讀列出檢視器內建按鍵並拒絕保留鍵（`FIXED_KEYS`、`reserved_key`） · `profiles_dialog.py`(208) 多帳號 ·
 `workspace_dialog.py`(235) File > Window Layouts… · `overwrite_journal_dialog.py`(168) File > Restore Overwritten Files…（還原／在資料夾中顯示／刪除副本，還原後重新載入檢視器）· `external_editors_settings.py`(151) · `recycle_bin_dialog.py`(543) 資源回收筒（`_PendingRow` 保留原操作、路徑和位置。還原、永久刪除與確認返回時核對待刪項目，若已變動則更新清單，照片分批還原和 Ctrl+Z 共用 `restore_images`。永久刪除先列出路徑，`_PurgeAction` 保留原位置和檔案紀錄，失敗或無法核對的項目回到待刪清單） ·
-`cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(241) 分批套用預設集，更新已存檔的照片，偵測到檔案仍在寫入時等候，儲存失敗可重試 · `macro_manager_dialog.py`(334) ·
+`cache_maintenance_dialog.py`(46) · `watch_folder_dialog.py`(292) 開始前檢查預設集，分批套用後更新照片。等候仍在寫入的檔案，儲存失敗可重試。預設集失效時可選擇其他預設集重試 · `macro_manager_dialog.py`(334) ·
 `dual_pane_dialog.py`(167) 雙窗格檔案管理 · `onboarding_dialog.py`(144) 首次導覽 · `whats_new_dialog.py`(143)
 
 ### 6.13 `Imervue/menu/`
@@ -1225,7 +1225,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 | 外掛 | 檔案/行數 | 功用 | 重量級相依 |
 | --- | --- | --- | --- |
 | `safety_review` | 27 / 5,094 | NSFW 偵測與馬賽克（僅生殖器與肛門，**絕不處理乳頭/胸部**）。含手動編輯器、YOLO 資料集匯出、fine-tune 腳本；對話框以 `_dialogs.py` 為對外匯入位置（擁有 Scan All 介面），其餘拆到 `_dialogs_common.py`（`_ensure_deps` 依賴閘門、時間／摘要格式、檢視器重載、`_WorkerHostMixin` 收尾）、`_dialogs_widgets.py`（模式／樣式／範圍／類別設定列與 `_SettingsDialogBase`）、`_dialogs_scan_run.py`（Scan All 鎖定、建 worker、進度與摘要 mixin）、`_dialogs_single.py`／`_dialogs_batch.py`（單張／批次對話框）；手動編輯器 `_manual_dialog.py`（對話框與 `_DetectWorker`）另拆 `_manual_dialog_canvas.py`（畫布狀態與繪製）、`_manual_dialog_input.py`（滑鼠／鍵盤編輯 mixin）、`_manual_dialog_actions.py`（資料集資料夾、YOLO 匯出與套用 mixin）；打碼幾何與繪製集中在 `_censor_core.py`，App 內偵測與凍結環境的 `_runner.py`（以同層檔案載入）共用；`_runner.py` 的 argv 解析在 `_runner_args.py`、批次逐張記帳（輸出路徑、形狀重試/降級、失敗資料夾與 `censor_failed.log`）在 `_runner_batch.py`，同樣以同層檔案載入並由 `_runner` 再匯出；`_workers.py` 留 App 內 `_SingleWorker` / `_BatchWorker` 並再匯出全部 worker 名稱，輸出/失敗路徑在 `_workers_paths.py`，凍結環境的子行程 worker（固定 argv、無 shell，讀 stdout 協定）在 `_workers_subprocess.py`；NudeNet 偵測器一律包成 `_AnyPathDetector`（先 `np.fromfile` + `cv2.imdecode` 解碼再交給它，Windows 上路徑含非 ASCII 字元也讀得到）；存檔一律走 `_censor_core._save_as`（`.tmp` + `os.replace`，覆寫原檔模式失敗也不毀原圖） | nudenet, ultralytics, huggingface_hub |
-| `spanish_translation` | 3 / 2,393 | 西班牙文語言外掛，透過 `register_languages()` 註冊。涵蓋照片清單、檔案重新定位與載入問題面板。 | — |
+| `spanish_translation` | 3 / 2,442 | 西班牙文語言外掛，透過 `register_languages()` 註冊。涵蓋照片清單、檔案重新定位、載入問題、監看資料夾與預設集管理。 | — |
 | `pet_integrations` | 9 / 1,736 | 桌面寵物整合（OBS 事件、Twitch 聊天關鍵字〔`=hi` 整則、`!dance*` 開頭、`/re/` 正規式，經主程式 `desktop_pet.command_parser`〕、本機 webhook `127.0.0.1:9876/trigger`、Windows 通知），也是寵物外掛的範例：`on_pet_created` 把四個 `IntegrationController` 交給寵物（`add_integration`）並恢復存成開啟的；外掛選單的核取項目（缺套件先 `ensure_dependencies`）與設定對話框；卸載時 `remove_integration` | obs-websocket-py、winrt（首次使用時安裝） |
 | `ai_background_remover` | 5 / 1,004 | rembg (U²-Net) 去背，單張 + 批次，凍結環境走子行程（`_rembg_runner.py`，stdout `PROGRESS:` / `OK:` / `BATCH_OK:` / `ERROR:` 協定；成功與失敗路徑均以 `finally` 回收子行程）。`ai_background_remover.py` 是外掛本體（選單 / 右鍵 hook、凍結環境偵測、`ensure_dependencies`）並 re-export 其餘名稱；`ai_background_remover_workers.py` 擁有 runner / `models/` 路徑與 `U2NET_HOME`，放子行程與行程內兩組 worker；`ai_background_remover_dialogs.py` 是單張 / 批次對話框與模型清單 | rembg, onnxruntime |
 | `ai_object_remove` | 4 / 842 | 點選物件 → 洪水填色遮罩（主程式有 `Imervue.native` 時走 `flood_fill4`）→ 擴散修補；另有 SAM ONNX point-prompt 路徑 | onnxruntime (SAM) |
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,055 個 Python 檔、208,261 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,055 個 Python 檔、208,976 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |
@@ -1540,6 +1540,8 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 
 介面字串在建構時以 `language_word_dict.get(key)` 取值後只留下字串，不留鍵，所以 `gui/live_language.switch_language()` 反向操作：以舊、新語言同鍵的字串建對照表（`multi_language/retranslation.py`），走訪所有頂層視窗替換看得到的文字。要讓新 UI 自動跟著換：文字直接用字典值（可加結尾冒號／省略號，或 `"名稱: 值"`）；動態文字在需要時才讀 `language_word_dict`。`language_word_dict` 是同一個物件、內容就地重填，所以快取 `self._lang = language_wrapper.language_word_dict` 沒問題，但**不可**快取某語言自己的字典（`english_word_dict` 等）當作作用中字典，也不可以舊字串當查找鍵（例如 `{lang[k]: ...}` 再拿 `currentText()` 查）。組合字串（多個翻譯片段拼接）在下次刷新前維持舊語言；開著的對話框裡 `QTextBrowser` 的長文也一樣。
 
+使用者輸入的預設集名稱可能剛好是「刪除」或翻譯後的提示文字。清單用 `preserve_item_names()` 保留自訂名稱。下拉選單用 `UserNameComboBox`，可指定自訂名稱的起始列。照片工作流程根據 `currentData()` 取得名稱，提示列的值為空字串。
+
 ### 10.22 清單排序與檔案讀取
 
 `ImageListModel` 在 GUI 執行緒管理列、選取和表頭。只有按解析度、檔案大小或修改時間排序時，才會讀取畫面外尚缺的資料。每個模型同時只派一個排序工作，工作只接收路徑和取消通知。改變升降方向會沿用同一批讀取。換欄位、改寫檔案或更換資料夾後，舊結果無法改動目前的列。
@@ -1564,7 +1566,7 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 
 ## 12. 架構注意事項與已知陷阱
 
-不同照片可能沿用相同的路徑、大小與修改時間。檔案系統回報的識別碼不同時，舊縮圖會使用另一個快取鍵。若識別碼無法取得或維持不變，僅靠這些檔案屬性仍可能漏判覆寫。
+不同照片可能沿用相同的路徑、大小與修改時間。檔案系統回報的識別碼不同時，舊縮圖會使用另一個快取鍵。若識別碼無法取得或維持不變，僅靠這些檔案屬性仍可能漏判覆寫。另存顯影預設集時會重新取樣，比對使用者確認前後的照片。若檔案屬性相同，差異又在取樣範圍之外，仍可能無法辨識。
 
 PSD 無法保留遮罩等編輯。存檔前由 `psd_loses_edits` 判斷，若有損失，提供原生另存或只匯出副本。匯出副本必須保留原生文件路徑與修改標記。
 

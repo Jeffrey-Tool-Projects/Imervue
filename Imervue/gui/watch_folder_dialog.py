@@ -13,10 +13,9 @@ from enum import Enum, auto
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, QSignalBlocker, Qt, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDialog,
     QFileDialog,
     QHBoxLayout,
@@ -28,6 +27,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
 from Imervue.gui.dialog_rows import folder_picker_row
+from Imervue.gui.live_language import UserNameComboBox
 from Imervue.image.develop_presets import DevelopPresetStore, write_preset
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import RecipeChanges, recipe_store
@@ -43,6 +43,7 @@ _WRITER_CHECK_MS = 500
 
 
 class _PendingReason(Enum):
+    PRESET_MISSING = auto()
     WRITING = auto()
     SAVE_FAILED = auto()
     SCAN_FAILED = auto()
@@ -50,7 +51,7 @@ class _PendingReason(Enum):
 
 @dataclass
 class _PendingBatch:
-    recipe: Recipe
+    recipe: Recipe | None
     paths: set[str]
     completed: frozenset[str]
     reason: _PendingReason
@@ -89,6 +90,8 @@ class WatchFolderDialog(QDialog):
         self.setWindowTitle(lang.get("watch_folder_title", "Watched Folder"))
         self.setMinimumWidth(460)
         self._build_ui(lang)
+        self._preset_combo.currentIndexChanged.connect(self._update_status)
+        self._update_status()
 
     def _build_ui(self, lang: dict) -> None:
         folder_row, self._folder_edit = folder_picker_row(
@@ -97,7 +100,7 @@ class WatchFolderDialog(QDialog):
         self._scope = [folder_row.itemAt(i).widget() for i in range(folder_row.count())]
         self._scope.append(self._recursive)
 
-        self._preset_combo = QComboBox()
+        self._preset_combo = UserNameComboBox()
         self._preset_combo.addItems(self._preset_store.names())
 
         self._toggle = QPushButton(lang.get("watch_folder_start", "Start Watching"))
@@ -126,9 +129,26 @@ class WatchFolderDialog(QDialog):
         if folder:
             self._folder_edit.setText(folder)
 
+    def _selected_preset(self) -> Recipe | None:
+        name = self._preset_combo.currentText()
+        return self._preset_store.get(name) if name.strip() else None
+
+    def _refresh_choices(self) -> None:
+        name = self._preset_combo.currentText()
+        names = self._preset_store.names()
+        with QSignalBlocker(self._preset_combo):
+            self._preset_combo.clear()
+            self._preset_combo.addItems(names)
+            self._preset_combo.setCurrentIndex(names.index(name) if name in names else -1)
+            self._preset_combo.refresh_name_tip()
+
     def _toggle_watching(self) -> None:
         if self._service.root:
             self._stop()
+            return
+        if self._selected_preset() is None:
+            self._refresh_choices()
+            self._update_status()
             return
         root = self._folder_edit.text().strip()
         if self._service.start(root, recursive=self._recursive.isChecked()):
@@ -149,15 +169,31 @@ class WatchFolderDialog(QDialog):
             self._pending.paths.update(paths)
             self._update_status()
             return
-        recipe = self._preset_store.get(self._preset_combo.currentText())
-        if recipe is not None:
-            self._apply(recipe, paths)
+        recipe = self._selected_preset()
+        if recipe is None:
+            self._pending = _PendingBatch(
+                None, set(paths), frozenset(), _PendingReason.PRESET_MISSING)
+            self._refresh_choices()
+            self._update_status()
+            return
+        self._apply(recipe, paths)
 
     def _retry_pending(self) -> None:
         pending = self._pending
         current = self._service.recheck()
-        if current is not None and pending is not None and self._pending is pending:
-            self._apply(pending.recipe, sorted(pending.paths & current), pending.completed)
+        if current is None or pending is None or self._pending is not pending:
+            return
+        pending.paths.intersection_update(current)
+        if not pending.paths:
+            self._pending = None
+            self._update_status()
+            return
+        recipe = pending.recipe if pending.recipe is not None else self._selected_preset()
+        if recipe is None:
+            self._refresh_choices()
+            self._update_status()
+            return
+        self._apply(recipe, sorted(pending.paths), pending.completed)
 
     def _on_scan_status_changed(self) -> None:
         pending = self._pending
@@ -209,14 +245,21 @@ class WatchFolderDialog(QDialog):
         root = self._service.root
         for control in self._scope:
             control.setEnabled(not root)
-        self._preset_combo.setEnabled(self._pending is None)
-        manual = self._pending is not None and self._pending.reason is not _PendingReason.WRITING
+        pending = self._pending
+        missing = pending is not None and pending.reason is _PendingReason.PRESET_MISSING
+        self._preset_combo.setEnabled(pending is None or missing)
+        manual = pending is not None and pending.reason is not _PendingReason.WRITING
         self._retry.setVisible(manual or self._service.scan_failed)
         self._status.setToolTip(root)
         if not root:
             self._toggle.setText(lang.get("watch_folder_start", "Start Watching"))
-            self._status.clear()
+            ready = self._selected_preset() is not None
+            self._toggle.setEnabled(ready)
+            self._status.setText("" if ready else lang.get(
+                "watch_folder_preset_required",
+                "Save a preset in Develop Presets or select a valid preset before starting."))
             return
+        self._toggle.setEnabled(True)
         self._toggle.setText(lang.get("watch_folder_stop", "Stop Watching"))
         path = self._status.fontMetrics().elidedText(
             root, Qt.TextElideMode.ElideMiddle, self.minimumWidth() - 60)
@@ -224,12 +267,20 @@ class WatchFolderDialog(QDialog):
             path=path, n=self._count)
         if self._service.scan_failed:
             status += "\n" + lang.get("watch_folder_unavailable", "Could not watch this folder.")
-        if self._pending is not None:
-            waiting = f"{lang.get('jobs_pending', 'Pending')} {len(self._pending.paths)}"
-            if self._pending.reason is _PendingReason.SAVE_FAILED:
+        if pending is not None:
+            waiting = f"{lang.get('jobs_pending', 'Pending')} {len(pending.paths)}"
+            if pending.reason is _PendingReason.SAVE_FAILED:
                 waiting = f"{lang.get('annotation_save_failed', 'Save failed')} — {waiting}"
+            elif missing:
+                waiting += "\n" + lang.get(
+                    "watch_folder_preset_missing", "Select a valid preset and click Retry.")
             status += f"\n{waiting}"
         self._status.setText(status)
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.LanguageChange and self._service.root:
+            self._update_status()
 
     def done(self, result: int) -> None:
         """Stop importing on every dialog exit, including Escape."""

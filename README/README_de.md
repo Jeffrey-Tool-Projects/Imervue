@@ -135,6 +135,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 
 - Belichtung, Weißabgleich, Tonwertbereiche, Tonwertkurve, `.cube`-LUTs, Split-Toning, lokale Masken und Ebenen werden als Rezept zum Foto gespeichert, sodass Sie sie jederzeit ändern oder zurücksetzen können
 - Eine Vorgabe auf die Auswahl anwenden oder nur ihre aktiven Einstellungen übernehmen. Kachelansicht und Filmstreifen zeigen die Änderungen
+- Vorgaben speichern und umbenennen. Vor dem Überschreiben einer gleichnamigen Vorgabe fragt Imervue nach
 - Neue Fotos in einem überwachten Ordner gruppenweise mit einer Vorgabe bearbeiten. Unterordner lassen sich einbeziehen
 - Healing-Brush, Klonstempel, Objektivkorrektur, Rauschreduktion, HDR-Merge, Panorama und Focus-Stacking speichern eine neue Datei
 - **Overwrite original** fragt vorher nach, und **File > Restore Overwritten Files…** holt die frühere Fassung zurück

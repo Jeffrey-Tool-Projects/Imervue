@@ -135,6 +135,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 - Exposição, balanço de branco, faixas tonais, curva de tons, LUTs `.cube`, tonalização dividida, máscaras locais e camadas ficam guardados como uma receita da foto, então você pode mudá-los ou redefini-los a qualquer momento
 - Aplique uma predefinição à seleção ou combine apenas os ajustes ativos. As miniaturas e a tira de fotos mostram as alterações
+- Salve e renomeie predefinições. O Imervue pede confirmação antes de substituir uma predefinição com o mesmo nome
 - Monitore uma pasta e aplique uma predefinição a cada lote de fotos novas. Você pode incluir as subpastas
 - Pincel de cura, carimbo de clonagem, correção de lente, redução de ruído, mesclagem HDR, panorama e empilhamento de foco salvam um novo arquivo
 - **Overwrite original** pergunta antes, e **File > Restore Overwritten Files…** traz de volta a versão anterior

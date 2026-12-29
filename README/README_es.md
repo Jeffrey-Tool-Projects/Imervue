@@ -135,6 +135,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 - La exposición, el balance de blancos, las regiones tonales, la curva tonal, las LUT `.cube`, el tono dividido, las máscaras locales y las capas se guardan como una receta de la foto, así que puedes cambiarlos o restablecerlos en cualquier momento
 - Aplica un ajuste preestablecido a la selección o combina solo sus ajustes activos. Los cambios se ven en el mosaico y en la tira de imágenes
+- Guarda tus ajustes preestablecidos y cámbiales el nombre. Imervue pide confirmación antes de sustituir uno del mismo nombre
 - Aplica un ajuste preestablecido a cada lote de fotos nuevas de una carpeta. Puedes incluir las subcarpetas
 - El pincel corrector, el sello de clonar, la corrección de lente, la reducción de ruido, la fusión HDR, las panorámicas y el apilado de foco guardan un archivo nuevo
 - **Overwrite original** pregunta antes, y **File > Restore Overwritten Files…** recupera la versión anterior

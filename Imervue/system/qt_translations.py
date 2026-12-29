@@ -27,6 +27,7 @@ _QT_LOCALES: dict[str, str] = {
     "Chinese": "zh_CN",
     "Japanese": "ja",
     "Korean": "ko",
+    "Spanish": "es",
 }
 _TRANSLATOR_NAME = "imervue_qtbase"
 

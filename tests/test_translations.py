@@ -13,6 +13,8 @@ from Imervue.multi_language.traditional_chinese import traditional_chinese_word_
 from Imervue.multi_language.chinese import chinese_word_dict
 from Imervue.multi_language.japanese import japanese_word_dict
 from Imervue.multi_language.korean import korean_word_dict
+from Imervue.multi_language.translation_validation import extract_placeholders
+from plugins.spanish_translation.spanish import spanish_word_dict
 
 
 _ALL_LANGS = {
@@ -21,6 +23,30 @@ _ALL_LANGS = {
     "japanese": japanese_word_dict,
     "korean": korean_word_dict,
 }
+
+
+def test_watch_and_develop_presets_are_localized():
+    prefixes = ("develop_preset", "watch_folder_", "photo_workflow")
+    keys = {key for key in english_word_dict if key.startswith(prefixes)}
+    keys.update({
+        "workspace_rename", "workspace_delete", "paint_brush_presets_overwrite_confirm",
+        "paint_brush_presets_rename_title", "paint_brush_presets_rename_label",
+        "paint_brush_presets_save_label", "duplicate_source", "duplicate_recursive",
+        "batch_convert_browse", "annotation_save_failed", "jobs_pending", "image_issues_retry",
+        "extra_tip_watch_folder_title",
+    })
+    for words in (*_ALL_LANGS.values(), spanish_word_dict):
+        assert not {key for key in keys if words[key] == english_word_dict[key]}
+    for key in keys:
+        expected = extract_placeholders(english_word_dict[key])
+        assert extract_placeholders(spanish_word_dict[key]) == expected, key
+    for words in (*_ALL_LANGS.values(), spanish_word_dict, english_word_dict):
+        tip = words["extra_tip_watch_folder_title"]
+        assert words["image_issues_retry"] in tip and not tip.endswith("…")
+        assert words["image_issues_retry"] in words["watch_folder_preset_missing"]
+        assert "11" in words["develop_preset_applied"].format(count=11)
+        assert "11" in words["develop_preset_merged"].format(count=11)
+        assert "Night" in words["develop_preset_rename_conflict"].format(name="Night")
 
 
 class TestTranslationCompleteness:

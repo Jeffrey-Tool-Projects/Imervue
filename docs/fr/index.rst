@@ -3422,14 +3422,24 @@ Sous-menu Develop (Non-Destructive)
      - Affiche l'image courante sans et avec sa recette de développement dans une seule vue,
        séparées par un séparateur déplaçable.
    * - ``Develop Presets…``
-     - Enregistrez les réglages de la photo actuelle sous un nom. Vous pouvez appliquer le
-       préréglage complet à une photo ou à la sélection, ou fusionner uniquement ses réglages
-       actifs. Par exemple, la fusion d’un préréglage qui agit uniquement sur l’exposition
-       préserve le recadrage de chaque photo. Imervue ignore les photos illisibles et enregistre
-       le lot en une seule fois. En cas d’échec, vos réglages et votre sélection sont conservés
-       pour une nouvelle tentative. Les vignettes et le film fixe reflètent aussi les
-       modifications des copies qui partagent les mêmes réglages. La fusion conserve les valeurs
-       non enregistrées des curseurs que le préréglage ne modifie pas.
+     - Enregistrez les réglages de la photo actuelle sous un nom. Si le nom existe déjà, Imervue
+       demande confirmation avant de remplacer le préréglage. Choisissez Non pour conserver les
+       réglages existants. Pour renommer un préréglage, utilisez un nom libre. Le préréglage
+       enregistré ou renommé reste sélectionné. Vous pouvez appliquer le préréglage complet à une
+       photo ou à la sélection, ou fusionner uniquement ses réglages actifs. Par exemple, la
+       fusion d’un préréglage qui agit uniquement sur l’exposition préserve le recadrage de
+       chaque photo. Imervue ignore les photos illisibles et enregistre le lot en une seule fois.
+       En cas d’échec, vos réglages et votre sélection sont conservés pour une nouvelle
+       tentative. Les vignettes et le film fixe reflètent aussi les modifications des copies qui
+       partagent les mêmes réglages. La fusion conserve les valeurs non enregistrées des curseurs
+       que le préréglage ne modifie pas.
+       Les noms et la sélection restent inchangés quand vous changez de langue, même si un nom
+       correspond au texte d’un bouton ou d’une invite.
+
+       Si Imervue détecte une modification de la photo ou du préréglage pendant la
+       confirmation, ou ne peut pas lire les réglages de la photo, le préréglage reste intact.
+       Vérifiez la photo et le préréglage avant de réessayer. Si un préréglage est illisible,
+       choisissez-en un autre.
    * - ``Tone Curve``
      - Modifie une courbe RGB principale et des courbes rouge, verte et bleue séparées sur un
        histogramme (cliquez pour ajouter un point, faites-le glisser pour le déplacer, clic droit
@@ -3780,15 +3790,17 @@ Sous-menu Workflow
      - Enregistre, modifie, nettoie et rejoue des macros d'actions de note, de favori,
        d'étiquette de couleur et d'étiquette sur les images sélectionnées.
    * - ``Watched Folder``
-     - Sélectionnez un dossier et un préréglage. Si vous souhaitez inclure les sous-dossiers,
-       cochez cette option avant de démarrer la surveillance. Imervue ignore les photos déjà
-       présentes et enregistre les réglages de chaque nouveau lot en une fois. Le compteur
-       indique le nombre de photos auxquelles le préréglage a été appliqué. Si l’enregistrement
-       échoue, corrigez le problème puis réessayez. Imervue conserve le préréglage et inclut les
-       photos arrivées depuis qui sont encore dans le dossier. Dès que le dossier redevient
-       accessible, vous pouvez relancer l’analyse. Les fichiers vides ou illisibles restent en
-       attente. Les photos déjà traitées restent inchangées. Arrêter la surveillance ou fermer la
-       fenêtre vide la liste d’attente.
+     - Sélectionnez un dossier et un préréglage. Si la liste est vide, enregistrez d’abord un
+       préréglage. Si le préréglage choisi devient indisponible pendant la surveillance,
+       sélectionnez-en un autre et cliquez sur Réessayer pour traiter les photos en attente. Si
+       vous souhaitez inclure les sous-dossiers, cochez cette option avant de démarrer la
+       surveillance. Imervue ignore les photos déjà présentes et enregistre les réglages de
+       chaque nouveau lot en une fois. Le compteur indique le nombre de photos auxquelles le
+       préréglage a été appliqué. Si l’enregistrement échoue, corrigez le problème puis
+       réessayez. Imervue conserve le préréglage et inclut les photos arrivées depuis qui sont
+       encore dans le dossier. Dès que le dossier redevient accessible, vous pouvez relancer
+       l’analyse. Les fichiers vides ou illisibles restent en attente. Les photos déjà traitées
+       restent inchangées. Arrêter la surveillance ou fermer la fenêtre vide la liste d’attente.
        Sous Windows, Imervue attend si le fichier est encore ouvert en écriture. Pour un
        transfert en plusieurs étapes, utilisez une extension temporaire comme ``.part`` et
        renommez le fichier une fois le transfert terminé.

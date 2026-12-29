@@ -10,13 +10,16 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Set
 from copy import deepcopy
+from math import isfinite
 from typing import Any
 
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_diff import selective_merge
 from Imervue.image.recipe_store import RecipeChanges, RecipeStore
+from Imervue.image.recipe_values import ADVANCED_SLIDERS, CLASSIC_SLIDERS, CURVES
 
 PRESETS_KEY = "develop_presets"
+_PRESET_DATA_ERRORS = (TypeError, ValueError, LookupError, OverflowError)
 
 
 class DevelopPresetStore:
@@ -42,22 +45,50 @@ class DevelopPresetStore:
         """Preset names, sorted for a stable list order."""
         return sorted(self._table())
 
+    def snapshot(self, name: str) -> tuple[bool, object]:
+        """Capture one named entry for confirmation, including an unreadable or null value."""
+        table = self._table()
+        return name in table, deepcopy(table.get(name))
+
     def save(self, name: str, recipe: Recipe) -> bool:
-        """Store *recipe* under *name* (overwriting). Empty names are rejected."""
+        """Replace a named preset only if its saved form can be read and used."""
         name = (name or "").strip()
         if not name:
             return False
-        self._table()[name] = recipe.to_dict()
+        try:
+            data = recipe.to_dict()
+        except _PRESET_DATA_ERRORS:
+            return False
+        if self._decode(data) is None:
+            return False
+        self._table()[name] = data
         return True
 
     def get(self, name: str) -> Recipe | None:
-        """Return the preset's recipe, or None if absent / unreadable."""
-        data = self._table().get(name)
+        """Return the original editable recipe, or None if missing or unusable."""
+        return self._decode(self._table().get(name))
+
+    @staticmethod
+    def _decode(data: object) -> Recipe | None:
         if not isinstance(data, dict):
             return None
         try:
-            return Recipe.from_stored_dict(data)
-        except (TypeError, ValueError, KeyError):
+            recipe = Recipe.from_stored_dict(data)
+            if recipe.crop is not None and len(recipe.crop) != 4:
+                return None
+            for field in (*CLASSIC_SLIDERS, *ADVANCED_SLIDERS, "rotate_steps", "lut_intensity"):
+                value = getattr(recipe, field)
+                if isinstance(value, bool) or not isfinite(value):
+                    return None
+            for field in CURVES:
+                points = getattr(recipe, field)
+                if any(not isfinite(x) or not isfinite(y) for x, y in points):
+                    return None
+            for key in ("layers", "masks"):
+                if key in recipe.extra and not isinstance(recipe.extra[key], list):
+                    return None
+            return recipe
+        except _PRESET_DATA_ERRORS:
             return None
 
     def delete(self, name: str) -> bool:

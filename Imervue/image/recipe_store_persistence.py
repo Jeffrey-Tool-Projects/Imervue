@@ -19,7 +19,7 @@ logger = logging.getLogger("Imervue.recipe_store")
 
 # What ``Recipe.from_dict`` raises on malformed stored data: wrong types
 # (``int(None)``, a non-mapping ``extra``), unparsable numbers, short curve points.
-_RECIPE_DECODE_ERRORS = (TypeError, ValueError, IndexError)
+_RECIPE_DECODE_ERRORS = (TypeError, ValueError, IndexError, KeyError, OverflowError)
 
 
 class RecipeStorePersistenceMixin:

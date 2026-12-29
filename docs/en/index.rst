@@ -3283,13 +3283,21 @@ Develop (Non-Destructive)
      - Shows the current image without and with its develop recipe in one view, split by a draggable
        divider.
    * - ``Develop Presets…``
-     - Save the current photo’s settings as a named preset. Apply the whole preset to a photo or
+     - Save the current photo’s settings as a named preset. Imervue asks before replacing a
+       preset with the same name. Choose No to keep the original. When renaming a preset, choose an unused
+       name. The saved or renamed preset stays selected. Apply the whole preset to a photo or
        selection, or merge only its active adjustments. For example, merging an exposure-only
        preset preserves each photo’s crop. Imervue saves the batch once and skips photos it
        cannot read. If the save fails, your previous settings and selection stay in place so you
        can try again. As you browse, the wall and filmstrip also update copies that share the
        same settings. Merging preserves pending slider changes for adjustments the preset leaves
        alone.
+       Switching languages keeps your preset names and selection, even if a name matches a button
+       or prompt.
+
+       If Imervue detects a change to the photo or preset during confirmation, or cannot read
+       the photo’s adjustments, it stops without replacing the preset. Check the photo and
+       preset before trying again. If a preset cannot be read, select another one.
    * - ``Tone Curve``
      - Edits a master RGB curve and separate red, green and blue curves over a histogram (click to
        add, drag to move, right-click to remove a point); stored in the recipe.
@@ -3598,12 +3606,16 @@ Workflow
      - Records, edits, cleans up and replays macros of rating, favourite, colour-label and tag
        actions on the selected images.
    * - ``Watched Folder``
-     - Choose a folder and a preset. Select Include subfolders if needed, then start watching.
-       Imervue skips existing photos and saves each group of arrivals once. The count includes
-       only photos that received the preset. If a scan or save fails, click Retry after fixing
-       the problem. Empty or unreadable files stay in the queue. A retry applies the same preset
-       to waiting photos and later arrivals still present, skipping completed photos. Stopping or
-       closing the dialog clears the queue.
+     - Choose a folder and a preset. If the list is empty, save a preset in ``Develop Presets…``
+       first. Select Include subfolders if needed, then start watching. Imervue skips existing
+       photos and saves each group of arrivals once. The count includes only photos that received
+       the preset. Empty or unreadable files stay in the queue.
+
+       If the selected preset becomes unavailable, choose another one and click Retry. After a
+       scan or save error, fix the problem and click Retry to use the same preset. Imervue
+       processes waiting photos and later arrivals still in the folder, skipping completed photos.
+       Stopping or closing the dialog clears the queue.
+
        On Windows, Imervue waits when it detects a file open for writing. For transfers in
        several steps, use a temporary extension such as ``.part`` and rename the file when the
        transfer finishes.

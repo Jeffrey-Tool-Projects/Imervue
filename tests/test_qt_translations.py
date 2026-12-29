@@ -25,7 +25,8 @@ def _installed(app) -> list[QTranslator]:
     ("Japanese", "ja"),
     ("Korean", "ko"),
     ("English", None),
-    ("Spanish", None),   # a plugin language Qt ships no catalogue for
+    ("Spanish", "es"),
+    ("Klingon", None),
     ("", None),
 ])
 def test_qt_locale_for(language, locale):
@@ -40,6 +41,18 @@ def test_traditional_chinese_translates_qt_buttons(app):
         assert QCoreApplication.translate("CloseButton", "Close Tab") == "關閉分頁"
     finally:
         box.deleteLater()
+
+
+def test_spanish_confirmation_buttons_switch_back_to_english(app):
+    buttons = QDialogButtonBox.StandardButton
+    for language, expected in [("Spanish", ["Sí", "Cancelar"]), ("English", ["Yes", "Cancel"])]:
+        install_qt_translations(app, language)
+        box = QDialogButtonBox(buttons.Yes | buttons.Cancel)
+        try:
+            labels = [box.button(b).text().replace("&", "") for b in (buttons.Yes, buttons.Cancel)]
+            assert labels == expected
+        finally:
+            box.deleteLater()
 
 
 @pytest.mark.parametrize("language", ["Chinese", "Japanese", "Korean"])

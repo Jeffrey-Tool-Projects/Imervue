@@ -56,20 +56,23 @@ def file_identities(path: str | Path) -> tuple[str, str]:
         return "", ""
 
 
-def observed_file_identities(path: str | Path) -> tuple[tuple[str, str], os.stat_result | None]:
-    """Pair the content keys with this lookup's stat, including on a cache hit."""
+def observed_file_identities(
+    path: str | Path, *, refresh: bool = False,
+) -> tuple[tuple[str, str], os.stat_result | None]:
+    """Pair content keys with their stat. Refresh resamples even when metadata is unchanged."""
     p = Path(path)
     try:
         st = p.stat()
     except OSError:
         return ("", ""), None
     key = str(p)
-    version = _file_version(st)
-    with _CACHE_LOCK:
-        cached = _IDENTITY_CACHE.get(key)
-        if cached is not None and cached[0] == version:
-            _IDENTITY_CACHE.move_to_end(key)
-            return cached[1], st
+    if not refresh:
+        version = _file_version(st)
+        with _CACHE_LOCK:
+            cached = _IDENTITY_CACHE.get(key)
+            if cached is not None and cached[0] == version:
+                _IDENTITY_CACHE.move_to_end(key)
+                return cached[1], st
     try:
         (head, middle, tail), st = _identity_chunks(p, st)
     except OSError:

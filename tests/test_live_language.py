@@ -168,6 +168,63 @@ def test_switch_retranslates_an_open_window_and_back(qapp):
         window.deleteLater()
 
 
+def test_language_switch_preserves_custom_preset_names_and_selection(qapp, monkeypatch):
+    from Imervue.gui.develop_presets_dialog import DevelopPresetsDialog
+    from Imervue.gui.watch_folder_dialog import WatchFolderDialog
+
+    names = ["Delete", "刪除"]
+    monkeypatch.setitem(user_setting_dict, "develop_presets", {
+        names[0]: {"exposure": -1}, names[1]: {"exposure": 0.9},
+    })
+    develop = DevelopPresetsDialog(None)
+    watch = WatchFolderDialog(None)
+    try:
+        listing, combo = develop._list, watch._preset_combo
+        listing.setCurrentRow(0)
+        for widget in (listing, combo):
+            widget.setToolTip(EN[6])
+        assert switch_language("Traditional_Chinese")
+        assert listing.toolTip() == combo.toolTip() == ZH[6]
+        assert develop.windowTitle() == "顯影預設集"
+        assert [listing.item(i).text() for i in range(listing.count())] == names
+        assert [combo.itemText(i) for i in range(combo.count())] == names
+        assert develop._selected_recipe().exposure == -1
+        assert watch._preset_store.get(combo.currentText()).exposure == -1
+    finally:
+        develop.deleteLater()
+        watch.deleteLater()
+
+
+def test_switch_updates_active_watch_and_pending_status_without_scanning(
+        qapp, tmp_path, monkeypatch, pump_until):
+    from Imervue.gui.watch_folder_dialog import WatchFolderDialog
+
+    monkeypatch.setitem(user_setting_dict, "develop_presets", {"Warm": {"exposure": 1}})
+    watch = WatchFolderDialog(None)
+    watch.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    service = watch._service
+    monkeypatch.setattr(service, "_start_observer", lambda _: True)
+    try:
+        watch._folder_edit.setText(str(tmp_path))
+        watch.show()
+        watch._toggle.click()
+        (tmp_path / "waiting.png").touch()
+        service.recheck()
+        pending, generation = watch._pending, service._generation
+        assert pending is not None and watch._retry.isVisible()
+        monkeypatch.setattr(service, "_snapshot", lambda _: pytest.fail("unexpected rescan"))
+        assert switch_language("Traditional_Chinese")
+        zh = traditional_chinese_word_dict
+        assert pump_until(lambda: zh["annotation_save_failed"] in watch._status.text())
+        assert "監看中" in watch._status.text() and zh["jobs_pending"] in watch._status.text()
+        assert watch._retry.text() == zh["image_issues_retry"]
+        assert watch._pending is pending and service._generation == generation
+        assert service.root == str(tmp_path) and not watch._preset_combo.isEnabled()
+    finally:
+        watch.close()
+        watch.deleteLater()
+
+
 def test_switch_to_the_active_language_changes_nothing(qapp):
     window = _build_window()
     try:

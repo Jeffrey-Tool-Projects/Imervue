@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from PIL import Image
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, QEvent, Qt
 from PySide6.QtWidgets import QWidget
 
 from Imervue.gui import photo_workflow_dialog as mod
@@ -179,6 +179,83 @@ def test_recipe_failure_keeps_selection_and_preset(ui, monkeypatch, error):
     dialog._apply()
     assert str(error) in dialog._count.text()
     assert len(dialog.workflow.targets()) == 3 and dialog.workflow.develop_preset == "Preset"
+
+
+@pytest.mark.parametrize("invalid", ["broken", {"tone_curve_rgb": [[0]]}])
+def test_unreadable_selection_shows_a_localized_workflow_notice(ui, monkeypatch, invalid):
+    monkeypatch.setitem(user_setting_dict, "develop_presets", {"Invalid": invalid})
+    monkeypatch.setitem(mod.language_wrapper.language_word_dict,
+                        "develop_preset_unreadable", "請另選預設。")
+    dialog = mod.open_photo_workflow(ui)
+    monkeypatch.setattr(mod, "write_preset", lambda *_: pytest.fail("invalid write"))
+    dialog._apply()
+    assert dialog._count.text() != "請另選預設。"
+    dialog._develop.setCurrentText("Invalid")
+    dialog._apply()
+    assert dialog._count.text() == "請另選預設。"
+    assert dialog.workflow.develop_preset == "Invalid"
+
+
+def test_long_preset_name_does_not_expand_the_workflow(ui):
+    from Imervue.gui.live_language import retranslate_widgets
+
+    store = DevelopPresetStore(user_setting_dict)
+    store.save("A", Recipe(exposure=1))
+    first = mod.open_photo_workflow(ui)
+    narrow = first.minimumSizeHint().width()
+    name = "A" * 200
+    store.save(name, Recipe(exposure=2))
+    dialog = mod.PhotoWorkflowDialog(ui)
+    combo = dialog._develop
+    try:
+        combo.setCurrentText(name)
+        dialog.refresh_presets()
+        assert combo.minimumSizeHint().width() <= first._develop.minimumSizeHint().width()
+        assert dialog.minimumSizeHint().width() <= narrow
+        assert combo.currentData() == combo.toolTip() == name
+        retranslate_widgets([dialog], {name: "translated"})
+        assert combo.toolTip() == combo.currentText() == name
+        assert dialog._count.wordWrap()
+    finally:
+        dialog.deleteLater()
+
+
+def test_workflow_translates_live_counts_without_resetting_choices_or_notices(ui, monkeypatch):
+    DevelopPresetStore(user_setting_dict).save("Bright", Recipe(exposure=1))
+    dialog = mod.open_photo_workflow(ui)
+    dialog._filter.setCurrentIndex(1)
+    dialog._develop.setCurrentText("Bright")
+    targets = dialog.workflow.targets()
+    monkeypatch.setitem(mod.language_wrapper.language_word_dict,
+                        "photo_workflow_count", "已選取 {selected}/{total}")
+    QCoreApplication.sendEvent(dialog, QEvent(QEvent.Type.LanguageChange))
+    assert dialog._count.text() == f"已選取 {len(targets)}/3"
+    assert dialog.workflow.targets() == targets and dialog._filter.currentIndex() == 1
+    assert dialog.workflow.develop_preset == "Bright"
+    dialog._notice("write blocked", error=True)
+    QCoreApplication.sendEvent(dialog, QEvent(QEvent.Type.LanguageChange))
+    assert dialog._count.text() == "write blocked"
+
+
+def test_develop_preset_named_like_prompt_survives_refresh_and_translation(ui):
+    from Imervue.gui.live_language import retranslate_widgets
+
+    dialog = mod.open_photo_workflow(ui)
+    combo = dialog._develop
+    prompt = combo.itemText(0)
+    DevelopPresetStore(user_setting_dict).save(prompt, Recipe(exposure=0.75))
+    dialog.refresh_presets()
+    assert combo.currentIndex() == 0
+    combo.setCurrentIndex(1)
+    assert dialog.workflow.develop_preset == prompt
+    dialog.refresh_presets()
+    retranslate_widgets([dialog], {prompt: "選擇預設集"})
+    assert combo.itemText(0) == "選擇預設集"
+    assert combo.currentIndex() == 1 and combo.currentText() == combo.currentData() == prompt
+    dialog._apply()
+    assert all(recipe_store.get_for_path(p).exposure == 0.75 for p in dialog.workflow.targets())
+    combo.setCurrentIndex(0)
+    assert not dialog.workflow.develop_preset
 
 
 def test_search_highlighted_subset_and_empty_result_do_not_rewrite_viewer(ui):

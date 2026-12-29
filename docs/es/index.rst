@@ -3381,14 +3381,24 @@ Revelado no destructivo (Develop, Non-Destructive)
      - Muestra la imagen actual sin y con su receta de revelado en una sola vista, dividida por un
        separador arrastrable.
    * - ``Develop Presets…``
-     - Guarda los ajustes de la foto actual con un nombre. Puedes aplicar el ajuste
-       preestablecido completo a una foto o a la selección, o combinar solo sus ajustes activos.
-       Por ejemplo, si combinas un ajuste que solo cambia la exposición, cada foto conserva su
-       recorte. Imervue omite las fotos que no puede leer y guarda el lote de una vez. Si no se
-       puede guardar, se mantienen los ajustes anteriores y la selección para que puedas volver a
-       intentarlo. El mosaico y la tira de imágenes también actualizan las copias que comparten
-       los mismos ajustes. Al combinar, se conservan los cambios sin guardar en los controles que
-       el ajuste preestablecido deja intactos.
+     - Guarda los ajustes de la foto actual con un nombre. Al guardar con un nombre que ya
+       existe, Imervue pide confirmación. Elige No para conservar los ajustes anteriores. Para
+       cambiar el nombre, usa uno que esté libre. Al guardar o cambiar el nombre, el ajuste
+       preestablecido queda seleccionado. Puedes aplicar el ajuste preestablecido completo a una
+       foto o a la selección, o combinar solo sus ajustes activos. Por ejemplo, si combinas un
+       ajuste que solo cambia la exposición, cada foto conserva su recorte. Imervue omite las
+       fotos que no puede leer y guarda el lote de una vez. Si no se puede guardar, se mantienen
+       los ajustes anteriores y la selección para que puedas volver a intentarlo. El mosaico y la
+       tira de imágenes también actualizan las copias que comparten los mismos ajustes. Al
+       combinar, se conservan los cambios sin guardar en los controles que el ajuste
+       preestablecido deja intactos.
+       Al cambiar de idioma se conservan los nombres y la selección, aunque un nombre coincida
+       con el texto de un botón o un mensaje.
+
+       Si Imervue detecta cambios en la foto o en el ajuste preestablecido durante la
+       confirmación, o no puede leer los ajustes de la foto, detiene el guardado y conserva el
+       ajuste preestablecido. Comprueba ambos antes de volver a intentarlo. Si no puedes leer
+       un ajuste preestablecido, elige otro.
    * - ``Tone Curve``
      - Edita una curva RGB maestra y curvas roja, verde y azul independientes sobre un histograma
        (clic para añadir, arrastrar para mover, clic derecho para quitar un punto); guardado en la
@@ -3725,18 +3735,19 @@ Flujo de trabajo (Workflow)
      - Graba, edita, depura y reproduce macros de acciones de valoración, favorito, etiqueta de
        color y etiqueta sobre las imágenes seleccionadas.
    * - ``Watched Folder``
-     - Elige una carpeta y un ajuste preestablecido. Si quieres incluir las subcarpetas, activa
-       esa opción antes de iniciar la vigilancia. Imervue omite las fotos que ya estaban en la
-       carpeta y guarda los ajustes de cada lote nuevo de una vez. El contador indica cuántas
-       fotos recibieron el ajuste. Si falla el guardado, soluciona el problema y pulsa
-       Reintentar. Imervue conserva el ajuste e incluye las fotos que hayan llegado después y
-       sigan en la carpeta. Cuando la carpeta vuelva a estar disponible, pulsa Reintentar para
-       analizarla. Los archivos vacíos o ilegibles siguen en espera. Las fotos ya procesadas se
-       mantienen intactas. Al detener la vigilancia o cerrar el diálogo se vacía la lista de
-       espera.
-       En Windows, Imervue espera si detecta que el archivo sigue abierto para escritura. Si
-       transfieres el archivo en varias etapas, usa una extensión temporal como ``.part`` y
-       cámbiala al terminar.
+     - Elige una carpeta y un ajuste preestablecido. Si la lista está vacía, guarda primero un
+       ajuste preestablecido. Si el ajuste elegido deja de estar disponible durante la
+       vigilancia, elige otro y pulsa Reintentar para procesar las fotos pendientes. Si quieres
+       incluir las subcarpetas, activa esa opción antes de iniciar la vigilancia. Imervue omite
+       las fotos que ya estaban en la carpeta y guarda los ajustes de cada lote nuevo de una vez.
+       El contador indica cuántas fotos recibieron el ajuste. Si falla el guardado, soluciona el
+       problema y pulsa Reintentar. Imervue conserva el ajuste e incluye las fotos que hayan
+       llegado después y sigan en la carpeta. Cuando la carpeta vuelva a estar disponible, pulsa
+       Reintentar para analizarla. Los archivos vacíos o ilegibles siguen en espera. Las fotos ya
+       procesadas se mantienen intactas. Al detener la vigilancia o cerrar el diálogo se vacía la
+       lista de espera. En Windows, Imervue espera si detecta que el archivo sigue abierto para
+       escritura. Si transfieres el archivo en varias etapas, usa una extensión temporal como
+       ``.part`` y cámbiala al terminar.
 
 Espacios de trabajo (Workspaces)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

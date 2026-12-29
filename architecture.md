@@ -390,12 +390,14 @@ folder-icon queries before enumeration to reduce competing disk work.
 1. **Startup** — `Imervue/__main__.py` `main()` → `setup_logging()` + `install_exception_logging()`
    (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` / `apply_ui_font()` /
    `load_and_apply_from_settings()` (a profile still on the system look is moved to the Modern Dark
-   default once) → `ImervueMainWindow` (`apply_saved_language()` registers
-   plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
+   default once) → `ImervueMainWindow`. For a saved plugin language,
+   `apply_saved_language()` registers plugin languages before choosing one.
+   Qt loads the matching catalogue at startup and on a live switch, including
+   `qtbase_es` for Spanish when available. The window builds the Imervue, Modify, Paint and
    Video Edit tabs, the last two as empty pages whose workspace is built when the tab is first opened;
    Puppet and Desktop Pet get no tab until Tools > Workspaces opens one
    (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
-   at once without a tab; `create_menu()`) →
+   at once without a tab. `create_menu()` →
    a 50 ms timer (`_finish_startup`, so the window is on screen first) →
    `_init_plugin_system_example()` (`Imervue/integration_guide.py`) → the last folder opens → a notice offers
    Paint documents left by a crash (`gui/paint_recovery_notice.py`) →
@@ -490,6 +492,18 @@ folder-icon queries before enumeration to reduce competing disk work.
    A hit requires the same size, modification time and file ID, including agreement
    on whether the ID is available. On a miss the store checks the open file against
    the initial observation before sampling it. File reads run outside the cache lock.
+   The preset dialog trims names before checking for collisions. Saving over an
+   existing name requires confirmation. Before prompting and again after reading
+   the recipe, the dialog samples the photo directly. This catches changes to the
+   sampled bytes even when the file ID, size and timestamp stay the same. It also
+   checks the destination preset before saving. A read-only lookup of the current
+   and legacy keys distinguishes a photo with no adjustments from one whose edits
+   cannot be read. Saving a preset validates the serialized adjustments using the
+   same checks as loading one. Renaming to a name in use leaves both
+   entries intact. A successful save or rename selects the stored name in the list.
+   Live language changes leave preset names alone. Photo Workflow identifies the
+   chosen preset by its stored name so that a translated prompt can have the same
+   text as a user preset without changing which one is applied.
    For a preset batch, the store snapshots the preset and ordered paths, then reads
    the current and legacy keys outside the lock. If a rewrite calls `rekey` during
    sampling, the store retries once. A second conflict stops the batch before saving.
@@ -528,8 +542,10 @@ folder-icon queries before enumeration to reduce competing disk work.
    reconciled before bulk actions. Bounded 500-row pages and optional 800px source comparison
    keep presentation separate from full checked targets. Preset application and Batch Export
    receive the same non-rejected sources without changing viewer selection or folder context.
-   Watched Folder takes a complete inventory at start. Subfolders are opt-in
-   for the observer and the scan. An interrupted scan leaves the last complete
+   Watched Folder requires a readable preset before it takes its initial inventory.
+   If a preset becomes unavailable during a watch, the dialog holds the arrivals
+   until the user chooses a valid preset and retries. The observer and the scan
+   both honor the subfolder option. An interrupted scan leaves the last complete
    inventory intact. The dialog sends arrivals to the preset store in groups
    and updates the count and viewer only for accepted paths. On a save failure,
    it keeps the preset, pending paths and completed master identities for an

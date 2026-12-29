@@ -348,16 +348,19 @@ def test_nested_recheck_keeps_the_latest_snapshot_and_delivers_each_photo_once(
 
 
 @pytest.fixture
-def dialog(qapp, tmp_path, monkeypatch, observers):
+def dialog(qapp, tmp_path, monkeypatch, observers, request):
     incoming = tmp_path / "incoming"
     incoming.mkdir()
     store = RecipeStore(tmp_path / "recipes.json")
-    settings = {"develop_presets": {"Night": Recipe(exposure=-1).to_dict()}}
+    defaults = {"Night": Recipe(exposure=-1).to_dict()}
+    settings = {"develop_presets": getattr(request, "param", defaults)}
     monkeypatch.setattr(watch, "user_setting_dict", settings)
     monkeypatch.setattr(watch, "recipe_store", store)
     monkeypatch.setattr(watch.language_wrapper, "language_word_dict", {
         "annotation_save_failed": "Cannot save", "image_issues_retry": "Try again",
         "jobs_pending": "Waiting", "duplicate_recursive": "Watch albums",
+        "watch_folder_preset_required": "Save or choose a preset.",
+        "watch_folder_preset_missing": "Select a working preset and try again.",
     })
     updates = []
     view = SimpleNamespace(reload_recipe_changes=updates.append)
@@ -371,6 +374,88 @@ def dialog(qapp, tmp_path, monkeypatch, observers):
         window._service.stop()
         window.close()
         window.deleteLater()
+
+
+@pytest.mark.parametrize("dialog", [{}, {"Broken": "unreadable"}], indirect=True)
+def test_watch_requires_a_readable_preset_before_start(dialog, observers):
+    window, _, _, _ = dialog
+    assert not window._toggle.isEnabled() and window._preset_combo.isEnabled()
+    assert window._status.text() == "Save or choose a preset."
+    window._toggle_watching()
+    assert not window._service.root and not observers and not window._retry.isVisible()
+
+
+@pytest.mark.parametrize("dialog", [
+    {"A": {"exposure": "bad"}, "B": {"exposure": 1}},
+    {"A": {"tone_curve_rgb": [[0]]}, "B": {"exposure": 1}},
+    {"A": {"tone_curve_rgb": None}, "B": {"exposure": 1}},
+], indirect=True)
+def test_watch_can_switch_from_a_broken_preset_and_rechecks_on_start(dialog, observers):
+    window, _, _, _ = dialog
+    assert not window._toggle.isEnabled()
+    window._preset_combo.setCurrentText("B")
+    assert window._toggle.isEnabled() and not window._status.text()
+    window._preset_store.delete("B")
+    window._toggle.click()
+    assert not observers and not window._toggle.isEnabled()
+    window._preset_store.save("A", Recipe(exposure=1))
+    window._preset_combo.setCurrentText("A")
+    window._toggle.click()
+    assert window._service.root and len(observers) == 1
+
+
+def test_long_preset_names_do_not_widen_the_watch_dialog(dialog):
+    from Imervue.gui.live_language import retranslate_widgets
+
+    window, _, _, _ = dialog
+    name = "A" * 200
+    window._preset_store.save(name, Recipe(exposure=1))
+    other = watch.WatchFolderDialog(None)
+    try:
+        combo = other._preset_combo
+        assert combo.minimumSizeHint().width() <= window._preset_combo.minimumSizeHint().width()
+        assert other.minimumSizeHint().width() <= window.minimumSizeHint().width()
+        assert combo.currentText() == combo.toolTip() == name
+        combo.setCurrentText("Night")
+        retranslate_widgets([other], {"Night": "夜"})
+        assert combo.currentText() == combo.toolTip() == "Night"
+    finally:
+        other.deleteLater()
+
+
+def test_preset_loss_holds_arrivals_until_manual_retry_with_new_choice(dialog):
+    window, incoming, store, updates = dialog
+    window._toggle.click()
+    window._preset_store.delete("Night")
+    window._preset_store.save("Day", Recipe(exposure=1))
+    first, gone, late, next_photo = (
+        incoming / path for path in ("first.png", "gone.png", "late.png", "next.png"))
+    first.write_bytes(b"first")
+    gone.write_bytes(b"gone")
+    window._service.recheck()
+    assert "Select a working preset and try again." in window._status.text()
+    assert "Waiting 2" in window._status.text() and window._retry.isVisible()
+    assert window._toggle.isEnabled() and window._preset_combo.isEnabled()
+    assert not window._preset_combo.currentText()
+    window._retry.click()
+    window._preset_combo.setCurrentText("Day")
+    late.write_bytes(b"late")
+    window._service.recheck()
+    assert "Waiting 3" in window._status.text() and not updates and not len(store)
+    gone.rename(incoming / "removed.txt")
+    window._retry.click()
+    assert [update.paths for update in updates] == [[str(first), str(late)]]
+    assert not window._retry.isVisible() and window._count == 2
+    assert all(store.get_for_path(str(p)).exposure == 1 for p in (first, late))
+    window._preset_store.save("Day", Recipe(exposure=2))
+    next_photo.write_bytes(b"next")
+    window._service.recheck()
+    assert window._count == 3 and store.get_for_path(str(next_photo)).exposure == 2
+    window._preset_store.delete("Day")
+    (incoming / "pending.png").write_bytes(b"pending")
+    window._service.recheck()
+    window._toggle.click()
+    assert not window._service.root and window._pending is None and not window._toggle.isEnabled()
 
 
 def test_watch_applies_one_sorted_group_including_selected_subfolders(

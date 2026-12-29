@@ -133,6 +133,19 @@ class RecipeStore(
                              exc_info=True)
                 return None
 
+    def get_for_preset(self, identity: str, legacy: str) -> Recipe | None:
+        """Read without migrating. Only a known absence of edits gives a neutral preset."""
+        if not identity:
+            return None
+        self._ensure_loaded()
+        with self._lock:
+            for key in (identity, legacy):
+                if key in self._entries:
+                    return self.get(key)
+                if key in self._undecodable:
+                    return None
+            return Recipe() if self._guard.unreadable_path is None else None
+
     def set(self, identity: str, recipe: Recipe, last_path: str = "") -> None:
         if not identity:
             return

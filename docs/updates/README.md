@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-42 | 2026-12-29 | Confirm preset replacement and recover a missing preset during import | #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-41 | 2026-12-29 | Apply a preset to a batch of photos as they arrive | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-40 | 2026-12-29 | Show saved adjustments when you browse back to an edited photo | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-39 | 2026-12-29 | Save a preset batch in one step and keep the previous edits if saving fails | #viewer #done | [2026-12-b](2026-12-b.md) |
@@ -321,6 +322,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 78 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 79 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

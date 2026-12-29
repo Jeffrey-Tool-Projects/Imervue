@@ -3449,14 +3449,23 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
      - Zeigt das aktuelle Bild ohne und mit seinem Entwicklungsrezept in einer Ansicht, geteilt
        durch eine verschiebbare Trennlinie.
    * - ``Develop Presets…``
-     - Speichere die Einstellungen des aktuellen Fotos als Vorgabe. Wende die ganze Vorgabe auf
-       ein Foto oder die Auswahl an oder übernimm nur ihre aktiven Einstellungen. Übernimmst du
-       etwa nur die Belichtung, bleibt der Bildausschnitt jedes Fotos erhalten. Imervue
-       überspringt unlesbare Fotos und speichert die Änderungen in einem Schritt. Schlägt das
-       Speichern fehl, bleiben Einstellungen und Auswahl für einen neuen Versuch erhalten. Die
-       Kachelansicht und der Filmstreifen zeigen die Änderungen auch bei Kopien mit gemeinsamen
-       Einstellungen. Beim Zusammenführen bleiben ungespeicherte Reglerwerte erhalten, die die
-       Vorgabe nicht ändert.
+     - Speichere die Einstellungen des aktuellen Fotos als Vorgabe. Wenn du einen vorhandenen
+       Namen beim Speichern eingibst, fragt Imervue nach. Mit Nein behältst du die bisherigen
+       Einstellungen. Wähle zum Umbenennen einen freien Namen. Nach dem Speichern oder Umbenennen
+       bleibt die Vorgabe ausgewählt. Wende die ganze Vorgabe auf ein Foto oder die Auswahl an
+       oder übernimm nur ihre aktiven Einstellungen. Übernimmst du etwa nur die Belichtung,
+       bleibt der Bildausschnitt jedes Fotos erhalten. Imervue überspringt unlesbare Fotos und
+       speichert die Änderungen in einem Schritt. Schlägt das Speichern fehl, bleiben
+       Einstellungen und Auswahl für einen neuen Versuch erhalten. Die Kachelansicht und der
+       Filmstreifen zeigen die Änderungen auch bei Kopien mit gemeinsamen Einstellungen. Beim
+       Zusammenführen bleiben ungespeicherte Reglerwerte erhalten, die die Vorgabe nicht ändert.
+       Beim Sprachwechsel bleiben Namen und Auswahl erhalten, auch wenn eine Vorgabe wie eine
+       Schaltfläche oder ein Hinweis heißt.
+
+       Erkennt Imervue während der Bestätigung eine Änderung am Foto oder an der Vorgabe oder
+       kann es die Bearbeitungen des Fotos nicht lesen, bleibt die Vorgabe erhalten. Prüfe
+       Foto und Vorgabe und versuche es erneut. Ist eine Vorgabe nicht lesbar, wähle eine
+       andere aus.
    * - ``Tone Curve``
      - Bearbeitet eine RGB-Master-Kurve sowie getrennte Rot-, Grün- und Blaukurven über einem
        Histogramm (Klicken fügt einen Punkt hinzu, Ziehen verschiebt ihn, Rechtsklick entfernt
@@ -3794,18 +3803,20 @@ Workflow — Arbeitsablauf
      - Zeichnet Macros aus Bewertungs-, Favoriten-, Farbetikett- und Tag-Aktionen auf den
        ausgewählten Bildern auf, bearbeitet, bereinigt und spielt sie ab.
    * - ``Watched Folder``
-     - Wähle einen Ordner und eine Vorgabe. Wenn du auch Unterordner überwachen möchtest,
-       aktiviere diese Option vor dem Start. Bereits vorhandene Fotos bleiben außen vor. Imervue
-       speichert die Einstellungen für jede Gruppe neuer Fotos in einem Schritt und zeigt an, wie
-       viele Fotos die Vorgabe erhalten haben. Schlägt das Speichern fehl, behebe das Problem und
-       versuche es erneut. Imervue behält die Vorgabe bei und berücksichtigt auch später
-       hinzugekommene Fotos, die noch im Ordner liegen. Sobald der Ordner wieder erreichbar ist,
-       kannst du den Scan erneut starten. Leere oder unlesbare Dateien bleiben auf der
-       Warteliste. Bereits bearbeitete Fotos bleiben beim erneuten Versuch unverändert. Wenn du
-       die Überwachung beendest oder den Dialog schließt, wird die Warteliste geleert.
-       Erkennt Imervue unter Windows, dass eine Datei noch geschrieben wird, wartet es. Verwende
-       bei einer Übertragung in mehreren Schritten eine vorläufige Endung wie ``.part`` und
-       benenne die Datei erst nach Abschluss um.
+     - Wähle einen Ordner und eine Vorgabe. Wenn die Liste leer ist, speichere zuerst eine
+       Vorgabe. Ist die gewählte Vorgabe während der Überwachung nicht mehr verfügbar, wähle eine
+       andere aus und klicke auf Erneut versuchen, um die wartenden Fotos zu bearbeiten. Wenn du
+       auch Unterordner überwachen möchtest, aktiviere diese Option vor dem Start. Bereits
+       vorhandene Fotos bleiben außen vor. Imervue speichert die Einstellungen für jede Gruppe
+       neuer Fotos in einem Schritt und zeigt an, wie viele Fotos die Vorgabe erhalten haben.
+       Schlägt das Speichern fehl, behebe das Problem und versuche es erneut. Imervue behält die
+       Vorgabe bei und berücksichtigt auch später hinzugekommene Fotos, die noch im Ordner
+       liegen. Sobald der Ordner wieder erreichbar ist, kannst du den Scan erneut starten. Leere
+       oder unlesbare Dateien bleiben auf der Warteliste. Bereits bearbeitete Fotos bleiben beim
+       erneuten Versuch unverändert. Wenn du die Überwachung beendest oder den Dialog schließt,
+       wird die Warteliste geleert. Erkennt Imervue unter Windows, dass eine Datei noch
+       geschrieben wird, wartet es. Verwende bei einer Übertragung in mehreren Schritten eine
+       vorläufige Endung wie ``.part`` und benenne die Datei erst nach Abschluss um.
 
 Workspaces — Arbeitsbereiche
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

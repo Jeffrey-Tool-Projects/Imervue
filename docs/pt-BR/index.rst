@@ -3343,14 +3343,23 @@ Revelação Não Destrutiva (Develop)
      - Mostra a imagem atual sem e com a receita de revelação em uma única visualização, dividida por um
        divisor arrastável.
    * - ``Develop Presets…``
-     - Salve os ajustes da foto atual como uma predefinição com nome. Você pode aplicar a
-       predefinição completa a uma foto ou à seleção ou combinar apenas os ajustes ativos. Por
-       exemplo, ao combinar uma predefinição que altera só a exposição, cada foto mantém seu
-       recorte. O Imervue pula as fotos que não consegue ler e salva o lote de uma vez. Se houver
-       falha ao salvar, os ajustes anteriores e a seleção ficam preservados para que você possa
-       tentar novamente. O mosaico e a tira de fotos também mostram as alterações nas cópias que
-       compartilham os mesmos ajustes. Ao combinar, você mantém os valores ainda não salvos dos
-       controles que a predefinição não altera.
+     - Salve os ajustes da foto atual como uma predefinição com nome. Se o nome já existir ao
+       salvar, o Imervue pedirá confirmação. Selecione Não para manter os ajustes anteriores. Ao
+       renomear, escolha um nome disponível. A predefinição salva ou renomeada fica selecionada.
+       Você pode aplicar a predefinição completa a uma foto ou à seleção ou combinar apenas os
+       ajustes ativos. Por exemplo, ao combinar uma predefinição que altera só a exposição, cada
+       foto mantém seu recorte. O Imervue pula as fotos que não consegue ler e salva o lote de
+       uma vez. Se houver falha ao salvar, os ajustes anteriores e a seleção ficam preservados
+       para que você possa tentar novamente. O mosaico e a tira de fotos também mostram as
+       alterações nas cópias que compartilham os mesmos ajustes. Ao combinar, você mantém os
+       valores ainda não salvos dos controles que a predefinição não altera.
+       Ao mudar de idioma, os nomes e a seleção são mantidos, mesmo que um nome corresponda ao
+       texto de um botão ou aviso.
+
+       Se o Imervue detectar alterações na foto ou na predefinição durante a confirmação ou
+       não conseguir ler os ajustes da foto, ele interromperá o salvamento sem substituir a
+       predefinição. Confira a foto e a predefinição antes de tentar novamente. Se não for
+       possível ler uma predefinição, escolha outra.
    * - ``Tone Curve``
      - Edita uma curva RGB mestra e curvas separadas de vermelho, verde e azul sobre um histograma
        (clique para adicionar, arraste para mover, clique com o botão direito para remover um ponto);
@@ -3668,17 +3677,19 @@ Fluxo de Trabalho (Workflow)
      - Grava, edita, limpa e reproduz macros de ações de avaliação, favorito, etiqueta de cor e tag
        nas imagens selecionadas.
    * - ``Watched Folder``
-     - Escolha uma pasta e uma predefinição. Para incluir as subpastas, marque essa opção antes
-       de iniciar o monitoramento. O Imervue ignora as fotos que já estavam na pasta e salva os
-       ajustes de cada novo lote de uma vez. O contador mostra quantas fotos receberam a
-       predefinição. Se não for possível salvar, resolva o problema e tente novamente. O Imervue
-       mantém a predefinição e inclui também as fotos que chegaram depois e ainda estão na pasta.
-       Quando a pasta estiver acessível, tente novamente para fazer outra verificação. Arquivos
-       vazios ou ilegíveis ficam na lista de espera. Fotos já processadas permanecem inalteradas.
-       Ao interromper o monitoramento ou fechar a janela, a lista de espera é esvaziada.
-       No Windows, o Imervue aguarda se detectar um arquivo aberto para gravação. Para
-       transferências em várias etapas, use uma extensão temporária como ``.part`` e renomeie o
-       arquivo ao concluir a transferência.
+     - Escolha uma pasta e uma predefinição. Se a lista estiver vazia, salve uma predefinição
+       primeiro. Se a predefinição escolhida ficar indisponível durante o monitoramento, escolha
+       outra e clique em Tentar novamente para processar as fotos pendentes. Para incluir as
+       subpastas, marque essa opção antes de iniciar o monitoramento. O Imervue ignora as fotos
+       que já estavam na pasta e salva os ajustes de cada novo lote de uma vez. O contador mostra
+       quantas fotos receberam a predefinição. Se não for possível salvar, resolva o problema e
+       tente novamente. O Imervue mantém a predefinição e inclui também as fotos que chegaram
+       depois e ainda estão na pasta. Quando a pasta estiver acessível, tente novamente para
+       fazer outra verificação. Arquivos vazios ou ilegíveis ficam na lista de espera. Fotos já
+       processadas permanecem inalteradas. Ao interromper o monitoramento ou fechar a janela, a
+       lista de espera é esvaziada. No Windows, o Imervue aguarda se detectar um arquivo aberto
+       para gravação. Para transferências em várias etapas, use uma extensão temporária como
+       ``.part`` e renomeie o arquivo ao concluir a transferência.
 
 Espaços de Trabalho (Workspaces)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

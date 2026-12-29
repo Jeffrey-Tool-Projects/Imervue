@@ -69,8 +69,28 @@ class TestDevelopPresetStore:
         assert store.get("p").exposure == -0.5
         assert store.names() == ["p"]
 
+    @pytest.mark.parametrize("invalid", [
+        Recipe(extra={"layers": True}), Recipe(extra={"masks": "bad"}),
+        Recipe(tone_curve_rgb=None), Recipe(exposure=float("inf")),
+    ])
+    def test_save_validates_before_creating_or_replacing_entries(self, invalid):
+        settings = {}
+        store = DevelopPresetStore(settings)
+        assert not store.save("Warm", invalid) and not settings
+        assert store.save("Warm", Recipe(exposure=1))
+        assert not store.save("Warm", invalid)
+        assert store.get("Warm").exposure == 1
+
     def test_get_missing_returns_none(self):
         assert DevelopPresetStore({}).get("nope") is None
+
+    def test_snapshot_distinguishes_missing_null_and_later_nested_edits(self):
+        entries = {"Empty": None, "Warm": {"extra": {"strength": 1}}}
+        store = DevelopPresetStore({PRESETS_KEY: entries})
+        assert store.snapshot("Empty") != store.snapshot("Missing")
+        warm = store.snapshot("Warm")
+        entries["Warm"]["extra"]["strength"] = 2
+        assert warm != store.snapshot("Warm")
 
     def test_delete(self):
         store = DevelopPresetStore({})
@@ -103,9 +123,47 @@ class TestDevelopPresetStore:
         store.save("p", Recipe())
         assert isinstance(settings[PRESETS_KEY], dict)
 
-    def test_corrupt_entry_get_returns_none(self):
-        settings = {PRESETS_KEY: {"p": "garbage"}}
+    @pytest.mark.parametrize("entry", [
+        "garbage", {"tone_curve_rgb": [[0]]}, {"tone_curve_rgb": None}, {"crop": [0]},
+        {"exposure": "bad"}, {"brightness": "0.25"},
+        {"crop": [5, 5, 0]}, {"crop": [0, 0, 1, 1, 5]}, {"crop": [0, 0, float("inf"), 5]},
+        {"rotate_steps": 1, "tint": "2.1"}, {"contrast": 1, "vibrance": "0"},
+        {"rotate_steps": float("nan")}, {"exposure": float("inf")},
+        {"brightness": float("nan")}, {"whites": float("-inf")}, {"blacks": True},
+        {"lut_intensity": float("inf")}, {"lut_intensity": float("nan")},
+        {"lut_intensity": "0.3"}, {"tone_curve_r": [[0, 0], [1, float("inf")]]},
+        {"tone_curve_b": [[float("nan"), 0]]}, {"tone_curve_g": [[0, float("-inf")]]},
+        {"tone_curve_rgb": [[0, "invalid"]]}, {"extra": {"layers": True}},
+        {"extra": {"masks": True}}, {"extra": {"layers": {"opacity": 1}}},
+        {"extra": {"masks": "mask"}},
+    ])
+    def test_corrupt_entry_get_returns_none(self, entry):
+        settings = {PRESETS_KEY: {"p": entry}}
         assert DevelopPresetStore(settings).get("p") is None
+        assert settings[PRESETS_KEY]["p"] is entry
+
+    def test_validation_keeps_original_editable_values(self):
+        store = DevelopPresetStore({})
+        store.save("Warm", Recipe(rotate_steps=-1, crop=(1, 2, 0, 0), extra={"active": [1]}))
+        read = store.get("Warm")
+        assert read.rotate_steps == -1 and read.crop == (1, 2, 0, 0)
+        read.extra["active"].append(2)
+        assert store.get("Warm").extra == {"active": [1]}
+
+    def test_legacy_preset_retains_curves_lists_and_future_fields_on_resave(self):
+        entry = {
+            "rotate_steps": -5, "crop": [2, 3, 0, 8], "exposure": 3.25, "lut_intensity": 1.25,
+            "tone_curve_r": [[0, 0], [1, 0.8]], "future": {"mode": "auto"},
+            "extra": {"layers": [{"opacity": 0.4}], "masks": [{"enabled": False}]},
+        }
+        store = DevelopPresetStore({PRESETS_KEY: {"Legacy": entry}})
+        recipe = store.get("Legacy")
+        assert recipe.rotate_steps == -5 and recipe.crop == (2, 3, 0, 8)
+        assert recipe.exposure == 3.25 and recipe.lut_intensity == 1.25
+        assert recipe.tone_curve_r == [(0, 0), (1, 0.8)]
+        assert recipe.extra == {**entry["extra"], "future": entry["future"]}
+        assert not recipe.exif_oriented
+        assert store.save("Copy", recipe) and store.get("Copy") == recipe
 
 
 class TestApplyRecipeToPaths:

@@ -54,6 +54,25 @@ def test_replacement_with_identical_size_and_time_keeps_edits_separate(
     assert reopened.get_for_path(str(path)).exposure == 0.5
 
 
+def test_explicit_refresh_replaces_only_the_requested_cached_sample(tmp_path, monkeypatch):
+    first, second = tmp_path / "a.png", tmp_path / "b.png"
+    first.write_bytes(b"red")
+    second.write_bytes(b"sky")
+    sample = Mock(wraps=recipe_file_identity._identity_chunks)
+    monkeypatch.setattr(recipe_file_identity, "_identity_chunks", sample)
+    old, before = recipe_file_identity.observed_file_identities(first)
+    expected = recipe_file_identity.file_identities(second)
+    assert expected != old and recipe_file_identity.file_identities(first) == old
+    first.write_bytes(b"sky")
+    os.utime(first, ns=(before.st_mtime_ns, before.st_mtime_ns))
+    new, after = recipe_file_identity.observed_file_identities(first, refresh=True)
+    assert new == expected
+    assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
+    assert recipe_file_identity.file_identities(first) == expected
+    assert recipe_file_identity.file_identities(second) == expected
+    assert [call.args[0] for call in sample.call_args_list] == [first, second, first]
+
+
 def test_recipe_samples_keep_only_the_most_recent_paths(tmp_path, monkeypatch):
     a, b, c = (tmp_path / name for name in ("a.png", "b.png", "c.png"))
     for path in (a, b, c):
@@ -294,11 +313,42 @@ _BAD_RECIPES = [
     {"crop": ["a", 0, 1, 1]},                     # ValueError: int("a")
     {"tone_curve_rgb": [[0.5]]},                  # IndexError: short curve point
     {"extra": 5},                                 # TypeError: non-mapping extra
+    {"crop": [0, 0, float("inf"), 5]},
+    {"tone_curve_rgb": [{"x": 0, "y": 1}]},
 ]
 
 
 def _write_store(path, entries):
     path.write_text(json.dumps(entries), encoding="utf-8")
+
+
+@pytest.mark.parametrize(("entries", "exposure"), [
+    ({"now": {"recipe": {"exposure": 1}}, "old": {"recipe": {"exposure": 2}}}, 1),
+    ({"now": {"recipe": {"exposure": 1}}, "old": None}, 1),
+    ({"now": None, "old": {"recipe": {"exposure": 2}}}, None),
+    ({"old": {"recipe": {"exposure": 2}}}, 2),
+    ({"old": {"recipe": {"tone_curve_b": [[0]]}}}, None),
+    ({"unrelated": {"recipe": "invalid"}}, 0),
+])
+def test_preset_source_lookup_is_read_only_and_prefers_the_current_entry(
+        store, entries, exposure):
+    _write_store(store.path, entries)
+    before = store.path.read_bytes()
+    recipe = store.get_for_preset("now", "old")
+    assert (recipe.exposure if recipe is not None else None) == exposure
+    assert store.path.read_bytes() == before
+    if "now" not in entries:
+        assert store.get("now") is None
+
+
+def test_preset_source_distinguishes_a_new_store_from_an_unreadable_store(store):
+    assert store.get_for_preset("now", "old") == Recipe()
+    assert not store.path.exists()
+    store.path.write_bytes(b"broken")
+    reopened = RecipeStore(store.path)
+    assert reopened.get_for_preset("now", "old") is None
+    assert store.path.read_bytes() == b"broken"
+    assert not list(store.path.parent.glob("recipes.json.unreadable-*"))
 
 
 @pytest.mark.parametrize("bad", _BAD_RECIPES)
