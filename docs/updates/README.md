@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-26 | 2026-12-29 | Keep your place when removing photos from the view | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-25 | 2026-12-29 | Keep photo details when a file date cannot be displayed | #viewer #library #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-24 | 2026-12-29 | Read photo details without building hidden thumbnails | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-23 | 2026-12-29 | Keep recently viewed thumbnails without filling memory | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -305,6 +306,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 62 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 63 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -307,6 +307,16 @@ keyboard focus. Copy Path expands the full-row ranges in display order. Relocati
 one row through the menu and the file dialog with a persistent index. Both the table and
 the viewer must still contain the old path. Only a confirmed missing file can be relinked.
 
+`gui/image_view_removal.py` handles both explicit removals from the image issues
+panel and confirmed absences in the batch menu. The batch checks each distinct
+path once for removal. Pending deletions stay under the undo stack's control.
+The viewer records the active photo and keyboard focus by row so duplicate
+paths keep their place. It preserves the current search results and any open
+photo retained outside the filter, then drops queued reads, retries and cache
+entries for removed photos. When the open photo has gone, the viewer opens a
+neighbour from those results or returns to the empty wall. Removing an
+entry from the view leaves its file and saved library data intact.
+
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
 `review_advance.py` checks the active image and its neighbour before and after dispatch.
 The table records the next visible row in a persistent index before applying a mark.

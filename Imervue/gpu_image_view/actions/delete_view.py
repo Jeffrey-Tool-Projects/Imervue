@@ -37,6 +37,33 @@ def _surviving_row(index: int, removed: list[int], remaining: int) -> int:
     return min(index - bisect_left(removed, index), remaining - 1)
 
 
+def _current_rows(view) -> tuple[int, int]:
+    focus = getattr(view, "focused_tile_index", NO_FOCUS)
+    if not 0 <= focus < len(view.model.images):
+        focus = NO_FOCUS
+    return current_image_row(view, allow_stale=True) or 0, focus
+
+
+def _reindex_rows(view, current: int, focus: int, indices: list[int], removed: set[str], *,
+                  clear_selection: bool = False) -> None:
+    remaining = len(view.model.images)
+    view.current_index = _surviving_row(current, indices, remaining) if remaining else 0
+    if remaining and focus != NO_FOCUS:
+        view.focused_tile_index = _surviving_row(focus, indices, remaining)
+    else:
+        view.focused_tile_index = NO_FOCUS
+        view.focus_ring_visible = False
+    if hasattr(view, "selected_tiles"):
+        if clear_selection or not remaining:
+            view.selected_tiles.clear()
+        else:
+            view.selected_tiles.difference_update(removed)
+        if not view.selected_tiles:
+            view.tile_selection_mode = False
+    if indices and hasattr(view, "tile_rects"):
+        view.tile_rects.clear()
+
+
 def _keep_focus_visible(view) -> None:
     if not hasattr(view, "grid_offset_y"):
         return
@@ -75,14 +102,12 @@ def _drop_thumbnails(view, removed: set[str], single: tuple[int, str] | None) ->
         view._hover_tile_path = None
 
 
-def _leave_zoom(view) -> None:
+def _reset_zoom(view) -> None:
     # A delayed retry can still fire after Undo has put the same path back.
     if hasattr(view, "_deep_zoom_request_id"):
         view._deep_zoom_request_id += 1
     if hasattr(view, "_cancel_deep_zoom_worker"):
         view._cancel_deep_zoom_worker()
-    if hasattr(view, "_cancel_all_prefetch"):
-        view._cancel_all_prefetch()
     if hasattr(view, "_clear_deep_zoom"):
         view._clear_deep_zoom()
     else:
@@ -91,6 +116,12 @@ def _leave_zoom(view) -> None:
     watch = getattr(view, "_shown_file_watch", None)
     if watch is not None:
         watch.follow(None)
+
+
+def _leave_zoom(view) -> None:
+    _reset_zoom(view)
+    if hasattr(view, "_cancel_all_prefetch"):
+        view._cancel_all_prefetch()
     view.tile_grid_mode = True
 
 
@@ -113,7 +144,7 @@ def apply_image_removal(view: GPUImageView, indices: list[int], paths: list[str]
     images = view.model.images
     removed = set(paths)
     wall = getattr(view, "tile_grid_mode", from_tiles)
-    current = current_image_row(view, allow_stale=True) or 0
+    current, focus = _current_rows(view)
     target = _zoom_target(view)
     if target is None:
         if not wall or getattr(view, "deep_zoom", None) is not None:
@@ -122,8 +153,6 @@ def apply_image_removal(view: GPUImageView, indices: list[int], paths: list[str]
             error = getattr(view, "_deep_zoom_error", None)
             watch = getattr(view, "_shown_file_watch", None)
             target = error[0] if error else getattr(watch, "path", None)
-    focus = getattr(view, "focused_tile_index", NO_FOCUS)
-    had_focus = 0 <= focus < len(images)
     target_removed = target in removed
     if getattr(view, "_unfiltered_images", None) is images:
         view._unfiltered_images = images.copy()
@@ -133,21 +162,7 @@ def apply_image_removal(view: GPUImageView, indices: list[int], paths: list[str]
     else:
         images[:] = [path for path in images if path not in removed]
 
-    view.current_index = _surviving_row(current, indices, len(images)) if images else 0
-    if had_focus and images:
-        view.focused_tile_index = _surviving_row(focus, indices, len(images))
-    else:
-        view.focused_tile_index = NO_FOCUS
-        view.focus_ring_visible = False
-    if hasattr(view, "selected_tiles"):
-        if from_tiles or not images:
-            view.selected_tiles.clear()
-        else:
-            view.selected_tiles.difference_update(removed)
-        if not view.selected_tiles:
-            view.tile_selection_mode = False
-    if hasattr(view, "tile_rects"):
-        view.tile_rects.clear()
+    _reindex_rows(view, current, focus, indices, removed, clear_selection=from_tiles)
     release_textures(view, paths)
     _drop_thumbnails(view, removed, single)
     if not images or (wall and target_removed):

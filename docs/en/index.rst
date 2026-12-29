@@ -340,6 +340,8 @@ If the replacement is already listed, it keeps its row, ratings and notes. Imerv
 
 To open a replacement from the thumbnail wall or full-size view, right-click the missing photo and choose **Relocate Missing File**. The photo opens even if the current filter would hide it. If loading fails, press ``Esc`` to return and stop automatic retries. You can still retry from the image issues panel.
 
+Use **Remove missing from view** to clear missing photos from the list, or select entries in the image issues panel and choose **Remove**. Both actions leave your files, ratings and notes intact. If the photo you were viewing is removed, Imervue opens a neighbouring photo from the current results or returns to the thumbnail wall when the view is empty.
+
 Press ``Delete`` to remove the selected rows and ``Ctrl + Z`` to restore them. As on the thumbnail wall, you can rate (``1`` – ``5``), favourite (``0``), flag (``P`` / ``Shift + X`` / ``U``) or colour (``F1`` – ``F5``) the selection. Custom shortcuts take priority over the default colour keys. Holding a mark key or ``Delete`` triggers the action only once.
 
 When you sort by rating or colour label, changing a mark moves the photo to its new position. Click a star to keep that photo selected. With automatic advance on, a keyboard rating selects the next visible photo in the order you saw before the change.

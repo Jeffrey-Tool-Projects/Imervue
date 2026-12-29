@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
 from shiboken6 import isValid
 
 from Imervue.gui.file_filters import viewer_filter
+from Imervue.gui.image_view_removal import remove_from_view
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_manager import reveal_or_warn
 
@@ -103,22 +104,7 @@ class ImageIssuePanel(QWidget):
         reveal_or_warn(paths[0])
 
     def remove_selected(self) -> None:
-        paths = set(self.selected_paths())
-        if not paths:
-            return
-        viewer = self._ui.viewer
-        base = [
-            p for p in getattr(viewer, "_unfiltered_images", viewer.model.images)
-            if p not in paths
-        ]
-        viewer._unfiltered_images = base
-        viewer.model.set_images([p for p in viewer.model.images if p not in paths])
-        for path in paths:
-            self._issues.pop(path, None)
-            getattr(viewer, "tile_errors", {}).pop(path, None)
-            getattr(viewer, "offline_paths", set()).discard(path)
-        self._ui._apply_image_filter()
-        self._refresh()
+        remove_from_view(self._ui, set(self.selected_paths()), self)
 
     def relocate_selected(self) -> None:
         paths = self.selected_paths()

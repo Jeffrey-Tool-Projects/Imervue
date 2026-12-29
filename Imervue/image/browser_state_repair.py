@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from collections import Counter
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 
@@ -11,8 +11,16 @@ def missing_paths(paths: Iterable[str]) -> list[str]:
     return [path for path in paths if not Path(path).exists()]
 
 
+def confirmed_missing(paths: Iterable[str]) -> Iterator[str]:
+    """Check each distinct path once and yield confirmed absences in folder order."""
+    return (path for path in dict.fromkeys(paths) if path and is_missing_path(path))
+
+
 def remove_missing(paths: Iterable[str]) -> list[str]:
-    return [path for path in paths if not is_missing_path(path)]
+    """Keep every surviving occurrence, including files that could not be checked."""
+    rows = list(paths)
+    missing = set(confirmed_missing(rows))
+    return [path for path in rows if path not in missing]
 
 
 def is_missing_path(path: str) -> bool:

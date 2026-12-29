@@ -222,6 +222,13 @@ class PrefetchScheduler(QObject):
         self.cache.pop(path, None)
         self.budget.discard(("prefetch", path))
 
+    def discard_paths(self, paths: set[str]) -> None:
+        """Retire removed neighbours so a late result cannot refill their cache."""
+        with QMutexLocker(self._mutex):
+            self._cancel_outdated_workers(self.workers.keys() - paths)
+            for path in self.cache.keys() & paths:
+                self.discard(path)
+
     def cancel_all(self) -> None:
         """Cancel all in-flight workers, clear the cache, reset direction."""
         for worker in self.workers.values():

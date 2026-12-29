@@ -107,7 +107,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Opens JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 and more, camera RAW from all major makers, and video with sound
 - Thumbnail wall, sortable list, two pictures side by side, right-to-left double pages for manga, and a second-monitor mirror
 - Open the photo menu with a right-click or Shift + F10
-- Copy paths in list order and relink missing photos with their ratings and notes
+- Copy paths in list order and keep ratings and notes when relinking missing photos or removing them from view
 - Browse file details without loading offscreen thumbnails, then scroll back to recent previews
 - Keep your selection when sorting by resolution, file size or modified date, even if some dates are unavailable
 - Review ratings and colour labels as you scroll. Edits update the sort order.

@@ -20,14 +20,10 @@ from PySide6.QtWidgets import QMenu
 from shiboken6 import isValid
 
 from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
-from Imervue.gpu_image_view.actions.delete_view import _drop_thumbnails
 from Imervue.gpu_image_view.tile_loader_results import image_is_current
-from Imervue.image.browser_state import (
-    auto_match_same_name,
-    relocate_root,
-    remove_missing,
-)
-from Imervue.image.browser_state_repair import confirmed_relinks, is_missing_path, relink_paths
+from Imervue.gui.image_view_removal import discard_view_paths, remove_from_view
+from Imervue.image.browser_state import auto_match_same_name, relocate_root
+from Imervue.image.browser_state_repair import confirmed_missing, confirmed_relinks, relink_paths
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_transfer import relink_saved_data
 
@@ -88,13 +84,6 @@ def _matching_rows(model, paths):
             seen[path] += 1
 
 
-def _drop_old_thumbnails(viewer, removed: set[str]) -> None:
-    _drop_thumbnails(viewer, removed, single=None)
-    if getattr(viewer, "tile_textures", None):
-        from Imervue.gpu_image_view.tile_textures import free_tile_textures
-        free_tile_textures(viewer, removed)
-
-
 class MainWindowMissingMixin:
     """Missing-file handling of the main window."""
 
@@ -134,7 +123,7 @@ class MainWindowMissingMixin:
         error = _active_zoom_error(self.viewer)
         if error and getattr(self.viewer, "deep_zoom", None) is None:
             paths.append(error)
-        return [path for path in dict.fromkeys(paths) if path and is_missing_path(path)]
+        return list(confirmed_missing(paths))
 
     def _batch_auto_match_missing(self) -> None:
         folder = self._current_view_folder()
@@ -142,25 +131,9 @@ class MainWindowMissingMixin:
         self._apply_missing_replacements(mapping)
 
     def _batch_remove_missing(self) -> None:
-        base = list(getattr(self.viewer, "_unfiltered_images", None) or self.viewer.model.images)
-        kept = remove_missing(base)
-        removed = len(base) - len(kept)
-        self.viewer._unfiltered_images = kept
-        if removed and not kept:
-            # An empty base otherwise falls back to the still-populated visible list.
-            self.viewer.model.set_images([])
-            self.viewer.current_index = 0
-            getattr(self.viewer, "selected_tiles", set()).clear()
-            _drop_old_thumbnails(self.viewer, set(base))
-        offline = getattr(self.viewer, "offline_paths", None)
-        if isinstance(offline, set):
-            offline.intersection_update(set(kept))
-        if hasattr(self.viewer, "tile_errors"):
-            self.viewer.tile_errors = {
-                path: msg for path, msg in getattr(self.viewer, "tile_errors", {}).items()
-                if path in kept
-            }
-        self._apply_image_filter()
+        base = getattr(self.viewer, "_unfiltered_images", None) or self.viewer.model.images
+        missing = set(confirmed_missing(base))
+        removed = remove_from_view(self, missing, getattr(self, "image_issue_panel", None))
         self._toast_missing_result("missing_batch_removed_done", removed)
 
     def _batch_relocate_root(self) -> None:
@@ -218,12 +191,7 @@ class MainWindowMissingMixin:
             return False
         retry = mapping.get(open_replacement_for or error)
         _relink_rows(viewer, mapping, retry)
-        _drop_old_thumbnails(viewer, set(mapping))
-        prefetch = getattr(viewer, "_prefetch", None)
-        for old in mapping:
-            self._image_metadata_index.discard(old)
-            if prefetch is not None:
-                prefetch.discard(old)
+        discard_view_paths(self, set(mapping))
         if len(mapping) == 1:
             self.clear_image_issue(next(iter(mapping)))
         elif (panel := getattr(self, "image_issue_panel", None)) is not None:

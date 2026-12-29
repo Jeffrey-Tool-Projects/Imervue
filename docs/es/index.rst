@@ -357,6 +357,8 @@ Si el archivo nuevo ya figura en la lista, conserva su fila, su valoración y su
 
 En el mosaico de miniaturas o en la vista ampliada, haz clic con el botón derecho en la foto que falta e indica su nueva ubicación. El archivo se abrirá aunque el filtro actual lo oculte. Si falla la carga, pulsa ``Esc`` para volver y detener los reintentos automáticos. Puedes volver a intentarlo desde el panel de problemas de carga.
 
+Puedes quitar de la vista las fotos que faltan o seleccionar entradas en el panel de problemas de carga y quitarlas. Se conservan los archivos, las valoraciones y las notas. Si quitas la foto que estás viendo, Imervue abre una foto contigua de los resultados actuales. Si no quedan fotos en la vista, vuelves al mosaico de miniaturas.
+
 ``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
 
 Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al modificar ese valor. Si haces clic en una estrella, la foto sigue seleccionada. Con el avance automático activado, al puntuar con el teclado se selecciona la siguiente foto visible según el orden anterior.
