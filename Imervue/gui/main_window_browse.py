@@ -10,7 +10,26 @@ from pathlib import Path
 
 from PySide6.QtCore import QItemSelectionModel
 
+from Imervue.gpu_image_view.view_state import resolve_loaded_index
 from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+
+def open_listed_image(window, path: str) -> None:
+    """Show a listed photo, keeping its current occurrence and the Esc return mode."""
+    if not path:
+        return
+    viewer = window.viewer
+    images = getattr(getattr(viewer, "model", None), "images", [])
+    row = resolve_loaded_index(images, getattr(viewer, "current_index", -1), path)
+    # A stale row would start a load whose completion the viewer must discard.
+    if row is None:
+        return
+    viewer.current_index = row
+    stack = getattr(window, "_view_stack", None)
+    if stack is not None:
+        stack.setCurrentIndex(0)
+    viewer.tile_grid_mode = False
+    viewer.load_deep_zoom_image(path)
 
 
 class MainWindowBrowseMixin:
@@ -126,19 +145,7 @@ class MainWindowBrowseMixin:
         from deep zoom takes the user back to the list because
         ``_browse_mode`` is still ``"list"``.
         """
-        if not path:
-            return
-        images = self.viewer.model.images
-        # A list row can outlive its image by a frame — a refresh dropped it
-        # from the model but the table hasn't repopulated yet. Activating the
-        # stale row would leave the list for a load the completion guard then
-        # discards, stranding a stuck "Loading…" view. Ignore it and stay put.
-        if path not in images:
-            return
-        self.viewer.current_index = images.index(path)
-        self._view_stack.setCurrentIndex(0)
-        self.viewer.tile_grid_mode = False
-        self.viewer.load_deep_zoom_image(path)
+        open_listed_image(self, path)
 
     def after_deep_zoom_escape(self) -> None:
         """Return the cursor to the last viewed photo, keeping any multi-selection."""

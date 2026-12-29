@@ -97,17 +97,22 @@ def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> 
             signatures = {}
             view._tile_file_signatures = signatures
         signatures[path] = sig
-    if clear_issue:
+    if clear_issue or hasattr(getattr(view, "main_window", None), "update_thumbnail_issue"):
         _update_tile_issue(view, path)
     view._overlay.ensure_fade_pump()
 
 
-def _update_tile_issue(view: GPUImageView, path: str, message: str | None = None) -> None:
-    """The panel has one row per path. Preserve a failed full decode and its retry."""
+def _update_tile_issue(view: GPUImageView, path: str, message: str | None = None, *,
+                       offline: bool = False) -> None:
+    """Route preview and offline reports independently of full-image failures."""
+    window = getattr(view, "main_window", None)
+    if hasattr(window, "update_thumbnail_issue"):
+        window.update_thumbnail_issue(path, message, offline=offline)
+        return
+    # Standalone hosts may only provide the original shared issue callbacks.
     error = getattr(view, "_deep_zoom_error", None)
     if error and error[0] == path:
         return
-    window = getattr(view, "main_window", None)
     if message is None:
         if hasattr(window, "clear_image_issue"):
             window.clear_image_issue(path)
@@ -143,7 +148,7 @@ def _record_missing_tile(view: GPUImageView, path: str, message: str) -> None:
     """A vanished file renders as a quiet 'Missing' slot, not a red failure."""
     getattr(view, "offline_paths", set()).add(path)
     getattr(view, "tile_errors", {}).pop(path, None)
-    _update_tile_issue(view, path, message)
+    _update_tile_issue(view, path, message, offline=True)
 
 
 def _record_failed_tile(view: GPUImageView, path: str, message: str, generation: int) -> None:

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from collections.abc import Iterable
+from enum import IntEnum, auto
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -19,14 +20,25 @@ from PySide6.QtWidgets import (
 )
 from shiboken6 import isValid
 
+from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
+from Imervue.gpu_image_view.tile_loader_results import image_is_current
 from Imervue.gui.file_filters import viewer_filter
 from Imervue.gui.image_view_removal import remove_from_view
+from Imervue.gui.main_window_browse import open_listed_image
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_manager import reveal_or_warn
 from Imervue.system.qt_timers import call_later
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
+
+
+class IssueSource(IntEnum):
+    """The first unresolved source supplies the row text and the Retry action."""
+
+    FULL = auto()
+    OFFLINE = auto()
+    THUMBNAIL = auto()
 
 
 class ImageIssuePanel(QWidget):
@@ -36,6 +48,7 @@ class ImageIssuePanel(QWidget):
         super().__init__(ui)
         self._ui = ui
         self._issues: dict[str, str] = {}
+        self._reports: dict[str, dict[IssueSource, str]] = {}
         self._items: dict[str, QListWidgetItem] = {}
         self._sort_keys: list[str] = []
         self._pending_top: int | None = None
@@ -67,10 +80,38 @@ class ImageIssuePanel(QWidget):
         layout.addLayout(row)
 
     def add_issue(self, path: str, message: str) -> None:
-        """Show a new failure or update just its message without disturbing the selection."""
+        """Show a standalone failure, using the thumbnail retry if one is available."""
+        viewer = getattr(self._ui, "viewer", None)
+        source = (IssueSource.THUMBNAIL if path in getattr(viewer, "tile_errors", {})
+                  else IssueSource.OFFLINE)
+        self.update_issue(path, message, source=source)
+
+    def update_issue(self, path: str, message: str | None, *, source: IssueSource) -> None:
+        """Keep each failure until its own recovery, even during a retry."""
         if not path:
             return
-        message = message or "Load failed"
+        if message is None:
+            reports = self._reports.get(path)
+            if not reports:
+                return
+            reports.pop(source, None)
+            # Fresh pixels also prove availability. A file scan alone proves no decode.
+            reports.pop(IssueSource.OFFLINE, None)
+            if not reports:
+                self.clear_issue(path)
+                return
+            message = reports[min(reports)]
+            if message == self._issues[path]:
+                return
+        else:
+            reports = self._reports.setdefault(path, {})
+            message = message or "Load failed"
+            reports[source] = message
+            if source is not min(reports):
+                return
+        self._show_issue(path, message)
+
+    def _show_issue(self, path: str, message: str) -> None:
         if self._issues.get(path) != message:
             self._issues[path] = message
             name = Path(path).name
@@ -105,6 +146,7 @@ class ImageIssuePanel(QWidget):
         if len(resolved) == len(self._items):
             self._pending_top = None
             self._issues.clear()
+            self._reports.clear()
             self._items.clear()
             self._sort_keys.clear()
             self._list.model().removeRows(0, len(resolved))
@@ -115,6 +157,7 @@ class ImageIssuePanel(QWidget):
             while rows and rows[-1][0] == start - 1:
                 start, path = rows.pop()
                 del self._issues[path]
+                del self._reports[path]
                 del self._items[path]
             self._shift_top(start, start - stop)
             del self._sort_keys[start:stop]
@@ -151,15 +194,28 @@ class ImageIssuePanel(QWidget):
         return [index.data(Qt.ItemDataRole.UserRole) for index in selected]
 
     def retry_selected(self) -> None:
+        """Only one full load can run, but each selected thumbnail can retry."""
         viewer = self._ui.viewer
+        pending = pending_deleted_paths(getattr(viewer, "undo_stack", []))
+        first: dict[IssueSource, str] = {}
         for path in self.selected_paths():
-            if path in getattr(viewer, "tile_errors", {}):
+            source = min(self._reports.get(path, ()), default=None)
+            if source is None or source in first or path in pending:
+                continue
+            if not image_is_current(viewer, path):
+                continue
+            if source is IssueSource.THUMBNAIL:
                 from Imervue.gpu_image_view.tile_loader import _retry_thumbnail
-                viewer.tile_errors.pop(path, None)
                 _retry_thumbnail(viewer, path, viewer._load_generation)
-            elif path in getattr(getattr(viewer, "model", None), "images", []):
-                viewer._deep_zoom_error = None
-                viewer.load_deep_zoom_image(path)
+            else:
+                first[source] = path
+        target = first.get(IssueSource.FULL) or first.get(IssueSource.OFFLINE)
+        if target:
+            # Cached pixels from before a drive disconnected cannot prove it is back.
+            prefetch = getattr(viewer, "_prefetch", None)
+            if prefetch is not None and target in getattr(viewer, "offline_paths", ()):
+                prefetch.discard_paths({target})
+            open_listed_image(self._ui, target)
 
     def reveal_selected(self) -> None:
         paths = self.selected_paths()
@@ -176,10 +232,12 @@ class ImageIssuePanel(QWidget):
             return
         old_path = paths[0]
         issue = self._issues[old_path]
+        source = min(self._reports[old_path])
         item = self._items[old_path]
 
         def unchanged() -> bool:
             return (isValid(self) and self._items.get(old_path) is item
+                    and min(self._reports[old_path], default=None) is source
                     and self._issues.get(old_path) == issue)
 
         lang = language_wrapper.language_word_dict

@@ -431,7 +431,14 @@ folder-icon queries before enumeration to reduce competing disk work.
    The window remaps selection before filtering and discards the old previews.
    The viewer menu opens the confirmed replacement even outside the active filter.
    Other entry points retry only the active failed photo. Escape dismisses a
-   failed load and retires its scheduled retries. The issue panel keeps the record.
+   failed load and retires its scheduled retries. The issue panel keeps one row
+   per path and tracks full image, offline and thumbnail messages separately.
+   Resolving a thumbnail cannot dismiss a full-image failure. Retry opens the first
+   eligible full image in panel order, falling back to an offline file, and retries
+   selected thumbnail failures separately. It skips hidden or pending deletions.
+   The viewer sets its current row before starting a load. An offline retry drops
+   only that photo from prefetch. A current foreground decode confirms recovery,
+   lets the filmstrip request a preview and refreshes a stale cached thumbnail.
    Relinking updates the library before the profile and viewer. An inaccessible
    library or failed transaction leaves the old links available for retry. Only
    image records that move to a new location lose their file-derived fields.

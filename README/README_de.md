@@ -107,7 +107,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Öffnet JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 und mehr, Kamera-RAW aller großen Hersteller und Videos mit Ton
 - Miniaturwand, sortierbare Liste, zwei Bilder nebeneinander, Doppelseiten von rechts nach links für Manga und ein Spiegelfenster auf dem zweiten Monitor
 - Fotomenü per Rechtsklick oder Umschalt + F10 öffnen
-- Pfade in Listenreihenfolge kopieren und die Auswahl bei neuen Ladefehlern behalten
+- Pfade in Listenreihenfolge kopieren und ein Foto auch bei sichtbarer Vorschau erneut öffnen
 - Beim Neuverknüpfen oder Ausblenden von Fotos bleiben Bewertungen und Notizen erhalten
 - Die Liste behält zuletzt angezeigte Vorschaubilder im Speicher und lädt nur sichtbare nach
 - Aktualisierte Vorschaubilder in Miniaturwand und Filmstreifen

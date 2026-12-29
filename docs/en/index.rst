@@ -349,6 +349,8 @@ To open a replacement from the thumbnail wall or full-size view, right-click the
 
 Use **Remove missing from view** to clear missing photos from the list, or select entries in the image issues panel and choose **Remove**. Both actions leave your files, ratings and notes intact. If the photo you were viewing is removed, Imervue opens a neighbouring photo from the current results or returns to the thumbnail wall when the view is empty. If more loading errors appear, the panel keeps your other photos selected. To show a file in its folder or relink it, Imervue uses the first selected row from the top.
 
+If a photo won’t open, select it in **Image load issues** and choose **Retry**. A working thumbnail leaves the full image error visible. When you select several failed photos, Imervue opens the first one still in the current results and separately retries the selected thumbnail errors. It skips photos waiting for deletion.
+
 Press ``Delete`` to remove the selected rows and ``Ctrl + Z`` to restore them. As on the thumbnail wall, you can rate (``1`` – ``5``), favourite (``0``), flag (``P`` / ``Shift + X`` / ``U``) or colour (``F1`` – ``F5``) the selection. Custom shortcuts take priority over the default colour keys. Holding a mark key or ``Delete`` triggers the action only once.
 
 When you sort by rating or colour label, changing a mark moves the photo to its new position. Click a star to keep that photo selected. With automatic advance on, a keyboard rating selects the next visible photo in the order you saw before the change.

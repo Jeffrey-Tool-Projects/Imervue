@@ -123,19 +123,30 @@ def _report_offline_changes(view: GPUImageView, newly_missing: set[str],
                             recovered: set[str], generation: int) -> None:
     # Worker spawning lives in tile_loader, which imports this module.
     from Imervue.gpu_image_view.tile_loader import _retry_thumbnail
+    from Imervue.gpu_image_view.tile_loader_results import _update_tile_issue
 
-    record_issue = getattr(view.main_window, "record_image_issue", None)
-    clear_issue = getattr(view.main_window, "clear_image_issue", None)
-    if record_issue is not None:
-        for path in newly_missing:
-            record_issue(path, "File not found")
+    for path in newly_missing:
+        _update_tile_issue(view, path, "File not found", offline=True)
     for path in recovered:
-        if clear_issue is not None:
-            clear_issue(path)
+        _update_tile_issue(view, path, offline=True)
         # The tile was drawn as "Missing" while offline — reload it now that
         # the file is back (drive re-mounted, file restored).
         if path not in view.tile_cache:
             _retry_thumbnail(view, path, generation)
+
+
+def recover_loaded_image(view: GPUImageView, path: str) -> None:
+    """A foreground decode, unlike cached pixels, confirms an offline photo is readable."""
+    offline = getattr(view, "offline_paths", None)
+    if not offline or path not in offline:
+        return
+    offline.remove(path)
+    refetch_list_rows(view, {path})
+    if path in getattr(view, "tile_errors", {}):
+        return
+    if (path in getattr(view, "tile_cache", {})
+            or path in getattr(view, "_filmstrip_thumb_cache", {})):
+        refresh_rewritten_tile(view, path, view._load_generation)
 
 
 def refresh_rewritten_tile(view: GPUImageView, path: str, generation: int) -> None:

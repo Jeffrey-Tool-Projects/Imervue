@@ -21,6 +21,7 @@ from shiboken6 import isValid
 
 from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
 from Imervue.gpu_image_view.tile_loader_results import image_is_current
+from Imervue.gui.image_issue_panel import IssueSource
 from Imervue.gui.image_view_removal import discard_view_paths, remove_from_view
 from Imervue.image.browser_state import auto_match_same_name, relocate_root
 from Imervue.image.browser_state_repair import confirmed_missing, confirmed_relinks, relink_paths
@@ -277,12 +278,32 @@ class MainWindowMissingMixin:
         else:
             self.toast.info(msg)
 
-    def record_image_issue(self, path: str, message: str) -> None:
-        panel = getattr(self, "image_issue_panel", None)
-        if panel is not None:
-            panel.add_issue(path, message)
-
     def clear_image_issue(self, path: str) -> None:
+        """Forget all reports for a removed or relocated photo."""
         panel = getattr(self, "image_issue_panel", None)
         if panel is not None:
             panel.clear_issue(path)
+
+    def _report_image_issue(self, path: str, message: str | None, source: IssueSource) -> None:
+        panel = getattr(self, "image_issue_panel", None)
+        if panel is None:
+            return
+        if hasattr(panel, "update_issue"):
+            panel.update_issue(path, message, source=source)
+        elif message is None:
+            panel.clear_issue(path)
+        else:
+            panel.add_issue(path, message)
+
+    def record_image_issue(self, path: str, message: str) -> None:
+        """A full image failed, possibly while a preview is still on screen."""
+        self._report_image_issue(path, message, IssueSource.FULL)
+
+    def resolve_full_image_issue(self, path: str) -> None:
+        """Resolve a full image while keeping any remaining thumbnail failure."""
+        self._report_image_issue(path, None, IssueSource.FULL)
+
+    def update_thumbnail_issue(self, path: str, message: str | None, *, offline: bool) -> None:
+        """Report a thumbnail or offline change independently of the full image."""
+        source = IssueSource.OFFLINE if offline else IssueSource.THUMBNAIL
+        self._report_image_issue(path, message, source)

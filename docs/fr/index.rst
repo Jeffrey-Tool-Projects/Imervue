@@ -376,6 +376,8 @@ Dans la grille de vignettes ou en vue agrandie, faites un clic droit sur la phot
 
 Vous pouvez retirer les photos manquantes de la vue ou sélectionner des entrées à retirer dans le panneau des erreurs de chargement. Les fichiers, les notes et les commentaires restent intacts. Si vous retirez la photo affichée, Imervue ouvre une photo voisine parmi les résultats affichés. Si la vue est vide, vous revenez à la grille de vignettes. Quand le panneau affiche de nouvelles erreurs, les autres photos restent sélectionnées. Pour afficher le dossier d’une photo ou la retrouver, Imervue utilise la première ligne sélectionnée en partant du haut.
 
+Si une photo ne s’ouvre pas, sélectionnez-la dans **Image load issues** et cliquez sur **Retry**. L’erreur reste visible même si la vignette s’affiche. Si vous sélectionnez plusieurs photos, Imervue ouvre la première du panneau encore présente dans les résultats et recharge séparément les autres vignettes en erreur sélectionnées. Les photos en attente de suppression sont ignorées.
+
 ``Delete`` retire les lignes sélectionnées et ``Ctrl + Z`` les rétablit, et les touches de note (``1`` – ``5``), de favori (``0``), de tri (``P`` / ``Shift + X`` / ``U``) et de couleur (``F1`` – ``F5``) les marquent, comme dans la grille. Vos raccourcis ont priorité sur les touches de couleur par défaut. Maintenir une touche de marquage ou ``Delete`` n’exécute l’action qu’une fois.
 
 Si vous triez par note ou par couleur, la photo change de place dès que vous modifiez cette valeur. Un clic sur une étoile conserve la sélection de la photo. Si l’avance automatique est activée, une note donnée au clavier sélectionne la photo visible qui suivait avant la modification.

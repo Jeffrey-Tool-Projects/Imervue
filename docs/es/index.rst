@@ -366,6 +366,8 @@ En el mosaico de miniaturas o en la vista ampliada, haz clic con el botón derec
 
 Puedes quitar de la vista las fotos que faltan o seleccionar entradas en el panel de problemas de carga y quitarlas. Se conservan los archivos, las valoraciones y las notas. Si quitas la foto que estás viendo, Imervue abre una foto contigua de los resultados actuales. Si no quedan fotos en la vista, vuelves al mosaico de miniaturas. Aunque aparezcan nuevos errores en el panel, las demás fotos siguen seleccionadas. Para mostrar la ubicación de una foto o volver a vincularla, Imervue usa la primera fila seleccionada desde arriba.
 
+Si una foto no se abre, selecciónala en **Problemas de carga de imágenes** y pulsa **Reintentar**. El error de la foto sigue visible aunque se cargue la miniatura. Si seleccionas varias fotos, Imervue abre la primera del panel que siga en los resultados actuales y vuelve a cargar las demás miniaturas seleccionadas con errores. Omite las fotos pendientes de eliminación.
+
 ``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
 
 Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al modificar ese valor. Si haces clic en una estrella, la foto sigue seleccionada. Con el avance automático activado, al puntuar con el teclado se selecciona la siguiente foto visible según el orden anterior.

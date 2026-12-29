@@ -365,6 +365,8 @@ No painel de miniaturas ou na visualização ampliada, clique com o botão direi
 
 Você pode retirar as fotos ausentes da visualização ou selecionar itens no painel de problemas de carregamento e removê-los. Os arquivos, as avaliações e as anotações são preservados. Se você retirar a foto aberta, o Imervue abrirá uma foto vizinha nos resultados atuais. Se a visualização ficar vazia, você voltará ao painel de miniaturas. Quando surgem novos erros no painel, as outras fotos continuam selecionadas. Para mostrar o local do arquivo ou vincular a foto novamente, o Imervue usa a primeira linha selecionada de cima para baixo.
 
+Se uma foto não abrir, selecione a linha em **Image load issues** e clique em **Retry**. A mensagem de erro continua visível mesmo depois de a miniatura aparecer. Se você selecionar várias fotos, o Imervue abre a primeira do painel que ainda está nos resultados e tenta carregar as outras miniaturas selecionadas com erro. As fotos marcadas para exclusão são ignoradas.
+
 ``Delete`` remove as linhas selecionadas e ``Ctrl + Z`` as traz de volta, e as teclas de avaliação (``1`` – ``5``), favorito (``0``), seleção (``P`` / ``Shift + X`` / ``U``) e cor (``F1`` – ``F5``) as marcam, como na grade. Seus atalhos têm prioridade sobre as teclas de cor padrão. Manter uma tecla de marcação ou ``Delete`` pressionada executa a ação uma única vez.
 
 Quando você ordena por avaliação ou etiqueta de cor, a foto muda de posição assim que você altera esse valor. Ao clicar em uma estrela, a foto continua selecionada. Com o avanço automático ativado, avaliar pelo teclado seleciona a próxima foto visível na ordem anterior.

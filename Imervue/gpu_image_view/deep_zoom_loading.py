@@ -14,6 +14,7 @@ from pathlib import Path
 
 from Imervue.system.qt_timers import call_later
 from Imervue.gpu_image_view.images.image_loader import LoadDeepZoomWorker
+from Imervue.gpu_image_view.tile_loader_offline import recover_loaded_image
 from Imervue.image.browser_state import is_transient_load_error
 from Imervue.image.tile_manager import TileManager
 
@@ -157,8 +158,11 @@ class DeepZoomLoadingMixin:
         self._deep_zoom_loading = None
         self._deep_zoom_error = None
         self._deep_zoom_retry_counts.pop(path, None)
-        if hasattr(self.main_window, "clear_image_issue"):
-            self.main_window.clear_image_issue(path)
+        resolve = getattr(self.main_window, "resolve_full_image_issue", None)
+        if resolve is None:
+            resolve = getattr(self.main_window, "clear_image_issue", None)
+        if resolve is not None and path not in getattr(self, "offline_paths", ()):
+            resolve(path)
         self.enforce_memory_pressure()
         self._apply_initial_view()
         self._init_animation(path)
@@ -186,6 +190,7 @@ class DeepZoomLoadingMixin:
                 self.tile_manager.clear()
         self.deep_zoom = dzi
         self.tile_manager = TileManager(dzi)
+        recover_loaded_image(self, path)
         self.active_deep_zoom_worker = None
         if self.active_deep_zoom_preview_worker is not None:
             self.active_deep_zoom_preview_worker.abort()
