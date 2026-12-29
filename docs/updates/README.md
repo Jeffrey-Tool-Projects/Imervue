@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-23 | 2026-12-29 | Keep recently viewed thumbnails without filling memory | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-22 | 2026-12-29 | Load the current page ahead of abandoned previews | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-21 | 2026-12-29 | Draw list cells with fewer lookups | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-20 | 2026-12-29 | Keep file checks out of list painting | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -302,6 +303,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 59 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 60 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

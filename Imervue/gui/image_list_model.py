@@ -8,7 +8,7 @@ from PySide6.QtCore import (
 )
 
 from Imervue.gui.image_list_fetch import ImageListFetchMixin, _ReadQueue
-from Imervue.gui.image_list_rows import ImageListRowsMixin, _RowMeta
+from Imervue.gui.image_list_rows import ImageListRowsMixin, _PreviewCache, _RowMeta
 from Imervue.gui.image_list_display import ImageListDisplayMixin
 from Imervue.gui.image_list_cells import ImageListCellsMixin
 from Imervue.gui.image_list_sort import ImageListSortMixin, _MetadataSort
@@ -65,6 +65,8 @@ class ImageListModel(
         self._metadata_sort = _MetadataSort()
         self.destroyed.connect(lambda *_args, sort=self._metadata_sort: sort.close())
         self._rows: list[_RowMeta] = [self._row_for_path(p) for p in self._source_paths]
+        self._previews = _PreviewCache()
+        self.destroyed.connect(lambda *_args, previews=self._previews: previews.clear())
         self._pool = QThreadPool.globalInstance()
         self._queue = _ReadQueue()
         self._reads = self._queue.requests
@@ -95,6 +97,7 @@ class ImageListModel(
         self.beginResetModel()
         self.sort(-1)
         self._queue.clear()
+        self._previews.clear()
         self._source_paths = list(paths)
         self._rows = [self._row_for_path(p) for p in self._source_paths]
         self.endResetModel()

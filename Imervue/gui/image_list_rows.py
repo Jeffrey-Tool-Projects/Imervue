@@ -1,12 +1,16 @@
 """Cached image metadata and GUI-thread thumbnail conversion."""
 
 from __future__ import annotations
+from collections import OrderedDict
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPixmap
 
 from Imervue.gui.image_list_sort_worker import _SortValues
 from Imervue.gui.image_list_values import _THUMB_SIZE
+
+_PREVIEW_LIMIT = 512
 
 
 @dataclass(slots=True)
@@ -44,6 +48,75 @@ class _RowMeta:
         return self.missing
 
 
+class _PreviewCache:
+    """Keep displayed rows pinned and evict the least recently used offscreen pixels."""
+
+    def __init__(self):
+        self._recent: OrderedDict[int, _RowMeta] = OrderedDict()
+        self._pinned: OrderedDict[int, _RowMeta] = OrderedDict()
+        self._visible: set[int] = set()
+        self._placeholder: QIcon | None = None
+
+    def set_visible(self, rows: Iterable[_RowMeta] = ()) -> None:
+        """Protect the current viewport, even if it exceeds the usual budget."""
+        visible = {id(row) for row in rows}
+        if visible == self._visible:
+            return
+        for key in tuple(self._pinned):
+            if key not in visible:
+                self._recent[key] = self._pinned.pop(key)
+        for key in visible:
+            if key in self._recent:
+                self._pinned[key] = self._recent.pop(key)
+        self._visible = visible
+        self._trim()
+
+    def store(self, row: _RowMeta, pm: QPixmap, ok: bool) -> None:
+        """Remember a completed read, sharing one placeholder for terminal failures."""
+        if not ok and self._placeholder is None:
+            self._placeholder = QIcon(pm)
+        row.icon = QIcon(pm) if ok else self._placeholder
+        row.fetched = True
+        self.preview(row)
+
+    def preview(self, row: _RowMeta) -> QIcon | None:
+        """Refresh recency on decoration access, including an old icon during refetch."""
+        if row.fetched and row.icon is None:
+            row.icon = self._placeholder
+        if row.icon is not None:
+            key = id(row)
+            cache = self._pinned if key in self._visible else self._recent
+            cache[key] = row
+            cache.move_to_end(key)
+            self._trim()
+        return row.icon
+
+    def _trim(self) -> None:
+        while self._recent and len(self._recent) + len(self._pinned) > _PREVIEW_LIMIT:
+            _, row = self._recent.popitem(last=False)
+            # A terminal failure stays fetched until refetch explicitly permits retries.
+            if row.icon is not self._placeholder:
+                row.fetched = False
+            row.icon = None
+
+    def discard(self, row: _RowMeta) -> None:
+        """Release an occurrence independently of any duplicates."""
+        key = id(row)
+        self._visible.discard(key)
+        self._pinned.pop(key, None)
+        self._recent.pop(key, None)
+        row.icon = None
+
+    def clear(self) -> None:
+        """Release icons even if the deleted model's Python wrapper survives."""
+        for cache in (self._recent, self._pinned):
+            for row in cache.values():
+                row.icon = None
+            cache.clear()
+        self._visible.clear()
+        self._placeholder = None
+
+
 class ImageListRowsMixin:
     """Initialize and update cached row values."""
 
@@ -73,10 +146,9 @@ class ImageListRowsMixin:
             return pm
         return QPixmap.fromImage(img)
 
-    @staticmethod
     def _apply_row_meta(
-        row: _RowMeta, pm: QPixmap | None, w: int, h: int, size_kb: float, mtime: float, ok: bool,
-        *, missing: bool | None = None,
+        self, row: _RowMeta, pm: QPixmap | None, w: int, h: int, size_kb: float,
+        mtime: float, ok: bool, *, missing: bool | None = None,
     ) -> None:
         if missing is True:
             row.invalidate()
@@ -92,5 +164,4 @@ class ImageListRowsMixin:
             # An inconclusive stat stays unknown until a refresh or an explicit check.
             row.stat_failed = missing is None
             return
-        row.icon = QIcon(pm)
-        row.fetched = True
+        self._previews.store(row, pm, ok)

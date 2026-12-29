@@ -339,7 +339,7 @@ Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o p
 imagen, y ``Esc`` para volver a la lista.
 Puedes consultar las puntuaciones y las etiquetas de color mientras se cargan las vistas previas.
 
-La lista muestra primero los nombres de los archivos. Puedes ir directamente al final de una carpeta grande mientras Imervue comprueba en segundo plano si faltan fotos y carga las miniaturas. Al desplazarte o cambiar de carpeta, Imervue omite las miniaturas pendientes que ya no están a la vista.
+La lista muestra primero los nombres de los archivos. Puedes ir directamente al final de una carpeta grande mientras Imervue comprueba en segundo plano si faltan fotos y carga las miniaturas. Al desplazarte o cambiar de carpeta, Imervue omite las miniaturas pendientes que ya no están a la vista. Imervue guarda en memoria las últimas miniaturas que has visto. Si retrocedes mucho en la lista, es posible que se vuelvan a cargar algunas miniaturas. Los datos de los archivos siguen visibles mientras tanto.
 
 En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos. Si restauras una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 

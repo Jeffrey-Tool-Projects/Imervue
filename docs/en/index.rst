@@ -322,7 +322,7 @@ with the columns Preview · Label · Rating · Name · Resolution · Size · Typ
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
 You can check ratings and colour labels while previews are still loading.
 
-List view shows filenames first, so you can scroll to the end of a large folder while Imervue checks for missing photos and loads thumbnails in the background. When you scroll past a photo or switch folders, Imervue skips queued previews that are no longer in view.
+List view shows filenames first, so you can scroll to the end of a large folder while Imervue checks for missing photos and loads thumbnails in the background. When you scroll past a photo or switch folders, Imervue skips queued previews that are no longer in view. Imervue keeps recent thumbnails in memory. When you scroll back to an older photo, its thumbnail may reload while the file details stay visible.
 
 For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels. If you restore a deleted photo, a delayed thumbnail from the old row cannot replace the new one.
 

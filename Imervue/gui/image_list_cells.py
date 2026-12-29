@@ -68,7 +68,7 @@ class ImageListCellsMixin:
             if col != self.COL_THUMB:
                 return None
             self._ensure_fetched(row, index)
-            return row.icon
+            return self._previews.preview(row)
         if role == _USER:
             return row.path
         if row.missing is None and (role != _DISPLAY or col == self.COL_NAME):

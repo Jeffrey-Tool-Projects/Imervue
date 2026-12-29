@@ -184,23 +184,33 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
             self.scrollTo(self.currentIndex())
 
     def _trim_reads(self) -> None:
-        if not self._model._reads or not self.isVisible():
+        if not self.isVisible():
             return
         first = self.rowAt(0)
         height = self.viewport().height()
         if first < 0 or height <= 0 or self.columnAt(0) < 0:
             self._model._queue.clear()
+            self._model._previews.set_visible()
             return
-        last = self.rowAt(height - 1)
-        end = self._model.rowCount()
-        rows = range(first, end if last < 0 else min(end, last + 1))
-        if self.verticalHeader().sectionsHidden():
-            rows = {i for i in rows if not self.isRowHidden(i)}
+        rows = self._visible_rows(first, height)
         columns = (self._model.COL_THUMB,)
         if not self._column_visible(self._model.COL_THUMB):
             columns = tuple(c for c in self._model._METADATA_COLUMNS
                             if c != self._model._busy_column and self._column_visible(c))
         self._model._keep_visible_reads(rows, columns)
+
+    def _visible_rows(self, first: int, height: int) -> range | set[int]:
+        end = self._model.rowCount()
+        if not self.verticalHeader().sectionsHidden():
+            last = self.rowAt(height - 1)
+            return range(first, end if last < 0 else min(end, last + 1))
+        # Step over displayed sections so a large hidden gap costs one rowAt call.
+        rows = set()
+        y = 0
+        while y < height and 0 <= (i := self.rowAt(y)) < end:
+            rows.add(i)
+            y = max(y + 1, self.rowViewportPosition(i) + self.rowHeight(i))
+        return rows
 
     def _column_visible(self, column: int) -> bool:
         width = self.columnWidth(column)
@@ -210,6 +220,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         """Stop an unfinished folder scan while the wall or the viewer is active."""
         self._model._queue.paused = True
         self._model._queue.clear()
+        self._model._previews.set_visible()
         self._model._pause_metadata_sort(True)
         super().hideEvent(event)
 

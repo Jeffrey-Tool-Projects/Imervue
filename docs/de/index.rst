@@ -343,7 +343,7 @@ Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklic
 ``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
 Sie können Bewertungen und Farbmarkierungen schon prüfen, während die Vorschaubilder laden.
 
-Die Liste zeigt zuerst die Dateinamen. Sie können direkt ans Ende eines großen Ordners scrollen, während Imervue im Hintergrund nach fehlenden Fotos sucht und Vorschaubilder lädt. Beim Scrollen oder Ordnerwechsel überspringt Imervue ausstehende Vorschaubilder, die nicht mehr sichtbar sind.
+Die Liste zeigt zuerst die Dateinamen. Sie können direkt ans Ende eines großen Ordners scrollen, während Imervue im Hintergrund nach fehlenden Fotos sucht und Vorschaubilder lädt. Beim Scrollen oder Ordnerwechsel überspringt Imervue ausstehende Vorschaubilder, die nicht mehr sichtbar sind. Imervue behält die zuletzt angezeigten Vorschaubilder im Speicher. Wenn Sie weit zurückscrollen, lädt Imervue manche Vorschaubilder erneut. Die Dateidetails bleiben dabei sichtbar.
 
 Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaubild in einem Durchgang. Beim Sortieren nach Auflösung kann es die Pixeldaten der meisten nicht animierten PNGs überspringen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 

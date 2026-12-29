@@ -348,7 +348,7 @@ en-tête pour trier selon cette colonne. Double-cliquez sur une ligne ou appuyez
 ouvrir l'image, et sur ``Esc`` pour revenir à la liste.
 Vous pouvez consulter les notes et les étiquettes de couleur pendant le chargement des aperçus.
 
-La liste affiche d’abord les noms des fichiers. Vous pouvez aller directement à la fin d’un grand dossier pendant qu’Imervue détecte les photos manquantes et charge les vignettes en arrière-plan. Quand vous faites défiler la liste ou changez de dossier, Imervue ignore les vignettes en attente qui ne sont plus visibles.
+La liste affiche d’abord les noms des fichiers. Vous pouvez aller directement à la fin d’un grand dossier pendant qu’Imervue détecte les photos manquantes et charge les vignettes en arrière-plan. Quand vous faites défiler la liste ou changez de dossier, Imervue ignore les vignettes en attente qui ne sont plus visibles. Imervue garde en mémoire les dernières vignettes affichées. Si vous remontez loin dans la liste, certaines vignettes peuvent se recharger. Les informations sur les fichiers restent visibles.
 
 Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en une seule passe. Le tri par résolution évite de décoder les pixels de la plupart des PNG non animés. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 

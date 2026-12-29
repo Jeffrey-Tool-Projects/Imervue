@@ -338,7 +338,7 @@ cabeçalho para ordenar por ele. Clique duas vezes em uma linha ou pressione ``E
 imagem, e ``Esc`` para voltar à lista.
 Você pode conferir as avaliações e as etiquetas de cor enquanto as prévias são carregadas.
 
-A lista mostra primeiro os nomes dos arquivos. Você pode ir direto ao fim de uma pasta grande enquanto o Imervue verifica em segundo plano se há fotos ausentes e carrega as miniaturas. Ao rolar a lista ou trocar de pasta, o Imervue ignora as miniaturas pendentes que saíram da tela.
+A lista mostra primeiro os nomes dos arquivos. Você pode ir direto ao fim de uma pasta grande enquanto o Imervue verifica em segundo plano se há fotos ausentes e carrega as miniaturas. Ao rolar a lista ou trocar de pasta, o Imervue ignora as miniaturas pendentes que saíram da tela. O Imervue mantém na memória as últimas miniaturas exibidas. Se você voltar muitas páginas na lista, algumas miniaturas poderão ser carregadas novamente. Os detalhes dos arquivos continuam visíveis durante o carregamento.
 
 Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimensões e criar a miniatura. Ao ordenar por resolução, ele dispensa a decodificação dos pixels da maioria dos PNGs estáticos. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
 

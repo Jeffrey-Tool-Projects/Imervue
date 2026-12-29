@@ -108,7 +108,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Miniaturwand, sortierbare Liste, zwei Bilder nebeneinander, Doppelseiten von rechts nach links für Manga und ein Spiegelfenster auf dem zweiten Monitor
 - Fotomenü per Rechtsklick oder Umschalt + F10 öffnen
 - Pfade in Listenreihenfolge kopieren und fehlende Fotos mit Bewertungen und Notizen neu zuordnen
-- Beim Scrollen, Einlesen von Ordnern oder Wiederherstellen von Fotos laden sichtbare Vorschaubilder zuerst
+- Die Listenansicht lädt sichtbare Vorschaubilder zuerst und behält die zuletzt angezeigten im Speicher
 - Beim Einlesen des Ordners nach Auflösung, Größe oder Änderungsdatum sortieren und die Auswahl behalten
 - Beim Scrollen Bewertungen und Farbmarkierungen prüfen und nach einer Änderung die neue Position des Fotos sehen
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten

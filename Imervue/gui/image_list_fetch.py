@@ -225,6 +225,9 @@ class ImageListFetchMixin:
     def _keep_visible_reads(self, visible: range | set[int], columns: tuple[int, ...]) -> None:
         """Retain an outstanding path when another occurrence comes into view."""
         preview = self.COL_THUMB in columns
+        self._previews.set_visible((self._rows[i] for i in visible) if preview else ())
+        if not self._reads:
+            return
         metadata = () if preview else tuple(map(self._sort_key, columns))
 
         def needed(row, request):
@@ -252,6 +255,7 @@ class ImageListFetchMixin:
 
     def _forget_rows(self, rows: list[_RowMeta]) -> None:
         for row in rows:
+            self._previews.discard(row)
             path = row.path
             request = self._reads.get(path)
             if request is not None:

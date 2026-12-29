@@ -249,6 +249,14 @@ alive. Hiding or resetting the list cancels pending work. Submitted workers chec
 for cancellation before the file check and before decoding. They keep their slots
 until completion, so repeated folder changes cannot overfill the pool.
 
+Each list model keeps up to 512 thumbnail icons. Visible previews stay pinned,
+even if the viewport itself exceeds this limit. The model evicts the least
+recently used offscreen icons first. Each occurrence has its own slot, so
+sorting or deleting duplicate paths preserves the other rows. Eviction keeps
+the file details and lets a later paint request a fresh thumbnail. Failed
+reads share one placeholder and wait for an explicit refresh. A model reset
+or destruction releases the cache.
+
 The table answers only the item roles it supports. Alignment constants are shared,
 and each cell formats just its own column. Ratings, colour labels and translated
 missing-file notices come from the active profile and language at display time.
