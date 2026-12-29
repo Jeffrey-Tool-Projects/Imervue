@@ -12,8 +12,11 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
+from weakref import WeakSet, ref
 
 from Imervue.image.file_times import local_date
+
+METADATA_PRIME_LIMIT = 512
 
 
 @dataclass(frozen=True)
@@ -29,6 +32,15 @@ class ImageMeta:
     width: int | None = None
     height: int | None = None
     file_id: tuple[int, int] | None = field(default=None, kw_only=True)
+
+
+@dataclass(eq=False)
+class MetadataRead:
+    """Versions eligible for one background read, including paths still uncached."""
+
+    previous: dict[str, ImageMeta | None]
+    prime: bool
+    followup: MetadataRead | None = None
 
 
 def read_image_stat(path: str) -> ImageMeta:
@@ -51,6 +63,10 @@ class ImageMetadataIndex:
         self._stat_items: dict[str, ImageMeta] = {}
         self._hashes: dict[str, str] = {}
         self._rename_hints: dict[str, ImageMeta] = {}
+        self._recovery_hints: dict[str, ImageMeta] = {}
+        # The worker or queued result owns the batch. Cancellation needs no tombstones.
+        self._pending: WeakSet[MetadataRead] = WeakSet()
+        self._refresh: ref[MetadataRead] | None = None
 
     def get(self, path: str) -> ImageMeta:
         meta = self._items.get(path)
@@ -62,6 +78,7 @@ class ImageMetadataIndex:
         # session (dropping the image from date/size filters even after it
         # unlocks). Re-read next time instead.
         if cacheable:
+            self._recovery_hints.pop(path, None)
             self._items[path] = meta
             self._stat_items.pop(path, None)
         return meta
@@ -77,6 +94,7 @@ class ImageMetadataIndex:
             return meta
         meta, cacheable = self._read(path, with_dimensions=False)
         if cacheable:
+            self._recovery_hints.pop(path, None)
             self._stat_items[path] = meta
         return meta
 
@@ -96,6 +114,70 @@ class ImageMetadataIndex:
                 out.append(path)
         return out
 
+    def begin_read(self, paths: Iterable[str], *, prime: bool) -> MetadataRead:
+        """Capture the GUI-thread state before a worker starts reading these paths."""
+        read = MetadataRead({p: self.previous_stat(p) for p in paths}, prime)
+        if prime:
+            for older in self._pending:
+                if older.prime:
+                    for path in older.previous.keys() & read.previous.keys():
+                        del older.previous[path]
+        self._pending.add(read)
+        return read
+
+    def begin_refresh(self, rewritten: Iterable[str],
+                      recovered: Iterable[str]) -> MetadataRead | None:
+        """Invalidate every change, coalescing busy thumbnail deliveries into one more read."""
+        observed = []
+        # Rewrites no longer have a usable identity, so give them the first slots.
+        for paths, restored in ((rewritten, False), (recovered, True)):
+            for path in paths:
+                known = self.invalidate_version(path, recovered=restored)
+                if known and len(observed) < METADATA_PRIME_LIMIT:
+                    observed.append(path)
+        if not observed:
+            return None
+        active = self._refresh() if self._refresh is not None else None
+        if active is None or active not in self._pending:
+            read = self.begin_read(observed, prime=True)
+            self._refresh = ref(read)
+            return read
+        if active.followup is None:
+            active.followup = self.begin_read((), prime=True)
+        queued = active.followup.previous
+        for path in observed:
+            if len(queued) >= METADATA_PRIME_LIMIT and path in self._recovery_hints:
+                break
+            queued[path] = self.previous_stat(path)
+        if len(queued) > METADATA_PRIME_LIMIT:
+            # A later rewrite may displace a recovery whose identity is still available.
+            priority = sorted(queued, key=lambda p: queued[p] is not None)
+            for path in priority[METADATA_PRIME_LIMIT:]:
+                del queued[path]
+        return None
+
+    def finish_read(self, read: MetadataRead, metas: Iterable[ImageMeta]) -> MetadataRead | None:
+        """Accept only this index's results for paths still current on delivery."""
+        if read not in self._pending:
+            return None
+        self._pending.remove(read)
+        live = (meta for meta in metas if meta.path in read.previous)
+        if read.prime:
+            # A concurrent presence check may already have seen the same version.
+            self.absorb_stats(
+                m for m in live if self.previous_stat(m.path) in (None, read.previous[m.path], m)
+            )
+        else:
+            self.observe_presence(live, snapshot=read.previous)
+        if read.followup is not None and read.followup.previous:
+            self._refresh = ref(read.followup)
+            return read.followup
+        return None
+
+    def _retire_reads(self, path: str) -> None:
+        for read in self._pending:
+            read.previous.pop(path, None)
+
     @classmethod
     def read_stats(cls, paths: Iterable[str]) -> list[ImageMeta]:
         """Stat *paths* (any thread); transient failures are left out to be read again."""
@@ -110,16 +192,17 @@ class ImageMetadataIndex:
         """Keep stats read elsewhere, unless the path was cached meanwhile."""
         for meta in metas:
             if self.peek(meta.path) is None:
+                self._recovery_hints.pop(meta.path, None)
                 self._stat_items[meta.path] = meta
 
     def previous_stat(self, path: str) -> ImageMeta | None:
         """Look up the last known version of a path that may have been renamed."""
-        return self.peek(path) or self._rename_hints.get(path)
+        return self.peek(path) or self._rename_hints.get(path) or self._recovery_hints.get(path)
 
     def refresh_cached_stat(self, meta: ImageMeta) -> None:
         """Update a changed version without priming paths that were never cached."""
         cached = self.peek(meta.path)
-        previous = cached or self._rename_hints.get(meta.path)
+        previous = self.previous_stat(meta.path)
         if (previous and previous.size == meta.size and previous.mtime_ns == meta.mtime_ns
                 and previous.file_id == meta.file_id):
             return
@@ -128,7 +211,7 @@ class ImageMetadataIndex:
             self._stat_items[meta.path] = meta
 
     def observe_presence(self, metas: Iterable[ImageMeta], *,
-                         snapshot: Mapping[str, ImageMeta]) -> None:
+                         snapshot: Mapping[str, ImageMeta | None]) -> None:
         """Refresh cached versions and keep rename evidence for this bounded scan only."""
         # A newly missing path still needs its last known version for rename matching.
         self._rename_hints = {p: m for p, m in self._rename_hints.items() if snapshot.get(p) is m}
@@ -137,31 +220,53 @@ class ImageMetadataIndex:
             previous = snapshot.get(path)
             cached = self.peek(path)
             # A newer read, discard or rename on the GUI thread takes precedence.
-            if (cached or self._rename_hints.get(path)) is not previous:
+            if self.previous_stat(path) is not previous:
                 continue
             if previous is not None:
                 self.refresh_cached_stat(meta)
             if cached is None:
                 # Leave date and list lookups free to read the file when first needed.
+                self._recovery_hints.pop(path, None)
                 self._rename_hints[path] = meta
 
     def drop_missing(self) -> None:
         for path in [p for p in self._items.keys() | self._stat_items.keys()
                      if not Path(p).exists()]:
-            self._items.pop(path, None)
-            self._stat_items.pop(path, None)
-            self._rename_hints.pop(path, None)
+            self.discard(path)
 
     def discard(self, path: str) -> None:
         """Forget the metadata and sampled content of one photo."""
+        self._retire_reads(path)
         self._items.pop(path, None)
         self._stat_items.pop(path, None)
         self._hashes.pop(path, None)
         self._rename_hints.pop(path, None)
+        self._recovery_hints.pop(path, None)
+
+    def invalidate_version(self, path: str, *, recovered: bool) -> bool:
+        """Retire cached content and report whether a known identity needs refreshing."""
+        previous = self.previous_stat(path)
+        requested = previous is not None or any(r.prime and path in r.previous
+                                                for r in self._pending)
+        self.discard(path)
+        if recovered and previous is not None:
+            # A late thumbnail may have decoded just before the file was renamed.
+            # Only rename matching can use this evidence until a fresh stat arrives.
+            self._recovery_hints[path] = previous
+        return requested
+
+    def retain_recoveries(self, paths: Iterable[str]) -> None:
+        """Release unresolved identities when the browser leaves their folder."""
+        if self._recovery_hints:
+            for path in self._recovery_hints.keys() - paths:
+                self._retire_reads(path)
+                del self._recovery_hints[path]
 
     def move(self, old_path: str, new_path: str) -> None:
-        self._rename_hints.pop(old_path, None)
-        self._rename_hints.pop(new_path, None)
+        for path in (old_path, new_path):
+            self._retire_reads(path)
+            self._rename_hints.pop(path, None)
+            self._recovery_hints.pop(path, None)
         meta = self._items.pop(old_path, None)
         stat_meta = self._stat_items.pop(old_path, None)
         if meta is not None:

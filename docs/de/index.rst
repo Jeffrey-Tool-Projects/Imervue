@@ -326,7 +326,7 @@ Imervue prüft im Hintergrund, ob Fotos fehlen. Wenn Einträge fehlen, zeigt die
 
 Wenn Sie Fotos im geöffneten Ordner mit einem anderen Programm umbenennen, prüft Imervue die Datei-IDs, sofern sie verfügbar sind. So bleiben Bewertungen, Tags und Notizen auch bei gleicher Dateigröße und Änderungszeit dem richtigen Foto zugeordnet. Bleiben mehrere Möglichkeiten, behält Imervue die Daten am alten Pfad. Sind beide IDs unbekannt, genügt eine eindeutige Übereinstimmung bei Größe, Änderungszeit und Dateiendung. Dann kann Imervue eine Ersatzdatei mit einer umbenannten Datei verwechseln.
 
-Kombinieren Sie einen Dateinamen mit einem Zeitraum, um die Suche weiter einzugrenzen. Imervue prüft das Datum nur bei Fotos, die den übrigen Bedingungen entsprechen.
+Kombinieren Sie einen Dateinamen mit einem Zeitraum, um die Suche weiter einzugrenzen. Imervue prüft das Datum nur bei Fotos, die den übrigen Bedingungen entsprechen. Der Datumsfilter bezieht sich auf das Änderungsdatum der Datei. Sobald Imervue erkennt, dass sich ein Foto geändert hat oder wieder verfügbar ist, gilt bei der nächsten Suche das aktuelle Änderungsdatum.
 
 Der Ordnerbaum
 ^^^^^^^^^^^^^^

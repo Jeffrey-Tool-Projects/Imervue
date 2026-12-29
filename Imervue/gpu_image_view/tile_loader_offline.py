@@ -110,11 +110,11 @@ def on_offline_scan_finished(view: GPUImageView, missing, generation: int, rewri
     offline = getattr(view, "offline_paths", set())
     recovered = (offline & current) - missing
     newly_missing = missing - offline
-    refetch_list_rows(view, rewritten | recovered | newly_missing)
-    if not recovered and not newly_missing:
-        return
     offline.difference_update(recovered)
     offline.update(newly_missing)
+    refetch_list_rows(view, rewritten, recovered=recovered, missing=newly_missing)
+    if not recovered and not newly_missing:
+        return
     _report_offline_changes(view, newly_missing, recovered, generation)
     view.update()
 
@@ -135,14 +135,19 @@ def _report_offline_changes(view: GPUImageView, newly_missing: set[str],
             _retry_thumbnail(view, path, generation)
 
 
-def recover_loaded_image(view: GPUImageView, path: str) -> None:
-    """A foreground decode, unlike cached pixels, confirms an offline photo is readable."""
+def mark_image_online(view: GPUImageView, path: str) -> bool:
+    """Refresh the list once, whichever decode first confirms a photo is back."""
     offline = getattr(view, "offline_paths", None)
     if not offline or path not in offline:
-        return
+        return False
     offline.remove(path)
-    refetch_list_rows(view, {path})
-    if path in getattr(view, "tile_errors", {}):
+    refetch_list_rows(view, (), recovered={path})
+    return True
+
+
+def recover_loaded_image(view: GPUImageView, path: str) -> None:
+    """A foreground decode, unlike cached pixels, confirms an offline photo is readable."""
+    if not mark_image_online(view, path) or path in getattr(view, "tile_errors", {}):
         return
     if (path in getattr(view, "tile_cache", {})
             or path in getattr(view, "_filmstrip_thumb_cache", {})):
@@ -166,11 +171,17 @@ def refresh_rewritten_tile(view: GPUImageView, path: str, generation: int) -> No
     _retry_thumbnail(view, path, generation, replay=True)
 
 
-def refetch_list_rows(view: GPUImageView, paths) -> None:
+def refetch_list_rows(view: GPUImageView, paths, *, recovered=(), missing=()) -> None:
     """Have the list view read *paths* again: rewritten, gone, or back on disk.
 
     One call per batch: the list finds its rows in a single pass.
     """
-    refetch = getattr(view.main_window, "refetch_list_rows", None)
-    if refetch is not None and paths:
-        refetch(set(paths))
+    window = getattr(view, "main_window", None)
+    if missing or recovered:
+        report = getattr(window, "refetch_offline_rows", None)
+        if report is not None:
+            report(set(paths), set(recovered), set(missing))
+            return
+    refetch = getattr(window, "refetch_list_rows", None)
+    if refetch is not None and (paths or recovered or missing):
+        refetch(set(paths).union(recovered, missing))

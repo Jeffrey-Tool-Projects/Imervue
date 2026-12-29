@@ -321,7 +321,7 @@ O Imervue verifica em segundo plano se faltam fotos. Se faltar alguma, o botão 
 
 Se você renomear fotos em outro aplicativo com a pasta aberta, o Imervue verifica os identificadores dos arquivos quando disponíveis. Assim, as avaliações, tags e anotações acompanham a foto correta mesmo quando vários arquivos têm o mesmo tamanho e a mesma data de modificação. Se ainda houver várias correspondências, o Imervue mantém os dados no caminho anterior. Se não houver identificador em nenhum dos caminhos, basta uma correspondência única de tamanho, data de modificação e extensão. Nesse caso, o Imervue pode confundir uma substituição com uma mudança de nome.
 
-Combine um nome de arquivo com um intervalo de datas para refinar a busca. O Imervue só verifica as datas das fotos que atendem às outras condições.
+Combine um nome de arquivo com um intervalo de datas para refinar a busca. O Imervue só verifica as datas das fotos que atendem às outras condições. O filtro de datas usa a data de modificação do arquivo. Quando o Imervue detecta que uma foto foi alterada ou voltou a ficar disponível, a próxima busca usa a data atualizada.
 
 A Árvore de Pastas
 ^^^^^^^^^^^^^^^^^^^

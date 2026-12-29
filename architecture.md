@@ -237,14 +237,25 @@ remembers only the latest request. Each distinct path is checked once. Only
 `FileNotFoundError` counts as missing, including repeated occurrences. Above
 3,000 entries the button stays available without a count. Batch removal
 cancels pending counts and checks the paths again before changing the view.
-When the scan returns, it refreshes a changed file’s metadata only if its
-previous entry still matches the object captured at dispatch. This preserves
-newer reads and invalidates dimensions and sampled hashes for old versions.
-For files without cached metadata the scan keeps a separate set of old path
-versions for rename detection, bounded to the last checked list. A new date
-filter reads those files directly. Rename detection reads each distinct new path
-once when an old path has a usable signature. A change in size, modification
-time or file ID invalidates cached dimensions and the sampled hash.
+The missing count and the first 512 file lookups for a folder use the same
+metadata index. Each request records which paths it can update. The GUI
+thread retires a path from pending requests on a rewrite, recovery, move
+or removal, then accepts the other results in the batch. The index keeps
+weak references to requests so cancelled work leaves no permanent entries.
+
+When the viewer reports a change, it clears the affected date, dimensions
+and sampled hash before refreshing the list rows. The next date filter can
+read the current file immediately. A background request also refreshes up
+to 512 previously observed paths in the batch, starting with known rewrites.
+Notifications arriving during that read share one follow-up batch. A missing
+photo keeps its last known identity until the folder refresh checks for
+a rename. A preview can arrive between a rename and that refresh, so the
+index keeps recovery evidence separate from searchable data and the missing
+count. It releases that evidence after a successful read or when a photo
+leaves the folder. An older scan cannot clear a newer observation. For paths
+without cached metadata, the count keeps rename hints only for the last list
+it checked. A change in size, modification time or file ID invalidates the
+old dimensions and sampled hash.
 
 For an external rename, `browser_state_renames.py` groups the disappearing and
 appearing paths by size, nanosecond modification time, extension and file ID

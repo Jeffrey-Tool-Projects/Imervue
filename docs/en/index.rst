@@ -306,7 +306,7 @@ Imervue checks for missing photos in the background. The **Missing** button show
 
 If you rename photos in another app while the folder is open, Imervue checks the file IDs when available. This keeps ratings, tags and notes with the correct photo even when several files share a size and modification time. If more than one match remains, Imervue leaves the saved information at the old path. If neither path has a usable ID, a unique match by size, modification time and extension can still mistake a replacement for a rename.
 
-Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions.
+Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions. The date range uses the file’s modification date. When Imervue detects that a photo has changed or come back online, the next search uses the updated date.
 
 The Folder Tree
 ^^^^^^^^^^^^^^^

@@ -93,9 +93,22 @@ class MainWindowBrowseMixin:
             incremental=True,
         )
 
-    def refetch_list_rows(self, paths) -> None:
-        """Have the list view read *paths* again: they were rewritten, removed or restored."""
-        self.image_list_view.refetch(paths)
+    def refetch_list_rows(self, paths, *, missing=(), recovered=()) -> None:
+        """Forget changed versions before the list or the next filter sees them."""
+        changed = set(paths)
+        index = getattr(self, "_image_metadata_index", None)
+        if index is not None:
+            # An offline photo may be the source of a rename still to be matched.
+            read = index.begin_refresh(changed.difference(missing, recovered), recovered)
+            submit = getattr(self, "_submit_metadata_prime", None)
+            if read is not None and submit is not None:
+                submit(read)
+        self.image_list_view.refetch(changed)
+
+    def refetch_offline_rows(self, rewritten, recovered, missing) -> None:
+        """Separate confirmed changes from missing sources before refetching one batch."""
+        self.refetch_list_rows(rewritten | recovered | missing, missing=missing,
+                               recovered=recovered - rewritten)
 
     def delete_list_selection(self, paths: list[str]) -> None:
         """Delete the list's selected rows as Delete does on the wall: undoable, trashed later."""

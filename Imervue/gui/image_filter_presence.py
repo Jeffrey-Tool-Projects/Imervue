@@ -8,7 +8,9 @@ from threading import Event
 
 from PySide6.QtCore import QObject, QRunnable, Qt, QThreadPool, QTimer, Signal, Slot
 
-from Imervue.image.browser_state_index import ImageMeta, ImageMetadataIndex, read_image_stat
+from Imervue.image.browser_state_index import (
+    ImageMeta, ImageMetadataIndex, MetadataRead, read_image_stat,
+)
 
 logger = logging.getLogger("Imervue.missing")
 
@@ -79,7 +81,7 @@ class MissingScan(QObject):
         self._active: _CheckFiles | None = None
         self._rows: tuple[str, ...] = ()
         self._index: ImageMetadataIndex | None = None
-        self._snapshot: dict[str, ImageMeta] = {}
+        self._snapshot: MetadataRead | None = None
         self._pending = False
         parent.destroyed.connect(self._close)
 
@@ -90,6 +92,8 @@ class MissingScan(QObject):
 
     def request(self, paths: list[str], index: ImageMetadataIndex | None) -> None:
         """Reuse a running check for identical rows, but refresh completed checks."""
+        if index is not None:
+            index.retain_recoveries(paths)
         if not paths or len(paths) > MISSING_CHECK_LIMIT:
             if index is not None:
                 index.observe_presence([], snapshot={})
@@ -101,7 +105,8 @@ class MissingScan(QObject):
         if (not changed and worker is not None
                 and not worker.cancelled.is_set() and not worker.finished.is_set()):
             if index is not self._index:
-                self._snapshot.clear()
+                # The count still applies to these rows. The metadata belongs to another index.
+                self._snapshot = None
             self._index = index
             return
         self.cancel()
@@ -118,7 +123,7 @@ class MissingScan(QObject):
         self._pending = False
         self._rows = ()
         self._index = None
-        self._snapshot.clear()
+        self._snapshot = None
         if self._active is not None:
             self._active.cancelled.set()
 
@@ -138,8 +143,7 @@ class MissingScan(QObject):
             return
         self._pending = False
         if self._index is not None:
-            self._snapshot = {path: meta for path in self._rows
-                              if (meta := self._index.previous_stat(path)) is not None}
+            self._snapshot = self._index.begin_read(self._rows, prime=False)
         worker = self._active = _CheckFiles(self._rows)
         worker.signals.done.connect(self._finished, Qt.ConnectionType.QueuedConnection)
         try:
@@ -149,7 +153,7 @@ class MissingScan(QObject):
             worker.signals.deleteLater()
             self._active = None
             self._index = None
-            self._snapshot.clear()
+            self._snapshot = None
             self.count_ready.emit(None)
 
     @Slot(object, object, object)
@@ -160,8 +164,8 @@ class MissingScan(QObject):
         if token.is_set():
             self._start()
             return
-        if self._index is not None:
-            self._index.observe_presence(stats, snapshot=self._snapshot)
-            self._index = None
-            self._snapshot.clear()
+        if self._index is not None and self._snapshot is not None:
+            self._index.finish_read(self._snapshot, stats)
+        self._index = None
+        self._snapshot = None
         self.count_ready.emit(count)

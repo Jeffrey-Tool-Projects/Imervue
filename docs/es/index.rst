@@ -321,7 +321,7 @@ Imervue comprueba en segundo plano si faltan fotos. Si falta alguna, el botón *
 
 Si cambias el nombre de varias fotos en otra aplicación con la carpeta abierta, Imervue comprueba los identificadores de archivo cuando están disponibles. Así las valoraciones, las etiquetas y las notas siguen a la foto correcta aunque varias tengan el mismo tamaño y la misma fecha de modificación. Si aún hay varias coincidencias, la información se conserva en la ruta anterior. Si ninguna ruta tiene un identificador disponible, basta con una coincidencia única de tamaño, fecha de modificación y extensión. En ese caso, Imervue podría confundir una sustitución con un cambio de nombre.
 
-Combina un nombre de archivo con un intervalo de fechas para acotar la búsqueda. Imervue solo comprueba la fecha de las fotos que cumplen las demás condiciones.
+Combina un nombre de archivo con un intervalo de fechas para acotar la búsqueda. Imervue solo comprueba la fecha de las fotos que cumplen las demás condiciones. El filtro de fechas usa la fecha de modificación del archivo. Cuando Imervue detecta que una foto ha cambiado o vuelve a estar disponible, la siguiente búsqueda usa la fecha actualizada.
 
 El árbol de carpetas
 ^^^^^^^^^^^^^^^^^^^^^

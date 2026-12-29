@@ -19,7 +19,7 @@ from shiboken6 import isValid
 from Imervue.system.qt_timers import call_later
 from Imervue.image.browser_state import is_missing_file_error, is_transient_load_error
 from Imervue.gpu_image_view.tile_viewport import record_tile_extent
-from Imervue.gpu_image_view.tile_loader_offline import take_landed_signature
+from Imervue.gpu_image_view.tile_loader_offline import mark_image_online, take_landed_signature
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -80,11 +80,10 @@ def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> 
     # A late preview may belong to a photo whose full decode failed before
     # navigation cleared _deep_zoom_error. Only resolve its own thumbnail issue.
     errors = getattr(view, "tile_errors", {})
-    offline = getattr(view, "offline_paths", set())
-    clear_issue = wall or path in errors or path in offline
+    recovered = mark_image_online(view, path)
+    clear_issue = wall or path in errors or recovered
     errors.pop(path, None)
     getattr(view, "_tile_error_toasted", set()).discard(path)
-    offline.discard(path)
     getattr(view, "_tile_retry_counts", {}).pop(path, None)
     view._tile_load_times[path] = time.monotonic()
     # Only standalone wall callbacks need the legacy path-based lookup.

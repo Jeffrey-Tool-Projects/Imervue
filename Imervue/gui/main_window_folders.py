@@ -17,6 +17,7 @@ from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, Signal
 
 from Imervue.system.qt_timers import call_later
 from Imervue.image.browser_state import filter_paths
+from Imervue.image.browser_state_index import METADATA_PRIME_LIMIT, ImageMetadataIndex, MetadataRead
 from Imervue.image.browser_state_renames import folder_path_changes
 from Imervue.system.file_transfer import follow_saved_data
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -61,7 +62,7 @@ class FolderRescanWorker(QRunnable):
 
 
 class _StatPrimeSignals(QObject):
-    done = Signal(object)   # list[ImageMeta]
+    done = Signal(object, object)   # list[ImageMeta], MetadataRead
 
 
 class MetadataPrimeWorker(QRunnable):
@@ -72,19 +73,20 @@ class MetadataPrimeWorker(QRunnable):
     scan update, which a network share turns into a visible stall.
     """
 
-    def __init__(self, paths: list[str]):
+    def __init__(self, read: MetadataRead):
         super().__init__()
-        self.paths = paths
+        self.paths = list(read.previous)
+        self.read = read
         self.signals = _StatPrimeSignals()
 
     def run(self) -> None:
-        from Imervue.image.browser_state_index import ImageMetadataIndex
         metas = []
         try:
             metas = ImageMetadataIndex.read_stats(self.paths)
         except Exception:  # a worker must always report
             logger.exception("Reading file stats failed")
-        self.signals.done.emit(metas)
+        self.signals.done.emit(metas, self.read)
+        self.signals.deleteLater()
 
 
 class MainWindowFoldersMixin:
@@ -149,18 +151,27 @@ class MainWindowFoldersMixin:
             # from disk is only needed for files it has not seen yet.
             self.tree.refresh()
 
-    def _prime_metadata(self, paths, limit: int = 512) -> None:
+    def _prime_metadata(self, paths, limit: int = METADATA_PRIME_LIMIT) -> None:
         """Have the metadata index learn the first *limit* of *paths*, off the GUI thread."""
         index = self._image_metadata_index
         todo = index.unprimed(paths, limit=limit)
-        if not todo:
-            return
-        worker = MetadataPrimeWorker(todo)
-        worker.signals.done.connect(self._absorb_metadata, Qt.ConnectionType.QueuedConnection)
-        QThreadPool.globalInstance().start(worker)
+        if todo:
+            self._submit_metadata_prime(index.begin_read(todo, prime=True))
 
-    def _absorb_metadata(self, metas) -> None:
-        self._image_metadata_index.absorb_stats(metas)
+    def _submit_metadata_prime(self, read: MetadataRead) -> None:
+        worker = MetadataPrimeWorker(read)
+        worker.signals.done.connect(self._absorb_metadata, Qt.ConnectionType.QueuedConnection)
+        try:
+            QThreadPool.globalInstance().start(worker)
+        except RuntimeError:
+            logger.exception("Could not start reading file stats")
+            worker.signals.deleteLater()
+            self._image_metadata_index.finish_read(read, ())
+
+    def _absorb_metadata(self, metas, read: MetadataRead) -> None:
+        followup = self._image_metadata_index.finish_read(read, metas)
+        if followup is not None:
+            self._submit_metadata_prime(followup)
 
     def _current_view_folder(self) -> str:
         """Folder backing the current viewer state, if any."""
@@ -311,6 +322,8 @@ class MainWindowFoldersMixin:
         if removed or rename_map:
             from Imervue.gpu_image_view.tile_loader_sync import retire_folder_paths
             retire_folder_paths(viewer, removed, rename_map)
+            for path in removed:
+                self._image_metadata_index.discard(path)
         if rename_map:
             for old, new in rename_map.items():
                 self._image_metadata_index.move(old, new)
