@@ -444,6 +444,14 @@ folder-icon queries before enumeration to reduce competing disk work.
    shared process RAM cap and fair window quotas, independently of texture VRAM. Cancelled
    workers retain tickets until completion; stale identities and destroyed owners cannot
    deliver results. Refused promoted requests fall back to ordinary foreground loading.
+   The viewer compares a prefetched photo with the version measured when the user
+   opens it. This also supplies the file size for progressive loading. Every worker
+   records its source version before decoding. `install_deep_zoom` passes
+   that version to the watcher when it displays the preview or full image.
+   A version mismatch at delivery discards stale pixels or errors and starts a
+   foreground load. Applying an edit retires that photo’s pending prefetch.
+   When marking a deletion, the displayed full image takes precedence over its
+   thumbnail. While only a loading thumbnail is visible, its version still applies.
    The viewer resolves a context menu once, in `menu/right_click_target.py`.
    A live selection wins. Otherwise mouse input uses the tile under the pointer
    and keyboard input uses the visible focus ring. In zoom mode the source

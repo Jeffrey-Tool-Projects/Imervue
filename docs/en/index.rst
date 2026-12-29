@@ -335,7 +335,9 @@ For most photos, Imervue reads the dimensions and creates the thumbnail in one p
 
 If you restore a photo or save over it in another app, the wall and filmstrip update when Imervue detects the change. An older preview or a delayed retry can no longer replace the new thumbnail.
 
-When a replacement has the same name, size and modification time, Imervue can still update the open photo and its thumbnail if the file system reports a different file ID. If the ID is unavailable or unchanged, this kind of replacement can go undetected. If you press Delete while the wall still shows the old thumbnail, Imervue skips any replacement it can identify.
+When you move to the next photo, Imervue checks whether the file has changed since it was preloaded. If it has, Imervue loads the new version. Applying an edit also cancels any older preload for that photo.
+
+When a replacement has the same name, size and modification time, Imervue can still update the open photo and its thumbnail if the file system reports a different file ID. If the ID is unavailable or unchanged, this kind of replacement can go undetected. If you press Delete while the open photo or the thumbnail wall still shows the previous version, Imervue skips any replacement it can identify.
 
 When you change filters, photos that stay in view keep their thumbnails and selection. After a confirmed rename, the focus and selection follow the photo if it still matches. If another photo reuses a name, Imervue discards the older preview and pending loads for that name.
 

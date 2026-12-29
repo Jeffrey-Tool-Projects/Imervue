@@ -11,6 +11,7 @@ from threading import Event
 
 from PySide6.QtCore import QRunnable, Signal, QObject
 
+from Imervue.gpu_image_view.tile_loader_offline import FileSignature, file_signature
 from Imervue.image.pyramid import DeepZoomImage
 
 logger = logging.getLogger("Imervue.image_loader")
@@ -37,6 +38,7 @@ class LoadDeepZoomWorker(QRunnable):
         self.signals = _DeepZoomWorkerSignals()
         self._abort = False
         self.memory_budget = memory_budget
+        self.source_signature: FileSignature | None = None
         self.completed = Event()
 
     def abort(self):
@@ -48,6 +50,10 @@ class LoadDeepZoomWorker(QRunnable):
             if self._abort or not self._reserve_decode() or self._abort:
                 return
             from Imervue.gpu_image_view.images import image_loader  # the patchable decode entry
+            # The file can be replaced while the decode waits for a pool slot.
+            self.source_signature = file_signature(self.path)
+            if self._abort:
+                return
             img_data = image_loader.load_image_file(
                 self.path,
                 thumbnail=self.preview,
@@ -55,7 +61,7 @@ class LoadDeepZoomWorker(QRunnable):
             )
             if self._abort:
                 return
-            dzi = DeepZoomImage(img_data)
+            dzi = DeepZoomImage(img_data, source_signature=self.source_signature)
             del img_data  # 釋放原始圖片記憶體，金字塔已持有降採樣副本
             if not self._abort and self._reserve_result(dzi):
                 result = dzi

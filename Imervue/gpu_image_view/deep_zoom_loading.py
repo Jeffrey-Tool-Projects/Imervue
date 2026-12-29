@@ -22,6 +22,16 @@ from Imervue.image.tile_manager import TileManager
 logger = logging.getLogger("Imervue.gpu_image_view")
 
 
+def install_deep_zoom(view, dzi, path: str) -> None:
+    """Install pixels and their version together before any display callbacks."""
+    view.deep_zoom = dzi
+    view.tile_manager = TileManager(dzi)
+    watch = getattr(view, "_shown_file_watch", None)
+    signature = getattr(dzi, "source_signature", None)
+    if watch is not None and signature is not None and not getattr(view, "tile_grid_mode", False):
+        watch.adopt(path, signature)
+
+
 class DeepZoomLoadingMixin:
     """Deep-zoom image loading of the viewer."""
 
@@ -67,10 +77,11 @@ class DeepZoomLoadingMixin:
             self.on_filename_changed(Path(path).name)
 
         # ===== 預載快取命中 → 立即顯示 =====
+        if watch is not None:
+            self._prefetch.validate_for_display(path)
         if self._prefetch.has(path):
             dzi = self._prefetch.take(path)
-            self.deep_zoom = dzi
-            self.tile_manager = TileManager(dzi)
+            install_deep_zoom(self, dzi, path)
             self._finalize_deep_zoom_display(path)
             return
 
@@ -139,11 +150,15 @@ class DeepZoomLoadingMixin:
         from Imervue.image.formats import RAW_EXTENSIONS
         if Path(path).suffix.lower() in RAW_EXTENSIONS:
             return True
-        try:
-            # Justification: local image path picked in the browser.
-            return Path(path).stat().st_size >= 60 * 1024 * 1024  # NOSONAR
-        except OSError:
-            return False
+        watch = getattr(self, "_shown_file_watch", None)
+        if watch is not None and watch.path == path:
+            size = watch.signature[0] if watch.signature is not None else 0
+        else:
+            try:
+                size = Path(path).stat().st_size  # NOSONAR local image picked in the browser
+            except OSError:
+                return False
+        return size >= 60 * 1024 * 1024
 
     def _finalize_deep_zoom_display(self, path: str) -> None:
         """Shared finalization once ``deep_zoom`` + ``tile_manager`` are set for
@@ -188,8 +203,7 @@ class DeepZoomLoadingMixin:
             # Off-paintGL free — needs a current GL context or it leaks.
             with self._current_gl_context():
                 self.tile_manager.clear()
-        self.deep_zoom = dzi
-        self.tile_manager = TileManager(dzi)
+        install_deep_zoom(self, dzi, path)
         recover_loaded_image(self, path)
         self.active_deep_zoom_worker = None
         if self.active_deep_zoom_preview_worker is not None:
@@ -214,8 +228,7 @@ class DeepZoomLoadingMixin:
             return
         self.active_deep_zoom_preview_worker = None
         if self.deep_zoom is None:
-            self.deep_zoom = dzi
-            self.tile_manager = TileManager(dzi)
+            install_deep_zoom(self, dzi, path)
             # The preview is a low-res placeholder — always fit it whole while
             # the full image loads. The final view is applied on full load via
             # ``_apply_initial_view`` (which re-restores the remembered zoom).

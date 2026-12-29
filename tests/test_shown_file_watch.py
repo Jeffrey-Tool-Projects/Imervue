@@ -61,6 +61,16 @@ def test_a_missing_file_is_not_polled(watch, tmp_path):
     assert watch.reloads == []
 
 
+def test_only_the_current_foreground_result_can_start_a_missing_watch(watch, tmp_path):
+    path = str(tmp_path / "appears.png")
+    watch.follow(path)
+    signature = (5, 6, ".png", (0, 7))
+    watch.adopt("other.png", signature)
+    assert not watch.polling and watch.signature is None
+    watch.adopt(path, signature)
+    assert watch.polling and watch.signature == signature
+
+
 def test_an_in_place_rewrite_reloads(watch, tmp_path, pump_until):
     path = _picture(tmp_path)
     watch.follow(path)

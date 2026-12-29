@@ -5,7 +5,8 @@ from PIL import Image
 
 
 class DeepZoomImage:
-    def __init__(self, image_array):
+    def __init__(self, image_array, *, source_signature=None):
+        self.source_signature = source_signature
         self.levels = []
         self.build_pyramid(image_array)
 

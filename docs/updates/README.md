@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-36 | 2026-12-29 | Check preloaded photos before displaying them | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-35 | 2026-12-29 | Refresh previews when a replacement keeps the same size and date | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-34 | 2026-12-29 | Refresh search dates when photos change or come back online | #viewer #library #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-33 | 2026-12-29 | Keep selections and previews with the right photo as filters change | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -315,6 +316,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 72 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 73 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

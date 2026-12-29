@@ -362,7 +362,9 @@ Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en u
 
 Quand vous restaurez une photo ou l’enregistrez à nouveau dans une autre application, Imervue actualise la grille et le bandeau dès qu’il détecte le changement. Les résultats tardifs d’un chargement précédent ne remplacent plus la nouvelle vignette.
 
-Si le fichier de remplacement a le même nom, la même taille et la même date de modification, Imervue peut tout de même actualiser la photo ouverte et sa vignette si le système de fichiers fournit un identifiant différent. Si cet identifiant est absent ou inchangé, le remplacement peut passer inaperçu. Si vous appuyez sur Suppr alors que le mur de vignettes affiche encore l’ancienne photo, Imervue conserve les fichiers dont il détecte le remplacement.
+Quand vous passez à la photo suivante, Imervue vérifie si le fichier a changé depuis son préchargement. Si c’est le cas, Imervue le recharge. L’application d’une retouche annule aussi le préchargement de l’ancienne version de cette photo.
+
+Si le fichier de remplacement a le même nom, la même taille et la même date de modification, Imervue peut tout de même actualiser la photo ouverte et sa vignette si le système de fichiers fournit un identifiant différent. Si cet identifiant est absent ou inchangé, le remplacement peut passer inaperçu. Si vous appuyez sur Suppr alors que la photo ouverte ou le mur de vignettes affiche encore l’ancienne version, Imervue conserve les fichiers dont il détecte le remplacement.
 
 Après un changement de filtre, les photos toujours visibles conservent leurs vignettes et leur sélection. Si Imervue reconnaît un changement de nom, le focus et la sélection suivent la photo tant qu’elle reste visible. Si une autre photo reprend un ancien nom, Imervue abandonne l’ancien aperçu et les chargements en cours pour ce nom.
 

@@ -20,10 +20,20 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer
 
-from Imervue.gpu_image_view.tile_loader_offline import file_signature, same_file_signature
+from Imervue.gpu_image_view.tile_loader_offline import (
+    FileSignature, file_signature, same_file_signature,
+)
 
 #: How often the shown file is measured; a save shows within two of these.
 POLL_MS = 500
+
+
+def displayed_signature(decoded: FileSignature | None,
+                        watched: FileSignature | None) -> FileSignature | None:
+    """Prefer the decoded version, keeping a matching watch's ID if the read lacked one."""
+    if decoded is None or (len(decoded) == 3 and same_file_signature(decoded, watched)):
+        return watched
+    return decoded
 
 
 class ShownFileWatch(QObject):
@@ -48,6 +58,11 @@ class ShownFileWatch(QObject):
         return self._path
 
     @property
+    def signature(self) -> FileSignature | None:
+        """Version measured at this load, before any unsettled change on disk."""
+        return self._signature
+
+    @property
     def polling(self) -> bool:
         """Whether the file is being measured."""
         return self._poll.isActive()
@@ -69,6 +84,13 @@ class ShownFileWatch(QObject):
         """Retarget a verified rename without resetting the loaded version or poll."""
         if self._path == old:
             self._path = new
+
+    def adopt(self, path: str, signature: FileSignature) -> None:
+        """Track the pixels just installed, including a progressive frame."""
+        if self._path == path:
+            if self._signature is None:
+                self._poll.start()
+            self._signature = self._seen = displayed_signature(signature, self._signature)
 
     def _tick(self) -> None:
         path = self._path

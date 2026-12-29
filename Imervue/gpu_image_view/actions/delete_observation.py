@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from threading import Event, Lock, Thread
 
 from Imervue.gpu_image_view.actions import delete_watch
+from Imervue.gpu_image_view.shown_file_watch import displayed_signature
 from Imervue.image.file_stat import usable_file_id
 from Imervue.system import deletion_guard
 from Imervue.system.deletion_guard import (
@@ -206,6 +207,18 @@ def observe_paths(view, paths: Iterable[str]) -> dict[str, SnapshotSource]:
     cached = getattr(view, "_tile_file_signatures", None) or {}
     # Freeze the selected versions together before the first filesystem observation.
     signatures = {path: cached[path] for path in paths if path in cached}
+    # A displayed pyramid (including a progressive frame) supersedes its wall
+    # tile. While only the loading thumbnail is visible the tile still owns it.
+    shown = getattr(view, "_deep_zoom_path", None)
+    frame = getattr(view, "deep_zoom", None)
+    if (shown and frame is not None and not getattr(view, "tile_grid_mode", False)
+            and shown in paths):
+        watch = getattr(view, "_shown_file_watch", None)
+        watched = (getattr(watch, "signature", None)
+                   if getattr(watch, "path", None) == shown else None)
+        version = displayed_signature(getattr(frame, "source_signature", None), watched)
+        if isinstance(version, tuple):
+            signatures[shown] = version
     if len(paths) <= _SYNC_LIMIT:
         return {path: _read(path, signatures.get(path)) for path in paths}
     batch = _Batch(paths, signatures, marked_ns)

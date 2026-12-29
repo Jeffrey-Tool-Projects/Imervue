@@ -71,8 +71,12 @@ class ViewRecipeMixin:
             if not images or self.current_index >= len(images):
                 return
             path = images[self.current_index]
-        # Any prefetched baked tiles for this path are stale — drop them.
-        self._prefetch.discard(path)
+        # A running decode has already captured the old recipe even when
+        # the source file itself hasn't changed.
+        if hasattr(self._prefetch, "discard_paths"):
+            self._prefetch.discard_paths({path})
+        else:
+            self._prefetch.discard(path)
         # Force a fresh load — _clear_deep_zoom + load_deep_zoom_image will
         # ask recipe_store for the new recipe and apply it.
         if self.model.images and 0 <= self.current_index < len(self.model.images) \

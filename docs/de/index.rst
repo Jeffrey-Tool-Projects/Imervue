@@ -356,7 +356,9 @@ Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaub
 
 Wenn Sie ein Foto wiederherstellen oder in einem anderen Programm überschreiben, aktualisiert Imervue beim Erkennen der Änderung die Miniaturwand und den Filmstreifen. Verspätete Ergebnisse früherer Ladeversuche überschreiben die neue Vorschau nicht mehr.
 
-Auch bei gleichem Namen, gleicher Größe und gleichem Änderungszeitpunkt kann Imervue das geöffnete Foto und seine Vorschau aktualisieren, wenn das Dateisystem eine andere Datei-ID meldet. Fehlt die ID oder bleibt sie gleich, kann der Austausch unbemerkt bleiben. Wenn du in der Miniaturansicht noch das alte Foto siehst und die Entf-Taste drückst, überspringt Imervue Dateien, die es als Ersatz erkennt.
+Beim Weiterblättern prüft Imervue, ob sich das nächste Foto seit dem Vorladen geändert hat. In diesem Fall lädt Imervue es neu. Wenn du eine Bearbeitung anwendest, bricht Imervue das Vorladen der alten Version dieses Fotos ab.
+
+Auch bei gleichem Namen, gleicher Größe und gleichem Änderungszeitpunkt kann Imervue das geöffnete Foto und seine Vorschau aktualisieren, wenn das Dateisystem eine andere Datei-ID meldet. Fehlt die ID oder bleibt sie gleich, kann der Austausch unbemerkt bleiben. Drückst du Entf, während das geöffnete Foto oder die Miniaturansicht noch die alte Version zeigt, bleiben erkannte Ersatzdateien erhalten.
 
 Nach einem Filterwechsel behalten die weiterhin sichtbaren Fotos ihre Vorschaubilder und ihre Auswahl. Erkennt Imervue eine Umbenennung, bleiben Fokus und Auswahl beim Foto, solange es den Filter erfüllt. Belegt ein anderes Foto den alten Dateinamen, verwirft Imervue die frühere Vorschau und ausstehende Ladevorgänge für diesen Namen.
 

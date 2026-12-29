@@ -22,6 +22,7 @@ from PySide6.QtCore import QMutex, QMutexLocker, QObject, Qt, Slot
 
 from Imervue.gpu_image_view.images.image_loader import LoadDeepZoomWorker
 from Imervue.gpu_image_view.ram_budget import RamBudget, image_bytes
+from Imervue.gpu_image_view.tile_loader_offline import same_file_signature
 from Imervue.gpu_image_view.images.prefetch import (
     NavigationDirectionTracker,
     compute_prefetch_targets,
@@ -143,6 +144,25 @@ class PrefetchScheduler(QObject):
 
     # -- worker completion -------------------------------------------
 
+    def _matches_watch(self, path: str, source: object) -> bool:
+        watch = getattr(self._view, "_shown_file_watch", None)
+        if watch is None:
+            return True
+        signature = getattr(source, "source_signature", None)
+        return (watch.path == path and signature is not None
+                and same_file_signature(signature, watch.signature))
+
+    def validate_for_display(self, path: str) -> None:
+        """Retire stale cached or running decodes before waiting for a neighbour."""
+        source = self.cache.get(path)
+        if source is None:
+            source = self.workers.get(path)
+            # The worker may still be queued. Check again when it delivers.
+            if getattr(source, "source_signature", None) is None:
+                return
+        if not self._matches_watch(path, source):
+            self.discard_paths({path})
+
     @Slot(object, object, str)
     def _on_completed(self, worker, result, message: str) -> None:
         """Deliver only the current worker and release tickets after real completion."""
@@ -152,15 +172,19 @@ class PrefetchScheduler(QObject):
         try:
             if not current:
                 return
+            waiting = getattr(self._view, "_deep_zoom_loading", None) == worker.path
+            if waiting and not self._matches_watch(worker.path, worker):
+                # Promotion may predate the worker's first read. Only a fresh
+                # foreground decode can say which version it actually displays.
+                result, message = None, ""
             if result is not None:
                 self._view._on_prefetch_loaded(result, worker.path)
             elif message:
                 self._view._on_prefetch_error(worker.path, message)
             else:
                 self.pop_worker(worker.path)
-                # A promoted prefetch can be refused by RAM admission. The
-                # foreground image must still load through the regular path.
-                if getattr(self._view, "_deep_zoom_loading", None) == worker.path:
+                # A stale or RAM-refused promotion still needs a foreground load.
+                if waiting:
                     self._view._start_deep_zoom_worker(
                         worker.path, self._view._deep_zoom_request_id,
                     )

@@ -111,6 +111,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Keep ratings and notes when relinking photos or removing them from view
 - Browse file details without loading offscreen thumbnails, then scroll back to recent previews
 - Keep selections when filtering or renaming photos and refresh previews when a file is replaced
+- Open the latest version when another app changes a photo that Imervue has preloaded
 - Keep your selection when sorting by resolution, file size or modified date, even if some dates are unavailable
 - Review ratings and colour labels as you scroll. Edits update the sort order.
 - Keep your selection and sort order when you undo a deletion in list view

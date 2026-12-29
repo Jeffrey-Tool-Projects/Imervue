@@ -352,7 +352,9 @@ En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para le
 
 Si restauras una foto o la sobrescribes en otra aplicación, Imervue actualiza el mosaico y la tira de imágenes al detectar el cambio. Una vista previa anterior o un reintento tardío ya no reemplaza la miniatura nueva.
 
-Aunque el archivo nuevo tenga el mismo nombre, tamaño y hora de modificación, Imervue puede actualizar la foto abierta y su miniatura si el sistema de archivos proporciona un identificador distinto. Si el identificador no cambia o no está disponible, la sustitución puede pasar inadvertida. Si pulsas Supr cuando el mosaico aún muestra la foto anterior, Imervue conserva los archivos en los que detecta una sustitución.
+Al pasar a la siguiente foto, Imervue comprueba si el archivo ha cambiado desde la precarga. Si ha cambiado, vuelve a cargarlo. Al aplicar una edición, también se cancela la precarga de la versión anterior de esa foto.
+
+Aunque el archivo nuevo tenga el mismo nombre, tamaño y hora de modificación, Imervue puede actualizar la foto abierta y su miniatura si el sistema de archivos proporciona un identificador distinto. Si el identificador no cambia o no está disponible, la sustitución puede pasar inadvertida. Si pulsas Supr mientras la foto abierta o el mosaico aún muestra la versión anterior, Imervue conserva los archivos en los que detecta una sustitución.
 
 Si cambias de filtro, las fotos que siguen visibles conservan sus miniaturas y su selección. Si Imervue reconoce un cambio de nombre, el foco y la selección siguen a la foto mientras cumpla el filtro. Cuando otra foto reutiliza un nombre, Imervue descarta la vista previa anterior y las cargas pendientes de ese nombre.
 

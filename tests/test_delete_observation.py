@@ -141,6 +141,49 @@ def test_mark_compares_the_displayed_version_with_the_captured_entry(
     capture.assert_called_once_with(path)
 
 
+@pytest.mark.parametrize(("wall", "frame", "watched", "tile", "allowed"), [
+    (False, "full", 7, None, False),
+    (False, "full", 7, 8, False),
+    (False, "full", 8, 7, True),
+    (False, "preview", 7, 8, False),
+    (False, None, 8, 7, False),
+    (True, "full", 8, 7, False),
+    (True, "full", 7, 8, True),
+    (False, (5, 10, ".jpg", (0, 7)), 8, 8, False),
+    (False, (5, 10, ".jpg", (0, 8)), 7, 7, True),
+    (False, (5, 10, ".jpg"), 7, 8, False),
+    (True, (5, 10, ".jpg", (0, 8)), 8, 7, False),
+])
+def test_mark_uses_the_displayed_photo_during_zoom_and_on_return_to_the_wall(
+        qapp, monkeypatch, wall, frame, watched, tile, allowed):
+    from Imervue.gpu_image_view import shown_file_watch
+    from Imervue.gpu_image_view.actions.delete_observation import guard_for
+
+    path = "renamed.jpg"
+    current = deletion_guard.FileIdentity(stat.S_IFREG, 0, 8, 5, 10, 11, None)
+    monkeypatch.setattr(deletion_guard, "_identity", lambda _p: current)
+    read = Mock(return_value=(5, 10, ".jpg", (0, watched)))
+    monkeypatch.setattr(shown_file_watch, "file_signature", read)
+    view = _viewer()
+    view.tile_grid_mode = wall
+    view.deep_zoom = SimpleNamespace(source_signature=frame) if isinstance(frame, tuple) else frame
+    view._deep_zoom_loading = None if frame == "full" else path
+    view._deep_zoom_path = path
+    if tile is not None:
+        view._tile_file_signatures[path] = (5, 10, ".jpg", (0, tile))
+    watch = view._shown_file_watch = shown_file_watch.ShownFileWatch(lambda _p: True, Mock())
+    try:
+        watch.follow("prior.jpg")
+        watch.rename("prior.jpg", path)
+        guard = guard_for([_mark(view, [path])])
+        guard.prepare([path])
+        assert guard.allows(path) is allowed
+        read.assert_called_once_with("prior.jpg")
+    finally:
+        watch.follow(None)
+        watch.deleteLater()
+
+
 def test_small_mark_freezes_only_selected_versions_before_the_first_capture(monkeypatch):
     from Imervue.gpu_image_view.actions.delete_observation import guard_for
 
