@@ -68,10 +68,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,036 | 198,661 |
+| `tests/` | 1,037 | 199,406 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 283 | 45,899 |
-| `Imervue/image/` | 155 | 16,494 |
+| `Imervue/gui/` | 283 | 46,033 |
+| `Imervue/image/` | 155 | 16,565 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
 | `Imervue/multi_language/` | 9 | 18,553 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,183** | **400,015** |
+| **總計** | **2,184** | **400,965** |
 
-其中 `Imervue/` 套件本身 1033 檔 / 180,223 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,428 行。
 
-測試碼與產品碼比約 **1.01 : 1**（198,661 vs 197,404 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.01 : 1**（199,406 vs 197,609 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -469,7 +469,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 其他
 
-`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(179) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、取樣雜湊）· `browser_state_filter.py`(132) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、日期區間、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(61) 過濾用的逐張判斷：標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(83) 遺失檔案偵測、同名配對、根目錄重定位、遺失／暫時性載入錯誤分類 · `browser_state_renames.py`(86) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
+`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(185) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(132) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、日期區間、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(61) 過濾用的逐張判斷：標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(148) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(86) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
 `batch_move_planner.py`(114) 無碰撞批次搬移規劃 · `animation_edit.py`(95) GIF/APNG 反轉/回力鏢/速度 ·
 `caption.py`(91) 本地視覺 LLM 產生 alt-text（經 `system/local_llm.post_json`；EXIF 編輯器的 Describe 用它） · `ocr.py`(159) Tesseract · `portrait_retouch.py`(177) ·
 `speech_*`／`text_*` 相關在 `paint/`
@@ -722,7 +722,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tooltip_text.py` | 165 | 多語言提示範本、`plain_label`（標籤：去 mnemonic）與 `plain_help`（說明文字：`&` 保留）、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
 | `live_language.py` | 274 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder |
 | `main_window_filter.py` | 284 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分，加上 Filter 選單的顏色／類型／分揀條件，`set_filter_condition`、`MENU_ONLY_CONDITIONS`）、套用並盡量保住目前圖片、狀態存回 |
-| `main_window_missing.py` | 160 | `MainWindowMissingMixin`：遺失檔批次處理（依檔名自動配對、移除、整個根目錄搬移）與每路徑中繼資料的遷移 |
+| `main_window_missing.py` | 292 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤，重試當前大圖。 |
 | `main_window_folders.py` | 406 | `MainWindowFoldersMixin`：輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整時保留大圖，若原圖離開清單則開啟鄰圖並同步清單。負責資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，回 GUI 執行緒 `absorb_stats`；資料夾工作階段改 `schedule_save()` 延後寫入 |
 | `main_window_tabs.py` | 262 | `MainWindowTabsMixin`：資料夾分頁的開關、移動、循環、右鍵選單，讓分頁、檔案樹與檢視器指向同一路徑；`open_launch_paths` 把啟動帶入的每個檔案各開一個分頁並把視窗帶到前面 |
 | `main_window_screens.py` | 194 | `MainWindowScreensMixin`：視窗幾何存回（落在仍存在的螢幕上）、跨不同縮放比例螢幕時重算、移動／縮放後重新適配 |
@@ -759,7 +759,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_tree_trash.py` | 222 | 排隊時記錄檔案與附屬檔案的身分。系統回收、確認、永久刪除與關閉時清理沿用同一份紀錄。等候執行緒退出才交付結果，關閉時集中列出已保留的路徑。 |
 | `folder_thumbnail_model.py` | 179 | `QFileSystemModel` 子類，用資料夾第一張圖當樹狀圖示（`folder_preview_path` 經串流 `first_image_path`：自然排序首張、兩個預覽 worker、略過系統自訂圖示查詢、跳過 `._` 等隱藏檔，和縮圖牆的第一張一致；取代不穩定的 Windows shell 縮圖） |
 | `image_list_cells.py` | 76 | 依欄位顯示已讀取的檔案資訊，僅在需要時載入縮圖。讀取排序資料時在欄名顯示「…」。 |
-| `image_list_context.py` | 100 | 右鍵鎖定指向列，鍵盤鎖定目前選取列。選單關閉後釋放動作。重新定位前後都核對持久索引、主檢視清單與檔案狀態。 |
+| `image_list_context.py` | 90 | 右鍵鎖定指向列，鍵盤鎖定目前選取列。選單關閉後釋放動作。重新定位前後都核對持久索引、主檢視清單與檔案狀態。 |
 | `image_list_display.py` | 54 | 格式化快取的尺寸、大小及時間，遺失檔案在名稱旁顯示提示。 |
 | `image_list_edit.py` | 107 | 由選取區間取得路徑及刪除游標。忽略長按重複事件，優先使用自訂快捷鍵。評分後先依原順序判斷自動前進，再調整排序並顯示目前照片。 |
 | `image_list_fetch.py` | 146 | 用 `_PendingRead` 和持久索引追蹤每筆縮圖。捨棄過期結果，限制重試次數。檔案改寫時清除舊值並更新目前的排序。 |
@@ -783,7 +783,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `pending_commit.py` | 230 | `PendingCommit` 在移往系統回收筒、確認與後續永久刪除期間保留原始動作與同一份 `DeletionGuard`。完成後移除成功的路徑，依目前篩選還原保留的照片並重算其他待刪位置。關閉視窗時等待背景工作，結算一次。與檔案樹共用 `start_delete_worker`，`join_without_delivery` 在檔案樹關閉時停用已排程的回呼 |
 | `trash_failure_notice.py` | 133 | `offer_permanent_delete` 與 `offer_permanent_delete_async` 在系統回收筒拒收時列出所有不同路徑，預設保留。確認後重新核對檔案，略過已變更或無法確認的項目。資料夾包含其內容，檔案包含對應的附屬檔案。`commit_pending_in_background` 與 `finish_pending_commit` 分別由 File 選單與關閉視窗呼叫 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
-| `image_issue_panel.py` | 142 | 圖片載入問題面板（dock） |
+| `image_issue_panel.py` | 154 | 圖片載入問題面板。清除已修復的項目，處理選檔期間視窗關閉或原檔恢復。 |
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
 | `commands.py` | 147 | 命令面板在選單之外的命令：`keyboard_actions`（每個 Shortcut Settings 命令一個 QAction，經 `viewer.run_shortcut_action` 執行，離開 Imervue 分頁時停用並說明原因）、`shortcut_text`／`action_shortcut_text`（列上顯示按鍵）、`english_label`（英文名稱可搜尋）、`PaletteButton`（主分頁旁開啟命令面板的按鈕）、`install_palette_shortcut`／`refresh_palette_shortcut`（視窗層級快捷鍵，Paint 分頁停用，隨 Shortcut Settings 更新） |
 | `command_palette.py` | 263 | 選單 QAction 加上 `commands` 的鍵盤命令模糊搜尋（顯示按鍵、比對英文名稱）、停用原因與不中斷回饋；依穩定識別碼保存最多 64 個最近／常用命令 |

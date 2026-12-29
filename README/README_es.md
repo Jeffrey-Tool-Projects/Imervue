@@ -107,7 +107,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 y más, RAW de cámara de todos los fabricantes principales y vídeo con sonido
 - Muro de miniaturas, lista ordenable, dos imágenes lado a lado, doble página de derecha a izquierda para manga y una ventana espejo para el segundo monitor
 - Abre el menú de la foto con el botón derecho o con Mayús + F10
-- Copia las rutas de las fotos seleccionadas en el orden de la lista
+- Copia las rutas en el orden de la lista y vuelve a vincular las fotos que faltan sin duplicar filas
 - Las miniaturas visibles tienen prioridad al explorar carpetas grandes o restaurar fotos
 - Ordena toda la lista por resolución, tamaño de archivo o fecha de modificación mientras se cargan las miniaturas
 - Las fotos cambian de posición al modificar la puntuación o la etiqueta de color

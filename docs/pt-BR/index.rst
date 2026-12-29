@@ -343,6 +343,8 @@ Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação 
 
 Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la na pasta. Se o arquivo estiver ausente, indique a nova localização. Ao abrir o menu pelo teclado, a ação se aplica à linha selecionada que está em foco. A cópia dos caminhos inclui todas as linhas selecionadas na ordem em que aparecem.
 
+Se o novo arquivo já estiver na lista, o Imervue manterá a linha, a avaliação e as notas desse arquivo. A busca automática ignora nomes ambíguos. Se o original reaparecer durante a escolha do arquivo, os dados ficarão associados a ele.
+
 ``Delete`` remove as linhas selecionadas e ``Ctrl + Z`` as traz de volta, e as teclas de avaliação (``1`` – ``5``), favorito (``0``), seleção (``P`` / ``Shift + X`` / ``U``) e cor (``F1`` – ``F5``) as marcam, como na grade. Seus atalhos têm prioridade sobre as teclas de cor padrão. Manter uma tecla de marcação ou ``Delete`` pressionada executa a ação uma única vez.
 
 Quando você ordena por avaliação ou etiqueta de cor, a foto muda de posição assim que você altera esse valor. Ao clicar em uma estrela, a foto continua selecionada. Com o avanço automático ativado, avaliar pelo teclado seleciona a próxima foto visível na ordem anterior.

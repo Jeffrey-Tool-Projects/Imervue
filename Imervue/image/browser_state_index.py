@@ -100,6 +100,12 @@ class ImageMetadataIndex:
             self._items.pop(path, None)
             self._stat_items.pop(path, None)
 
+    def discard(self, path: str) -> None:
+        """Forget the metadata and sampled content of one photo."""
+        self._items.pop(path, None)
+        self._stat_items.pop(path, None)
+        self._hashes.pop(path, None)
+
     def move(self, old_path: str, new_path: str) -> None:
         meta = self._items.pop(old_path, None)
         stat_meta = self._stat_items.pop(old_path, None)

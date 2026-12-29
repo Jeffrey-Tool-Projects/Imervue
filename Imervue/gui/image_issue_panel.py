@@ -1,6 +1,7 @@
 """Central image load issue panel."""
 from __future__ import annotations
 
+from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -15,6 +16,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
     QWidget,
 )
+from shiboken6 import isValid
 
 from Imervue.gui.file_filters import viewer_filter
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -67,8 +69,14 @@ class ImageIssuePanel(QWidget):
             dock.show()
 
     def clear_issue(self, path: str) -> None:
-        if path in self._issues:
+        self.clear_issues((path,))
+
+    def clear_issues(self, paths: Iterable[str]) -> None:
+        """Remove resolved issues and rebuild the list at most once per batch."""
+        previous = len(self._issues)
+        for path in paths:
             self._issues.pop(path, None)
+        if len(self._issues) != previous:
             self._refresh()
 
     def issue_count(self) -> int:
@@ -117,6 +125,7 @@ class ImageIssuePanel(QWidget):
         if not paths:
             return
         old_path = paths[0]
+        issue = self._issues[old_path]
         lang = language_wrapper.language_word_dict
         new_path, _ = QFileDialog.getOpenFileName(
             self,
@@ -124,11 +133,14 @@ class ImageIssuePanel(QWidget):
             str(Path(old_path).parent),
             viewer_filter(),
         )
-        if not new_path:
+        if not new_path or not isValid(self) or not isValid(self._ui):
             return
-        if hasattr(self._ui, "_apply_missing_replacements"):
-            self._ui._apply_missing_replacements({old_path: new_path})
-        self.clear_issue(old_path)
+        if self._issues.get(old_path) != issue:
+            return
+        apply = getattr(self._ui, "_apply_missing_replacements", None)
+        if (apply is not None and apply({old_path: new_path})
+                and isValid(self) and self._issues.get(old_path) == issue):
+            self.clear_issue(old_path)
 
     def _refresh(self) -> None:
         self._list.clear()

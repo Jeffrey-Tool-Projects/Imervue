@@ -107,7 +107,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Ouvre les JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 et bien d'autres, les RAW de tous les grands fabricants d'appareils photo, et les vidéos avec le son
 - Grille de vignettes, liste triable, deux images côte à côte, doubles pages de droite à gauche pour les mangas, et miroir sur un second écran
 - Menu de la photo accessible par clic droit ou avec Maj + F10
-- Copiez les chemins des photos sélectionnées dans l’ordre de la liste
+- Copiez les chemins dans l’ordre de la liste et retrouvez les photos manquantes sans créer de doublons
 - Les vignettes visibles sont prioritaires pendant l’analyse des grands dossiers et la restauration des photos
 - Triez toute la liste par résolution, taille de fichier ou date de modification pendant le chargement des vignettes
 - Retrouvez chaque photo à sa place après un changement de note ou de couleur

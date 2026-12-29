@@ -9,18 +9,8 @@ from PySide6.QtGui import QContextMenuEvent
 from shiboken6 import isValid
 
 from Imervue.gui.file_filters import viewer_filter
+from Imervue.image.browser_state_repair import is_missing_path
 from Imervue.multi_language.language_wrapper import language_wrapper
-
-
-def _is_missing(path: str) -> bool:
-    """Treat only a confirmed absence as a reason to move saved photo data."""
-    try:
-        Path(path).stat()
-    except FileNotFoundError:
-        return True
-    except OSError:
-        return False
-    return False
 
 
 class ImageListContextMixin:
@@ -45,7 +35,7 @@ class ImageListContextMixin:
         try:
             open_action = menu.addAction(lang.get("image_list_action_open", "Open"))
             relocate_action = None
-            if _is_missing(path):
+            if is_missing_path(path):
                 relocate_action = menu.addAction(
                     lang.get("missing_relocate", "Relocate Missing File..."),
                 )
@@ -74,7 +64,7 @@ class ImageListContextMixin:
         """The viewer may drop a photo a frame before the table catches up."""
         viewer = getattr(self._main_window, "viewer", None)
         images = getattr(getattr(viewer, "model", None), "images", None)
-        return images is not None and path in images and _is_missing(path)
+        return images is not None and path in images and is_missing_path(path)
 
     def _relocate_missing(self, target: QPersistentModelIndex, old_path: str) -> None:
         from PySide6.QtWidgets import QFileDialog

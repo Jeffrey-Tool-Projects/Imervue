@@ -344,6 +344,8 @@ Haz clic en el encabezado de resolución, tamaño o fecha de modificación para 
 
 En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
 
+Si el archivo nuevo ya aparece en la lista, Imervue conserva su fila, su valoración y sus notas. La búsqueda automática omite los nombres ambiguos. Si el original reaparece mientras eliges un archivo, conserva sus datos.
+
 ``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
 
 Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al modificar ese valor. Si haces clic en una estrella, la foto sigue seleccionada. Con el avance automático activado, al puntuar con el teclado se selecciona la siguiente foto visible según el orden anterior.

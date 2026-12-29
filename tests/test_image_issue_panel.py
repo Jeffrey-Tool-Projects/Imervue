@@ -3,7 +3,10 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+from PySide6.QtCore import QCoreApplication, QEvent
 from PySide6.QtWidgets import QWidget
+from shiboken6 import isValid
 
 from Imervue.gui import image_issue_panel
 from Imervue.gui.image_issue_panel import ImageIssuePanel
@@ -30,7 +33,12 @@ def _make_ui(images=None):
     ui.filter_calls = []
     ui._apply_image_filter = lambda: ui.filter_calls.append(True)
     ui.replacements = []
-    ui._apply_missing_replacements = ui.replacements.append
+
+    def apply(mapping):
+        ui.replacements.append(mapping)
+        return True
+
+    ui._apply_missing_replacements = apply
     return ui
 
 
@@ -160,9 +168,11 @@ def test_reveal_selected_without_selection_is_noop(qapp, monkeypatch):
         ui.deleteLater()
 
 
-def test_reveal_selected_reaches_the_file_manager(qapp, monkeypatch, tmp_path):
+@pytest.mark.parametrize("platform", ["win32", "darwin", "linux"])
+def test_reveal_selected_reaches_the_file_manager(qapp, monkeypatch, tmp_path, platform):
     """Regression: the panel called a file-tree helper that no longer exists."""
     launched = []
+    monkeypatch.setattr(file_manager, "sys", SimpleNamespace(platform=platform))
     monkeypatch.setattr(file_manager.subprocess, "Popen", lambda command: launched.append(command))
     image = tmp_path / "a.png"
     image.write_bytes(b"x")
@@ -172,8 +182,12 @@ def test_reveal_selected_reaches_the_file_manager(qapp, monkeypatch, tmp_path):
         panel.add_issue(str(image), "err")
         panel._list.item(0).setSelected(True)
         panel.reveal_selected()
-        assert len(launched) == 1
-        assert str(image.name) in str(launched[0])
+        expected = {
+            "win32": f'explorer /select,"{image}"',
+            "darwin": ["open", "-R", str(image)],
+            "linux": ["xdg-open", str(image.parent)],
+        }
+        assert launched == [expected[platform]]
     finally:
         panel.deleteLater()
         ui.deleteLater()
@@ -231,3 +245,55 @@ def test_relocate_selected_cancelled_keeps_issue(qapp, monkeypatch):
     finally:
         panel.deleteLater()
         ui.deleteLater()
+
+
+@pytest.mark.parametrize("available", [True, False])
+def test_failed_or_unavailable_relink_keeps_the_selected_issue(qapp, monkeypatch, available):
+    ui = _make_ui(["/p/a.png"])
+    panel = ImageIssuePanel(ui)
+    try:
+        panel.add_issue("/p/a.png", "missing")
+        panel._list.selectAll()
+        if available:
+            ui._apply_missing_replacements = lambda _mapping: False
+        else:
+            del ui._apply_missing_replacements
+        monkeypatch.setattr(image_issue_panel.QFileDialog, "getOpenFileName",
+                            lambda *_: ("/q/a.png", ""))
+        panel.relocate_selected()
+
+        assert panel.selected_paths() == ["/p/a.png"]
+        assert panel.issue_count() == 1
+    finally:
+        panel.deleteLater()
+        ui.deleteLater()
+
+
+@pytest.mark.parametrize("change", ["window", "panel", "cleared", "replaced"])
+def test_chooser_cannot_apply_to_a_closed_or_changed_issue(qapp, monkeypatch, change):
+    path = "/p/a.png"
+    ui = _make_ui([path])
+    panel = ImageIssuePanel(ui)
+
+    def choose(*_args):
+        if change in ("window", "panel"):
+            widget = ui if change == "window" else panel
+            widget.deleteLater()
+            QCoreApplication.sendPostedEvents(widget, QEvent.Type.DeferredDelete)
+        else:
+            panel.clear_issue(path)
+            if change == "replaced":
+                panel.add_issue(path, "failed to decode")
+        return "/q/a.png", ""
+
+    try:
+        panel.add_issue(path, "missing")
+        panel._list.selectAll()
+        monkeypatch.setattr(image_issue_panel.QFileDialog, "getOpenFileName", choose)
+        panel.relocate_selected()
+        assert ui.replacements == []
+        if change == "replaced":
+            assert panel._issues[path] == "failed to decode"
+    finally:
+        if isValid(ui):
+            ui.deleteLater()
