@@ -111,7 +111,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Conservez les notes et commentaires des photos que vous retrouvez ou retirez de la vue
 - La liste garde en mémoire les dernières vignettes affichées et ne charge que les vignettes visibles
 - Conservez la sélection après un filtrage ou un changement de nom et actualisez les vignettes des fichiers remplacés
-- Affichez la version à jour d’une photo modifiée depuis son préchargement
+- Si une autre application remplace une photo préchargée, ouvrez la nouvelle photo avec ses propres retouches
 - Conservez votre sélection en triant par résolution, taille ou date de modification, même si certaines dates sont indisponibles
 - Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
 - La liste conserve la sélection et le tri quand vous annulez une suppression

@@ -6,6 +6,10 @@ from PySide6.QtCore import QRunnable, Signal, QObject
 import numpy as np
 from PIL import Image
 
+from Imervue.gpu_image_view.tile_loader_offline import file_signature
+from Imervue.image.file_stat import reconcile_file_stats
+from Imervue.image.recipe import Recipe
+from Imervue.image.recipe_file_identity import RecipeSourceChangedError
 from Imervue.image.recipe_store import recipe_store
 from Imervue.image.thumbnail_disk_cache import thumbnail_disk_cache
 from Imervue.system.best_effort import best_effort
@@ -33,14 +37,11 @@ class LoadThumbnailWorker(QRunnable):
         self._abort = True
 
     def run(self):
-        if self._abort:
-            return
         try:
-            recipe = recipe_store.get_for_path(self.path)
-            r_hash = recipe.recipe_hash() if recipe is not None else ""
-            # Both the sweep and disk cache need the version from before the
-            # decode, even when an original-size tile bypasses the cache.
-            source_stat = self._source_stat()
+            source = self._prepare_decode()
+            if source is None:
+                return
+            recipe, r_hash, source_stat = source
             img_data = None
             if self.size is not None:
                 img_data = thumbnail_disk_cache.get(
@@ -67,6 +68,30 @@ class LoadThumbnailWorker(QRunnable):
                 thumbnail_disk_cache.put(
                     self.path, self.size, img_data, r_hash, source_stat=source_stat)
 
+    def _prepare_decode(self) -> tuple[Recipe | None, str, os.stat_result | None] | None:
+        for _ in range(2):
+            if self._abort:
+                return None
+            try:
+                recipe, observed = recipe_store.get_for_decode(self.path)
+            except RecipeSourceChangedError:
+                continue
+            if self._abort:
+                return None
+            r_hash = recipe.recipe_hash() if recipe is not None else ""
+            try:
+                current = self._source_stat()
+            except OSError:
+                if observed is None:
+                    raise
+                continue
+            if self._abort:
+                return None
+            matches, source_stat = reconcile_file_stats(observed, current)
+            if matches:
+                return recipe, r_hash, source_stat
+        raise OSError("Photo keeps changing while loading")
+
     def _source_stat(self) -> os.stat_result | None:
         try:
             return Path(self.path).stat()
@@ -78,7 +103,7 @@ class LoadThumbnailWorker(QRunnable):
             return None
 
     def _record_signature(self, source_stat: os.stat_result) -> None:
-        from Imervue.gpu_image_view.tile_loader_offline import file_signature, note_landed_signature
+        from Imervue.gpu_image_view.tile_loader_offline import note_landed_signature
         if self._tile_delivery is None:
             # Standalone callers collect the signature by path.
             note_landed_signature(self.path, source_stat)

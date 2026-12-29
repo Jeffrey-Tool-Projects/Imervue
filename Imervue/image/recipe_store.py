@@ -1,9 +1,7 @@
 """Central recipe store.
 
-All recipes live in a single JSONL file under ``%LOCALAPPDATA%/Imervue/recipes/``
-keyed by ``file_identity`` (see ``recipe.py``). One file for the entire library
-is simpler than per-image sidecars, easier to back up, and survives renames
-of the source image as long as the pixels are unchanged.
+On Windows, recipes live in a single JSON file under ``%LOCALAPPDATA%/Imervue/recipes/``.
+The content key returned by ``file_identity`` keeps edits with a renamed photo.
 
 Concurrency model
 -----------------
@@ -14,10 +12,8 @@ acceptable for a viewer running on a single user's machine.
 
 Disk format
 -----------
-The file is JSON (not JSONL) — a single object mapping identity → recipe dict.
-JSON was chosen over JSONL because the whole thing fits comfortably in memory
-for any realistic library size (100k entries × ~200 bytes = 20 MB) and a
-single ``json.load`` is faster than iterating lines for that size class.
+The JSON object maps each content identity to its recipe, last known path
+and saved variants.
 """
 from __future__ import annotations
 
@@ -30,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from Imervue.image.recipe import Recipe, file_identity
+from Imervue.image.recipe_file_identity import observed_file_identities
 from Imervue.image.recipe_store_identity import RecipeStoreIdentityMixin
 from Imervue.image.recipe_store_persistence import (
     _RECIPE_DECODE_ERRORS,
@@ -58,9 +55,9 @@ class RecipeStore(
     """In-memory recipe index backed by a single JSON file.
 
     The public API is path-oriented (``get_for_path``, ``set_for_path``) —
-    callers never deal with file identities directly. Internally we compute
-    the identity on each call, which is cheap thanks to the mtime/size cache
-    in ``recipe.file_identity``. Loading and saving, virtual copies and
+    callers never deal with file identities directly. A bounded cache reuses
+    content identities for recently accessed paths when size, modification
+    time and the available file ID match. Loading and saving, virtual copies and
     re-keying live in the mixins of ``recipe_store_persistence``,
     ``recipe_store_variants`` and ``recipe_store_identity``.
     """
@@ -147,6 +144,11 @@ class RecipeStore(
 
     def get_for_path(self, path: str) -> Recipe | None:
         return self.get(self.identity_for(path))
+
+    def get_for_decode(self, path: str) -> tuple[Recipe | None, os.stat_result | None]:
+        """Return the recipe and the source version used to look it up."""
+        identities, observed = observed_file_identities(path)
+        return self.get(self._migrate_identity(*identities)), observed
 
     def set_for_path(self, path: str, recipe: Recipe) -> None:
         identity = self.identity_for(path)

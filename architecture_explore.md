@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,055 | 205,884 |
+| `tests/` | 1,055 | 206,241 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
 | `Imervue/gui/` | 285 | 47,068 |
-| `Imervue/image/` | 157 | 16,886 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,123 |
+| `Imervue/image/` | 157 | 16,946 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,168 |
 | `Imervue/multi_language/` | 9 | 18,558 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,529 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,206** | **409,299** |
+| **總計** | **2,206** | **409,761** |
 
-其中 `Imervue/` 套件本身 1037 檔 / 182,259 行。
+其中 `Imervue/` 套件本身 1037 檔 / 182,364 行。
 
-測試碼與產品碼比約 **1.03 : 1**（205,884 vs 199,465 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.03 : 1**（206,241 vs 199,570 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -359,10 +359,10 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | --- | ---: | --- |
 | `output_policy.py` | 110 | process-wide 目的地預約、rename/skip/replace、來源取代同意與取消前 atomic commit |
 | `thumbnail_disk_cache.py` | 356 | 縮圖磁碟快取。以路徑、檔案版本、尺寸和編輯設定區分縮圖。`_KEY_VERSION` 管理一般影像格式，`_RAW_KEY_VERSION` 管理相機 RAW。背景盤點與前景寫入共用容量管理。 |
-| `file_stat.py` | 16 | 從既有的 `stat` 結果取得檔案識別碼，供改名比對、檔案監看及縮圖快取共用。 |
+| `file_stat.py` | 33 | 從既有的 `stat` 取得檔案識別碼，供改名比對、監看及縮圖快取共用。核對解碼前兩次查詢的檔案版本，屬性相符時保留可用的識別碼。 |
 
 
-157 個模組、16,886 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+157 個模組、16,946 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -378,10 +378,10 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_optional_effects.py` | 76 | Levels、channel mixer、gradient map、lens flare、film grain 共用 lazy import/decode/apply 政策；decode 錯誤仍向外傳遞。 |
 | `recipe_color_effects.py` | 76 | Split toning、LUT 與 threshold/posterize 各自的轉換及例外政策；保留 threshold 部分結果。 |
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
-| `recipe_file_identity.py` | 73 | 前中後 4KB 內容 identity、舊版 digest 與依 mtime/size 的程序內快取，供 recipe store 遷移。 |
+| `recipe_file_identity.py` | 112 | 取檔案開頭、中間和結尾各 4 KB，保留現行與舊版內容鍵。以大小、修改時間和檔案識別碼核對最近 8,192 個路徑。開檔後核對來源，讀取內容時釋放快取鎖。 |
 | `develop_preview.py` | 151 | Modify 的純 CPU 預覽：共享不變來源、快取完整幾何／低解析像素、縮放局部遮罩座標；全尺寸模式與 `Recipe.apply` 像素相同，每個具名階段之間檢查取消 |
-| `recipe_store.py` | 199 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`；模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
-| `recipe_store_identity.py` | 83 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 查詢前先把存在舊版 identity 下的 recipe 搬到新 identity（每個檔案只搬一次） |
+| `recipe_store.py` | 201 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
+| `recipe_store_identity.py` | 85 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 與解碼查詢共用同一套舊版設定移轉流程 |
 | `recipe_store_persistence.py` | 133 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
 | `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
@@ -488,7 +488,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `view_resources.py` | 221 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 110 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
 | `view_state_init.py` | 283 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
-| `deep_zoom_loading.py` | 327 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽解碼→完整解碼、套 recipe、過期結果丟棄、暫時性錯誤最多重試兩次、原圖讀取成功時復原離線預覽、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`；影片在載入封面影格的同時就交給影片疊層播放） |
+| `deep_zoom_loading.py` | 321 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽及全尺寸工作各自在背景查詢並套用編輯設定、過期結果丟棄、暫時性錯誤最多重試兩次、原圖讀取成功時復原離線預覽、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`；影片在載入封面影格的同時就交給影片疊層播放） |
 | `shown_file_watch.py` | 113 | `ShownFileWatch` 監看放大中的照片，檔案改名後會沿用已載入的檔案簽章，繼續監看新路徑；`load_deep_zoom_image` 每次載入時 `follow` 並記下大小、修改時間與可用的檔案識別碼，供預載比對、漸進式解碼與刪除標記共用，之後每 `POLL_MS`（500 ms）用 `os.stat` 量一次，變了之後又連續一次沒變（寫完了）才經 `_reload_rewritten_image` 重新載入並重解縮圖；外部編輯器就地覆寫、寫副本再改名蓋過去、保留原修改時間的存檔都看得到。刻意不用 `QFileSystemWatcher` 監看檔案：在 Windows 上它讓其他程式改名蓋過去的存檔約一成被拒絕存取（實測 600 次 54 次），資料夾監看與 `os.stat` 都不會 |
 | `view_fitting.py` | 304 | `ViewFittingMixin`：fit window/width/height、新圖初始視圖、版面／換螢幕／載入後的 settle 重算（`settle_poll`） |
 | `prefetch_memory.py` | 126 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
@@ -550,7 +550,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `tile_loader_offline.py` | 202 | 在背景比對檔案大小、修改時間、副檔名與可用的檔案識別碼：消失／恢復／被他程式覆寫的檔案切換狀態、重新解碼並批次 refetch 清單列；`note_landed_signature`／`take_landed_signature`：記錄縮圖 worker 讀到的檔案版本，落地時 GUI 執行緒直接取用（上限 4096 筆） |
 | `tile_textures.py` | 161 | incoming mipmap 容量前先淘汰畫面外貼圖；使用共享 viewport 候選計算精確 cached visibility，GL 刪除成功才記帳；`UploadBudget`／`UPLOAD_BYTES_PER_FRAME`（16 MB）：一幀新上傳的紋理上限，第一張一定放行 |
 | `tile_wall_loading.py` | 99 | 牆面 loading 狀態與轉圈幾何（大資料夾/網路磁碟不再空白） |
-| `prefetch_scheduler.py` | 266 | QObject 預取協作者：預載前保留解碼所需的記憶體，完成後改按金字塔用量計算。開啟相鄰照片時比對預載版本，過期的影像或錯誤改由前景重新讀取。取消後等工作結束才釋放保留空間 |
+| `prefetch_scheduler.py` | 263 | QObject 預取協作者：預載工作取得編輯設定後才估算解碼記憶體，完成後改按金字塔用量計算。開啟相鄰照片時比對預載版本，過期的影像或錯誤改由前景重新讀取。取消後等工作結束才釋放保留空間 |
 | `deep_zoom_priority.py` | 40 | 圖磚渲染優先權 |
 | `ram_budget.py` | 135 | 純運算、thread-safe RAM admission；sensor/header 解碼估算、actual NumPy buffer 去重、cache／reservation 原子轉移、process cap 與公平視窗份額、optional psutil fallback |
 | `vram_budget.py` | 67 | 純函式：使用者覆寫值 + 夾限策略 |
@@ -565,11 +565,11 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `image_loader.py` | 245 | **核心載入路徑**：`decode_image_file()`（解碼成檢視器看到的 RGBA，不套 recipe 與檢視模擬；Modify 與 Paint 用它當底圖）、`decode_image(path, *, max_edge=None)`（同一份解碼成 Pillow 影像，全不透明轉 RGB，可縮到長邊；輸出與預覽共用）、`load_image_file()`（RAW/SVG/HEIF/JXL/一般點陣 → RGBA，可套 recipe）、`open_path()` 對外入口（資料夾／檔案分派到 `image_loader_open`）；點陣圖（大圖與縮圖）先經 `to_eight_bit` 把 16 位元與浮點灰階縮成 8 位元、再轉 sRGB，並依 EXIF Orientation 轉正（舊 recipe 帶幾何時例外，見 `Recipe.base_is_oriented`）；能開的副檔名取自 `image/formats.py`；`_load_raw`、`decode_slot`、`load_image_file` 留在這裡供測試替換，並 re-export 三個子模組的所有名稱 |
-| `image_loader_deep_zoom.py` | 95 | `LoadDeepZoomWorker` 在背景建立金字塔。預覽、預載及全尺寸影像都在解碼前記下檔案版本。所有結束路徑都發出 `completed`；解碼在呼叫時經 `image_loader.load_image_file` 查找，替換仍生效 |
+| `image_loader_deep_zoom.py` | 124 | `LoadDeepZoomWorker` 在背景建立金字塔。預覽、預載及全尺寸影像都在解碼前核對設定所屬的檔案版本。換檔時重查一次並重估記憶體用量。所有結束路徑都發出 `completed`；解碼在呼叫時經 `image_loader.load_image_file` 查找，替換仍生效 |
 | `image_loader_scan.py` | 199 | 資料夾列舉：`_is_listed`（跳過隱藏檔）、`_scan_images`（依排序一次排完，修改時間／大小取自 scandir 的 stat）、`_scan_images_for_user`（依解析度或拍攝日期這類要逐檔讀標頭的排序（`_HEADER_SORTS`）走 `folder_index` 快取）、`_sort_for_user`、`FolderScanWorker`（分批掃描大資料夾：第一批 32 張先送、之後每批 256；批次只按名稱或免開檔的排序，要讀標頭的排序只在最後一次；未中止就一定送 `finished`，失敗時保留已列出的檔案） |
 | `image_loader_open.py` | 178 | 開啟資料夾／檔案到檢視器：漸進式資料夾掃描（`cancel_folder_scan` 世代號作廢過期批次、`FolderScanUpdates` 合併、結束時 HEIF 提示與 `dispatch_folder_opened`）、`_open_file`（整個資料夾重建清單，直接開啟的隱藏檔仍加進清單，重套瀏覽篩選）、RAW+JPEG 堆疊收合 |
 | `images/folder_scan_updates.py` | 52 | 掃描首批立即呈現，其後 50ms 合併結果，結束採用最終排序；切換路徑與關閉時取消，避免重複重建與過期回呼 |
-| `load_thumbnail_worker.py` | 180 | 單張縮圖解碼 `QRunnable`（點陣圖交給 `image_loader._load_raster_thumbnail`／`_load_raster`，和檢視器同一條解碼：EXIF 轉正、sRGB、16 位元灰階縮放、巨圖一次一張的 `decode_slot`；RAW 取 `raw_loader.develop_raw(thumbnail=True)` 的轉正預覽）。解碼前記錄檔案版本，原尺寸也保留這次的版本。先交付像素，縮小的預覽再寫入磁碟快取；解碼中被取消的縮圖仍可寫入快取 |
+| `load_thumbnail_worker.py` | 205 | 單張縮圖解碼 `QRunnable`（點陣圖交給 `image_loader._load_raster_thumbnail`／`_load_raster`，和檢視器同一條解碼：EXIF 轉正、sRGB、16 位元灰階縮放、巨圖一次一張的 `decode_slot`；RAW 取 `raw_loader.develop_raw(thumbnail=True)` 的轉正預覽）。查詢磁碟快取與解碼前先核對編輯設定所屬的檔案版本。原尺寸影像也保留版本。先交付像素，縮小的預覽再寫入磁碟快取；解碼中被取消的縮圖仍可寫入快取 |
 | `image_model.py` | 24 | `ImageModel`：目前資料夾的圖片路徑清單 |
 | `prefetch.py` | 178 | 預載視窗大小與方向追蹤（`NavigationDirectionTracker`） |
 
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,055 個 Python 檔、205,884 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,055 個 Python 檔、206,241 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

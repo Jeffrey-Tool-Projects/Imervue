@@ -1,6 +1,7 @@
 """Queued worker results and delayed retries belong to a single thumbnail request."""
 from __future__ import annotations
 
+import os
 from collections import OrderedDict
 from threading import Event
 from types import SimpleNamespace
@@ -88,7 +89,8 @@ def view(qapp, tmp_path, monkeypatch):
     paths = [str(tmp_path / name) for name in ("first.png", "other.png")]
     _write(paths[0], _OLD)
     _write(paths[1], _OTHER)
-    monkeypatch.setattr(load_thumbnail_worker, "recipe_store", SimpleNamespace(get_for_path=lambda _: None))
+    stub = SimpleNamespace(get_for_decode=lambda path: (None, os.stat(path)))
+    monkeypatch.setattr(load_thumbnail_worker, "recipe_store", stub)
     cache = SimpleNamespace(get=lambda *_a, **_kw: None, put=lambda *_a, **_kw: None)
     monkeypatch.setattr(load_thumbnail_worker, "thumbnail_disk_cache", cache)
     host = _View(paths)

@@ -351,7 +351,7 @@ Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimens�
 
 Se você restaurar uma foto ou sobrescrever o arquivo em outro aplicativo, o Imervue atualizará o painel e a tira de imagens ao detectar a mudança. Uma prévia antiga ou uma nova tentativa de carregamento que chegar depois não substituirá a miniatura atual.
 
-Ao avançar para a próxima foto, o Imervue verifica se o arquivo mudou desde o pré-carregamento. Se mudou, ele carrega o arquivo de novo. Aplicar uma edição também cancela o pré-carregamento da versão anterior da foto.
+Ao avançar para a próxima foto, o Imervue verifica se o arquivo mudou desde o pré-carregamento. Se mudou, ele carrega o arquivo de novo. Aplicar uma edição também cancela o pré-carregamento da versão anterior da foto. Se o arquivo mudar enquanto aguarda na fila, o Imervue busca os ajustes da foto que encontra ao iniciar o carregamento. Se você pular uma foto antes de o carregamento começar, essa busca também será dispensada.
 
 Mesmo que o novo arquivo tenha o mesmo nome, tamanho e horário de modificação, o Imervue pode atualizar a foto aberta e a miniatura se o sistema de arquivos informar um identificador diferente. Se o identificador não mudar ou estiver indisponível, a substituição pode passar despercebida. Quando você pressiona Delete, o Imervue compara o arquivo com a foto aberta ou com a miniatura exibida no mural ou na lista. Se detectar uma substituição, preserva o novo arquivo mesmo enquanto a miniatura antiga aguarda atualização.
 

@@ -54,7 +54,9 @@ class RecipeStoreIdentityMixin:
         the new one the first time the file is looked up, so nobody's edits
         disappear with the upgrade; a second file that shared it starts clean.
         """
-        identity, legacy = file_identities(path)
+        return self._migrate_identity(*file_identities(path))
+
+    def _migrate_identity(self, identity: str, legacy: str) -> str:
         if not identity:
             return ""
         self._ensure_loaded()

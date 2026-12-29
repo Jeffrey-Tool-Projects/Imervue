@@ -87,7 +87,7 @@ def test_open_checks_the_version_from_before_a_speculative_decode(
         return np.zeros((2, 2, 4), dtype=np.uint8)
 
     monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_args: 40)
-    monkeypatch.setattr(recipe_store, "get_for_path", lambda _path: None)
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _path: (None, source.stat()))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
     scheduler = view._prefetch
     try:
@@ -141,11 +141,12 @@ def test_display_adopts_the_decoded_version_before_callbacks(
         opening = (*version[:3], (0, 6))  # Replaced while the worker was queued.
     read = Mock(return_value=opening)
     monkeypatch.setattr(shown_file_watch, "file_signature", read)
-    monkeypatch.setattr(image_loader_deep_zoom, "file_signature", lambda _p: decoded)
+    stat = SimpleNamespace(st_size=20, st_mtime_ns=30, st_dev=0, st_ino=0 if weak == "decode" else 7)
+    monkeypatch.setattr(image_loader_deep_zoom, "os", SimpleNamespace(stat=lambda _p: stat))
     decode = Mock(return_value=np.zeros((2, 2, 4), np.uint8))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
     monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_a: 40)
-    monkeypatch.setattr(recipe_store, "get_for_path", lambda _p: None)
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p: (None, stat))
     observed = []
     view._fit_to_window = lambda: observed.append(watch.signature)
     view._finalize_deep_zoom_display = lambda _p: observed.append(watch.signature)
@@ -179,6 +180,67 @@ def test_display_adopts_the_decoded_version_before_callbacks(
         view.deleteLater()
 
 
+@pytest.mark.parametrize("route", ["direct", "preview", "prefetch"])
+@pytest.mark.parametrize("cancel", ["queued", "lookup", None])
+def test_stored_recipe_is_resolved_on_the_worker_before_admission(
+        qapp, tmp_path, pump_until, monkeypatch, route, cancel):
+    from Imervue.gpu_image_view import ram_budget
+    from Imervue.image.recipe import Recipe
+    from Imervue.image.recipe_store import recipe_store
+
+    path = str(tmp_path / "queued.png")
+    view = _WatchingView(path)
+    queued, calls = [], []
+    pool = QThreadPool()
+    view.prefetch_pool = view.deepzoom_pool = SimpleNamespace(start=lambda w, *_a: queued.append(w))
+    view.active_deep_zoom_worker = view.active_deep_zoom_preview_worker = None
+    latest = Recipe(exposure=-1)
+
+    def lookup(_path):
+        calls.append(("lookup", QThread.currentThread() == qapp.thread()))
+        if cancel == "lookup" and queued:
+            queued[0].abort()
+        return latest, None
+
+    def estimate(_path, recipe):
+        calls.append(("estimate", recipe.exposure))
+        return 40
+
+    def decode(_path, *, thumbnail, recipe):
+        calls.append(("decode", thumbnail, recipe.exposure))
+        return np.zeros((2, 2, 4), np.uint8)
+
+    monkeypatch.setattr(recipe_store, "get_for_decode", lookup)
+    monkeypatch.setattr(ram_budget, "decode_reservation", estimate)
+    monkeypatch.setattr(image_loader, "load_image_file", decode)
+    try:
+        if route == "direct":
+            DeepZoomLoadingMixin._start_deep_zoom_worker(view, path, 1)
+        elif route == "preview":
+            view._start_deep_zoom_preview_worker(path, 1)
+        else:
+            view._prefetch._spawn_workers([path])
+        assert not calls
+        latest = Recipe(exposure=0.5)
+        if cancel == "queued":
+            queued[0].abort()
+        pool.start(queued[0])
+        assert pool.waitForDone(5000)
+        if route == "prefetch":
+            assert pump_until(lambda: not view._prefetch.has_worker(path))
+        expected = [] if cancel == "queued" else [("lookup", False)]
+        if not cancel:
+            if route == "prefetch":
+                expected.append(("estimate", 0.5))
+            expected.append(("decode", route == "preview", 0.5))
+        assert calls == expected
+        assert not view._prefetch.budget.reservations
+    finally:
+        pool.waitForDone(10000)
+        view._prefetch.cancel_all()
+        view.deleteLater()
+
+
 def test_abort_during_the_file_stat_skips_decode_and_releases_the_ticket(qapp, monkeypatch):
     from Imervue.gpu_image_view import ram_budget
     from Imervue.gpu_image_view.images import image_loader_deep_zoom
@@ -186,7 +248,7 @@ def test_abort_during_the_file_stat_skips_decode_and_releases_the_ticket(qapp, m
     budget = RamBudget(100)
     worker = image_loader.LoadDeepZoomWorker("a.png", memory_budget=budget)
     monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_args: 40)
-    monkeypatch.setattr(image_loader_deep_zoom, "file_signature", lambda _path: worker.abort())
+    monkeypatch.setattr(image_loader_deep_zoom, "os", SimpleNamespace(stat=lambda _p: worker.abort()))
     decode = Mock()
     monkeypatch.setattr(image_loader, "load_image_file", decode)
     worker.run()
@@ -212,7 +274,7 @@ def test_promoted_mismatch_adopts_the_fresh_foreground_version_before_display(
     view._finalize_deep_zoom_display = lambda _p: observed.append(watch.signature)
     decode = Mock(return_value=np.zeros((2, 2, 4), dtype=np.uint8))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
-    monkeypatch.setattr(recipe_store, "get_for_path", lambda _p: None)
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p: (None, source.stat()))
     try:
         worker = image_loader.LoadDeepZoomWorker(path, memory_budget=view._prefetch.budget)
         view._prefetch.workers[path] = worker

@@ -27,7 +27,7 @@ class _FakeSignals:
 
 
 class _FakeWorker:
-    def __init__(self, path, recipe=None, *, memory_budget=None):
+    def __init__(self, path, *, memory_budget=None, load_stored_recipe=False):
         self.path = path
         self.signals = SimpleNamespace(finished=_FakeSignals(), completed=_FakeSignals())
         self.aborted = False
@@ -58,10 +58,8 @@ def _make_view(images, current=0):
 
 
 @pytest.fixture(autouse=True)
-def _patch_worker_and_recipe(monkeypatch):
-    from Imervue.image.recipe_store import recipe_store
+def _patch_worker(monkeypatch):
     monkeypatch.setattr(prefetch_scheduler, "LoadDeepZoomWorker", _FakeWorker)
-    monkeypatch.setattr(recipe_store, "get_for_path", lambda p: None)
 
 
 def test_schedule_empty_folder_noop():

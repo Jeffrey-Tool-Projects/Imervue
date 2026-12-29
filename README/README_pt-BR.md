@@ -111,7 +111,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Mantenha as avaliações e anotações ao vincular as fotos novamente ou retirá-las da visualização
 - A lista mantém as miniaturas recentes na memória e carrega apenas as que estão visíveis
 - Mantenha a seleção ao filtrar ou renomear fotos e atualize as miniaturas ao substituir arquivos
-- Veja a versão atual de fotos alteradas após o pré-carregamento
+- Se outro aplicativo substituir uma foto pré-carregada, abra a nova foto com os ajustes salvos para ela
 - Mantenha a seleção ao ordenar por resolução, tamanho ou data de modificação, mesmo que algumas datas não apareçam
 - Confira as avaliações e as etiquetas de cor ao rolar a lista. As fotos mudam de posição quando você edita as marcações.
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão

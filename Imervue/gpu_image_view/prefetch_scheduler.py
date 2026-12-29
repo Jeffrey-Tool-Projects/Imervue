@@ -122,13 +122,10 @@ class PrefetchScheduler(QObject):
 
     def _spawn_workers(self, needed: list[str]) -> None:
         from Imervue.gpu_image_view.worker_pools import priority_for_distance
-        from Imervue.image.recipe_store import recipe_store
         for path in sorted(needed, key=self._prefetch_priority):
             if path in self.cache or path in self.workers:
                 continue
-            worker = LoadDeepZoomWorker(
-                path, recipe=recipe_store.get_for_path(path), memory_budget=self.budget,
-            )
+            worker = LoadDeepZoomWorker(path, memory_budget=self.budget, load_stored_recipe=True)
             worker.signals.completed.connect(self._on_completed, Qt.ConnectionType.QueuedConnection)
             self.workers[path] = worker
             # Distance-aware priority: the next neighbour the user might

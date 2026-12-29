@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
@@ -157,17 +158,20 @@ def test_same_attributes_replacement_decodes_once_then_hits_its_own_cache(
     stat = os.stat
     reads, decodes, delivered = [], [], []
 
+    def version():
+        return SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=inode)
+
     def source_stat(source, *args, **kwargs):
         if str(source) != path:
             return stat(source, *args, **kwargs)
         reads.append(inode)
-        return SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=inode)
+        return version()
 
     def decode(_recipe):
         decodes.append(inode)
         return np.full((2, 2, 4), inode, dtype=np.uint8)
 
-    monkeypatch.setattr(mod.recipe_store, "get_for_path", lambda _path: None)
+    monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path: (None, version()))
     with monkeypatch.context() as patch:
         patch.setattr(os, "stat", source_stat)
         for inode in (1, 2, 2):
@@ -179,6 +183,119 @@ def test_same_attributes_replacement_decodes_once_then_hits_its_own_cache(
     assert reads == [1, 2, 2]
     assert decodes == [1, 2]
     assert delivered == [1, 2, 2]
+
+
+@pytest.mark.parametrize("route", ["tile", "zoom"])
+@pytest.mark.parametrize("change", ["restored", "unstable", "handle_only"])
+def test_recipe_sample_handle_owns_the_pixels_and_disk_entry(
+        tmp_path, monkeypatch, disk_cache, route, change):
+    from Imervue.gpu_image_view.images import image_loader
+    from Imervue.image import recipe_file_identity, recipe_store
+    from Imervue.image.recipe import Recipe
+
+    source, other = tmp_path / "photo.bmp", tmp_path / "other.bmp"
+    Image.new("RGB", (8, 8), "blue").save(source)
+    Image.new("RGB", (8, 8), "red").save(other)
+    path = str(source)
+    store = recipe_store.RecipeStore(tmp_path / "recipes.json")
+    recipe = None if change == "handle_only" else Recipe(exposure=-1)
+    if recipe is not None:
+        store.set_for_path(path, recipe)
+    expected = image_loader.load_image_file(path, recipe=recipe)
+    recipe_file_identity.clear_identity_cache()
+    monkeypatch.setattr(recipe_store, "recipe_store", store)
+    monkeypatch.setattr(mod, "recipe_store", store)
+    size = source.stat().st_size
+    active = SimpleNamespace(st_size=size, st_mtime_ns=5, st_dev=0, st_ino=7)
+    swapped = SimpleNamespace(st_size=size, st_mtime_ns=5, st_dev=0, st_ino=8)
+    weak = SimpleNamespace(st_size=size, st_mtime_ns=5, st_dev=0, st_ino=0)
+    named = weak if change == "handle_only" else active
+    stat = os.stat
+    samples = []
+
+    def open_sample(_path, mode):
+        switched = change == "unstable" or (change == "restored" and not samples)
+        samples.append(swapped if switched else active)
+        return (other if switched else source).open(mode)
+
+    monkeypatch.setattr(recipe_file_identity, "open", open_sample, raising=False)
+    monkeypatch.setattr(recipe_file_identity, "os", SimpleNamespace(fstat=lambda _fd: samples[-1]))
+    monkeypatch.setattr(os, "stat", lambda p, *a, **kw: named if str(p) == path else stat(p, *a, **kw))
+    if route == "tile":
+        disk_cache.put(path, 16, np.zeros_like(expected), source_stat=named)
+        worker = mod.LoadThumbnailWorker(path, size=16)
+        worker._tile_delivery = object()
+    else:
+        worker = image_loader.LoadDeepZoomWorker(path, load_stored_recipe=True)
+    frames, errors = [], []
+    worker.signals.finished.connect(lambda result, *_: frames.append(result))
+    worker.signals.error.connect(lambda *_: errors.append(True))
+    worker.run()
+    assert len(samples) == (1 if change == "handle_only" else 2)
+    if change == "unstable":
+        assert errors == [True] and not frames
+        return
+    assert len(frames) == 1 and not errors
+    pixels = frames[0] if route == "tile" else frames[0].levels[0]
+    np.testing.assert_array_equal(pixels, expected)
+    assert worker.source_signature == (size, 5, ".bmp", (0, 7))
+    if change == "handle_only":
+        assert store.get_for_decode(path)[1].st_ino == 7
+        assert len(samples) == 2
+
+
+@pytest.mark.parametrize("weak", ["lookup", "decode"])
+def test_thumbnail_uses_the_known_id_for_cache_and_display(tmp_path, disk_cache, monkeypatch, weak):
+    path = str(tmp_path / "photo.png")
+    strong = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=7)
+    unknown = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=0)
+    pixels = np.zeros((3, 3, 4), dtype=np.uint8)
+    disk_cache.put(path, 16, pixels, source_stat=unknown)
+    worker = mod.LoadThumbnailWorker(path, size=16)
+    worker._tile_delivery = object()
+    lookup = Mock(return_value=(None, unknown if weak == "lookup" else strong))
+    monkeypatch.setattr(mod.recipe_store, "get_for_decode", lookup)
+    monkeypatch.setattr(worker, "_source_stat", lambda: unknown if weak == "decode" else strong)
+    monkeypatch.setattr(worker, "_bake_fresh", lambda _recipe: pixels + 255)
+    delivered = []
+    worker.signals.finished.connect(lambda image, *_: delivered.append(image[0, 0, 0]))
+    worker.run()
+    assert delivered == [255]
+    assert worker.source_signature == (10, 5, ".png", (0, 7))
+    assert disk_cache.get(path, 16, source_stat=strong) is not None
+    lookup.assert_called_once_with(path)
+
+
+@pytest.mark.parametrize("first", ["different", "appeared", "vanished"])
+@pytest.mark.parametrize("stable", [True, False])
+def test_thumbnail_rechecks_the_recipe_before_reading_or_populating_the_cache(
+        tmp_path, monkeypatch, stable, first):
+    from Imervue.image.recipe import Recipe
+
+    worker = mod.LoadThumbnailWorker(str(tmp_path / "photo.png"), size=16)
+    old = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=1)
+    current = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=2)
+    recipe = Recipe(exposure=0.5)
+    observed = None if first == "appeared" else old
+    lookup = Mock(side_effect=[(None, observed), (recipe, current if stable else old)])
+    monkeypatch.setattr(mod.recipe_store, "get_for_decode", lookup)
+    source = Mock(side_effect=[FileNotFoundError() if first == "vanished" else current, current])
+    monkeypatch.setattr(worker, "_source_stat", source)
+    decode = Mock(return_value=np.zeros((2, 2, 4), dtype=np.uint8))
+    monkeypatch.setattr(worker, "_bake_fresh", decode)
+    cache = SimpleNamespace(get=Mock(return_value=None), put=Mock())
+    monkeypatch.setattr(mod, "thumbnail_disk_cache", cache)
+    errors = []
+    worker.signals.error.connect(lambda *_args: errors.append(True))
+    worker.run()
+    assert lookup.call_count == 2
+    if stable:
+        decode.assert_called_once_with(recipe)
+        cache.get.assert_called_once_with(worker.path, 16, recipe.recipe_hash(), source_stat=current)
+        assert cache.put.call_count == 1 and not errors
+    else:
+        assert not decode.called and not cache.get.called and not cache.put.called
+        assert errors == [True]
 
 
 def test_an_aborted_full_size_decode_is_neither_cached_nor_returned(tmp_path, monkeypatch):
@@ -236,7 +353,9 @@ def test_a_sweep_sees_a_rewrite_during_decode(tmp_path, monkeypatch, disk_cache,
 
 
 @pytest.mark.parametrize("synthetic", [False, True])
-def test_original_size_stats_once_before_decode_without_disk_cache(tmp_path, monkeypatch, synthetic):
+@pytest.mark.parametrize("stored", [False, True])
+def test_original_size_stats_once_per_stage_without_disk_cache(
+        tmp_path, monkeypatch, synthetic, stored):
     worker = mod.LoadThumbnailWorker(str(tmp_path / "photo.png"), size=None)
     if not synthetic:
         Image.new("RGB", (8, 8)).save(worker.path)
@@ -252,7 +371,9 @@ def test_original_size_stats_once_before_decode_without_disk_cache(tmp_path, mon
         events.append("decode")
         return np.zeros((8, 8, 4), dtype=np.uint8)
 
-    monkeypatch.setattr(mod.recipe_store, "get_for_path", lambda _path: None)
+    if not stored:
+        observed = None if synthetic else os.stat(worker.path)
+        monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path: (None, observed))
     monkeypatch.setattr(mod.thumbnail_disk_cache, "get", lambda *_a, **_kw: events.append("read"))
     monkeypatch.setattr(mod.thumbnail_disk_cache, "put", lambda *_a, **_kw: events.append("write"))
     monkeypatch.setattr(worker, "_bake_fresh", decode)
@@ -261,15 +382,18 @@ def test_original_size_stats_once_before_decode_without_disk_cache(tmp_path, mon
     with monkeypatch.context() as patch:
         patch.setattr(os, "stat", track_stat)
         worker.run()
-    assert events == ["stat", "decode", "delivered"]
+    assert events == ["stat"] * (2 if stored else 1) + ["decode", "delivered"]
 
 
 @pytest.mark.parametrize("size", [None, 16])
-def test_missing_source_reports_one_error_without_pixels(tmp_path, size):
+def test_missing_source_reports_one_error_without_pixels(tmp_path, monkeypatch, size):
     worker = mod.LoadThumbnailWorker(str(tmp_path / "missing.png"), size=size, generation=2)
+    cache = SimpleNamespace(get=Mock(return_value=None), put=Mock())
+    monkeypatch.setattr(mod, "thumbnail_disk_cache", cache)
     events = []
     worker.signals.finished.connect(lambda *_args: events.append("delivered"))
     worker.signals.error.connect(lambda path, message, gen: events.append((path, bool(message), gen)))
     worker.run()
     assert events == [(worker.path, True, 2)]
+    assert not cache.get.called and not cache.put.called
 

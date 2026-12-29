@@ -119,8 +119,7 @@ class DeepZoomLoadingMixin:
     def _start_deep_zoom_worker(self, path: str, request_id: int) -> None:
         if self.active_deep_zoom_worker is not None:
             return
-        from Imervue.image.recipe_store import recipe_store
-        worker = LoadDeepZoomWorker(path, recipe=recipe_store.get_for_path(path))
+        worker = LoadDeepZoomWorker(path, load_stored_recipe=True)
         worker.signals.finished.connect(
             lambda dzi, p, req=request_id: self._on_deep_zoom_loaded(dzi, p, req)
         )
@@ -133,12 +132,7 @@ class DeepZoomLoadingMixin:
     def _start_deep_zoom_preview_worker(self, path: str, request_id: int) -> None:
         if self.active_deep_zoom_preview_worker is not None:
             return
-        from Imervue.image.recipe_store import recipe_store
-        worker = LoadDeepZoomWorker(
-            path,
-            recipe=recipe_store.get_for_path(path),
-            preview=True,
-        )
+        worker = LoadDeepZoomWorker(path, preview=True, load_stored_recipe=True)
         worker.signals.finished.connect(
             lambda dzi, p, req=request_id: self._on_deep_zoom_preview_loaded(dzi, p, req)
         )

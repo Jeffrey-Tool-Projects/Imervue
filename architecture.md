@@ -446,8 +446,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    workers retain tickets until completion; stale identities and destroyed owners cannot
    deliver results. Refused promoted requests fall back to ordinary foreground loading.
    The viewer compares a prefetched photo with the version measured when the user
-   opens it. This also supplies the file size for progressive loading. Every worker
-   records its source version before decoding. `install_deep_zoom` passes
+   opens it. This also supplies the file size for progressive loading. Thumbnail,
+   preview and full-size workers look up saved edits when they start. The lookup
+   returns the file version it used. If the file changes before decoding, the worker
+   looks up the new photo once and recalculates any memory reservation. A second
+   change stops that job before it can publish pixels. `install_deep_zoom` passes
    that version to the watcher when it displays the preview or full image.
    A version mismatch at delivery discards stale pixels or errors and starts a
    foreground load. Applying an edit retires that photo’s pending prefetch.
@@ -482,6 +485,10 @@ folder-icon queries before enumeration to reduce competing disk work.
 3. **Edit and delete** — single-image tool: `_open_<feature>()` in `menu/extra_tools_open_*.py` →
    `gui/<feature>_dialog.py` → `EffectWorker` (`gui/_apply_save.py`) → `image/<feature>.py` → saved
    copy. Modify tab: slider edits → `Recipe` (`image/recipe.py`) persisted by `image/recipe_store.py`.
+   The recipe store keeps content keys for the 8,192 most recently used paths.
+   A hit requires the same size, modification time and file ID, including agreement
+   on whether the ID is available. On a miss the store checks the open file against
+   the initial observation before sampling it. File reads run outside the cache lock.
    Modify preview: a per-panel latest-generation scheduler coalesces requests, renders reduced
    then full pixels on the global pool, and installs prepared QImages through queued UI signals.
    Geometry stays full-size; saves/destructive effects resolve canonical pixels first. Jobs own
