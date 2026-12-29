@@ -112,6 +112,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Die gesamte Liste schon beim Laden der Vorschaubilder nach Auflösung, Dateigröße oder Änderungsdatum sortieren
 - Fotos beim Ändern von Bewertungen oder Farbmarkierungen gleich neu einsortieren
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
+- Mit Esc zum zuletzt betrachteten Foto in der Liste zurückkehren
 - Die Listenansicht prüft Dateien beim Blättern und öffnet große Ordner schneller
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen
 - Auf Wunsch nach dem Bewerten, Auswählen oder Verwerfen per Tastatur zum nächsten Foto wechseln

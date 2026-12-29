@@ -112,6 +112,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Ordene a lista inteira por resolução, tamanho do arquivo ou data de modificação enquanto as miniaturas carregam
 - As fotos mudam de posição quando você altera a avaliação ou a etiqueta de cor
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
+- Pressione Esc para voltar à última foto vista na lista
 - A lista verifica os arquivos durante a navegação para abrir pastas grandes mais rápido
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
 - Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado

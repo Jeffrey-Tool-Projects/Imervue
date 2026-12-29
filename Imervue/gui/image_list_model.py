@@ -127,6 +127,16 @@ class ImageListModel(
             return self._rows[row].path
         return None
 
+    def index_for_path(self, path: str, current: QModelIndex) -> QModelIndex:
+        """Find a photo in display order, keeping the current column and duplicate occurrence."""
+        if self.path_at(current.row()) == path:
+            return current
+        found = self._row_index(path)
+        if found is None:
+            return QModelIndex()
+        column = current.column() if current.isValid() else self.COL_NAME
+        return self.index(found[0], column)
+
     def is_missing_at(self, row: int) -> bool:
         if 0 <= row < len(self._rows):
             return self._rows[row].is_missing()

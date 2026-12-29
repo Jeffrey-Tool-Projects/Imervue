@@ -354,6 +354,8 @@ Wenn Sie nach Bewertung oder Farbmarkierung sortieren, wechseln die Fotos beim B
 
 Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.
 
+Drücken Sie ``Esc``, um in der Liste zum zuletzt betrachteten Foto zurückzukehren. Das gilt auch bei anderer Sortierung. Verschwindet das Foto durch einen Filter oder eine Aktualisierung des Ordners, folgt der Cursor dem stattdessen geöffneten Foto. Sind bei der Rückkehr mehrere Zeilen ausgewählt, bleibt diese Auswahl bestehen.
+
 Deep-Zoom-Modus
 ^^^^^^^^^^^^^^^
 

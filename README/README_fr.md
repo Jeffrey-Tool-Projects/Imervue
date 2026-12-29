@@ -112,6 +112,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Triez toute la liste par résolution, taille de fichier ou date de modification pendant le chargement des vignettes
 - Retrouvez chaque photo à sa place après un changement de note ou de couleur
 - La liste conserve la sélection et le tri quand vous annulez une suppression
+- Appuyez sur Échap pour retrouver la dernière photo consultée dans la liste
 - La vue en liste vérifie les fichiers au fil de la navigation pour ouvrir les grands dossiers plus vite
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
 - Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier

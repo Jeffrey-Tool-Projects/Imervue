@@ -227,6 +227,9 @@ from explicitly requested dimensions; list rows consume cached values and visibl
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
 In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
 Undo and folder updates reuse surviving rows, their selection and outstanding reads.
+If a folder or filter removes a photo during deep zoom, the window refreshes the list
+as soon as it opens the neighbouring photo. Escape looks up the last viewed path in
+display order, keeping the current column, matching duplicate, and any multi-selection.
 The model creates rows without probing every file. Cached stats, a visible name or
 a thumbnail result resolve a row's missing status. Each pending read tracks one
 row and a persistent index. Sorting remaps that index with the current selection.

@@ -349,6 +349,8 @@ Quando você ordena por avaliação ou etiqueta de cor, a foto muda de posição
 
 Ao desfazer uma exclusão na lista, as fotos voltam à posição indicada pela ordenação atual. As linhas selecionadas que continuam visíveis permanecem selecionadas, e o cursor fica na mesma foto se ela ainda estiver visível.
 
+Pressione ``Esc`` para voltar à última foto que você viu, mesmo que a lista esteja em outra ordem. Se um filtro ou uma atualização da pasta retirar essa foto da lista, o cursor acompanhará a foto aberta no lugar dela. Se várias linhas continuarem selecionadas quando você voltar, a lista manterá a seleção.
+
 Modo Deep Zoom
 ^^^^^^^^^^^^^^
 

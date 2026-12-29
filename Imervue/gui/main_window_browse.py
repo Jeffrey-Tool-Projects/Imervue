@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6.QtCore import QItemSelectionModel
+
 from Imervue.user_settings.user_setting_dict import user_setting_dict
 
 
@@ -139,13 +141,25 @@ class MainWindowBrowseMixin:
         self.viewer.load_deep_zoom_image(path)
 
     def after_deep_zoom_escape(self) -> None:
-        """Called by the viewer after Esc leaves deep zoom.
+        """Return the cursor to the last viewed photo, keeping any multi-selection."""
+        if self._browse_mode != "list":
+            return
+        self._view_stack.setCurrentIndex(1)
+        path = self.viewer._current_path()
+        if not path:
+            return
 
-        If the user was browsing in list mode, restore the list view instead
-        of the tile grid.
-        """
-        if self._browse_mode == "list":
-            self._view_stack.setCurrentIndex(1)
+        table = self.image_list_view
+        target = table.model().index_for_path(path, table.currentIndex())
+        if not target.isValid():
+            return
+        selection = table.selectionModel()
+        spans = selection.selection()
+        multiple = len(spans) > 1 or (len(spans) == 1 and spans[0].height() > 1)
+        flags = QItemSelectionModel.SelectionFlag
+        command = flags.NoUpdate if multiple else flags.ClearAndSelect | flags.Rows
+        selection.setCurrentIndex(target, command)
+        table.scrollTo(table.currentIndex())
 
     def change_tile_size(self, size):
         # Delegate to the viewer, which keeps the user in deep zoom (instead of

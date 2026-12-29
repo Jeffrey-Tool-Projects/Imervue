@@ -359,6 +359,8 @@ Si vous triez par note ou par couleur, la photo change de place dès que vous mo
 
 Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.
 
+Appuyez sur ``Échap`` pour retrouver la dernière photo consultée, même si la liste utilise un autre ordre de tri. Si un filtre ou une mise à jour du dossier retire cette photo, le curseur suit la photo ouverte à sa place. Si plusieurs lignes sont encore sélectionnées à votre retour, la sélection est conservée.
+
 Mode Deep Zoom
 ^^^^^^^^^^^^^^
 

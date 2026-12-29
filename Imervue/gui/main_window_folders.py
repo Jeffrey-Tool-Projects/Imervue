@@ -390,6 +390,7 @@ class MainWindowFoldersMixin:
             viewer._clear_deep_zoom()
             viewer.tile_grid_mode = False
             viewer.load_deep_zoom_image(filtered[viewer.current_index])
+            self.refresh_list_view()
             return
 
         if active_deep_zoom:
