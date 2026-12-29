@@ -318,6 +318,8 @@ etiqueta que você pode remover, e **Clear filters** remove todas. As condiçõe
 ``Library`` > ``Filter`` também aparecem aqui e se combinam com as demais. O botão **Missing** surge
 quando há fotos na lista que não existem mais no disco.
 
+Combine um nome de arquivo com um intervalo de datas para refinar a busca. O Imervue só verifica as datas das fotos que atendem às outras condições.
+
 A Árvore de Pastas
 ^^^^^^^^^^^^^^^^^^^
 

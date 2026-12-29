@@ -68,10 +68,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,048 | 202,495 |
+| `tests/` | 1,048 | 202,670 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
 | `Imervue/gui/` | 284 | 46,724 |
-| `Imervue/image/` | 156 | 16,639 |
+| `Imervue/image/` | 156 | 16,699 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,746 |
 | `Imervue/multi_language/` | 9 | 18,558 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,197** | **404,942** |
+| **總計** | **2,197** | **405,177** |
 
-其中 `Imervue/` 套件本身 1035 檔 / 181,291 行。
+其中 `Imervue/` 套件本身 1035 檔 / 181,351 行。
 
-測試碼與產品碼比約 **1.02 : 1**（202,495 vs 198,497 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.02 : 1**（202,670 vs 198,557 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -363,7 +363,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `output_policy.py` | 110 | process-wide 目的地預約、rename/skip/replace、來源取代同意與取消前 atomic commit |
 
 
-156 個模組、16,639 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+156 個模組、16,699 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -469,7 +469,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 其他
 
-`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(188) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(132) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、日期區間、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(61) 過濾用的逐張判斷：標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(86) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
+`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(188) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(123) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、先比對其他條件再查日期、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(130) 每次篩選解析一次條件，批次查詢最愛時建立集合。判斷標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(86) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
 `batch_move_planner.py`(114) 無碰撞批次搬移規劃 · `animation_edit.py`(95) GIF/APNG 反轉/回力鏢/速度 ·
 `caption.py`(91) 本地視覺 LLM 產生 alt-text（經 `system/local_llm.post_json`；EXIF 編輯器的 Describe 用它） · `ocr.py`(159) Tesseract · `portrait_retouch.py`(177) ·
 `speech_*`／`text_*` 相關在 `paint/`
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,048 個 Python 檔、202,495 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,048 個 Python 檔、202,670 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

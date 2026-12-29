@@ -327,6 +327,8 @@ apparaît sous la forme d'une pastille que vous pouvez retirer, et **Clear filte
 Les conditions définies sous ``Library`` > ``Filter`` figurent ici aussi et se combinent avec les
 autres. Un bouton **Missing** apparaît quand des photos de la liste n'existent plus sur le disque.
 
+Pour affiner la recherche, combinez un nom de fichier et une plage de dates. Imervue ne vérifie la date que pour les photos qui répondent aux autres critères.
+
 L'arborescence des dossiers
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 

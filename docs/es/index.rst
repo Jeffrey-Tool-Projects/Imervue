@@ -318,6 +318,8 @@ aparece como un chip que puede quitar, y **Clear filters** las quita todas. Las 
 ``Library`` > ``Filter`` también aparecen aquí y se combinan con las demás. Cuando hay fotos de la lista que
 ya no existen en el disco, aparece un botón **Missing**.
 
+Combina un nombre de archivo con un intervalo de fechas para acotar la búsqueda. Imervue solo comprueba la fecha de las fotos que cumplen las demás condiciones.
+
 El árbol de carpetas
 ^^^^^^^^^^^^^^^^^^^^^
 

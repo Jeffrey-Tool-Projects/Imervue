@@ -225,6 +225,12 @@ Switching paths or closing invalidates the scan generation and cancels pending u
 Rename membership comparisons use sets. `ImageMetadataIndex` separates stat-only priming
 from explicitly requested dimensions; list rows consume cached values and visible-row workers
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
+`image/browser_state_filter.py` parses the search conditions once per pass.
+It checks filenames and library attributes before requesting file dates from
+`ImageMetadataIndex`. A favourites search builds a set for that pass so the
+next search sees any edits. The matcher preserves input order and repeated
+paths. Single-photo checks still read the current rating and favourites.
+
 In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
 Undo and folder updates reuse surviving rows, their selection and outstanding reads.
 If a folder or filter removes a photo during deep zoom, the window refreshes the list

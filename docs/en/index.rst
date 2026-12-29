@@ -303,6 +303,8 @@ remove, and **Clear filters** removes them all. The conditions set under ``Libra
 appear here too and combine with the rest. A **Missing** button appears when photos in the list no
 longer exist on disk.
 
+Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions.
+
 The Folder Tree
 ^^^^^^^^^^^^^^^
 

@@ -8,7 +8,8 @@ public ``Imervue.image.browser_state`` import path.
 from __future__ import annotations
 
 import os
-from datetime import date
+from datetime import date, datetime, timedelta
+from pathlib import Path
 
 import pytest
 from PIL import Image
@@ -20,6 +21,7 @@ from Imervue.image.browser_state import (
     auto_match_same_name,
     detect_renamed_paths,
     filter_paths,
+    match_filter,
     migrate_view_path_state,
     missing_paths,
     refilter_keeping_current,
@@ -93,11 +95,13 @@ def test_raw_query_name_and_date_tokens(tmp_path):
 
 def test_date_range_is_inclusive_and_drops_unstattable_files(tmp_path):
     p = _file(tmp_path / "a.png")
-    day = date.fromtimestamp(os.stat(p).st_mtime)
+    day = date(2024, 2, 29)
+    timestamp = datetime(2024, 2, 29, 12).timestamp()
+    os.utime(p, (timestamp, timestamp))
     gone = str(tmp_path / "gone.png")
     assert filter_paths([p], ImageFilterSpec(date_from=day, date_to=day)) == [p]
-    assert filter_paths([p], ImageFilterSpec(date_from=day.replace(year=day.year + 1))) == []
-    assert filter_paths([p], ImageFilterSpec(date_to=day.replace(year=day.year - 1))) == []
+    assert filter_paths([p], ImageFilterSpec(date_from=day + timedelta(days=1))) == []
+    assert filter_paths([p], ImageFilterSpec(date_to=day - timedelta(days=1))) == []
     assert filter_paths([p, gone], ImageFilterSpec(date_from=day)) == [p]
 
 
@@ -107,11 +111,182 @@ def test_empty_spec_returns_every_path_unchanged():
     assert filter_paths(iter(["/nope/a", "/nope/b"]), spec) == ["/nope/a", "/nope/b"]
 
 
-def test_filter_with_index_reads_through_the_stat_cache(tmp_path):
+def test_only_date_filters_populate_the_stat_cache(tmp_path):
     p = _file(tmp_path / "keep.png")
     index = ImageMetadataIndex()
     assert filter_paths([p], ImageFilterSpec(filename="KEEP"), index) == [p]
-    assert index.peek(p) is not None
+    assert index.peek(p) is None
+    assert filter_paths([p], ImageFilterSpec(date_from=date.min), index) == [p]
+    assert index.peek(p).width is None
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_non_date_filters_skip_photo_metadata(monkeypatch, indexed):
+    def unexpected_read(*args, **kwargs):
+        pytest.fail("Only a date condition needs photo metadata")
+
+    monkeypatch.setattr(ImageMetadataIndex, "get_stat", unexpected_read)
+    monkeypatch.setattr(ImageMetadataIndex, "_read", staticmethod(unexpected_read))
+    index = ImageMetadataIndex() if indexed else None
+    keep, drop = "album/Sunset.JPG", "Sunset/Other.png"
+    user_setting_dict["image_ratings"] = {keep: 4}
+    user_setting_dict["image_color_labels"] = {keep: "red"}
+    monkeypatch.setattr("Imervue.user_settings.tags.get_tags_for_image",
+                        lambda p: ["Beach"] if p == keep else [])
+    monkeypatch.setattr("Imervue.library.index_culling.filter_by_cull",
+                        lambda paths, state: [p for p in paths if p == keep])
+    for spec in (
+        ImageFilterSpec(filename="  SunSET  "),
+        ImageFilterSpec(kind="jpg"),
+        ImageFilterSpec(rating="fav"),
+        ImageFilterSpec(tag="beach"),
+        ImageFilterSpec(raw_query="sun set tag:EAC rating:>=4"),
+        ImageFilterSpec(color="red"),
+        ImageFilterSpec(cull="pick"),
+    ):
+        assert match_filter(keep, spec, index)
+        assert filter_paths(iter([keep, drop, keep]), spec, index) == [keep, keep]
+    assert not match_filter(drop, ImageFilterSpec(raw_query="DATE:2026"), index)
+
+
+@pytest.mark.parametrize(("path", "term"), [
+    ("album/Summer.jpg/.", "summer"), ("album/Summer.jpg/", "summer"),
+    ("D:Summer.jpg", "d:"), ("//host/share", "share"), (r"album\Summer.jpg", "album"),
+])
+def test_uncached_names_follow_the_platforms_path_rules(path, term):
+    expected = term in Path(path).name.lower()
+    assert match_filter(path, ImageFilterSpec(filename=term)) == expected
+    assert match_filter(path, ImageFilterSpec(raw_query=term)) == expected
+
+
+def test_split_query_once_and_fetch_tags_once_per_candidate(monkeypatch):
+    class CountedQuery(str):
+        splits = 0
+
+        def split(self, *args, **kwargs):
+            self.splits += 1
+            return super().split(*args, **kwargs)
+
+    reads = []
+
+    def tags_for(path):
+        reads.append(path)
+        return ["Summer", "Holiday"] if path == "trip1.jpg" else ["Summer"]
+
+    monkeypatch.setattr("Imervue.user_settings.tags.get_tags_for_image", tags_for)
+    raw = CountedQuery("tag:DAY trip")
+    spec = ImageFilterSpec(tag="Sum", raw_query=raw)
+    paths = ["trip1.jpg", "other.jpg", "trip2.jpg"]
+    assert filter_paths(paths, spec) == paths[:1]
+    assert raw.splits == 1
+    assert reads == paths[::2]
+
+
+@pytest.mark.parametrize("indexed", [False, True])
+def test_date_tokens_only_stat_survivors_once(tmp_path, monkeypatch, indexed):
+    paths = [_file(tmp_path / n) for n in (
+        "sky.png", "sky.jpg", "cloud.jpg", "sky2.jpg", "sky3.jpg", "sky4.jpg")]
+    keep = paths[1]
+    day = date.fromtimestamp(os.stat(keep).st_mtime)
+    index = ImageMetadataIndex() if indexed else None
+    user_setting_dict["image_ratings"] = dict.fromkeys(paths, 5)
+    user_setting_dict["image_ratings"][paths[3]] = 0
+    user_setting_dict["image_color_labels"] = dict.fromkeys(paths, "red")
+    user_setting_dict["image_color_labels"][paths[4]] = "blue"
+    monkeypatch.setattr("Imervue.library.index_culling.filter_by_cull",
+                        lambda ps, state: [p for p in ps if p != paths[5]])
+    reads = []
+    original = ImageMetadataIndex._read
+
+    def record(path, *, with_dimensions=True):
+        reads.append((path, with_dimensions))
+        return original(path, with_dimensions=with_dimensions)
+
+    monkeypatch.setattr(ImageMetadataIndex, "_read", staticmethod(record))
+    spec = ImageFilterSpec(
+        kind="jpg", date_from=day, date_to=day, color="red", cull="pick",
+        raw_query=f"date: date:{day.isoformat()[:7]} SKY rating:>=3",
+    )
+    assert filter_paths(iter(paths), spec, index) == [keep]
+    assert reads == [(keep, False)]
+    assert not match_filter(paths[2], spec, index)
+    assert reads == [(keep, False)]
+    assert match_filter(keep, spec, index)
+    assert len(reads) == (1 if indexed else 2)
+
+
+def test_empty_date_prefix_requires_a_readable_date_and_retries(tmp_path):
+    path = tmp_path / "later.png"
+    spec = ImageFilterSpec(raw_query="date:")
+    index = ImageMetadataIndex()
+    assert not match_filter(str(path), spec, index)
+    assert index.peek(str(path)) is None
+    assert match_filter(_file(path), spec, index)
+    assert not match_filter(str(path), ImageFilterSpec(raw_query="date: date:9999"), index)
+
+
+def test_reused_query_observes_rating_and_favourite_changes():
+    a, b = "a.jpg", "b.jpg"
+    user_setting_dict["image_ratings"] = {a: 3}
+    user_setting_dict["image_favorites"] = []
+    spec = ImageFilterSpec(raw_query="rating:fav")
+    minimum = ImageFilterSpec(rating=">=3")
+    assert filter_paths([a, b], spec) == [a]
+    assert filter_paths([a, b], minimum) == [a]
+    user_setting_dict["image_ratings"] = {}
+    user_setting_dict["image_favorites"] = [b]
+    assert filter_paths([a, b], spec) == [b]
+    assert filter_paths([a, b], minimum) == []
+
+
+class _CountedFavourites(list):
+    scans = 0
+    lookups = 0
+
+    def __iter__(self):
+        self.scans += 1
+        return super().__iter__()
+
+    def __contains__(self, path):
+        self.lookups += 1
+        return super().__contains__(path)
+
+
+@pytest.mark.parametrize("spec", [
+    ImageFilterSpec(rating="fav"),
+    ImageFilterSpec(raw_query="rating:fav"),
+    ImageFilterSpec(rating="fav", raw_query="rating:fav"),
+])
+def test_batch_favourites_scan_the_stored_list_once_per_call(spec):
+    paths = [f"photo{i}.jpg" for i in range(512)]
+    saved = _CountedFavourites(paths[::2])
+    user_setting_dict["image_favorites"] = saved
+    user_setting_dict["image_ratings"] = {paths[-1]: 2}
+    assert filter_paths(iter(paths), spec) == [*paths[::2], paths[-1]]
+    assert (saved.scans, saved.lookups) == (1, 0)
+    saved[:] = [paths[1]]
+    assert filter_paths(paths, spec) == [paths[1], paths[-1]]
+    assert (saved.scans, saved.lookups) == (2, 0)
+
+
+def test_non_favourite_and_single_image_filters_skip_favourites_preparation():
+    paths = ["one.jpg", "two.jpg"]
+    saved = _CountedFavourites(paths)
+    user_setting_dict["image_favorites"] = saved
+    user_setting_dict["image_ratings"] = {}
+    assert filter_paths(paths, ImageFilterSpec(rating="0")) == paths
+    assert (saved.scans, saved.lookups) == (0, 0)
+    assert match_filter(paths[0], ImageFilterSpec(rating="fav"))
+    assert (saved.scans, saved.lookups) == (0, 1)
+
+
+@pytest.mark.parametrize("saved", [None, {"a.jpg"}, ["a.jpg", {}], "a.jpg", {"a.jpg": 1}])
+def test_unusual_favourite_settings_keep_existing_membership_semantics(saved):
+    paths = ["a.jpg", "b.jpg", "jpg"]
+    user_setting_dict["image_favorites"] = saved
+    user_setting_dict["image_ratings"] = {}
+    expected = [path for path in paths if path in (saved or ())]
+    assert filter_paths(paths, ImageFilterSpec(rating="fav")) == expected
 
 
 @pytest.mark.parametrize(("filtered", "current", "expected"), [

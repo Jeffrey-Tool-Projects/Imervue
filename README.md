@@ -116,6 +116,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Press Esc to return to the last photo you viewed and keep it in sight as sorting finishes
 - Check for missing photos in the background and sort PNGs by resolution faster
 - Stars, favourites, colour labels, pick / reject flags, nested tags, albums, bookmarks and notes
+- Filter large folders faster by filename, rating or favourites
 - Optionally move to the next photo after rating, picking or rejecting with the keyboard
 - Culling skips pending deletions. Deleting other photos in the file tree keeps the current photo in view. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
 - Undo file tree deletions even when a filter hides the photo

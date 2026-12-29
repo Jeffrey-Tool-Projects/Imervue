@@ -323,6 +323,8 @@ Bedingung erscheint als Chip, den Sie entfernen können, und **Clear filters** e
 Auch die Bedingungen aus ``Library`` > ``Filter`` stehen hier und wirken mit den übrigen zusammen. Die
 Schaltfläche **Missing** erscheint, wenn Fotos der Liste nicht mehr auf der Festplatte liegen.
 
+Kombinieren Sie einen Dateinamen mit einem Zeitraum, um die Suche weiter einzugrenzen. Imervue prüft das Datum nur bei Fotos, die den übrigen Bedingungen entsprechen.
+
 Der Ordnerbaum
 ^^^^^^^^^^^^^^
 

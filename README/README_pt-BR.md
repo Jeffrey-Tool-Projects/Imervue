@@ -116,6 +116,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Pressione Esc para voltar à última foto vista e mantê-la na tela quando a ordenação terminar
 - Identifique fotos ausentes enquanto navega e ordene PNGs por resolução mais rápido
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
+- Filtre pastas grandes mais rápido por nome de arquivo, avaliação ou favoritos
 - Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
 - A seleção ignora fotos com exclusão pendente. Ao excluir outras fotos na árvore de arquivos, a foto atual continua aberta. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.
 - Desfaça exclusões na árvore de arquivos mesmo quando um filtro oculta a foto
