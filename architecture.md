@@ -387,7 +387,13 @@ folder-icon queries before enumeration to reduce competing disk work.
    `GPUImageView` renders deep zoom; plugins receive `on_folder_opened` / `on_image_loaded`.
    The wall shares `TileViewport` candidates across drawing, decoding and texture admission.
    `ThumbnailQueue` admits only current viewport/buffer and explicit jobs within pool slots,
-   coalesces filmstrip/retry work and validates generation plus indexed membership.
+   coalesces filmstrip and retry work and checks the generation and indexed membership.
+   Each wall or filmstrip request has a receiver on the GUI thread. The receiver
+   holds weak references to the worker and view. It accepts a result only if that
+   worker still owns the path. Removal, restoration and manual retry invalidate
+   older requests, including pending retries at 200 and 400 ms. Each decode
+   captures the file size and modification time before reading pixels. Original-size
+   previews also use that version check, even though they skip the thumbnail disk cache.
    When a folder scan appends a batch, the queue checks the indexed prefix and adds
    only new positions. A single deletion from a verified list of unique photos
    records the gap in `ThumbnailPositions`. A lookup subtracts earlier gaps from

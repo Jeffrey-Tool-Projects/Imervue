@@ -12,8 +12,10 @@ view keeps thin forwarders for the signal callbacks and the public
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from weakref import ref
 
-from PySide6.QtCore import QThreadPool
+from PySide6.QtCore import QObject, QThreadPool, Slot
+from shiboken6 import isValid
 
 from Imervue.system.best_effort import best_effort
 from Imervue.gpu_image_view.images.load_thumbnail_worker import LoadThumbnailWorker
@@ -29,6 +31,8 @@ from Imervue.gpu_image_view.tile_loader_offline import (
 )
 from Imervue.gpu_image_view.tile_loader_results import (
     _bump_tile_progress,
+    _tile_requests,
+    _view_ref,
     add_thumbnail,
     image_is_current,
     on_filmstrip_thumbnail_loaded,
@@ -152,36 +156,72 @@ def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False,
             continue
         worker = LoadThumbnailWorker(path, view.thumbnail_size, queue.generation)
         mode = queue.started(path, worker)
-        callback = (view._on_filmstrip_thumbnail_loaded if mode == "filmstrip"
-                    else view._on_thumbnail_loaded)
-        worker.signals.finished.connect(callback)
-        if hasattr(worker.signals, "error"):
-            worker.signals.error.connect(view._on_thumbnail_error)
-        track_tile_worker(view, worker)
+        track_tile_worker(view, worker, mode=mode)
         view.thumbnail_pool.start(worker, 10)
     view._tile_load_total = len(queue.requested)
     _bump_tile_progress(view, painting=painting)
 
 
-def track_tile_worker(view: GPUImageView, worker) -> None:
-    """Register *worker* for cancellation and wire it to self-evict on finish.
+class _TileDelivery(QObject):
+    """Receive one worker's queued signals on the GUI thread, even after Undo."""
 
-    ``QThreadPool`` auto-deletes each runnable once ``run()`` returns, but the
-    Python wrapper — and its ``WorkerSignals`` ``QObject`` — lingers in
-    ``active_tile_workers`` until the next folder switch clears the whole set.
-    Over a long browse of a large folder, plus one worker per filmstrip lazy
-    load, that retains a dead worker per thumbnail and makes
-    ``_cancel_tile_workers`` churn O(n) disconnect/abort calls over workers that
-    already finished. Evicting on completion keeps the set bounded to genuinely
-    in-flight workers.
-    """
+    def __init__(self, view, worker, mode):
+        super().__init__()
+        self._view = _view_ref(view)
+        self._worker = ref(worker)
+        self._mode = mode
+
+    def _current_view(self, path: str, generation: int):
+        view, worker = self._view(), self._worker()
+        if (view is not None and isValid(view) and worker in view.active_tile_workers
+                and view._load_generation == generation
+                and _tile_requests(view).get(path) is worker):
+            return view
+        return None
+
+    @Slot(object, str, int)
+    def loaded(self, image, path: str, generation: int) -> None:
+        """Forward pixels only while this worker still owns the request."""
+        view = self._current_view(path, generation)
+        if view is None:
+            return
+        if self._mode == "filmstrip":
+            view._on_filmstrip_thumbnail_loaded(image, path, generation)
+        elif self._mode == "restore":
+            view.add_thumbnail(image, path, generation)
+        else:
+            view._on_thumbnail_loaded(image, path, generation)
+
+    @Slot(str, str, int)
+    def failed(self, path: str, message: str, generation: int) -> None:
+        """A stale error must never toast, record an issue or schedule a retry."""
+        view = self._current_view(path, generation)
+        if view is not None:
+            view._on_thumbnail_error(path, message, generation)
+
+    @Slot()
+    def discard(self, *_args) -> None:
+        """Release the slot even if the result was superseded by a rewrite."""
+        view, worker = self._view(), self._worker()
+        if view is not None and isValid(view) and worker is not None:
+            discard_tile_worker(view, worker)
+
+
+def track_tile_worker(view: GPUImageView, worker, *, mode: str | None = None) -> None:
+    """Keep the receiver alive through delivery, without retaining finished workers."""
     view.active_tile_workers.add(worker)
-    worker.signals.finished.connect(
-        lambda *_args, _w=worker: discard_tile_worker(view, _w)
-    )
+    # The pool can delete the C++ runnable before Qt delivers the result. Keep
+    # the receiver on its tracked Python wrapper and use only weak links back.
+    worker._tile_delivery = delivery = _TileDelivery(view, worker, mode)
     error_signal = getattr(worker.signals, "error", None)
+    if mode is not None:
+        _tile_requests(view)[worker.path] = worker
+        worker.signals.finished.connect(delivery.loaded)
+        if error_signal is not None and mode != "restore":
+            error_signal.connect(delivery.failed)
+    worker.signals.finished.connect(delivery.discard)
     if error_signal is not None:
-        error_signal.connect(lambda *_args, _w=worker: discard_tile_worker(view, _w))
+        error_signal.connect(delivery.discard)
 
 
 def discard_tile_worker(view: GPUImageView, worker) -> None:
@@ -192,6 +232,9 @@ def discard_tile_worker(view: GPUImageView, worker) -> None:
     corruption.
     """
     view.active_tile_workers.discard(worker)
+    tile_requests = getattr(view, "_tile_requests", {})
+    if tile_requests and tile_requests.get(worker.path) is worker:
+        tile_requests.pop(worker.path)
     queue = getattr(view, "_tile_queue", None)
     if queue is not None and queue.active.get(worker.path) is worker:
         queue.active.pop(worker.path)
@@ -207,15 +250,26 @@ def _retry_thumbnail(
         return
     getattr(view, "tile_errors", {}).pop(path, None)
     queue = getattr(view, "_tile_queue", None)
+    tile_requests = _tile_requests(view)
     if queue is not None:
+        # A rewrite reserves a fresh decode behind the running one. Keep its
+        # slot occupied until completion, but discard any posted result.
+        running = queue.active.get(path)
+        if running is not None and tile_requests.get(path) is not running:
+            replay = True
+        if replay or running is None:
+            tile_requests.pop(path, None)
         queue.request(path, replay=replay)
         pump_thumbnail_workers(view)
         return
+    current = tile_requests.get(path)
+    if current in view.active_tile_workers:
+        if not replay:
+            return
+        view.active_tile_workers.discard(current)
+        current.abort()
     worker = LoadThumbnailWorker(path, view.thumbnail_size, generation)
-    worker.signals.finished.connect(view._on_thumbnail_loaded)
-    if hasattr(worker.signals, "error"):
-        worker.signals.error.connect(view._on_thumbnail_error)
-    track_tile_worker(view, worker)
+    track_tile_worker(view, worker, mode="wall")
     view.thumbnail_pool.start(worker)
 
 
@@ -237,20 +291,22 @@ def ensure_filmstrip_thumbnail(view: GPUImageView, path: str) -> None:
     Legacy direct-open views retain one worker per missing path. Results land
     through generation checks so a folder change cannot insert stale pixels.
     """
+    # An overlay repaint must not bypass the retry timer or reopen a permanent error.
     if (not path or path in view.tile_cache or path in view._filmstrip_pending
+            or path in getattr(view, "tile_errors", {})
+            or path in getattr(view, "offline_paths", ())
             or not image_is_current(view, path)):
         return
-    view._filmstrip_pending.add(path)
     queue = getattr(view, "_tile_queue", None)
+    if queue is None and path in _tile_requests(view):
+        return
+    view._filmstrip_pending.add(path)
     if queue is not None:
         queue.request(path, filmstrip=True)
         pump_thumbnail_workers(view)
         return
     worker = LoadThumbnailWorker(path, view.thumbnail_size, view._load_generation)
-    worker.signals.finished.connect(view._on_filmstrip_thumbnail_loaded)
-    if hasattr(worker.signals, "error"):
-        worker.signals.error.connect(view._on_thumbnail_error)
-    track_tile_worker(view, worker)
+    track_tile_worker(view, worker, mode="filmstrip")
     view.thumbnail_pool.start(worker)
 
 

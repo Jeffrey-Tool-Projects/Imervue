@@ -329,7 +329,9 @@ List view shows filenames first, so you can scroll to the end of a large folder 
 
 Scroll sideways until the thumbnails are out of view to check file sizes and dates without generating previews. Imervue reads image dimensions when the resolution column is visible. Scroll back to see the thumbnails.
 
-For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels. If you restore a deleted photo, a delayed thumbnail from the old row cannot replace the new one.
+For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels.
+
+If you restore a photo or save over it in another app, the wall and filmstrip update when Imervue detects the change. An older preview or a delayed retry can no longer replace the new thumbnail.
 
 Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.
 

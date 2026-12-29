@@ -10,6 +10,7 @@ and the generation-checked landing without a Qt widget or GL context.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -148,6 +149,7 @@ class TestNeedsFilmstripThumbnail:
 class TestEnsureFilmstripThumbnail:
     def test_spawns_one_worker_for_a_cold_path(self):
         view = _fake_view(["a.png"], generation=4, thumbnail_size=128)
+        view._on_filmstrip_thumbnail_loaded = Mock(wraps=view._on_filmstrip_thumbnail_loaded)
         ensure_filmstrip_thumbnail(view, "a.png")
         assert len(_FakeWorker.created) == 1
         worker = _FakeWorker.created[0]
@@ -155,10 +157,14 @@ class TestEnsureFilmstripThumbnail:
         assert "a.png" in view._filmstrip_pending
         assert view.thumbnail_pool.started == [worker]
         assert view.active_tile_workers == {worker}
-        # The landing callback is wired so the result reaches tile_cache; the
-        # second connection is the self-eviction wired by track_tile_worker.
-        assert view._on_filmstrip_thumbnail_loaded in worker.signals.finished.connected
+        # Exercise the guarded landing callback and its separate eviction slot.
         assert len(worker.signals.finished.connected) == 2
+        image = object()
+        for slot in worker.signals.finished.connected:
+            slot(image, worker.path, worker.generation)
+        view._on_filmstrip_thumbnail_loaded.assert_called_once_with(image, "a.png", 4)
+        assert view.tile_cache == {"a.png": image}
+        assert not view.active_tile_workers
 
     def test_second_request_while_in_flight_is_deduped(self):
         view = _fake_view(["a.png"])

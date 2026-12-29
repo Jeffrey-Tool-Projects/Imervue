@@ -110,6 +110,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Copia las rutas en el orden de la lista y mantén la selección al aparecer nuevos errores de carga
 - Conserva las valoraciones y notas al volver a vincular fotos o quitarlas de la vista
 - La lista conserva las miniaturas recientes y solo carga las que están a la vista
+- Actualización de las miniaturas en el mosaico y la tira de imágenes cuando cambia una foto
 - Conserva la selección al ordenar por resolución, tamaño o fecha de modificación aunque falten algunas fechas
 - Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
 - La lista conserva la selección y el orden al deshacer una eliminación

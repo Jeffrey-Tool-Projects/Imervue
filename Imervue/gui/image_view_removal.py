@@ -23,13 +23,6 @@ def discard_view_paths(window: ImervueMainWindow, removed: set[str]) -> None:
     """Release thumbnails, metadata and prefetches belonging to the old paths."""
     view = window.viewer
     _drop_thumbnails(view, removed, single=None)
-    queue = getattr(view, "_tile_queue", None)
-    for worker in tuple(getattr(view, "active_tile_workers", ())):
-        if worker.path in removed:
-            worker.abort()
-            view.active_tile_workers.discard(worker)
-            if queue is not None:
-                queue.active.pop(worker.path, None)
     if getattr(view, "tile_textures", None):
         from Imervue.gpu_image_view.tile_textures import free_tile_textures
         free_tile_textures(view, removed)

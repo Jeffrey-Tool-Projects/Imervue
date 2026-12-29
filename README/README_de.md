@@ -110,6 +110,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Pfade in Listenreihenfolge kopieren und die Auswahl bei neuen Ladefehlern behalten
 - Beim Neuverknüpfen oder Ausblenden von Fotos bleiben Bewertungen und Notizen erhalten
 - Die Liste behält zuletzt angezeigte Vorschaubilder im Speicher und lädt nur sichtbare nach
+- Aktualisierte Vorschaubilder in Miniaturwand und Filmstreifen
 - Beim Sortieren nach Auflösung, Dateigröße oder Änderungsdatum bleibt die Auswahl auch bei fehlenden Datumsangaben erhalten
 - Beim Scrollen Bewertungen und Farbmarkierungen prüfen und nach einer Änderung die neue Position des Fotos sehen
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten

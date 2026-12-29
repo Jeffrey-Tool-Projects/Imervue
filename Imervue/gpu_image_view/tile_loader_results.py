@@ -11,8 +11,10 @@ from __future__ import annotations
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING
+from weakref import ref
 
-from PySide6.QtCore import QMutexLocker
+from PySide6.QtCore import QMutexLocker, QObject
+from shiboken6 import isValid
 
 from Imervue.system.qt_timers import call_later
 from Imervue.image.browser_state import is_missing_file_error, is_transient_load_error
@@ -21,6 +23,19 @@ from Imervue.gpu_image_view.tile_loader_offline import take_landed_signature
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+
+
+def _view_ref(view: GPUImageView):
+    # Plain, non-Qt hosts need not support weak references.
+    return ref(view) if isinstance(view, QObject) else lambda: view
+
+
+def _tile_requests(view: GPUImageView) -> dict[str, object]:
+    """Only the current worker or one outstanding retry may deliver for each path."""
+    requests = getattr(view, "_tile_requests", None)
+    if requests is None:
+        view._tile_requests = requests = {}
+    return requests
 
 
 def image_is_current(view: GPUImageView, path: str) -> bool:
@@ -38,31 +53,13 @@ def on_thumbnail_loaded(view: GPUImageView, img_data, path, generation) -> None:
         return
     if not image_is_current(view, path):
         return
-    _finish_filmstrip_request(view, path)
     if path in view.tile_cache and path in getattr(view, "tile_textures", {}):
         # A fresh decode of a rewritten file: the texture still holds the old pixels.
         from Imervue.gpu_image_view.tile_textures import free_tile_textures
         free_tile_textures(view, (path,))
     with QMutexLocker(view.grid_mutex):
         view.tile_cache[path] = img_data
-    record_tile_extent(view, img_data)
-    getattr(view, "tile_errors", {}).pop(path, None)
-    getattr(view, "_tile_error_toasted", set()).discard(path)
-    getattr(view, "offline_paths", set()).discard(path)
-    getattr(view, "_tile_retry_counts", {}).pop(path, None)
-    if hasattr(view.main_window, "clear_image_issue"):
-        view.main_window.clear_image_issue(path)
-    view._tile_load_times[path] = time.monotonic()
-    # Stat'ed by the worker beside its decode: one stat per tile on the GUI
-    # thread added up across a folder of thousands.
-    sig = take_landed_signature(path)
-    if sig is not None:
-        signatures = getattr(view, "_tile_file_signatures", None)
-        if not isinstance(signatures, dict):
-            signatures = {}
-            view._tile_file_signatures = signatures
-        signatures[path] = sig
-    view._overlay.ensure_fade_pump()
+    _thumbnail_ready(view, img_data, path, wall=True)
 
     # Coalesce the progress update — a folder of N thumbnails finishing in
     # quick succession otherwise re-lays out the status bar N times. The
@@ -73,24 +70,70 @@ def on_thumbnail_loaded(view: GPUImageView, img_data, path, generation) -> None:
     view.update()
 
 
+def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> None:
+    """Reconcile wall and filmstrip state when either route supplies fresh pixels."""
+    worker = _tile_requests(view).pop(path, None)
+    _finish_filmstrip_request(view, path)
+    # A paint may have rebuilt the filmstrip pixmap while the old tile stayed visible.
+    getattr(view, "_filmstrip_thumb_cache", {}).pop(path, None)
+    record_tile_extent(view, img_data)
+    # A late preview may belong to a photo whose full decode failed before
+    # navigation cleared _deep_zoom_error. Only resolve its own thumbnail issue.
+    errors = getattr(view, "tile_errors", {})
+    offline = getattr(view, "offline_paths", set())
+    clear_issue = wall or path in errors or path in offline
+    errors.pop(path, None)
+    getattr(view, "_tile_error_toasted", set()).discard(path)
+    offline.discard(path)
+    getattr(view, "_tile_retry_counts", {}).pop(path, None)
+    view._tile_load_times[path] = time.monotonic()
+    # Only standalone wall callbacks need the legacy path-based lookup.
+    sig = getattr(worker, "source_signature", None)
+    if wall and worker is None:
+        sig = take_landed_signature(path)
+    if sig is not None:
+        signatures = getattr(view, "_tile_file_signatures", None)
+        if not isinstance(signatures, dict):
+            signatures = {}
+            view._tile_file_signatures = signatures
+        signatures[path] = sig
+    if clear_issue:
+        _update_tile_issue(view, path)
+    view._overlay.ensure_fade_pump()
+
+
+def _update_tile_issue(view: GPUImageView, path: str, message: str | None = None) -> None:
+    """The panel has one row per path. Preserve a failed full decode and its retry."""
+    error = getattr(view, "_deep_zoom_error", None)
+    if error and error[0] == path:
+        return
+    window = getattr(view, "main_window", None)
+    if message is None:
+        if hasattr(window, "clear_image_issue"):
+            window.clear_image_issue(path)
+    elif hasattr(window, "record_image_issue"):
+        window.record_image_issue(path, message)
+
+
 def on_thumbnail_error(view: GPUImageView, path: str, message: str, generation: int) -> None:
     """Worker callback: record a visible per-tile load failure."""
     if generation != view._load_generation:
         return
     if not image_is_current(view, path):
         return
+    _tile_requests(view).pop(path, None)
+    _finish_filmstrip_request(view, path)
     message = message or "Load failed"
     if is_missing_file_error(message):
         _record_missing_tile(view, path, message)
     else:
         _record_failed_tile(view, path, message, generation)
-    _finish_filmstrip_request(view, path)
     _bump_tile_progress(view)
     view.update()
 
 
 def _finish_filmstrip_request(view: GPUImageView, path: str) -> None:
-    view._filmstrip_pending.discard(path)
+    getattr(view, "_filmstrip_pending", set()).discard(path)
     queue = getattr(view, "_tile_queue", None)
     if queue is not None and queue.urgent.get(path) == "filmstrip":
         queue.urgent.pop(path)
@@ -100,15 +143,14 @@ def _record_missing_tile(view: GPUImageView, path: str, message: str) -> None:
     """A vanished file renders as a quiet 'Missing' slot, not a red failure."""
     getattr(view, "offline_paths", set()).add(path)
     getattr(view, "tile_errors", {}).pop(path, None)
-    if hasattr(view.main_window, "record_image_issue"):
-        view.main_window.record_image_issue(path, message)
+    _update_tile_issue(view, path, message)
 
 
 def _record_failed_tile(view: GPUImageView, path: str, message: str, generation: int) -> None:
     getattr(view, "tile_errors", {})[path] = message
-    if hasattr(view.main_window, "record_image_issue"):
-        view.main_window.record_image_issue(path, message)
+    # Reporting an issue can itself trigger a manual retry before eviction.
     _maybe_retry_thumbnail(view, path, message, generation)
+    _update_tile_issue(view, path, message)
     toasted = getattr(view, "_tile_error_toasted", set())
     if path not in toasted and hasattr(view.main_window, "toast"):
         toasted.add(path)
@@ -168,12 +210,19 @@ def _maybe_retry_thumbnail(view: GPUImageView, path: str, message: str, generati
     if count >= 2:
         return
     retry_counts[path] = count + 1
-    # Worker spawning lives in tile_loader, which imports this module.
-    from Imervue.gpu_image_view.tile_loader import _retry_thumbnail
-    call_later(
-        200 * (count + 1), view,
-        lambda p=path, gen=generation: _retry_thumbnail(view, p, gen),
-    )
+    owner = _view_ref(view)
+    token = object()
+    _tile_requests(view)[path] = token
+
+    def retry() -> None:
+        target = owner()
+        if target is None or not isValid(target) or _tile_requests(target).get(path) is not token:
+            return
+        _tile_requests(target).pop(path)
+        from Imervue.gpu_image_view.tile_loader import _retry_thumbnail
+        _retry_thumbnail(target, path, generation)
+
+    call_later(200 * (count + 1), view, retry)
 
 
 def add_thumbnail(view: GPUImageView, img_data, path, generation=None) -> None:
@@ -183,9 +232,7 @@ def add_thumbnail(view: GPUImageView, img_data, path, generation=None) -> None:
     if not image_is_current(view, path):
         return
     view.tile_cache[path] = img_data
-    record_tile_extent(view, img_data)
-    view._tile_load_times[path] = time.monotonic()
-    view._overlay.ensure_fade_pump()
+    _thumbnail_ready(view, img_data, path, wall=False)
     view.update()
 
 

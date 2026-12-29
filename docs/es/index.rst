@@ -346,7 +346,9 @@ La lista muestra primero los nombres de los archivos. Puedes ir directamente al 
 
 Desplázate a la derecha hasta que las miniaturas queden fuera de la vista. Así puedes consultar el tamaño y la fecha de modificación de los archivos sin generar miniaturas. Si la columna de resolución está a la vista, Imervue también lee las dimensiones de las fotos. Vuelve a la izquierda para ver las miniaturas.
 
-En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos. Si restauras una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
+En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos.
+
+Si restauras una foto o la sobrescribes en otra aplicación, Imervue actualiza el mosaico y la tira de imágenes al detectar el cambio. Una vista previa anterior o un reintento tardío ya no reemplaza la miniatura nueva.
 
 Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
 

@@ -345,7 +345,9 @@ A lista mostra primeiro os nomes dos arquivos. Você pode ir direto ao fim de um
 
 Role a lista para a direita até que as miniaturas saiam da tela. Assim você pode conferir o tamanho e a data de modificação dos arquivos sem gerar miniaturas. Se a coluna de resolução estiver visível, o Imervue também lê as dimensões das fotos. Volte para a esquerda para ver as miniaturas.
 
-Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimensões e criar a miniatura. Ao ordenar por resolução, ele dispensa a decodificação dos pixels da maioria dos PNGs estáticos. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
+Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimensões e criar a miniatura. Ao ordenar por resolução, ele dispensa a decodificação dos pixels da maioria dos PNGs estáticos.
+
+Se você restaurar uma foto ou sobrescrever o arquivo em outro aplicativo, o Imervue atualizará o painel e a tira de imagens ao detectar a mudança. Uma prévia antiga ou uma nova tentativa de carregamento que chegar depois não substituirá a miniatura atual.
 
 Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente. À medida que aparecem mais fotos na pasta, o Imervue as inclui na ordenação em andamento sem reler os dados anteriores.
 

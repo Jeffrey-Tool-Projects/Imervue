@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import QMutex
@@ -351,10 +352,14 @@ class TestWorkerWiring:
                 self.signals.error = _FakeSignal()
 
         view = _fake_view(["a.png"])
-        view._on_thumbnail_error = object()
+        view._on_thumbnail_error = Mock()
         monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _ErrWorker)
         tile_loader.ensure_filmstrip_thumbnail(view, "a.png")
         worker = _FakeWorker.created[0]
-        assert view._on_thumbnail_error in worker.signals.error.connected
         assert worker in view.active_tile_workers
         assert view.thumbnail_pool.started == [worker]
+        assert len(worker.signals.error.connected) == 2
+        for slot in worker.signals.error.connected:
+            slot(worker.path, "bad data", worker.generation)
+        view._on_thumbnail_error.assert_called_once_with("a.png", "bad data", 1)
+        assert not view.active_tile_workers

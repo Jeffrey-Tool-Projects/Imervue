@@ -1,4 +1,5 @@
 import logging
+import os
 from pathlib import Path
 
 from PySide6.QtCore import QRunnable, Signal, QObject
@@ -25,6 +26,7 @@ class LoadThumbnailWorker(QRunnable):
         self.size = size      # None means use the original image size
         self.generation = generation
         self.signals = WorkerSignals()
+        self._tile_delivery = None
         self._abort = False
 
     def abort(self):
@@ -36,22 +38,21 @@ class LoadThumbnailWorker(QRunnable):
         try:
             recipe = recipe_store.get_for_path(self.path)
             r_hash = recipe.recipe_hash() if recipe is not None else ""
-            source_stat = None
+            # Both the sweep and disk cache need the version from before the
+            # decode, even when an original-size tile bypasses the cache.
+            source_stat = self._source_stat()
             img_data = None
             if self.size is not None:
-                # Keep the write tied to the file version we looked up, even if
-                # another program replaces the picture after it reaches the UI.
-                source_stat = Path(self.path).stat()
                 img_data = thumbnail_disk_cache.get(
                     self.path, self.size, r_hash, source_stat=source_stat)
-            cache_fresh = source_stat is not None and img_data is None
+            cache_fresh = self.size is not None and img_data is None
             if img_data is None:
                 img_data = self._bake_fresh(recipe)
                 if img_data is None:
                     return
             if not self._abort:
-                from Imervue.gpu_image_view.tile_loader_offline import note_landed_signature
-                note_landed_signature(self.path, source_stat)
+                if source_stat is not None:
+                    self._record_signature(source_stat)
                 self.signals.finished.emit(img_data, self.path, self.generation)
         except Exception as e:
             logger.exception(f"Thumbnail load failed: {self.path} - {e}")
@@ -65,6 +66,25 @@ class LoadThumbnailWorker(QRunnable):
             with best_effort("cache the decoded thumbnail", logger):
                 thumbnail_disk_cache.put(
                     self.path, self.size, img_data, r_hash, source_stat=source_stat)
+
+    def _source_stat(self) -> os.stat_result | None:
+        try:
+            return Path(self.path).stat()
+        except OSError:
+            # The cache needs a file version. An original-size decoder can
+            # supply pixels without a filesystem entry or report its own error.
+            if self.size is not None:
+                raise
+            return None
+
+    def _record_signature(self, source_stat: os.stat_result) -> None:
+        from Imervue.gpu_image_view.tile_loader_offline import file_signature, note_landed_signature
+        if self._tile_delivery is None:
+            # Standalone callers collect the signature by path.
+            note_landed_signature(self.path, source_stat)
+        else:
+            # Other windows and superseded jobs can decode the same path.
+            self.source_signature = file_signature(self.path, source_stat)
 
     def _bake_fresh(self, recipe):
         img_data = self._load_by_extension(orient=recipe is None or recipe.base_is_oriented())

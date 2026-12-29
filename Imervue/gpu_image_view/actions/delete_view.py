@@ -84,7 +84,8 @@ def _drop_thumbnails(view, removed: set[str], single: tuple[int, str] | None) ->
         for path in urgent.keys() & removed:
             urgent.pop(path)
     for name in ("tile_cache", "tile_errors", "_filmstrip_thumb_cache", "_tile_load_times",
-                 "_tile_file_signatures", "_tile_retry_counts", "_deep_zoom_retry_counts"):
+                 "_tile_requests", "_tile_file_signatures", "_tile_retry_counts",
+                 "_deep_zoom_retry_counts"):
         cache = getattr(view, name, None)
         if cache:
             for path in removed:
@@ -100,6 +101,24 @@ def _drop_thumbnails(view, removed: set[str], single: tuple[int, str] | None) ->
             hover.disarm()
     if getattr(view, "_hover_tile_path", None) in removed:
         view._hover_tile_path = None
+    _abort_removed_workers(view, removed)
+
+
+def _abort_removed_workers(view, removed: set[str]) -> None:
+    queue = getattr(view, "_tile_queue", None)
+    released = False
+    for worker in tuple(getattr(view, "active_tile_workers", ())):
+        if worker.path in removed:
+            view.active_tile_workers.discard(worker)
+            if queue is not None and queue.active.get(worker.path) is worker:
+                queue.active.pop(worker.path)
+                released = True
+            worker.abort()
+    # Abort can suppress both signals, so no completion may be left to start
+    # an explicit request that was waiting behind the removed photo.
+    if released and (queue.urgent or getattr(view, "tile_grid_mode", False)):
+        from Imervue.gpu_image_view.tile_loader import pump_thumbnail_workers
+        pump_thumbnail_workers(view)
 
 
 def _reset_zoom(view) -> None:

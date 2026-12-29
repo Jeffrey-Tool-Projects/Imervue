@@ -356,7 +356,9 @@ La liste affiche d’abord les noms des fichiers. Vous pouvez aller directement 
 
 Faites défiler la liste vers la droite jusqu’à masquer les vignettes. Vous pouvez alors consulter la taille des fichiers et leur date de modification sans créer de vignettes. Si la colonne de résolution est visible, Imervue lit aussi les dimensions des images. Revenez vers la gauche pour revoir les vignettes.
 
-Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en une seule passe. Le tri par résolution évite de décoder les pixels de la plupart des PNG non animés. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
+Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en une seule passe. Le tri par résolution évite de décoder les pixels de la plupart des PNG non animés.
+
+Quand vous restaurez une photo ou l’enregistrez à nouveau dans une autre application, Imervue actualise la grille et le bandeau dès qu’il détecte le changement. Les résultats tardifs d’un chargement précédent ne remplacent plus la nouvelle vignette.
 
 Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri. À mesure que les photos apparaissent dans le dossier, Imervue les intègre au tri en cours sans reprendre la lecture depuis le début.
 

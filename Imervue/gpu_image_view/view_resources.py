@@ -94,6 +94,8 @@ class ViewResourcesMixin:
     # ---------------------------
     def _cancel_tile_workers(self):
         self._tile_queue = None
+        getattr(self, "_tile_requests", {}).clear()
+        getattr(self, "_tile_retry_counts", {}).clear()
         getattr(self, "_filmstrip_pending", set()).clear()
         for worker in self.active_tile_workers:
             with contextlib.suppress(RuntimeError, TypeError):

@@ -188,8 +188,7 @@ def reload_thumbnail(view: GPUImageView, path: str) -> None:
     from Imervue.gpu_image_view.tile_loader import track_tile_worker
 
     worker = LoadThumbnailWorker(path, view.thumbnail_size, view._load_generation)
-    worker.signals.finished.connect(view.add_thumbnail)
-    track_tile_worker(view, worker)
+    track_tile_worker(view, worker, mode="restore")
     view.thread_pool.start(worker)
 
 

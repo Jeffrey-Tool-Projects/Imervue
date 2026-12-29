@@ -1,6 +1,8 @@
 """Tests for ``LoadThumbnailWorker``: RAW through raw_loader's upright preview, EXIF-upright rasters."""
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pytest
 from PIL import Image
@@ -183,9 +185,10 @@ def test_recorded_signatures_stay_bounded(tmp_path, monkeypatch):
     assert list(offline._landed_signatures) == ["c", "d", "e"]
 
 
-def test_a_sweep_sees_a_rewrite_during_decode(tmp_path, monkeypatch, disk_cache):
+@pytest.mark.parametrize("size", [None, 16])
+def test_a_sweep_sees_a_rewrite_during_decode(tmp_path, monkeypatch, disk_cache, size):
     from Imervue.gpu_image_view import tile_loader_offline as offline
-    worker = mod.LoadThumbnailWorker(_portrait(tmp_path), size=16)
+    worker = mod.LoadThumbnailWorker(_portrait(tmp_path), size=size)
     decode = worker._bake_fresh
 
     def rewrite_after_decode(recipe):
@@ -198,4 +201,43 @@ def test_a_sweep_sees_a_rewrite_during_decode(tmp_path, monkeypatch, disk_cache)
     known = {worker.path: offline.take_landed_signature(worker.path)}
     assert offline.scan_folder_paths([worker.path], known) == (set(), {worker.path})
     assert disk_cache.get(worker.path, 16) is None
+
+
+@pytest.mark.parametrize("synthetic", [False, True])
+def test_original_size_stats_once_before_decode_without_disk_cache(tmp_path, monkeypatch, synthetic):
+    worker = mod.LoadThumbnailWorker(str(tmp_path / "photo.png"), size=None)
+    if not synthetic:
+        Image.new("RGB", (8, 8)).save(worker.path)
+    events = []
+    stat = os.stat
+
+    def track_stat(path, *args, **kwargs):
+        if str(path) == worker.path:
+            events.append("stat")
+        return stat(path, *args, **kwargs)
+
+    def decode(_recipe):
+        events.append("decode")
+        return np.zeros((8, 8, 4), dtype=np.uint8)
+
+    monkeypatch.setattr(mod.recipe_store, "get_for_path", lambda _path: None)
+    monkeypatch.setattr(mod.thumbnail_disk_cache, "get", lambda *_a, **_kw: events.append("read"))
+    monkeypatch.setattr(mod.thumbnail_disk_cache, "put", lambda *_a, **_kw: events.append("write"))
+    monkeypatch.setattr(worker, "_bake_fresh", decode)
+    worker.signals.finished.connect(lambda *_args: events.append("delivered"))
+    worker.signals.error.connect(lambda *_args: events.append("failed"))
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "stat", track_stat)
+        worker.run()
+    assert events == ["stat", "decode", "delivered"]
+
+
+@pytest.mark.parametrize("size", [None, 16])
+def test_missing_source_reports_one_error_without_pixels(tmp_path, size):
+    worker = mod.LoadThumbnailWorker(str(tmp_path / "missing.png"), size=size, generation=2)
+    events = []
+    worker.signals.finished.connect(lambda *_args: events.append("delivered"))
+    worker.signals.error.connect(lambda path, message, gen: events.append((path, bool(message), gen)))
+    worker.run()
+    assert events == [(worker.path, True, 2)]
 

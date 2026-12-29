@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-30 | 2026-12-29 | Keep late thumbnails from replacing newer previews | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-29 | 2026-12-29 | Check for missing photos while you filter | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-28 | 2026-12-29 | Filter large folders by name and favourites faster | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-27 | 2026-12-29 | Keep selected photos in the image issues panel | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -309,6 +310,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 66 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 67 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

@@ -110,6 +110,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Copiez les chemins dans l’ordre de la liste et gardez votre sélection quand de nouvelles erreurs de chargement apparaissent
 - Conservez les notes et commentaires des photos que vous retrouvez ou retirez de la vue
 - La liste garde en mémoire les dernières vignettes affichées et ne charge que les vignettes visibles
+- Actualisation des vignettes dans la grille et le bandeau après modification d’une photo
 - Conservez votre sélection en triant par résolution, taille ou date de modification, même si certaines dates sont indisponibles
 - Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
 - La liste conserve la sélection et le tri quand vous annulez une suppression
