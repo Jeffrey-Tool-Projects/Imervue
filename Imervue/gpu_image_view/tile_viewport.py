@@ -101,14 +101,22 @@ class TileViewport:
 
 
 def base_tile_size(view: GPUImageView) -> float:
-    """Use the configured thumbnail size, otherwise the first cache sample."""
+    """Keep the first original-size sample stable through cache eviction and refill."""
     size = getattr(view, "thumbnail_size", DEFAULT_TILE_BASE)
+    sample = getattr(view, "_original_tile_base", None)
     if size is not None:
+        if sample is not None:
+            view._original_tile_base = None
         return size
+    generation = getattr(view, "_load_generation", None)
+    if sample is not None and sample[0] == generation:
+        return sample[1]
     cache = getattr(view, "tile_cache", {})
     if cache:
         shape = getattr(next(iter(cache.values())), "shape", ())
         if len(shape) >= 2:
+            if generation is not None:
+                view._original_tile_base = (generation, shape[1])
             return shape[1]
     return DEFAULT_TILE_BASE
 

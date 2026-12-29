@@ -90,7 +90,6 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
         _batch_delete_from_viewer_list,
         _delete_from_viewer_list,
         _notify_plugins_deleted,
-        _refresh_viewer_after_delete,
     )
     from Imervue.gui.file_tree_textures import (
         _release_tile_textures,
@@ -111,7 +110,6 @@ class _FileTreeView(FileTreeSortMixin, QTreeView):
     )
 
     _release_tile_textures = staticmethod(_release_tile_textures)
-    _refresh_viewer_after_delete = staticmethod(_refresh_viewer_after_delete)
 
     def __init__(self, main_window: ImervueMainWindow):
         super().__init__()

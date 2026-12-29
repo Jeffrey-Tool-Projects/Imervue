@@ -16,8 +16,10 @@ import logging
 import shutil
 import tempfile
 import time
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator
+from concurrent.futures import CancelledError
 from dataclasses import dataclass
+from itertools import islice
 from pathlib import Path
 from threading import Lock
 
@@ -125,6 +127,7 @@ class TimelapseStore:
         self.detail = _COMMON_DETAIL
         self._canvas: np.ndarray | None = None
         self._written = 0
+        self._change_bytes: dict[float, float] = {}
         self._next_free_check = 0
         self._lock = Lock()
         self._users = 0
@@ -176,11 +179,13 @@ class TimelapseStore:
         self.changes.append(
             Change(self._written, size, corner, canvas, float(length), float(at), brush))
         self._written += size
+        self._change_bytes.clear()
 
     def finish(self) -> None:
         """Nothing more is coming: let go of the writer's copy of the canvas."""
         if self._canvas is not None:
-            self.detail = picture_detail(self._canvas)
+            with best_effort("estimate time-lapse picture detail", logger):
+                self.detail = picture_detail(self._canvas)
         self._canvas = None
 
     # ---- reading ---------------------------------------------------------
@@ -195,17 +200,28 @@ class TimelapseStore:
         """The painting time the entries cover: when the last one was made."""
         return self.changes[-1].at if self.changes else 0.0
 
-    def replay(self, stops: Sequence[int]) -> Iterator[np.ndarray]:
+    def change_bytes(self, limit: float) -> float:
+        """Sum patch sizes after the starting canvas, capped at *limit* per patch."""
+        if limit not in self._change_bytes:
+            self._change_bytes[limit] = sum(
+                min(change.size, limit) for change in islice(self.changes, 1, None))
+        return self._change_bytes[limit]
+
+    def replay(self, stops: Iterable[int], *,
+               cancelled: Callable[[], bool] | None = None) -> Iterator[np.ndarray]:
         """Yield the canvas as it was after ``stop`` entries, for each rising *stops*.
 
-        The yielded RGB array is reused: copy it to keep it.
+        The yielded RGB array is reused: copy it to keep it. A cancellation
+        raises CancelledError between patches, even within a single frame.
         """
         canvas = np.empty((0, 0, 3), dtype=np.uint8)
         done = 0
         with self._path.open("rb") as log:
             for stop in stops:
-                for change in self.changes[done:stop]:
-                    canvas = self._lay(log, change, canvas)
+                for index in range(done, stop):
+                    if cancelled and cancelled():
+                        raise CancelledError
+                    canvas = self._lay(log, self.changes[index], canvas)
                 done = max(done, stop)
                 yield canvas
 

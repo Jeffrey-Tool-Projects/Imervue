@@ -1,9 +1,6 @@
-"""Ask before closing a window would stop running work or drop unsaved Modify annotations.
+"""Ask before closing would stop running work or lose annotations or video edits.
 
-Quitting used to cancel batch exports, AI upscales and a video export without a
-word, and unsaved Modify annotations were simply gone. :func:`confirm_close_work`
-gathers what closing would stop (:func:`busy_reasons`) and what it would lose,
-and asks once for each. Paint and Puppet keep their own unsaved-work questions.
+Paint and Puppet keep their own unsaved-work questions.
 """
 from __future__ import annotations
 
@@ -69,12 +66,29 @@ def _ask_discard_annotations(parent: QWidget | None, paths: list[str]) -> bool:
         paths, lang.get("close_annotations_discard", "Discard and Quit"))
 
 
+def _ask_quit_with_unsaved_cuts(parent: QWidget | None, path: str) -> bool:
+    from Imervue.gui.dialog_rows import confirm_paths
+    lang = language_wrapper.language_word_dict
+    return confirm_paths(
+        parent, lang.get("close_video_cuts_title", "Unsaved Video Edits"),
+        lang.get("close_video_cuts_text",
+                 "The latest changes to this cut list could not be saved. "
+                 "Reconnect the original video to keep them. "
+                 "Quit anyway and risk losing these changes?"),
+        [path], lang.get("close_busy_quit", "Quit Anyway"))
+
+
 def confirm_close_work(window, *, last_window: bool) -> bool:
-    """Whether *window* may close: asks about running work, then about unsaved annotations."""
+    """Check running work, Modify annotations and this window's unsaved video edits."""
     reasons = busy_reasons(window, last_window=last_window)
     if reasons and not _ask_quit_while_busy(window, reasons):
         return False
     modify = getattr(window, "modify_panel", None)
     unsaved = getattr(modify, "unsaved_annotation_paths", None)
     paths = unsaved() if callable(unsaved) else []
-    return not paths or _ask_discard_annotations(window, paths)
+    if paths and not _ask_discard_annotations(window, paths):
+        return False
+    video = getattr(window, "_video_edit", None)
+    save_cuts = getattr(video, "save_pending_cuts", None)
+    path = save_cuts() if callable(save_cuts) else None
+    return path is None or _ask_quit_with_unsaved_cuts(window, path)

@@ -71,6 +71,49 @@ class TestEditRecipeCommand:
         # Should not raise even without the reload hook.
         cmd.redo()
 
+    def test_redo_undo_refresh_the_edited_photo_only(self, store, image_path):
+        gui = _FakeGui()
+        refreshed = []
+        gui.reload_images_with_recipes = refreshed.append
+        cmd = recipe_commands.EditRecipeCommand(gui, image_path, Recipe(), Recipe(contrast=.2))
+        cmd.redo()
+        cmd.undo()
+        assert refreshed == [[image_path], [image_path]]
+        assert not gui.reloads
+
+    @pytest.mark.parametrize("step", ["undo", "redo"])
+    @pytest.mark.parametrize("replacement", ["different", "same", "missing"])
+    def test_history_only_updates_its_original_master(
+            self, store, image_path, tmp_path, qapp, step, replacement):
+        from pathlib import Path
+
+        from PySide6.QtGui import QUndoStack
+
+        gui, stack = _FakeGui(), QUndoStack()
+        old, new, unrelated = Recipe(exposure=.5), Recipe(brightness=.6), Recipe(contrast=.4)
+        other = tmp_path / "other.png"
+        Image.new("RGB", (8, 8), (192, 0, 0)).save(other)
+        store.set_for_path(str(other), unrelated)
+        try:
+            stack.push(recipe_commands.EditRecipeCommand(gui, image_path, old, new))
+            if step == "redo":
+                stack.undo()
+            gui.reloads.clear()
+            original = Path(image_path).rename(tmp_path / "original.png")
+            if replacement != "missing":
+                source = other if replacement == "different" else original
+                Path(image_path).write_bytes(source.read_bytes())
+            getattr(stack, step)()
+            assert store.get_for_path(str(other)) == unrelated
+            if replacement == "same":
+                assert store.get_for_path(image_path) == (old if step == "undo" else new)
+                assert gui.reloads == [image_path]
+            else:
+                assert not gui.reloads
+                assert stack.count() == 0
+        finally:
+            stack.deleteLater()
+
     def test_text_defaults_to_edit_recipe(self, store, image_path):
         cmd = recipe_commands.EditRecipeCommand(
             _FakeGui(), image_path, Recipe(), Recipe(),

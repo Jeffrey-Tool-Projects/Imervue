@@ -2,48 +2,69 @@
 
 from __future__ import annotations
 
+from collections import Counter
+
 
 def _batch_delete_from_viewer_list(self, paths: list[str], viewer) -> None:
-    """Soft-delete many viewer-list files in one pass.
-
-    One list rebuild, one undo entry, and one GL pass — the per-file
-    variant costs O(images) per path plus a GL context switch each,
-    which visibly hangs the UI on large selections.
-    """
-    images = viewer.model.images
+    """Record visible and filtered photos in one undo entry and one GL pass."""
     doomed = set(paths)
-    removed = [(idx, path) for idx, path in enumerate(images) if path in doomed]
-    if not removed:
-        return
-    images[:] = [path for path in images if path not in doomed]
-    _apply_removed_entries(self, viewer, images, removed)
+    indices = [i for i, path in enumerate(viewer.model.images) if path in doomed]
+    _apply_removed_entries(self, viewer, indices, doomed)
 
 
 def _delete_from_viewer_list(self, path: str, viewer, images: list[str]) -> None:
-    idx = images.index(path)
-    images.pop(idx)
-    _apply_removed_entries(self, viewer, images, [(idx, path)])
+    indices = [images.index(path)] if path in images else []
+    _apply_removed_entries(self, viewer, indices, {path})
     self._notify_deleted(path)
 
 
-def _apply_removed_entries(self, viewer, images: list[str], removed: list[tuple[int, str]]) -> None:
-    """Record the exact removed positions and update the viewer once."""
-    indices, paths = zip(*removed, strict=True)
-    from Imervue.gpu_image_view.actions.delete import record_delete_undo
-    record_delete_undo(
-        viewer,
-        {
+def _apply_removed_entries(self, viewer, indices: list[int], requested: set[str]) -> None:
+    from Imervue.gpu_image_view.actions.delete import delete_image_rows, record_delete_undo
+    from Imervue.gpu_image_view.actions.delete_view import apply_image_removal
+
+    visible = [viewer.model.images[i] for i in indices]
+    hidden = requested.difference(visible)
+    if hidden:
+        # The full folder still owns filtered photos. Snapshot their positions
+        # together with the visible rows before changing the viewer.
+        rows = _folder_rows(viewer, indices, visible, hidden)
+        if not rows:
+            return
+        action = {
             "mode": "delete",
-            "deleted_paths": list(paths),
-            "indices": list(indices),
+            "deleted_paths": [path for _, path in rows],
+            "indices": [i for i, _ in rows],
             "restored": False,
         }
-    )
-    self._release_tile_textures(viewer, list(paths))
-    for path in paths:
-        viewer.tile_cache.pop(path, None)
-    self._refresh_viewer_after_delete(viewer, images, indices[0])
-    self._notify_plugins_deleted(list(paths), viewer)
+        record_delete_undo(viewer, action)
+        if indices:
+            apply_image_removal(
+                viewer, indices, visible, self._release_tile_textures, from_tiles=False,
+            )
+    elif indices:
+        action = delete_image_rows(viewer, indices, self._release_tile_textures)
+    else:
+        return
+
+    self._notify_plugins_deleted(action["deleted_paths"].copy(), viewer)
+
+
+def _folder_rows(
+    viewer, indices: list[int], visible: list[str], hidden: set[str],
+) -> list[tuple[int, str]]:
+    """Keep selected occurrences in folder order, including rows newer than the scan."""
+    needed = Counter(visible)
+    needed.update(hidden)
+    rows = []
+    for i, path in enumerate(getattr(viewer, "_unfiltered_images", None) or ()):
+        if needed[path]:
+            rows.append((i, path))
+            needed[path] -= 1
+    for index, path in zip(indices, visible, strict=True):
+        if needed[path]:
+            rows.append((index, path))
+            needed[path] -= 1
+    return rows
 
 
 def _notify_plugins_deleted(self, paths: list[str], viewer) -> None:
@@ -51,20 +72,3 @@ def _notify_plugins_deleted(self, paths: list[str], viewer) -> None:
     manager = getattr(self._main_window, "plugin_manager", None)
     if manager is not None:
         manager.dispatch_image_deleted(paths, viewer)
-
-
-def _refresh_viewer_after_delete(viewer, images: list[str], idx: int) -> None:
-    if viewer.tile_grid_mode:
-        viewer.tile_rects.clear()
-        viewer.update()
-        return
-    if not viewer.deep_zoom:
-        return
-    if images:
-        viewer.current_index = min(idx, len(images) - 1)
-        viewer.load_deep_zoom_image(images[viewer.current_index])
-    else:
-        viewer.deep_zoom = None
-        viewer.current_index = 0
-        viewer.tile_grid_mode = True
-        viewer.update()

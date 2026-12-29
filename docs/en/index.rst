@@ -148,6 +148,8 @@ card and the browsing aids, with a search field on top. There are seven themes; 
 the default, **Modern Light** its light counterpart, and a theme shows as soon as you pick it.
 **Confirmations** there brings back the questions you turned off with **Don't ask again**.
 
+In **Preferences** > **Browsing**, turn on **Advance after rating, picking or rejecting a photo** to review photos without pressing an arrow between them. The option is off by default. A rating, pick or reject shortcut moves to the next photo in Deep Zoom, from the focused thumbnail or from one selected list row, following the visible order. Clearing a rating and marking a group leave you in place. Advancing stops at the last photo. In a small window you can scroll the settings while search and the buttons stay visible. Press ``Ctrl + F`` in Preferences to search again.
+
 ``File`` > ``Profiles`` keeps several sets of settings side by side, for example one for work and one
 for home.
 
@@ -245,6 +247,16 @@ Thumbnail Grid Mode
 
 After opening a folder, all images are displayed as thumbnails. The file name is below each photo.
 
+Right-click a thumbnail to act on that photo. With the keyboard, move the focus to a photo and press Shift + F10. If any photos are selected, the menu applies to the selection in either case.
+
+You can start browsing while Imervue scans a large folder. When more photos appear or you restore photos, the grid gives priority to thumbnails on screen and keeps work already in progress. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
+
+Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.
+
+Deleting a photo in the file tree keeps it in Imervue’s Recycle Bin if it belongs to the open folder list, even when a filter hides it. You can undo the deletion without clearing the filter. Selecting an item that is already pending does not send it to the system bin a second time. Files outside this list still go directly to the system bin.
+
+If a folder contains a pending deletion, restore that item or finish the deletion before removing the folder. Files sent directly to the system bin are checked again before removal. If a file was replaced while waiting or while you read a warning, the replacement stays on disk.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70
@@ -288,8 +300,13 @@ The Filter Row
 The field above the thumbnails filters the folder by file name. **More Filters** adds tag, rating and
 date fields; each date has a calendar button. Every active condition is shown as a chip you can
 remove, and **Clear filters** removes them all. The conditions set under ``Library`` > ``Filter``
-appear here too and combine with the rest. A **Missing** button appears when photos in the list no
-longer exist on disk.
+appear here too and combine with the rest.
+
+Imervue checks for missing photos in the background. The **Missing** button shows how many entries are missing. For lists over 3,000 entries, the button appears without a count. Files that Imervue cannot access stay in the list.
+
+If you rename photos in another app while the folder is open, Imervue checks the file IDs when available. This keeps ratings, tags and notes with the correct photo even when several files share a size and modification time. If more than one match remains, Imervue leaves the saved information at the old path. If neither path has a usable ID, a unique match by size, modification time and extension can still mistake a replacement for a rename.
+
+Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions. The date range uses the file’s modification date. When Imervue detects that a photo has changed or come back online, the next search uses the updated date.
 
 The Folder Tree
 ^^^^^^^^^^^^^^^
@@ -308,8 +325,45 @@ List (Detail) Mode
 ``Ctrl + L``, the switch above the photos or ``View`` > ``Browse Mode`` change between the grid and a list
 with the columns Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Click a heading to
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
+You can check ratings and colour labels while previews are still loading.
 
-``Delete`` removes the selected rows and ``Ctrl + Z`` brings them back, and the rating (``1`` – ``5``), favourite (``0``), cull (``P`` / ``Shift + X`` / ``U``) and colour (``F1`` – ``F5``) keys mark them, as on the thumbnail wall; all but ``F1`` – ``F5`` follow Shortcut Settings.
+List view shows filenames first, so you can scroll to the end of a large folder while Imervue checks for missing photos and loads thumbnails in the background. When you scroll past a photo or switch folders, Imervue skips queued previews that are no longer in view. Imervue keeps recent thumbnails in memory. When you scroll back to an older photo, its thumbnail may reload while the file details stay visible.
+
+Scroll sideways until the thumbnails are out of view to check file sizes and dates without generating previews. Imervue reads image dimensions when the resolution column is visible. Scroll back to see the thumbnails.
+
+For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels.
+
+If you restore a photo or save over it in another app, the wall and filmstrip update when Imervue detects the change. An older preview or a delayed retry can no longer replace the new thumbnail.
+
+When you move to the next photo, Imervue checks whether the file has changed since it was preloaded. If it has, Imervue loads the new version. Applying an edit also cancels any older preload for that photo. If the file changes while it waits to load, Imervue looks up saved edits for the photo it finds when loading starts. Skipping past a queued photo also skips that lookup.
+
+When a replacement has the same name, size and modification time, Imervue can still update the open photo and its thumbnail if the file system reports a different file ID. If the ID is unavailable or unchanged, this kind of replacement can go undetected. When you press Delete, Imervue compares the file with the open photo or the thumbnail in the wall or list. If Imervue detects a replacement, it keeps the new file. This also applies while the old thumbnail is waiting to refresh.
+
+When you change filters, photos that stay in view keep their thumbnails and selection. After a confirmed rename, the focus and selection follow the photo if it still matches. If another photo reuses a name, Imervue discards the older preview and pending loads for that name.
+
+Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.
+
+A dash (—) means your system cannot display the file’s modified date. Imervue can still sort by the recorded time and filter by file size or image dimensions. Date filters skip that photo.
+
+To compare the same photos in a different order, select them and click another heading. The selection and the active cell follow the photos, even if several rows have the same filename.
+
+In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
+
+If the replacement is already listed, it keeps its row, ratings and notes. Imervue skips ambiguous matches and leaves the original photo alone if it reappears. If the library cannot be updated, the paths stay unchanged so you can retry. To refresh dimensions and similarity results for a new file, scan its folder with **Compute pHash for scanned files** selected.
+
+To open a replacement from the thumbnail wall or full-size view, right-click the missing photo and choose **Relocate Missing File**. The photo opens even if the current filter would hide it. If loading fails, press ``Esc`` to return and stop automatic retries. You can still retry from the image issues panel.
+
+Use **Remove missing from view** to clear missing photos from the list, or select entries in the image issues panel and choose **Remove**. Both actions leave your files, ratings and notes intact. If the photo you were viewing is removed, Imervue opens a neighbouring photo from the current results or returns to the thumbnail wall when the view is empty. If more loading errors appear, the panel keeps your other photos selected. To show a file in its folder or relink it, Imervue uses the first selected row from the top.
+
+If a photo won’t open, select it in **Image load issues** and choose **Retry**. A working thumbnail leaves the full image error visible. When you select several failed photos, Imervue opens the first one still in the current results and separately retries the selected thumbnail errors. It skips photos waiting for deletion.
+
+Press ``Delete`` to remove the selected rows and ``Ctrl + Z`` to restore them. As on the thumbnail wall, you can rate (``1`` – ``5``), favourite (``0``), flag (``P`` / ``Shift + X`` / ``U``) or colour (``F1`` – ``F5``) the selection. Custom shortcuts take priority over the default colour keys. Holding a mark key or ``Delete`` triggers the action only once.
+
+When you sort by rating or colour label, changing a mark moves the photo to its new position. Click a star to keep that photo selected. With automatic advance on, a keyboard rating selects the next visible photo in the order you saw before the change.
+
+In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
+
+Press ``Esc`` to return to the last photo you viewed, even if the list uses a different sort order. If a filter or folder update removes that photo, the cursor follows the photo that opens in its place. When several rows remain selected, the list keeps that selection. If you press ``Esc`` or use the arrow keys while the list is still sorting, the current photo stays in view when the rows move. Scroll manually to keep your chosen position instead.
 
 Deep Zoom Mode
 ^^^^^^^^^^^^^^
@@ -566,6 +620,8 @@ of each group that looks alike, or rejects the blurry or the low-quality ones; i
 you set by hand. **Delete all rejects** removes the rejected files from the disk for good, after listing
 them.
 
+Photos pending deletion in the Recycle Bin are excluded from culling. Closing cancels an automatic selection that has yet to be applied. Once you confirm permanent deletion, closing waits for its results. The current filter and order stay in place. An open photo stays on screen if it survives, otherwise another visible photo opens when available.
+
 Photo Workflow
 ^^^^^^^^^^^^^^
 
@@ -715,17 +771,32 @@ Deleting Images
    * - Delete selected images
      - Select multiple, then ``Delete`` or right-click > ``Delete Selected Images``
 
-A deleted picture leaves the window at once, and ``Ctrl + Z`` brings it back. The files go to the system's
+Deleted photos disappear from the view immediately. ``Ctrl + Z`` undoes the most recent edit or pending deletion, skipping items already restored or being deleted. The Undo button in a deletion notice restores only the remaining photos from that deletion while it is the latest one.
+
+The files go to the system's
 Recycle Bin when you close Imervue, or when you choose ``File`` > ``Empty Pending Deletions to Recycle
 Bin``, which shows how many there are first.
+
+When you empty pending deletions, review the file list before confirming. Files with the same name show their full paths. Select a row to read or copy its path. Cancel is the default. If the pending items change, open the command again to review the new list.
+
+Before removing a pending item, Imervue checks it against the file it recorded. It keeps files that have changed or cannot be verified, including new or edited sidecars. Review the skipped paths before deleting again. If a photo is still in the pending list, restore it first.
+
+Use **Review** in the notification to see which paths were kept. The Recycle Bin and the closing window show this list directly. On a network share that cannot be monitored, check the files again and mark up to eight at a time.
+
+If the system Recycle Bin cannot accept files, check the full list before deciding. **Keep Them** is the default. Enter or Esc leaves the files on disk. **Delete Forever** removes the listed items permanently, including the contents of listed folders.
+
+After you empty pending deletions from the File menu, kept photos return to their folder in order. Your current filter still applies. Photos deleted while that operation runs stay available for Undo.
+
+In ``File`` > ``Recycle Bin``, select the pending items to restore or delete permanently. If the list refreshes because a selected entry changed, check the paths and select the items again.
+
+Check the paths before confirming permanent deletion. If some items cannot be deleted, they return to the pending list so you can restore them or try again. If you close the dialog during deletion, it closes once the results are in.
+
+Restore and ``Ctrl + Z`` keep the current filter and the photo you are viewing. Photos return in folder order, even if you restore them in separate batches. Restoring photos from another folder leaves this folder open.
 
 A memory card, USB stick or network share has no Recycle Bin. Files deleted there are kept until you
 close Imervue, which then lists them and asks whether to delete them permanently.
 
-Their sidecars go with them: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` and
-``IMG.xmp``, unless the RAW of a RAW + JPEG pair still uses that last one. A
-sidecar left behind would attach its rating and edits to the next ``IMG.*`` the
-camera writes under the same name.
+Deleting a photo also removes its ``IMG.JPG.xmp`` and ``IMG.JPG.annotations.json`` sidecars. Imervue keeps ``IMG.xmp`` if another ``IMG.*`` file such as a RAW photo still uses it, or if it cannot check the folder. This also applies to batch deletions.
 
 Batch Operations
 ^^^^^^^^^^^^^^^^
@@ -813,6 +884,8 @@ Restoring Overwritten Files
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Before Imervue writes over a photo — an edit or annotations saved over the original, metadata stripped or rewritten in place, a rotation it has to re-encode — it keeps a copy. ``File`` > ``Restore Overwritten Files…`` lists the copies, newest first, and puts one back; the photo as it was is kept as well, so a restore can be undone. The newest 200 copies are kept, within 2 GB.
+
+If another photo replaces the one open in Modify, check the photo again before saving. Imervue stops an overwrite when it detects the change, even while you are confirming the save. Unsaved annotations belong to the earlier photo. To recover them in the same session, put that photo back at its original path and reopen it.
 
 ----
 
@@ -1721,11 +1794,19 @@ Time-lapse Video
 
 - A red dot in the status bar shows that the recording is running. Click it to stop and export, or untick the menu entry.
 - Only changes are recorded, so pauses are left out. The recording belongs to the tab it was started on, and closing that tab ends it.
-- The export asks for MP4, WebM or GIF, how long the drawing takes (or how many times as fast it runs), how long the finished picture stays at the end, the longer side and the frame rate. **Show the brush** draws a ring where the brush is working.
+- Choose **Pause Recording** to leave out a stretch of work. **Resume Recording** picks up the current canvas in one step. To end the video before those edits, click the paused indicator in the status bar.
+- The export asks for MP4, WebM or GIF, how long the drawing takes (or how many times as fast it runs), how long the finished picture stays at the end, the longer side and the frame rate. **Show the brush** draws a ring where the brush is working. The export window updates the frame count and estimated file size as you change settings. Switching formats keeps the last frame rate you chose for video and for GIF separately until you close the dialog.
+- If adding the extension would replace an existing file, Imervue asks for confirmation first.
 - **Pace** says how the drawing advances. **Even** goes by how much was drawn, so quick and slow parts of the work move alike. **As it was painted** goes by the time each part took: quick strokes stay quick and slow ones slow, and at a speed of 1× the video runs as fast as you painted. Pauses longer than 2 seconds are cut to 2 seconds.
 - The recording is kept until you start another or close Imervue, so **Export Time-lapse…** can write it again in another size. Imervue asks before it deletes one that was never exported.
 - The video can be as long as the painting took, also many hours. Imervue warns when the disk is running out of space: while recording, before an export that may not fit, and during the export. A recording stops with 512 MB left and is kept until then.
 - The export runs in the background and needs ffmpeg, like the Video Edit tab.
+  If the destination file changes during export, Imervue stops before replacing it. Check the file and try again, or choose another name.
+
+Choose **Preview…** to check the pace and brush position before saving. Press ``Space`` to pause or resume, or drag the slider to inspect a moment. The preview samples frames and plays in up to eight seconds. The displayed speed applies only to the preview. The timecode follows the exported video. Use the left and right arrow keys to step through the samples.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: A time-lapse preview with play and pause controls, a slider and the video timecode
 
 Manga Menu
 ^^^^^^^^^^
@@ -1821,7 +1902,7 @@ The **Video Edit** tab (after Paint) cuts a video into segments and exports the 
 ffmpeg — the ``imageio-ffmpeg`` binary Imervue already depends on, or an ``ffmpeg`` on
 ``PATH``. Switching to the tab while the viewer shows a video loads it; ``Open Video…`` picks
 another file and ``Use Viewer's Video`` takes the viewer's current one. The original file is
-never changed. Right-clicking a video in the viewer or on the thumbnail wall offers ``Edit Video``, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed.
+never changed. Right-clicking a video in the viewer or on the thumbnail wall offers ``Edit Video``, and a video dropped on this tab opens here; a photo dropped on Modify opens there to be developed. Opening another video cancels the previous read.
 
 * **Preview** — the viewer's own player: play / pause, seek bar, volume, speed and loop. The
   timeline under it shows the kept segments, the In / Out marks and the playhead; click or
@@ -1831,15 +1912,31 @@ never changed. Right-clicking a video in the viewer or on the thumbnail wall off
   ``Split at Playhead`` cuts the segment under the playhead in two. The **Segments** list
   moves (``Up`` / ``Down``), removes or restores (``Whole Video``) them, and the export joins
   them in list order. The cut list is kept per video and comes back when the same, unchanged file is opened again; ``Whole Video`` starts over.
+  If the source changes or disappears, the current cuts stay in the editor. Preview and export stop. Restore the original file or reopen the video and confirm before replacing the cut list.
+  If the latest changes still cannot be saved when you close the window, cancel closing and reconnect the original video to keep your edits.
+* Double-click a segment or choose ``Trim…`` to change its start and end without moving it. Enter seconds or a timecode like ``1:02.350``, or choose ``Use In–Out`` to copy the marks. Keep at least 100 ms. ``Duplicate`` inserts a copy right after the selected row. Where segments overlap, the selected one takes priority when splitting.
+* ``Preview Edit…`` (``P``) plays the cuts in output order with the current speed, picture and sound settings. The numbered timeline shows the whole edit. Click to seek or use ``Jump to`` to play from two seconds before a cut. Longer edits open with a 30-second section that extends to include any fade it touches. Click elsewhere to load another section, or choose ``Preview Full Edit``. The player uses a temporary MP4 up to 854 × 480 or an audio-only M4A. GIF previews are silent and show timing before palette conversion. Closing the window cancels preparation and removes the preview.
+  For longer lists, open a numbered range in ``Jump to`` and choose a cut. On either timeline, hover over a segment to see its number and both times, even when the segment is too narrow for a label.
+  Preview and export preserve silence before the audio starts, after it ends and during brief gaps in the recording. The sound that follows stays in sync with the picture.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (with a generated palette) or audio
   only (M4A); speed 0.25×–4× (the sound keeps its pitch), rotate 90° / 180° / 270°, flip,
   resolution (never enlarged), frame rate, quality, remove sound, volume 0–200 % and fade in /
   out. The settings are remembered, and the output length is shown.
-* ``Export…`` — runs in the background with a progress bar and ``Cancel``. It writes a
-  temporary file beside the target and replaces the target only when ffmpeg succeeds, so a
-  failed or cancelled export leaves nothing behind; ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. It is also listed in ``Background Jobs``, which shows its progress and can cancel it.
+  For M4A, adjust the volume of the source audio. When you switch back to MP4 or WebM, the editor restores your previous choice for removing sound.
+  For cuts far apart, the editor can skip decoding unused video frames. Audio stays on a single timeline so gaps and joins keep their timing.
+  On Windows, you can preview and export long cut lists in one go.
+  Video Edit uses the total time up to each cut to choose the nearest output frame. Rounding errors don’t build up, and the editor doesn’t add silence between cuts.
+  A cut that starts during a still frame keeps the picture on screen. With the frame rate set to ``Original``, motion after a long pause uses the source’s playback rate.
+* ``Export…`` — runs in the background with a progress bar and ``Cancel``.
+  It writes to a temporary file first. If you cancel, a track is empty or fewer frames arrive than expected, the original target stays in place. Try extending the segment or moving its start.
+  Long video and frame names keep their extension. Hover over the saved name for the full path, an error for details or a shortened notification for the complete message.
+  If the destination file changes during export, Imervue stops before replacing it. Check the file and try again, or choose another name.
+  ``Show in Folder`` reveals the result. The tab title shows the percentage while it runs, and a notice with ``Show in Folder`` appears when it finishes, even on another tab. Track the export in ``Background Jobs``. You can cancel there or on this tab even before ffmpeg reports progress.
 * ``Save Frame…`` — saves the frame on screen as a PNG beside the video
   (``clip_frame_01-02-345.png``), never over an earlier one.
+  The image and time are captured when you click. You can continue playing or editing while the PNG is saved.
+  If the name is taken, the next copy ends in ``_1.png``, then ``_2.png``. Long video names are shortened to keep the timestamp.
+  If you switch tabs or start another export, a notification reports whether the frame was saved. Use its Show in Folder button to select that PNG.
 
 The keys are listed under *Keyboard Shortcuts Reference*.
 
@@ -3141,12 +3238,24 @@ Video Edit
      - Add the In–Out range as a segment
    * - ``S``
      - Split the segment under the playhead
+   * - ``T``
+     - Trim the selected segment
+   * - ``D``
+     - Duplicate the selected segment
+   * - ``P``
+     - Preview the edit in output order
    * - ``Delete``
      - Remove the selected segment; ``Ctrl + Z`` / ``Ctrl + Y`` undo and redo any cut-list edit, and opening another video asks before it drops the segments you made
    * - ``Left`` / ``Right``
      - Previous / next frame
    * - ``Shift + Left`` / ``Shift + Right``
      - Back / forward 5 seconds
+   * - ``Ctrl + G``
+     - Go to a time in the source video or the edited preview
+
+You can also right-click the timeline and select ``Go to Time…``. Enter seconds, such as ``62.35``, or a timecode such as ``1:02.350``. In the preview, use the time after cuts and speed changes. You can jump outside the current preview range. If you enter the end time, the preview goes to the last playable millisecond.
+
+Hold the left or right arrow to keep stepping. Hold ``Shift`` too for five-second steps. Editing, undo, redo and play/pause respond once per press. This also applies to ``Space`` in the preview.
 
 ----
 
@@ -3174,8 +3283,21 @@ Develop (Non-Destructive)
      - Shows the current image without and with its develop recipe in one view, split by a draggable
        divider.
    * - ``Develop Presets…``
-     - Saves the current image's recipe as a named preset, then applies it to the current image or
-       the selection, or merges only its active adjustments into their own recipes.
+     - Save the current photo’s settings as a named preset. Imervue asks before replacing a
+       preset with the same name. Choose No to keep the original. When renaming a preset, choose an unused
+       name. The saved or renamed preset stays selected. Apply the whole preset to a photo or
+       selection, or merge only its active adjustments. For example, merging an exposure-only
+       preset preserves each photo’s crop. Imervue saves the batch once and skips photos it
+       cannot read. If the save fails, your previous settings and selection stay in place so you
+       can try again. As you browse, the wall and filmstrip also update copies that share the
+       same settings. Merging preserves pending slider changes for adjustments the preset leaves
+       alone.
+       Switching languages keeps your preset names and selection, even if a name matches a button
+       or prompt.
+
+       If Imervue detects a change to the photo or preset during confirmation, or cannot read
+       the photo’s adjustments, it stops without replacing the preset. Check the photo and
+       preset before trying again. If a preset cannot be read, select another one.
    * - ``Tone Curve``
      - Edits a master RGB curve and separate red, green and blue curves over a histogram (click to
        add, drag to move, right-click to remove a point); stored in the recipe.
@@ -3484,8 +3606,19 @@ Workflow
      - Records, edits, cleans up and replays macros of rating, favourite, colour-label and tag
        actions on the selected images.
    * - ``Watched Folder``
-     - While the dialog is open, watches a folder (including subfolders) and assigns a chosen
-       develop preset to every new image that arrives, for hands-off tethered or import workflows.
+     - Choose a folder and a preset. If the list is empty, save a preset in ``Develop Presets…``
+       first. Select Include subfolders if needed, then start watching. Imervue skips existing
+       photos and saves each group of arrivals once. The count includes only photos that received
+       the preset. Empty or unreadable files stay in the queue.
+
+       If the selected preset becomes unavailable, choose another one and click Retry. After a
+       scan or save error, fix the problem and click Retry to use the same preset. Imervue
+       processes waiting photos and later arrivals still in the folder, skipping completed photos.
+       Stopping or closing the dialog clears the queue.
+
+       On Windows, Imervue waits when it detects a file open for writing. For transfers in
+       several steps, use a temporary extension such as ``.part`` and rename the file when the
+       transfer finishes.
 
 Workspaces
 ^^^^^^^^^^

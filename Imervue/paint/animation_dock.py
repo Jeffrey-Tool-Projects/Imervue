@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.paint.animation_timeline import (
     FPS_MAX,
@@ -277,7 +278,9 @@ class AnimationDock(QDockWidget):
 
         from Imervue.paint.animation_export import export_animation
         if not Path(path).suffix:
-            path += ".gif"
+            path = save_path_with_suffix(self, path, ".gif")
+            if not path:
+                return False
         lang = language_wrapper.language_word_dict
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:

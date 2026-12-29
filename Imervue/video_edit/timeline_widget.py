@@ -5,11 +5,13 @@ arithmetic is :func:`Imervue.video_edit.project.ms_to_x` / ``x_to_ms``.
 """
 from __future__ import annotations
 
-from PySide6.QtCore import QRect, QSize, Qt, Signal
-from PySide6.QtGui import QColor, QPainter, QPen
-from PySide6.QtWidgets import QSizePolicy, QWidget
+from math import ceil
 
-from Imervue.video_edit.project import Segment, ms_to_x, x_to_ms
+from PySide6.QtCore import QEvent, QPoint, QRect, QSize, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QHelpEvent, QPainter, QPen, QPixmap
+from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
+
+from Imervue.video_edit.project import Segment, format_time_ms, ms_to_x, x_to_ms
 
 _HEIGHT = 56
 _TRACK_MARGIN = 10
@@ -33,6 +35,8 @@ class TimelineWidget(QWidget):
         self._duration_ms = 0
         self._position_ms = 0
         self._segments: tuple[Segment, ...] = ()
+        self._segment_layer: QPixmap | None = None
+        self._layer_key: tuple[QSize, float, QFont] | None = None
         self._selected: int | None = None
         self._in_ms: int | None = None
         self._out_ms: int | None = None
@@ -44,7 +48,10 @@ class TimelineWidget(QWidget):
     def set_state(self, *, duration_ms: int, segments: tuple[Segment, ...],
                   selected: int | None, in_ms: int | None, out_ms: int | None) -> None:
         """Show this length, these segments (one selected) and these marks."""
-        self._duration_ms = max(0, int(duration_ms))
+        duration_ms = max(0, int(duration_ms))
+        if self._duration_ms != duration_ms or self._segments != segments:
+            self._segment_layer = None
+        self._duration_ms = duration_ms
         self._segments = segments
         self._selected = selected
         self._in_ms = in_ms
@@ -56,11 +63,25 @@ class TimelineWidget(QWidget):
         self._position_ms = max(0, int(ms))
         self.update()
 
+    def position_ms(self) -> int:
+        """Return the displayed playhead, including a pending seek to another preview window."""
+        return self._position_ms
+
     # ------------------------------------------------------------------
     # Painting
     # ------------------------------------------------------------------
     def _x(self, ms: int) -> int:
         return ms_to_x(ms, self._duration_ms, self.width())
+
+    def _segment_rect(self, segment: Segment) -> QRect:
+        left = self._x(segment.start_ms)
+        top = _TRACK_MARGIN + 4
+        return QRect(left, top, max(2, self._x(segment.end_ms) - left), self.height() - 2 * top)
+
+    def _selected_index(self) -> int | None:
+        if self._selected is not None and 0 <= self._selected < len(self._segments):
+            return self._selected
+        return None
 
     def paintEvent(self, _event) -> None:  # noqa: N802 - Qt API
         """Track, In-Out range, segments, marks and playhead, back to front."""
@@ -71,7 +92,7 @@ class TimelineWidget(QWidget):
             if self._duration_ms <= 0:
                 return
             self._paint_in_out(painter)
-            self._paint_segments(painter, track)
+            self._paint_segments(painter)
             self._paint_marks(painter)
         finally:
             painter.end()
@@ -82,17 +103,47 @@ class TimelineWidget(QWidget):
         left, right = sorted((self._x(self._in_ms), self._x(self._out_ms)))
         painter.fillRect(QRect(left, 0, max(1, right - left), self.height()), _IN_OUT_COLOUR)
 
-    def _paint_segments(self, painter: QPainter, track: QRect) -> None:
-        for index, segment in enumerate(self._segments):
-            left = self._x(segment.start_ms)
-            rect = QRect(left, track.top() + 4, max(2, self._x(segment.end_ms) - left),
-                         track.height() - 8)
-            painter.fillRect(rect, _SEGMENT_COLOURS[index % len(_SEGMENT_COLOURS)])
-            if index == self._selected:
-                painter.setPen(QPen(self.palette().text(), 2))
-                painter.drawRect(rect.adjusted(1, 1, -1, -1))
+    def _paint_segments(self, painter: QPainter) -> None:
+        if not self._segments:
+            return
+        ratio = self.devicePixelRatioF()
+        key = self.size(), ratio, self.font()
+        if self._segment_layer is None or key != self._layer_key:
+            layer = QPixmap(ceil(self.width() * ratio), ceil(self.height() * ratio))
+            layer.setDevicePixelRatio(ratio)
+            layer.fill(Qt.GlobalColor.transparent)
+            with QPainter(layer) as background:
+                background.setFont(self.font())
+                for index in range(len(self._segments)):
+                    self._paint_segment(background, index, selected=False)
+            self._segment_layer = layer
+            self._layer_key = key
+        painter.drawPixmap(0, 0, self._segment_layer)
+        # The opaque selection covers its normal rendering, even when ranges overlap.
+        selected = self._selected_index()
+        if selected is not None:
+            self._paint_segment(painter, selected, selected=True)
+
+    def _paint_segment(self, painter: QPainter, index: int, *, selected: bool) -> None:
+        rect = self._segment_rect(self._segments[index])
+        colour = _SEGMENT_COLOURS[index % len(_SEGMENT_COLOURS)]
+        if selected:
+            colour = QColor(colour)
+            colour.setAlpha(255)
+        painter.fillRect(rect, colour)
+        interior = rect.adjusted(2, 2, -2, -2)
+        if not interior.isValid():
+            if selected:
+                painter.fillRect(rect, self.palette().text())
+            return
+        if selected:
+            painter.setPen(QPen(self.palette().text(), 2))
+            painter.drawRect(rect.adjusted(1, 1, -1, -1))
+        label = str(index + 1)
+        align = Qt.AlignmentFlag.AlignCenter
+        if interior.contains(painter.boundingRect(interior, align, label)):
             painter.setPen(Qt.GlobalColor.white)
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, str(index + 1))
+            painter.drawText(interior, align, label)
 
     def _paint_marks(self, painter: QPainter) -> None:
         for ms, colour in ((self._in_ms, _IN_COLOUR), (self._out_ms, _OUT_COLOUR)):
@@ -107,6 +158,32 @@ class TimelineWidget(QWidget):
     # ------------------------------------------------------------------
     # Input
     # ------------------------------------------------------------------
+    def _segment_at(self, pos: QPoint) -> int | None:
+        if self._duration_ms <= 0:
+            return None
+        selected = self._selected_index()
+        if selected is not None and self._segment_rect(self._segments[selected]).contains(pos):
+            return selected
+        for index in reversed(range(len(self._segments))):
+            if self._segment_rect(self._segments[index]).contains(pos):
+                return index
+        return None
+
+    def event(self, event: QEvent) -> bool:
+        """Show the topmost range's number and times, keeping the normal hint elsewhere."""
+        if event.type() == QEvent.Type.ToolTip and isinstance(event, QHelpEvent):
+            index = self._segment_at(event.pos())
+            if index is not None:
+                clip = self._segments[index]
+                times = f"{format_time_ms(clip.start_ms)} – {format_time_ms(clip.end_ms)}"
+                QToolTip.showText(event.globalPos(), f"{index + 1}    {times}", self,
+                                  self._segment_rect(clip))
+                return True
+            if self.toolTip():
+                QToolTip.showText(event.globalPos(), self.toolTip(), self)
+                return True
+        return super().event(event)
+
     def _seek_to(self, x: float) -> None:
         if self._duration_ms > 0:
             self.seek_requested.emit(x_to_ms(x, self._duration_ms, self.width()))

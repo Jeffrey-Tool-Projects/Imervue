@@ -256,13 +256,13 @@ class ExportDialog(WorkerHostMixin, QDialog):
         self.accept()
 
 
-def open_export_dialog(main_gui: GPUImageView) -> None:
-    """Open the export dialog for the currently viewed image."""
-    images = main_gui.model.images
-    if not images or main_gui.current_index >= len(images):
-        return
-
-    source_path = images[main_gui.current_index]
+def open_export_dialog(main_gui: GPUImageView, *, source_path: str | None = None) -> None:
+    """Export a captured source or the current image when called from the main menu."""
+    if source_path is None:
+        images = main_gui.model.images
+        if not images or not 0 <= main_gui.current_index < len(images):
+            return
+        source_path = images[main_gui.current_index]
     if not os.path.isfile(source_path):
         return
 

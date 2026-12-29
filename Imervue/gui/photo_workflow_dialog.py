@@ -4,16 +4,18 @@ from __future__ import annotations
 import logging
 import sqlite3
 
-from PySide6.QtCore import QSignalBlocker, Qt
+from PySide6.QtCore import QEvent, QSignalBlocker, Qt
 from PySide6.QtWidgets import (
     QAbstractItemView, QComboBox, QDialog, QHBoxLayout, QLabel, QListWidget,
     QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
 from Imervue.gui.batch_export_dialog import BatchExportDialog
 from Imervue.gui.dual_image_view import DualImageView
+from Imervue.gui.live_language import UserNameComboBox
 from Imervue.image import export_presets
-from Imervue.image.develop_presets import DevelopPresetStore, apply_recipe_to_paths
+from Imervue.image.develop_presets import DevelopPresetStore, write_preset
 from Imervue.image.recipe_store import recipe_store
 from Imervue.library import image_index
 from Imervue.library.photo_workflow import PhotoWorkflow
@@ -49,6 +51,9 @@ class PhotoWorkflowDialog(QDialog):
         self.resize(900, 650)
         root = QVBoxLayout(self)
         self._count = QLabel()
+        self._count.setWordWrap(True)
+        self._count.setTextFormat(Qt.TextFormat.PlainText)
+        self._showing_count = False
         root.addWidget(self._count)
         filters = QHBoxLayout()
         self._filter = QComboBox()
@@ -68,23 +73,27 @@ class PhotoWorkflowDialog(QDialog):
         for state in ("pick", "reject", "unflagged"):
             self._button(actions, f"photo_workflow_{state}", state.title(),
                          lambda _checked=False, value=state: self._mark(value))
-        self._button(actions, "photo_workflow_previous", "Previous page", lambda: self._step(-1))
-        self._button(actions, "photo_workflow_next", "Next page", lambda: self._step(1))
         root.addLayout(actions)
+        pages = QHBoxLayout()
+        self._button(pages, "photo_workflow_previous", "Previous page", lambda: self._step(-1))
+        self._button(pages, "photo_workflow_next", "Next page", lambda: self._step(1))
+        self._button(pages, "photo_workflow_back", "Back to selection", self._back)
+        root.addLayout(pages)
         self._comparison = _WorkflowCompare(self)
         self._comparison.setVisible(False)
         self._comparison.closed.connect(self._back)
         root.addWidget(self._comparison, 2)
         presets = QHBoxLayout()
-        self._develop = QComboBox()
+        self._develop = UserNameComboBox(first=1)
         self._export = QComboBox()
-        presets.addWidget(self._develop)
+        presets.addWidget(self._develop, 1)
         self._button(presets, "photo_workflow_apply", "Apply develop preset", self._apply)
-        presets.addWidget(self._export)
-        self._button(presets, "batch_export_title", "Batch Export", self._export_selected)
-        self._button(presets, "photo_workflow_back", "Back to selection", self._back)
         root.addLayout(presets)
-        self._develop.currentTextChanged.connect(self._remember_develop)
+        export = QHBoxLayout()
+        export.addWidget(self._export, 1)
+        self._button(export, "batch_export_title", "Batch Export", self._export_selected)
+        root.addLayout(export)
+        self._develop.currentIndexChanged.connect(self._remember_develop)
         self._export.currentIndexChanged.connect(self._remember_export)
         self.refresh_presets()
         self._refresh()
@@ -163,6 +172,7 @@ class PhotoWorkflowDialog(QDialog):
         self._update_count()
 
     def _update_count(self):
+        self._showing_count = True
         self._count.setText(_word("photo_workflow_count",
                                  "Checked: {selected}/{total}; visible: {visible}; page: {page}. "
                                  "Filtered choices remain selected.").format(
@@ -219,9 +229,11 @@ class PhotoWorkflowDialog(QDialog):
         with QSignalBlocker(self._develop), QSignalBlocker(self._export):
             self._develop.clear()
             self._develop.addItem(_word("photo_workflow_preset", "Choose develop preset"), "")
-            self._develop.addItems(DevelopPresetStore(user_setting_dict).names())
-            index = self._develop.findText(self.workflow.develop_preset)
+            for name in DevelopPresetStore(user_setting_dict).names():
+                self._develop.addItem(name, name)
+            index = self._develop.findData(self.workflow.develop_preset)
             self._develop.setCurrentIndex(max(0, index))
+            self._develop.refresh_name_tip()
             self._export.clear()
             self._export.addItem(_word(
                 "photo_workflow_export_default", "Default export settings",
@@ -231,8 +243,7 @@ class PhotoWorkflowDialog(QDialog):
             self._export.setCurrentIndex(max(0, self._export.findData(self.workflow.export_preset)))
 
     def _remember_develop(self):
-        self.workflow.develop_preset = (self._develop.currentText()
-                                        if self._develop.currentIndex() else "")
+        self.workflow.develop_preset = self._develop.currentData() or ""
 
     def _remember_export(self):
         self.workflow.export_preset = self._export.currentData() or ""
@@ -240,22 +251,27 @@ class PhotoWorkflowDialog(QDialog):
     def _apply(self):
         if not self.refresh_states():
             return
-        recipe = DevelopPresetStore(user_setting_dict).get(self.workflow.develop_preset)
+        name = self._develop.currentData()
         targets = self.workflow.targets()
-        if recipe is None or not targets:
+        if not name or not targets:
+            return
+        recipe = DevelopPresetStore(user_setting_dict).get(name)
+        if recipe is None:
+            self._notice(_word(
+                "develop_preset_unreadable",
+                "This preset cannot be read. Choose another preset or save it again.",
+            ), error=True)
             return
         try:
-            count = apply_recipe_to_paths(recipe, targets, recipe_store)
+            changes = write_preset(recipe, targets, recipe_store)
         except (OSError, ValueError, RuntimeError) as exc:
             logger.exception("Could not apply workflow preset")
             self._notice(str(exc), error=True)
             return
-        reload_current = getattr(self._ui.viewer, "reload_current_image_with_recipe", None)
-        if callable(reload_current):
-            reload_current()
+        notify_recipe_changes(self._ui.viewer, changes)
         self._notice(_word(
             "photo_workflow_applied", "Preset applied to {n} photos",
-        ).format(n=count))
+        ).format(n=len(changes.paths)))
 
     def _export_selected(self):
         if not self.refresh_states():
@@ -272,7 +288,13 @@ class PhotoWorkflowDialog(QDialog):
         dialog.deleteLater()
         self.refresh_presets()
 
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() == QEvent.Type.LanguageChange and self._showing_count:
+            self._update_count()
+
     def _notice(self, message, *, error=False):
+        self._showing_count = False
         self._count.setText(message)
         toast = getattr(self._ui, "toast", None)
         if toast is not None:

@@ -298,7 +298,7 @@ def _reload_host(images, index, panel=None):
     return host, calls
 
 
-@pytest.mark.parametrize(("images", "index"), [([], 0), (["a"], 1)])
+@pytest.mark.parametrize(("images", "index"), [([], 0), (["a"], 1), (["a"], -1)])
 def test_reload_without_path_and_no_current_image_does_nothing(images, index):
     host, calls = _reload_host(images, index)
     GPUImageView.reload_current_image_with_recipe(host)
@@ -328,6 +328,89 @@ def test_reload_of_a_non_current_path_only_drops_its_prefetch():
     host, calls = _reload_host(["a", "b"], 0)
     GPUImageView.reload_current_image_with_recipe(host, "b")
     assert calls == [("discard", ("b",), {})]
+
+
+@pytest.mark.parametrize(("mode", "reload"), [
+    ("wall", False), ("idle", False), ("elsewhere", False),
+    ("loading", True), ("zoom", True), ("unset", False),
+])
+def test_batch_refreshes_only_the_shown_frame_and_bound_hidden_panel(mode, reload):
+    panel = _Panel(visible=False)
+    panel.current_path = lambda: "b"
+    host, calls = _reload_host(["a", "b", "c"], -1 if mode == "unset" else 0, panel)
+    host._prefetch.discard_paths = _recorder(calls, "batch")
+    host.tile_grid_mode = mode == "wall"
+    host._deep_zoom_path = {"elsewhere": "c", "idle": None, "loading": None}.get(mode, "a")
+    host._deep_zoom_loading = "a" if mode == "loading" else None
+    GPUImageView.reload_images_with_recipes(host, ["a", "b", "a"])
+    assert calls[0] == ("batch", ({"a", "b"},), {})
+    assert [call[0] for call in calls[1:]] == (["save", "cancel", "clear", "load"] if reload else [])
+    assert panel.adopted == ["b"]
+    GPUImageView.reload_images_with_recipes(host, [])
+    assert panel.adopted == ["b"]
+
+
+@pytest.mark.parametrize("source", ["deep_zoom", "active_deep_zoom_worker",
+                                    "active_deep_zoom_preview_worker", "promotion"])
+@pytest.mark.parametrize("same", [True, False])
+def test_full_frame_uses_its_own_known_master_without_reading_paths(monkeypatch, source, same):
+    from Imervue.image import recipe
+    from Imervue.image.recipe_store import RecipeChanges
+
+    def unexpected(path):
+        pytest.fail(f"Unexpected identity lookup for {path}")
+
+    monkeypatch.setattr(recipe, "file_identity", unexpected)
+    host, calls = _reload_host(["frame", "copy", "cold"], 0)
+    host._prefetch.discard_paths = _recorder(calls, "batch")
+    host._deep_zoom_path = "frame"
+    host._deep_zoom_loading = None if source == "deep_zoom" else "frame"
+    data = SimpleNamespace(path="frame", recipe_identity="master" if same else "other")
+    if source == "promotion":
+        host._prefetch.workers = {"frame": data}
+    else:
+        setattr(host, source, data)
+    GPUImageView.reload_recipe_changes(host, RecipeChanges(["copy"], {"master"}))
+    assert calls[0][1] == ({"frame", "copy"} if same and source == "promotion" else {"copy"},)
+    assert [args for name, args, _ in calls if name == "load"] == ([("frame",)] if same else [])
+
+
+@pytest.mark.parametrize("mode", ["tile", "prefetch", "promotion", "rebound", "explicit"])
+def test_reused_name_matches_each_preview_frame_and_panel_independently(tmp_path, mode):
+    from Imervue.image.recipe import file_identity
+    from Imervue.image.recipe_store import RecipeChanges
+
+    photo, copy = tmp_path / "frame.png", tmp_path / "copy.png"
+    photo.write_bytes(b"green")
+    copy.write_bytes(b"red")
+    green, red = file_identity(photo), file_identity(copy)
+    if mode in ("rebound", "explicit"):
+        replacement = tmp_path / "new.png"
+        replacement.write_bytes(copy.read_bytes())
+        replacement.replace(photo)
+    path = str(photo)
+    target = path if mode == "explicit" else str(copy)
+    panel = _Panel(visible=False)
+    panel.current_path = lambda: path
+    host, calls = _reload_host([path, str(copy)], 0, panel)
+    host.tile_grid_mode = False
+    host._deep_zoom_path = path
+    host.tile_cache = {path: object()}
+    host._tile_recipe_identities = {path: red if mode in ("tile", "promotion") else green}
+    host._prefetch.discard_paths = _recorder(calls, "batch")
+    if mode == "promotion":
+        host._deep_zoom_loading = path
+        host._prefetch.workers = {path: SimpleNamespace(path=path, recipe_identity=green)}
+    else:
+        host.deep_zoom = SimpleNamespace(recipe_identity=green)
+        if mode == "prefetch":
+            host._prefetch.cache = {path: SimpleNamespace(recipe_identity=red)}
+    GPUImageView.reload_recipe_changes(host, RecipeChanges([target], {red}))
+    assert (path not in host.tile_cache) == (mode in ("tile", "promotion", "explicit"))
+    assert (path in calls[0][1][0]) == (mode in ("prefetch", "explicit"))
+    assert [args for name, args, _ in calls if name == "load"] == (
+        [(path,)] if mode == "explicit" else [])
+    assert panel.adopted == ([path] if mode in ("rebound", "explicit") else [])
 
 
 def test_set_cvd_view_mode_sets_mode_drops_prefetch_and_reloads(monkeypatch):
@@ -464,6 +547,7 @@ def test_clear_tile_grid_resets_wall_state(monkeypatch):
         focus_ring_visible=True, _filmstrip_thumb_cache={"a": 1},
         _filmstrip_pending={"a"}, _tile_load_times={"a": 1},
         _tile_file_signatures={"a": 1}, _tile_retry_counts={"a": 1},
+        _tile_recipe_identities={"a": "master"}, _original_tile_base=(1, 128),
         _cancel_tile_workers=_recorder(calls, "cancel"),
         _delete_all_tile_textures=_recorder(calls, "delete"),
         update=_recorder(calls, "update"),
@@ -475,6 +559,7 @@ def test_clear_tile_grid_resets_wall_state(monkeypatch):
     assert (host.grid_offset_x, host.grid_offset_y) == (0, 0)
     assert host.focused_tile_index == NO_FOCUS
     assert host.focus_ring_visible is False
+    assert host._original_tile_base is None and not host._tile_recipe_identities
     for name in ("tile_cache", "_filmstrip_thumb_cache", "_filmstrip_pending",
                  "_tile_load_times", "_tile_file_signatures", "_tile_retry_counts"):
         assert not getattr(host, name), name

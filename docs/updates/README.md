@@ -58,6 +58,86 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-43 | 2026-12-29 | Track the final frame count for each video export | #video #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-42 | 2026-12-29 | Confirm preset replacement and recover a missing preset during import | #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-41 | 2026-12-29 | Apply a preset to a batch of photos as they arrive | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-40 | 2026-12-29 | Show saved adjustments when you browse back to an edited photo | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-39 | 2026-12-29 | Save a preset batch in one step and keep the previous edits if saving fails | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-38 | 2026-12-29 | Look up saved edits when a photo starts loading | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-37 | 2026-12-29 | Check the list thumbnail when marking photos for deletion | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-36 | 2026-12-29 | Check preloaded photos before displaying them | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-35 | 2026-12-29 | Refresh previews when a replacement keeps the same size and date | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-34 | 2026-12-29 | Refresh search dates when photos change or come back online | #viewer #library #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-33 | 2026-12-29 | Keep selections and previews with the right photo as filters change | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-32 | 2026-12-29 | Retry the original photo even when its thumbnail loads | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-31 | 2026-12-29 | Keep ratings with the right photo after a batch rename | #library #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-30 | 2026-12-29 | Keep late thumbnails from replacing newer previews | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-29 | 2026-12-29 | Check for missing photos while you filter | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-28 | 2026-12-29 | Filter large folders by name and favourites faster | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-27 | 2026-12-29 | Keep selected photos in the image issues panel | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-26 | 2026-12-29 | Keep your place when removing photos from the view | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-25 | 2026-12-29 | Keep photo details when a file date cannot be displayed | #viewer #library #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-24 | 2026-12-29 | Read photo details without building hidden thumbnails | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-23 | 2026-12-29 | Keep recently viewed thumbnails without filling memory | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-22 | 2026-12-29 | Load the current page ahead of abandoned previews | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-21 | 2026-12-29 | Draw list cells with fewer lookups | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-20 | 2026-12-29 | Keep file checks out of list painting | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-19 | 2026-12-29 | Read thumbnail dimensions once and sort still PNGs faster | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-18 | 2026-12-29 | Keep relinks retryable and refresh the replacement photo in the library | #library #files #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-17 | 2026-12-29 | Relink photos from the thumbnail wall and leave failed loads with Esc | #viewer #files #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-16 | 2026-12-29 | Keep file reads in progress when more photos arrive | #performance #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-15 | 2026-12-29 | Keep the current photo visible after a delayed list sort | #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-14 | 2026-12-29 | Reduce the cost of sorting large photo selections | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-13 | 2026-12-29 | Keep existing photos and saved details when relinking missing files | #viewer #files #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-12 | 2026-12-29 | Return to the last photo viewed when you press Esc | #viewer #files #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-11 | 2026-12-29 | Keep the list sorted as you rate photos or change their colours | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-10 | 2026-12-29 | Use the clicked photo in the list menu and copy paths in display order | #viewer #files #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-09 | 2026-12-29 | Sort the entire photo list before thumbnails finish loading | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-08 | 2026-12-29 | Keep viewer menu actions on the photo you chose | #viewer #files #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-07 | 2026-12-29 | Protect queued files and keep folders with active deletions | #files #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-06 | 2026-12-29 | Avoid rebuilding the thumbnail index for every single deletion | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-05 | 2026-12-29 | Keep filtered photos recoverable and drain file tree deletions safely | #files #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-04 | 2026-12-29 | Open large lists without probing every file and discard outdated thumbnails | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-03 | 2026-12-29 | Keep changed files out of pending and permanent deletions | #files #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-02 | 2026-12-29 | Check shared XMP ownership once per folder in bulk deletions | #files #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261229-01 | 2026-12-29 | Check file identity before removal, retries and sidecar cleanup | #files #viewer #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-37 | 2026-12-28 | 清單復原保留選取與排序，只載入新增的列 | #viewer #performance #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-36 | 2026-12-28 | Return kept photos to the active folder after emptying pending deletions | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-35 | 2026-12-28 | Keep the current photo and keyboard focus when deleting other files | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-34 | 2026-12-28 | Review every file the system Recycle Bin refused | #viewer #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-33 | 2026-12-28 | Undo the latest available edit or deletion | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-32 | 2026-12-28 | Load visible thumbnails first as large folders change | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-31 | 2026-12-28 | Keep failed deletions available for recovery | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-30 | 2026-12-28 | Jump to a time in the original video or edited preview | #video #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-29 | 2026-12-28 | Review the files before emptying pending deletions | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-28 | 2026-12-28 | Restore photos in order without moving the current view | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-27 | 2026-12-28 | Limit video edits and playback toggles to one action per key press | #video #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-26 | 2026-12-28 | Recheck selected paths before restoring or deleting from the Recycle Bin | #viewer #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-25 | 2026-12-28 | Keep the current view and pending Undo intact when culling | #viewer #culling #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-24 | 2026-12-28 | Keep editing while a video frame is saved | #video #performance #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-23 | 2026-12-28 | Find cuts in long edits and read narrow timeline segments | #video #performance #accessibility #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-22 | 2026-12-28 | Protect earlier PNGs when saving a video frame | #video #files #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-21 | 2026-12-28 | Advance to the next photo after a rating, pick or reject | #viewer #shortcuts #preferences #accessibility #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-20 | 2026-12-28 | Keep long output names readable in confirmation messages | #video #viewer #accessibility #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-19 | 2026-12-28 | Apply photo marks and deletions once per key press | #viewer #shortcuts #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-18 | 2026-12-28 | Keep video cuts with the source that was opened | #video #files #ffmpeg #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-17 | 2026-12-28 | Keep changes made to a destination during video export | #video #paint #timelapse #files #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-16 | 2026-12-28 | Protect an existing video when a selection has no pictures | #video #ffmpeg #export #fix #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-15 | 2026-12-28 | Keep a still frame when a video cut starts partway through it | #video #ffmpeg #timing #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-14 | 2026-12-28 | Keep short recording gaps in Video Edit audio | #video #ffmpeg #audio #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-13 | 2026-12-28 | Keep short cuts on time in Video Edit | #video #ffmpeg #timing #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-12 | 2026-12-28 | Preview and export long cut lists on Windows | #video #ffmpeg #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-11 | 2026-12-28 | Play cuts entirely outside a source audio track | #video #preview #audio #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-10 | 2026-12-28 | Skip unused video frames between distant cuts | #video #performance #ffmpeg #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-09 | 2026-12-28 | Keep video mute independent of audio-only output | #video #audio #fix #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-08 | 2026-12-28 | Play the edited video before exporting | #video #ffmpeg #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-07 | 2026-12-28 | Keep video switching and cancellation responsive | #video #paint #ffmpeg #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-06 | 2026-12-28 | Check optional workspace layouts with and without Rigora | #tests #gui #rigora #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-05 | 2026-12-28 | Trim and duplicate video segments in place | #video #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-04 | 2026-12-28 | Preview a Paint time-lapse before export | #paint #timelapse #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-03 | 2026-12-28 | Confirm replacement after adding a file extension | #files #paint #video #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-02 | 2026-12-28 | Plan long videos in batches and honour cancellation | #paint #timelapse #video #performance #done | [2026-12-b](2026-12-b.md) |
+| U-20261228-01 | 2026-12-28 | Pause a time-lapse and see the export size | #paint #timelapse #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261223-04 | 2026-12-23 | A time-lapse may last many hours; reminders when a disk runs short | #paint #timelapse #done | [2026-12](2026-12.md) |
 | U-20261223-03 | 2026-12-23 | Time-lapse at the speed it was painted | #paint #timelapse #done | [2026-12](2026-12.md) |
 | U-20261223-02 | 2026-12-23 | The last Pillow advisory accepted until 13.1.0 | #security #dependencies #decision #done | [2026-12](2026-12.md) |
@@ -242,6 +322,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-b.md](2026-09-b.md) | 2026-09 | 86 |
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
-| [2026-12.md](2026-12.md) | 2026-12 | 156 |
+| [2026-12.md](2026-12.md) | 2026-12 | 157 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 79 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

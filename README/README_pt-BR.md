@@ -49,7 +49,7 @@ O projeto está em desenvolvimento ativo e aparece como Pre-Alpha no PyPI.
 | **Imervue** | Navega por pastas, vê imagens e vídeos, avalia, faz a triagem, aplica tags, pesquisa e executa tarefas em lote |
 | **Modify** | Revela uma foto com sliders, curvas, LUTs e máscaras; recorta, retoca e faz anotações |
 | **Paint** | Pinta com pincéis e camadas, desenha quadrinhos, anima quadros, abre e salva PSD |
-| **Video Edit** | Corta um vídeo em segmentos e o exporta como MP4, WebM, GIF ou áudio |
+| **Video Edit** | Edita vídeos, mostra uma prévia até de trechos distantes e exporta em MP4, WebM, GIF ou áudio |
 | **Puppet** | Monta o rig de um personagem 2D e o anima; abre em **Tools > Workspaces** |
 | **Desktop Pet** | Coloca esse personagem na sua área de trabalho; abre em **Tools > Workspaces** |
 
@@ -90,7 +90,7 @@ Os pacotes wheel do PyPI e o programa para Windows incluem núcleos compilados q
 
 1. **Abra uma pasta** em **File > Open Folder** ou solte uma sobre a janela.
 2. **Clique em uma miniatura** para ver a foto ocupando toda a área de exibição. A roda do mouse amplia e reduz, arrastar desloca a imagem, as teclas de seta mudam de foto e `Esc` volta à grade.
-3. **Faça a triagem da sessão de fotos** pelo teclado: `1`–`5` avaliam, `P` escolhe, `Shift+X` rejeita, `F1`–`F5` definem uma cor. Depois, **More Filters** mostra só o que você quer.
+3. **Faça a triagem da sessão de fotos** pelo teclado: `1`–`5` avaliam, `P` escolhe, `Shift+X` rejeita, `F1`–`F5` definem uma cor. Depois, **More Filters** mostra só o que você quer. Manter uma tecla de marcação ou `Delete` pressionada executa a ação uma única vez.
 4. **Revele uma foto** na aba **Modify**; os sliders nunca alteram o arquivo. `E` abre a aba direto nas ferramentas de desenho.
 5. **Salve** com **Save copy…** ou selecione várias fotos e clique com o botão direito > **Batch Operations** > **Batch Export**.
 
@@ -106,28 +106,59 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 e outros formatos, RAW de todos os principais fabricantes de câmeras e vídeo com som
 - Grade de miniaturas, lista ordenável, duas imagens lado a lado, páginas duplas da direita para a esquerda para mangá e espelhamento em um segundo monitor
+- Abra o menu da foto com o botão direito ou com Shift + F10
+- Copie os caminhos na ordem da lista. Tente abrir a foto novamente mesmo se a miniatura já estiver visível.
+- Mantenha as avaliações e anotações ao vincular as fotos novamente ou retirá-las da visualização
+- A lista mantém as miniaturas recentes na memória e carrega apenas as que estão visíveis
+- Mantenha a seleção ao filtrar ou renomear fotos e atualize as miniaturas ao substituir arquivos
+- Se outro aplicativo substituir uma foto pré-carregada, abra a nova foto com os ajustes salvos para ela
+- Mantenha a seleção ao ordenar por resolução, tamanho ou data de modificação, mesmo que algumas datas não apareçam
+- Confira as avaliações e as etiquetas de cor ao rolar a lista. As fotos mudam de posição quando você edita as marcações.
+- A lista mantém a seleção e a ordem ao desfazer uma exclusão
+- Pressione Esc para voltar à última foto vista e mantê-la na tela quando a ordenação terminar
+- Ordene a maioria dos arquivos PNG por resolução sem decodificar os pixels
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
+- Filtre por nome, data de modificação, avaliação ou favoritos enquanto o Imervue verifica em segundo plano se faltam fotos
+- Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
+- A seleção ignora fotos com exclusão pendente. Ao excluir outras fotos na árvore de arquivos, a foto atual continua aberta. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.
+- Desfaça exclusões na árvore de arquivos mesmo quando um filtro oculta a foto
+- A árvore de arquivos preserva pastas com exclusões pendentes
 - Álbuns inteligentes, pesquisa de imagens similares, pesquisa por descrição e visualizações de linha do tempo, calendário e mapa
-- Renomeia, converte, exporta, aplica geotags e remove metadados em lote; fotos renomeadas ou movidas no Imervue mantêm suas avaliações e tags
+- Renomeie, converta, exporte, adicione geotags ou remova metadados em lote. As fotos mantêm as avaliações e tags quando você as move no Imervue ou quando ele detecta uma mudança de nome.
 - Troca avaliações, títulos, palavras-chave e rótulos de cor com Lightroom, Bridge, darktable e digiKam por meio de XMP
+- Ao excluir um JPEG, o arquivo XMP compartilhado com o RAW é mantido
+- Fotos e arquivos associados que mudaram ou não puderam ser verificados são mantidos ao concluir exclusões pendentes. Ao pressionar Delete na lista, o Imervue também compara o arquivo com a miniatura.
 
 ### Revelar sem perder o original
 
 ![A aba Modify com exposição, contraste e saturação ajustados](../Description/Images/en/modify.webp)
 
 - Exposição, balanço de branco, faixas tonais, curva de tons, LUTs `.cube`, tonalização dividida, máscaras locais e camadas ficam guardados como uma receita da foto, então você pode mudá-los ou redefini-los a qualquer momento
+- Aplique uma predefinição à seleção ou combine apenas os ajustes ativos. As miniaturas e a tira de fotos mostram as alterações
+- Salve e renomeie predefinições. O Imervue pede confirmação antes de substituir uma predefinição com o mesmo nome
+- Monitore uma pasta e aplique uma predefinição a cada lote de fotos novas. Você pode incluir as subpastas
 - Pincel de cura, carimbo de clonagem, correção de lente, redução de ruído, mesclagem HDR, panorama e empilhamento de foco salvam um novo arquivo
 - **Overwrite original** pergunta antes, e **File > Restore Overwritten Files…** traz de volta a versão anterior
+- Se o Imervue detectar que outra foto substituiu a original, ele cancela a gravação sobre o arquivo
 
-### Pintar, animar e cortar
+### Pintura e animação
 
 ![A aba Paint com sua paleta de ferramentas e o painel de cores](../Description/Images/en/paint.webp)
 
-- O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin, gravação em time-lapse e salvamento automático
-- O **Video Edit** mantém, divide e reordena segmentos, altera velocidade, tamanho, rotação e volume, e nunca modifica o arquivo de origem
+- O **Paint** tem 27 ferramentas, pincéis sensíveis à pressão, máscaras, máscaras de recorte e modos de mesclagem, painéis de quadrinhos, retículas e linhas de velocidade, uma tira de quadros com onion skin, gravação em time-lapse com pausa, retomada, prévia e estimativa do tamanho do arquivo e salvamento automático
 - O **Puppet** cria rigs a partir de um PNG ou PSD, ou de um modelo do Live2D Cubism com o SDK da própria Live2D, grava motions e transmite para o OBS; o **Desktop Pet** roda os mesmos rigs na sua área de trabalho
 
+### Edição de vídeo
+
 ![A aba Video Edit com dois segmentos na linha do tempo](../Description/Images/en/video.webp)
+
+- Apare, divida, duplique e reordene os trechos. Ajuste a velocidade, o tamanho, a rotação e o volume sem modificar o arquivo de origem. Ao reabrir o vídeo original sem alterações, você recupera a lista de cortes.
+- Pressione `P` para ver a edição e `Ctrl+G` para ir a um instante no original ou na prévia. Manter `Delete` pressionada remove só um segmento.
+- Em listas longas, escolha o corte pelo número. As lacunas no áudio permanecem em silêncio na prévia e na exportação.
+- Ajuste o volume do M4A mesmo com o vídeo sem som. Você pode cancelar a exportação antes mesmo de aparecer o progresso.
+- No Windows, visualize e exporte centenas de cortes. Trechos curtos mantêm o ritmo mesmo quando a imagem fica parada.
+- Se uma faixa estiver vazia ou faltarem quadros, o editor de vídeo preserva o arquivo de destino. A exportação de vídeo ou de lapso de tempo é interrompida se o destino mudar durante o processo.
+- Salve o quadro como PNG na mesma pasta do vídeo enquanto continua a edição. Novas cópias recebem um número. No editor de vídeo, passe o mouse na confirmação de salvamento para ver o caminho completo.
 
 ## Teclas que vale a pena conhecer
 
@@ -143,7 +174,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 | `E` / `R` | Anotar na aba Modify / girar no sentido horário |
 | `Ctrl+F` / `Ctrl+G` | Pesquisar pelo nome / ir para um número |
 | `Ctrl+L` | Alternar entre grade e lista |
-| `Delete` / `Ctrl+Z` | Excluir / desfazer. Os arquivos vão para a Lixeira quando o Imervue é fechado |
+| `Delete` / `Ctrl+Z` | Excluir / desfazer a última ação disponível. Restaure em `File` > `Recycle Bin`. Confira os caminhos. As fotos mantidas voltam à posição original |
 | `Ctrl+Shift+P` | Command Palette (paleta de comandos) |
 
 **Help > Keyboard & Mouse Shortcuts** lista todas as teclas, e **File > Keyboard Shortcuts** permite alterá-las.

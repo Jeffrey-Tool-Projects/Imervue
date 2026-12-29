@@ -49,7 +49,7 @@ Le projet est en développement actif et marqué Pre-Alpha sur PyPI.
 | **Imervue** | Parcourir des dossiers, regarder images et vidéos, noter, trier, étiqueter, rechercher et lancer des traitements par lots |
 | **Modify** | Développer une photo avec des curseurs, des courbes, des LUT et des masques ; la recadrer, la retoucher et l'annoter |
 | **Paint** | Peindre avec des pinceaux et des calques, dessiner des bandes dessinées, animer image par image, ouvrir et enregistrer des PSD |
-| **Video Edit** | Découper une vidéo en segments et l'exporter en MP4, WebM, GIF ou audio |
+| **Video Edit** | Monter une vidéo, prévisualiser même des passages éloignés et exporter en MP4, WebM, GIF ou audio |
 | **Puppet** | Créer le rig d'un personnage 2D et l'animer ; s'ouvre depuis **Tools > Workspaces** |
 | **Desktop Pet** | Installer ce personnage sur votre bureau ; s'ouvre depuis **Tools > Workspaces** |
 
@@ -90,7 +90,7 @@ Les wheels PyPI et le programme Windows contiennent des noyaux compilés qui acc
 
 1. **Ouvrez un dossier** avec **File > Open Folder**, ou déposez-en un sur la fenêtre.
 2. **Cliquez sur une vignette** pour voir la photo sur tout le canevas. La molette zoome, un glissement déplace l'image, les touches fléchées passent à la photo suivante et `Esc` revient à la grille.
-3. **Triez vos prises de vue** au clavier : `1`–`5` donnent une note, `P` retient, `Shift+X` rejette, `F1`–`F5` attribuent une couleur. **More Filters** n'affiche ensuite que ce que vous voulez.
+3. **Triez vos prises de vue** au clavier : `1`–`5` donnent une note, `P` retient, `Shift+X` rejette, `F1`–`F5` attribuent une couleur. **More Filters** n'affiche ensuite que ce que vous voulez. Maintenir une touche de marquage ou `Delete` n’exécute l’action qu’une fois.
 4. **Développez une photo** dans l'onglet **Modify** ; les curseurs ne touchent jamais au fichier. `E` ouvre l'onglet directement sur les outils de dessin.
 5. **Enregistrez** avec **Save copy…**, ou sélectionnez plusieurs photos, puis clic droit > **Batch Operations** > **Batch Export**.
 
@@ -106,28 +106,59 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 
 - Ouvre les JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 et bien d'autres, les RAW de tous les grands fabricants d'appareils photo, et les vidéos avec le son
 - Grille de vignettes, liste triable, deux images côte à côte, doubles pages de droite à gauche pour les mangas, et miroir sur un second écran
+- Menu de la photo accessible par clic droit ou avec Maj + F10
+- Copiez les chemins dans l’ordre de la liste. Relancez l’ouverture d’une photo même si la vignette est visible.
+- Conservez les notes et commentaires des photos que vous retrouvez ou retirez de la vue
+- La liste garde en mémoire les dernières vignettes affichées et ne charge que les vignettes visibles
+- Conservez la sélection après un filtrage ou un changement de nom et actualisez les vignettes des fichiers remplacés
+- Si une autre application remplace une photo préchargée, ouvrez la nouvelle photo avec ses propres retouches
+- Conservez votre sélection en triant par résolution, taille ou date de modification, même si certaines dates sont indisponibles
+- Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
+- La liste conserve la sélection et le tri quand vous annulez une suppression
+- Appuyez sur Échap pour retrouver la dernière photo consultée et la garder à l’écran à la fin du tri
+- Triez la plupart des PNG par résolution sans décoder les pixels
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
+- Filtrez par nom, date de modification, note ou favoris pendant qu’Imervue vérifie en arrière-plan si des photos manquent
+- Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier
+- Le tri ignore les photos en attente de suppression. Supprimer d’autres photos dans l’arborescence laisse la photo actuelle ouverte. Dans les grands dossiers, vous pouvez supprimer les photos une à une sans reconstruire tout l’index des vignettes à chaque fois.
+- Annulez la suppression depuis l’arborescence, même pour une photo masquée par un filtre
+- L’arborescence conserve les dossiers où des suppressions sont en attente
 - Albums intelligents, recherche d'images similaires, recherche par description, et vues chronologique, calendrier et carte
-- Par lots : renommage, conversion, export, géolocalisation et suppression des métadonnées ; les photos renommées ou déplacées dans Imervue gardent leurs notes et leurs tags
+- Renommez, convertissez, exportez, géolocalisez vos photos ou supprimez leurs métadonnées par lots. Les notes et les tags sont conservés lors d’un déplacement dans Imervue ou d’un changement de nom détecté.
 - Les notes, titres, mots-clés et étiquettes de couleur s'échangent avec Lightroom, Bridge, darktable et digiKam par XMP
+- La suppression d’un JPEG conserve le fichier XMP partagé avec le RAW
+- Les photos et fichiers associés modifiés ou impossibles à vérifier sont conservés lors de la suppression des éléments en attente. Dans la liste, la touche Suppr déclenche aussi une vérification du fichier par rapport à sa vignette.
 
 ### Développer sans perdre l'original
 
 ![L'onglet Modify avec l'exposition, le contraste et la saturation réglés](../Description/Images/en/modify.webp)
 
 - L'exposition, la balance des blancs, les plages tonales, la courbe tonale, les LUT `.cube`, le virage partiel, les masques locaux et les calques sont conservés sous forme de recette pour la photo : vous pouvez les modifier ou les réinitialiser à tout moment
+- Appliquez un préréglage à la sélection ou fusionnez ses réglages actifs. Les vignettes et le film fixe reflètent vos modifications
+- Enregistrez et renommez vos préréglages. Imervue demande confirmation avant de remplacer un préréglage du même nom
+- Surveillez un dossier pour appliquer un préréglage aux nouvelles photos par lots. Vous pouvez inclure les sous-dossiers
 - La correction, le tampon de duplication, la correction d'objectif, la réduction du bruit, la fusion HDR, le panorama et l'empilement de focus enregistrent un nouveau fichier
 - **Overwrite original** demande d'abord confirmation, et **File > Restore Overwritten Files…** ramène la version antérieure
+- Si Imervue détecte qu’une autre photo a remplacé l’original, il interrompt l’écrasement
 
-### Peindre, animer et monter
+### Peindre et animer
 
 ![L'onglet Paint avec sa palette d'outils et son panneau de couleur](../Description/Images/en/paint.webp)
 
-- **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, l'enregistrement en accéléré, et l'enregistrement automatique
-- **Video Edit** conserve, coupe et réordonne des segments, change la vitesse, la taille, la rotation et le volume, et ne modifie jamais le fichier source
+- **Paint** offre 27 outils, des pinceaux sensibles à la pression, des masques, l'écrêtage et les modes de fusion, des cases, trames et lignes de vitesse pour la bande dessinée, une bande d'images avec pelure d'oignon, l'enregistrement en accéléré avec pause et reprise, un aperçu et une estimation de la taille du fichier, et l'enregistrement automatique
 - **Puppet** construit des rigs à partir d'un PNG ou d'un PSD, ou d'un modèle Live2D Cubism avec le SDK de Live2D, enregistre des mouvements et diffuse vers OBS ; **Desktop Pet** fait vivre les mêmes rigs sur votre bureau
 
+### Montage vidéo
+
 ![L'onglet Video Edit avec deux segments sur la chronologie](../Description/Images/en/video.webp)
+
+- Raccourcissez, coupez, dupliquez ou déplacez les segments. Modifiez la vitesse, la taille, la rotation et le volume sans toucher au fichier source. Rouvrez la vidéo d’origine sans la modifier pour retrouver la liste de coupes.
+- Appuyez sur `P` pour voir le montage et sur `Ctrl+G` pour atteindre un instant de la source ou de l’aperçu. Maintenir `Delete` enfoncée ne retire qu’un segment.
+- Dans une longue liste, choisissez une coupe par son numéro. Les coupures de son restent silencieuses dans l’aperçu et à l’export.
+- Le volume du M4A reste réglable même si vous avez coupé le son de la vidéo. Vous pouvez annuler l’exportation avant même que la progression ne s’affiche.
+- Sous Windows, prévisualisez et exportez des centaines de coupes. Les passages courts gardent leur durée, même sur une image fixe.
+- En cas de piste vide ou d’images manquantes, l’éditeur vidéo préserve le fichier existant. Les exports vidéo et accéléré s’arrêtent si le fichier de destination change en cours d’export.
+- Enregistrez l’image en PNG à côté de la vidéo tout en poursuivant le montage. Les copies suivantes sont numérotées. Dans l’éditeur vidéo, survolez la confirmation d’enregistrement pour voir le chemin complet.
 
 ## Les touches à connaître
 
@@ -143,7 +174,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 | `E` / `R` | Annoter dans Modify / rotation horaire |
 | `Ctrl+F` / `Ctrl+G` | Rechercher par nom / aller à un numéro |
 | `Ctrl+L` | Basculer entre grille et liste |
-| `Delete` / `Ctrl+Z` | Supprimer / annuler. Les fichiers vont à la Corbeille à la fermeture d'Imervue |
+| `Delete` / `Ctrl+Z` | Supprimer / annuler la dernière action disponible. Restaurez dans `File` > `Recycle Bin`. Vérifiez les chemins. Les photos conservées retrouvent leur place |
 | `Ctrl+Shift+P` | Palette de commandes |
 
 **Help > Keyboard & Mouse Shortcuts** liste toutes les touches, et **File > Keyboard Shortcuts** permet de les changer.

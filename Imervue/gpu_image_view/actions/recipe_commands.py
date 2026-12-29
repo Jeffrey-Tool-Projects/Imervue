@@ -11,11 +11,34 @@ from typing import TYPE_CHECKING, Any
 
 from PySide6.QtGui import QUndoCommand
 
-from Imervue.image.recipe import Recipe
-from Imervue.image.recipe_store import recipe_store
+from Imervue.image.recipe import Recipe, file_identity
+from Imervue.image.recipe_store import RecipeChanges, RecipeStore, recipe_store
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+
+
+def notify_recipe_changes(
+    viewer: object, changes: RecipeChanges, *, pass_path: bool = False,
+) -> None:
+    """Refresh one committed group, retaining the older dialog and command hooks."""
+    paths = changes.paths
+    if not paths:
+        return
+    refresh = getattr(viewer, "reload_recipe_changes", None)
+    if callable(refresh):
+        refresh(changes)
+        return
+    refresh = getattr(viewer, "reload_images_with_recipes", None)
+    if callable(refresh):
+        refresh(paths)
+        return
+    reload_current = getattr(viewer, "reload_current_image_with_recipe", None)
+    if callable(reload_current):
+        if pass_path:
+            reload_current(paths[0])
+        else:
+            reload_current()
 
 
 class EditRecipeCommand(QUndoCommand):
@@ -38,6 +61,7 @@ class EditRecipeCommand(QUndoCommand):
         super().__init__(text)
         self._main_gui = main_gui
         self._path = path
+        self._master = ""
         # Deep copy via dict round-trip so later in-place mutation of the
         # caller's recipe can't corrupt the undo state.
         self._old: dict[str, Any] = old_recipe.to_dict()
@@ -48,15 +72,31 @@ class EditRecipeCommand(QUndoCommand):
         """The file whose recipe this command changes."""
         return self._path
 
+    @property
+    def master(self) -> str:
+        """The content identity edited on the first application, if known."""
+        return self._master
+
     def _apply(self, recipe_dict: dict[str, Any]) -> None:
         recipe = Recipe.from_dict(recipe_dict)
-        recipe_store.set_for_path(self._path, recipe)
-        # Notify the view to reload with the new recipe. Keep the call
-        # optional so tests that don't need a full GUI can still exercise
-        # the command's state logic.
-        reload = getattr(self._main_gui, "reload_current_image_with_recipe", None)
-        if callable(reload):
-            reload(self._path)
+        changes = RecipeChanges([self._path])
+        write_path = recipe_store.set_for_path
+        if (type(recipe_store) is RecipeStore
+                and getattr(write_path, "__func__", None) is RecipeStore.set_for_path):
+            if not self._master:
+                self._master = recipe_store.set_for_edit(self._path, recipe)
+                applied = bool(self._master)
+            else:
+                applied = file_identity(self._path) == self._master
+                if applied:
+                    recipe_store.set(self._master, recipe, last_path=self._path)
+            if not applied:
+                self.setObsolete(True)
+                return
+            changes.identities.add(self._master)
+        else:
+            write_path(self._path, recipe)
+        notify_recipe_changes(self._main_gui, changes, pass_path=True)
 
     def redo(self) -> None:
         self._apply(self._new)

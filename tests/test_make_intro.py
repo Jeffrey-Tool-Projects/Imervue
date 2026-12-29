@@ -93,6 +93,25 @@ def test_every_script_can_be_typed(qapp):
 
 
 # ---- sample pictures -----------------------------------------------------------------------
+def test_a_grab_ignores_a_dialog_deleted_since_the_last_picture(qapp):
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QDialog, QWidget
+
+    window = QWidget()
+    window.viewer = QWidget(window)
+    dialog = QDialog(window)
+    dialog.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
+    stage = intro_stage.Stage(qapp, window, None, fps=30, font="")
+    try:
+        stage.open(dialog, 0)
+        assert not stage.grab().isNull() and len(stage._dialogs) == 1
+        dialog.close()
+        dialog.deleteLater()
+        assert not stage.grab().isNull() and not stage._dialogs
+    finally:
+        window.deleteLater()
+
+
 def test_a_sample_picture_has_readable_camera_data_and_is_drawn_once(tmp_path):
     [path] = intro_photos.make_photos(tmp_path, count=1)
     with Image.open(path) as image:

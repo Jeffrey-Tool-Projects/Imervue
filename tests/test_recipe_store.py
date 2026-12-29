@@ -2,9 +2,13 @@
 from __future__ import annotations
 
 import json
+import os
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
+from Imervue.image import file_stat, recipe_file_identity
 from Imervue.image.recipe import Recipe, clear_identity_cache
 from Imervue.image.recipe_store import RecipeStore
 
@@ -21,6 +25,115 @@ def sample_image(tmp_path):
     p.write_bytes(b"\x89PNG\r\n\x1a\n" + b"x" * 1000)
     clear_identity_cache()
     return p
+
+
+@pytest.mark.parametrize(("before", "after"), [((0, 1), (0, 2)), ((0, 1), None), (None, (0, 2))])
+def test_replacement_with_identical_size_and_time_keeps_edits_separate(
+        store, tmp_path, monkeypatch, before, after):
+    path, replacement = tmp_path / "photo.png", tmp_path / "next.png"
+    path.write_bytes(b"red")
+    replacement.write_bytes(b"sky")
+    stamp = path.stat().st_mtime_ns
+    os.utime(replacement, ns=(stamp, stamp))
+    original = tmp_path / "original.png"
+    observed = before
+    monkeypatch.setattr(recipe_file_identity, "file_id_from_stat", lambda _st: observed)
+    sample = Mock(wraps=recipe_file_identity._identity_chunks)
+    monkeypatch.setattr(recipe_file_identity, "_identity_chunks", sample)
+    store.set_for_path(str(path), Recipe(exposure=-1))
+    assert store.get_for_path(str(path)).exposure == -1
+    assert sample.call_count == 1
+    path.rename(original)
+    replacement.rename(path)
+    observed = after
+    assert store.get_for_path(str(path)) is None
+    store.set_for_path(str(path), Recipe(exposure=0.5))
+    assert sample.call_count == 2
+    reopened = RecipeStore(store.path)
+    assert reopened.get_for_path(str(original)).exposure == -1
+    assert reopened.get_for_path(str(path)).exposure == 0.5
+
+
+def test_explicit_refresh_replaces_only_the_requested_cached_sample(tmp_path, monkeypatch):
+    first, second = tmp_path / "a.png", tmp_path / "b.png"
+    first.write_bytes(b"red")
+    second.write_bytes(b"sky")
+    sample = Mock(wraps=recipe_file_identity._identity_chunks)
+    monkeypatch.setattr(recipe_file_identity, "_identity_chunks", sample)
+    old, before = recipe_file_identity.observed_file_identities(first)
+    expected = recipe_file_identity.file_identities(second)
+    assert expected != old and recipe_file_identity.file_identities(first) == old
+    first.write_bytes(b"sky")
+    os.utime(first, ns=(before.st_mtime_ns, before.st_mtime_ns))
+    new, after = recipe_file_identity.observed_file_identities(first, refresh=True)
+    assert new == expected
+    assert (after.st_size, after.st_mtime_ns) == (before.st_size, before.st_mtime_ns)
+    assert recipe_file_identity.file_identities(first) == expected
+    assert recipe_file_identity.file_identities(second) == expected
+    assert [call.args[0] for call in sample.call_args_list] == [first, second, first]
+
+
+def test_recipe_samples_keep_only_the_most_recent_paths(tmp_path, monkeypatch):
+    a, b, c = (tmp_path / name for name in ("a.png", "b.png", "c.png"))
+    for path in (a, b, c):
+        path.write_bytes(b"photo")
+    clear_identity_cache()
+    monkeypatch.setattr(recipe_file_identity, "_IDENTITY_CACHE_LIMIT", 2)
+    sample = Mock(wraps=recipe_file_identity._identity_chunks)
+    monkeypatch.setattr(recipe_file_identity, "_identity_chunks", sample)
+    for path in (a, b, a, c, a, b):
+        assert recipe_file_identity.file_identity(path)
+    assert [call.args[0] for call in sample.call_args_list] == [a, b, c, b]
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_decode_lookup_returns_its_own_observation_even_if_the_cache_changes(
+        store, sample_image, monkeypatch, edited):
+    path = str(sample_image)
+    if edited:
+        store.set_for_path(path, Recipe(exposure=0.5))
+    before = sample_image.stat()
+    get = store.get
+    keys = []
+
+    def replace(identity):
+        assert keys == [identity]
+        sample_image.write_bytes(b"replacement")
+        store.identity_for(path)
+        return get(identity)
+
+    monkeypatch.setattr(store, "get", replace)
+    recipe, observed = store.get_for_decode(path, on_identity=keys.append)
+    assert keys and keys[0] != store.identity_for(path)
+    assert observed.st_size == before.st_size
+    assert (recipe.exposure if recipe else None) == (0.5 if edited else None)
+
+
+@pytest.mark.parametrize("difference", ["id", "mtime", "size"])
+def test_sampling_a_swapped_handle_cannot_cache_another_files_edits(
+        store, tmp_path, monkeypatch, difference):
+    path, other = tmp_path / "photo.png", tmp_path / "other.png"
+    path.write_bytes(b"red")
+    other.write_bytes(b"blue" if difference == "size" else b"sky")
+    expected = recipe_file_identity.file_identities(path)
+    clear_identity_cache()
+    named = path.stat()
+    opened = SimpleNamespace(st_dev=0, st_ino=2, st_size=other.stat().st_size,
+                             st_mtime_ns=named.st_mtime_ns + (difference == "mtime"))
+
+    def identify(info):
+        if difference == "id":
+            return (0, 2) if info is opened else (0, 1)
+        return None
+
+    with monkeypatch.context() as patch:
+        patch.setattr(file_stat, "file_id_from_stat", identify)
+        patch.setattr(recipe_file_identity, "file_id_from_stat", identify)
+        patch.setattr(recipe_file_identity, "open", lambda *_a: other.open("rb"), raising=False)
+        patch.setattr(recipe_file_identity, "os", SimpleNamespace(fstat=lambda _fd: opened))
+        assert recipe_file_identity.file_identities(path) == ("", "")
+        assert store.identity_for(path) == ""
+    assert recipe_file_identity.file_identities(path) == expected
 
 
 # ======================================================================
@@ -200,11 +313,42 @@ _BAD_RECIPES = [
     {"crop": ["a", 0, 1, 1]},                     # ValueError: int("a")
     {"tone_curve_rgb": [[0.5]]},                  # IndexError: short curve point
     {"extra": 5},                                 # TypeError: non-mapping extra
+    {"crop": [0, 0, float("inf"), 5]},
+    {"tone_curve_rgb": [{"x": 0, "y": 1}]},
 ]
 
 
 def _write_store(path, entries):
     path.write_text(json.dumps(entries), encoding="utf-8")
+
+
+@pytest.mark.parametrize(("entries", "exposure"), [
+    ({"now": {"recipe": {"exposure": 1}}, "old": {"recipe": {"exposure": 2}}}, 1),
+    ({"now": {"recipe": {"exposure": 1}}, "old": None}, 1),
+    ({"now": None, "old": {"recipe": {"exposure": 2}}}, None),
+    ({"old": {"recipe": {"exposure": 2}}}, 2),
+    ({"old": {"recipe": {"tone_curve_b": [[0]]}}}, None),
+    ({"unrelated": {"recipe": "invalid"}}, 0),
+])
+def test_preset_source_lookup_is_read_only_and_prefers_the_current_entry(
+        store, entries, exposure):
+    _write_store(store.path, entries)
+    before = store.path.read_bytes()
+    recipe = store.get_for_preset("now", "old")
+    assert (recipe.exposure if recipe is not None else None) == exposure
+    assert store.path.read_bytes() == before
+    if "now" not in entries:
+        assert store.get("now") is None
+
+
+def test_preset_source_distinguishes_a_new_store_from_an_unreadable_store(store):
+    assert store.get_for_preset("now", "old") == Recipe()
+    assert not store.path.exists()
+    store.path.write_bytes(b"broken")
+    reopened = RecipeStore(store.path)
+    assert reopened.get_for_preset("now", "old") is None
+    assert store.path.read_bytes() == b"broken"
+    assert not list(store.path.parent.glob("recipes.json.unreadable-*"))
 
 
 @pytest.mark.parametrize("bad", _BAD_RECIPES)
@@ -393,10 +537,16 @@ class TestPre2Identities:
                         encoding="utf-8")
         return RecipeStore(store_path=path), legacy
 
-    def test_an_old_entry_is_found_and_moved(self, tmp_path, sample_image):
+    @pytest.mark.parametrize("decoding", [True, False])
+    def test_an_old_entry_is_found_and_moved(self, tmp_path, sample_image, decoding):
         from Imervue.image.recipe import file_identity
         store, legacy = self._legacy_store(tmp_path, sample_image, Recipe(exposure=0.4))
-        assert store.get_for_path(str(sample_image)).exposure == pytest.approx(0.4)
+        if decoding:
+            recipe, observed = store.get_for_decode(str(sample_image))
+            assert observed.st_mtime_ns == sample_image.stat().st_mtime_ns
+        else:
+            recipe = store.get_for_path(str(sample_image))
+        assert recipe.exposure == pytest.approx(0.4)
         on_disk = json.loads((tmp_path / "recipes.json").read_text(encoding="utf-8"))
         assert list(on_disk) == [file_identity(sample_image)]
         assert legacy not in on_disk

@@ -8,7 +8,28 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from PySide6.QtCore import QItemSelectionModel
+
+from Imervue.gpu_image_view.view_state import resolve_loaded_index
 from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+
+def open_listed_image(window, path: str) -> None:
+    """Show a listed photo, keeping its current occurrence and the Esc return mode."""
+    if not path:
+        return
+    viewer = window.viewer
+    images = getattr(getattr(viewer, "model", None), "images", [])
+    row = resolve_loaded_index(images, getattr(viewer, "current_index", -1), path)
+    # A stale row would start a load whose completion the viewer must discard.
+    if row is None:
+        return
+    viewer.current_index = row
+    stack = getattr(window, "_view_stack", None)
+    if stack is not None:
+        stack.setCurrentIndex(0)
+    viewer.tile_grid_mode = False
+    viewer.load_deep_zoom_image(path)
 
 
 class MainWindowBrowseMixin:
@@ -67,13 +88,27 @@ class MainWindowBrowseMixin:
         if self._browse_mode != "list":
             return
         self.image_list_view.set_paths(
-            list(self.viewer.model.images),
+            self.viewer.model.images,
             metadata_index=getattr(self, "_image_metadata_index", None),
+            incremental=True,
         )
 
-    def refetch_list_rows(self, paths) -> None:
-        """Have the list view read *paths* again: they were rewritten, removed or restored."""
-        self.image_list_view.refetch(paths)
+    def refetch_list_rows(self, paths, *, missing=(), recovered=()) -> None:
+        """Forget changed versions before the list or the next filter sees them."""
+        changed = set(paths)
+        index = getattr(self, "_image_metadata_index", None)
+        if index is not None:
+            # An offline photo may be the source of a rename still to be matched.
+            read = index.begin_refresh(changed.difference(missing, recovered), recovered)
+            submit = getattr(self, "_submit_metadata_prime", None)
+            if read is not None and submit is not None:
+                submit(read)
+        self.image_list_view.refetch(changed)
+
+    def refetch_offline_rows(self, rewritten, recovered, missing) -> None:
+        """Separate confirmed changes from missing sources before refetching one batch."""
+        self.refetch_list_rows(rewritten | recovered | missing, missing=missing,
+                               recovered=recovered - rewritten)
 
     def delete_list_selection(self, paths: list[str]) -> None:
         """Delete the list's selected rows as Delete does on the wall: undoable, trashed later."""
@@ -123,28 +158,28 @@ class MainWindowBrowseMixin:
         from deep zoom takes the user back to the list because
         ``_browse_mode`` is still ``"list"``.
         """
-        if not path:
-            return
-        images = self.viewer.model.images
-        # A list row can outlive its image by a frame — a refresh dropped it
-        # from the model but the table hasn't repopulated yet. Activating the
-        # stale row would leave the list for a load the completion guard then
-        # discards, stranding a stuck "Loading…" view. Ignore it and stay put.
-        if path not in images:
-            return
-        self.viewer.current_index = images.index(path)
-        self._view_stack.setCurrentIndex(0)
-        self.viewer.tile_grid_mode = False
-        self.viewer.load_deep_zoom_image(path)
+        open_listed_image(self, path)
 
     def after_deep_zoom_escape(self) -> None:
-        """Called by the viewer after Esc leaves deep zoom.
+        """Return the cursor to the last viewed photo, keeping any multi-selection."""
+        if self._browse_mode != "list":
+            return
+        self._view_stack.setCurrentIndex(1)
+        path = self.viewer._current_path()
+        if not path:
+            return
 
-        If the user was browsing in list mode, restore the list view instead
-        of the tile grid.
-        """
-        if self._browse_mode == "list":
-            self._view_stack.setCurrentIndex(1)
+        table = self.image_list_view
+        target = table.model().index_for_path(path, table.currentIndex())
+        if not target.isValid():
+            return
+        selection = table.selectionModel()
+        spans = selection.selection()
+        multiple = len(spans) > 1 or (len(spans) == 1 and spans[0].height() > 1)
+        flags = QItemSelectionModel.SelectionFlag
+        command = flags.NoUpdate if multiple else flags.ClearAndSelect | flags.Rows
+        selection.setCurrentIndex(target, command)
+        table.scrollTo(table.currentIndex())
 
     def change_tile_size(self, size):
         # Delegate to the viewer, which keeps the user in deep zoom (instead of

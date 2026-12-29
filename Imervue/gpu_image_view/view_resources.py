@@ -94,6 +94,8 @@ class ViewResourcesMixin:
     # ---------------------------
     def _cancel_tile_workers(self):
         self._tile_queue = None
+        getattr(self, "_tile_requests", {}).clear()
+        getattr(self, "_tile_retry_counts", {}).clear()
         getattr(self, "_filmstrip_pending", set()).clear()
         for worker in self.active_tile_workers:
             with contextlib.suppress(RuntimeError, TypeError):
@@ -205,6 +207,7 @@ class ViewResourcesMixin:
         self.tile_rects = []
         self._delete_all_tile_textures()
         self.tile_cache.clear()
+        self._original_tile_base = None
 
         self.grid_offset_x = 0
         self.grid_offset_y = 0
@@ -214,6 +217,7 @@ class ViewResourcesMixin:
         self._filmstrip_pending.clear()
         self._tile_load_times.clear()
         self._tile_file_signatures.clear()
+        getattr(self, "_tile_recipe_identities", {}).clear()
         self._tile_retry_counts.clear()
 
         self.update()

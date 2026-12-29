@@ -16,11 +16,14 @@ from __future__ import annotations
 import logging
 import os
 import shutil
+import stat
 import sys
 from collections.abc import Callable, Iterable, Sequence
 from pathlib import Path
 
 from PySide6.QtCore import QThread, Signal
+
+from Imervue.system.deletion_guard import DeletionGuard
 
 logger = logging.getLogger("Imervue.trash_ops")
 
@@ -31,7 +34,7 @@ TRASH_CHUNK_SIZE = 64
 ProgressCallback = Callable[[int, int], None]
 # A chunk handler applies one operation to a group and returns
 # ``(succeeded, failed)`` so a partial failure never loses the good paths.
-ChunkHandler = Callable[[Sequence[str]], tuple[list[str], list[str]]]
+ChunkHandler = Callable[..., tuple[list[str], list[str]]]
 
 
 _ON_WINDOWS = sys.platform == "win32"
@@ -67,17 +70,22 @@ def _trash_many(paths: Sequence[str]) -> None:
     send2trash(list(paths))
 
 
-def _trash_chunk(paths: Sequence[str]) -> tuple[list[str], list[str]]:
+def _trash_chunk(
+    paths: Sequence[str], *, guard: DeletionGuard | None = None,
+) -> tuple[list[str], list[str]]:
     """Trash one chunk; on a batch failure retry per file to isolate it.
 
     A path on a drive without a Recycle Bin (:func:`recycle_bin_holds`) never
     reaches the shell, which would delete it for good: it fails and stays put.
     """
-    kept = [path for path in paths if not recycle_bin_holds(path)]
+    no_bin = {path for path in paths if not recycle_bin_holds(path)}
+    if guard is not None:
+        paths = [path for path in paths if guard.allows(path)]
+    kept = [path for path in paths if path in no_bin]
     for path in kept:
         logger.warning("Left in place: its drive has no Recycle Bin, and Windows would "
                        "delete it for good: %s", path)
-    recyclable = [path for path in paths if path not in set(kept)]
+    recyclable = [path for path in paths if path not in no_bin]
     if not recyclable:
         return [], kept
     try:
@@ -90,6 +98,8 @@ def _trash_chunk(paths: Sequence[str]) -> tuple[list[str], list[str]]:
         succeeded: list[str] = []
         failed: list[str] = list(kept)
         for path in recyclable:
+            if guard is not None and not guard.allows(path):
+                continue
             (succeeded if _send_to_trash(path) else failed).append(path)
         return succeeded, failed
 
@@ -97,17 +107,20 @@ def _trash_chunk(paths: Sequence[str]) -> tuple[list[str], list[str]]:
 def _remove_outright(path: str) -> None:
     """Delete *path* for good: a folder with everything in it, or a file (or link)."""
     target = Path(path)
-    if target.is_dir() and not target.is_symlink():
+    if stat.S_ISDIR(os.lstat(path).st_mode):
         shutil.rmtree(target)
     else:
         target.unlink()
 
 
-def _each(paths: Sequence[str], remove: Callable[[str], None]) -> tuple[list[str], list[str]]:
+def _each(paths: Sequence[str], remove: Callable[[str], None],
+          guard: DeletionGuard | None) -> tuple[list[str], list[str]]:
     """Apply *remove* to each path; ``(succeeded, failed)``, each failure isolated to its path."""
     succeeded: list[str] = []
     failed: list[str] = []
     for path in paths:
+        if guard is not None and not guard.allows(path):
+            continue
         try:
             remove(path)
         except OSError:
@@ -117,14 +130,18 @@ def _each(paths: Sequence[str], remove: Callable[[str], None]) -> tuple[list[str
     return succeeded, failed
 
 
-def _unlink_chunk(paths: Sequence[str]) -> tuple[list[str], list[str]]:
+def _unlink_chunk(
+    paths: Sequence[str], *, guard: DeletionGuard | None = None,
+) -> tuple[list[str], list[str]]:
     """Permanently remove one chunk of files; a folder fails (culling must never empty one)."""
-    return _each(paths, lambda path: Path(path).unlink())
+    return _each(paths, lambda path: Path(path).unlink(), guard)
 
 
-def _remove_chunk(paths: Sequence[str]) -> tuple[list[str], list[str]]:
+def _remove_chunk(
+    paths: Sequence[str], *, guard: DeletionGuard | None = None,
+) -> tuple[list[str], list[str]]:
     """Permanently remove one chunk, a folder with everything in it; only on the user's word."""
-    return _each(paths, _remove_outright)
+    return _each(paths, _remove_outright, guard)
 
 
 class _ProgressReporter:
@@ -150,6 +167,7 @@ def _apply_in_chunks(
     handler: ChunkHandler,
     chunk_size: int,
     reporter: _ProgressReporter,
+    guard: DeletionGuard | None,
 ) -> tuple[list[str], list[str]]:
     """Hand *paths* to *handler* one chunk at a time; ``(succeeded, failed)``.
 
@@ -160,59 +178,82 @@ def _apply_in_chunks(
     failed: list[str] = []
     total = len(paths)
     for start in range(0, total, chunk_size):
-        group = [p for p in paths[start:start + chunk_size] if Path(p).exists()]
+        group = paths[start:start + chunk_size]
+        if guard is None:
+            group = [p for p in group if Path(p).exists()]
         if group:
-            good, bad = handler(group)
+            # Guarded handlers check each entry just before its disk operation.
+            good, bad = handler(group) if guard is None else handler(group, guard=guard)
             succeeded.extend(good)
             failed.extend(bad)
         reporter.advance(min(chunk_size, total - start))
+    if guard is not None:
+        failed = [path for path in failed if guard.allows(path)]
     return succeeded, failed
 
 
-def _files_only(paths: Sequence[str]) -> set[str]:
+def _files_only(paths: Sequence[str], guard: DeletionGuard | None) -> set[str]:
     """Which of *paths* are files; asked before removing them, while a folder still is one."""
+    if guard is not None:
+        return guard.prepare(paths)
     return {path for path in paths if Path(path).is_file()}
 
 
 def _sidecars_along(done: Sequence[str], files: set[str], handler: ChunkHandler,
-                    chunk_size: int) -> None:
+                    chunk_size: int, guard: DeletionGuard | None) -> None:
     """Send the sidecars of the files just removed the same way; best effort, not reported.
 
     An ``IMG.xmp`` left behind would otherwise attach itself — rating, crop,
     a raw developer's edits — to the next ``IMG.*`` the camera writes under
     the same name. See :func:`Imervue.system.file_transfer.sidecars_of`.
     """
-    from Imervue.system.file_transfer import sidecars_of
+    from Imervue.system.file_transfer import AdobeSidecarOwners, sidecars_of
     listed = set(done)
-    sidecars = list(dict.fromkeys(
-        side for path in done if path in files
-        for side in sidecars_of(path) if side not in listed))
+    photos = (path for path in done if path in files)
+    if guard is not None:
+        candidates = guard.sidecars(photos)
+    else:
+        owners = AdobeSidecarOwners()
+        candidates = (side for path in photos for side in sidecars_of(path, owners=owners))
+    sidecars = list(dict.fromkeys(side for side in candidates if side not in listed))
     if not sidecars:
         return
     _good, bad = _apply_in_chunks(
-        sidecars, handler, chunk_size, _ProgressReporter(len(sidecars), None))
+        sidecars, handler, chunk_size, _ProgressReporter(len(sidecars), None), guard)
     for path in bad:
         logger.warning("Couldn't remove the sidecar %s", path)
+
+
+def _result(done: list[str], failed: list[str],
+            guard: DeletionGuard | None) -> tuple[list[str], list[str]]:
+    # A replacement detected in the companion pass must be restored in the UI.
+    if guard is None or not guard.protected:
+        return done, failed
+    return ([p for p in done if p not in guard.protected],
+            [p for p in failed if p not in guard.protected])
 
 
 def trash_batch(
     paths: Sequence[str],
     on_progress: ProgressCallback | None = None,
     chunk_size: int = TRASH_CHUNK_SIZE,
+    *, guard: DeletionGuard | None = None,
 ) -> tuple[list[str], list[str]]:
     """Move *paths* to the OS trash in chunks; returns ``(trashed, failed)``.
 
     *on_progress* is called after each chunk with ``(done, total)``. The
     sidecars of the trashed files follow them into the trash (not counted).
+    With *guard*, changed paths and their protected companions are reported
+    separately in ``guard.protected`` and excluded from both returned lists.
     """
     paths = list(paths)
-    files = _files_only(paths)
+    files = _files_only(paths, guard)
     trashed, failed = _apply_in_chunks(
         paths, _trash_chunk, chunk_size,
-        _ProgressReporter(len(paths), on_progress),
+        _ProgressReporter(len(paths), on_progress), guard,
     )
-    _sidecars_along(trashed, files, _trash_chunk, chunk_size)
-    return trashed, failed
+    _sidecars_along(trashed, files, _trash_chunk, chunk_size, guard)
+    return _result(trashed, failed, guard)
 
 
 def purge_batch(
@@ -220,6 +261,7 @@ def purge_batch(
     trash_paths: Sequence[str] = (),
     on_progress: ProgressCallback | None = None,
     chunk_size: int = TRASH_CHUNK_SIZE,
+    *, guard: DeletionGuard | None = None,
 ) -> tuple[list[str], list[str]]:
     """Delete *unlink_paths* outright and send *trash_paths* to the OS trash.
 
@@ -231,7 +273,7 @@ def purge_batch(
     caller has the user's word for a permanent delete. Both groups share one
     progress count so the caller shows a single bar. Returns ``(removed,
     failed)`` over both. Each file's sidecars go the way the file went (not
-    counted).
+    counted). A supplied *guard* checks both groups as in :func:`trash_batch`.
     """
     unlink_paths = list(unlink_paths)
     stranded = [path for path in trash_paths if not recycle_bin_holds(path)]
@@ -239,31 +281,33 @@ def purge_batch(
     trash_paths = [path for path in trash_paths if path not in kept_out]
     reporter = _ProgressReporter(
         len(unlink_paths) + len(stranded) + len(trash_paths), on_progress)
-    files = _files_only(unlink_paths + stranded + trash_paths)
-    removed, failed = _apply_in_chunks(unlink_paths, _unlink_chunk, chunk_size, reporter)
-    gone, gone_failed = _apply_in_chunks(stranded, _remove_chunk, chunk_size, reporter)
-    trashed, trash_failed = _apply_in_chunks(trash_paths, _trash_chunk, chunk_size, reporter)
-    _sidecars_along(removed + gone, files, _unlink_chunk, chunk_size)
-    _sidecars_along(trashed, files, _trash_chunk, chunk_size)
-    return removed + gone + trashed, failed + gone_failed + trash_failed
+    files = _files_only(unlink_paths + stranded + trash_paths, guard)
+    removed, failed = _apply_in_chunks(unlink_paths, _unlink_chunk, chunk_size, reporter, guard)
+    gone, gone_failed = _apply_in_chunks(stranded, _remove_chunk, chunk_size, reporter, guard)
+    trashed, trash_failed = _apply_in_chunks(trash_paths, _trash_chunk, chunk_size, reporter, guard)
+    _sidecars_along(removed + gone, files, _unlink_chunk, chunk_size, guard)
+    _sidecars_along(trashed, files, _trash_chunk, chunk_size, guard)
+    return _result(removed + gone + trashed, failed + gone_failed + trash_failed, guard)
 
 
 def delete_outright(
     paths: Sequence[str],
     on_progress: ProgressCallback | None = None,
     chunk_size: int = TRASH_CHUNK_SIZE,
+    *, guard: DeletionGuard | None = None,
 ) -> tuple[list[str], list[str]]:
     """Delete *paths* for good, a folder with everything in it; ``(removed, failed)``.
 
     Only on the user's explicit word (the Recycle Bin could not take them).
-    Each file's sidecars go too (not counted).
+    Each file's sidecars go too (not counted). Reuse the original *guard*
+    so a retry cannot target a replacement made while the question was open.
     """
     paths = list(paths)
-    files = _files_only(paths)
+    files = _files_only(paths, guard)
     removed, failed = _apply_in_chunks(
-        paths, _remove_chunk, chunk_size, _ProgressReporter(len(paths), on_progress))
-    _sidecars_along(removed, files, _unlink_chunk, chunk_size)
-    return removed, failed
+        paths, _remove_chunk, chunk_size, _ProgressReporter(len(paths), on_progress), guard)
+    _sidecars_along(removed, files, _unlink_chunk, chunk_size, guard)
+    return _result(removed, failed, guard)
 
 
 class _BatchFileWorker(QThread):
@@ -276,7 +320,8 @@ class _BatchFileWorker(QThread):
     ``progress`` fires with ``(done, total)`` per chunk; ``finished_with``
     fires once with ``(succeeded_paths, failed_paths)`` — always, so the caller
     is never left waiting: an unexpected error in *operation* is logged with its
-    traceback and every one of *paths* is reported as failed.
+    traceback. An unguarded worker reports the whole input as failed. A
+    guarded worker rechecks which paths still qualify for a retry.
     """
 
     progress = Signal(int, int)
@@ -284,20 +329,26 @@ class _BatchFileWorker(QThread):
 
     def __init__(
         self,
-        operation: Callable[[ProgressCallback], tuple[list[str], list[str]]],
+        operation: Callable[..., tuple[list[str], list[str]]],
         paths: list[str],
         parent=None,
+        *, guard: DeletionGuard | None = None,
     ) -> None:
         super().__init__(parent)
         self._operation = operation
         self._paths = paths
+        self.guard = guard
 
     def run(self) -> None:
         try:
-            succeeded, failed = self._operation(self.progress.emit)
+            options = {"guard": self.guard} if self.guard is not None else {}
+            succeeded, failed = self._operation(self.progress.emit, **options)
         except Exception:  # noqa: BLE001 - worker boundary: the caller must still hear back
             logger.exception("Batch file operation failed")
             succeeded, failed = [], list(self._paths)
+            if self.guard is not None:
+                self.guard.prepare(failed)
+                failed = [path for path in failed if self.guard.allows(path)]
         for path in failed:
             logger.warning("Batch delete failed on: %s", path)
         self.finished_with.emit(succeeded, failed)
@@ -306,9 +357,11 @@ class _BatchFileWorker(QThread):
 class FileDeleteWorker(_BatchFileWorker):
     """Move *paths* to the OS trash off the GUI thread."""
 
-    def __init__(self, paths: Iterable[str], parent=None) -> None:
+    def __init__(self, paths: Iterable[str], parent=None, *,
+                 guard: DeletionGuard | None = None) -> None:
         snapshot = list(paths)
-        super().__init__(lambda report: trash_batch(snapshot, report), snapshot, parent)
+        super().__init__(lambda report, **kw: trash_batch(snapshot, report, **kw),
+                         snapshot, parent, guard=guard)
 
 
 class PermanentDeleteWorker(_BatchFileWorker):
@@ -318,9 +371,11 @@ class PermanentDeleteWorker(_BatchFileWorker):
     folder on a memory card or network share can take seconds to remove.
     """
 
-    def __init__(self, paths: Iterable[str], parent=None) -> None:
+    def __init__(self, paths: Iterable[str], parent=None, *,
+                 guard: DeletionGuard | None = None) -> None:
         snapshot = list(paths)
-        super().__init__(lambda report: delete_outright(snapshot, report), snapshot, parent)
+        super().__init__(lambda report, **kw: delete_outright(snapshot, report, **kw),
+                         snapshot, parent, guard=guard)
 
 
 class FilePurgeWorker(_BatchFileWorker):
@@ -331,9 +386,10 @@ class FilePurgeWorker(_BatchFileWorker):
         unlink_paths: Iterable[str],
         trash_paths: Iterable[str] = (),
         parent=None,
+        *, guard: DeletionGuard | None = None,
     ) -> None:
         to_unlink = list(unlink_paths)
         to_trash = list(trash_paths)
         super().__init__(
-            lambda report: purge_batch(to_unlink, to_trash, report),
-            to_unlink + to_trash, parent)
+            lambda report, **kw: purge_batch(to_unlink, to_trash, report, **kw),
+            to_unlink + to_trash, parent, guard=guard)

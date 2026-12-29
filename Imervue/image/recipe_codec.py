@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from copy import deepcopy
 from dataclasses import asdict, fields
 from typing import TYPE_CHECKING, Any
 
@@ -50,6 +51,11 @@ class RecipeCodec:
         # Saved before images loaded EXIF-upright: its geometry is sideways-based.
         kwargs.setdefault("exif_oriented", False)
         return cls(**kwargs)
+
+    @classmethod
+    def from_stored_dict(cls, data: dict[str, Any]) -> Recipe:
+        """Read an editable recipe without sharing nested values with the saved entry."""
+        return cls.from_dict(deepcopy(data))
 
     def recipe_hash(self) -> str:
         """Short stable hash of the recipe (empty string for identity).

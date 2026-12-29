@@ -96,15 +96,18 @@ class VideoPlayerOverlay(QWidget):
     duration_changed = Signal(int)
 
     def __init__(self, parent: QWidget | None = None, *,
-                 on_double_click: Callable[[], None] | None = None) -> None:
+                 on_double_click: Callable[[], None] | None = None,
+                 remember_preferences: bool = True, show_time: bool = True) -> None:
         super().__init__(parent)
         _no_focus(self)
         self.setAttribute(Qt.WidgetAttribute.WA_NoSystemBackground, True)
         self._on_double_click = on_double_click
         self._path: str | None = None
+        self._pending_seek: int | None = None
         self._frame: QImage | None = None
         self._error: str | None = None
         self._dragging = False
+        self._remember_preferences = remember_preferences
         self._prefs = VideoPlayerPrefs.from_dict(user_setting_dict.get(SETTINGS_KEY))
 
         self._audio = QAudioOutput(self)
@@ -113,6 +116,7 @@ class VideoPlayerOverlay(QWidget):
         self._player.setAudioOutput(self._audio)
         self._player.setVideoSink(self._sink)
         self._build_controls()
+        self._time_label.setVisible(show_time)
         self._connect_player()
         self._apply_prefs()
         if parent is not None:
@@ -138,7 +142,7 @@ class VideoPlayerOverlay(QWidget):
         self._seek_slider.setToolTip(_tr("video_seek", "Seek"))
         self._seek_slider.sliderPressed.connect(self._on_seek_pressed)
         self._seek_slider.sliderReleased.connect(self._on_seek_released)
-        self._seek_slider.sliderMoved.connect(self._player_set_position)
+        self._seek_slider.sliderMoved.connect(self.seek)
         self._time_label = QLabel(position_text(0, 0), bar)
         self._mute_button = _no_focus(QToolButton(bar))
         self._mute_button.clicked.connect(self.toggle_mute)
@@ -166,6 +170,8 @@ class VideoPlayerOverlay(QWidget):
         """Wire the media player's signals to the overlay."""
         player = self._player
         player.durationChanged.connect(self._on_duration)
+        player.seekableChanged.connect(self._try_seek)
+        player.mediaStatusChanged.connect(self._try_seek)
         player.positionChanged.connect(self._on_position)
         player.playbackStateChanged.connect(self._on_state)
         player.playbackRateChanged.connect(self._show_rate)
@@ -217,6 +223,7 @@ class VideoPlayerOverlay(QWidget):
 
     def open(self, path: str, *, autoplay: bool = True) -> None:
         """Load ``path`` and show the overlay; play it, or wait paused on its first frame."""
+        self._pending_seek = None
         self._path = path
         self._frame = None
         self._error = None
@@ -253,9 +260,19 @@ class VideoPlayerOverlay(QWidget):
         return int(self._player.duration()) if self.is_active else 0
 
     def seek(self, ms: int) -> None:
-        """Move the playhead to ``ms``, clamped to the video (no-op when nothing is loaded)."""
+        """Move to the latest requested time as soon as the active video is seekable."""
         if self.is_active:
-            self._player_set_position(clamp_position(ms, self._player.duration()))
+            self._pending_seek = ms
+            self._try_seek()
+
+    def _try_seek(self) -> None:
+        # Qt can deliver the duration before the seekable flag and LoadedMedia.
+        if self._pending_seek is None or not self._player.isSeekable() \
+                or self._player.mediaStatus() == QMediaPlayer.MediaStatus.LoadingMedia \
+                or self._player.duration() <= 0:
+            return
+        ms, self._pending_seek = self._pending_seek, None
+        self._player_set_position(clamp_position(ms, self._player.duration()))
 
     def current_frame(self) -> QImage | None:
         """The frame on screen, or None before the first one arrives."""
@@ -263,6 +280,7 @@ class VideoPlayerOverlay(QWidget):
 
     def stop(self) -> None:
         """Stop playback, release the file and hide the overlay."""
+        self._pending_seek = None
         self._player.stop()
         # An empty source closes the file, so it can be deleted or renamed.
         self._player.setSource(QUrl())
@@ -288,8 +306,8 @@ class VideoPlayerOverlay(QWidget):
     def seek_by(self, delta_ms: int) -> None:
         """Jump ``delta_ms`` forward (positive) or back (negative)."""
         if self.is_active:
-            self._player_set_position(seek_target(
-                self._player.position(), delta_ms, self._player.duration()))
+            current = self._pending_seek if self._pending_seek is not None else self.position_ms()
+            self.seek(seek_target(current, delta_ms, self.duration_ms()))
 
     def step_speed(self, steps: int) -> float:
         """Move the playback speed ``steps`` places along the offered rates; return it."""
@@ -336,10 +354,10 @@ class VideoPlayerOverlay(QWidget):
     # Player feedback
     # ------------------------------------------------------------------
     def _store(self, prefs: VideoPlayerPrefs) -> None:
-        """Remember ``prefs`` in the user settings (debounced save)."""
         self._prefs = prefs
-        user_setting_dict[SETTINGS_KEY] = prefs.to_dict()
-        schedule_save()
+        if self._remember_preferences:
+            user_setting_dict[SETTINGS_KEY] = prefs.to_dict()
+            schedule_save()
 
     def _emit_position(self, position_ms: int) -> None:
         self.position_changed.emit(int(position_ms))
@@ -356,11 +374,12 @@ class VideoPlayerOverlay(QWidget):
 
     def _on_seek_released(self) -> None:
         self._dragging = False
-        self._player_set_position(self._seek_slider.value())
+        self.seek(self._seek_slider.value())
 
     def _on_duration(self, duration_ms: int) -> None:
         self._seek_slider.setRange(0, max(0, int(duration_ms)))
         self._time_label.setText(position_text(self._player.position(), duration_ms))
+        self._try_seek()
 
     def _on_position(self, position_ms: int) -> None:
         if not self._dragging:

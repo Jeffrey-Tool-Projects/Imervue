@@ -15,7 +15,7 @@ import sys
 from collections.abc import Callable, Iterable, Mapping
 
 import shiboken6
-from PySide6.QtGui import QAction
+from PySide6.QtGui import QAction, Qt
 from PySide6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QAbstractSpinBox, QApplication, QComboBox,
     QGroupBox, QLabel, QLineEdit, QListWidget, QPlainTextEdit, QTabBar,
@@ -35,6 +35,45 @@ logger = logging.getLogger("Imervue.live_language")
 # only once the host has imported it, never import it just for a switch.
 _RIGORA_LANGUAGE_MODULE = "rigora.i18n.language_wrapper"
 _ENGLISH = "English"
+_FIRST_CUSTOM_ITEM = "imervueFirstCustomItem"
+
+
+def preserve_item_names(widget: QComboBox | QListWidget, *, first: int = 0) -> None:
+    """Keep user names from row *first* onward intact when switching languages."""
+    widget.setProperty(_FIRST_CUSTOM_ITEM, first)
+
+
+def _translated_rows(widget: QComboBox | QListWidget) -> range:
+    first = widget.property(_FIRST_CUSTOM_ITEM)
+    return range(widget.count() if first is None else min(first, widget.count()))
+
+
+def literal_text(text: str) -> str:
+    """Keep literal user text intact in messages and tooltips that infer rich text."""
+    if Qt.mightBeRichText(text):
+        return Qt.convertFromPlainText(text, Qt.WhiteSpaceMode.WhiteSpacePre)
+    return text
+
+
+class UserNameComboBox(QComboBox):
+    """Keep user names intact across language switches and expose elided names on hover."""
+
+    def __init__(self, *, first: int = 0) -> None:
+        super().__init__()
+        preserve_item_names(self, first=first)
+        self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.setMinimumContentsLength(10)
+        self.currentIndexChanged.connect(self.refresh_name_tip)
+
+    def name_tip(self) -> str:
+        """Return the full user name for the tooltip, or an empty string for a prompt."""
+        if self.currentIndex() < self.property(_FIRST_CUSTOM_ITEM):
+            return ""
+        return literal_text(self.currentText())
+
+    def refresh_name_tip(self) -> None:
+        """Update the tooltip to match the current selection."""
+        self.setToolTip(self.name_tip())
 
 
 def _language_wrappers() -> list:
@@ -139,10 +178,11 @@ def _retranslate_widget(widget: QWidget, lookup: Mapping[str, str]) -> int:
         return 0
     try:
         changed = (_swap(widget.windowTitle, widget.setWindowTitle, lookup)
-                   + _swap(widget.toolTip, widget.setToolTip, lookup)
                    + _swap(widget.statusTip, widget.setStatusTip, lookup)
                    + _swap(widget.whatsThis, widget.setWhatsThis, lookup)
                    + _swap(widget.accessibleName, widget.setAccessibleName, lookup))
+        if not isinstance(widget, UserNameComboBox) or widget.toolTip() != widget.name_tip():
+            changed += _swap(widget.toolTip, widget.setToolTip, lookup)
         for kind, handler in _TYPE_HANDLERS:
             if isinstance(widget, kind):
                 changed += handler(widget, lookup)
@@ -194,7 +234,7 @@ def _tool_box(box: QToolBox, lookup) -> int:
 
 def _combo_box(combo: QComboBox, lookup) -> int:
     changed = 0
-    for index in range(combo.count()):
+    for index in _translated_rows(combo):
         changed += _swap(lambda i=index: combo.itemText(i),
                          lambda text, i=index: combo.setItemText(i, text), lookup)
     return changed
@@ -222,7 +262,7 @@ def _tree_item(item: QTreeWidgetItem | None, lookup, columns: int) -> int:
 
 
 def _list_widget(view: QListWidget, lookup) -> int:
-    return sum(_item(view.item(row), lookup) for row in range(view.count()))
+    return sum(_item(view.item(row), lookup) for row in _translated_rows(view))
 
 
 def _tree_widget(view: QTreeWidget, lookup) -> int:

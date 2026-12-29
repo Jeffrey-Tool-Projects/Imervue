@@ -19,6 +19,7 @@ import logging
 from pathlib import Path
 
 from Imervue.image.exif_merge import read_exif
+from Imervue.image.file_times import local_datetime
 
 logger = logging.getLogger("Imervue.calendar_index")
 
@@ -86,7 +87,7 @@ def capture_datetime(path: str | Path) -> _dt.datetime:
         if dt is not None:
             return dt
     try:
-        return _dt.datetime.fromtimestamp(p.stat().st_mtime)
+        return local_datetime(p.stat().st_mtime) or UNKNOWN_DATETIME
     except OSError:
         return UNKNOWN_DATETIME
 

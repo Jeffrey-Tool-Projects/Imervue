@@ -3,6 +3,8 @@ Unit tests for ``Imervue.library.image_index``.
 """
 from __future__ import annotations
 
+import sqlite3
+
 import pytest
 
 from Imervue.library import image_index
@@ -312,6 +314,36 @@ class TestMovePaths:
         assert image_index.get_cull_state(new) == "pick"          # no rows there: moved
         assert image_index.tags_of_image(new) == ["trip/japan"]
 
+    def test_manual_relink_clears_only_moved_image_data(self):
+        first, second, new, known = "one.jpg", "two.jpg", "new.jpg", "known.jpg"
+        self._catalog(first)
+        self._catalog(second)
+        image_index.upsert_image(known, size=42, mtime=10, taken_at=8, width=7, height=6, phash=5)
+        target = image_index.get_image(known)
+        source = image_index.get_image(second)
+        image_index.move_paths({first: new, second: known}, keep_existing=True,
+                               invalidate_image_data=True)
+        assert self._rows(first) == (False, "", "unflagged", [])
+        assert self._rows(new) == (True, "print this", "pick", ["trip/japan"])
+        assert image_index.get_image(new)["phash"] is None
+        assert image_index.get_image(known) == target
+        assert image_index.get_image(second) == source
+        assert self._rows(known) == self._rows(new)
+
+    def test_failed_relink_rolls_back_image_data_and_saved_rows(self):
+        old, new = "old.jpg", "new.jpg"
+        self._catalog(old)
+        before = image_index.get_image(old)
+        image_index.conn().execute(
+            "CREATE TEMP TRIGGER reject_tag_move BEFORE UPDATE ON image_tags "
+            "BEGIN SELECT RAISE(ABORT, 'tag move failed'); END"
+        )
+        with pytest.raises(sqlite3.IntegrityError, match="tag move failed"):
+            image_index.move_paths({old: new}, keep_existing=True, invalidate_image_data=True)
+        assert image_index.get_image(old) == before
+        assert self._rows(old) == (True, "print this", "pick", ["trip/japan"])
+        assert self._rows(new) == (False, "", "unflagged", [])
+
     @pytest.mark.parametrize("order", [("b", "a"), ("a", "b")])
     def test_a_chain_moves_each_row_once(self, tmp_path, order):
         a, b, c = (str(tmp_path / f"{n}.jpg") for n in "abc")
@@ -321,10 +353,11 @@ class TestMovePaths:
         image_index.move_paths(dict(steps[k] for k in order))
         assert (image_index.get_note(b), image_index.get_note(c)) == ("A", "B")
 
-    def test_no_library_means_no_database_is_created(self, tmp_path):
+    @pytest.mark.parametrize("relink", [False, True])
+    def test_no_library_means_no_database_is_created(self, tmp_path, relink):
         image_index.close()
         image_index.set_db_path(tmp_path / "never" / "library.db")
-        image_index.move_paths({"a": "b"})
+        image_index.move_paths({"a": "b"}, keep_existing=relink, invalidate_image_data=relink)
         assert image_index.stored_paths() == []
         assert not (tmp_path / "never").exists()
 

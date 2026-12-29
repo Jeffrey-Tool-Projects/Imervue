@@ -722,7 +722,24 @@ class TestFileActions:
         finally:
             dlg.deleteLater()
 
+    @pytest.mark.parametrize(("command", "suffix"), [
+        ("_save_as", ".png"), ("_save_project", ".imervue_annot.json")])
+    def test_decline_a_name_collision_after_adding_a_suffix(
+            self, qapp, base_pil, tmp_path, monkeypatch, command, suffix):
+        from PySide6.QtWidgets import QMessageBox
+        self._save_to(monkeypatch, tmp_path / "edited")
+        target = tmp_path / f"edited{suffix}"
+        target.write_bytes(b"original")
+        monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.No)
+        dlg = self._dialog(base_pil)
+        try:
+            getattr(dlg, command)()
+            assert target.read_bytes() == b"original"
+        finally:
+            dlg.deleteLater()
+
     @pytest.mark.parametrize("chosen, written", [("proj.json", "proj.json"),
+                                                 ("proj.JSON", "proj.JSON"),
                                                  ("proj", "proj.imervue_annot.json")])
     def test_save_project(self, qapp, base_pil, tmp_path, monkeypatch, chosen, written):
         from Imervue.gui.annotation_models import AnnotationProject

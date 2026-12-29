@@ -13,9 +13,10 @@ from pathlib import Path
 
 from PIL import Image
 
+from Imervue.gui.develop_annotation_drafts import annotation_signature
 from Imervue.image.in_place_save import can_rewrite_in_place, save_over_source
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
-from Imervue.image.recipe import Recipe
+from Imervue.image.recipe import Recipe, file_identity
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 # The "Don't ask again" key of the confirmation before writing over the original.
@@ -64,6 +65,13 @@ class DevelopCanvasSaveMixin:
             return False
         return True
 
+    def _can_edit_source(self, path: str, canvas) -> bool:
+        if (self._canvas is canvas and self._path == self._canvas_source_path == path
+                and self._bound_master and file_identity(path) == self._bound_master):
+            return True
+        self._show_save_failure(path)
+        return False
+
     def _apply_crop(self) -> None:
         """Crop through the recipe: the photo on disk is left as it is.
 
@@ -74,6 +82,9 @@ class DevelopCanvasSaveMixin:
         """
         if self._canvas is None or self._canvas_source_path is None:
             return
+        path, canvas = self._canvas_source_path, self._canvas
+        if not self._can_edit_source(path, canvas):
+            return
         # The rectangle is in the canvas's pixels: they must be full size, not
         # the reduced drag preview, to map onto the photo.
         if not self._ensure_full_canvas():
@@ -83,11 +94,13 @@ class DevelopCanvasSaveMixin:
             return
         if crop_rect[2] < 2 or crop_rect[3] < 2:
             return
+        if not self._can_edit_source(path, canvas):
+            return
         recipe = Recipe.from_dict(self._current.to_dict())
         recipe.crop = composed_crop(recipe.crop, crop_rect)
         self._canvas.clear_crop()
         # The crop moves every pixel: annotations drawn before it no longer fit.
-        self._forget_annotations(self._canvas_source_path)
+        self._forget_annotations(path)
         self._current = recipe
         self._commit_recipe()
         self._refresh_canvas_base()
@@ -117,18 +130,28 @@ class DevelopCanvasSaveMixin:
         """Bake annotations into the image and save back to the source file."""
         if self._canvas is None or self._canvas_source_path is None:
             return
+        path, canvas = self._canvas_source_path, self._canvas
+        if not self._can_edit_source(path, canvas):
+            return
         if not self._ensure_full_canvas():
             return
         from Imervue.gui.annotation_models import bake
 
-        path = self._canvas_source_path
-        img = bake(self._canvas.get_base_pil(), self._canvas.get_annotations())
+        annotations = canvas.get_annotations()
+        img = bake(canvas.get_base_pil(), annotations)
         if not can_rewrite_in_place(path):
             # RAW, HEIC, animated or multi-page: a save over it would destroy
             # it, so the annotated image goes to a new file instead.
             self._save_annotation_copy(path, img)
             return
+        signature = annotation_signature(annotations)
+        recipe = Recipe.from_stored_dict(self._current.to_dict())
         if not self._confirm_overwrite(path):
+            return
+        if not self._can_edit_source(path, canvas):
+            return
+        if self._current != recipe or annotation_signature(self._canvas_annotations()) != signature:
+            self._show_save_failure(path)
             return
         if not self._write_over_source(path, img):
             self._show_save_failure(path)
@@ -144,6 +167,8 @@ class DevelopCanvasSaveMixin:
         from Imervue.gui.annotation_file_actions import ask_save_as_path, write_annotated
         from Imervue.gui.develop_save_controls import is_source_destination
 
+        key = (source_path, self._bound_master)
+        signature = annotation_signature(self._canvas_annotations())
         target = ask_save_as_path(self, source_path)
         if not target:
             return
@@ -159,5 +184,5 @@ class DevelopCanvasSaveMixin:
             logger.exception("Failed to save the annotated copy to %s", target)
             self._show_save_failure(target)
             return
-        self._mark_annotations_saved(source_path)
+        self._mark_annotations_saved(key, signature)
         self._show_save_result(target)

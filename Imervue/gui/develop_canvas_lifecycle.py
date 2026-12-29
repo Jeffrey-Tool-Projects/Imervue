@@ -87,8 +87,8 @@ class DevelopCanvasLifecycleMixin:
             self._destroy_canvas()
             return
 
-        # Tear down old canvas completely before creating a new one
-        self._cleanup_old_canvas()
+        if self._canvas is not None:
+            self._cleanup_old_canvas()
 
         self._canvas = AnnotationCanvas(
             img, self._canvas_undo_stack, full_base_resolver=self._ensure_full_canvas,

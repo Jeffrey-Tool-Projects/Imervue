@@ -4,61 +4,86 @@ from __future__ import annotations
 
 from functools import partial
 from pathlib import Path
-from Imervue.gui.file_tree_paths import _partition_delete_batch
-from Imervue.gui.file_tree_trash import _TrashRequest
+from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
+from Imervue.gui.file_tree_feedback import toast
+from Imervue.gui.file_tree_paths import _delete_candidates, _delete_key, _partition_delete_batch
+from Imervue.gui.file_tree_trash import _TrashRequest, defer_trash_dispatch
+from Imervue.multi_language.language_wrapper import language_wrapper
+
+
+def _eligible_paths(self, paths: list[str], held: list[str]) -> list[str]:
+    if getattr(self, "_trash_closing", False):
+        return []
+    viewer = self._main_window.viewer
+    pending = pending_deleted_paths(getattr(viewer, "undo_stack", None) or [])
+    blocked = {_delete_key(p) for p in pending}
+    blocked.update(getattr(self, "_trash_keys", ()))
+    return _delete_candidates(paths, blocked, held=held)
 
 
 def _delete_paths(self, paths: list[str]) -> None:
-    """Send every existing path in *paths* to the trash.
-
-    For a single path this defers to ``_delete_path`` so the existing
-    per-file toast is preserved; for a batch the individual toasts are
-    suppressed and replaced with one summary so the user isn't spammed.
-    Every batch runs its OS-trash calls on a background worker, in
-    grouped shell operations — one ``send2trash`` call costs ~0.27 s
-    regardless of how few files it carries, so even a handful deleted
-    one at a time stalls the GUI for seconds.
-    """
-    existing = [p for p in paths if Path(p).exists()]
-    if not existing:
-        return
-    if len(existing) == 1:
-        self._delete_path(existing[0])
-        return
-    self._delete_batch_async(existing)
+    """Group every eligible target into one request with a single toast."""
+    if len(paths) == 1:
+        self._delete_path(paths[0])
+    elif paths:
+        self._delete_batch_async(paths)
 
 
-def _delete_batch_async(self, existing: list[str]) -> None:
+def _delete_batch_async(self, paths: list[str]) -> None:
     """Batch delete: soft-delete in memory, trash on a worker."""
+    held = []
+    existing = _eligible_paths(self, paths, held)
+    if len(existing) == 1:
+        _delete_one(self, existing[0])
+    elif existing:
+        _delete_many(self, existing)
+    if held and not getattr(self, "_trash_closing", False):
+        toast(self, "warning", lambda: language_wrapper.language_word_dict.get(
+            "tree_held_folders",
+            "Kept {count} folder(s). Finish or undo deletions inside before deleting the folders.",
+        ).format(count=len(held)))
+
+
+def _delete_many(self, existing: list[str]) -> None:
     viewer = self._main_window.viewer
-    in_list, folders, loose = _partition_delete_batch(existing, viewer.model.images)
-    if in_list:
-        self._batch_delete_from_viewer_list(in_list, viewer)
-    if folders:
-        for folder in folders:
-            self._soft_delete_folder(folder, notify=False, refresh=False)
-        # One re-sync for the whole batch. refresh_pending_hidden costs
-        # a model lookup per pending path, so refreshing inside the loop
-        # is quadratic and stalls the tree on a large folder selection.
-        self.refresh_pending_hidden()
-    if not loose:
-        self._notify_deleted_batch(len(existing))
-        return
-    self._trash_in_background(
-        _TrashRequest(
-            tuple(loose),
-            partial(self._notify_batch_result, len(existing) - len(loose)),
-        )
+    in_list, folders, loose = _partition_delete_batch(
+        existing, viewer.model.images, getattr(viewer, "_unfiltered_images", None) or (),
     )
+    already_removed = len(existing) - len(loose)
+
+    def completed(done: list[str]) -> None:
+        if already_removed or done:
+            self._notify_batch_result(already_removed, done)
+
+    with defer_trash_dispatch(self):
+        if loose:
+            self._trash_in_background(_TrashRequest(tuple(loose), completed))
+        if in_list:
+            self._batch_delete_from_viewer_list(in_list, viewer)
+        if getattr(self, "_trash_closing", False):
+            return
+        if folders:
+            for folder in folders:
+                self._soft_delete_folder(folder, notify=False, refresh=False)
+            # One model re-sync for the entire batch avoids quadratic work.
+            self.refresh_pending_hidden()
+        if not loose and not getattr(self, "_trash_closing", False):
+            self._notify_deleted_batch(len(existing))
 
 
-def _delete_path(self, path: str):
-    if not Path(path).exists():
-        return
+def _delete_path(self, path: str) -> None:
+    """The single-file context menu follows the same checks as Delete."""
+    self._delete_batch_async([path])
+
+
+def _delete_one(self, path: str) -> None:
     viewer = self._main_window.viewer
     images = viewer.model.images
-    if Path(path).is_file() and path in images:
-        self._delete_from_viewer_list(path, viewer, images)
+    in_list, _, _ = _partition_delete_batch(
+        [path], images, getattr(viewer, "_unfiltered_images", None) or (),
+    )
+    if in_list:
+        self._delete_from_viewer_list(in_list[0], viewer, images)
     else:
         self._delete_external(path)
 

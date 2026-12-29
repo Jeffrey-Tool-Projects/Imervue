@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import io
 import math
-from collections.abc import Iterator, Sequence
+from bisect import bisect_right
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import asdict, dataclass
+from itertools import chain, tee
 from typing import Any
 
 import numpy as np
@@ -29,9 +31,9 @@ from Imervue.video_edit.project import (
 
 __all__ = [
     "EXTENSIONS", "FORMATS", "FORMAT_GIF", "FORMAT_MP4", "FORMAT_WEBM", "PACES", "PACE_EVEN",
-    "PACE_PAINTED", "QUALITIES", "FrameMaker", "TimelapseSettings", "default_length",
-    "encode_command", "entry_shares", "estimated_bytes", "gif_palette", "output_size", "plan_stops",
-    "rates_for", "video_frames",
+    "PACE_PAINTED", "QUALITIES", "FrameMaker", "PreviewClip", "TimelapseSettings", "default_length",
+    "encode_command", "entry_shares", "estimated_bytes", "gif_palette", "make_preview",
+    "output_size", "plan_stops", "rates_for", "video_frames",
 ]
 
 FORMATS = (FORMAT_MP4, FORMAT_WEBM, FORMAT_GIF)
@@ -55,12 +57,17 @@ _GIF_COLORS = 256
 _PALETTE_SIDE = 16
 _PALETTE_SAMPLES = 6
 _SAMPLE_SIDE = 512
+_PLAN_BATCH = 4096
+_PREVIEW_SIDE = 384
+_PREVIEW_FRAMES = 60
 # What makes the size of a video: whole pictures this many frames apart (the encoders'
 # own habit; a GIF has one), by quality and beside a good JPEG, and the changes between
 # them, beside their lossless pieces. Measured with real exports.
 _FRAMES_PER_PICTURE = {FORMAT_MP4: 250, FORMAT_WEBM: 128}
 _PICTURE_SHARE = {"high": 1.3, "medium": 1.0, "low": 0.6}
 _GIF_PICTURE_SHARE = 2.5
+# ffmpeg still writes a one-pixel image and a delay for an unchanged frame.
+_GIF_FRAME_BYTES = 25
 _CHANGE_SHARE = 0.5
 # Without the tags players guess, and SD sizes come out in other colours than HD.
 _TO_YUV = ("scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,"
@@ -150,14 +157,26 @@ def plan_stops(shares: Sequence[float], frames: int) -> np.ndarray:
     The first frame is the starting canvas and the last the finished one; in
     between every frame adds the same amount of *shares* (:func:`entry_shares`).
     """
+    return next(_stop_batches(shares, frames, max(1, frames)), np.empty(0, dtype=np.int32))
+
+
+def _stop_batches(shares: Sequence[float], frames: int, batch: int,
+                  samples: tuple[int, ...] | None = None) -> Iterator[np.ndarray]:
     if not shares:
-        return np.empty(0, dtype=np.int32)
+        return
     drawn = np.cumsum(np.asarray(shares, dtype=np.float64))
     drawn -= drawn[0]
-    due = np.linspace(0.0, float(drawn[-1]), max(1, frames))
-    stops = np.searchsorted(drawn, due, side="right").astype(np.int32)
-    stops[-1] = len(shares)
-    return stops
+    frames = max(1, frames)
+    step = float(drawn[-1]) / max(1, frames - 1)
+    count = frames if samples is None else len(samples)
+    for start in range(0, count, batch):
+        end = min(start + batch, count)
+        indices = (np.arange(start, end, dtype=np.float64) if samples is None
+                   else np.asarray(samples[start:end], dtype=np.float64))
+        stops = np.searchsorted(drawn, indices * step, side="right").astype(np.int32)
+        if end == count:
+            stops[-1] = len(shares)
+        yield stops
 
 
 def estimated_bytes(store: TimelapseStore, settings: TimelapseSettings) -> int:
@@ -165,16 +184,19 @@ def estimated_bytes(store: TimelapseStore, settings: TimelapseSettings) -> int:
     canvas = store.canvas_size
     width, height = output_size(canvas, settings.side)
     pixels = width * height
+    overhead = 0
     if settings.fmt == FORMAT_GIF:
         pictures, share = 1, _GIF_PICTURE_SHARE
+        overhead = settings.frames * _GIF_FRAME_BYTES
     else:
         pictures = 1 + settings.frames // _FRAMES_PER_PICTURE[settings.fmt]
         share = _PICTURE_SHARE[settings.quality]
     picture = pixels * store.detail * share
-    scale = _CHANGE_SHARE * pixels / (canvas[0] * canvas[1])
-    between = sum(min(change.size * scale, picture) for change in store.changes[1:])
+    area = canvas[0] * canvas[1]
+    limit = area * store.detail * share / _CHANGE_SHARE
+    between = store.change_bytes(limit) * _CHANGE_SHARE * pixels / area
     # Changes that share a frame cover each other.
-    return round(pictures * picture + min(between, settings.drawing_frames * picture))
+    return overhead + round(pictures * picture + min(between, settings.drawing_frames * picture))
 
 
 class FrameMaker:
@@ -221,26 +243,69 @@ def _draw_ring(picture: Image.Image, brush: BrushMark, offset: tuple[int, int],
         draw.ellipse((cx - reach, cy - reach, cx + reach, cy + reach), outline=colour)
 
 
-def video_frames(store: TimelapseStore, settings: TimelapseSettings) -> Iterator[bytes]:
+def video_frames(store: TimelapseStore, settings: TimelapseSettings, *,
+                 cancelled: Callable[[], bool] | None = None) -> Iterator[bytes]:
     """Every frame of the video in order, the finished picture held at the end."""
-    stops = plan_stops(entry_shares(store.changes, settings.pace), settings.drawing_frames)
-    if not stops.size:
+    if not store.changes:
         return
-    canvas_size = store.canvas_size
-    maker = FrameMaker(output_size(canvas_size, settings.side), canvas_size)
+    size = output_size(store.canvas_size, settings.side)
+    yield from _render_frames(store, settings, size, cancelled)
+
+
+@dataclass(frozen=True)
+class PreviewClip:
+    """Small RGB frames indexed by their positions in the exported video."""
+
+    size: tuple[int, int]
+    positions: tuple[int, ...]
+    frames: tuple[bytes, ...]
+
+    def frame_at(self, index: int) -> bytes:
+        """The latest available sample at or before the requested frame."""
+        return self.frames[max(0, bisect_right(self.positions, index) - 1)]
+
+
+def make_preview(store: TimelapseStore, settings: TimelapseSettings, *,
+                 progress: Callable[[int, int], None] | None = None,
+                 cancelled: Callable[[], bool] | None = None) -> PreviewClip | None:
+    """Sample the drawing from start to finish and keep one clean frame for the hold."""
+    if not store.changes:
+        return None
+    size = output_size(output_size(store.canvas_size, settings.side), _PREVIEW_SIDE)
+    drawing = settings.drawing_frames
+    count = min(drawing, _PREVIEW_FRAMES)
+    samples = tuple(round(i * (drawing - 1) / (count - 1)) for i in range(count))
+    positions = samples + (drawing,) if settings.frames > drawing else samples
+    frames = []
+    for frame in _render_frames(store, settings, size, cancelled, samples):
+        frames.append(frame)
+        if progress:
+            progress(len(frames), len(positions))
+    return PreviewClip(size, positions, tuple(frames))
+
+
+def _render_frames(store: TimelapseStore, settings: TimelapseSettings, size: tuple[int, int],
+                   cancelled: Callable[[], bool] | None,
+                   samples: tuple[int, ...] | None = None) -> Iterator[bytes]:
+    shares = entry_shares(store.changes, settings.pace)
+    batches = _stop_batches(shares, settings.drawing_frames, _PLAN_BATCH, samples)
+    stops, replay_stops = tee(chain.from_iterable(batches))
+    maker = FrameMaker(size, store.canvas_size)
     data, shown = b"", 0
-    for stop, canvas in zip(stops, store.replay(stops), strict=True):
+    canvases = store.replay(replay_stops, cancelled=cancelled)
+    for stop, canvas in zip(stops, canvases, strict=True):
         if stop != shown:
             brush = store.changes[stop - 1].brush if settings.show_brush else None
             data, shown = maker.frame(canvas, brush), stop
         yield data
-    if settings.show_brush:
+    hold = settings.frames - settings.drawing_frames
+    if hold and settings.show_brush:
         data = maker.frame(canvas)
-    for _ in range(settings.frames - settings.drawing_frames):
+    for _ in range(hold if samples is None else min(hold, 1)):
         yield data
 
 
-def gif_palette(store: TimelapseStore) -> bytes:
+def gif_palette(store: TimelapseStore, *, cancelled: Callable[[], bool] | None = None) -> bytes:
     """A 16x16 PNG of the colours the recording needs, taken from moments across it.
 
     ffmpeg can choose a palette itself, but only by holding every frame of the
@@ -250,7 +315,7 @@ def gif_palette(store: TimelapseStore) -> bytes:
     stops = sorted({max(1, round(count * (i + 1) / _PALETTE_SAMPLES))
                     for i in range(_PALETTE_SAMPLES)})
     samples = []
-    for canvas in store.replay(stops):
+    for canvas in store.replay(stops, cancelled=cancelled):
         step = max(1, math.ceil(max(canvas.shape[:2]) / _SAMPLE_SIDE))
         samples.append(canvas[::step, ::step].reshape(-1, 3).copy())
     pixels = np.concatenate(samples)

@@ -4,6 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import ANY, Mock
 
 import numpy as np
 import pytest
@@ -52,7 +53,14 @@ def _record(worker):
     return log
 
 
-def test_worker_decodes_through_the_patchable_loader_name(qapp, monkeypatch):
+@pytest.mark.parametrize("options", [{}, {"recipe": None}, {"recipe": "r"}])
+def test_worker_decodes_through_the_patchable_loader_name(qapp, monkeypatch, tmp_path, options):
+    from Imervue.gpu_image_view.tile_loader_offline import file_signature
+    from Imervue.image.recipe_store import recipe_store
+
+    source = tmp_path / "a.png"
+    source.write_bytes(b"image")
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p: pytest.fail("unexpected lookup"))
     calls = []
 
     def fake_load(path, thumbnail, recipe):
@@ -60,12 +68,78 @@ def test_worker_decodes_through_the_patchable_loader_name(qapp, monkeypatch):
         return np.zeros((4, 4, 4), dtype=np.uint8)
 
     monkeypatch.setattr(image_loader, "load_image_file", fake_load)
-    worker = image_loader.LoadDeepZoomWorker("a.png", recipe="r", preview=True)
+    worker = image_loader.LoadDeepZoomWorker(str(source), preview=True, **options)
     log = _record(worker)
     worker.run()
-    assert calls == [("a.png", True, "r")]
-    assert log == [("finished", "a.png"), ("completed", True, "")]
+    assert calls == [(str(source), True, options.get("recipe"))]
+    assert worker.source_signature == file_signature(str(source))
+    assert log == [("finished", str(source)), ("completed", True, "")]
     assert worker.completed.is_set()
+
+
+@pytest.mark.parametrize("outcome", [
+    "changed", "appeared", "vanished", "size", "mtime", "unstable", "over_budget",
+])
+def test_changed_source_requires_fresh_recipe_and_admission(qapp, monkeypatch, outcome):
+    from Imervue.gpu_image_view.images import image_loader_deep_zoom
+    from Imervue.gpu_image_view.tile_loader_offline import file_signature
+    from Imervue.image.recipe import Recipe
+    from Imervue.image.recipe_store import recipe_store
+
+    old = SimpleNamespace(st_size=5, st_mtime_ns=10, st_dev=0, st_ino=1)
+    current = SimpleNamespace(st_size=5, st_mtime_ns=10, st_dev=0, st_ino=2)
+    if outcome in ("size", "mtime"):
+        old.st_ino = 0
+        if outcome == "size":
+            old.st_size = 6
+        else:
+            old.st_mtime_ns = 11
+    edited = Recipe(exposure=0.5)
+    observed = None if outcome == "appeared" else old
+    lookup = Mock(side_effect=[(None, observed), (edited, old if outcome == "unstable" else current)])
+    monkeypatch.setattr(recipe_store, "get_for_decode", lookup)
+    stat = Mock(side_effect=[FileNotFoundError() if outcome == "vanished" else current, current])
+    monkeypatch.setattr(image_loader_deep_zoom, "os", SimpleNamespace(stat=stat))
+    estimate = Mock(side_effect=lambda _path, recipe: 10 if recipe is None else 60)
+    monkeypatch.setattr(ram_budget, "decode_reservation", estimate)
+    decode = Mock(return_value=np.zeros((2, 2, 4), dtype=np.uint8))
+    monkeypatch.setattr(image_loader, "load_image_file", decode)
+    budget = ram_budget.RamBudget(40 if outcome == "over_budget" else 100)
+    worker = image_loader.LoadDeepZoomWorker("a.png", memory_budget=budget, load_stored_recipe=True)
+    log = _record(worker)
+    worker.run()
+    assert lookup.call_count == 2
+    assert [c.args[1] for c in estimate.call_args_list] == [None, edited]
+    if outcome not in ("unstable", "over_budget"):
+        decode.assert_called_once_with("a.png", thumbnail=False, recipe=edited)
+        assert worker.source_signature == file_signature("a.png", current)
+        assert log == [("completed", True, "")]
+        budget.release(worker)
+    else:
+        assert not decode.called and log[-1][:2] == ("completed", False)
+        assert bool(log[-1][2]) is (outcome == "unstable")
+    assert budget.used_bytes == 0
+
+
+@pytest.mark.parametrize("weak", ["lookup", "decode"])
+def test_worker_keeps_the_stronger_source_on_an_agreeing_read(qapp, monkeypatch, weak):
+    from Imervue.gpu_image_view.images import image_loader_deep_zoom
+    from Imervue.image.recipe_store import recipe_store
+
+    strong = SimpleNamespace(st_size=5, st_mtime_ns=10, st_dev=0, st_ino=1)
+    unknown = SimpleNamespace(st_size=5, st_mtime_ns=10, st_dev=0, st_ino=0)
+    lookup = Mock(return_value=(None, unknown if weak == "lookup" else strong))
+    current = unknown if weak == "decode" else strong
+    monkeypatch.setattr(recipe_store, "get_for_decode", lookup)
+    monkeypatch.setattr(image_loader_deep_zoom, "os", SimpleNamespace(stat=lambda _p: current))
+    monkeypatch.setattr(image_loader, "load_image_file",
+                        lambda *_a, **_kw: np.zeros((2, 2, 4), dtype=np.uint8))
+    worker = image_loader.LoadDeepZoomWorker("a.png", load_stored_recipe=True)
+    delivered = []
+    worker.signals.finished.connect(lambda result, _p: delivered.append(result.source_signature))
+    worker.run()
+    assert delivered == [(5, 10, ".png", (0, 1))]
+    lookup.assert_called_once_with("a.png", on_identity=ANY)
 
 
 def test_aborted_worker_never_decodes_and_completes_empty(qapp, monkeypatch):

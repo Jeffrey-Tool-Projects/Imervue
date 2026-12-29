@@ -4,8 +4,9 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from PySide6.QtWidgets import QFileDialog, QMessageBox
+from PySide6.QtWidgets import QFileDialog
 
+from Imervue.gui.dialog_rows import may_replace
 from Imervue.gui.file_filters import image_filter, translated_filter
 from Imervue.image.formats import COMMON_RASTER_EXTENSIONS
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
@@ -96,19 +97,7 @@ class DocumentFiles:
     def append_suffix(self, path: str, suffix: str) -> str:
         """Qt only confirms replacement of the exact path returned by the dialog."""
         target = native_path(path) if suffix == document_io.FILE_EXTENSION else path + suffix
-        if Path(target).exists():
-            lang = language_wrapper.language_word_dict
-            answer = QMessageBox.question(
-                self.workspace, lang.get("export_replace_title", "Replace file?"),
-                lang.get("export_replace", "“{name}” already exists. Replace it?").format(
-                    name=Path(target).name,
-                ),
-                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-                QMessageBox.StandardButton.No,
-            )
-            if answer != QMessageBox.StandardButton.Yes:
-                return ""
-        return target
+        return target if may_replace(self.workspace, target, None) else ""
 
     def _pick_target(self, canvas, save_as, native_only) -> str:
         lang = language_wrapper.language_word_dict

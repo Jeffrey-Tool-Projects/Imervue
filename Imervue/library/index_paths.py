@@ -21,14 +21,18 @@ _MOVING = "\u0001moving\u0001"
 
 
 def _move_rows(c: sqlite3.Connection, table: str, pairs: dict[str, str], *,
-               keep_existing: bool) -> None:
+               keep_existing: bool, invalidate_image_data: bool = False) -> None:
+    assignments = "path = ?"
+    if table == "images" and invalidate_image_data:
+        assignments += (", size = NULL, mtime = NULL, width = NULL, height = NULL,"
+                        " phash = NULL, taken_at = NULL, indexed_at = NULL")
+    stage = f"UPDATE {table} SET {assignments} WHERE path = ?"  # noqa: S608  # nosec B608  # fixed fields, table from _PATH_TABLES
     for old, new in pairs.items():
         if keep_existing and c.execute(
                 f"SELECT 1 FROM {table} WHERE path = ? LIMIT 1",  # noqa: S608  # nosec B608  # table from _PATH_TABLES
                 (new,)).fetchone():
             continue
-        c.execute(f"UPDATE {table} SET path = ? WHERE path = ?",  # noqa: S608  # nosec B608  # table from _PATH_TABLES
-                  (_MOVING + new, old))
+        c.execute(stage, (_MOVING + new, old))
     if not keep_existing:        # rows of a file that used to live at a new path
         c.executemany(f"DELETE FROM {table} WHERE path = ?",  # noqa: S608  # nosec B608  # table from _PATH_TABLES
                       [(new,) for new in pairs.values() if new not in pairs])
@@ -36,23 +40,27 @@ def _move_rows(c: sqlite3.Connection, table: str, pairs: dict[str, str], *,
               (len(_MOVING) + 1, len(_MOVING), _MOVING))
 
 
-def move_paths(mapping: Mapping[str, str], *, keep_existing: bool = False) -> None:
+def move_paths(mapping: Mapping[str, str], *, keep_existing: bool = False,
+               invalidate_image_data: bool = False) -> None:
     """Re-key each old path's rows to its new path: index entry, note, cull state and tags.
 
     For files Imervue renamed or moved, so a new path had no file of its own
     a moment ago: rows found under one belonged to a file that used to live
     there and are dropped. With *keep_existing* (relinking missing files) a
     table that already has rows for a new path keeps them and leaves the old
-    rows alone. All in one transaction; nothing happens when the library was
-    never opened (no DB file is created for it).
+    rows alone. When a replacement may have different content, *invalidate_image_data*
+    clears file-derived fields only on moved rows so a scan reads the new file
+    even if its size and mtime match. All in one transaction; nothing happens
+    when the library was never opened (no DB file is created for it).
     """
     pairs = {str(old): str(new) for old, new in mapping.items() if str(old) != str(new)}
-    if not pairs or not library_exists():
+    if not pairs or not library_exists(for_write=True):
         return
     with write_batch():
         c = db.conn()
         for table in _PATH_TABLES:
-            _move_rows(c, table, pairs, keep_existing=keep_existing)
+            _move_rows(c, table, pairs, keep_existing=keep_existing,
+                       invalidate_image_data=invalidate_image_data)
         c.executemany(
             "UPDATE images SET parent = ?, name = ?, ext = ? WHERE path = ?",
             [(str(Path(new).parent), Path(new).name, Path(new).suffix.lower().lstrip("."), new)

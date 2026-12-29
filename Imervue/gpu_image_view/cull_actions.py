@@ -27,18 +27,15 @@ _CULL_FALLBACKS = {
 def resolve_cull_targets(view: GPUImageView) -> list[str]:
     """Resolve the image path(s) a label / cull / rating action should affect.
 
-    Priority: multi-selected tiles → deep-zoom image → the tile the arrow
-    keys are on (while its focus ring shows: moving the mouse hides it) →
-    hovered tile.
+    On the wall, prefer the selection, then the visible keyboard ring, then
+    the hovered tile. A retained deep-zoom image can be behind the wall.
     """
-    if view.tile_grid_mode and view.tile_selection_mode and view.selected_tiles:
-        return list(view.selected_tiles)
-    if view.deep_zoom:
-        images = view.model.images
-        if images and 0 <= view.current_index < len(images):
-            return [images[view.current_index]]
     if not view.tile_grid_mode:
+        if view.deep_zoom and 0 <= view.current_index < len(view.model.images):
+            return [view.model.images[view.current_index]]
         return []
+    if view.tile_selection_mode and view.selected_tiles:
+        return list(view.selected_tiles)
     images = view.model.images
     focus = getattr(view, "focused_tile_index", NO_FOCUS)
     if focus_ring_active(getattr(view, "focus_ring_visible", False), focus, len(images)):
@@ -80,8 +77,7 @@ def apply_color_label(view: GPUImageView, color: str, targets: list[str] | None 
 def apply_cull_state(view: GPUImageView, state: str, targets: list[str] | None = None) -> None:
     """Apply a cull ``state`` to *targets*, by default the currently-active target(s).
 
-    Mirrors :func:`apply_color_label` resolution order: multi-selected tiles
-    → deep-zoom image → hovered tile.
+    Uses the same targets as :func:`apply_color_label`.
     """
     from Imervue.library import image_index
 

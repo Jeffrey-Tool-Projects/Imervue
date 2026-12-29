@@ -14,17 +14,22 @@ the list view or another tab was in front.
 """
 from __future__ import annotations
 
+import html
 import logging
+import re
 from collections.abc import Callable
 
 from PySide6.QtCore import QEasingCurve, QEvent, QObject, QPropertyAnimation, QRect, Qt, QTimer
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
+    QBoxLayout,
     QFrame,
     QGraphicsOpacityEffect,
     QHBoxLayout,
     QLabel,
     QMainWindow,
     QPushButton,
+    QSizePolicy,
     QWidget,
 )
 
@@ -39,6 +44,8 @@ DURATIONS_MS = {"info": 2500, "success": 2500, "warning": 4000, "error": 6000}
 ACTION_EXTRA_MS = 3000
 _MARGIN = 16
 _GAP = 6
+# Bound the shaping work on every resize, even for a pasted diagnostic.
+_LAYOUT_CHARS = 4096
 
 # Dark in every theme, and close to solid: what lies underneath must not show through the text.
 _BACKGROUND = {
@@ -72,6 +79,38 @@ def stack_positions(anchor: QRect, heights: list[int], width: int) -> list[tuple
     return list(reversed(positions))
 
 
+def _fit_message(text: str, metrics: QFontMetrics, width: int, height: int) -> str:
+    """Wrap first, then shorten unbreakable words and, if necessary, the message."""
+    if len(text) > _LAYOUT_CHARS:
+        half = _LAYOUT_CHARS // 2
+        text = text[:half] + "…" + text[-half:]
+    box = QRect(0, 0, width, height)
+    flags = Qt.TextFlag.TextWordWrap | Qt.TextFlag.TextExpandTabs
+
+    def bounds(value: str) -> QRect:
+        return metrics.boundingRect(box, flags, value)
+
+    def elide(value: str, lines: int = 1) -> str:
+        return metrics.elidedText(value, Qt.TextElideMode.ElideMiddle, lines * max(1, width - 2))
+
+    needed = bounds(text)
+    if needed.width() > width:
+        text = re.sub(r"\S+", lambda match: elide(match[0]), text)
+        needed = bounds(text)
+    if needed.height() <= height and needed.width() <= width:
+        return text
+
+    text = " ".join(text.split())
+    lines = height // metrics.lineSpacing()
+    while lines > 1:
+        candidate = elide(text, lines)
+        needed = bounds(candidate)
+        if needed.height() <= height and needed.width() <= width:
+            return candidate
+        lines //= 2
+    return elide(text)
+
+
 class ToastCard(QFrame):
     """One message: text, an optional action button; click to dismiss."""
 
@@ -93,8 +132,9 @@ class ToastCard(QFrame):
             f" background: rgba(255,255,255,45); border: none; border-radius: 4px;"
             f" padding: {scaled_px(3)}px {scaled_px(10)}px;}}")
         row = QHBoxLayout(self)
-        row.setContentsMargins(scaled_px(14), scaled_px(8), scaled_px(10), scaled_px(8))
-        self.label = QLabel(text)
+        self.label = QLabel()
+        self.label.setTextFormat(Qt.TextFormat.PlainText)
+        self.label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         self.label.setWordWrap(True)
         row.addWidget(self.label, 1)
         self.action_button: QPushButton | None = None
@@ -113,6 +153,39 @@ class ToastCard(QFrame):
         self.timer.setSingleShot(True)
         self.timer.timeout.connect(self.dismiss)
         self._anim: QPropertyAnimation | None = None
+
+    def fit(self, width: int, height: int) -> None:
+        """Fit the message around the polished action button within this card's share."""
+        self.ensurePolished()
+        row = self.layout()
+        metrics = self.label.fontMetrics()
+        left, right = scaled_px(14), scaled_px(10)
+        available = width - left - right
+        extra = 0
+        if self.action_button is not None:
+            button = self.action_button.sizeHint()
+            beside = available - button.width() - row.spacing()
+            if beside < scaled_px(100):
+                row.setDirection(QBoxLayout.Direction.TopToBottom)
+                extra = button.height() + row.spacing()
+                if button.width() > available:
+                    left = right = max(0, (width - button.width()) // 2)
+                    available = width - left - right
+            else:
+                row.setDirection(QBoxLayout.Direction.LeftToRight)
+                available = beside
+        padding = max(0, min(scaled_px(8), (height - extra - metrics.height()) // 2))
+        row.setContentsMargins(left, padding, right, padding)
+        full = self.accessibleName()
+        shown = _fit_message(full, metrics, max(1, available),
+                             max(metrics.height(), height - extra - 2 * padding))
+        self.label.setText(shown)
+        tip = full if shown != full else ""
+        if "<" in tip:
+            tip = "<qt>" + html.escape(tip).replace("\n", "<br>") + "</qt>"
+        self.label.setToolTip(tip)
+        self.setFixedSize(width, max(row.minimumSize().height(), row.heightForWidth(width)))
+        row.activate()
 
     @property
     def closing(self) -> bool:
@@ -219,11 +292,17 @@ class ToastManager:
         """Lay the visible cards out from the bottom of the anchor area."""
         cards = self.visible_cards()
         anchor = self._anchor()
-        width = max(scaled_px(200), min(scaled_px(520), anchor.width() - 2 * _MARGIN))
+        width = max(1, min(scaled_px(520), anchor.width() - 2 * _MARGIN))
+        remaining = anchor.height() - 2 * _MARGIN - _GAP * (len(cards) - 1)
         for card in cards:
-            card.setFixedWidth(width)
-            card.adjustSize()
-        heights = [card.sizeHint().height() for card in cards]
+            card.fit(width, remaining)
+        # Short messages leave the rest of their share for longer ones.
+        for i, card in enumerate(sorted(cards, key=ToastCard.height)):
+            share = remaining // (len(cards) - i)
+            if card.height() > share:
+                card.fit(width, share)
+            remaining -= card.height()
+        heights = [card.height() for card in cards]
         for card, (x, y) in zip(cards, stack_positions(anchor, heights, width), strict=True):
             card.move(x, y)
             card.raise_()

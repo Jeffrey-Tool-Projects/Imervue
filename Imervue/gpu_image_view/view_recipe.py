@@ -6,6 +6,89 @@ shown image after a recipe or colour-vision view-mode change.
 """
 from __future__ import annotations
 
+from collections.abc import Iterable
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from Imervue.image.recipe_store import RecipeChanges
+
+
+def _current_photo(view) -> str | None:
+    images = getattr(getattr(view, "model", None), "images", ())
+    index = getattr(view, "current_index", -1)
+    return images[index] if 0 <= index < len(images) else None
+
+
+def _prefetch_paths(prefetch, paths: set[str], identities: set[str]) -> set[str]:
+    aliases = {path for name in ("cache", "workers")
+               for path, source in getattr(prefetch, name, {}).items()
+               if getattr(source, "recipe_identity", None) in identities and path not in paths}
+    return paths | aliases if aliases else paths
+
+
+def _frame_masters(view, frame: str) -> set[str]:
+    sources = [getattr(view, "deep_zoom", None)]
+    if getattr(view, "_deep_zoom_loading", None) == frame:
+        sources.extend((getattr(view, "active_deep_zoom_worker", None),
+                        getattr(view, "active_deep_zoom_preview_worker", None)))
+        if all(source is None for source in sources):
+            prefetch = getattr(view, "_prefetch", None)
+            sources.append(getattr(prefetch, "workers", {}).get(frame))
+    return {source.recipe_identity for source in sources
+            if getattr(source, "path", frame) == frame and getattr(source, "recipe_identity", None)}
+
+
+def _refresh_recipes(
+    view, paths: set[str], *, previews: bool, changes: RecipeChanges | None = None,
+) -> None:
+    current = _current_photo(view)
+    frame = getattr(view, "_deep_zoom_loading", None) or getattr(view, "_deep_zoom_path", current)
+    active = not getattr(view, "tile_grid_mode", False) and current == frame
+    panel = getattr(view, "_develop_panel", None)
+    bound = getattr(panel, "current_path", None)
+    panel_path = bound() if callable(bound) else None
+    if not callable(bound) and len(paths) == 1:
+        panel_path = next(iter(paths))
+    reload_frame = current in paths and (active or not previews)
+    reload_panel = panel_path in paths
+    prefetch = getattr(view, "_prefetch", None)
+    neighbours = paths
+    identities = changes.identities if changes else None
+    if identities:
+        from Imervue.image.recipe import file_identity
+        neighbours = _prefetch_paths(prefetch, paths, identities)
+        if panel_path and not reload_panel:
+            reload_panel = file_identity(panel_path) in identities
+        if active and frame and not reload_frame:
+            keys = _frame_masters(view, frame)
+            if keys:
+                reload_frame = not keys.isdisjoint(identities)
+            elif frame == panel_path:
+                reload_frame = reload_panel
+            else:
+                reload_frame = file_identity(frame) in identities
+    if hasattr(prefetch, "discard_paths"):
+        prefetch.discard_paths(neighbours)
+    elif prefetch is not None:
+        for path in neighbours:
+            prefetch.discard(path)
+    if previews:
+        from Imervue.gpu_image_view.tile_loader import refresh_recipe_tiles
+        refresh_recipe_tiles(view, paths, identities=identities)
+
+    if reload_frame:
+        view._save_view_state()
+        view._cancel_deep_zoom_worker()
+        view._clear_deep_zoom()
+        view.load_deep_zoom_image(current)
+    reload_from_store = getattr(panel, "reload_from_store", None)
+    if reload_panel and callable(reload_from_store):
+        merge = getattr(panel, "merge_from_store", None)
+        if changes and changes.merge_fields is not None and callable(merge):
+            merge(panel_path, changes.merge_fields)
+        else:
+            reload_from_store(panel_path)
+
 
 class ViewRecipeMixin:
     """Modify panel and recipe reload for :class:`GPUImageView`."""
@@ -60,34 +143,20 @@ class ViewRecipeMixin:
         self._cancel_all_prefetch()
         self.reload_current_image_with_recipe()
 
-    def reload_current_image_with_recipe(self, path: str | None = None):
-        """Drop any cached baked pixels for ``path`` and reload it fresh.
+    def reload_images_with_recipes(self, paths: Iterable[str]) -> None:
+        """Refresh edited previews and any displayed frame or panel bound to the batch."""
+        changed = set(paths)
+        if changed:
+            _refresh_recipes(self, changed, previews=True)
 
-        Called by EditRecipeCommand after it updates the recipe in the
-        store. If ``path`` is None, reloads whatever's currently showing.
-        """
+    def reload_recipe_changes(self, changes: RecipeChanges) -> None:
+        """Update resident copies of every committed master and reconcile any draft."""
+        if changes.paths:
+            _refresh_recipes(self, set(changes.paths), previews=True, changes=changes)
+
+    def reload_current_image_with_recipe(self, path: str | None = None) -> None:
+        """Reload the full image for source rewrites and colour-vision changes."""
         if path is None:
-            images = self.model.images
-            if not images or self.current_index >= len(images):
-                return
-            path = images[self.current_index]
-        # Any prefetched baked tiles for this path are stale — drop them.
-        self._prefetch.discard(path)
-        # Force a fresh load — _clear_deep_zoom + load_deep_zoom_image will
-        # ask recipe_store for the new recipe and apply it.
-        if self.model.images and 0 <= self.current_index < len(self.model.images) \
-                and self.model.images[self.current_index] == path:
-            # Save the live zoom/pan first: _clear_deep_zoom nulls _deep_zoom_path,
-            # so load_deep_zoom_image's own save would no-op and a tonal recipe
-            # edit would snap the view back to the entry zoom.
-            self._save_view_state()
-            self._cancel_deep_zoom_worker()
-            self._clear_deep_zoom()
-            self.load_deep_zoom_image(path)
-        # The Modify panel keeps a working copy of the recipe even while its
-        # tab is hidden; give it the stored one so it neither shows stale
-        # sliders nor commits them over this edit.
-        panel = self._develop_panel
-        reload_from_store = getattr(panel, "reload_from_store", None)
-        if callable(reload_from_store):
-            reload_from_store(path)
+            path = _current_photo(self)
+        if path is not None:
+            _refresh_recipes(self, {path}, previews=False)

@@ -120,6 +120,17 @@ def test_a_name_without_a_suffix_becomes_a_gif(dock, tmp_path):
     assert (tmp_path / "walk.gif").is_file()
 
 
+def test_decline_a_name_collision_after_adding_gif(dock, tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QFileDialog, QMessageBox
+    widget, toast = dock
+    target = tmp_path / "walk.gif"
+    target.write_bytes(b"original")
+    monkeypatch.setattr(QFileDialog, "getSaveFileName", lambda *_: (str(tmp_path / "walk"), ""))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.No)
+    widget._export()
+    assert target.read_bytes() == b"original" and toast.calls == []
+
+
 def test_a_failed_export_reports_and_returns_false(dock, tmp_path):
     widget, toast = dock
     assert widget.export_to(str(tmp_path / "walk.mp4")) is False

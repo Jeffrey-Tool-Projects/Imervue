@@ -7,6 +7,7 @@ import numpy as np
 import pytest
 
 from Imervue.gpu_image_view.tile_textures import compute_visible_tile_paths
+from Imervue.gpu_image_view.tile_loader import refresh_recipe_tiles
 from Imervue.gpu_image_view.tile_viewport import (
     TileViewport,
     caption_height,
@@ -104,6 +105,29 @@ def _wall(count=50, offset=0., **changes):
         "width": lambda: 830, "height": lambda: 600, "devicePixelRatio": lambda: 1.,
     }
     return SimpleNamespace(**(state | changes))
+
+
+@pytest.mark.parametrize("edited", [{"0"}, {"0", "1"}])
+def test_original_size_keeps_its_layout_during_an_edit_and_refill(edited):
+    wide = np.zeros((32, 1200, 4), dtype=np.uint8)
+    narrow = np.zeros((32, 120, 4), dtype=np.uint8)
+    view = _wall(thumbnail_size=None, offset=-12_000., _load_generation=1)
+    assert viewport_for(view).base == 256
+    view.tile_cache.update({"0": wide, "1": narrow})
+    before = viewport_for(view)
+    visible = list(before.indices(buffer=0))
+    assert before.cols == 1 and visible
+    refresh_recipe_tiles(view, edited)
+    assert list(viewport_for(view).indices(buffer=0)) == visible
+    view.tile_cache.update({"1": narrow, "0": wide})
+    assert viewport_for(view) == before
+    view._load_generation += 1
+    assert viewport_for(view).base == 120
+    view.thumbnail_size = 256
+    assert viewport_for(view).base == 256
+    view.tile_cache.pop("1")
+    view.thumbnail_size = None
+    assert viewport_for(view).base == 1200
 
 
 def test_the_columns_are_centred_and_rows_leave_room_for_the_names():

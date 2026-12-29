@@ -49,7 +49,7 @@ The project is under active development and marked Pre-Alpha on PyPI.
 | **Imervue** | Browse folders, view pictures and videos, rate, cull, tag, search and run batch jobs |
 | **Modify** | Develop a photo with sliders, curves, LUTs and masks; crop, retouch and annotate it |
 | **Paint** | Paint with brushes and layers, draw comics, animate frames, open and save PSD |
-| **Video Edit** | Cut a video into segments and export it as MP4, WebM, GIF or audio |
+| **Video Edit** | Trim and preview video, including cuts far apart, and export as MP4, WebM, GIF or audio |
 | **Puppet** | Rig and animate a 2D character; opened from **Tools > Workspaces** |
 | **Desktop Pet** | Put that character on your desktop; opened from **Tools > Workspaces** |
 
@@ -90,7 +90,7 @@ The PyPI wheels and the Windows program include compiled kernels that make devel
 
 1. **Open a folder** with **File > Open Folder**, or drop one on the window.
 2. **Click a thumbnail** to see the photo on the whole canvas. The wheel zooms, a drag pans, the arrow keys go to the next photo and `Esc` returns to the wall.
-3. **Sort out the shoot** with the keyboard: `1`–`5` rate, `P` picks, `Shift+X` rejects, `F1`–`F5` set a colour. **More Filters** then shows only what you want.
+3. **Sort out the shoot** with the keyboard: `1`–`5` rate, `P` picks, `Shift+X` rejects, `F1`–`F5` set a colour. **More Filters** then shows only what you want. Holding a mark key or `Delete` triggers the action only once.
 4. **Develop a photo** in the **Modify** tab; the sliders never touch the file. `E` opens the tab on its drawing tools.
 5. **Save** with **Save copy…**, or select several photos and right-click > **Batch Operations** > **Batch Export**.
 
@@ -106,28 +106,59 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 
 - Opens JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 and more, camera RAW from all major makers, and video with sound
 - Thumbnail wall, sortable list, two pictures side by side, right-to-left double pages for manga, and a second-monitor mirror
+- Open the photo menu with a right-click or Shift + F10
+- Copy paths in list order. Retry a failed photo even after its thumbnail appears.
+- Keep ratings and notes when relinking photos or removing them from view
+- Browse file details without loading offscreen thumbnails, then scroll back to recent previews
+- Keep selections when filtering or renaming photos and refresh previews when a file is replaced
+- Open the updated photo with its own saved edits when another app replaces a preloaded file
+- Keep your selection when sorting by resolution, file size or modified date, even if some dates are unavailable
+- Review ratings and colour labels as you scroll. Edits update the sort order.
+- Keep your selection and sort order when you undo a deletion in list view
+- Press Esc to return to the last photo you viewed and keep it in sight as sorting finishes
+- Sort most PNG photos by resolution without decoding their pixels
 - Stars, favourites, colour labels, pick / reject flags, nested tags, albums, bookmarks and notes
+- Filter by name, modified date, rating or favourites while Imervue checks for missing photos in the background
+- Optionally move to the next photo after rating, picking or rejecting with the keyboard
+- Culling skips pending deletions. Deleting other photos in the file tree keeps the current photo in view. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
+- Undo file tree deletions even when a filter hides the photo
+- The file tree also keeps folders with unfinished deletions
 - Smart albums, similar-image search, search by description, and timeline, calendar and map views
-- Batch rename, convert, export, geotag and strip metadata; photos renamed or moved in Imervue keep their ratings and tags
+- Batch rename, convert, export, geotag and strip metadata. Photos keep their ratings and tags when moved in Imervue or when Imervue recognises a rename.
 - Ratings, titles, keywords and colour labels are exchanged with Lightroom, Bridge, darktable and digiKam through XMP
+- Deleting a JPEG keeps the XMP file shared with its RAW original
+- Pending deletions skip photos and sidecars that changed or cannot be verified. List view also checks the file against its thumbnail when you press Delete.
 
 ### Develop without losing the original
 
 ![The Modify tab with exposure, contrast and saturation adjusted](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/modify.webp)
 
 - Exposure, white balance, tonal ranges, tone curve, `.cube` LUTs, split toning, local masks and layers are kept as a recipe for the photo, so you can change or reset them at any time
+- Apply a preset to a selection in one save, or merge its active adjustments. The wall and filmstrip show the updated photos
+- Save and rename presets. Imervue asks before replacing a preset with the same name
+- Watch a folder for new photos and apply a preset to each incoming batch. You can include subfolders
 - Healing, clone stamp, lens correction, noise reduction, HDR merge, panorama and focus stacking save a new file
 - **Overwrite original** asks first, and **File > Restore Overwritten Files…** brings the earlier version back
+- If Imervue detects that another photo has taken the original's place, it stops the overwrite
 
-### Paint, animate and cut
+### Paint and animate
 
 ![The Paint tab with its tool palette and colour panel](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/paint.webp)
 
-- **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording, and autosave
-- **Video Edit** keeps, splits and reorders segments, changes speed, size, rotation and volume, and never changes the source file
+- **Paint** has 27 tools, pressure-sensitive brushes, masks, clipping and blend modes, comic panels, tones and speedlines, a frame strip with onion skin, time-lapse recording with pause, resume, preview and export size estimates, and autosave
 - **Puppet** builds rigs from a PNG or PSD, or from a Live2D Cubism model with Live2D's own SDK, records motions and streams to OBS; **Desktop Pet** runs the same rigs on your desktop
 
+### Video Edit
+
 ![The Video Edit tab with two segments on the timeline](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/video.webp)
+
+- Trim, split, duplicate and reorder segments. Adjust speed, size, rotation and volume without changing the source. Cuts are saved for the original video and return when you reopen it unchanged.
+- Press `P` to preview the edit. Press `Ctrl+G` on either timeline to jump to a time. Holding `Delete` removes one segment per press.
+- Choose a cut by number in long lists. Preview and export preserve gaps in the audio track as silence.
+- Adjust the M4A volume even when video sound is off. You can cancel an export before progress appears.
+- Preview and export hundreds of cuts on Windows. Short cuts stay on time, even when the picture holds still.
+- Video Edit keeps your existing file if it detects an empty track or missing frames. Both video and time-lapse exports stop if the destination changes while encoding.
+- Save the current frame as a PNG beside the video while you keep editing. Repeat saves get a number. Hover over the saved name in Video Edit for the full path.
 
 ## Keys worth knowing
 
@@ -143,7 +174,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 | `E` / `R` | Annotate in Modify / rotate clockwise |
 | `Ctrl+F` / `Ctrl+G` | Search by name / go to a number |
 | `Ctrl+L` | Switch between grid and list |
-| `Delete` / `Ctrl+Z` | Delete / undo. The files go to the Recycle Bin when Imervue closes |
+| `Delete` / `Ctrl+Z` | Delete / undo the latest available action. Restore in `File` > `Recycle Bin`. Review paths first. Kept photos return to their folder |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** lists every key, and **File > Keyboard Shortcuts** changes them.

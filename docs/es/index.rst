@@ -158,6 +158,8 @@ gráfica y las ayudas de exploración, con un campo de búsqueda en la parte sup
 lo elige. En esa ventana, **Confirmations** recupera las preguntas que haya desactivado con
 **Don't ask again**.
 
+En **Preferencias** > **Navegación**, activa **Avanzar al valorar, elegir o rechazar una foto** para revisar las fotos sin pulsar las flechas. La opción está desactivada de forma predeterminada. El atajo actúa sobre la foto abierta en Deep Zoom, la miniatura con el foco o la única fila seleccionada y avanza en el orden visible. Quitar una valoración o marcar un grupo no cambia de foto. El avance se detiene en la última foto. En una ventana pequeña puedes desplazarte por los ajustes sin perder de vista el buscador ni los botones. En Preferencias, pulsa ``Ctrl + F`` para volver al buscador.
+
 ``File`` > ``Profiles`` guarda varios conjuntos de ajustes independientes, por ejemplo uno para el trabajo
 y otro para casa.
 
@@ -259,6 +261,16 @@ Modo cuadrícula de miniaturas
 Al abrir una carpeta, todas sus imágenes se muestran como miniaturas. Cada foto se apoya sobre su nombre de
 archivo.
 
+Haz clic con el botón derecho en una miniatura para abrir el menú de esa foto. Con el teclado, lleva el foco a la foto y pulsa Mayús + F10. Si ya hay fotos seleccionadas, el menú se aplica a la selección en ambos casos.
+
+Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuando se añaden o se restauran fotos, se da prioridad a las miniaturas visibles y se mantienen las cargas en curso. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
+
+Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás viendo o cargando y el foco del teclado en la cuadrícula. Si eliminas la foto abierta, se abre la siguiente disponible o la anterior al final de la lista. Al eliminar la última foto se detiene la reproducción y se muestra la cuadrícula vacía.
+
+Al borrar desde el árbol de archivos una foto de la lista de la carpeta abierta, esta pasa primero a la Papelera de Imervue aunque un filtro la oculte. Puedes deshacer la eliminación sin quitar el filtro. Volver a eliminar un elemento pendiente no lo envía a la papelera del sistema. Los archivos fuera de la lista siguen yendo directamente a la papelera del sistema.
+
+Antes de borrar una carpeta, restaura sus elementos pendientes o espera a que termine la eliminación. También se comprueban los archivos que van directamente a la papelera del sistema. Si se sustituye uno de ellos mientras está en cola o durante la confirmación, el archivo nuevo se conserva.
+
 .. list-table::
    :header-rows: 1
    :widths: 30 70
@@ -303,8 +315,13 @@ La fila de filtros
 El campo situado encima de las miniaturas filtra la carpeta por nombre de archivo. **More Filters** añade
 campos de etiqueta, valoración y fecha; cada fecha tiene un botón de calendario. Cada condición activa
 aparece como un chip que puede quitar, y **Clear filters** las quita todas. Las condiciones que establece en
-``Library`` > ``Filter`` también aparecen aquí y se combinan con las demás. Cuando hay fotos de la lista que
-ya no existen en el disco, aparece un botón **Missing**.
+``Library`` > ``Filter`` también aparecen aquí y se combinan con las demás.
+
+Imervue comprueba en segundo plano si faltan fotos. Si falta alguna, el botón **Missing** muestra cuántas faltan. En listas de más de 3000 entradas aparece sin número. Los archivos a los que no se puede acceder permanecen en la lista.
+
+Si cambias el nombre de varias fotos en otra aplicación con la carpeta abierta, Imervue comprueba los identificadores de archivo cuando están disponibles. Así las valoraciones, las etiquetas y las notas siguen a la foto correcta aunque varias tengan el mismo tamaño y la misma fecha de modificación. Si aún hay varias coincidencias, la información se conserva en la ruta anterior. Si ninguna ruta tiene un identificador disponible, basta con una coincidencia única de tamaño, fecha de modificación y extensión. En ese caso, Imervue podría confundir una sustitución con un cambio de nombre.
+
+Combina un nombre de archivo con un intervalo de fechas para acotar la búsqueda. Imervue solo comprueba la fecha de las fotos que cumplen las demás condiciones. El filtro de fechas usa la fecha de modificación del archivo. Cuando Imervue detecta que una foto ha cambiado o vuelve a estar disponible, la siguiente búsqueda usa la fecha actualizada.
 
 El árbol de carpetas
 ^^^^^^^^^^^^^^^^^^^^^
@@ -325,8 +342,45 @@ cuadrícula y una lista con las columnas Preview · Label · Rating · Name · R
 Modified (vista previa, etiqueta, valoración, nombre, resolución, tamaño, tipo y fecha de modificación).
 Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o pulse ``Enter`` para abrir la
 imagen, y ``Esc`` para volver a la lista.
+Puedes consultar las puntuaciones y las etiquetas de color mientras se cargan las vistas previas.
 
-``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula; todas salvo ``F1`` – ``F5`` siguen la configuración de atajos.
+La lista muestra primero los nombres de los archivos. Puedes ir directamente al final de una carpeta grande mientras Imervue comprueba en segundo plano si faltan fotos y carga las miniaturas. Al desplazarte o cambiar de carpeta, Imervue omite las miniaturas pendientes que ya no están a la vista. Imervue guarda en memoria las últimas miniaturas que has visto. Si retrocedes mucho en la lista, es posible que se vuelvan a cargar algunas miniaturas. Los datos de los archivos siguen visibles mientras tanto.
+
+Desplázate a la derecha hasta que las miniaturas queden fuera de la vista. Así puedes consultar el tamaño y la fecha de modificación de los archivos sin generar miniaturas. Si la columna de resolución está a la vista, Imervue también lee las dimensiones de las fotos. Vuelve a la izquierda para ver las miniaturas.
+
+En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos.
+
+Si restauras una foto o la sobrescribes en otra aplicación, Imervue actualiza el mosaico y la tira de imágenes al detectar el cambio. Una vista previa anterior o un reintento tardío ya no reemplaza la miniatura nueva.
+
+Al pasar a la siguiente foto, Imervue comprueba si el archivo ha cambiado desde la precarga. Si ha cambiado, vuelve a cargarlo. Al aplicar una edición, también se cancela la precarga de la versión anterior de esa foto. Si el archivo cambia mientras espera en la cola, Imervue busca los ajustes de la foto que encuentra al iniciar la carga. Si pasas de largo antes de que empiece la carga, Imervue se ahorra esa búsqueda.
+
+Aunque el archivo nuevo tenga el mismo nombre, tamaño y hora de modificación, Imervue puede actualizar la foto abierta y su miniatura si el sistema de archivos proporciona un identificador distinto. Si el identificador no cambia o no está disponible, la sustitución puede pasar inadvertida. Al pulsar Supr, Imervue compara el archivo con la foto abierta o la miniatura del mosaico o de la lista. Si detecta una sustitución, conserva el archivo nuevo aunque la miniatura anterior siga pendiente de actualización.
+
+Si cambias de filtro, las fotos que siguen visibles conservan sus miniaturas y su selección. Si Imervue reconoce un cambio de nombre, el foco y la selección siguen a la foto mientras cumpla el filtro. Cuando otra foto reutiliza un nombre, Imervue descarta la vista previa anterior y las cargas pendientes de ese nombre.
+
+Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
+
+Una raya (—) indica que el sistema no puede mostrar la fecha de modificación del archivo. Puedes seguir ordenando por la fecha y la hora registradas y filtrar por tamaño de archivo o dimensiones de la imagen. Los filtros de fecha omiten esa foto.
+
+Para comparar las mismas fotos en otro orden, selecciónalas y haz clic en el encabezado de otra columna. La selección y la celda activa siguen a las fotos aunque varios archivos tengan el mismo nombre.
+
+En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
+
+Si el archivo nuevo ya figura en la lista, conserva su fila, su valoración y sus notas. Imervue omite las coincidencias ambiguas y los originales que reaparecen durante la selección. Si no puede actualizar la biblioteca, las rutas se mantienen para que puedas volver a intentarlo. Para actualizar las dimensiones y los datos de búsqueda por similitud, marca **Calcular pHash de los archivos analizados** y analiza la carpeta.
+
+En el mosaico de miniaturas o en la vista ampliada, haz clic con el botón derecho en la foto que falta e indica su nueva ubicación. El archivo se abrirá aunque el filtro actual lo oculte. Si falla la carga, pulsa ``Esc`` para volver y detener los reintentos automáticos. Puedes volver a intentarlo desde el panel de problemas de carga.
+
+Puedes quitar de la vista las fotos que faltan o seleccionar entradas en el panel de problemas de carga y quitarlas. Se conservan los archivos, las valoraciones y las notas. Si quitas la foto que estás viendo, Imervue abre una foto contigua de los resultados actuales. Si no quedan fotos en la vista, vuelves al mosaico de miniaturas. Aunque aparezcan nuevos errores en el panel, las demás fotos siguen seleccionadas. Para mostrar la ubicación de una foto o volver a vincularla, Imervue usa la primera fila seleccionada desde arriba.
+
+Si una foto no se abre, selecciónala en **Problemas de carga de imágenes** y pulsa **Reintentar**. El error de la foto sigue visible aunque se cargue la miniatura. Si seleccionas varias fotos, Imervue abre la primera del panel que siga en los resultados actuales y vuelve a cargar las demás miniaturas seleccionadas con errores. Omite las fotos pendientes de eliminación.
+
+``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
+
+Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al modificar ese valor. Si haces clic en una estrella, la foto sigue seleccionada. Con el avance automático activado, al puntuar con el teclado se selecciona la siguiente foto visible según el orden anterior.
+
+Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
+
+Pulsa ``Esc`` para volver a la última foto que viste, aunque la lista tenga otro orden. Si un filtro o una actualización de la carpeta quita esa foto de la lista, el cursor pasa a la foto que se abre en su lugar. Si al volver siguen seleccionadas varias filas, se conserva esa selección. Si vuelves con ``Esc`` o usas las flechas mientras se ordena la lista, la foto actual seguirá visible al terminar. Si te desplazas manualmente, la lista mantendrá la posición que hayas elegido.
 
 Modo Deep Zoom
 ^^^^^^^^^^^^^^
@@ -590,6 +644,8 @@ las rechazadas o las imágenes sin marca.
 de baja calidad; nunca cambia una marca que haya puesto usted a mano. **Delete all rejects** elimina del
 disco para siempre los archivos rechazados, después de mostrarle la lista.
 
+La selección excluye las fotos que esperan en la papelera. Cerrar la ventana cancela una selección automática aún sin aplicar. Tras confirmar la eliminación permanente, la ventana se cierra cuando se actualiza la lista. Se conservan el filtro y el orden. Si se elimina la foto abierta, se muestra otra foto visible, si la hay.
+
 Flujo de trabajo de fotos (Photo Workflow)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -744,18 +800,31 @@ Eliminar imágenes
    * - Eliminar las imágenes seleccionadas
      - Seleccione varias, después ``Delete`` o clic derecho > ``Delete Selected Images``
 
-Una imagen eliminada desaparece de la ventana de inmediato, y ``Ctrl + Z`` la recupera. Los archivos van a la
-Papelera de reciclaje del sistema al cerrar Imervue o al elegir ``File`` >
-``Empty Pending Deletions to Recycle Bin``, que antes muestra cuántos hay.
+Las fotos eliminadas desaparecen de la vista de inmediato. ``Ctrl + Z`` deshace la última edición o eliminación pendiente y omite los elementos ya restaurados o en proceso de eliminación. Deshacer en el aviso solo restaura las fotos pendientes de esa eliminación mientras sea la última que se pueda deshacer.
+
+Los archivos se envían a la papelera del sistema al cerrar Imervue o al elegir ``Archivo`` > ``Vaciar eliminaciones pendientes a la papelera``. Esta opción muestra primero cuántos archivos hay.
+
+Antes de vaciar la lista de eliminaciones pendientes, revisa los archivos. Los que tengan el mismo nombre mostrarán la ruta completa. Selecciona una fila para ver o copiar su ruta. La opción predeterminada es cancelar. Si la lista cambia, abre de nuevo el comando para revisarla.
+
+Antes de eliminar un elemento pendiente, Imervue lo compara con los datos registrados. Conserva los archivos modificados o que no se puedan verificar, incluidos los archivos asociados nuevos o editados. Revisa las rutas omitidas antes de volver a eliminar. Si una foto sigue en la lista de eliminaciones pendientes, restáurala primero.
+
+Pulsa **Revisar** en la notificación para ver las rutas que se conservaron. La lista se abre automáticamente en la Papelera y al cerrar la ventana. Si no se pueden detectar cambios en una carpeta de red, vuelve a comprobar los archivos y marca un máximo de ocho a la vez para eliminarlos.
+
+Si la papelera del sistema no acepta los archivos, revisa la lista completa. **Conservar** es la opción predeterminada. Intro o Esc deja los archivos en su ubicación original. **Eliminar definitivamente** borra los elementos de la lista, incluido el contenido de las carpetas que figuran en ella.
+
+Al vaciar las eliminaciones pendientes desde **Archivo**, las fotos que conserves volverán a su posición en la carpeta. El filtro actual sigue activo. Puedes deshacer las eliminaciones de otras fotos que hagas durante esa operación.
+
+En ``Archivo`` > ``Papelera de reciclaje``, selecciona los elementos pendientes que quieras restaurar o eliminar definitivamente. Si la lista se actualiza porque cambió algún elemento seleccionado, comprueba las rutas y vuelve a seleccionarlos.
+
+Comprueba las rutas antes de confirmar la eliminación definitiva. Los elementos que no se hayan podido eliminar vuelven a la lista de pendientes. Puedes restaurarlos o volver a intentarlo. Si pulsas Cerrar durante la operación, la ventana se cierra cuando se actualiza la lista.
+
+Restaurar y ``Ctrl + Z`` conservan el filtro y la foto que estás viendo. Las fotos recuperan el orden de la carpeta aunque las restaures por separado. Si restauras fotos de otra carpeta, la carpeta actual sigue abierta.
 
 Las tarjetas de memoria, las memorias USB y las unidades de red no tienen Papelera de reciclaje. Los archivos
 que elimina allí se conservan hasta que cierra Imervue, que entonces los enumera y pregunta si debe
 eliminarlos de forma permanente.
 
-Sus sidecars van con ellas: ``IMG.JPG.xmp``, ``IMG.JPG.annotations.json`` e
-``IMG.xmp``, salvo que el RAW de un par RAW + JPEG todavía use este último. Un
-sidecar abandonado pegaría su valoración y sus ediciones al siguiente ``IMG.*``
-que la cámara escriba con el mismo nombre.
+Al eliminar una foto también se eliminan sus archivos ``IMG.JPG.xmp`` e ``IMG.JPG.annotations.json``. Imervue conserva ``IMG.xmp`` si otro archivo ``IMG.*``, como la foto RAW, todavía lo usa o si no puede comprobar el contenido de la carpeta. Lo mismo se aplica al eliminar varias fotos.
 
 Operaciones por lotes
 ^^^^^^^^^^^^^^^^^^^^^
@@ -845,6 +914,8 @@ Recuperar archivos sobrescritos
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Antes de que Imervue sobrescriba una foto —una edición o anotaciones guardadas sobre el original, metadatos eliminados o reescritos en el sitio, un giro que tiene que recodificar— guarda una copia. ``File`` > ``Restore Overwritten Files…`` enumera las copias, la más reciente primero, y devuelve una; la foto tal como estaba también se guarda, así que una restauración se puede deshacer. Se conservan las 200 copias más recientes, hasta 2 GB.
+
+Si se ha sustituido la foto abierta en Modify, compruébala antes de guardar. Imervue cancela la sobrescritura si detecta el cambio, incluso durante la confirmación. Las anotaciones sin guardar siguen vinculadas a la primera foto. Para recuperarlas, vuelve a colocar esa foto en la misma ruta y ábrela de nuevo antes de salir de Imervue.
 
 ----
 
@@ -1765,11 +1836,19 @@ Vídeo time-lapse
 
 - Un punto rojo en la barra de estado indica que la grabación está en marcha. Haga clic en él para parar y exportar, o desmarque la entrada del menú.
 - Solo se graban los cambios, así que las pausas no aparecen. La grabación pertenece a la pestaña donde empezó, y al cerrar esa pestaña termina.
-- Al exportar se elige MP4, WebM o GIF, cuánto dura el dibujo (o cuántas veces más rápido va), cuánto se queda la imagen terminada al final, el lado mayor y los fotogramas por segundo. **Show the brush** dibuja un anillo donde trabaja el pincel.
+- Elige **Pausar grabación** para omitir parte del proceso. Al elegir **Reanudar grabación**, los cambios hechos durante la pausa aparecen de golpe. Para exportar solo lo grabado antes de la pausa, haz clic en el indicador de pausa de la barra de estado.
+- Al exportar se elige MP4, WebM o GIF, cuánto dura el dibujo (o cuántas veces más rápido va), cuánto se queda la imagen terminada al final, el lado mayor y los fotogramas por segundo. **Show the brush** dibuja un anillo donde trabaja el pincel. Al cambiar los ajustes de exportación se actualizan el número de fotogramas y el tamaño estimado del archivo. Al cambiar de formato, se mantienen por separado las tasas de fotogramas de vídeo y GIF hasta que cierres la ventana.
+- Si al añadir la extensión se sobrescribiría un archivo existente, Imervue pide confirmación antes de guardarlo.
 - **Pace** indica cómo avanza el vídeo. **Even** sigue la cantidad dibujada, de modo que las partes rápidas y las lentas van al mismo ritmo. **As it was painted** sigue el tiempo que llevó cada parte: los trazos rápidos siguen siendo rápidos y los lentos, lentos, y a una velocidad de 1× el vídeo va tan rápido como usted pintó. Las pausas de más de 2 segundos se acortan a 2 segundos.
 - La grabación se conserva hasta que empiece otra o cierre Imervue, así que **Export Time-lapse…** puede volver a escribirla en otro tamaño. Imervue pregunta antes de borrar una que nunca se exportó.
 - El vídeo puede durar tanto como se tardó en pintar, incluso muchas horas. Imervue avisa cuando queda poco espacio en el disco: durante la grabación, antes de una exportación que quizá no quepa y durante la exportación. La grabación se detiene cuando quedan 512 MB, y lo grabado hasta entonces se conserva.
 - La exportación se hace en segundo plano y necesita ffmpeg, igual que la pestaña Video Edit.
+  Si el archivo de destino cambia durante la exportación, Imervue se detiene antes de sustituirlo. Revisa el archivo y vuelve a intentarlo o elige otro nombre.
+
+Elige **Vista previa…** para comprobar el ritmo y la posición del pincel antes de guardar. Pulsa la barra espaciadora (``Space``) para pausar o reanudar la reproducción, o arrastra el control para ir a un momento concreto. La vista previa muestra una selección de fotogramas en ocho segundos como máximo. La velocidad indicada solo se aplica a la vista previa y el tiempo corresponde al vídeo exportado. Usa las flechas izquierda y derecha para recorrer los fotogramas de la vista previa.
+
+.. image:: ../../Description/Images/en/timelapse_preview.webp
+   :alt: Vista previa del time-lapse con controles de reproducción, barra de desplazamiento y tiempo del vídeo
 
 Menú Manga
 ^^^^^^^^^^^
@@ -1864,7 +1943,7 @@ La pestaña **Video Edit** (después de Paint) corta un vídeo en segmentos y ex
 resultado con ffmpeg: el binario de ``imageio-ffmpeg`` del que Imervue ya depende, o un
 ``ffmpeg`` en el ``PATH``. Al cambiar a la pestaña mientras el visor muestra un vídeo, este
 se carga; ``Open Video…`` elige otro archivo y ``Use Viewer's Video`` toma el vídeo actual
-del visor. El archivo original nunca se modifica. Al hacer clic derecho en un vídeo en el visor o en el muro de miniaturas aparece ``Edit Video``, y un vídeo soltado en esta pestaña se abre aquí; una foto soltada en Modify se abre allí para revelarla.
+del visor. El archivo original nunca se modifica. Al hacer clic derecho en un vídeo en el visor o en el muro de miniaturas aparece ``Edit Video``, y un vídeo soltado en esta pestaña se abre aquí; una foto soltada en Modify se abre allí para revelarla. Al abrir otro vídeo se cancela la lectura anterior.
 
 * **Preview** — el propio reproductor del visor: reproducir / pausar, barra de
   búsqueda, volumen, velocidad y bucle. La línea de tiempo de debajo muestra los segmentos
@@ -1875,17 +1954,32 @@ del visor. El archivo original nunca se modifica. Al hacer clic derecho en un v�
   predeterminado y los siguientes se suman. ``Split at Playhead`` divide en dos el segmento
   que está bajo el cabezal. La lista **Segments** los mueve (``Up`` / ``Down``), los elimina
   o los restablece (``Whole Video``), y la exportación los une en el orden de la lista. La lista de cortes se guarda por vídeo y vuelve al abrir de nuevo el mismo archivo sin cambios; ``Whole Video`` empieza de nuevo.
+  Si el vídeo de origen cambia o desaparece, el editor conserva los cortes actuales y detiene la vista previa y la exportación. Restaura el archivo original o vuelve a abrir el vídeo y confirma que quieres sustituir la lista.
+  Si al cerrar la ventana no se pueden guardar los últimos cambios, cancela el cierre y vuelve a conectar el vídeo original para conservarlos.
+* Haz doble clic en un segmento o elige ``Recortar…`` para cambiar el inicio y el fin sin moverlo. Introduce segundos o un código de tiempo como ``1:02.350`` o pulsa ``Usar entrada y salida`` para copiar las marcas. Conserva al menos 100 ms. ``Duplicar`` inserta la copia justo después de la fila seleccionada. Si los segmentos se solapan, se divide primero el seleccionado.
+* ``Vista previa…`` (``P``) reproduce los segmentos en orden de salida con los ajustes actuales de velocidad, imagen y sonido. La línea de tiempo numerada muestra todo el montaje. Haz clic en ella o elige un corte en ``Ir a`` para empezar dos segundos antes. En vídeos largos se cargan 30 segundos y se amplía el intervalo para incluir los fundidos completos. Haz clic en otro punto o elige ``Ver montaje completo``. La vista previa usa un MP4 temporal de hasta 854 × 480 o un M4A de solo audio. En GIF se ve el ritmo sin sonido antes de convertir la paleta. Al cerrar la ventana se cancela la preparación y se borra la vista previa.
+  Si hay muchos cortes, abre un intervalo de números en ``Ir a`` y elige el corte. En ambas líneas de tiempo, pasa el puntero sobre un segmento para ver su número y los tiempos de inicio y fin, aunque sea demasiado estrecho para mostrar el número.
+  La vista previa y la exportación conservan el silencio antes y después de la pista de audio y durante las interrupciones breves de la grabación. Así el sonido se mantiene sincronizado con la imagen.
 * **Output** — MP4 (H.264 + AAC), WebM (VP9 + Opus), GIF (con una paleta generada) o solo
   audio (M4A); velocidad de 0,25× a 4× (el sonido conserva su tono), rotación de 90° /
   180° / 270°, volteo, resolución (nunca se amplía), fotogramas por segundo, calidad, quitar
   el sonido, volumen de 0 a 200 % y fundido de entrada / salida. Los ajustes se recuerdan y
   se muestra la duración del resultado.
-* ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``. Escribe
-  un archivo temporal junto al destino y solo sustituye el destino cuando ffmpeg termina
-  correctamente, así que una exportación fallida o cancelada no deja nada;
-  ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. También aparece en ``Background Jobs``, que muestra su progreso y puede cancelarla.
+  En M4A puedes ajustar el volumen de la pista de audio original. Al volver a MP4 o WebM se recupera tu elección anterior de conservar o quitar el sonido.
+  Si los fragmentos están muy separados, el editor puede omitir la decodificación de los fotogramas que no se usan. El audio se procesa en una sola línea de tiempo para mantener la duración de los silencios y la posición de los cortes.
+  En Windows también puedes previsualizar y exportar cientos de segmentos de una sola vez.
+  Cada corte se sitúa en el fotograma de salida más cercano al tiempo acumulado. Así se evita que los errores de redondeo se acumulen y que aparezcan silencios en cada corte.
+  Si un fragmento comienza durante una imagen fija, se conserva el fotograma que ya se veía en pantalla. Con la frecuencia de fotogramas original, el movimiento tras una pausa larga mantiene la frecuencia del vídeo de origen.
+* ``Export…`` — se ejecuta en segundo plano con una barra de progreso y ``Cancel``.
+  La exportación crea primero un archivo temporal. Si cancelas, una pista está vacía o faltan fotogramas, se conserva el archivo de destino. Si faltan datos, prueba a alargar el fragmento o cambiar su inicio.
+  Los nombres largos de vídeos y fotogramas conservan la extensión. Pasa el puntero por la confirmación de guardado para ver la ruta completa, por un error para ver los detalles o por una notificación abreviada para leer todo el mensaje.
+  Si el archivo de destino cambia durante la exportación, Imervue se detiene antes de sustituirlo. Revisa el archivo y vuelve a intentarlo o elige otro nombre.
+  ``Show in Folder`` muestra el resultado. Mientras dura, el título de la pestaña muestra el porcentaje, y al terminar aparece un aviso con ``Show in Folder``, aunque estés en otra pestaña. La lista de tareas en segundo plano (``Background Jobs``) muestra el progreso. Puedes cancelar la exportación allí o en esta pestaña incluso antes de que ffmpeg indique el progreso.
 * ``Save Frame…`` — guarda el fotograma en pantalla como PNG junto al vídeo
   (``clip_frame_01-02-345.png``), sin sobrescribir nunca uno anterior.
+  El fotograma y la marca de tiempo se capturan al pulsar el botón. Puedes seguir reproduciendo o editando el vídeo mientras se guarda el PNG.
+  Si el nombre ya está ocupado, las siguientes copias terminan en ``_1.png``, ``_2.png``, etc. Si el nombre es demasiado largo, se acorta el del vídeo para conservar la marca de tiempo.
+  Si cambias de pestaña o inicias una exportación, una notificación te indica si se guardó el fotograma. Si se guardó, el botón de la notificación selecciona el PNG en su carpeta.
 
 Las teclas se enumeran en *Referencia de atajos de teclado*.
 
@@ -3241,12 +3335,24 @@ Video Edit
      - Añadir el rango In–Out como segmento
    * - ``S``
      - Dividir el segmento que está bajo el cabezal
+   * - ``T``
+     - Recortar el segmento seleccionado
+   * - ``D``
+     - Duplicar el segmento seleccionado
+   * - ``P``
+     - Ver el montaje en el orden de salida
    * - ``Delete``
      - Eliminar el segmento seleccionado; ``Ctrl + Z`` / ``Ctrl + Y`` deshacen y rehacen cualquier cambio de la lista de cortes, y abrir otro vídeo pregunta antes de descartar los segmentos creados
    * - ``Left`` / ``Right``
      - Fotograma anterior / siguiente
    * - ``Shift + Left`` / ``Shift + Right``
      - Retroceder / avanzar 5 segundos
+   * - ``Ctrl + G``
+     - Ir a un instante del vídeo original o de la vista previa de la edición
+
+También puedes hacer clic derecho en la línea de tiempo y elegir ``Ir a un instante…``. Introduce segundos, como ``62,35``, o un código de tiempo como ``1:02.350``. La vista previa usa el tiempo tras los cortes y los cambios de velocidad. Puedes saltar fuera del intervalo actual. Si introduces la hora de finalización, la vista previa se sitúa en el último milisegundo reproducible.
+
+Mantén pulsada la flecha izquierda o derecha para desplazarte fotograma a fotograma. Con ``Shift``, los saltos son de cinco segundos. Editar, deshacer, rehacer y reproducir o pausar se ejecutan una vez por pulsación. Esto también se aplica a la barra espaciadora en la vista previa.
 
 ----
 
@@ -3275,9 +3381,24 @@ Revelado no destructivo (Develop, Non-Destructive)
      - Muestra la imagen actual sin y con su receta de revelado en una sola vista, dividida por un
        separador arrastrable.
    * - ``Develop Presets…``
-     - Guarda la receta de la imagen actual como un predefinido con nombre y luego lo aplica a la
-       imagen actual o a la selección, o fusiona solo sus ajustes activos en las recetas de cada
-       una.
+     - Guarda los ajustes de la foto actual con un nombre. Al guardar con un nombre que ya
+       existe, Imervue pide confirmación. Elige No para conservar los ajustes anteriores. Para
+       cambiar el nombre, usa uno que esté libre. Al guardar o cambiar el nombre, el ajuste
+       preestablecido queda seleccionado. Puedes aplicar el ajuste preestablecido completo a una
+       foto o a la selección, o combinar solo sus ajustes activos. Por ejemplo, si combinas un
+       ajuste que solo cambia la exposición, cada foto conserva su recorte. Imervue omite las
+       fotos que no puede leer y guarda el lote de una vez. Si no se puede guardar, se mantienen
+       los ajustes anteriores y la selección para que puedas volver a intentarlo. El mosaico y la
+       tira de imágenes también actualizan las copias que comparten los mismos ajustes. Al
+       combinar, se conservan los cambios sin guardar en los controles que el ajuste
+       preestablecido deja intactos.
+       Al cambiar de idioma se conservan los nombres y la selección, aunque un nombre coincida
+       con el texto de un botón o un mensaje.
+
+       Si Imervue detecta cambios en la foto o en el ajuste preestablecido durante la
+       confirmación, o no puede leer los ajustes de la foto, detiene el guardado y conserva el
+       ajuste preestablecido. Comprueba ambos antes de volver a intentarlo. Si no puedes leer
+       un ajuste preestablecido, elige otro.
    * - ``Tone Curve``
      - Edita una curva RGB maestra y curvas roja, verde y azul independientes sobre un histograma
        (clic para añadir, arrastrar para mover, clic derecho para quitar un punto); guardado en la
@@ -3614,9 +3735,19 @@ Flujo de trabajo (Workflow)
      - Graba, edita, depura y reproduce macros de acciones de valoración, favorito, etiqueta de
        color y etiqueta sobre las imágenes seleccionadas.
    * - ``Watched Folder``
-     - Mientras el diálogo está abierto, vigila una carpeta (incluidas las subcarpetas) y asigna un
-       predefinido de revelado elegido a cada imagen nueva que llega, para flujos de captura
-       conectada o de importación sin intervención.
+     - Elige una carpeta y un ajuste preestablecido. Si la lista está vacía, guarda primero un
+       ajuste preestablecido. Si el ajuste elegido deja de estar disponible durante la
+       vigilancia, elige otro y pulsa Reintentar para procesar las fotos pendientes. Si quieres
+       incluir las subcarpetas, activa esa opción antes de iniciar la vigilancia. Imervue omite
+       las fotos que ya estaban en la carpeta y guarda los ajustes de cada lote nuevo de una vez.
+       El contador indica cuántas fotos recibieron el ajuste. Si falla el guardado, soluciona el
+       problema y pulsa Reintentar. Imervue conserva el ajuste e incluye las fotos que hayan
+       llegado después y sigan en la carpeta. Cuando la carpeta vuelva a estar disponible, pulsa
+       Reintentar para analizarla. Los archivos vacíos o ilegibles siguen en espera. Las fotos ya
+       procesadas se mantienen intactas. Al detener la vigilancia o cerrar el diálogo se vacía la
+       lista de espera. En Windows, Imervue espera si detecta que el archivo sigue abierto para
+       escritura. Si transfieres el archivo en varias etapas, usa una extensión temporal como
+       ``.part`` y cámbiala al terminar.
 
 Espacios de trabajo (Workspaces)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

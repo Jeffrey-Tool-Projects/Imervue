@@ -138,21 +138,15 @@ def test_retry_deep_zoom_wins_over_same_path_thumbnail(monkeypatch):
     assert view.tile_errors == {"a": "error"}
 
 
-def test_delete_gates_do_not_require_nonempty_selection(qapp, monkeypatch):
-    calls = []
-    namespace = menu_api._delete_action.__globals__
-    monkeypatch.setitem(namespace, "delete_selected_tiles", lambda gui: calls.append("selected"))
-    monkeypatch.setitem(namespace, "delete_current_image", lambda gui: calls.append("current"))
+def test_empty_wall_selection_cannot_delete_a_retained_zoom(qapp):
     view = SimpleNamespace(
-        tile_grid_mode=True, tile_selection_mode=True, selected_tiles=[], deep_zoom=True
+        model=SimpleNamespace(images=["a"]), current_index=0, _deep_zoom_path="a",
+        tile_grid_mode=True, tile_selection_mode=True, selected_tiles=[], deep_zoom=True,
     )
     menu = QMenu()
     try:
         menu_api._delete_action(view, menu)
-        assert len(menu.actions()) == 2
-        for action in menu.actions():
-            action.trigger()
-        assert calls == ["selected", "current"]
+        assert not menu.actions()
     finally:
         menu.deleteLater()
 

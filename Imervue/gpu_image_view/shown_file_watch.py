@@ -3,7 +3,7 @@
 An external editor saves either in place or by writing a copy and renaming it
 over the original. A folder watcher sees neither as a change - the file list
 stays the same - so the viewer kept showing the old pixels. The shown file's
-size and modification time are therefore read every :data:`POLL_MS`; once they
+size, modification time and file ID are read every :data:`POLL_MS`; once they
 have moved away from the version on screen and then held still for one poll
 (the editor has finished writing), the picture is reloaded. A save of the
 viewer's own that already reloaded the picture changes nothing it compares, so
@@ -20,10 +20,20 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QTimer
 
-from Imervue.gpu_image_view.tile_loader import file_signature
+from Imervue.gpu_image_view.tile_loader_offline import (
+    FileSignature, file_signature, same_file_signature,
+)
 
 #: How often the shown file is measured; a save shows within two of these.
 POLL_MS = 500
+
+
+def displayed_signature(decoded: FileSignature | None,
+                        watched: FileSignature | None) -> FileSignature | None:
+    """Prefer the decoded version, keeping a matching watch's ID if the read lacked one."""
+    if decoded is None or (len(decoded) == 3 and same_file_signature(decoded, watched)):
+        return watched
+    return decoded
 
 
 class ShownFileWatch(QObject):
@@ -48,6 +58,11 @@ class ShownFileWatch(QObject):
         return self._path
 
     @property
+    def signature(self) -> FileSignature | None:
+        """Version measured at this load, before any unsettled change on disk."""
+        return self._signature
+
+    @property
     def polling(self) -> bool:
         """Whether the file is being measured."""
         return self._poll.isActive()
@@ -55,9 +70,8 @@ class ShownFileWatch(QObject):
     def follow(self, path: str | None) -> None:
         """Watch *path*, the picture now loading, instead of the previous one; None stops watching.
 
-        Records the file's size and modification time as they are now: a
-        later change is measured against this load. A file that isn't there
-        is not watched.
+        Later changes are measured against the signature recorded at this load.
+        A file that isn't there is not watched.
         """
         self._path = path
         self._signature = self._seen = file_signature(path) if path else None
@@ -65,6 +79,18 @@ class ShownFileWatch(QObject):
             self._poll.stop()
         else:
             self._poll.start()
+
+    def rename(self, old: str, new: str) -> None:
+        """Retarget a verified rename without resetting the loaded version or poll."""
+        if self._path == old:
+            self._path = new
+
+    def adopt(self, path: str, signature: FileSignature) -> None:
+        """Track the pixels just installed, including a progressive frame."""
+        if self._path == path:
+            if self._signature is None:
+                self._poll.start()
+            self._signature = self._seen = displayed_signature(signature, self._signature)
 
     def _tick(self) -> None:
         path = self._path
@@ -79,7 +105,7 @@ class ShownFileWatch(QObject):
     def _check(self, signature) -> None:
         """Reload when *signature* - the file now - differs from the loaded one."""
         path = self._path
-        if path is None or signature is None or signature == self._signature:
+        if path is None or signature is None or same_file_signature(signature, self._signature):
             return   # removed (the folder refresh handles that) or not really changed
         if not self._is_shown(path):
             return

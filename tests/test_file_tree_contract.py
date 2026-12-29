@@ -26,6 +26,7 @@ def test_duplicate_image_occurrences_keep_single_and_batch_semantics(
     tree._delete_paths(files if batch else files[:1])
     expected = [files[0], files[1], files[0]] if batch else files[:1]
     assert viewer.model.images == ([] if batch else [files[1], files[0]])
+    from Imervue.system.deletion_guard import capture
     assert viewer.undo_stack == [
         {
             "mode": "delete",
@@ -33,6 +34,7 @@ def test_duplicate_image_occurrences_keep_single_and_batch_semantics(
             "indices": [0, 1, 2] if batch else [0],
             "restored": False,
             "undo_index": 0,   # recipe commands done before it (Ctrl+Z order)
+            "observations": {path: capture(path) for path in set(expected)},
         }
     ]
     assert dispatched == [(expected, viewer)]

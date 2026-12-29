@@ -1,12 +1,51 @@
 """Tests for right-click menu actions that write files, Show in Explorer and Set as Wallpaper."""
 from __future__ import annotations
 
+from contextlib import nullcontext
 from types import SimpleNamespace
 
 import numpy as np
+import pytest
 from PIL import Image
 
 from Imervue.menu import right_click_menu
+
+
+@pytest.mark.parametrize("during", ["build", "exec"])
+@pytest.mark.parametrize("failure", [False, True])
+def test_closing_the_viewer_during_its_popup_preserves_plugin_errors(qapp, monkeypatch, during, failure):
+    from PySide6.QtCore import QCoreApplication, QEvent, QPoint
+    from PySide6.QtWidgets import QMenu, QWidget
+    from shiboken6 import isValid
+
+    viewer = QWidget()
+    viewer.tile_grid_mode = True
+    viewer._input = SimpleNamespace(tile_at=lambda *_args: None)
+
+    def close_viewer():
+        viewer.deleteLater()
+        QCoreApplication.sendPostedEvents(viewer, QEvent.Type.DeferredDelete)
+        if failure:
+            raise ValueError("plugin callback")
+
+    class Popup(QMenu):
+        def exec(self, _point):
+            close_viewer()
+
+    def populate(_view, menu, _pos):
+        menu.addAction("Relocate")
+        if during == "build":
+            close_viewer()
+
+    monkeypatch.setattr(right_click_menu, "QMenu", Popup)
+    monkeypatch.setattr(right_click_menu, "_populate_menu", populate)
+    try:
+        with pytest.raises(ValueError, match="plugin callback") if failure else nullcontext():
+            right_click_menu.right_click_context_menu(viewer, QPoint(), QPoint())
+        assert not isValid(viewer)
+    finally:
+        if isValid(viewer):
+            viewer.deleteLater()
 
 
 class _Toast:

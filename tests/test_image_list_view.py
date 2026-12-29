@@ -469,10 +469,10 @@ class _EditWindow:
         self.undos += 1
 
 
-def _press(view, key, modifiers=Qt.KeyboardModifier.NoModifier):
+def _press(view, key, modifiers=Qt.KeyboardModifier.NoModifier, *, repeat=False):
     from PySide6.QtCore import QEvent
     from PySide6.QtGui import QKeyEvent
-    event = QKeyEvent(QEvent.Type.KeyPress, key, modifiers)
+    event = QKeyEvent(QEvent.Type.KeyPress, key, modifiers, "", repeat)
     event.ignore()   # a new event starts accepted: make the handler say so itself
     view.keyPressEvent(event)
     return event
@@ -485,6 +485,14 @@ def _list_with(qapp, tmp_path, names, window):
     view = ImageListView(main_window=window)
     view.set_paths([str(tmp_path / name) for name in names])
     return view, QItemSelectionModel
+
+
+@pytest.fixture
+def list_shortcuts(monkeypatch):
+    from Imervue.gui import shortcut_settings_dialog as dialog
+    manager = dialog.ShortcutManager()
+    monkeypatch.setattr(dialog, "shortcut_manager", manager)
+    return manager
 
 
 def test_delete_in_the_list_deletes_the_selected_rows(qapp, tmp_path):
@@ -503,22 +511,17 @@ def test_delete_in_the_list_deletes_the_selected_rows(qapp, tmp_path):
     assert event.isAccepted()
 
 
-def test_delete_moves_the_cursor_to_the_row_that_takes_their_place(qapp, tmp_path):
-    names = ["a.png", "b.png", "c.png"]
-    view, selection = _list_with(qapp, tmp_path, names, None)
-
-    class _Window(_EditWindow):
-        def delete_list_selection(self, paths):
-            super().delete_list_selection(paths)
-            view.set_paths([str(tmp_path / n) for n in names if str(tmp_path / n) not in paths])
-
-    view._main_window = _Window()  # noqa: SLF001
-    try:
-        view.selectRow(1)
-        _press(view, Qt.Key.Key_Delete)
-        assert view.selected_paths() == [str(tmp_path / "c.png")]
-    finally:
-        view.deleteLater()
+@pytest.mark.parametrize("key", [Qt.Key.Key_Delete, Qt.Key.Key_D])
+def test_delete_selects_the_next_row_but_holding_does_not_delete_it(tmp_path, focused_list, list_shortcuts, key):
+    view, window = focused_list
+    list_shortcuts.set_key("delete", key.value, 0)
+    _press(view, key)
+    repeats = [_press(view, key, repeat=True) for _ in range(3)]
+    assert window.deleted == [[str(tmp_path / "b.png")]]
+    assert view.selected_paths() == [str(tmp_path / "c.png")]
+    assert all(event.isAccepted() for event in repeats)
+    _press(view, key)
+    assert window.deleted == [[str(tmp_path / "b.png")], [str(tmp_path / "c.png")]]
 
 
 def test_ctrl_z_in_the_list_undoes(qapp, tmp_path):
@@ -637,7 +640,9 @@ class _MarkWindow(_EditWindow):
     (Qt.Key.Key_0, Qt.KeyboardModifier.NoModifier, "favorite"),
     (Qt.Key.Key_P, Qt.KeyboardModifier.NoModifier, "cull_pick"),
     (Qt.Key.Key_X, Qt.KeyboardModifier.ShiftModifier, "cull_reject"),
+    (Qt.Key.Key_U, Qt.KeyboardModifier.NoModifier, "cull_unflag"),
     (Qt.Key.Key_F2, Qt.KeyboardModifier.NoModifier, "label_yellow"),
+    (Qt.Key.Key_F3, Qt.KeyboardModifier.ShiftModifier, "label_green"),
 ])
 def test_marking_keys_act_on_the_selected_rows(qapp, tmp_path, key, modifiers, action):
     """In the List view these keys went to the table and did nothing."""
@@ -646,10 +651,161 @@ def test_marking_keys_act_on_the_selected_rows(qapp, tmp_path, key, modifiers, a
     try:
         view.selectRow(1)
         event = _press(view, key, modifiers)
+        repeats = [_press(view, key, modifiers, repeat=True) for _ in range(3)]
+        expected = (action, [str(tmp_path / "b.png")])
+        assert window.marked == [expected]
+        assert event.isAccepted() and all(repeat.isAccepted() for repeat in repeats)
+        _press(view, key, modifiers)
+        assert window.marked == [expected, expected]
     finally:
         view.deleteLater()
-    assert window.marked == [(action, [str(tmp_path / "b.png")])]
-    assert event.isAccepted()
+
+
+@pytest.mark.parametrize(("key", "modifiers", "action"), [
+    (Qt.Key.Key_F1, Qt.KeyboardModifier.NoModifier, "rate_4"),
+    (Qt.Key.Key_F3, Qt.KeyboardModifier.ShiftModifier, "cull_pick"),
+    (Qt.Key.Key_Tab, Qt.KeyboardModifier.NoModifier, "favorite"),
+    (Qt.Key.Key_Backtab, Qt.KeyboardModifier.ShiftModifier, "favorite"),
+])
+def test_list_honours_rebound_marking_keys(qapp, tmp_path, list_shortcuts, key, modifiers, action):
+    binding = Qt.Key.Key_Tab if key == Qt.Key.Key_Backtab else key
+    list_shortcuts.set_key(action, binding.value, modifiers.value)
+    window = _MarkWindow()
+    view, _selection = _list_with(qapp, tmp_path, ["a.png"], window)
+    try:
+        view.selectRow(0)
+        assert _press(view, key, modifiers).isAccepted()
+        assert _press(view, key, modifiers, repeat=True).isAccepted()
+        assert window.marked == [(action, [str(tmp_path / "a.png")])]
+    finally:
+        view.deleteLater()
+
+
+@pytest.fixture
+def focused_list(qapp, tmp_path, pump_until):
+    from PySide6.QtWidgets import QLineEdit, QVBoxLayout, QWidget
+
+    class _Window(_MarkWindow):
+        def delete_list_selection(self, paths):
+            super().delete_list_selection(paths)
+            view.remove_paths(paths)
+
+    window = _Window()
+    view, selection = _list_with(qapp, tmp_path, ["a.png", "b.png", "c.png"], window)
+    host = QWidget()
+    layout = QVBoxLayout(host)
+    layout.addWidget(QLineEdit())
+    layout.addWidget(view)
+    layout.addWidget(QLineEdit())
+    view.setUpdatesEnabled(False)
+    try:
+        host.show()
+        view.setFocus()
+        assert pump_until(view.hasFocus)
+        flags = selection.SelectionFlag.ClearAndSelect | selection.SelectionFlag.Rows
+        view.selectionModel().setCurrentIndex(view.model().index(1, 0), flags)
+        assert view.selected_paths() == [str(tmp_path / "b.png")]
+        yield view, window
+    finally:
+        host.close()
+        host.deleteLater()
+
+
+def _hold_tab(qapp, view, key, modifiers):
+    from PySide6.QtCore import QEvent
+    from PySide6.QtGui import QKeyEvent
+    for repeat in (False, True, True, True):
+        if repeat:
+            qapp.sendEvent(view, QKeyEvent(QEvent.Type.KeyRelease, key, modifiers, "", True, 1))
+        qapp.sendEvent(view, QKeyEvent(QEvent.Type.KeyPress, key, modifiers, "", repeat, 1))
+    qapp.sendEvent(view, QKeyEvent(QEvent.Type.KeyRelease, key, modifiers))
+
+
+@pytest.mark.parametrize("delete", [False, True], ids=["mark", "delete"])
+@pytest.mark.parametrize(("key", "modifiers"), [
+    (Qt.Key.Key_Tab, Qt.KeyboardModifier.NoModifier),
+    (Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier),
+    (Qt.Key.Key_Backtab, Qt.KeyboardModifier.ShiftModifier),
+    (Qt.Key.Key_Backtab, Qt.KeyboardModifier.NoModifier),
+])
+def test_holding_a_bound_tab_edits_one_photo_once(qapp, tmp_path, focused_list, list_shortcuts,
+                                                key, modifiers, delete):
+    from PySide6.QtTest import QTest
+    view, window = focused_list
+    shift = Qt.KeyboardModifier.ShiftModifier if key == Qt.Key.Key_Backtab else modifiers
+    action = "favorite" if shift else "rate_5"
+    list_shortcuts.set_key("delete" if delete else action, Qt.Key.Key_Tab.value, shift.value)
+    _hold_tab(qapp, view, key, modifiers)
+    selected = [str(tmp_path / "b.png")]
+    if delete:
+        assert window.deleted == [selected]
+        assert view.selected_paths() == [str(tmp_path / "c.png")]
+    else:
+        assert window.marked == [(action, selected)]
+        assert view.selected_paths() == selected
+    assert view.hasFocus()
+    if shift:
+        QTest.keyClick(view, Qt.Key.Key_Tab)
+        assert view.currentIndex().column() == 1
+
+
+def test_list_shift_tab_respects_a_binding_and_plain_tab_still_moves(tmp_path, focused_list, list_shortcuts):
+    from PySide6.QtTest import QTest
+    view, window = focused_list
+    list_shortcuts.set_key("favorite", Qt.Key.Key_Tab.value, Qt.KeyboardModifier.ShiftModifier.value)
+    QTest.keyClick(view, Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier)
+    assert window.marked == [("favorite", [str(tmp_path / "b.png")])]
+    assert view.hasFocus()
+    QTest.keyClick(view, Qt.Key.Key_Tab)
+    assert view.currentIndex().column() == 1
+
+
+@pytest.mark.parametrize(("key", "modifiers"), [
+    (Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier),
+    (Qt.Key.Key_D, Qt.KeyboardModifier.ShiftModifier),
+    (Qt.Key.Key_D, Qt.KeyboardModifier.ControlModifier),
+    (Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier | Qt.KeyboardModifier.ControlModifier),
+    (Qt.Key.Key_Delete, Qt.KeyboardModifier.ShiftModifier),
+    (Qt.Key.Key_F1, Qt.KeyboardModifier.ShiftModifier),
+])
+def test_modified_delete_selects_the_next_row_for_a_new_press(tmp_path, focused_list, list_shortcuts,
+                                                            key, modifiers):
+    from PySide6.QtTest import QTest
+    view, window = focused_list
+    list_shortcuts.set_key("delete", key.value, modifiers.value)
+    QTest.keyClick(view, key, modifiers)
+    assert window.deleted == [[str(tmp_path / "b.png")]]
+    assert view.selected_paths() == [str(tmp_path / "c.png")]
+    assert view.currentIndex() == view.model().index(1, 0)
+    QTest.keyClick(view, key, modifiers)
+    assert window.deleted == [[str(tmp_path / "b.png")], [str(tmp_path / "c.png")]]
+    assert view.currentIndex() == view.model().index(0, 0)
+    assert view.selected_paths() == [str(tmp_path / "a.png")]
+    QTest.keyClick(view, Qt.Key.Key_Tab)
+    assert view.currentIndex().column() == 1
+
+
+def test_unbound_tab_repeats_and_shift_tab_goes_back(qapp, focused_list):
+    from PySide6.QtTest import QTest
+    view, window = focused_list
+    _hold_tab(qapp, view, Qt.Key.Key_Tab, Qt.KeyboardModifier.NoModifier)
+    assert view.currentIndex().column() == 4
+    QTest.keyClick(view, Qt.Key.Key_Tab, Qt.KeyboardModifier.ShiftModifier)
+    assert view.currentIndex().column() == 3
+    QTest.keyClick(view, Qt.Key.Key_Tab)
+    assert view.currentIndex().column() == 4
+    assert window.marked == window.deleted == []
+
+
+def test_held_arrow_still_moves_the_list_selection(qapp, tmp_path):
+    view, _selection = _list_with(qapp, tmp_path, ["a.png", "b.png", "c.png"], _MarkWindow())
+    try:
+        view.selectRow(0)
+        _press(view, Qt.Key.Key_Down)
+        _press(view, Qt.Key.Key_Down, repeat=True)
+        assert view.selected_paths() == [str(tmp_path / "c.png")]
+    finally:
+        view.deleteLater()
 
 
 def test_a_colour_key_with_ctrl_is_not_a_label(qapp, tmp_path):

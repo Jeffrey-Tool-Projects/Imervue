@@ -49,6 +49,18 @@ def test_only_the_pixels_that_differ_are_kept(store):
     np.testing.assert_array_equal(next(iter(store.replay([2]))), whole[..., :3])
 
 
+def test_failed_size_estimation_still_leaves_a_playable_recording(store, monkeypatch, caplog):
+    def no_room(_image):
+        raise MemoryError("JPEG allocation failed")
+
+    store.append(_canvas(), (0, 0), _SIZE)
+    default_detail = store.detail
+    monkeypatch.setattr(ts, "picture_detail", no_room)
+    store.finish()
+    assert "JPEG allocation failed" in caplog.text
+    assert store.detail == default_detail and (next(store.replay([1])) == 255).all()
+
+
 def test_an_unchanged_canvas_adds_nothing(store):
     store.append(_canvas(), (0, 0), _SIZE)
     assert store.append(_canvas(), (0, 0), _SIZE, length=99) is False

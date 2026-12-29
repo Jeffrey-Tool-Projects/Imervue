@@ -49,7 +49,7 @@ El proyecto está en desarrollo activo y figura como Pre-Alpha en PyPI.
 | **Imervue** | Explorar carpetas, ver imágenes y vídeos, valorar, descartar, etiquetar, buscar y ejecutar trabajos por lotes |
 | **Modify** | Revelar una foto con deslizadores, curvas, LUT y máscaras; recortarla, retocarla y anotarla |
 | **Paint** | Pintar con pinceles y capas, dibujar cómics, animar fotogramas, abrir y guardar PSD |
-| **Video Edit** | Cortar un vídeo en segmentos y exportarlo como MP4, WebM, GIF o audio |
+| **Video Edit** | Editar vídeo, previsualizar incluso fragmentos distantes y exportar como MP4, WebM, GIF o audio |
 | **Puppet** | Preparar el rig de un personaje 2D y animarlo; se abre desde **Tools > Workspaces** |
 | **Desktop Pet** | Poner ese personaje en tu escritorio; se abre desde **Tools > Workspaces** |
 
@@ -90,7 +90,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 1. **Abre una carpeta** con **File > Open Folder**, o suelta una sobre la ventana.
 2. **Haz clic en una miniatura** para ver la foto en todo el lienzo. La rueda acerca y aleja, arrastrar desplaza la vista, las teclas de flecha pasan a la foto siguiente y `Esc` vuelve al muro.
-3. **Clasifica la sesión** con el teclado: `1`–`5` valoran, `P` elige, `Shift+X` rechaza, `F1`–`F5` asignan un color. Después, **More Filters** muestra solo lo que quieres ver.
+3. **Clasifica la sesión** con el teclado: `1`–`5` valoran, `P` elige, `Shift+X` rechaza, `F1`–`F5` asignan un color. Después, **More Filters** muestra solo lo que quieres ver. Mantener pulsada una tecla de marcado o `Delete` solo ejecuta la acción una vez.
 4. **Revela una foto** en la pestaña **Modify**; los deslizadores nunca tocan el archivo. `E` abre la pestaña directamente en las herramientas de dibujo.
 5. **Guarda** con **Save copy…**, o selecciona varias fotos y haz clic derecho > **Batch Operations** > **Batch Export**.
 
@@ -106,28 +106,59 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 
 - Abre JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 y más, RAW de cámara de todos los fabricantes principales y vídeo con sonido
 - Muro de miniaturas, lista ordenable, dos imágenes lado a lado, doble página de derecha a izquierda para manga y una ventana espejo para el segundo monitor
+- Abre el menú de la foto con el botón derecho o con Mayús + F10
+- Copia las rutas en el orden de la lista. Vuelve a abrir una foto aunque ya veas su miniatura.
+- Conserva las valoraciones y notas al volver a vincular fotos o quitarlas de la vista
+- La lista conserva las miniaturas recientes y solo carga las que están a la vista
+- Conserva la selección al filtrar o cambiar nombres y actualiza las miniaturas al sustituir archivos
+- Si otra aplicación sustituye una foto precargada, abre la nueva con sus propios ajustes guardados
+- Conserva la selección al ordenar por resolución, tamaño o fecha de modificación aunque falten algunas fechas
+- Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
+- La lista conserva la selección y el orden al deshacer una eliminación
+- Pulsa Esc para volver a la última foto y conservarla en pantalla cuando termine la ordenación
+- Ordena la mayoría de los PNG por resolución sin decodificar los píxeles
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas
+- Filtra por nombre, fecha de modificación, valoración o favoritos mientras Imervue comprueba en segundo plano si faltan fotos
+- Opción de pasar a la siguiente foto al valorar, elegir o rechazar con el teclado
+- La selección omite las fotos pendientes de eliminación. Si eliminas otras fotos del árbol de archivos, la foto actual sigue abierta. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
+- Deshaz la eliminación de fotos desde el árbol de archivos incluso si un filtro las oculta
+- El árbol de archivos conserva las carpetas con eliminaciones pendientes
 - Álbumes inteligentes, búsqueda de imágenes similares, búsqueda por descripción y vistas de línea de tiempo, calendario y mapa
-- Renombrar, convertir, exportar, geoetiquetar y eliminar metadatos por lotes; las fotos que renombras o mueves en Imervue conservan sus valoraciones y etiquetas
+- Renombra, convierte, exporta, añade datos de ubicación o elimina metadatos por lotes. Las fotos conservan sus valoraciones y etiquetas cuando las mueves en Imervue o se detecta un cambio de nombre.
 - Las valoraciones, los títulos, las palabras clave y las etiquetas de color se intercambian con Lightroom, Bridge, darktable y digiKam mediante XMP
+- Al eliminar un JPEG se conserva el archivo XMP que comparte con el RAW
+- Las fotos y los archivos asociados que hayan cambiado o no se puedan verificar se conservan al vaciar la lista de eliminaciones pendientes. Al pulsar Supr en la lista, Imervue también compara el archivo con su miniatura.
 
 ### Revelar sin perder el original
 
 ![La pestaña Modify con la exposición, el contraste y la saturación ajustados](../Description/Images/en/modify.webp)
 
 - La exposición, el balance de blancos, las regiones tonales, la curva tonal, las LUT `.cube`, el tono dividido, las máscaras locales y las capas se guardan como una receta de la foto, así que puedes cambiarlos o restablecerlos en cualquier momento
+- Aplica un ajuste preestablecido a la selección o combina solo sus ajustes activos. Los cambios se ven en el mosaico y en la tira de imágenes
+- Guarda tus ajustes preestablecidos y cámbiales el nombre. Imervue pide confirmación antes de sustituir uno del mismo nombre
+- Aplica un ajuste preestablecido a cada lote de fotos nuevas de una carpeta. Puedes incluir las subcarpetas
 - El pincel corrector, el sello de clonar, la corrección de lente, la reducción de ruido, la fusión HDR, las panorámicas y el apilado de foco guardan un archivo nuevo
 - **Overwrite original** pregunta antes, y **File > Restore Overwritten Files…** recupera la versión anterior
+- Si Imervue detecta que otra foto ha sustituido a la original, cancela la sobrescritura
 
-### Pintar, animar y cortar
+### Pintar y animar
 
 ![La pestaña Paint con su paleta de herramientas y el panel de color](../Description/Images/en/paint.webp)
 
-- **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse y autoguardado
-- **Video Edit** conserva, divide y reordena segmentos, cambia la velocidad, el tamaño, la rotación y el volumen, y nunca modifica el archivo de origen
+- **Paint** tiene 27 herramientas, pinceles sensibles a la presión, máscaras, recorte y modos de fusión, viñetas, tramas y líneas cinéticas para cómic, una tira de fotogramas con papel cebolla, grabación en time-lapse con pausa, reanudación, vista previa y estimación del tamaño de exportación y autoguardado
 - **Puppet** crea rigs a partir de un PNG o PSD, o de un modelo de Live2D Cubism con el SDK de la propia Live2D, graba movimientos y transmite a OBS; **Desktop Pet** muestra esos mismos rigs en tu escritorio
 
+### Edición de vídeo
+
 ![La pestaña Video Edit con dos segmentos en la línea de tiempo](../Description/Images/en/video.webp)
+
+- Recorta, divide, duplica y reordena los segmentos. Ajusta la velocidad, el tamaño, la rotación y el volumen sin modificar el archivo de origen. Al abrir de nuevo el vídeo original sin cambios, se recupera la lista de cortes.
+- Pulsa `P` para ver la edición y `Ctrl+G` para ir a un instante del original o de la vista previa. Mantener pulsada `Delete` solo quita un segmento.
+- En listas largas puedes elegir un corte por número. Los huecos de audio se conservan como silencios en la vista previa y al exportar.
+- Puedes ajustar el volumen de M4A aunque hayas silenciado el vídeo. Puedes cancelar la exportación antes de que se muestre el progreso.
+- En Windows puedes previsualizar y exportar cientos de cortes. Los fragmentos breves mantienen el ritmo incluso si la imagen está fija.
+- Si detecta una pista vacía o faltan fotogramas, el editor de vídeo conserva el archivo de destino. Tanto la exportación de vídeo como la de cámara rápida se detienen si el destino cambia durante el proceso.
+- Guarda el fotograma en PNG junto al vídeo y sigue editando mientras se guarda. Las copias se numeran automáticamente. En el editor de vídeo, pasa el puntero por la confirmación de guardado para ver la ruta completa.
 
 ## Teclas que conviene conocer
 
@@ -143,7 +174,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 | `E` / `R` | Anotar en Modify / girar en sentido horario |
 | `Ctrl+F` / `Ctrl+G` | Buscar por nombre / ir a un número |
 | `Ctrl+L` | Alternar entre cuadrícula y lista |
-| `Delete` / `Ctrl+Z` | Eliminar / deshacer. Los archivos pasan a la Papelera de reciclaje al cerrar Imervue |
+| `Delete` / `Ctrl+Z` | Eliminar / deshacer la última acción disponible. Restaura en `Archivo` > `Papelera de reciclaje`. Revisa las rutas. Las fotos conservadas vuelven a su lugar |
 | `Ctrl+Shift+P` | Paleta de comandos |
 
 **Help > Keyboard & Mouse Shortcuts** muestra todas las teclas, y **File > Keyboard Shortcuts** las cambia.

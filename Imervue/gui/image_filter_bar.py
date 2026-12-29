@@ -10,11 +10,16 @@ from PySide6.QtWidgets import (
     QSizePolicy, QVBoxLayout, QWidget,
 )
 
+from Imervue.gui.image_filter_presence import MISSING_CHECK_LIMIT, MissingScan, missing_count
 from Imervue.gui.main_window_status import ElidedLabel
 from Imervue.gui.tool_icons import tool_icon
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.multi_language.english import english_word_dict
 from Imervue.system.ui_scale import scaled_px
+
+__all__ = [
+    "EXPANDED_KEY", "MISSING_CHECK_LIMIT", "ImageFilterBar", "filter_date", "missing_count",
+]
 
 
 def filter_date(value: str) -> date | None:
@@ -29,16 +34,6 @@ EXPANDED_KEY = "image_filter_expanded"
 _SEARCH_MAX_WIDTH_PX = 320
 _CHIP_MAX_WIDTH_PX = 160
 _CHIPS_PER_ROW = 3
-# Above this many photos the files are not checked one by one; Missing then stays offered.
-MISSING_CHECK_LIMIT = 3000
-
-
-def missing_count(paths: list[str], *, limit: int = MISSING_CHECK_LIMIT) -> int | None:
-    """How many of *paths* no longer exist on disk, or ``None`` when there are too many to check."""
-    import os
-    if len(paths) > limit:
-        return None
-    return sum(1 for path in paths if not os.path.exists(path))
 
 
 class ImageFilterBar(QWidget):
@@ -62,6 +57,8 @@ class ImageFilterBar(QWidget):
         layout.setContentsMargins(gap, scaled_px(2), gap, scaled_px(6))
         layout.setSpacing(gap)
         layout.addLayout(self._build_search_row())
+        self.missing_scan = MissingScan(self)
+        self.missing_scan.count_ready.connect(self.show_missing)
         layout.addLayout(self._build_fields())
         self.feedback = self._notice("filterFeedback")
         layout.addWidget(self.feedback)

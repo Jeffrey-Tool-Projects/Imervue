@@ -151,8 +151,8 @@ class ViewMouseMixin:
             event.ignore()
             return
         local = keyboard_menu_point(self)
-        right_click_context_menu(main_gui=self, global_pos=self.mapToGlobal(local),
-                                 local_pos=local)
+        right_click_context_menu(main_gui=self, global_pos=self.mapToGlobal(local.toPoint()),
+                                 local_pos=local, keyboard=True)
         event.accept()
 
     def mouseDoubleClickEvent(self, event):  # NOSONAR - Qt event override

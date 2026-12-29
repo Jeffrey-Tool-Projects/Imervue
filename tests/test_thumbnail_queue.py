@@ -48,6 +48,35 @@ def test_membership_handles_replacement_delete_insert_reorder_rename_and_duplica
     assert not queue.contains(["other"], "new")
 
 
+def test_append_indexes_the_new_batch_without_hashing_the_existing_paths():
+    probes = []
+
+    class Path(str):
+        def __hash__(self):
+            probes.append(self)
+            return super().__hash__()
+
+    paths = [Path(i) for i in range(10_000)]
+    queue = ThumbnailQueue(paths, 1)
+    probes.clear()
+    updated = [*paths, "new", "new", "last"]
+    queue.sync(updated)
+    assert not probes
+    assert queue.images is updated
+    assert queue.positions["new"] == 10_000 and queue.positions["last"] == 10_002
+
+
+def test_sync_handles_in_place_edits_and_duplicate_prefixes_before_an_append():
+    images = ["first", "second", "first"]
+    queue = ThumbnailQueue(images, 2)
+    images[0] = "changed"
+    images.extend(["second", "last"])
+    queue.sync(images)
+    assert queue.positions == {"changed": 0, "second": 1, "first": 2, "last": 4}
+    queue.sync(["first", *images])
+    assert queue.positions == {"first": 0, "changed": 1, "second": 2, "last": 5}
+
+
 def test_explicit_retry_and_filmstrip_bypass_cached_failed_and_offline_states():
     queue = ThumbnailQueue(["a", "b", "c"], 1)
     queue.request("c", filmstrip=True)
@@ -73,6 +102,17 @@ def test_full_resolution_backfill_is_bounded_and_eventually_discovers_all_extent
             queue.active.pop(path)
     assert len(cache) == 100
     assert not queue.plan(_viewport(100, y=-100_000), cache, {}, set(), full_resolution=True)
+
+
+def test_full_resolution_backfill_revisits_evicted_photos():
+    paths = [str(i) for i in range(100)]
+    queue = ThumbnailQueue(paths, 1, limit=2)
+    cache = dict.fromkeys(paths)
+    viewport = _viewport(100, y=-100_000)
+    assert not queue.plan(viewport, cache, {}, set(), full_resolution=True)
+    del cache["3"], cache["70"]
+    queue.revisit({"3", "70", "unknown"})
+    assert queue.plan(viewport, cache, {}, set(), full_resolution=True) == ["3", "70"]
 
 
 def test_progress_is_current_workload_not_all_unvisited_files():

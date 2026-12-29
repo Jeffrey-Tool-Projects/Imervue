@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 from PySide6.QtCore import Qt
 
 from Imervue.gpu_image_view.key_input_handler import KeyInputHandler
@@ -66,20 +67,18 @@ def test_ctrl_f8_toggles_debug_hud():
     assert handler._view._show_osd is False
 
 
-def test_color_label_key_applies():
-    view = _view()
-    handler = KeyInputHandler(view)
-    consumed = handler._handle_builtin(Qt.Key.Key_F1, Qt.KeyboardModifier.NoModifier)
-    assert consumed is True
+def test_color_label_key_applies(qapp):
+    view = _history_view()
+    KeyInputHandler(view).handle(_key_event(Qt.Key.Key_F1))
     assert view.applied_labels == ["red"]
+    assert view.actions == []
 
 
-def test_color_label_ignored_with_ctrl():
-    view = _view()
-    handler = KeyInputHandler(view)
-    consumed = handler._handle_builtin(Qt.Key.Key_F2, Qt.KeyboardModifier.ControlModifier)
-    assert consumed is False
+def test_color_label_ignored_with_ctrl(qapp):
+    view = _history_view()
+    KeyInputHandler(view).handle(_key_event(Qt.Key.Key_F2, Qt.KeyboardModifier.ControlModifier))
     assert view.applied_labels == []
+    assert view.actions == []
 
 
 def test_escape_clears_tile_selection():
@@ -98,6 +97,20 @@ def test_escape_no_state_not_consumed():
     handler = KeyInputHandler(view)
     consumed = handler._handle_builtin(Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier)
     assert consumed is False
+
+
+@pytest.mark.parametrize("preview", [None, object()])
+@pytest.mark.parametrize("loading", [False, True])
+def test_escape_on_the_wall_cancels_a_pending_load_but_ignores_a_hidden_error(preview, loading):
+    error = ("gone.png", "missing")
+    view = _view(tile_grid_mode=True, deep_zoom=preview, _deep_zoom_error=error)
+    view.active_deep_zoom_worker = object() if loading else None
+    view.main_window.isFullScreen = lambda: False
+    handler = KeyInputHandler(view)
+    exited = []
+    handler.exit_deep_zoom_to_grid = lambda: exited.append(True)
+    assert handler._handle_builtin(Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier) is loading
+    assert exited == ([True] if loading else [])
 
 
 def test_escape_exits_while_a_load_is_in_flight_with_no_image_yet():
@@ -318,10 +331,10 @@ class TestRestoreGridState:
 
 
 
-def _key_event(key, modifiers=Qt.KeyboardModifier.NoModifier):
+def _key_event(key, modifiers=Qt.KeyboardModifier.NoModifier, *, repeat=False):
     from PySide6.QtCore import QEvent
     from PySide6.QtGui import QKeyEvent
-    return QKeyEvent(QEvent.Type.KeyPress, key, modifiers)
+    return QKeyEvent(QEvent.Type.KeyPress, key, modifiers, "", repeat)
 
 
 def test_shift_tab_is_read_as_tab_with_shift(qapp):
@@ -366,6 +379,62 @@ def _history_view(**kw):
     view.actions = []
     view._key_dispatch = SimpleNamespace(dispatch=view.actions.append)
     return view
+
+
+@pytest.mark.parametrize("wall", [True, False], ids=["wall", "deep_zoom"])
+@pytest.mark.parametrize(("key", "modifiers", "action"), [
+    (Qt.Key.Key_4, Qt.KeyboardModifier.NoModifier, "rate_4"),
+    (Qt.Key.Key_0, Qt.KeyboardModifier.NoModifier, "favorite"),
+    (Qt.Key.Key_P, Qt.KeyboardModifier.NoModifier, "cull_pick"),
+    (Qt.Key.Key_X, Qt.KeyboardModifier.ShiftModifier, "cull_reject"),
+    (Qt.Key.Key_U, Qt.KeyboardModifier.NoModifier, "cull_unflag"),
+    (Qt.Key.Key_F2, Qt.KeyboardModifier.NoModifier, "label_yellow"),
+    (Qt.Key.Key_Delete, Qt.KeyboardModifier.NoModifier, "delete"),
+])
+def test_photo_edits_run_once_per_press(qapp, wall, key, modifiers, action):
+    view = _history_view(tile_grid_mode=wall, deep_zoom=None if wall else object())
+    view._apply_color_label = lambda color: view.actions.append(f"label_{color}")
+    handler = KeyInputHandler(view)
+    handler.handle(_key_event(key, modifiers))
+    repeats = [_key_event(key, modifiers, repeat=True) for _ in range(3)]
+    for event in repeats:
+        event.ignore()
+        handler.handle(event)
+    assert view.actions == [action]
+    assert all(event.isAccepted() for event in repeats)
+    handler.handle(_key_event(key, modifiers))
+    assert view.actions == [action, action]
+
+
+def test_repeat_policy_follows_the_binding(qapp, monkeypatch):
+    from Imervue.gui import shortcut_settings_dialog as dialog
+    manager = dialog.ShortcutManager()
+    monkeypatch.setattr(dialog, "shortcut_manager", manager)
+    manager.set_key("delete", Qt.Key.Key_F1.value, 0)
+    manager.set_key("zoom_in", Qt.Key.Key_F2.value, 0)
+    view = _history_view()
+    handler = KeyInputHandler(view)
+    for key in (Qt.Key.Key_F1, Qt.Key.Key_F2):
+        handler.handle(_key_event(key))
+        handler.handle(_key_event(key, repeat=True))
+    assert view.actions == ["delete", "zoom_in", "zoom_in"]
+    assert view.applied_labels == []
+
+
+def test_plugins_get_first_chance_at_held_edit_keys(qapp):
+    seen = []
+
+    def consume(key, modifiers, view):
+        seen.append(key)
+        return True
+
+    view = _history_view()
+    view.main_window.plugin_manager = SimpleNamespace(dispatch_key_press=consume)
+    handler = KeyInputHandler(view)
+    handler.handle(_key_event(Qt.Key.Key_4))
+    handler.handle(_key_event(Qt.Key.Key_4, repeat=True))
+    assert seen == [Qt.Key.Key_4, Qt.Key.Key_4]
+    assert view.actions == []
 
 
 def test_alt_arrows_go_back_and_forward_on_the_wall(qapp):
@@ -413,9 +482,12 @@ def test_plain_arrows_still_move_and_switch(qapp, monkeypatch):
     monkeypatch.setattr(mod, "switch_to_next_image", lambda main_gui: switched.append("next"))
     view = _history_view(deep_zoom=object(), images=["a.png", "b.png"])
     KeyInputHandler(view).handle(_key_event(Qt.Key.Key_Right))
-    assert switched == ["next"]
+    KeyInputHandler(view).handle(_key_event(Qt.Key.Key_Right, repeat=True))
+    assert switched == ["next", "next"]
     assert view.actions == []
     wall = _history_view(tile_grid_mode=True, images=[f"{i}.png" for i in range(6)])
     KeyInputHandler(wall).handle(_key_event(Qt.Key.Key_Right))
     assert wall.focused_tile_index == 0
+    KeyInputHandler(wall).handle(_key_event(Qt.Key.Key_Right, repeat=True))
+    assert wall.focused_tile_index == 1
     assert wall.actions == []

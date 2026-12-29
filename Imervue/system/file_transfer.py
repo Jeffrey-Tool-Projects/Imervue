@@ -173,6 +173,44 @@ def _is_sidecar(name: str) -> bool:
     return any(lowered.endswith(suffix) for suffix in _APPENDED_SIDECARS)
 
 
+def sidecar_candidates(path: str) -> list[tuple[str, bool]]:
+    """Every possible sidecar name and whether it can be shared by a RAW + JPEG pair."""
+    image = Path(path)
+    return [(str(side), adobe) for side, _, adobe in _sidecar_pairs(image, image)]
+
+
+class AdobeSidecarOwners:
+    """Look up Adobe XMP ownership with one directory listing per folder in a batch."""
+
+    def __init__(self):
+        self._folders: dict[Path, dict[str, str | None] | None] = {}
+
+    @staticmethod
+    def _index(folder: Path) -> dict[str, str | None] | None:
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            return None
+        owners = {}
+        for name in names:
+            if not _is_sidecar(name):
+                normalized = os.path.normcase(name)
+                stem = os.path.splitext(normalized)[0]
+                if owners.setdefault(stem, normalized) != normalized:
+                    owners[stem] = None  # more than one owner
+        return owners
+
+    def shared(self, source: Path) -> bool | None:
+        """Whether another image shares the sidecar, or None if the folder is unreadable."""
+        if source.parent not in self._folders:
+            self._folders[source.parent] = self._index(source.parent)
+        owners = self._folders[source.parent]
+        if owners is None:
+            return None
+        name = os.path.normcase(source.name)
+        return owners.get(os.path.normcase(source.stem), name) != name
+
+
 def _shares_adobe_sidecar(source: Path) -> bool:
     """Whether another ``IMG.*`` beside *source* (a RAW of the pair) still uses ``IMG.xmp``."""
     stem = os.path.normcase(source.stem)
@@ -255,17 +293,33 @@ def _carry_sidecars_of(src: Path, dst: Path, *, move: bool, carried: dict[str, s
             logger.warning("Could not carry %s to %s", side, new_side, exc_info=True)
 
 
-def sidecars_of(path: str) -> list[str]:
+def sidecars_of(path: str, *, owners: AdobeSidecarOwners | None = None) -> list[str]:
     """The sidecars beside *path* that belong to it alone, whether or not *path* still exists.
 
     ``IMG.JPG.xmp`` and ``IMG.JPG.annotations.json`` always; ``IMG.xmp`` only
-    while no other ``IMG.*`` (the RAW of a RAW + JPEG pair) uses it.
+    when the directory confirms no other ``IMG.*`` still uses it. A deletion
+    batch can share *owners* after all of its images have been removed.
     """
     image = Path(path)
     if image.is_dir():
         return []
+    if owners is None:
+        owners = AdobeSidecarOwners()
     return [str(side) for side, _unused, adobe in _sidecar_pairs(image, image)
-            if side.is_file() and not (adobe and _shares_adobe_sidecar(image))]
+            if side.is_file() and (not adobe or owners.shared(image) is False)]
+
+
+def relink_saved_data(files: Mapping[str, str]) -> None:
+    """Re-key saved data for replacement files, preserving existing destination data.
+
+    A failed library write must reach the caller before any settings change
+    so the user can retry the same relink.
+    """
+    from Imervue.library import image_index
+    from Imervue.user_settings.path_metadata import move_path_metadata
+
+    image_index.move_paths(files, keep_existing=True, invalidate_image_data=True)
+    move_path_metadata(files, keep_existing=True)
 
 
 def follow_saved_data(files: Mapping[str, str], folders: Mapping[str, str] | None = None, *,

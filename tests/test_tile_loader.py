@@ -10,6 +10,7 @@ and the generation-checked landing without a Qt widget or GL context.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -148,6 +149,7 @@ class TestNeedsFilmstripThumbnail:
 class TestEnsureFilmstripThumbnail:
     def test_spawns_one_worker_for_a_cold_path(self):
         view = _fake_view(["a.png"], generation=4, thumbnail_size=128)
+        view._on_filmstrip_thumbnail_loaded = Mock(wraps=view._on_filmstrip_thumbnail_loaded)
         ensure_filmstrip_thumbnail(view, "a.png")
         assert len(_FakeWorker.created) == 1
         worker = _FakeWorker.created[0]
@@ -155,10 +157,14 @@ class TestEnsureFilmstripThumbnail:
         assert "a.png" in view._filmstrip_pending
         assert view.thumbnail_pool.started == [worker]
         assert view.active_tile_workers == {worker}
-        # The landing callback is wired so the result reaches tile_cache; the
-        # second connection is the self-eviction wired by track_tile_worker.
-        assert view._on_filmstrip_thumbnail_loaded in worker.signals.finished.connected
+        # Exercise the guarded landing callback and its separate eviction slot.
         assert len(worker.signals.finished.connected) == 2
+        image = object()
+        for slot in worker.signals.finished.connected:
+            slot(image, worker.path, worker.generation)
+        view._on_filmstrip_thumbnail_loaded.assert_called_once_with(image, "a.png", 4)
+        assert view.tile_cache == {"a.png": image}
+        assert not view.active_tile_workers
 
     def test_second_request_while_in_flight_is_deduped(self):
         view = _fake_view(["a.png"])
@@ -250,6 +256,45 @@ class TestThumbnailError:
 
 
 class TestSyncTileGridIncremental:
+    @pytest.mark.parametrize("signature", [(1, 2, ".jpg"), (1, 2, ".jpg", (0, 7))])
+    @pytest.mark.parametrize(("before", "after"), [
+        (["a", "a", "b"], ["x", "y"]),
+        (["a", "b"], ["x", "x", "y"]),
+    ])
+    def test_duplicate_rows_do_not_consume_a_second_rename(
+            self, monkeypatch, signature, before, after):
+        from Imervue.gpu_image_view import tile_loader_sync
+
+        view = _fake_view(before)
+        view._tile_file_signatures = dict.fromkeys(before, signature)
+        read = Mock(return_value=signature)
+        monkeypatch.setattr(tile_loader_sync, "file_signature", read)
+        matches = tile_loader_sync._detect_renamed_cached_paths(view, before, after)
+        assert matches == {"a": "x", "b": "y"}
+        assert read.call_count == 2
+
+    @pytest.mark.parametrize(("before", "after", "expected"), [
+        ([1], [2], {}),
+        ([1, 2], [0, 1], {0: 1, 1: 0}),
+        ([0, 1], [1, 2], {0: 1, 1: 0}),
+        ([1, 2, 1], [0, 0, 0], {0: 0, 1: 1, 2: 2}),
+    ])
+    def test_same_attributes_prefer_real_renames_over_weak_matches(
+            self, monkeypatch, before, after, expected):
+        from Imervue.gpu_image_view import tile_loader_sync
+
+        def signature(path, inode):
+            info = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=inode)
+            return tile_loader.file_signature(path, info)
+
+        old = {f"old{i}.png": i for i in range(len(before))}
+        new = {f"new{i}.png": inode for i, inode in enumerate(after)}
+        view = _fake_view(old, cache=old.copy())
+        view._tile_file_signatures = {p: signature(p, before[i]) for p, i in old.items()}
+        monkeypatch.setattr(tile_loader_sync, "file_signature", lambda p: signature(p, new[p]))
+        sync_tile_grid_incremental(view, list(new))
+        assert view.tile_cache == {f"new{i}.png": value for i, value in expected.items()}
+
     def test_keeps_cached_thumbnails_and_loads_only_new_paths(self):
         cached = {"a.png": object()}
         view = _fake_view(["a.png", "b.png"], cache=cached)
@@ -389,6 +434,26 @@ class TestResetViewMemoryOnSwitch:
 # Offline sweep — file-existence checks live here, never on the paint path.
 # ---------------------------------------------------------------
 class TestScanFolderPaths:
+    @pytest.mark.parametrize(("before", "after", "rewritten"), [
+        ((0, 4), (0, 5), True),
+        ((0, 4), (1, 4), True),
+        ((0, 4), (0, 4), False),
+        ((0, 0), (0, 4), False),
+        ((0, 4), (0, 0), False),
+    ])
+    def test_replacement_preserving_size_and_time(self, monkeypatch, before, after, rewritten):
+        from Imervue.gpu_image_view import tile_loader_offline
+
+        path = "photo.PNG"
+        info = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=before[0], st_ino=before[1])
+        known = tile_loader.file_signature(path, info)
+        assert known[:3] == (10, 5, ".png")
+        info.st_dev, info.st_ino = after
+        stat = Mock(return_value=info)
+        monkeypatch.setattr(tile_loader_offline, "os", SimpleNamespace(stat=stat))
+        assert scan_folder_paths([path], {path: known}) == (set(), {path} if rewritten else set())
+        stat.assert_called_once_with(path)
+
     def test_flags_only_the_vanished_files(self, tmp_path):
         present = tmp_path / "here.png"
         present.write_bytes(b"x")
@@ -582,10 +647,12 @@ class TestRewrittenFiles:
     def test_a_rewritten_file_is_decoded_again(self):
         view = self._view(["a.png"])
         view._tile_file_signatures["a.png"] = (1, 2, ".png")
+        view.tile_cache["a.png"] = "old thumbnail"
         view._filmstrip_thumb_cache["a.png"] = "old strip"
         on_offline_scan_finished(view, set(), 1, {"a.png"})
         assert [w.path for w in _FakeWorker.created] == ["a.png"]
-        assert "a.png" not in view._tile_file_signatures
+        # The old thumbnail can still be selected and marked for deletion.
+        assert view._tile_file_signatures["a.png"] == (1, 2, ".png")
         assert "a.png" not in view._filmstrip_thumb_cache
         assert view._prefetch.discarded == ["a.png"]
         assert view._offline_scan_inflight is False

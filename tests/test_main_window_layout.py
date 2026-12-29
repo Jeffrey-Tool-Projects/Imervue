@@ -9,10 +9,15 @@ rename or retype a widget the rest of the window relies on.
 """
 from __future__ import annotations
 
+from importlib.util import find_spec
+
 import pytest
 from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QLabel, QPushButton, QWidget
 
 from _qt_skip import pytestmark  # noqa: E402,F401
+
+_HAS_RIGORA = find_spec("rigora") is not None
 
 _EXPECTED = {'_browse_mode': ('str', 'grid'),
  '_browse_empty_state': ('BrowserEmptyState',),
@@ -138,9 +143,7 @@ def window(qapp, monkeypatch):
     win = ImervueMainWindow()
     win._finish_startup()  # noqa: SLF001 - plugins load just after the window shows
     yield win
-    win._release_for_close()  # noqa: SLF001 - stops the watchdog and tree workers
-    ImervueMainWindow._live_windows.discard(win)  # noqa: SLF001
-    win.deleteLater()
+    _close(win)
 
 
 def test_constructed_attributes_are_unchanged(window):
@@ -356,9 +359,11 @@ def test_modern_workspaces_fit_a_small_window_at_supported_scales(
             assert win.width() <= 1280 and win.height() <= 800
         assert not win.paint_workspace.isWindow()
         assert win.paint_workspace.window() is win
-        assert win.puppet_workspace.window() is win
-        assert win.pet_workspace.window() is win
-        assert win.pet_workspace.pet_window() is None
+        puppet = _tab_content(win._puppet_page, win.puppet_workspace, "PuppetWorkspace")
+        pet = _tab_content(win._pet_page, win.pet_workspace, "PetWorkspace")
+        assert puppet.window() is win and pet.window() is win
+        if _HAS_RIGORA:
+            assert win.pet_workspace.pet_window() is None
     finally:
         _close(win)
         language_wrapper.reset_language(original_language)
@@ -373,9 +378,7 @@ def test_a_crashed_paint_session_still_gets_its_recovery_offer_at_launch(qapp, m
     try:
         assert type(win._paint).__name__ == "PaintWorkspace"  # noqa: SLF001
     finally:
-        win._release_for_close()  # noqa: SLF001
-        ImervueMainWindow._live_windows.discard(win)  # noqa: SLF001
-        win.deleteLater()
+        _close(win)
 
 
 def test_pending_autosaves_are_read_from_the_paint_autosave_folder(monkeypatch):
@@ -491,9 +494,7 @@ def test_the_dock_layout_is_saved_on_close_and_restored_at_launch(window, qapp):
     try:
         assert second._tree_dock.isHidden()  # noqa: SLF001
     finally:
-        second._release_for_close()  # noqa: SLF001
-        ImervueMainWindow._live_windows.discard(second)  # noqa: SLF001
-        second.deleteLater()
+        _close(second)
 
 
 # ---------------------------------------------------------------------------
@@ -503,6 +504,20 @@ def test_the_dock_layout_is_saved_on_close_and_restored_at_launch(window, qapp):
 def _tab_titles(win):
     tabs = win._main_tabs  # noqa: SLF001
     return [tabs.tabText(i) for i in range(tabs.count())]
+
+
+def _tab_content(page, workspace, kind):
+    panels = page.findChildren(QWidget, "rigoraMissingPanel")
+    if _HAS_RIGORA:
+        assert not panels
+        assert type(workspace).__name__ == kind and workspace.parent() is page
+        return workspace
+    assert workspace is None
+    panel, = panels
+    notice, = panel.findChildren(QLabel, "rigoraMissingNotice")
+    button, = panel.findChildren(QPushButton, "rigoraInstallButton")
+    assert "Rigora" in notice.text() and button.isEnabled()
+    return panel
 
 
 def test_the_default_tabs_end_with_video_edit(window):
@@ -545,7 +560,7 @@ def test_a_workspace_opens_from_the_menu_closes_and_comes_back(
     getattr(window, opener)()
     page = getattr(window, page_name)
     workspace = getattr(window, attribute)
-    assert type(workspace).__name__ == kind and workspace.parent() is page
+    content = _tab_content(page, workspace, kind)
     assert tabs.currentWidget() is page and _tab_titles(window)[-1] == title
     close = tabs.tabBar().tabButton(tabs.indexOf(page), QTabBar.ButtonPosition.RightSide)
     assert isinstance(close, QToolButton)
@@ -555,13 +570,13 @@ def test_a_workspace_opens_from_the_menu_closes_and_comes_back(
     getattr(window, opener)()
     getattr(window, opener)()                             # a second call adds nothing
     assert tabs.currentWidget() is page and tabs.count() == 5
-    assert getattr(window, attribute) is workspace
+    assert _tab_content(page, getattr(window, attribute), kind) is content
 
 
-def test_the_plugins_hear_of_a_pet_built_later(window):
+def test_plugins_connect_pet_hooks_only_when_the_workspace_exists(window):
     assert window.plugin_manager._pet_hook_connected is False  # noqa: SLF001
     window.open_desktop_pet_tab()
-    assert window.plugin_manager._pet_hook_connected is True  # noqa: SLF001
+    assert window.plugin_manager._pet_hook_connected is _HAS_RIGORA
 
 
 def _build_window(**settings):
@@ -571,23 +586,34 @@ def _build_window(**settings):
     return ImervueMainWindow()
 
 
+def _release(win):
+    if win in win._live_windows:
+        win._release_for_close()
+        win._live_windows.discard(win)
+
+
 def _close(win):
-    from Imervue.Imervue_main_window import ImervueMainWindow
-    win._release_for_close()  # noqa: SLF001
-    ImervueMainWindow._live_windows.discard(win)  # noqa: SLF001
+    _release(win)
     win.deleteLater()
 
 
-def test_a_pet_that_shows_on_launch_is_built_at_startup(qapp, monkeypatch):
+def test_starting_with_a_pet_requires_its_workspace(qapp, monkeypatch):
     from Imervue.gui import optional_tabs
-    monkeypatch.setattr(optional_tabs, "pet_shows_on_launch", lambda: True)
-    win = _build_window()
+    if _HAS_RIGORA:
+        monkeypatch.setattr(optional_tabs, "pet_shows_on_launch", lambda: True)
+        win = _build_window()
+    else:
+        win = _build_window(desktop_pet={"show_on_launch": True})
     try:
-        assert type(win.pet_workspace).__name__ == "PetWorkspace"
         assert win.puppet_workspace is None
-        assert win._main_tabs.indexOf(win._pet_page) == -1   # noqa: SLF001  # no tab until asked
+        if _HAS_RIGORA:
+            assert type(win.pet_workspace).__name__ == "PetWorkspace"
+            assert win._main_tabs.indexOf(win._pet_page) == -1
+        else:
+            assert win._pet_page is None and win.pet_workspace is None
         win.open_desktop_pet_tab()
-        assert win._main_tabs.currentWidget() is win._pet_page  # noqa: SLF001
+        assert win._main_tabs.currentWidget() is win._pet_page
+        _tab_content(win._pet_page, win.pet_workspace, "PetWorkspace")
     finally:
         _close(win)
 
@@ -626,8 +652,8 @@ def test_closing_in_deep_zoom_saves_the_unfolded_panels(window, qapp, sample_png
     qapp.processEvents()
     try:
         window.viewer.load_deep_zoom_image(sample_png)
-        pump_until(lambda: window._deep_zoom_chrome.collapsed)  # noqa: SLF001
-        window._release_for_close()  # noqa: SLF001 - clears Deep Zoom first, as closeEvent does
+        assert pump_until(lambda: window._deep_zoom_chrome.collapsed)
+        _release(window)
         window._save_dock_layouts()  # noqa: SLF001
         window._tree_dock.hide()  # noqa: SLF001
         window._info_dock.hide()  # noqa: SLF001

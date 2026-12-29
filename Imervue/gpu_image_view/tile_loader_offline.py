@@ -16,27 +16,43 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, QRunnable, Signal
 
+from Imervue.image.file_stat import file_id_from_stat
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+
+FileAttributes = tuple[int, int, str]
+FileSignature = FileAttributes | tuple[int, int, str, tuple[int, int]]
 
 
 def file_signature(
     path: str, source_stat: os.stat_result | None = None,
-) -> tuple[int, int, str] | None:
-    """``(size, mtime_ns, suffix)`` of *path*, or None when it can't be stat'ed."""
+) -> FileSignature | None:
+    """Return size, mtime_ns, suffix and an optional file ID, or None if stat failed."""
     try:
         # *path* is the picture the viewer is showing, from the user's own folder.
         st = source_stat if source_stat is not None else os.stat(path)  # NOSONAR
     except OSError:
         return None
-    return (st.st_size, st.st_mtime_ns, Path(path).suffix.lower())
+    suffix = Path(path).suffix.lower()
+    file_id = file_id_from_stat(st)
+    if file_id is None:
+        return st.st_size, st.st_mtime_ns, suffix
+    return st.st_size, st.st_mtime_ns, suffix, file_id
+
+
+def same_file_signature(first: FileSignature | None, second: FileSignature | None) -> bool:
+    """Compare IDs when both observations have one, otherwise compare attributes alone."""
+    if first is None or second is None or len(first) == len(second):
+        return first == second
+    return first[:3] == second[:3]
 
 
 # Signatures the thumbnail workers took next to their decode, waiting for the
 # GUI thread to collect them when the tile lands; bounded because a worker
 # whose result is discarded never comes to collect.
 _SIGNATURE_LIMIT = 4096
-_landed_signatures: OrderedDict[str, tuple[int, int, str] | None] = OrderedDict()
+_landed_signatures: OrderedDict[str, FileSignature | None] = OrderedDict()
 _landed_lock = threading.Lock()
 
 
@@ -50,7 +66,7 @@ def note_landed_signature(path: str, source_stat: os.stat_result | None = None) 
             _landed_signatures.popitem(last=False)
 
 
-def take_landed_signature(path: str) -> tuple[int, int, str] | None:
+def take_landed_signature(path: str) -> FileSignature | None:
     """The signature a worker took for *path*, or a stat now if none is waiting."""
     with _landed_lock:
         if path in _landed_signatures:
@@ -66,7 +82,7 @@ class OfflineScanWorker(QRunnable):
     """Stat every folder path off the GUI thread; report the missing and the rewritten ones."""
 
     def __init__(self, paths: list[str], generation: int,
-                 known: dict[str, tuple[int, int, str]] | None = None) -> None:
+                 known: dict[str, FileSignature] | None = None) -> None:
         super().__init__()
         self._paths = paths
         self._generation = generation
@@ -81,7 +97,7 @@ class OfflineScanWorker(QRunnable):
 def scan_folder_paths(paths, known) -> tuple[set[str], set[str]]:
     """Pure sweep body: ``(missing, rewritten)`` among *paths*, one stat each.
 
-    Missing: no longer on disk. Rewritten: still there, but its size or
+    Missing: no longer on disk. Rewritten: still there, but its size, file ID or
     modification time moved away from the signature *known* recorded when its
     thumbnail was decoded - another program saved over it. A path *known*
     has no signature for is never rewritten.
@@ -92,7 +108,7 @@ def scan_folder_paths(paths, known) -> tuple[set[str], set[str]]:
         signature = file_signature(path)
         if signature is None:
             missing.add(path)
-        elif path in known and known[path] != signature:
+        elif path in known and not same_file_signature(known[path], signature):
             rewritten.add(path)
     return missing, rewritten
 
@@ -110,11 +126,11 @@ def on_offline_scan_finished(view: GPUImageView, missing, generation: int, rewri
     offline = getattr(view, "offline_paths", set())
     recovered = (offline & current) - missing
     newly_missing = missing - offline
-    refetch_list_rows(view, rewritten | recovered | newly_missing)
-    if not recovered and not newly_missing:
-        return
     offline.difference_update(recovered)
     offline.update(newly_missing)
+    refetch_list_rows(view, rewritten, recovered=recovered, missing=newly_missing)
+    if not recovered and not newly_missing:
+        return
     _report_offline_changes(view, newly_missing, recovered, generation)
     view.update()
 
@@ -123,29 +139,44 @@ def _report_offline_changes(view: GPUImageView, newly_missing: set[str],
                             recovered: set[str], generation: int) -> None:
     # Worker spawning lives in tile_loader, which imports this module.
     from Imervue.gpu_image_view.tile_loader import _retry_thumbnail
+    from Imervue.gpu_image_view.tile_loader_results import _update_tile_issue
 
-    record_issue = getattr(view.main_window, "record_image_issue", None)
-    clear_issue = getattr(view.main_window, "clear_image_issue", None)
-    if record_issue is not None:
-        for path in newly_missing:
-            record_issue(path, "File not found")
+    for path in newly_missing:
+        _update_tile_issue(view, path, "File not found", offline=True)
     for path in recovered:
-        if clear_issue is not None:
-            clear_issue(path)
+        _update_tile_issue(view, path, offline=True)
         # The tile was drawn as "Missing" while offline — reload it now that
         # the file is back (drive re-mounted, file restored).
         if path not in view.tile_cache:
             _retry_thumbnail(view, path, generation)
 
 
+def mark_image_online(view: GPUImageView, path: str) -> bool:
+    """Refresh the list once, whichever decode first confirms a photo is back."""
+    offline = getattr(view, "offline_paths", None)
+    if not offline or path not in offline:
+        return False
+    offline.remove(path)
+    refetch_list_rows(view, (), recovered={path})
+    return True
+
+
+def recover_loaded_image(view: GPUImageView, path: str) -> None:
+    """A foreground decode, unlike cached pixels, confirms an offline photo is readable."""
+    if not mark_image_online(view, path) or path in getattr(view, "tile_errors", {}):
+        return
+    if (path in getattr(view, "tile_cache", {})
+            or path in getattr(view, "_filmstrip_thumb_cache", {})):
+        refresh_rewritten_tile(view, path, view._load_generation)
+
+
 def refresh_rewritten_tile(view: GPUImageView, path: str, generation: int) -> None:
     """Decode *path*'s thumbnail again: another program rewrote the file.
 
-    The old thumbnail stays on screen until the new one lands (which also
-    replaces its texture). The filmstrip copy and a prefetched full decode go
-    now, so paging to the picture shows the new pixels.
+    Keep the old thumbnail and its signature together until the new pixels
+    land. A deletion marked while decoding must still check the displayed
+    version. Drop the filmstrip copy and any prefetched full decode now.
     """
-    getattr(view, "_tile_file_signatures", {}).pop(path, None)   # the new decode records it again
     getattr(view, "_filmstrip_thumb_cache", {}).pop(path, None)
     prefetch = getattr(view, "_prefetch", None)
     if prefetch is not None:
@@ -155,11 +186,17 @@ def refresh_rewritten_tile(view: GPUImageView, path: str, generation: int) -> No
     _retry_thumbnail(view, path, generation, replay=True)
 
 
-def refetch_list_rows(view: GPUImageView, paths) -> None:
+def refetch_list_rows(view: GPUImageView, paths, *, recovered=(), missing=()) -> None:
     """Have the list view read *paths* again: rewritten, gone, or back on disk.
 
     One call per batch: the list finds its rows in a single pass.
     """
-    refetch = getattr(view.main_window, "refetch_list_rows", None)
-    if refetch is not None and paths:
-        refetch(set(paths))
+    window = getattr(view, "main_window", None)
+    if missing or recovered:
+        report = getattr(window, "refetch_offline_rows", None)
+        if report is not None:
+            report(set(paths), set(recovered), set(missing))
+            return
+    refetch = getattr(window, "refetch_list_rows", None)
+    if refetch is not None and (paths or recovered or missing):
+        refetch(set(paths).union(recovered, missing))

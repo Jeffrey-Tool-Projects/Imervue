@@ -21,6 +21,7 @@ from PySide6.QtCore import (
 from PySide6.QtGui import QFont, QGuiApplication, QIcon, QImage, QPixmap
 from PySide6.QtWidgets import QListView
 
+from Imervue.image.file_times import local_datetime
 from Imervue.image.shown import as_shown_8bit
 from Imervue.image.orientation import exif_orientation
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
@@ -101,9 +102,10 @@ def _extract_date_fast(path: str) -> datetime:
     refined on a background thread afterwards.
     """
     try:
-        return datetime.fromtimestamp(Path(path).stat().st_mtime)
+        modified = local_datetime(Path(path).stat().st_mtime)
     except OSError:
-        return datetime.fromtimestamp(0)
+        modified = None
+    return modified or datetime.fromtimestamp(0)
 
 
 def _group_entries(

@@ -11,7 +11,9 @@ from PySide6.QtWidgets import (
 from Imervue.system.qt_timers import call_later
 from Imervue.system.app_paths import icon_path as _app_icon_path
 from Imervue.system.best_effort import best_effort
-from Imervue.gpu_image_view.actions.delete import commit_pending_deletions
+from Imervue.gpu_image_view.actions.delete import commit_pending_deletions, pending_delete_actions
+from Imervue.gpu_image_view.actions.delete_observation import guard_for
+from Imervue.gui.deletion_notice import notify_protected
 from Imervue.gui.file_tree_view import _FileTreeView, _next_duplicate_name  # noqa: F401  # _next_duplicate_name re-exported for tests
 from Imervue.gui.settings_notice import warn_if_settings_unreadable
 from Imervue.gui.trash_failure_notice import finish_pending_commit, offer_permanent_delete
@@ -537,7 +539,13 @@ class ImervueMainWindow(
         with best_effort("finish the running deletion commit", _logger):
             finish_pending_commit(self)
         with best_effort("commit pending deletions", _logger):
-            offer_permanent_delete(self, commit_pending_deletions(self.viewer))
+            guard = guard_for(pending_delete_actions(self.viewer.undo_stack))
+            try:
+                failed = commit_pending_deletions(self.viewer, guard=guard)
+                offer_permanent_delete(self, failed, guard=guard)
+            finally:
+                if guard is not None:
+                    notify_protected(self, guard.protected, closing=True)
 
     @classmethod
     def debug_close(cls) -> None:

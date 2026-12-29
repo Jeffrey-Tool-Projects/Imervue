@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import sys
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 from PySide6.QtCore import QMutex
@@ -159,10 +160,13 @@ class TestThumbnailLanding:
 
     def test_add_thumbnail_rejects_stale_generation_but_accepts_none(self):
         view = _fake_view(["a.png"], generation=2)
+        view._tile_file_signatures["a.png"] = (5, 10, ".png")
         tile_loader.add_thumbnail(view, "old", "a.png", 1)
         assert view.tile_cache == {}
+        assert "a.png" in view._tile_file_signatures
         tile_loader.add_thumbnail(view, "new", "a.png")
         assert view.tile_cache == {"a.png": "new"}
+        assert not view._tile_file_signatures
 
     def test_progress_forwards_the_counters(self):
         shown: list = []
@@ -222,11 +226,13 @@ class TestIncrementalSync:
         view._filmstrip_thumb_cache["a.png"] = 1
         view._tile_load_times["a.png"] = 1.0
         view._tile_file_signatures["a.png"] = (1, 2, ".png")
+        view._tile_recipe_identities = {"a.png": "master"}
         tile_loader.sync_tile_grid_incremental(view, ["b.png"])
         assert view.tile_errors == {}
         assert view._filmstrip_thumb_cache == {}
         assert view._tile_load_times == {}
         assert view._tile_file_signatures == {}
+        assert view._tile_recipe_identities == {}
 
     def test_rename_migrates_the_file_signature(self, tmp_path):
         old = tmp_path / "old.png"
@@ -234,9 +240,11 @@ class TestIncrementalSync:
         sig = tile_loader.file_signature(str(old))
         view = _fake_view([str(old)], cache={str(old): 1})
         view._tile_file_signatures[str(old)] = sig
+        view._tile_recipe_identities = {str(old): "master"}
         old.replace(tmp_path / "new.png")
         tile_loader.sync_tile_grid_incremental(view, [str(tmp_path / "new.png")])
         assert view._tile_file_signatures == {str(tmp_path / "new.png"): sig}
+        assert view._tile_recipe_identities == {str(tmp_path / "new.png"): "master"}
 
     def test_two_identical_renames_pair_each_old_path_once(self, tmp_path):
         olds = [tmp_path / "a.png", tmp_path / "b.png"]
@@ -291,6 +299,9 @@ class TestFolderSwitch:
             setattr(view, name, lambda _n=name: calls.append(_n))
         view._view_memory = {"old.png": 1}
         view._user_locked_view = True
+        view._tile_file_signatures["old.png"] = (5, 10, ".png")
+        view._tile_recipe_identities = {"old.png": "master"}
+        view._filmstrip_thumb_cache["old.png"] = object()
         view.tile_errors["old.png"] = "bad"
         view._filmstrip_pending.add("old.png")
 
@@ -305,6 +316,9 @@ class TestFolderSwitch:
         assert view._load_generation == 2
         assert view.model.images == ["a.png", "b.png"]
         assert (view.tile_cache, view.tile_errors, view._filmstrip_pending) == ({}, {}, set())
+        assert not view._tile_file_signatures
+        assert not view._filmstrip_thumb_cache
+        assert not view._tile_recipe_identities
         assert (view._view_memory, view._user_locked_view) == ({}, False)
         assert view.tile_grid_mode is True
         assert progress[0] == (0, 2)
@@ -351,10 +365,14 @@ class TestWorkerWiring:
                 self.signals.error = _FakeSignal()
 
         view = _fake_view(["a.png"])
-        view._on_thumbnail_error = object()
+        view._on_thumbnail_error = Mock()
         monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _ErrWorker)
         tile_loader.ensure_filmstrip_thumbnail(view, "a.png")
         worker = _FakeWorker.created[0]
-        assert view._on_thumbnail_error in worker.signals.error.connected
         assert worker in view.active_tile_workers
         assert view.thumbnail_pool.started == [worker]
+        assert len(worker.signals.error.connected) == 2
+        for slot in worker.signals.error.connected:
+            slot(worker.path, "bad data", worker.generation)
+        view._on_thumbnail_error.assert_called_once_with("a.png", "bad data", 1)
+        assert not view.active_tile_workers

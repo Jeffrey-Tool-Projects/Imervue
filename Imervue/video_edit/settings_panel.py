@@ -1,8 +1,7 @@
 """The Video Edit tab's output settings: format, speed, geometry, quality and sound.
 
-The panel edits one :class:`VideoExportSettings`, emits ``changed`` with the
-new value on every edit, and disables the controls the chosen format ignores
-(sound for GIF, picture for audio-only).
+The panel remembers the user's choices across formats and emits ``changed``
+with the settings for preview and export on every edit.
 """
 from __future__ import annotations
 
@@ -51,6 +50,13 @@ def select_data(combo: QComboBox, data: object) -> None:
     """Choose the entry holding ``data``, or the first one when none does."""
     index = combo.findData(data)
     combo.setCurrentIndex(max(0, index))
+
+
+def effective_settings(preferences: VideoExportSettings) -> VideoExportSettings:
+    """Keep the audio track for M4A even when video exports remove sound."""
+    if preferences.fmt == FORMAT_M4A and preferences.mute:
+        return preferences.with_changes(mute=False)
+    return preferences
 
 
 class VideoSettingsPanel(QWidget):
@@ -103,6 +109,7 @@ class VideoSettingsPanel(QWidget):
     def _build_form(self) -> None:
         form = QFormLayout(self)
         form.setContentsMargins(0, 0, 0, 0)
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         rows = (
             ("video_edit_format", "Format:", self._format),
             ("video_edit_speed", "Speed:", self._speed),
@@ -120,8 +127,8 @@ class VideoSettingsPanel(QWidget):
         for key, fallback, widget in rows:
             form.addRow(_tr(key, fallback) if key else "", widget)
 
-    def settings(self) -> VideoExportSettings:
-        """The settings the form shows."""
+    def preferences(self) -> VideoExportSettings:
+        """All choices to save, including the video mute checkbox hidden for M4A."""
         return VideoExportSettings.from_dict({
             "fmt": self._format.currentData(),
             "speed": self._speed.currentData(),
@@ -136,6 +143,10 @@ class VideoSettingsPanel(QWidget):
             "fade_in_s": self._fade_in.value(),
             "fade_out_s": self._fade_out.value(),
         })
+
+    def settings(self) -> VideoExportSettings:
+        """The settings for preview and export in the selected format."""
+        return effective_settings(self.preferences())
 
     def set_settings(self, settings: VideoExportSettings) -> None:
         """Show ``settings`` without emitting ``changed``."""
@@ -160,7 +171,7 @@ class VideoSettingsPanel(QWidget):
         finally:
             for widget in widgets:
                 widget.blockSignals(False)
-        self._sync_enabled(settings)
+        self._sync_enabled(effective_settings(settings))
 
     def _sync_enabled(self, settings: VideoExportSettings) -> None:
         """Grey out what the format ignores: the picture for audio-only, the sound for GIF."""
@@ -168,7 +179,8 @@ class VideoSettingsPanel(QWidget):
         for widget in (self._rotation, self._flip_h, self._flip_v, self._height, self._fps):
             widget.setEnabled(picture)
         sound = settings.fmt != FORMAT_GIF
-        self._mute.setEnabled(sound and settings.fmt != FORMAT_M4A)
+        self.layout().setRowVisible(self._mute, picture)
+        self._mute.setEnabled(sound and picture)
         self._volume.setEnabled(sound and not settings.mute)
         self._quality.setEnabled(settings.fmt != FORMAT_GIF)
 

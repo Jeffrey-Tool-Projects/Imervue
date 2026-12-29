@@ -83,8 +83,7 @@ class MainWindowFilterMixin:
         retained = bool(current and current in base and current not in matches)
         self._retained_filter_path = current if retained else ""
         bar.update_results(folder, len(matches), len(base), retained=retained)
-        from Imervue.gui.image_filter_bar import missing_count
-        bar.show_missing(missing_count(base))
+        bar.missing_scan.request(base, getattr(self, "_image_metadata_index", None))
 
     def _on_viewer_filename_changed(self, name) -> None:
         if hasattr(self, "_filter_bar"):
@@ -148,8 +147,7 @@ class MainWindowFilterMixin:
         self._update_filter_results(base, filtered)
         if viewer.tile_grid_mode:
             from Imervue.gpu_image_view.tile_loader import sync_tile_grid_incremental
-            sync_tile_grid_incremental(viewer, filtered)
-            viewer.current_index = filtered.index(current) if current in filtered else 0
+            sync_tile_grid_incremental(viewer, filtered, rename_map={})
             self.refresh_list_view()
             viewer.update()
             return

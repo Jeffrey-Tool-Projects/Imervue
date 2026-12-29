@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from types import SimpleNamespace
 
 import pytest
 
@@ -60,6 +61,16 @@ def test_a_missing_file_is_not_polled(watch, tmp_path):
     assert watch.reloads == []
 
 
+def test_only_the_current_foreground_result_can_start_a_missing_watch(watch, tmp_path):
+    path = str(tmp_path / "appears.png")
+    watch.follow(path)
+    signature = (5, 6, ".png", (0, 7))
+    watch.adopt("other.png", signature)
+    assert not watch.polling and watch.signature is None
+    watch.adopt(path, signature)
+    assert watch.polling and watch.signature == signature
+
+
 def test_an_in_place_rewrite_reloads(watch, tmp_path, pump_until):
     path = _picture(tmp_path)
     watch.follow(path)
@@ -75,6 +86,27 @@ def test_a_copy_renamed_over_the_file_reloads(watch, tmp_path, pump_until):
     copy.write_bytes(b"z" * 300)
     os.replace(copy, path)
     assert pump_until(lambda: watch.reloads == [path])
+
+
+def test_a_same_size_same_time_replacement_reloads_only_after_it_settles(watch, monkeypatch):
+    stat = SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=1)
+    signature = shown_file_watch.file_signature
+    monkeypatch.setattr(shown_file_watch, "file_signature", lambda path: signature(path, stat))
+    path = "picture.png"
+    watch.follow(path)
+    stat.st_ino = 0  # An unavailable file ID alone is not an edit.
+    _measure_twice(watch)
+    assert watch.reloads == []
+    stat.st_ino = 1
+    watch._tick()
+    stat.st_ino = 2
+    watch._tick()
+    stat.st_ino = 3
+    watch._tick()
+    assert watch.reloads == []
+    watch._tick()
+    _measure_twice(watch)
+    assert watch.reloads == [path]
 
 
 def test_another_programs_rename_over_the_file_is_never_refused(watch, qapp, tmp_path):

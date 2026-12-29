@@ -7,11 +7,13 @@ from typing import TYPE_CHECKING
 from PySide6.QtGui import QActionGroup
 from PySide6.QtWidgets import QFileDialog, QMenu
 
-from Imervue.gui.trash_failure_notice import commit_pending_in_background
-from Imervue.gpu_image_view.tile_layout import is_active_thumbnail_choice
+from Imervue.gpu_image_view.actions.delete import pending_delete_actions, pending_deletion_list
 from Imervue.gpu_image_view.images.image_loader import open_path
+from Imervue.gpu_image_view.tile_layout import is_active_thumbnail_choice
 from Imervue.gui.browse_controls import show_folder_location
 from Imervue.gui.file_filters import translated_filter, viewer_filter
+from Imervue.gui.pending_commit import commit_busy
+from Imervue.gui.trash_failure_notice import commit_pending_in_background
 from Imervue.menu.recent_menu import rebuild_recent_menu, build_recent_menu
 from Imervue.user_settings.recent_image import add_recent_folder, add_recent_image
 from Imervue.user_settings.user_setting_dict import user_setting_dict
@@ -120,11 +122,11 @@ def _open_staging_tray(ui: ImervueMainWindow) -> None:
     open_tray(ui)
 
 
-def _pending_count(window) -> int:
-    """How many files wait in the viewer's undo list for their trip to the Recycle Bin."""
-    from Imervue.gpu_image_view.actions.delete import pending_deletion_list
+def _pending_actions(window) -> list[dict]:
     stack = getattr(getattr(window, "viewer", None), "undo_stack", None) or []
-    return len(pending_deletion_list(stack))
+    actions = pending_delete_actions(stack)
+    # The worker needs a path list for every pending action in the batch.
+    return [] if any(a.get("deleted_paths") is None for a in actions) else actions
 
 
 def _commit_pending_label(count: int) -> str:
@@ -134,19 +136,41 @@ def _commit_pending_label(count: int) -> str:
 
 
 def confirm_commit_pending(window) -> bool:
-    """Ask, with the count, before the pending deletions leave the undo list; True when sent."""
-    from Imervue.gui.dialog_rows import confirm
-    count = _pending_count(window)
-    if count == 0:
+    """Send only the pending actions and files the user reviewed in this window."""
+    from Imervue.gui.dialog_rows import confirm_paths
+    if getattr(window, "_confirming_pending_commit", False):
         return False
+    viewer = getattr(window, "viewer", None)
+    actions = _pending_actions(window)
+    if not actions or commit_busy(window):
+        return False
+    paths = pending_deletion_list(actions)
+    if not paths:
+        return False
+    # Keep the original actions alive and copy their mutable path lists. Even
+    # an identical new deletion has its own Undo entry and needs fresh consent.
+    snapshot = [(a, a["mode"], tuple(a["deleted_paths"])) for a in actions]
     lang = language_wrapper.language_word_dict
-    if not confirm(window, lang.get("file_menu_commit_pending_title", "Empty Pending Deletions"),
-                   lang.get("file_menu_commit_pending_text",
-                            "Move {count} deleted file(s) to the Recycle Bin now? "
-                            "Undo can't bring them back afterwards.").format(count=count)):
-        return False
-    commit_pending_in_background(window)
-    return True
+    title = lang.get("file_menu_commit_pending_title", "Empty Pending Deletions")
+    text = lang.get("file_menu_commit_pending_text",
+                    "Move {count} deleted file(s) to the Recycle Bin now? "
+                    "Undo can't bring them back afterwards.").format(count=len(paths))
+    window._confirming_pending_commit = True
+    try:
+        if not confirm_paths(window, title, text, paths, title):
+            return False
+        if getattr(window, "viewer", None) is not viewer:
+            return False
+        current = _pending_actions(window)
+        if commit_busy(window) or len(current) != len(snapshot):
+            return False
+        for action, (original, mode, deleted) in zip(current, snapshot, strict=True):
+            if (action is not original or action["mode"] != mode
+                    or tuple(action["deleted_paths"]) != deleted):
+                return False
+        return commit_pending_in_background(window) is not None
+    finally:
+        window._confirming_pending_commit = False
 
 
 def _add_delete_and_clipboard_entries(
@@ -163,9 +187,12 @@ def _add_delete_and_clipboard_entries(
     commit_action = file_menu.addAction(_commit_pending_label(0))
 
     def refresh_commit_action() -> None:
-        count = _pending_count(ui_we_want_to_set)
+        actions = _pending_actions(ui_we_want_to_set)
+        count = len(pending_deletion_list(actions))
         commit_action.setText(_commit_pending_label(count))
-        commit_action.setEnabled(count > 0)
+        confirming = getattr(ui_we_want_to_set, "_confirming_pending_commit", False)
+        commit_action.setEnabled(
+            count > 0 and not confirming and not commit_busy(ui_we_want_to_set))
 
     file_menu.aboutToShow.connect(refresh_commit_action)
     refresh_commit_action()

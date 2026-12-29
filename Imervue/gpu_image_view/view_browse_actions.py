@@ -23,12 +23,13 @@ class ViewBrowseActionsMixin:
         from Imervue.gpu_image_view.status_info import update_status_info
         update_status_info(self)
 
-    def _toggle_bookmark(self):
-        """切換當前圖片的書籤狀態"""
-        images = self.model.images
-        if not images or self.current_index >= len(images):
-            return
-        path = images[self.current_index]
+    def _toggle_bookmark(self, *, path: str | None = None):
+        """Toggle the popup's captured path or the keyboard's current photo."""
+        if path is None:
+            images = self.model.images
+            if not images or not 0 <= self.current_index < len(images):
+                return
+            path = images[self.current_index]
         from Imervue.user_settings.bookmark import is_bookmarked, add_bookmark, remove_bookmark
         lang = self.main_window.language_wrapper.language_word_dict
         if is_bookmarked(path):

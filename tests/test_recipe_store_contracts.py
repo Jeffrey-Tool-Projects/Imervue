@@ -271,6 +271,25 @@ def test_rekey_drops_nothing_when_a_variant_fails_to_decode(store):
     assert store.get("new") is None
 
 
+def test_a_declined_transform_cannot_edit_saved_masters_or_variants(store):
+    data = {**Recipe(exposure=.5).to_dict(), "future": {"points": [2]}}
+    alternate = {**data, "exposure": -.5}
+    _write(store.path, {"old": {"recipe": data, "variants": {"draft": alternate}}})
+
+    def transform(recipe):
+        recipe.extra["future"]["points"].clear()
+        recipe.tone_curve_r.append((.1, .2))
+        return recipe if recipe.exposure > 0 else None
+
+    assert not store.rekey("old", "new", transform)
+    assert store.get("new") is None
+    assert store.get("old") == Recipe.from_dict(data)
+    assert store.get_variant("old", "draft") == Recipe.from_dict(alternate)
+    store.set("unrelated", Recipe(brightness=.5))
+    assert _on_disk(store)["old"]["recipe"] == data
+    assert _on_disk(store)["old"]["variants"]["draft"] == alternate
+
+
 def test_rekey_without_transform_moves_the_entry_object(store):
     store.set("old", Recipe(exposure=0.5))
     entry = store._entries["old"]  # noqa: SLF001

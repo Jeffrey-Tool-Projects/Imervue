@@ -16,6 +16,13 @@ from Imervue.image.recipe import Recipe, file_identities
 from Imervue.image.recipe_store_persistence import _RECIPE_DECODE_ERRORS, logger
 
 
+def _migrate_entry(entries: dict[str, dict[str, Any]], identity: str, legacy: str) -> bool:
+    if identity in entries or legacy not in entries:
+        return False
+    entries[identity] = entries.pop(legacy)
+    return True
+
+
 class RecipeStoreIdentityMixin:
     """Re-keying of stored recipes when a file's identity changes; mixed into ``RecipeStore``."""
 
@@ -33,6 +40,7 @@ class RecipeStoreIdentityMixin:
             return False
         self._ensure_loaded()
         with self._lock:
+            self._rekey_revision += 1
             entry = self._entries.get(old_identity)
             if entry is None:
                 return False
@@ -54,13 +62,14 @@ class RecipeStoreIdentityMixin:
         the new one the first time the file is looked up, so nobody's edits
         disappear with the upgrade; a second file that shared it starts clean.
         """
-        identity, legacy = file_identities(path)
+        return self._migrate_identity(*file_identities(path))
+
+    def _migrate_identity(self, identity: str, legacy: str) -> str:
         if not identity:
             return ""
         self._ensure_loaded()
         with self._lock:
-            if identity not in self._entries and legacy in self._entries:
-                self._entries[identity] = self._entries.pop(legacy)
+            if _migrate_entry(self._entries, identity, legacy):
                 self._save_locked()
         return identity
 
@@ -69,8 +78,9 @@ def _transformed_entry(entry: dict[str, Any],
                        transform: Callable[[Recipe], Recipe | None]) -> dict[str, Any] | None:
     """*entry* with its recipe and each variant passed through *transform*; None if one can't be."""
     try:
-        recipe = transform(Recipe.from_dict(entry["recipe"]))
-        variants = {name: (transform(Recipe.from_dict(data)) if isinstance(data, dict) else data)
+        recipe = transform(Recipe.from_stored_dict(entry["recipe"]))
+        variants = {name: (transform(Recipe.from_stored_dict(data)) if isinstance(data, dict)
+                           else data)
                     for name, data in (entry.get("variants") or {}).items()}
     except _RECIPE_DECODE_ERRORS:
         logger.debug("A recipe failed to decode while following its file", exc_info=True)

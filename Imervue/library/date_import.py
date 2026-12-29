@@ -13,6 +13,8 @@ from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
 
+from Imervue.image.file_times import local_datetime
+
 logger = logging.getLogger("Imervue.date_import")
 
 _EXIF_DATETIME = "%Y:%m:%d %H:%M:%S"
@@ -69,7 +71,7 @@ def extract_capture_date(path: str) -> datetime | None:
     if parsed is not None:
         return parsed
     try:
-        return datetime.fromtimestamp(Path(path).stat().st_mtime)
+        return local_datetime(Path(path).stat().st_mtime)
     except OSError:
         return None
 

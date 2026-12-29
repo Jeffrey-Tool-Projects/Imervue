@@ -8,10 +8,12 @@ persistence stay with the caller.
 from __future__ import annotations
 
 import os
+from collections import Counter
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QEvent, Qt
+from PySide6.QtGui import QResizeEvent
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QDialogButtonBox, QFileDialog, QHBoxLayout, QLabel, QLineEdit,
     QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
@@ -153,46 +155,88 @@ def confirm_once(parent: QWidget | None, key: str, title: str, text: str) -> boo
     return answer
 
 
-class PathListConfirmation(QDialog):
-    """A question that shows every file it is about to act on, with Cancel as the default.
+class _ConfirmationWarning(QLabel):
+    """Reserve the wrapped warning's full height before the list takes the remaining room."""
 
-    For actions that can't be undone on many files (a permanent delete): a
-    count alone hid which files they were, and a picked photo could go with them.
-    """
+    def resizeEvent(self, event: QResizeEvent) -> None:  # noqa: N802 - Qt override
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self._fit_height()
+
+    def changeEvent(self, event: QEvent) -> None:  # noqa: N802 - Qt override
+        super().changeEvent(event)
+        if self.isVisible() and event.type() in (QEvent.Type.FontChange, QEvent.Type.StyleChange):
+            self._fit_height()
+
+    def _fit_height(self) -> None:
+        # heightForWidth includes the old minimum, even after the label widens.
+        self.setMinimumHeight(0)
+        self.setMinimumHeight(self.heightForWidth(self.width()))
+
+
+class PathListConfirmation(QDialog):
+    """Show all paths with Cancel as the default, or just Close for read-only review."""
 
     def __init__(self, parent: QWidget | None, title: str, text: str,
-                 paths: list[str], confirm_label: str):
+                 paths: list[str], confirm_label: str | None, *, cancel_label: str | None = None):
         super().__init__(parent)
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
-        message = QLabel(text)
+        message = _ConfirmationWarning(text)
         message.setWordWrap(True)
         layout.addWidget(message)
         self.file_list = QListWidget()
-        for path in paths:
-            item = QListWidgetItem(Path(path).name)
-            item.setToolTip(str(path))
+        self.file_list.setTextElideMode(Qt.TextElideMode.ElideMiddle)
+        names = [Path(path).name or str(path) for path in paths]
+        counts = Counter(names)
+        for path, name in zip(paths, names, strict=True):
+            full = str(path)
+            item = QListWidgetItem(full if counts[name] > 1 else name)
+            item.setToolTip(full)
+            item.setData(Qt.ItemDataRole.AccessibleTextRole, full)
             self.file_list.addItem(item)
         layout.addWidget(self.file_list)
-        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.confirm_button = self.buttons.addButton(
-            confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
-        self.confirm_button.setAutoDefault(False)
-        cancel = self.buttons.button(QDialogButtonBox.StandardButton.Cancel)
+        # The full path must also be available without hovering over a row.
+        detail = QLineEdit()
+        detail.setReadOnly(True)
+        detail.setAccessibleName(language_wrapper.language_word_dict.get(
+            "recycle_bin_col_path", "Path"))
+        self.file_list.currentItemChanged.connect(
+            lambda item, _old: detail.setText(item.toolTip() if item else ""))
+        if paths:
+            self.file_list.setCurrentRow(0)
+        layout.addWidget(detail)
+        standard = QDialogButtonBox.StandardButton
+        dismiss = standard.Close if confirm_label is None else standard.Cancel
+        self.buttons = QDialogButtonBox(dismiss)
+        cancel = self.buttons.button(dismiss)
+        self.confirm_button = None
+        if confirm_label is None:
+            cancel.setText(language_wrapper.language_word_dict.get("close", "Close"))
+        else:
+            self.confirm_button = self.buttons.addButton(
+                confirm_label, QDialogButtonBox.ButtonRole.DestructiveRole)
+            self.confirm_button.setAutoDefault(False)
+            self.confirm_button.clicked.connect(self.accept)
+        if cancel_label and confirm_label is not None:
+            cancel.setText(cancel_label)
         cancel.setDefault(True)
-        cancel.setFocus()
-        self.confirm_button.clicked.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
         layout.addWidget(self.buttons)
-        self.resize(460, 360)
+        cancel.setFocus()
+        # A wrapped label's size hint can get narrower as the font grows.
+        # Let large type use the available width before pushing the buttons down.
+        preferred = max(460, self.sizeHint().width(), 19 * self.fontMetrics().height())
+        self.resize(min(preferred, 740, self.screen().availableGeometry().width() - 32), 360)
 
 
 def confirm_paths(parent: QWidget | None, title: str, text: str, paths: list[str],
-                  confirm_label: str) -> bool:
-    """Show :class:`PathListConfirmation`; True only when the user pressed *confirm_label*."""
-    dialog = PathListConfirmation(parent, title, text, paths, confirm_label)
+                  confirm_label: str | None, *, cancel_label: str | None = None) -> bool:
+    """Show every path. A read-only review with no confirm label always returns False."""
+    dialog = PathListConfirmation(
+        parent, title, text, paths, confirm_label, cancel_label=cancel_label)
     try:
-        return dialog.exec() == QDialog.DialogCode.Accepted
+        return dialog.exec() == QDialog.DialogCode.Accepted and confirm_label is not None
     finally:
         dialog.deleteLater()
 
@@ -215,6 +259,14 @@ def may_replace(parent: QWidget | None, path: str, confirmed: str | None) -> boo
     text = language_wrapper.language_word_dict.get(
         "export_replace", "“{name}” already exists. Replace it?")
     return ask_to_replace(parent, text.format(name=Path(path).name))
+
+
+def save_path_with_suffix(parent: QWidget | None, path: str, suffix: str) -> str:
+    """Complete a Save dialog path, asking before replacing a file Qt never saw."""
+    if not path or path.lower().endswith(suffix.lower()):
+        return path
+    target = path + suffix
+    return target if may_replace(parent, target, None) else ""
 
 
 def open_path_into(

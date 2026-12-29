@@ -14,6 +14,7 @@ from pathlib import Path
 from PIL import Image
 from PySide6.QtWidgets import QApplication, QFileDialog, QMessageBox
 
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.gui.file_filters import translated_filter
 from Imervue.gui.annotation_models import AnnotationProject, bake
 from Imervue.image.in_place_save import (
@@ -45,7 +46,7 @@ def ask_save_as_path(parent, source_path: str | None) -> str:
         _SAVE_AS_FILTER,
     )
     if path and in_place_format(path) is None:
-        path += ".png"
+        return save_path_with_suffix(parent, path, ".png")
     return path
 
 
@@ -140,10 +141,10 @@ class AnnotationFileActionsMixin:
             suggested or start_dir,
             _project_filter(("imervue_annot.json", "json")),
         )
+        if not path.lower().endswith(".json"):
+            path = save_path_with_suffix(self, path, ".imervue_annot.json")
         if not path:
             return
-        if not path.endswith(".json"):
-            path += ".imervue_annot.json"
         base = self._canvas.get_base_pil()
         project = AnnotationProject(
             source_path=self._source_path,

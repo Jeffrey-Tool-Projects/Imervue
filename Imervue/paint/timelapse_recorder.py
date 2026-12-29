@@ -18,7 +18,7 @@ import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from threading import Lock
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from Imervue.paint.timelapse_store import BrushMark, TimelapseStore
 
@@ -46,6 +46,15 @@ _WHOLE_INTERVAL_S = 0.25
 LONGEST_PAUSE_S = 2.0
 # Copies waiting for the writer. Past this, changes gather until it catches up.
 _MAX_BACKLOG_BYTES = 128 * 1024 * 1024
+
+
+class _Snapshot(NamedTuple):
+    patch: np.ndarray
+    corner: tuple[int, int]
+    size: tuple[int, int]
+    length: float
+    at: float
+    mark: BrushMark | None
 
 
 def _union(a: DamageBox, b: DamageBox) -> DamageBox:
@@ -84,10 +93,11 @@ class TimelapseRecorder:
         self._travel, self._brush = travel, brush
         self._on_change, self._clock = on_change, clock
         self._document: PaintDocument | None = None
-        self._unwatch: Callable[[], None] = lambda: None
+        self._unwatch: Callable[[], None] | None = None
         # None once stopped: the last entry is then stored on the caller's thread.
         self._writer: ThreadPoolExecutor | None = ThreadPoolExecutor(
             max_workers=1, thread_name_prefix="timelapse")
+        self._deferred: _Snapshot | None = None
         self._lock = Lock()
         self._backlog = 0
         self._size: tuple[int, int] | None = None
@@ -108,15 +118,49 @@ class TimelapseRecorder:
         """Whether a change waits to be captured."""
         return self._whole or self._box is not None
 
+    @property
+    def writing(self) -> bool:
+        """Whether the writer may still report a failure for the last capture."""
+        with self._lock:
+            return self._backlog > 0 or self._deferred is not None
+
+    @property
+    def paused(self) -> bool:
+        """A paused recording keeps its document but no longer observes edits."""
+        return self._document is not None and self._unwatch is None
+
     # ---- following a document --------------------------------------------
 
     def watch(self, document: PaintDocument) -> None:
         """Follow *document* from now on, starting with the whole canvas as it is."""
-        self._unwatch()
+        if self.paused:
+            self._document = document
+            return
+        if self._unwatch is not None:
+            self._flush_and_detach()
         self._document = document
-        self._unwatch = document.watch_damage(self._on_damage)
+        self._attach()
+
+    def _attach(self) -> None:
+        self._unwatch = self._document.watch_damage(self._on_damage)
         self._whole = True
         self.capture()
+
+    def _flush_and_detach(self) -> None:
+        self._unwatch()
+        self._unwatch = None
+        self.capture(detaching=True)
+        self._forget_pending()
+
+    def set_paused(self, paused: bool) -> None:
+        """Freeze at the last stroke or resume with the current canvas in one step."""
+        if self._document is None or paused == self.paused:
+            return
+        if paused:
+            self._flush_and_detach()
+        else:
+            self._last_change, self._last_travel = self._clock(), self._travel()
+            self._attach()
 
     def _on_damage(self, box: DamageBox) -> None:
         """Note a change; first capture the earlier ones when enough has gathered."""
@@ -144,7 +188,7 @@ class TimelapseRecorder:
 
     # ---- capturing -------------------------------------------------------
 
-    def capture(self) -> bool:
+    def capture(self, *, detaching: bool = False) -> bool:
         """Hand the changed part of the canvas to the writer; False when it stays pending."""
         if not self.pending or self.error or self._document is None:
             return False
@@ -153,18 +197,38 @@ class TimelapseRecorder:
             return False
         patch, corner = self._changed_part(frame)
         with self._lock:
-            if self._backlog and self._backlog + patch.nbytes > _MAX_BACKLOG_BYTES:
+            full = self._backlog > 0 and self._backlog + patch.nbytes > _MAX_BACKLOG_BYTES
+            defer = full or self._deferred is not None
+            if defer and not detaching:
                 return False
-            self._backlog += patch.nbytes
+            if not defer:
+                self._backlog += patch.nbytes
         if patch.shape[1::-1] == self._size:
             self._last_whole = self._clock()
-        job = (patch.copy(), corner, self._size, self._length, self.seconds, self._mark)
+        job = _Snapshot(patch.copy(), corner, self._size, self._length, self.seconds, self._mark)
         self._forget_pending()
         if self._writer is None:
-            self._store(*job)
+            self._store(job)
+        elif defer:
+            self._defer(job)
         else:
-            self._writer.submit(self._store, *job)
+            self._writer.submit(self._store, job)
         return True
+
+    def _defer(self, job: _Snapshot) -> None:
+        """Keep one last snapshot while the writer drains. Each reattachment starts whole."""
+        with self._lock:
+            if self._deferred is not None:
+                self._deferred = job._replace(length=self._deferred.length + job.length)
+                return
+            self._deferred = job
+        self._writer.submit(self._store_deferred)
+
+    def _store_deferred(self) -> None:
+        with self._lock:
+            job, self._deferred = self._deferred, None
+            self._backlog += job.patch.nbytes
+        self._store(job)
 
     def _changed_part(self, frame: np.ndarray) -> tuple[np.ndarray, tuple[int, int]]:
         size = frame.shape[1], frame.shape[0]
@@ -177,22 +241,24 @@ class TimelapseRecorder:
         x, y, width, height = self._box
         return frame[y:y + height, x:x + width], (x, y)
 
-    def _store(self, patch: np.ndarray, corner: tuple[int, int], size: tuple[int, int],
-               length: float, at: float, mark: BrushMark | None) -> None:
+    def _store(self, job: _Snapshot) -> None:
         """Writer thread: store one entry; the first failure ends the recording."""
         try:
             if not self.error:
-                self.store.append(patch, corner, size, length=length, at=at, brush=mark)
+                self.store.append(job.patch, job.corner, job.size, length=job.length,
+                                  at=job.at, brush=job.mark)
         except (OSError, ValueError, MemoryError) as exc:
             logger.warning("The time-lapse recording stopped: %s", exc)
             self.error = str(exc) or type(exc).__name__
         finally:
             with self._lock:
-                self._backlog -= patch.nbytes
+                self._backlog -= job.patch.nbytes
 
     def stop(self) -> None:
         """Record what is left and stop following; the store is complete afterwards."""
-        self._unwatch()
+        if self._unwatch is not None:
+            self._unwatch()
+            self._unwatch = None
         if self._writer is not None:
             self._writer.shutdown(wait=True)
             self._writer = None

@@ -27,6 +27,7 @@ from Imervue.paint.timelapse_video import (
 )
 from Imervue.plugin.subprocess_util import terminate_process
 from Imervue.system.disk_space import free_bytes
+from Imervue.video_edit.file_state import ExpectedDestination
 from Imervue.video_edit.workers import NO_FFMPEG, FfmpegExportWorker
 
 __all__ = ["DISK_FULL", "TimelapseExportWorker"]
@@ -48,8 +49,9 @@ class TimelapseExportWorker(FfmpegExportWorker):
     #: (bytes still needed, bytes free), once, when the disk looks too small for the rest.
     low_space = Signal(object, object)
 
-    def __init__(self, store: TimelapseStore, output: str, settings: TimelapseSettings) -> None:
-        super().__init__(output, output)
+    def __init__(self, store: TimelapseStore, output: str, settings: TimelapseSettings, *,
+                 expected: ExpectedDestination = ...) -> None:
+        super().__init__(output, output, expected=expected)
         self._store = store
         self._settings = settings
         self._look_at = 0.0
@@ -76,7 +78,7 @@ class TimelapseExportWorker(FfmpegExportWorker):
         with tempfile.TemporaryDirectory(prefix="imervue_palette_") as folder:
             palette = Path(folder) / "palette.png"
             if self._settings.fmt == FORMAT_GIF:
-                palette.write_bytes(gif_palette(self._store))
+                palette.write_bytes(gif_palette(self._store, cancelled=self._cancel_requested))
             command = encode_command(ffmpeg, partial, size, self._settings, str(palette))
             error = self._run_ffmpeg(command, lambda proc: self._feed(proc, partial),
                                      stdin=subprocess.PIPE, stdout=subprocess.DEVNULL)
@@ -87,7 +89,8 @@ class TimelapseExportWorker(FfmpegExportWorker):
         total = self._settings.frames
         try:
             with proc.stdin as pipe:
-                for sent, frame in enumerate(video_frames(self._store, self._settings), 1):
+                frames = video_frames(self._store, self._settings, cancelled=self._cancel_requested)
+                for sent, frame in enumerate(frames, 1):
                     if self._cancel_requested():
                         return
                     pipe.write(frame)

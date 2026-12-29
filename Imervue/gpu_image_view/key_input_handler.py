@@ -14,6 +14,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QKeyEvent
 
 from Imervue.gpu_image_view.actions.keyboard_actions import toggle_fullscreen
 from Imervue.gpu_image_view.actions.select import (
@@ -23,6 +24,7 @@ from Imervue.gpu_image_view.actions.select import (
     switch_to_previous_image,
 )
 from Imervue.gpu_image_view.actions.slideshow import stop_slideshow, toggle_slideshow_pause
+from Imervue.gpu_image_view.review_advance import advance_enabled, mark_applied, review_position
 from Imervue.gpu_image_view.tile_focus import (
     DOWN,
     LEFT,
@@ -32,6 +34,7 @@ from Imervue.gpu_image_view.tile_focus import (
     next_focus_index,
 )
 from Imervue.gpu_image_view.tile_viewport import reveal_tile, viewport_for
+from Imervue.gui.image_list_values import LIST_MARK_ACTIONS
 
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
@@ -69,6 +72,26 @@ def shortcut_combo(event) -> tuple[int, int]:
     return key, mods
 
 
+def shortcut_action(event: QKeyEvent) -> str | None:
+    """Use the configured action, falling back to colour labels on unbound F1-F5."""
+    from Imervue.gui.shortcut_settings_dialog import shortcut_manager
+    action = shortcut_manager.get_action(*shortcut_combo(event))
+    if action is not None:
+        return action
+    if event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier):
+        return None
+    color = COLOR_LABEL_KEYS.get(event.key())
+    return f"label_{color}" if color else None
+
+
+def consume_edit_repeat(event: QKeyEvent, action: str | None) -> bool:
+    """Consume held keys that would undo a mark or delete the next photo."""
+    if (action == "delete" or action in LIST_MARK_ACTIONS) and event.isAutoRepeat():
+        event.accept()
+        return True
+    return False
+
+
 def _bound_in_settings(key, modifiers) -> bool:
     """Whether Shortcut Settings binds this key combination to an action."""
     from Imervue.gui.shortcut_settings_dialog import shortcut_manager
@@ -89,8 +112,6 @@ class KeyInputHandler:
         self._view = view
 
     def handle(self, event) -> None:
-        from Imervue.gui.shortcut_settings_dialog import shortcut_manager
-
         view = self._view
         key = event.key()
         modifiers = event.modifiers()
@@ -103,22 +124,36 @@ class KeyInputHandler:
         if self._handle_builtin(key, modifiers):
             return
 
-        action = shortcut_manager.get_action(*shortcut_combo(event))
-        if action is None:
+        action = shortcut_action(event)
+        if action is None or consume_edit_repeat(event, action):
+            return
+        if action.startswith("label_"):
+            view._apply_color_label(action.removeprefix("label_"))
+            return
+        if advance_enabled(action):
+            self._review_mark(action)
             return
         view._key_dispatch.dispatch(action)
 
+    def _review_mark(self, action: str) -> None:
+        """Mark the visible photo, then move only if the same neighbour is still next."""
+        view = self._view
+        position = review_position(view)
+        if position is None and not view.tile_grid_mode:
+            return
+        view._key_dispatch.dispatch(action)
+        if (position is None or position.following is None
+                or position != review_position(view) or not mark_applied(action, position.path)):
+            return
+        if position.wall:
+            self._move_grid_focus(Qt.Key.Key_Right)
+        else:
+            switch_to_next_image(main_gui=view)
+
     def _handle_builtin(self, key, modifiers) -> bool:
         """Handle the hard-wired keys; returns True when consumed."""
-        if (key == Qt.Key.Key_F8 or key in COLOR_LABEL_KEYS) and _bound_in_settings(key, modifiers):
-            return False
-        if key == Qt.Key.Key_F8:
+        if key == Qt.Key.Key_F8 and not _bound_in_settings(key, modifiers):
             self._toggle_hud(modifiers)
-            return True
-        no_ctrl_alt = not (modifiers & (
-            Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier))
-        if key in COLOR_LABEL_KEYS and no_ctrl_alt:
-            self._view._apply_color_label(COLOR_LABEL_KEYS[key])
             return True
         if key == Qt.Key.Key_Escape and self._handle_escape():
             return True
@@ -161,12 +196,11 @@ class KeyInputHandler:
             view.selected_tiles.clear()
             view.update()
             return True
-        # Also catch the in-flight loading states where ``deep_zoom`` is still
-        # None: waiting on a promoted prefetch worker, or the 0–300 ms
-        # progressive-preview window (only the preview worker is set). Without
-        # this, Escape (and the arrow keys, gated on ``deep_zoom``) do nothing
-        # and a stuck load has no keyboard way back to the wall.
-        if (view.deep_zoom or view.active_deep_zoom_worker
+        # A failed decode can leave just an error on screen. Pending loads can
+        # still be cancelled while the wall is visible, even before a preview.
+        showing_zoom = not view.tile_grid_mode and (
+            view.deep_zoom or getattr(view, "_deep_zoom_error", None))
+        if (showing_zoom or view.active_deep_zoom_worker
                 or getattr(view, "_deep_zoom_loading", None)
                 or getattr(view, "active_deep_zoom_preview_worker", None)):
             self.exit_deep_zoom_to_grid()
@@ -175,6 +209,11 @@ class KeyInputHandler:
 
     def exit_deep_zoom_to_grid(self) -> None:
         view = self._view
+        if not view.tile_grid_mode and getattr(view, "_deep_zoom_error", None):
+            # The failed worker has already finished, but its retry can still fire.
+            if hasattr(view, "_deep_zoom_request_id"):
+                view._deep_zoom_request_id += 1
+            view._deep_zoom_error = None
         view._cancel_deep_zoom_worker()
         view._cancel_all_prefetch()
         # Thumbnail size changed while zoomed in → the cached tiles are the

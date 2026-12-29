@@ -97,6 +97,17 @@ def close() -> None:
             _conn = None
 
 
-def library_exists() -> bool:
-    """Whether the library DB is open or on disk — a rename or a read must not create one."""
-    return _conn is not None or get_db_path().exists()
+def library_exists(*, for_write: bool = False) -> bool:
+    """Check for a library without creating it. A write must distinguish access errors."""
+    if _conn is not None:
+        return True
+    path = get_db_path()
+    if not for_write:
+        return path.exists()
+    try:
+        path.stat()
+    except FileNotFoundError:
+        return False
+    except OSError as exc:
+        raise sqlite3.OperationalError("Cannot check the library database") from exc
+    return True

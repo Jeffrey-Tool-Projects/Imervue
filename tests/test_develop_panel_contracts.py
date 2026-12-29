@@ -324,3 +324,63 @@ class TestNavigationAndDelete:
         p.bind_to_path(str(real_image))
         p._delete_current_image()
         assert p._path == str(real_image)
+
+    def test_delete_moves_to_the_survivor_and_retains_the_duplicate_draft(
+            self, panel, real_image, tmp_path, monkeypatch):
+        from Imervue.gpu_image_view.actions import delete
+        from Imervue.gui.annotation_models import Annotation
+
+        p, _ = panel
+        path, other = str(real_image), tmp_path / "other.png"
+        other.write_bytes(real_image.read_bytes())
+        viewer = p._main_gui
+        viewer.model.images = [path, str(other), path]
+        viewer.current_index = 0
+        p.bind_to_path(path)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        monkeypatch.setattr(delete, "delete_current_image", lambda view: view.model.images.pop(0))
+        p._delete_current_image()
+        assert p.current_path() == str(other)
+        assert not p.canvas().get_annotations() and p.unsaved_annotation_paths() == [path]
+        p.bind_to_path(path)
+        assert [shape.kind for shape in p.canvas().get_annotations()] == ["rect"]
+
+    @pytest.mark.parametrize("event", ["moved", "conflict", "expired", "replaced", "no-op"])
+    def test_delete_requires_the_displayed_photo_and_keeps_ink_until_removed(
+            self, panel, real_image, tmp_path, monkeypatch, event):
+        from PIL import Image
+
+        from Imervue.gpu_image_view.actions import delete
+        from Imervue.gpu_image_view.actions.delete_view import current_image_row
+        from Imervue.gui.annotation_models import Annotation
+
+        p, _ = panel
+        path, other = str(real_image), tmp_path / "other.png"
+        Image.new("RGB", (100, 80), (192, 0, 0)).save(other)
+        viewer = p._main_gui
+        viewer.model.images = [str(other), path]
+        viewer.current_index = 0 if event == "moved" else 1
+        viewer.tile_grid_mode = False
+        viewer._deep_zoom_loading = None
+        viewer._deep_zoom_path = {"conflict": str(other), "expired": "gone"}.get(event, path)
+        p.bind_to_path(path)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        if event == "replaced":
+            other.replace(real_image)
+        calls = []
+
+        def remove(view):
+            row = current_image_row(view)
+            calls.append(row)
+            if event == "moved":
+                view.model.images.pop(row)
+                view.current_index = 0
+
+        monkeypatch.setattr(delete, "delete_current_image", remove)
+        p._delete_current_image()
+        assert calls == ([1] if event in ("moved", "no-op") else [])
+        if event == "moved":
+            assert p.current_path() == str(other) and p.unsaved_annotation_paths() == []
+        else:
+            assert p.current_path() == path and p.unsaved_annotation_paths() == [path]
+            assert [shape.kind for shape in p.canvas().get_annotations()] == ["rect"]

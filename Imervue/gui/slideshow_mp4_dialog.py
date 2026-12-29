@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
 from Imervue.export.slideshow_effects import TRANSITIONS
 from Imervue.export.slideshow_mp4 import SlideshowOptions, generate_slideshow_mp4
 from Imervue.gpu_image_view.actions.select import selection_or_all
+from Imervue.gui.dialog_rows import save_path_with_suffix
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -159,10 +160,9 @@ class SlideshowMp4Dialog(QDialog):
             "slideshow.mp4",
             "MP4 (*.mp4)",
         )
+        out_path = save_path_with_suffix(self, out_path, ".mp4")
         if not out_path:
             return
-        if not out_path.lower().endswith(".mp4"):
-            out_path += ".mp4"
         opts = SlideshowOptions(
             width=self._width_spin.value(),
             height=self._height_spin.value(),

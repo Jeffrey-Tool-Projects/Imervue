@@ -62,6 +62,18 @@ def test_save_keeps_an_extension_in_another_case(tmp_path):
     assert [p.name for p in tmp_path.iterdir()] == [name]
 
 
+def test_decline_a_name_collision_after_adding_the_project_extension(tmp_path, monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    workspace = _Workspace(_comic(1))
+    menu = _FileMenuBridge(workspace)
+    target = tmp_path / f"comic{PROJECT_FILE_EXTENSION}"
+    target.write_bytes(b"original")
+    monkeypatch.setattr(menu, "_pick_save_file", lambda **_kw: str(tmp_path / "comic"))
+    monkeypatch.setattr(QMessageBox, "question", lambda *_: QMessageBox.StandardButton.No)
+    menu.save_comic_project()
+    assert target.read_bytes() == b"original" and workspace.toast.calls == []
+
+
 def test_save_without_a_project_writes_nothing(tmp_path):
     assert _FileMenuBridge(_Workspace()).save_comic_project_to(str(tmp_path / "c")) is False
     assert list(tmp_path.iterdir()) == []

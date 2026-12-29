@@ -15,12 +15,8 @@ from dataclasses import dataclass
 from datetime import date
 
 from Imervue.image.browser_state_index import ImageMetadataIndex
+from Imervue.image.browser_state_query import _Query
 from Imervue.image.formats import JPEG_EXTENSIONS, RAW_EXTENSIONS
-from Imervue.image.browser_state_query import (
-    _match_raw_query,
-    _rating_matches,
-    _tag_matches,
-)
 
 
 @dataclass(frozen=True)
@@ -59,53 +55,48 @@ KIND_EXTENSIONS: dict[str, frozenset[str] | None] = {
 }
 
 
-def _kind_matches(path: str, kind: str) -> bool:
-    suffixes = KIND_EXTENSIONS.get(kind)
-    if suffixes is None:
-        return True
-    dot = path.rfind(".")
-    return dot >= 0 and path[dot:].lower() in suffixes
-
-
 def match_filter(path: str, spec: ImageFilterSpec,
                  index: ImageMetadataIndex | None = None) -> bool:
+    """Check a single image. Colour and cull are applied in bulk by filter_paths."""
+    query = _Query(spec, KIND_EXTENSIONS.get(spec.kind))
+    if not query.matches_path(path, index):
+        return False
+    return not query.needs_date or _date_matches(path, spec, query, index)
+
+
+def _date_matches(path: str, spec: ImageFilterSpec, query: _Query,
+                  index: ImageMetadataIndex | None) -> bool:
     meta = (index.get_stat(path) if index is not None
             else ImageMetadataIndex._read(path, with_dimensions=False)[0])
-    filename = spec.filename.strip().lower()
-    if filename and filename not in meta.name:
+    actual = meta.mtime_date
+    if actual is None or (spec.date_from and actual < spec.date_from):
         return False
-    if spec.tag.strip() and not _tag_matches(path, spec.tag):
+    if spec.date_to and actual > spec.date_to:
         return False
-    if spec.rating.strip() and not _rating_matches(path, spec.rating.strip()):
-        return False
-    if spec.kind and not _kind_matches(path, spec.kind):
-        return False
-    if not _date_in_range(meta.mtime_date, spec.date_from, spec.date_to):
-        return False
-    return _match_raw_query(path, spec.raw_query, meta)
-
-
-def _date_in_range(actual: date | None, date_from: date | None, date_to: date | None) -> bool:
-    if not (date_from or date_to):
-        return True
-    if actual is None:
-        return False
-    if date_from and actual < date_from:
-        return False
-    return not (date_to and actual > date_to)
+    if query.date_prefixes:
+        stamp = actual.isoformat()
+        return all(stamp.startswith(prefix) for prefix in query.date_prefixes)
+    return True
 
 
 def filter_paths(paths: Iterable[str], spec: ImageFilterSpec,
                  index: ImageMetadataIndex | None = None) -> list[str]:
+    """Filter in input order, reading dates only for otherwise matching images."""
     if spec.is_empty():
         return list(paths)
-    kept = [path for path in paths if match_filter(path, spec, index)]
+    query = _Query(spec, KIND_EXTENSIONS.get(spec.kind), batch=True)
+    if query.needs_path:
+        kept = [path for path in paths if query.matches_path(path, index)]
+    else:
+        kept = list(paths)
     if spec.color:
         from Imervue.user_settings.color_labels import filter_by_color
         kept = filter_by_color(kept, spec.color)
     if spec.cull:
         from Imervue.library.index_culling import filter_by_cull
         kept = filter_by_cull(kept, spec.cull)
+    if query.needs_date:
+        kept = [path for path in kept if _date_matches(path, spec, query, index)]
     return kept
 
 

@@ -5,7 +5,7 @@
 > persisted files in §11, known traps in §12) is [`architecture_explore.md`](architecture_explore.md),
 > written in Traditional Chinese. This file does not repeat its tables.
 >
-> Last verified: 2026-12-10; corresponding commit: `git log -1 -- architecture.md`.
+> Last updated on 2026-12-28. See `git log -1 -- architecture.md`.
 
 ## 1. Purpose
 
@@ -24,7 +24,26 @@ The file tree keeps filesystem comparison and metadata in `FileTreeSortProxy`, s
 
 Deep Zoom plays a video through `gpu_image_view/video_player.py`: a QtMultimedia overlay above the GL view, started by `load_deep_zoom_image` and stopped (releasing the file) by `_clear_deep_zoom`. It paints `QVideoSink` frames itself instead of embedding a native `QVideoWidget`, never takes keyboard focus, and takes the animation keys from the key dispatcher; its arithmetic and saved preferences live in the Qt-free `video_playback.py`. When Qt finds no multimedia backend plugin the overlay says so instead of waiting silently, and the Windows EXE build fails if `ffmpegmediaplugin.dll` or the FFmpeg DLLs are missing from the bundle.
 
-The Video Edit tab (`Imervue/video_edit/`) embeds the same overlay as its preview. Buttons and shortcuts share the same editing rules. The export controls stay outside the scrolling settings pane. The pure `project.py` holds the ordered segment list and `VideoExportSettings`; `ffmpeg_command.py` turns them into one ffmpeg run (align audio to the source timeline with silence, trim each segment, concatenate its picture and sound together, then apply speed / rotation / flips / size / rate / fades / volume, then the encoder) and parses `ffmpeg -i` and `-progress` output. `workers.py` runs ffmpeg on QThreads: the export writes a temporary file beside the target and moves it into place only when ffmpeg succeeds. ffmpeg comes from `image/video_frames.find_ffmpeg()` (PATH, else `imageio-ffmpeg`), shared with the GIF / video dialog.
+The Video Edit tab (`Imervue/video_edit/`) embeds the same overlay as its preview. Buttons and shortcuts share the same editing rules. `shortcuts.py` binds Ctrl+G in the focused editor or preview and adds the same command to its timeline menu. `time_dialog.py` reads the source or edited clock, using the trim parser. Pending input is discarded when the source or duration changes. Only the four arrow-key frame and time steps repeat while held. Editing, history and playback shortcuts fire once per press, including Space in the preview. The selected range takes priority when cuts overlap. `trim_dialog.py` validates exact source times or copies the current marks, and duplication inserts an independent range after the selected row. `segment_history.py` restores the list, selection and initial whole-video state together. The export controls stay outside the scrolling settings pane. `project.py` holds the ordered segments and `VideoExportSettings`. `ffmpeg_command.py` builds a single FFmpeg command and parses metadata and progress. When the frame rate is known, `_FramePlan` allocates frames from elapsed time at each join and keeps the picture visible at the start of a cut. Audio follows its own timestamps so rounding a cut to the nearest frame cannot insert a pause. `ExportWorker` rejects empty streams and checks the final frame count against the plan when both are available. `workers.py` runs probes and exports on QThreads. Cancelling interrupts ffmpeg even when a pipe is stalled. The worker reaps the child and commits the temporary output only on success. The tab accepts signals only from its current worker and hands any thread still exiting to `plugin.worker_retirement`. ffmpeg comes from `image/video_frames.find_ffmpeg()` (PATH, else `imageio-ffmpeg`), shared with the GIF / video dialog.
+
+A successful file probe carries the source’s `FileState` in `ProbeResult`. The editor checks this
+identity before remembering or clearing cuts, and the render worker checks it before and after
+encoding. New cut lists record the device, file identity, size and nanosecond modification time.
+Older lists use size and the original seconds timestamp until a verified restore records the
+file identity. If the source changes, the current edit stays in memory. When the file returns,
+the editor retries pending saves before reopening, switching videos or closing. Opening the same
+path from the viewer reuses an unchanged edit and offers to reload a changed file. If a retry
+still fails, `confirm_close_work` asks before the window discards those unsaved edits.
+
+For late cuts and large jumps, the command can read up to four ranges of pictures from the same source. Each decoder seeks slightly before the first cut it needs. Original timestamps keep variable-rate frames aligned at joins. When the output includes sound, one continuous audio input supplies all the cuts, including silence before or after the recorded track. Nearby cuts still share a decoder.
+
+Both timelines cache one transparent image of the segments. The playhead, marks and selection draw over it. Labels appear only where they fit. Hovering identifies the uppermost segment and its time range. The preview groups long lists of cuts by number and fills submenus when first opened.
+
+**Save Frame** takes a copy of the displayed pixels, source path and player time when clicked. `SnapshotJob` encodes one PNG at a time in a worker. The editor keeps playing, and direct callers of `save_snapshot()` keep the synchronous path. The result updates the active status or a notification, preserving a newer export or warning. Shutdown detaches the tab while worker retirement lets the requested write finish.
+
+`snapshot.py` stages the PNG in the video folder and preserves the time and serial when shortening a long stem. A Windows rename or a hard link on other systems leaves an occupied name alone. On volumes without hard links, the fallback opens a new file exclusively. A failed copy can leave an incomplete new file there. Removing it by name could erase another writer’s replacement.
+
+**Preview Edit** (`P`) plays a temporary render on a separate timeline and leaves the source position, cut history and player preferences intact. `preview_plan.py` maps the finished timeline back to source ranges in edit order. It chooses 30 seconds around a position, extends through any edge fade, or includes the whole edit on request. `preview_dialog.py` renders only the latest requested section and reuses it for local seeks. It shares the export filters, using a small MP4 for picture previews (including silent GIF timing) and M4A for sound alone. The dialog owns this work outside Background Jobs. Closing stops playback and removes the preview. During cancellation the retirement thread also releases the temporary directory before final process exit.
 
 Search result activation uses the main window's existing navigation path while tree location remains a separate operation. Sorting controls expose global/folder scope; image-filter feedback derives match counts and retained-current notices from the same filtered lists used by the viewer. Command-palette history stores bounded usage by command identity, and disabled actions explain their availability without closing the palette.
 
@@ -60,7 +79,7 @@ system/ user_settings/ multi_language/ plugin/   infrastructure
 | `Imervue/library/` | SQLite library index and organising algorithms (smart albums, dedupe, culling, events) |
 | `Imervue/export/` | Contact-sheet PDF, static web gallery, slideshow MP4 |
 | `Imervue/paint/` | Paint tab: document model, canvas, brush engine, `tools/`, `docks/`, comic and animation features |
-| `Imervue/video_edit/` | Video Edit tab: segment list and export settings, the ffmpeg command line, ffmpeg workers, timeline, settings form and the workspace |
+| `Imervue/video_edit/` | Video Edit tab with segment list and history, source and edited timelines, preview planning and playback, export settings and ffmpeg workers |
 | `rigora.puppet` (external) | Puppet tab (opened from Tools > Workspaces): `.puppet` model and I/O, Cubism import, runtime (deformers, physics), GL canvas, live input drivers, outputs |
 | `rigora.desktop_pet` (external) | Desktop Pet tab (control panel, opened from Tools > Workspaces) plus the separate top-level `PetWindow`; reuses the puppet runtime |
 | `Imervue/system/` | App/OS infrastructure: frozen-safe paths (`app_paths.py`), logging, themes, UI scale, file association, batched trash |
@@ -92,11 +111,30 @@ only runs when no saved layout was restored. `gui/browser_empty_state.py` follow
 paint/resize/show events to offer welcome, empty-folder and no-match recovery actions,
 without polling or changing the image model.
 
-Paint records time-lapses from the document, not from the screen: `PaintDocument.watch_damage`
-announces each changed box, `TimelapseRecorder` appends the differing pixels, with how much was
-drawn and when, to a `TimelapseStore` in a temporary folder, and `TimelapseExportWorker` replays
-them into ffmpeg as a background job, spaced by either of the two. It shares
-`video_edit/workers.FfmpegExportWorker` with the Video Edit export.
+Paint records time-lapses from the document. `PaintDocument.watch_damage` announces each
+changed region. `TimelapseRecorder` saves the changed pixels, pen travel and painting time in
+a temporary `TimelapseStore`. Pausing detaches the observer and queues the last stroke.
+When the writer falls behind, a single extra snapshot keeps the latest state without waiting for disk I/O.
+Resuming captures the current canvas once and resets the clock and travel baselines.
+`TimelapseDialog` passes the recording and current settings to `TimelapsePreviewDialog`.
+Its background reader samples up to 60 drawing frames plus one clean frame for the final hold.
+It shares the exporter's frame planner and renderer. The preview uses the output timecode
+and needs no intermediate file. Closing it cancels the read through `WorkerHostMixin`.
+`TimelapseExportWorker` plans frames in batches by distance or time and sends them to ffmpeg.
+Both the dialog and the disk check use `estimated_bytes`. The worker shares
+`video_edit/workers.FfmpegExportWorker` with Video Edit. The editor records the destination’s
+file identity, size and modification time when the user confirms the name, before any
+low-space warning. The worker checks these values before encoding, before installing the
+finished file and on each retry. A conflict discards the temporary output. A successful
+installation stays recorded as a success even if a cancellation arrives during cleanup.
+
+For a new file, Windows uses a rename that fails if the name is taken. POSIX uses a
+hard link where available. When replacing a file or when links are unsupported, the
+last metadata check and the rename are separate operations. A change in that interval,
+or one that leaves all four metadata fields unchanged, can go undetected.
+
+Save dialogs that append an extension use `gui.dialog_rows.save_path_with_suffix` to check
+the final name. If the new name already exists, `may_replace` asks before writing it.
 
 Paint routes Ctrl+O, Ctrl+S and Ctrl+Shift+S through the document file menu.
 Each tab tracks its source and save destination separately. Saving a layered
@@ -187,7 +225,162 @@ Switching paths or closing invalidates the scan generation and cancels pending u
 Rename membership comparisons use sets. `ImageMetadataIndex` separates stat-only priming
 from explicitly requested dimensions; list rows consume cached values and visible-row workers
 fetch the rest. Grid browsing leaves the hidden table unpopulated until list mode is selected.
+`image/browser_state_filter.py` parses the search conditions once per pass.
+It checks filenames and library attributes before requesting file dates from
+`ImageMetadataIndex`. A favourites search builds a set for that pass so the
+next search sees any edits. The matcher preserves input order and repeated
+paths. Single-photo checks still read the current rating and favourites.
+
+`gui/image_filter_presence.py` checks the Missing count on a pool thread.
+The filter bar waits 100 ms to group changes, keeps one running check and
+remembers only the latest request. Each distinct path is checked once. Only
+`FileNotFoundError` counts as missing, including repeated occurrences. Above
+3,000 entries the button stays available without a count. Batch removal
+cancels pending counts and checks the paths again before changing the view.
+The missing count and the first 512 file lookups for a folder use the same
+metadata index. Each request records which paths it can update. The GUI
+thread retires a path from pending requests on a rewrite, recovery, move
+or removal, then accepts the other results in the batch. The index keeps
+weak references to requests so cancelled work leaves no permanent entries.
+
+When the viewer reports a change, it clears the affected date, dimensions
+and sampled hash before refreshing the list rows. The next date filter can
+read the current file immediately. A background request also refreshes up
+to 512 previously observed paths in the batch, starting with known rewrites.
+Notifications arriving during that read share one follow-up batch. A missing
+photo keeps its last known identity until the folder refresh checks for
+a rename. A preview can arrive between a rename and that refresh, so the
+index keeps recovery evidence separate from searchable data and the missing
+count. It releases that evidence after a successful read or when a photo
+leaves the folder. An older scan cannot clear a newer observation. For paths
+without cached metadata, the count keeps rename hints only for the last list
+it checked. A change in size, modification time or file ID invalidates the
+old dimensions and sampled hash.
+
+For an external rename, `browser_state_renames.py` groups the disappearing and
+appearing paths by size, nanosecond modification time, extension and file ID
+(device and nonzero inode). Each group must have one path on each side. When
+both file IDs are unavailable, the other fields must uniquely match across
+all changed paths. In that case an unrelated replacement can share the same
+attributes. The watcher uses these pairs to move saved ratings, tags and notes.
+
+In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
+Undo and folder updates reuse surviving rows, their selection and outstanding reads.
+If a folder or filter removes a photo during deep zoom, the window refreshes the list
+as soon as it opens the neighbouring photo. Escape looks up the last viewed path in
+display order, keeping the current column, matching duplicate, and any multi-selection.
+The model creates rows without probing every file. In the table, names, tooltips and
+background colours use cached presence. A thumbnail request in the same paint supplies
+the file status. Rows that only need a presence check use a background stat. Explicit
+model queries for missing files still give an immediate answer. One pending request
+tracks all interested occurrences of a path with persistent indexes. Sorting remaps
+those indexes with the current selection.
+A result reaches only the original request, even when a photo is restored at the
+same path. Workers defer signal disposal to Qt. Model destruction drops pending
+receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
+
+File metadata keeps the raw timestamps used for ordering. The conversion helpers
+in `image/file_times.py` return an unknown local date or time if the platform
+cannot represent it. A successful stat still populates the index. Date filters
+skip photos with unknown dates, while other filters and exports can still use
+their size and dimensions. The date-only conversion avoids rounding the last
+fraction of a second into the following day. The information dialog and sidebar
+each get the file size and both timestamps from one stat.
+
+The visible columns determine what each row needs. Even a partly visible preview
+requests a thumbnail. With previews out of view, file size and modification time
+need only a stat. A visible resolution column can request the oriented dimensions
+without creating a thumbnail. The model reuses known attributes and lets an
+active sort supply its column. If a column changes during a read, the replacement
+waits until the old worker finishes. An unsuccessful detail read stays quiet on
+repaint, but a preview request or file refresh can try again.
+
+List view admits at most eight row reads to the shared Qt
+thread pool, respecting a smaller pool limit. The remaining requests wait in
+`image_list_fetch.py`. The table drops requests for rows that move out of view
+during a scroll or a layout change. Another visible occurrence can keep the read
+alive. Hiding or resetting the list cancels pending work. Submitted workers check
+for cancellation before the file check and before decoding. They keep their slots
+until completion, so repeated folder changes cannot overfill the pool.
+
+Each list model keeps up to 512 thumbnail icons. Visible previews stay pinned,
+even if the viewport itself exceeds this limit. The model evicts the least
+recently used offscreen icons first. Each occurrence has its own slot, so
+sorting or deleting duplicate paths preserves the other rows. Eviction keeps
+the file details and lets a later paint request a fresh thumbnail. Each icon
+keeps the file version from the worker’s initial stat until the model replaces
+or evicts it. Failed reads share one placeholder with no version. A model
+reset or destruction releases the cache.
+
+The table answers only the item roles it supports. Alignment constants are shared,
+and each cell formats just its own column. Ratings, colour labels and translated
+missing-file notices come from the active profile and language at display time.
+
+The thumbnail worker takes the original dimensions and EXIF orientation from the same
+open image it scales. RAW files still need libraw for full dimensions. For a separate
+size query, `image/dimensions.py` skips the pixel chunks of a still PNG and asks
+Pillow to interpret any trailing EXIF or text metadata. It restores the file position
+before returning. Animated PNGs, incomplete chunks and scans beyond the chunk or byte
+limit use Pillow's regular reader.
+
+Sorting by resolution, file size, or modification time also needs values for rows outside
+the viewport. `image_list_sort_worker.py` reads missing dimensions or file attributes once
+per distinct path. Each model runs at most one scan. The worker returns immutable values
+without touching Qt rows, decoding thumbnails, or writing to the shared metadata index.
+Reversing the order reuses the scan. Appending to the same folder keeps the active
+batch. After it returns, the model requests only the new paths whose values are
+still unknown, counting an unreadable path as tried. It sorts once at the end.
+A new column, a new folder, or a changed file retires
+the old request. Hiding the table pauses the scan. The GUI applies the latest order once
+the values arrive and keeps rows with unknown values last in either direction.
+The model signals a vertical sort to Qt so row selections need fewer persistent
+indexes. The model identifies rows by object identity, including repeated paths,
+and remaps only the cells that moved. A sort reads the current rating or colour
+mapping once, so a later sort sees edits or a newly loaded profile.
+During a pending sort, the table remembers navigation to the current cell. It
+reveals that cell when the rows settle, provided the user has not scrolled away
+or started a different sort. Removing the current row cancels this behaviour.
+
+In the list menu, Open and Reveal use the row under the pointer or the selected row with
+keyboard focus. Copy Path expands the full-row ranges in display order. Relocation tracks
+one row through the menu and the file dialog with a persistent index. Both the table and
+the viewer must still contain the old path. Only a confirmed missing file can be relinked.
+
+`gui/image_issue_panel.py` keeps one list item per path and inserts each new
+failure after existing entries with the same lowercase filename. Updating a
+message preserves the item, selection and focus. Single-photo actions use the
+first selected row in visual order, even when Qt splits a selection range.
+A relocation dialog checks the original item and message before applying a
+change. A path can disappear and fail again while the dialog is open.
+
+`gui/image_view_removal.py` handles both explicit removals from the image issues
+panel and confirmed absences in the batch menu. The batch checks each distinct
+path once for removal. Pending deletions stay under the undo stack's control.
+The viewer records the active photo and keyboard focus by row so duplicate
+paths keep their place. It preserves the current search results and any open
+photo retained outside the filter, then drops queued reads, retries and cache
+entries for removed photos. When the open photo has gone, the viewer opens a
+neighbour from those results or returns to the empty wall. Removing an
+entry from the view leaves its file and saved library data intact.
+
+`advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
+`review_advance.py` checks the active image and its neighbour before and after dispatch.
+The table records the next visible row in a persistent index before applying a mark.
+It resolves keyboard advance in that original order, then moves the edited row if its
+rating or label controls the sort. A binary search locates a single row between stable
+ties. Batch edits, repeated paths, and nested edits use a stable sort. Mouse clicks let
+Qt handle selection before the rating changes.
+An active thumbnail wall takes its targets from selection, focus or hover even if a zoomed
+image remains in memory. The last item stays put regardless of the arrow-key loop setting.
+
+Culling excludes images pending Undo when it plans a run, applies its flags and confirms
+permanent removal. A dismissed automatic run discards its result. A confirmed purge keeps
+its result handler connected until it has updated the index and the live view, even if the
+dialog receives a close request. The full list and filtered view each lose just the paths
+that disappeared. The thumbnail grid reuses surviving tiles, and Deep Zoom follows the
+currently loading or displayed path when it survives.
+
 File-tree previews use streaming `first_image_path` selection instead of sorting
 all candidates, limit preview decoding to two workers, and disable custom system
 folder-icon queries before enumeration to reduce competing disk work.
@@ -197,12 +390,14 @@ folder-icon queries before enumeration to reduce competing disk work.
 1. **Startup** — `Imervue/__main__.py` `main()` → `setup_logging()` + `install_exception_logging()`
    (before the first PySide6 import) → `read_user_setting()` → `load_and_apply_theme()` / `apply_ui_font()` /
    `load_and_apply_from_settings()` (a profile still on the system look is moved to the Modern Dark
-   default once) → `ImervueMainWindow` (`apply_saved_language()` registers
-   plugin languages first when the saved language is not built in; builds the Imervue, Modify, Paint and
+   default once) → `ImervueMainWindow`. For a saved plugin language,
+   `apply_saved_language()` registers plugin languages before choosing one.
+   Qt loads the matching catalogue at startup and on a live switch, including
+   `qtbase_es` for Spanish when available. The window builds the Imervue, Modify, Paint and
    Video Edit tabs, the last two as empty pages whose workspace is built when the tab is first opened;
    Puppet and Desktop Pet get no tab until Tools > Workspaces opens one
    (`gui/main_window_feature_tabs.py`), except that a pet set to show on launch has its workspace built
-   at once without a tab; `create_menu()`) →
+   at once without a tab. `create_menu()` →
    a 50 ms timer (`_finish_startup`, so the window is on screen first) →
    `_init_plugin_system_example()` (`Imervue/integration_guide.py`) → the last folder opens → a notice offers
    Paint documents left by a crash (`gui/paint_recovery_notice.py`) →
@@ -211,20 +406,128 @@ folder-icon queries before enumeration to reduce competing disk work.
    another Imervue runs (no `--new-window`) hands its paths to it over a per-user local socket and exits.
 2. **Browse and view** — `open_path()` (`gpu_image_view/images/image_loader.py`) →
    `FolderScanWorker` + `gpu_image_view/tile_loader.py` fill the tile wall → selecting an image
-   starts `LoadDeepZoomWorker` with the stored recipe (`recipe_store.get_for_path()`) →
+   starts `LoadDeepZoomWorker`, which reads the recipe and source version together
+   (`recipe_store.get_for_decode()`) before reserving decode memory →
    `GPUImageView` renders deep zoom; plugins receive `on_folder_opened` / `on_image_loaded`.
    The wall shares `TileViewport` candidates across drawing, decoding and texture admission.
    `ThumbnailQueue` admits only current viewport/buffer and explicit jobs within pool slots,
-   coalesces filmstrip/retry work and validates generation plus indexed membership.
+   coalesces filmstrip and retry work and checks the generation and indexed membership.
+   Each wall or filmstrip request has a receiver on the GUI thread. The receiver
+   holds weak references to the worker and view. It accepts a result only if that
+   worker still owns the path. Removal, restoration and manual retry invalidate
+   older requests, including pending retries at 200 and 400 ms. Each decode
+   records size, modification time and an optional file ID before reading pixels.
+   The folder sweep and open photo watcher compare IDs when both observations
+   have one. A different ID reveals a replacement even if the size and time
+   match. The disk cache includes the same ID in its key, so an older worker
+   finishing late writes to a separate entry. With an ID, the first lookup
+   after this change rebuilds an older thumbnail. Without one, the cache uses
+   its original key. Original-size previews also use the version check, even
+   though they skip the thumbnail disk cache.
+   The folder refresh compares paths once, then passes the verified renames to
+   both the metadata index and the viewer. Filter changes pass an empty mapping.
+   Only callers that omit the mapping use the older signature comparison.
+   A confirmed rename carries zoom and pan to the new path. The file watcher
+   keeps its original signature so a later edit still triggers a reload.
+   Previews and selection move only between visible rows. Departed paths and
+   both ends of a rename lose their outstanding requests. If a filmstrip
+   request still owns a worker slot, its replacement waits for that slot to
+   clear and ignores any pixels from the old request.
+   When a folder scan appends a batch, the queue checks the indexed prefix and adds
+   only new positions. A single deletion from a verified list of unique photos
+   records the gap in `ThumbnailPositions`. A lookup subtracts earlier gaps from
+   the original slot. The queue compacts after at most 4,096 gaps and rebuilds
+   for duplicates or mismatches. When prior folder positions still match, Undo
+   can record the next photo's rank without walking every path in Python.
+   Inserting restored photos keeps active workers. The viewport
+   plan supplies progress without querying the thumbnail cache for the whole folder.
+   Explicit refreshes also check for in-place reordering outside the paint loop.
    Full-size mode keeps bounded discovery of overlapping image extents. Escape preserves
    the managed warm cache and saved grid position; cold or stale sources initialize a queue.
    Neighbor prefetch uses actual pyramid bytes plus decoder/queued-result tickets under a
    shared process RAM cap and fair window quotas, independently of texture VRAM. Cancelled
    workers retain tickets until completion; stale identities and destroyed owners cannot
    deliver results. Refused promoted requests fall back to ordinary foreground loading.
+   The viewer compares a prefetched photo with the version measured when the user
+   opens it. This also supplies the file size for progressive loading. Thumbnail,
+   preview and full-size workers look up saved edits when they start. The lookup
+   returns the file version it used. If the file changes before decoding, the worker
+   looks up the new photo once and recalculates any memory reservation. A second
+   change stops that job before it can publish pixels. `install_deep_zoom` passes
+   that version to the watcher when it displays the preview or full image.
+   A version mismatch at delivery discards stale pixels or errors and starts a
+   foreground load. Applying an edit retires that photo’s pending prefetch.
+   When marking a deletion, the displayed full image takes precedence over its
+   thumbnail. While only a loading thumbnail is visible, its version still applies.
+   The viewer resolves a context menu once, in `menu/right_click_target.py`.
+   A live selection wins. Otherwise mouse input uses the tile under the pointer
+   and keyboard input uses the visible focus ring. In zoom mode the source
+   follows the active photo. A hidden zoom decoder cannot supply grid actions.
+   Export uses the captured path. Delete and rotation verify the target again
+   when the user acts. A batch that reads the selection checks it first.
+   The popup releases its actions on close, including when a plugin raises.
+   List, viewer menu, issue panel and batch relinks check the current folder,
+   pending deletions and both paths again after file selection. Each match needs
+   a unique destination. A rediscovered file keeps its row and existing user data.
+   The window remaps selection before filtering and discards the old previews.
+   The viewer menu opens the confirmed replacement even outside the active filter.
+   Other entry points retry only the active failed photo. Escape dismisses a
+   failed load and retires its scheduled retries. The issue panel keeps one row
+   per path and tracks full image, offline and thumbnail messages separately.
+   Resolving a thumbnail cannot dismiss a full-image failure. Retry opens the first
+   eligible full image in panel order, falling back to an offline file, and retries
+   selected thumbnail failures separately. It skips hidden or pending deletions.
+   The viewer sets its current row before starting a load. An offline retry drops
+   only that photo from prefetch. A current foreground decode confirms recovery,
+   lets the filmstrip request a preview and refreshes a stale cached thumbnail.
+   Relinking updates the library before the profile and viewer. An inaccessible
+   library or failed transaction leaves the old links available for retry. Only
+   image records that move to a new location lose their file-derived fields.
+   The next scan can identify different content even at the same size and mtime.
+   A physical move or inferred rename still carries the image fields along.
 3. **Edit and delete** — single-image tool: `_open_<feature>()` in `menu/extra_tools_open_*.py` →
    `gui/<feature>_dialog.py` → `EffectWorker` (`gui/_apply_save.py`) → `image/<feature>.py` → saved
    copy. Modify tab: slider edits → `Recipe` (`image/recipe.py`) persisted by `image/recipe_store.py`.
+   The recipe store keeps content keys for the 8,192 most recently used paths.
+   A hit requires the same size, modification time and file ID, including agreement
+   on whether the ID is available. On a miss the store checks the open file against
+   the initial observation before sampling it. File reads run outside the cache lock.
+   The preset dialog trims names before checking for collisions. Saving over an
+   existing name requires confirmation. Before prompting and again after reading
+   the recipe, the dialog samples the photo directly. This catches changes to the
+   sampled bytes even when the file ID, size and timestamp stay the same. It also
+   checks the destination preset before saving. A read-only lookup of the current
+   and legacy keys distinguishes a photo with no adjustments from one whose edits
+   cannot be read. Saving a preset validates the serialized adjustments using the
+   same checks as loading one. Renaming to a name in use leaves both
+   entries intact. A successful save or rename selects the stored name in the list.
+   Live language changes leave preset names alone. Photo Workflow identifies the
+   chosen preset by its stored name so that a translated prompt can have the same
+   text as a user preset without changing which one is applied.
+   For a preset batch, the store snapshots the preset and ordered paths, then reads
+   the current and legacy keys outside the lock. If a rewrite calls `rekey` during
+   sampling, the store retries once. A second conflict stops the batch before saving.
+   Under the lock, the store stages master recipes and key migrations on a shallow
+   copy, leaving named variants untouched. A single JSON file replacement makes
+   the batch visible to later readers. A failed save leaves the previous recipes
+   in memory and the selection available for retry.
+   The store returns independent copies of curves, layers and nested settings,
+   including values from newer releases. Editing a working copy cannot change a
+   stored recipe, a named preset or a virtual copy through a shared list.
+   The viewer receives a `RecipeChanges` record with accepted paths, master keys
+   and, for a merge, the adjusted fields. Undo and redo send one change through
+   the same route. Workers report which master they read. The viewer matches
+   resident thumbnails, prefetched frames, the active image and the Modify panel
+   separately. Copies can share a master, and a thumbnail can outlive a file
+   replacement. Merging keeps draft edits outside the preset's fields when the
+   panel is still bound to that master. In-memory annotation drafts use both
+   path and master. The panel checks the bound photo before committing, closing,
+   cropping or deleting and again after confirming an overwrite. Saving a copy
+   marks only the annotations included in that copy. An undo command checks the
+   master it edited before replaying an adjustment.
+   A retired thumbnail worker keeps its slot until its last signal. The wall,
+   filmstrip and full-resolution backfill request fresh pixels as needed. The
+   original-size wall keeps its first measured cell width through these updates.
    Modify preview: a per-panel latest-generation scheduler coalesces requests, renders reduced
    then full pixels on the global pool, and installs prepared QImages through queued UI signals.
    Geometry stays full-size; saves/destructive effects resolve canonical pixels first. Jobs own
@@ -239,6 +542,17 @@ folder-icon queries before enumeration to reduce competing disk work.
    reconciled before bulk actions. Bounded 500-row pages and optional 800px source comparison
    keep presentation separate from full checked targets. Preset application and Batch Export
    receive the same non-rejected sources without changing viewer selection or folder context.
+   Watched Folder requires a readable preset before it takes its initial inventory.
+   If a preset becomes unavailable during a watch, the dialog holds the arrivals
+   until the user chooses a valid preset and retries. The observer and the scan
+   both honor the subfolder option. An interrupted scan leaves the last complete
+   inventory intact. The dialog sends arrivals to the preset store in groups
+   and updates the count and viewer only for accepted paths. On a save failure,
+   it keeps the preset, pending paths and completed master identities for an
+   explicit retry. Copies of a completed master leave the queue without another
+   write. On Windows the dialog waits if it detects an active writer. Incomplete
+   scans offer a rescan. Late events from earlier sessions are ignored. Closing or
+   stopping the dialog clears the pending work and stops the observer.
    Paint file state: document_status belongs to the canvas's actual document identity and
    keeps source, editable save destination, flat export and per-document recovery result
    separate from the canonical tab dirty map. document_files saves a specified tab or all
@@ -264,7 +578,63 @@ folder-icon queries before enumeration to reduce competing disk work.
    Restore opens new modified tabs, falling back
    to older readable versions without replacing edits. Native metadata keeps panel layouts.
    Delete: soft delete in `gpu_image_view/actions/delete.py` → `commit_pending_deletions()` →
-   one batch through `system/trash_ops.py`.
+   one batch through `system/trash_ops.py`. `actions/delete_observation.py` records
+   file identities and candidate sidecars at marking time. For more than eight paths
+   a dedicated reader takes the snapshots while short-lived, nonrecursive directory
+   watches on Windows and Linux detect changes before the reader catches up.
+   A changed or unwatchable group stays on disk. Platforms without watch support
+   and local groups over the Windows watch budget use immediate snapshots.
+   Undo cancels a reader only after its last pending row is restored.
+   The same `DeletionGuard` follows a batch through the bin, any offer to delete
+   permanently, explicit purge and shutdown. It checks metadata just before
+   each operation. It cannot lock the filesystem between a check and the OS call
+   or track edits inside the descendants of a marked directory.
+   `gui/deletion_notice.py` offers a read-only list of protected paths. The bin
+   shows it directly after purge, as does the main window during shutdown.
+   The Recycle Bin binds each visible row to its
+   original pending action, path, kind and position. Restore and Delete Forever recheck
+   the selection against the live stack, including after a confirmation dialog returns.
+   The viewer and file tree call `delete_image_rows` for visible photos. The tree
+   also consults the unfiltered list. It groups filtered and visible photos by
+   folder order into one undo entry, updating only visible rows. Pending entries,
+   descendants of selected folders and paths already in the OS queue are excluded.
+   A folder stays in place if it contains a pending or queued path. In a mixed
+   selection, the tree reserves loose files and records their identities before
+   viewer or plugin callbacks run. Only these files go directly to the system bin.
+   `gui/file_tree_trash.py` merges the original observations for each worker batch.
+   The queue pauses during confirmation. A retry and the shutdown drain check
+   the same observations. The tree shares `start_delete_worker` with the File menu.
+   The operation records its result before the thread exits.
+   The GUI delivers it after exit. Closing the tree disarms unfinished callbacks,
+   waits for active operations and sends queued requests to the bin once.
+   `actions/delete_view.py` remaps the current and focused indices after removal.
+   It keeps a surviving decoder, opens the next or previous neighbour for a removed
+   target and releases playback, watchers and stale loads for an empty view.
+   The table drops affected rows in place. Plugins receive a copy of the paths.
+   Restore and Undo share `gpu_image_view/actions/restore.py`. Only the removed photos
+   carry saved folder positions. When a refresh has dropped them, the positions fill the
+   gaps while the live folder and filter decide what is visible. The thumbnail queue,
+   keyboard focus and current image follow the restored list.
+   Ctrl+Z compares the latest recoverable deletion with the recipe undo position.
+   Completed, empty and in-flight actions stay out of that decision. The notification
+   button also checks the identity of the action so it cannot restore a different batch.
+   The File menu lists each path once before emptying pending deletions. Confirmation
+   is valid only for that viewer, those pending actions and their original paths.
+   The shared path list distinguishes duplicate names and exposes the current path
+   to keyboard and screen reader users.
+   Recycle Bin permanent deletion uses the same path list. Selected rows stay hidden
+   through folder refreshes while the worker runs. On completion, failed rows regain
+   their original undo positions and surviving folder positions account for removals.
+   The Recycle Bin and Culling dialogs share `ConfirmedPurgeMixin`. A close request
+   takes effect after the GUI handles the result and the worker exits, in either order.
+   When the operating system cannot move a file to its bin, both synchronous and
+   background deletion use the full reviewed list of distinct paths. The safe button
+   is labelled Keep Them. Large fonts can use more screen width for the warning.
+   `gui/pending_commit.py` keeps a File menu batch on the original viewer until the
+   bin result, any follow-up decision and the final worker exit. It removes only
+   the owned actions, rebases surviving folder positions and restores kept images
+   through the current filter. Shutdown consumes each recorded result once and
+   skips view updates after teardown.
 4. **Batch export** — `gui/batch_export_dialog.py` `_ExportWorker` opens the renderer chosen under
    *Render on* (`image/develop_backends.open_renderer()`; none for the CPU) → per image
    `gui/export_source.open_export_source(path, renderer)` → `develop_backends.render()` (the
@@ -451,6 +821,18 @@ Summaries only; `CLAUDE.md` is the source of truth.
 - Suppressions name the tool-specific code with a justification; `.bandit` and `pyproject.toml`
   `[tool.bandit]` stay in sync (CLAUDE.md "Suppressions & Skip Configuration").
 - All deletes batch through `Imervue/system/trash_ops.py` (CLAUDE.md "Environment Gotchas").
+  A caller can supply a `system/deletion_guard.py` guard with the original file and sidecar
+  observations. Before a mark, `actions/delete_observation.py` compares each preview’s
+  size, modification time and available file ID with the file at that path. In
+  list view, the active table supplies versions for the selected paths from its
+  preview cache. If two rows show different versions of the same photo, the
+  guard protects that path. Opening a photo from the list gives the displayed
+  image priority again. While a thumbnail reloads, the original pixels keep
+  their version. The resulting guard follows the
+  entire operation, including fallback. Workers check
+  each entry again before removal or retry. Protected names are reported separately
+  so they cannot become candidates for permanent deletion. The check uses filesystem
+  metadata, which cannot make a later shell operation atomic.
 
 ## 8. When to update this file
 

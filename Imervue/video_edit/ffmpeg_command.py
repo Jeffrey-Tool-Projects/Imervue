@@ -11,8 +11,12 @@ from __future__ import annotations
 
 import os
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from fractions import Fraction
+from heapq import nlargest
+from itertools import pairwise
 
+from Imervue.video_edit.file_state import FileState
 from Imervue.video_edit.project import (
     FORMAT_GIF,
     FORMAT_M4A,
@@ -26,9 +30,18 @@ from Imervue.video_edit.project import (
 # atempo accepts 0.5 to 2.0 per filter; other speeds chain several.
 _ATEMPO_MIN = 0.5
 _ATEMPO_MAX = 2.0
-_GIF_DEFAULT_FPS = 15
-_MS_PER_S = 1000.0
+GIF_DEFAULT_FPS = 15
+PREVIEW_HEIGHT = 480
+_PREVIEW_WIDTH = 854
+_MS_PER_S = 1000
+_US_PER_MS = 1000
 _US_PER_S = 1_000_000.0
+# Opening another decoder costs more than a short skip. A rewind can also
+# leave a whole earlier cut queued while ffmpeg finishes the later one.
+_MIN_SKIP_MS = 16_000
+_MIN_REWIND_MS = 4000
+_MAX_PICTURE_INPUTS = 4
+_MAX_PREVIEW_AUDIO_PREFIX_RATIO = 4
 # libx264 and VP9 with 4:2:0 chroma need an even width and height.
 _EVEN_SIZE = "pad=ceil(iw/2)*2:ceil(ih/2)*2"
 _CRF = {
@@ -44,7 +57,8 @@ _TRANSPOSE = {90: ["transpose=1"], 180: ["hflip", "vflip"], 270: ["transpose=2"]
 _DURATION_RE = re.compile(r"Duration: (\d+):(\d\d):(\d\d(?:\.\d+)?)")
 # Applied to one stream line only, after a plain substring test picked it.
 _SIZE_RE = re.compile(r"\b(\d{2,5})x(\d{2,5})\b")
-_FPS_RE = re.compile(r"(\d{1,6}(?:\.\d{1,6})?) fps")
+_RATE_RE = re.compile(r"\s(\d{1,3}(?:\.\d{1,6})?) (fps|tbr)\b")
+_MAX_NOMINAL_FPS = 120
 _STREAM = "Stream #"
 _VIDEO_TAG = ": Video: "
 _AUDIO_TAG = ": Audio: "
@@ -58,7 +72,7 @@ class VideoEditError(ValueError):
 
 @dataclass(frozen=True)
 class ProbeResult:
-    """What ``ffmpeg -i`` says about a source: length, picture size, rate and streams."""
+    """Stream data and, for a file read by the probe worker, its observed identity."""
 
     duration_ms: int
     width: int
@@ -66,6 +80,7 @@ class ProbeResult:
     fps: float
     has_video: bool
     has_audio: bool
+    source_state: FileState | None = None
 
 
 def probe_command(ffmpeg: str, source: str) -> list[str]:
@@ -93,8 +108,13 @@ def parse_probe(text: str) -> ProbeResult:
         sizes = _SIZE_RE.findall(video_line.split(_VIDEO_TAG, 1)[1])
         if sizes:
             width, height = int(sizes[-1][0]), int(sizes[-1][1])
-        rate = _FPS_RE.search(video_line)
-        fps = float(rate[1]) if rate else 0.0
+        # Long holds pull the average below the rate of the moving pictures.
+        # Very high tbr values can be the clock frequency (e.g. 1k or 90000).
+        rates = {unit: float(value) for value, unit in _RATE_RE.findall(video_line)}
+        fps = rates.get("fps", 0.0)
+        nominal = rates.get("tbr", 0.0)
+        if fps < nominal <= _MAX_NOMINAL_FPS:
+            fps = nominal
     has_audio = any(_AUDIO_TAG in line for line in streams)
     return ProbeResult(duration_ms, width, height, fps,
                        has_video=bool(video_line), has_audio=has_audio)
@@ -140,10 +160,15 @@ def _fades(kind: str, settings: VideoExportSettings, duration_s: float) -> list[
     return filters
 
 
-def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]:
+def _video_fps(settings: VideoExportSettings, source_fps: float = 0.0) -> float:
+    return settings.fps or (GIF_DEFAULT_FPS if settings.fmt == FORMAT_GIF else source_fps)
+
+
+def video_filters(settings: VideoExportSettings, duration_s: float, *,
+                  timed: bool = False) -> list[str]:
     """The picture changes, in order: speed, rotation, flips, size, rate, fades, pixel format."""
     filters = []
-    if changes_speed(settings.speed):
+    if not timed and changes_speed(settings.speed):
         filters.append(f"setpts=PTS/{settings.speed:g}")
     filters += _TRANSPOSE.get(settings.rotation, [])
     if settings.flip_h:
@@ -153,9 +178,8 @@ def video_filters(settings: VideoExportSettings, duration_s: float) -> list[str]
     if settings.height:
         # Never enlarge, and keep the height even for the 4:2:0 encoders.
         filters.append(f"scale=-2:'trunc(min({settings.height},ih)/2)*2':flags=lanczos")
-    fps = settings.fps or (_GIF_DEFAULT_FPS if settings.fmt == FORMAT_GIF else 0)
-    if fps:
-        filters.append(f"fps={fps}")
+    if not timed and (fps := _video_fps(settings)):
+        filters.append(f"fps={fps:g}")
     filters += _fades("fade", settings, duration_s)
     if settings.fmt in (FORMAT_MP4, FORMAT_WEBM):
         filters += [_EVEN_SIZE, "format=yuv420p"]
@@ -174,35 +198,186 @@ def _seconds(ms: int) -> str:
     return f"{ms / _MS_PER_S:.3f}"
 
 
-def _trimmed(stream: str, segments: tuple[Segment, ...]) -> list[str]:
+def _merge_adjacent_video_cuts(segments: tuple[Segment, ...],
+                               settings: VideoExportSettings) -> tuple[Segment, ...]:
+    if not settings.has_video or len(segments) < 2:
+        return segments
+    runs: list[Segment] = []
+    for cut in segments:
+        if runs and runs[-1].end_ms == cut.start_ms:
+            runs[-1] = Segment(runs[-1].start_ms, cut.end_ms)
+        else:
+            runs.append(cut)
+    return tuple(runs)
+
+
+@dataclass(frozen=True)
+class _FramePlan:
+    rate: str
+    speed: float
+    counts: tuple[int, ...]
+
+    @classmethod
+    def for_cuts(cls, segments: tuple[Segment, ...], settings: VideoExportSettings,
+                 source_fps: float) -> _FramePlan | None:
+        fps = _video_fps(settings, source_fps)
+        if not settings.has_video or not segments or not fps:
+            return None
+        # Rounding cumulative boundaries avoids drift. Keep decimal rates
+        # exact so a boundary at 57.5 frames cannot round down to 57.
+        rate = str(fps).removesuffix(".0")
+        frames_per_ms = Fraction(rate) / _MS_PER_S / Fraction(str(settings.speed))
+        boundaries = [0]
+        elapsed_ms = 0
+        for cut in segments:
+            elapsed_ms += cut.duration_ms
+            boundaries.append(int(elapsed_ms * frames_per_ms + Fraction(1, 2)))
+        boundaries[-1] = max(1, boundaries[-1])
+        counts = tuple(end - start for start, end in pairwise(boundaries))
+        return cls(rate, settings.speed, counts)
+
+    def trim(self, index: int, cut: Segment) -> str:
+        count = self.counts[index]
+        end = _seconds(cut.end_ms)
+        if not count:
+            return f"trim=end={end},nullsink"
+        # The picture at the cut may have begun much earlier. Let fps discard
+        # the prefix after extending the last available picture through the cut.
+        label = "vcat" if len(self.counts) == 1 else f"v{index}"
+        return (f"trim=end={end},tpad=stop_mode=clone:stop_duration={end},"
+                f"settb=AVTB,setpts=(PTS-{cut.start_ms * _US_PER_MS})/{self.speed:g},"
+                f"fps={self.rate}:start_time=0:eof_action=pass,"
+                f"tpad=stop_mode=clone:stop={count},trim=end_frame={count}[{label}]")
+
+    def join(self) -> str:
+        # concat cannot infer a single frame's duration. Number frames again
+        # and set the output rate so the last frame also gets its full duration.
+        labels = [f"[v{i}]" for i, count in enumerate(self.counts) if count]
+        return (f"{''.join(labels)}concat=n={len(labels)}:v=1:a=0,"
+                f"setpts=N/({self.rate}*TB),fps={self.rate}[vcat]")
+
+
+def expected_frame_count(segments: tuple[Segment, ...], settings: VideoExportSettings,
+                         source_fps: float) -> int | None:
+    """Number of frames the filters should produce, or None for untimed or audio-only edits."""
+    cuts = _merge_adjacent_video_cuts(segments, settings)
+    plan = _FramePlan.for_cuts(cuts, settings, source_fps)
+    return sum(plan.counts) if plan else None
+
+
+@dataclass(frozen=True)
+class _InputWindow:
+    cuts: tuple[Segment, ...]
+    first_cut: int = 0
+    start_ms: int = 0
+
+    @classmethod
+    def bounded(cls, cuts: tuple[Segment, ...], first_cut: int = 0, *,
+                picture: bool) -> _InputWindow:
+        # Whole seconds preserve the audio sample grid. For fragmented MP4, seeking
+        # right to a keyframe can miss it, so give the decoder a second of lead-in.
+        start = min(cut.start_ms for cut in cuts) // _MS_PER_S * _MS_PER_S
+        if picture:
+            start = max(0, start - _MS_PER_S)
+        return cls(cuts, first_cut, start)
+
+    def seek_args(self, *, hold: bool) -> list[str]:
+        if hold:
+            # Keep the preceding keyframe. The filters bound the end without
+            # cutting off the last frame when a seek lands before start_ms.
+            return ["-noaccurate_seek", "-ss", _seconds(self.start_ms)]
+        end = max(cut.end_ms for cut in self.cuts)
+        return ["-ss", _seconds(self.start_ms), "-t", _seconds(end - self.start_ms)]
+
+    def relative_cuts(self) -> tuple[Segment, ...]:
+        if not self.start_ms:
+            return self.cuts
+        return tuple(Segment(cut.start_ms - self.start_ms, cut.end_ms - self.start_ms)
+                     for cut in self.cuts)
+
+
+def _picture_windows(segments: tuple[Segment, ...], *, preview: bool,
+                     audio: bool) -> tuple[_InputWindow, ...]:
+    first_ms = min(cut.start_ms for cut in segments)
+    if preview and audio:
+        # A separate audio input reads from zero. For a short section late in a
+        # long recording it costs more than decoding the intervening pictures.
+        span_ms = max(cut.end_ms for cut in segments) - first_ms
+        if first_ms > _MAX_PREVIEW_AUDIO_PREFIX_RATIO * span_ms:
+            return ()
+    jumps = []
+    for index, (left, right) in enumerate(pairwise(segments), 1):
+        gap = right.start_ms - left.end_ms
+        if gap >= _MIN_SKIP_MS or gap <= -_MIN_REWIND_MS:
+            jumps.append((abs(gap), index))
+    if not jumps and (preview or first_ms < _MIN_SKIP_MS):
+        return ()
+    splits = sorted(index for _, index in nlargest(_MAX_PICTURE_INPUTS - 1, jumps))
+    return tuple(_InputWindow.bounded(segments[first:last], first, picture=True)
+                 for first, last in pairwise([0, *splits, len(segments)]))
+
+
+def _trimmed(stream: str, window: _InputWindow, scale: str = "", *,
+             input_index: int = 0, plan: _FramePlan | None = None) -> list[str]:
     """Cut each stream relative to the selected time, including any initial silence."""
     audio = stream == "a"
     prefix = "a" if audio else ""
+    segments = window.relative_cuts() if audio else window.cuts
+    first_cut = window.first_cut
     count = len(segments)
     parts = []
-    source = f"[0:{stream}]"
+    source = f"[{input_index}:{stream}]"
     if audio:
+        if window.start_ms:
+            # Shared preview seeks retain absolute picture timestamps. Start
+            # audio at the seek so aresample need not fill the skipped prefix.
+            origin = _seconds(window.start_ms)
+            source += f"atrim=start={origin},asetpts=PTS-{origin}/TB,"
         end = _seconds(max(segment.end_ms for segment in segments))
-        parts.append(f"[0:a]aresample=async=1:first_pts=0,apad=whole_dur={end}[aligned]")
+        # Preserve packet gaps below ffmpeg's 100 ms default while allowing
+        # for rounding in containers with millisecond timestamps.
+        # Without input packets, apad emits untimestamped silence that concat rejects.
+        parts.append(f"{source}aresample=async=1:first_pts=0:min_hard_comp=0.001,"
+                     f"apad=whole_dur={end},"
+                     "asetpts='if(isnan(PTS),N/SR/TB,PTS)'[aligned]")
         source = "[aligned]"
+    elif scale:
+        scaled = f"[small{input_index}]"
+        parts.append(f"{source}{scale}{scaled}")
+        source = scaled
     if count > 1:
         parts.append(f"{source}{prefix}split={count}"
-                     + "".join(f"[{stream}in{i}]" for i in range(count)))
-    for i, segment in enumerate(segments):
+                     + "".join(f"[{stream}in{i}]" for i in range(first_cut, first_cut + count)))
+    for i, segment in enumerate(segments, first_cut):
         label = f"[{stream}in{i}]" if count > 1 else source
-        start = _seconds(segment.start_ms)
-        parts.append(f"{label}{prefix}trim=start={start}:end={_seconds(segment.end_ms)},"
-                     f"{prefix}setpts=PTS-{start}/TB[{stream}{i}]")
+        if plan:
+            parts.append(label + plan.trim(i, segment))
+        else:
+            start = _seconds(segment.start_ms)
+            parts.append(f"{label}{prefix}trim=start={start}:end={_seconds(segment.end_ms)},"
+                         f"{prefix}setpts=PTS-{start}/TB[{stream}{i}]")
     return parts
 
 
-def _joined(segments: tuple[Segment, ...], video: bool, audio: bool) -> list[str]:
-    """Join picture and sound together so rounding to frame boundaries cannot accumulate drift."""
-    streams = ("v" if video else "") + ("a" if audio else "")
-    parts = [part for stream in streams for part in _trimmed(stream, segments)]
-    inputs = "".join(f"[{stream}{i}]" for i in range(len(segments)) for stream in streams)
-    outputs = "".join(f"[{stream}cat]" for stream in streams)
-    parts.append(f"{inputs}concat=n={len(segments)}:v={int(video)}:a={int(audio)}{outputs}")
+def _joined(shared: _InputWindow, video: bool, audio: bool, scale: str,
+            pictures: tuple[_InputWindow, ...], plan: _FramePlan | None) -> list[str]:
+    """Join timed video separately so concat cannot pad the sound at each cut."""
+    parts = []
+    if video:
+        for index, window in enumerate(pictures or (shared,)):
+            parts += _trimmed("v", window, scale, input_index=index, plan=plan)
+    if plan:
+        if len(plan.counts) > 1:
+            parts.append(plan.join())
+        video = False
+    if audio:
+        parts += _trimmed("a", shared, input_index=len(pictures))
+    if video or audio:
+        count = len(shared.cuts)
+        streams = ("v" if video else "") + ("a" if audio else "")
+        inputs = "".join(f"[{stream}{i}]" for i in range(count) for stream in streams)
+        outputs = "".join(f"[{stream}cat]" for stream in streams)
+        parts.append(f"{inputs}concat=n={count}:v={int(video)}:a={int(audio)}{outputs}")
     return parts
 
 
@@ -212,22 +387,43 @@ def _chain(parts: list[str], label: str, filters: list[str], out: str) -> None:
     parts.append(f"{label}{','.join(filters) or null}{out}")
 
 
+def _preview_scale(settings: VideoExportSettings) -> str:
+    """Reduce frames before ffmpeg queues them for a later, out-of-order cut."""
+    width, height = _PREVIEW_WIDTH, min(settings.height or PREVIEW_HEIGHT, PREVIEW_HEIGHT)
+    if settings.rotation in (90, 270):
+        width, height = height, width
+    return (f"scale='min({width},iw)':'min({height},ih)':force_original_aspect_ratio=decrease:"
+            "force_divisible_by=2:flags=bilinear")
+
+
 def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSettings,
-                       has_audio: bool) -> tuple[str, list[str]]:
+                       has_audio: bool, *, preview: bool = False,
+                       source_fps: float = 0.0) -> tuple[str, list[str]]:
     """The ``-filter_complex`` graph and the ``-map`` labels of its outputs."""
-    duration_s = output_duration_s(segments, settings.speed)
+    segments = _merge_adjacent_video_cuts(segments, settings)
+    plan = _FramePlan.for_cuts(segments, settings, source_fps)
+    return _filter_graph(_InputWindow(segments), settings, has_audio, preview, (), plan)
+
+
+def _filter_graph(shared: _InputWindow, settings: VideoExportSettings, has_audio: bool,
+                  preview: bool, pictures: tuple[_InputWindow, ...],
+                  plan: _FramePlan | None) -> tuple[str, list[str]]:
+    duration_s = output_duration_s(shared.cuts, settings.speed)
     audio = settings.keeps_audio(has_audio)
-    parts = _joined(segments, settings.has_video, audio)
+    scale = _preview_scale(settings) if preview and settings.has_video else ""
+    parts = _joined(shared, settings.has_video, audio, scale, pictures, plan)
+    if scale:
+        settings = replace(settings, height=0)
     maps: list[str] = []
     if settings.has_video:
-        label = "[vcat]"
+        filters = video_filters(settings, duration_s, timed=plan is not None)
         if settings.fmt == FORMAT_GIF:
-            _chain(parts, label, video_filters(settings, duration_s), "[vpre]")
+            _chain(parts, "[vcat]", filters, "[vpre]")
             parts.extend(("[vpre]split[g0][g1]",
                           "[g0]palettegen=stats_mode=diff[pal]",
                           "[g1][pal]paletteuse=dither=sierra2_4a[vout]"))
         else:
-            _chain(parts, label, video_filters(settings, duration_s), "[vout]")
+            _chain(parts, "[vcat]", filters, "[vout]")
         maps.append("[vout]")
     if audio:
         _chain(parts, "[acat]", audio_filters(settings, duration_s), "[aout]")
@@ -235,12 +431,13 @@ def build_filter_graph(segments: tuple[Segment, ...], settings: VideoExportSetti
     return ";".join(parts), maps
 
 
-def encoder_args(settings: VideoExportSettings, has_audio: bool) -> list[str]:
+def encoder_args(settings: VideoExportSettings, has_audio: bool, *,
+                 preview: bool = False) -> list[str]:
     """Codec and container options for the output format."""
     audio = settings.keeps_audio(has_audio)
     bitrate = _AUDIO_BITRATE[settings.quality]
     if settings.fmt == FORMAT_MP4:
-        args = ["-c:v", "libx264", "-preset", "medium",
+        args = ["-c:v", "libx264", "-preset", "veryfast" if preview else "medium",
                 "-crf", str(_CRF[FORMAT_MP4][settings.quality])]
         if audio:
             args += ["-c:a", "aac", "-b:a", bitrate]
@@ -266,17 +463,45 @@ def check_exportable(segments: tuple[Segment, ...], settings: VideoExportSetting
 
 
 def export_command(ffmpeg: str, source: str, output: str, segments: tuple[Segment, ...],
-                   settings: VideoExportSettings, probe: ProbeResult) -> list[str]:
+                   settings: VideoExportSettings, probe: ProbeResult, *,
+                   preview: bool = False) -> list[str]:
     """The whole ffmpeg command line of one export; see :func:`check_exportable`."""
     check_exportable(segments, settings, probe)
-    graph, maps = build_filter_graph(segments, settings, probe.has_audio)
-    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-progress", "pipe:1", "-nostats",
-               "-i", source, "-filter_complex", graph]
+    segments = _merge_adjacent_video_cuts(segments, settings)
+    shared = _InputWindow(segments)
+    plan = _FramePlan.for_cuts(segments, settings, probe.fps)
+    command = [ffmpeg, "-hide_banner", "-nostdin", "-y", "-loglevel", "error",
+               "-abort_on", "empty_output_stream", "-progress", "pipe:1", "-nostats"]
+    audio = settings.keeps_audio(probe.has_audio)
+    pictures = (_picture_windows(segments, preview=preview, audio=audio)
+                if settings.has_video else ())
+    if pictures or (preview and plan):
+        # Keep source timestamps through trim. Rebasing each seek separately
+        # rounds variable frame times and shifts audio at subsequent joins.
+        command += ["-copyts", "-start_at_zero"]
+    if pictures:
+        for window in pictures:
+            seek = window.seek_args(hold=plan is not None)
+            command += ["-threads", "2", "-an", *seek, "-i", source]
+        # Even a single seek can land past the last audio packet. Keep the
+        # original audio timeline for both previews and exports.
+        if audio:
+            command += ["-vn", "-i", source]
+    else:
+        if preview:
+            shared = _InputWindow.bounded(segments, picture=settings.has_video)
+            command += shared.seek_args(hold=plan is not None)
+            if not plan:
+                shared = _InputWindow(shared.relative_cuts())
+        command += ["-i", source]
+    graph, maps = _filter_graph(shared, settings, probe.has_audio, preview, pictures, plan)
+    command += ["-filter_complex", graph]
     for label in maps:
         command += ["-map", label]
     if settings.fmt == FORMAT_M4A:
         command.append("-vn")
-    return command + encoder_args(settings, probe.has_audio) + ["-f", MUXERS[settings.fmt], output]
+    command += encoder_args(settings, probe.has_audio, preview=preview)
+    return command + ["-f", MUXERS[settings.fmt], output]
 
 
 def same_file(a: str, b: str) -> bool:

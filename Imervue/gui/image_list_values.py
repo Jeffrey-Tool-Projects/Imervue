@@ -36,10 +36,15 @@ _STAR_EMPTY = "\u2606"
 _RATING_MAX = 5
 
 
-def _rating_for(path: str) -> int:
+def _ratings() -> dict[str, object]:
     from Imervue.user_settings.user_setting_dict import user_setting_dict
 
-    ratings = user_setting_dict.get("image_ratings") or {}
+    return user_setting_dict.get("image_ratings") or {}
+
+
+def _rating_for(path: str, ratings: dict[str, object] | None = None) -> int:
+    if ratings is None:
+        ratings = _ratings()
     try:
         return int(ratings.get(path, 0))
     except (TypeError, ValueError):

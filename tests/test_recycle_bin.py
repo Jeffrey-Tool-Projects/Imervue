@@ -6,7 +6,11 @@ recycle bin — ``_stub_trash`` replaces the shell call for anything external.
 """
 from __future__ import annotations
 
+from copy import deepcopy
 from pathlib import Path
+from unittest.mock import Mock
+
+import pytest
 
 from Imervue.gui.recycle_bin_dialog import (
     list_pending_entries,
@@ -15,11 +19,12 @@ from Imervue.gui.recycle_bin_dialog import (
 )
 
 
-def _drain_purge(dlg) -> None:
-    """Wait for the dialog's background purge worker to finish."""
+def _drain_purge(dlg, pump_until) -> None:
+    """Wait for both the disk operation and the dialog's queued result."""
     worker = dlg._worker
     if worker is not None:
-        worker.wait()
+        assert worker.wait(5000)
+    assert pump_until(lambda: not dlg._busy())
 
 
 # ---------------------------------------------------------------------------
@@ -176,10 +181,17 @@ def test_dialog_lists_pending_entries(qapp, tmp_path):
     assert dlg._tree.topLevelItemCount() == 2
 
 
-def test_dialog_purge_removes_file(qapp, tmp_path, monkeypatch):
+@pytest.fixture
+def accept_purge_list(monkeypatch):
+    from PySide6.QtWidgets import QDialog
+    from Imervue.gui.dialog_rows import PathListConfirmation
+
+    monkeypatch.setattr(PathListConfirmation, "exec", lambda _dialog: QDialog.DialogCode.Accepted)
+
+
+def test_dialog_purge_removes_file(qapp, tmp_path, accept_purge_list, pump_until):
     """End-to-end purge: mark for purge, confirm, file must be unlinked."""
     from Imervue.gui.recycle_bin_dialog import RecycleBinDialog
-    from PySide6.QtWidgets import QMessageBox
 
     target = tmp_path / "doomed.png"
     target.write_bytes(b"bytes")
@@ -201,25 +213,19 @@ def test_dialog_purge_removes_file(qapp, tmp_path, monkeypatch):
     viewer = FakeViewer()
     dlg = RecycleBinDialog(viewer)
 
-    # Auto-confirm the warning dialog
-    monkeypatch.setattr(
-        QMessageBox, "question",
-        lambda *a, **kw: QMessageBox.StandardButton.Yes,
-    )
     dlg._tree.selectAll()
     dlg._purge_selected()
 
     # The undo stack is updated up front; the disk work runs on a worker.
     assert viewer.undo_stack[0]["restored"] is True
-    _drain_purge(dlg)
+    _drain_purge(dlg, pump_until)
     assert not target.exists()
 
 
 def test_dialog_purge_batches_externals_and_keeps_images_separate(
-        qapp, tmp_path, monkeypatch):
+        qapp, tmp_path, monkeypatch, accept_purge_list, pump_until):
     """Externals go to the OS bin in one grouped call; images are unlinked."""
     from Imervue.gui.recycle_bin_dialog import RecycleBinDialog
-    from PySide6.QtWidgets import QMessageBox
 
     image = tmp_path / "img.png"
     image.write_bytes(b"x")
@@ -242,13 +248,9 @@ def test_dialog_purge_batches_externals_and_keeps_images_separate(
         })
 
     dlg = RecycleBinDialog(viewer)
-    monkeypatch.setattr(
-        QMessageBox, "question",
-        lambda *a, **kw: QMessageBox.StandardButton.Yes,
-    )
     dlg._tree.selectAll()
     dlg._purge_selected()
-    _drain_purge(dlg)
+    _drain_purge(dlg, pump_until)
 
     assert not image.exists()               # image unlinked outright
     assert trashed.groups == [folders[::-1]]  # externals: one grouped call
@@ -269,7 +271,8 @@ def test_dialog_restore_reinserts_into_image_list(qapp, tmp_path):
                 "indices": [2],
                 "restored": False,
             }]
-            self.model = type("M", (), {"images": ["/x", "/y", "/z"]})()
+            siblings = [str(tmp_path / f"{name}.png") for name in "xyz"]
+            self.model = type("M", (), {"images": siblings})()
             self.thumbnail_size = 256
             self._load_generation = 0
             self.thread_pool = type("T", (), {"start": lambda *a, **kw: None})()
@@ -300,6 +303,127 @@ class _MinimalViewer:
         self._load_generation = 0
         self.thread_pool = type("T", (), {"start": lambda *a, **kw: None})()
         self.add_thumbnail = lambda *a, **kw: None
+
+
+@pytest.fixture
+def selected_bin(qapp, monkeypatch):
+    from Imervue.gui.recycle_bin_dialog import RecycleBinDialog
+
+    viewer = _MinimalViewer()
+    viewer.undo_stack = [
+        {"mode": "delete", "deleted_paths": ["b.png", "d.png"], "indices": [1, 3]},
+        {"mode": "delete_external", "deleted_paths": ["album"]},
+    ]
+    dialog = RecycleBinDialog(viewer)
+    monkeypatch.setattr(dialog, "_reload_thumbnail", Mock())
+    monkeypatch.setattr(dialog, "_restore_external", Mock())
+    monkeypatch.setattr(dialog, "_confirm_purge", Mock(return_value=True))
+    monkeypatch.setattr(dialog, "_purge_in_background", Mock())
+    dialog._tree.selectAll()
+    try:
+        yield dialog
+    finally:
+        dialog.deleteLater()
+
+
+def _change_deletion(stack, change):
+    action = stack[0]
+    if change == "replace":
+        stack[0] = deepcopy(action)
+    elif change == "pop":
+        stack.pop(0)
+    elif change == "shift":
+        action["deleted_paths"].pop(0)
+        action["indices"].pop(0)
+    elif change == "path":
+        action["deleted_paths"][0] = "new.png"
+    elif change == "index":
+        action["indices"][0] = 9
+    elif change == "kind":
+        action["mode"] = "delete_external"
+    else:
+        action[change] = True
+
+
+@pytest.mark.parametrize("when", ["restore", "purge", "confirm"])
+@pytest.mark.parametrize("change", [
+    "replace", "pop", "shift", "path", "index", "kind", "restored", "committing",
+])
+def test_stale_bin_selection_refreshes_without_touching_any_entry(selected_bin, when, change):
+    dialog = selected_bin
+    viewer = dialog._viewer
+    expected = deepcopy(viewer.undo_stack)
+    _change_deletion(expected, change)
+    if when == "confirm":
+        def confirm(_paths):
+            _change_deletion(viewer.undo_stack, change)
+            return True
+
+        dialog._confirm_purge.side_effect = confirm
+    else:
+        _change_deletion(viewer.undo_stack, change)
+    if when == "restore":
+        dialog._restore_selected()
+    else:
+        dialog._purge_selected()
+    if when == "confirm":
+        dialog._confirm_purge.assert_called_once_with(["d.png", "b.png", "album"])
+    else:
+        dialog._confirm_purge.assert_not_called()
+    dialog._purge_in_background.assert_not_called()
+    dialog._reload_thumbnail.assert_not_called()
+    dialog._restore_external.assert_not_called()
+    assert not viewer.model.images
+    assert viewer.undo_stack == expected
+    assert not dialog._tree.selectedItems()
+
+
+def test_rebuilt_bin_rows_cannot_reuse_an_earlier_confirmation(selected_bin):
+    dialog = selected_bin
+    original = deepcopy(dialog._viewer.undo_stack)
+
+    def rebuild(_paths):
+        dialog.refresh()
+        dialog._tree.selectAll()
+        return True
+
+    dialog._confirm_purge.side_effect = rebuild
+    dialog._purge_selected()
+    dialog._purge_in_background.assert_not_called()
+    assert dialog._viewer.undo_stack == original
+
+
+def test_restoring_one_entry_rechecks_the_next_after_a_tree_callback(selected_bin):
+    dialog = selected_bin
+    stack = dialog._viewer.undo_stack
+    original = deepcopy(stack[0])
+
+    def replace_pending_action():
+        stack[0] = deepcopy(original)
+
+    dialog._restore_external.side_effect = replace_pending_action
+    dialog._restore_selected()
+    assert stack[1]["restored"]
+    assert stack[0] == original
+    assert not dialog._viewer.model.images
+    dialog._reload_thumbnail.assert_not_called()
+
+
+@pytest.mark.parametrize("restore", [True, False])
+def test_current_bin_selection_handles_multiple_actions_and_paths(selected_bin, restore):
+    dialog = selected_bin
+    viewer = dialog._viewer
+    if restore:
+        dialog._restore_selected()
+        assert viewer.model.images == ["b.png", "d.png"]
+        dialog._purge_in_background.assert_not_called()
+    else:
+        dialog._purge_selected()
+        dialog._confirm_purge.assert_called_once_with(["d.png", "b.png", "album"])
+        dialog._purge_in_background.assert_called_once_with(["d.png", "b.png"], ["album"])
+        assert not viewer.model.images
+    assert not list_pending_entries(viewer.undo_stack)
+    assert not dialog._tree.topLevelItemCount()
 
 
 class _TrashSpy(list):
@@ -358,11 +482,11 @@ def test_restore_then_commit_does_not_unlink_restored_file(qapp, tmp_path):
     assert not drop.exists(), "Pending deletion file was not sent to the bin"
 
 
-def test_purge_removes_action_from_undo_stack_for_commit(qapp, tmp_path):
+def test_purge_removes_action_from_undo_stack_for_commit(
+        qapp, tmp_path, accept_purge_list, pump_until):
     """After in-dialog purge, commit_pending_deletions must not double-free."""
     from Imervue.gpu_image_view.actions.delete import commit_pending_deletions
     from Imervue.gui.recycle_bin_dialog import RecycleBinDialog
-    from PySide6.QtWidgets import QMessageBox
 
     target = tmp_path / "doomed.png"
     target.write_bytes(b"x")
@@ -378,15 +502,9 @@ def test_purge_removes_action_from_undo_stack_for_commit(qapp, tmp_path):
     dlg = RecycleBinDialog(viewer)
     dlg._tree.selectAll()
 
-    import pytest
-    with pytest.MonkeyPatch.context() as mp:
-        mp.setattr(
-            QMessageBox, "question",
-            lambda *a, **kw: QMessageBox.StandardButton.Yes,
-        )
-        dlg._purge_selected()
+    dlg._purge_selected()
 
-    _drain_purge(dlg)
+    _drain_purge(dlg, pump_until)
     assert not target.exists()
     # commit must be a no-op (action is empty / restored=True)
     commit_pending_deletions(viewer)

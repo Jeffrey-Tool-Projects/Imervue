@@ -1,8 +1,7 @@
 """Tests for cull_actions.resolve_cull_targets — target resolution order.
 
-The action helpers themselves toggle persistent state and toast, but the
-priority resolution (multi-select → deep-zoom → arrow-key focus → hover → none) is pure and
-covered here with a fake view.
+The action helpers themselves toggle persistent state and toast. A fake view
+exercises target selection for the wall and the displayed deep-zoom image.
 """
 from __future__ import annotations
 
@@ -79,6 +78,19 @@ def test_the_tile_the_arrow_keys_are_on_beats_the_hovered_one():
     view = _view(tile_grid_mode=True, model=SimpleNamespace(images=["a", "b", "c"]),
                  focused_tile_index=1, focus_ring_visible=True, _hover_last_path="c")
     assert resolve_cull_targets(view) == ["b"]
+
+
+def test_the_visible_wall_takes_priority_over_a_retained_deep_zoom_image():
+    view = _view(tile_grid_mode=True, deep_zoom=object(), current_index=0,
+                 model=SimpleNamespace(images=["a", "b", "c"]),
+                 focused_tile_index=1, focus_ring_visible=True, _hover_last_path="c")
+    assert resolve_cull_targets(view) == ["b"]
+    view.focus_ring_visible = False
+    assert resolve_cull_targets(view) == ["c"]
+    view._hover_last_path = None
+    assert resolve_cull_targets(view) == []
+    view.tile_grid_mode = False
+    assert resolve_cull_targets(view) == ["a"]
 
 
 def test_a_hidden_focus_ring_leaves_the_hovered_tile():

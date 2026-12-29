@@ -21,17 +21,19 @@ logger = logging.getLogger("Imervue.image_listing")
 
 
 def list_images(folder: str, extensions: Iterable[str], *, recursive: bool = False,
-                should_stop: Callable[[], bool] | None = None) -> list[str]:
+                should_stop: Callable[[], bool] | None = None,
+                on_error: Callable[[OSError], None] | None = None) -> list[str]:
     """Paths of the files in *folder* whose lower-cased extension is in *extensions*.
 
     In natural order by file name (``img2`` before ``img10``), hidden files
     left out. *recursive* walks the sub-folders too, except hidden ones
     (``$RECYCLE.BIN``, ``.Trashes``); *should_stop* is asked before each
-    folder, and True ends the walk with what was found so far. A folder that
-    can't be read lists what was read before the error; nothing raises.
+    folder, and True ends the walk with what was found so far. By default a
+    read error leaves partial results. *on_error* may report it or raise.
     """
     exts = frozenset(extensions)
-    found = _walk(folder, exts, should_stop) if recursive else list(_scan(folder, exts))
+    found = (_walk(folder, exts, should_stop, on_error) if recursive else
+             list(_scan(folder, exts, on_error)))
     found.sort(key=lambda path: natural_key(os.path.basename(path)))
     return found
 
@@ -42,7 +44,8 @@ def first_image_path(folder: str, extensions: Iterable[str]) -> str | None:
                key=lambda path: natural_key(os.path.basename(path)), default=None)
 
 
-def _scan(folder: str, exts: frozenset[str]) -> Iterator[str]:
+def _scan(folder: str, exts: frozenset[str],
+          on_error: Callable[[OSError], None] | None = None) -> Iterator[str]:
     try:
         with os.scandir(folder) as entries:
             for entry in entries:
@@ -50,12 +53,15 @@ def _scan(folder: str, exts: frozenset[str]) -> Iterator[str]:
                         and not is_hidden(entry)):
                     yield entry.path
     except OSError as exc:
+        if on_error is not None:
+            on_error(exc)
         logger.debug("Listing %s stopped: %s", folder, exc)
 
 
-def _walk(folder: str, exts: frozenset[str], should_stop: Callable[[], bool] | None) -> list[str]:
+def _walk(folder: str, exts: frozenset[str], should_stop: Callable[[], bool] | None,
+          on_error: Callable[[OSError], None] | None) -> list[str]:
     found: list[str] = []
-    for root, dirs, files in os.walk(folder):
+    for root, dirs, files in os.walk(folder, onerror=on_error):
         if should_stop is not None and should_stop():
             break
         dirs[:] = [name for name in dirs if not is_hidden(os.path.join(root, name))]

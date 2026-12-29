@@ -7,6 +7,7 @@ trim, worker bookkeeping, eviction of out-of-window entries, and cancel-all.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -26,7 +27,7 @@ class _FakeSignals:
 
 
 class _FakeWorker:
-    def __init__(self, path, recipe=None, *, memory_budget=None):
+    def __init__(self, path, *, memory_budget=None, load_stored_recipe=False):
         self.path = path
         self.signals = SimpleNamespace(finished=_FakeSignals(), completed=_FakeSignals())
         self.aborted = False
@@ -57,10 +58,8 @@ def _make_view(images, current=0):
 
 
 @pytest.fixture(autouse=True)
-def _patch_worker_and_recipe(monkeypatch):
-    from Imervue.image.recipe_store import recipe_store
+def _patch_worker(monkeypatch):
     monkeypatch.setattr(prefetch_scheduler, "LoadDeepZoomWorker", _FakeWorker)
-    monkeypatch.setattr(recipe_store, "get_for_path", lambda p: None)
 
 
 def test_schedule_empty_folder_noop():
@@ -102,6 +101,46 @@ def test_take_and_has_and_discard():
     assert sched.has("b") is False
     # Discarding a missing key is safe.
     sched.discard("missing")
+
+
+def test_recipe_edit_retires_only_its_pending_prefetch_until_completion():
+    from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
+
+    view = _make_view(["a", "b", "c"])
+    view._develop_panel = None
+    sched = view._prefetch = PrefetchScheduler(view)
+    sched.schedule()
+    worker = sched.workers["b"]
+    assert sched.budget.reserve(worker, 30)
+    ViewRecipeMixin.reload_current_image_with_recipe(view, "b")
+    assert worker.aborted and set(sched.workers) == {"c"}
+    assert sched.budget.used_bytes == 30
+    sched._on_completed(worker, object(), "")
+    assert not sched.has("b") and not sched._retired and sched.budget.used_bytes == 0
+    sched.cancel_all()
+
+
+@pytest.mark.parametrize("outcome", ["pixels", "failed", "refused"])
+def test_worker_that_starts_after_promotion_rechecks_its_file_id(outcome):
+    view = _make_view(["a", "b"])
+    view._shown_file_watch = SimpleNamespace(path="b", signature=(10, 20, ".png", (0, 1)))
+    view._start_deep_zoom_worker = Mock()
+    view._on_prefetch_loaded = Mock()
+    view._on_prefetch_error = Mock()
+    sched = PrefetchScheduler(view)
+    sched.schedule()
+    sched.validate_for_display("b")
+    worker = sched.workers["b"]  # Still queued, with no version yet.
+    view._deep_zoom_loading = "b"
+    view._deep_zoom_request_id = 7
+    worker.source_signature = (10, 20, ".png", (0, 2))
+    assert sched.budget.reserve(worker, 30)
+    sched._on_completed(worker, object() if outcome == "pixels" else None,
+                        "stale failure" if outcome == "failed" else "")
+    view._start_deep_zoom_worker.assert_called_once_with("b", 7)
+    view._on_prefetch_loaded.assert_not_called()
+    view._on_prefetch_error.assert_not_called()
+    assert not sched.workers and not sched.cache and not sched.budget.used_bytes
 
 
 def test_cancel_all_clears_state_and_aborts():

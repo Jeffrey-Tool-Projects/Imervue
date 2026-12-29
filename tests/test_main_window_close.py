@@ -50,6 +50,7 @@ class _Window(_Base):
                      "plugin_manager", "deleteLater",
                      "_folder_watcher", "_error_notifier"):
             setattr(self, name, _Rec(log, name, failing))
+        self.viewer.undo_stack = []
         self._on_main_tab_changed = object()
 
     def __getattr__(self, name):

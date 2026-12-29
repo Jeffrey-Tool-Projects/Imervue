@@ -49,7 +49,7 @@ Das Projekt wird aktiv entwickelt und ist auf PyPI als Pre-Alpha gekennzeichnet.
 | **Imervue** | Ordner durchsuchen, Bilder und Videos ansehen, bewerten, aussortieren, taggen, suchen und im Stapel verarbeiten |
 | **Modify** | Ein Foto mit Reglern, Kurven, LUTs und Masken entwickeln; zuschneiden, retuschieren und mit Anmerkungen versehen |
 | **Paint** | Mit Brushes und Layern malen, Comics zeichnen, Frames animieren, PSD öffnen und speichern |
-| **Video Edit** | Ein Video in Segmente schneiden und als MP4, WebM, GIF oder Audio exportieren |
+| **Video Edit** | Videos schneiden, auch weit auseinanderliegende Abschnitte vorab ansehen und als MP4, WebM, GIF oder Audio exportieren |
 | **Puppet** | Eine 2D-Figur riggen und animieren; geöffnet über **Tools > Workspaces** |
 | **Desktop Pet** | Diese Figur auf Ihren Desktop setzen; geöffnet über **Tools > Workspaces** |
 
@@ -90,7 +90,7 @@ Die PyPI-Wheels und das Windows-Programm enthalten kompilierte Kernel, die das E
 
 1. **Öffnen Sie einen Ordner** über **File > Open Folder** oder ziehen Sie ihn auf das Fenster.
 2. **Klicken Sie auf eine Miniaturansicht**, um das Foto auf der ganzen Leinwand zu sehen. Das Mausrad zoomt, Ziehen verschiebt den Ausschnitt, die Pfeiltasten führen zum nächsten Foto und `Esc` zurück zur Wand.
-3. **Sortieren Sie die Aufnahmen** mit der Tastatur: `1`–`5` bewerten, `P` wählt aus (Pick), `Shift+X` verwirft (Reject), `F1`–`F5` setzen eine Farbe. **More Filters** zeigt dann nur, was Sie sehen möchten.
+3. **Sortieren Sie die Aufnahmen** mit der Tastatur: `1`–`5` bewerten, `P` wählt aus (Pick), `Shift+X` verwirft (Reject), `F1`–`F5` setzen eine Farbe. **More Filters** zeigt dann nur, was Sie sehen möchten. Eine gehaltene Markierungstaste oder `Delete` löst die Aktion nur einmal aus.
 4. **Entwickeln Sie ein Foto** im Tab **Modify**; die Regler verändern die Datei nie. `E` öffnet den Tab direkt mit den Zeichenwerkzeugen.
 5. **Speichern Sie** mit **Save copy…**, oder wählen Sie mehrere Fotos aus und öffnen Sie per Rechtsklick **Batch Operations** > **Batch Export**.
 
@@ -106,28 +106,59 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 
 - Öffnet JPEG, PNG, TIFF, WebP, AVIF, GIF, SVG, PSD, JPEG 2000 und mehr, Kamera-RAW aller großen Hersteller und Videos mit Ton
 - Miniaturwand, sortierbare Liste, zwei Bilder nebeneinander, Doppelseiten von rechts nach links für Manga und ein Spiegelfenster auf dem zweiten Monitor
+- Fotomenü per Rechtsklick oder Umschalt + F10 öffnen
+- Pfade in Listenreihenfolge kopieren und ein Foto auch bei sichtbarer Vorschau erneut öffnen
+- Beim Neuverknüpfen oder Ausblenden von Fotos bleiben Bewertungen und Notizen erhalten
+- Die Liste behält zuletzt angezeigte Vorschaubilder im Speicher und lädt nur sichtbare nach
+- Auswahl beim Filtern und Umbenennen beibehalten und Vorschaubilder nach einem Dateiaustausch aktualisieren
+- Wenn ein anderes Programm ein vorgeladenes Foto ersetzt, öffnet Imervue das neue Foto mit den dafür gespeicherten Anpassungen
+- Beim Sortieren nach Auflösung, Dateigröße oder Änderungsdatum bleibt die Auswahl auch bei fehlenden Datumsangaben erhalten
+- Beim Scrollen Bewertungen und Farbmarkierungen prüfen und nach einer Änderung die neue Position des Fotos sehen
+- Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
+- Mit Esc zum zuletzt betrachteten Foto zurückkehren und es auch nach dem Sortieren im Blick behalten
+- Die meisten PNGs nach Auflösung sortieren, ohne die Bildpunkte zu dekodieren
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen
+- Nach Dateinamen, Änderungsdatum, Bewertung oder Favoriten filtern, während Imervue im Hintergrund nach fehlenden Fotos sucht
+- Auf Wunsch nach dem Bewerten, Auswählen oder Verwerfen per Tastatur zum nächsten Foto wechseln
+- Die Bildauswahl überspringt vorgemerkte Löschungen. Beim Löschen anderer Fotos im Dateibaum bleibt das aktuelle Foto geöffnet. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
+- Auch im Filter ausgeblendete Fotos nach dem Löschen im Dateibaum wiederherstellen
+- Ordner mit noch ausstehenden Löschvorgängen bleiben im Dateibaum erhalten
 - Smart-Alben, Suche nach ähnlichen Bildern, Suche per Beschreibung sowie Zeitleisten-, Kalender- und Kartenansicht
-- Umbenennen, Konvertieren, Exportieren, Geotaggen und Entfernen von Metadaten im Stapel; in Imervue umbenannte oder verschobene Fotos behalten Bewertungen und Tags
+- Fotos im Stapel umbenennen, konvertieren, exportieren, mit Geotags versehen oder Metadaten entfernen. Bewertungen und Tags bleiben beim Verschieben in Imervue oder bei einer erkannten Umbenennung erhalten.
 - Bewertungen, Titel, Stichwörter und Farbetiketten werden über XMP mit Lightroom, Bridge, darktable und digiKam ausgetauscht
+- Beim Löschen eines JPEG bleibt die gemeinsam mit der RAW-Datei genutzte XMP-Datei erhalten
+- Geänderte oder nicht überprüfbare Fotos und Begleitdateien bleiben beim Löschen vorgemerkter Dateien erhalten. Auch in der Liste gleicht Imervue beim Drücken von Entf die Datei mit ihrem Vorschaubild ab.
 
 ### Entwickeln, ohne das Original zu verlieren
 
 ![Der Modify-Tab nach Änderungen an Belichtung, Kontrast und Sättigung](../Description/Images/en/modify.webp)
 
 - Belichtung, Weißabgleich, Tonwertbereiche, Tonwertkurve, `.cube`-LUTs, Split-Toning, lokale Masken und Ebenen werden als Rezept zum Foto gespeichert, sodass Sie sie jederzeit ändern oder zurücksetzen können
+- Eine Vorgabe auf die Auswahl anwenden oder nur ihre aktiven Einstellungen übernehmen. Kachelansicht und Filmstreifen zeigen die Änderungen
+- Vorgaben speichern und umbenennen. Vor dem Überschreiben einer gleichnamigen Vorgabe fragt Imervue nach
+- Neue Fotos in einem überwachten Ordner gruppenweise mit einer Vorgabe bearbeiten. Unterordner lassen sich einbeziehen
 - Healing-Brush, Klonstempel, Objektivkorrektur, Rauschreduktion, HDR-Merge, Panorama und Focus-Stacking speichern eine neue Datei
 - **Overwrite original** fragt vorher nach, und **File > Restore Overwritten Files…** holt die frühere Fassung zurück
+- Erkennt Imervue, dass ein anderes Foto das Original ersetzt hat, bricht es das Überschreiben ab
 
-### Malen, animieren und schneiden
+### Malen und animieren
 
 ![Der Paint-Tab mit Werkzeugpalette und Farbpanel](../Description/Images/en/paint.webp)
 
-- **Paint** bietet 27 Werkzeuge, druckempfindliche Brushes, Masken, Clipping und Mischmodi, Comic-Panels, Rasterfolien und Speedlines, einen Framestreifen mit Onion Skin, Zeitrafferaufzeichnung und Autosave
-- **Video Edit** behält, teilt und ordnet Segmente, ändert Geschwindigkeit, Größe, Drehung und Lautstärke und verändert die Quelldatei nie
+- **Paint** bietet 27 Werkzeuge, druckempfindliche Brushes, Masken, Clipping und Mischmodi, Comic-Panels, Rasterfolien und Speedlines, einen Framestreifen mit Onion Skin, Zeitrafferaufzeichnung mit Pause, Vorschau und geschätzter Exportgröße und Autosave
 - **Puppet** baut Rigs aus einem PNG oder PSD oder, mit Live2Ds eigenem SDK, aus einem Live2D-Cubism-Modell, zeichnet Motions auf und streamt an OBS; **Desktop Pet** lässt dieselben Rigs auf Ihrem Desktop laufen
 
+### Videoschnitt
+
 ![Der Video-Edit-Tab mit zwei Segmenten auf der Zeitleiste](../Description/Images/en/video.webp)
+
+- Segmente kürzen, teilen, duplizieren und umsortieren. Geschwindigkeit, Größe, Drehung und Lautstärke lassen sich ändern, ohne die Quelldatei anzutasten. Beim erneuten Öffnen des unveränderten Originals wird die Schnittliste wiederhergestellt.
+- `P` zeigt die Vorschau. Mit `Ctrl+G` springen Sie im Original oder in der Vorschau zu einer Zeit. Gedrückthalten von `Delete` entfernt nur ein Segment.
+- In langen Listen finden Sie Schnitte über ihre Nummer. Tonlücken bleiben in Vorschau und Export stumm.
+- Auch bei stummgeschaltetem Video lässt sich die M4A-Lautstärke regeln. Der Export lässt sich schon vor der ersten Fortschrittsanzeige abbrechen.
+- Unter Windows lassen sich Hunderte von Schnitten in der Vorschau abspielen und exportieren. Auch kurze Abschnitte mit Standbildern bleiben im Takt.
+- Bei einer leeren Spur oder fehlenden Bildern behält der Videoeditor die vorhandene Datei bei. Ändert sich die Zieldatei während des Exports, brechen sowohl Video- als auch Zeitrafferexporte ab.
+- Speichern Sie ein Bild als PNG im Videoordner und arbeiten Sie währenddessen weiter. Weitere Kopien erhalten eine Nummer. Zeigen Sie im Videoeditor auf die Speicherbestätigung, um den vollständigen Pfad zu sehen.
 
 ## Nützliche Tasten
 
@@ -143,7 +174,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 | `E` / `R` | Im Modify-Tab mit Anmerkungen versehen / im Uhrzeigersinn drehen |
 | `Ctrl+F` / `Ctrl+G` | Nach Namen suchen / zu einer Bildnummer springen |
 | `Ctrl+L` | Zwischen Raster und Liste wechseln |
-| `Delete` / `Ctrl+Z` | Löschen / rückgängig machen. In den Papierkorb kommen die Dateien beim Schließen von Imervue |
+| `Delete` / `Ctrl+Z` | Löschen / letzte verfügbare Aktion rückgängig machen. Wiederherstellen unter `File` > `Recycle Bin`. Pfade prüfen. Behaltene Fotos kehren an ihren Platz zurück |
 | `Ctrl+Shift+P` | Command Palette |
 
 **Help > Keyboard & Mouse Shortcuts** listet alle Tasten auf, und unter **File > Keyboard Shortcuts** ändern Sie sie.

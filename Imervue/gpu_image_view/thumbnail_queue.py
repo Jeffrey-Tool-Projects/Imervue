@@ -4,7 +4,9 @@ from __future__ import annotations
 import math
 from collections import OrderedDict
 from collections.abc import Collection, Mapping
+from operator import eq
 
+from Imervue.gpu_image_view.thumbnail_positions import ThumbnailPositions
 from Imervue.gpu_image_view.tile_viewport import VIEWPORT_BUFFER, TileViewport
 
 # Screens of rows decoded beyond the viewport on each side, after the visible
@@ -26,19 +28,49 @@ class ThumbnailQueue:
     def _bind(self, images: list[str]) -> None:
         self.images = images
         self._length = len(images)
-        self.positions: dict[str, int] = {}
-        for index, path in enumerate(images):
-            self.positions.setdefault(path, index)
+        self.positions = ThumbnailPositions(images)
+        self._reset_backfill()
+
+    def _reset_backfill(self) -> None:
         self._background_cursor = 0
         self._background: dict[str, None] = {}
 
-    def sync(self, images: list[str]) -> None:
-        """Rebind after a source-list replacement or insertion/deletion."""
-        if images is not self.images or len(images) != self._length:
-            self._bind(images)
+    def _matches_removal(self, images: list[str], index: int, path: str) -> bool:
+        if (images is not self.images or len(images) + 1 != self._length
+                or len(self.positions) != self._length or self.positions.get(path) != index):
+            return False
+        # An in-place reorder can leave the deleted path in the same slot.
+        # Check the edges and both sides of the gap without scanning the folder.
+        return all(self.positions.get(images[i]) == (i if i < index else i + 1)
+                   for i in (0, index - 1, index, len(images) - 1) if 0 <= i < len(images))
+
+    def sync(self, images: list[str], *, verify_order: bool = False,
+             removed: tuple[int, str] | None = None) -> None:
+        """Rebind changed lists, checking for in-place reorders only on explicit refresh."""
+        if removed is not None:
+            if not self._matches_removal(images, *removed):
+                self._bind(images)
+                return
+            self.positions.remove_unique(removed[1])
+            self._length = len(images)
+            self._reset_backfill()
+            return
+        if images is self.images and len(images) == self._length:
+            if verify_order and images != list(self.positions):
+                self._bind(images)
+            return
+        # The old list may have been edited in place. For unique paths the
+        # index keys retain the exact original order, independent of that list.
+        if (len(images) > self._length and len(self.positions) == self._length
+                and all(map(eq, self.positions, images))):
+            self.positions.extend(images)
+            self.images = images
+            self._length = len(images)
+            return
+        self._bind(images)
 
     def contains(self, images: list[str], path: str) -> bool:
-        """Check membership in O(1), rebuilding after legacy list mutations."""
+        """Check the indexed row, rebuilding after legacy list mutations."""
         self.sync(images)
         position = self.positions.get(path)
         if position is not None and images[position] == path:
@@ -53,6 +85,13 @@ class ThumbnailQueue:
         """Queue an explicit decode/retry ahead of ordinary wall candidates."""
         if path not in self.active or replay:
             self.urgent[path] = "filmstrip" if filmstrip else "wall"
+
+    def revisit(self, paths: Collection[str]) -> None:
+        """Let full-resolution backfill reach earlier tiles whose pixels were evicted."""
+        for path in paths:
+            index = self.positions.get(path)
+            if index is not None and index < self._background_cursor:
+                self._background_cursor = index
 
     def plan(self, viewport: TileViewport, cached: Mapping[str, object],
              failed: Mapping[str, object], offline: Collection[str], *,
