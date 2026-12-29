@@ -109,7 +109,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Fotomenü per Rechtsklick oder Umschalt + F10 öffnen
 - Pfade in Listenreihenfolge kopieren und fehlende Fotos ohne doppelte Einträge neu zuordnen
 - Sichtbare Miniaturen haben beim Einlesen großer Ordner und beim Wiederherstellen von Fotos Vorrang
-- Die gesamte Liste schon beim Laden der Vorschaubilder nach Auflösung, Dateigröße oder Änderungsdatum sortieren
+- Beim Laden der Vorschaubilder nach Auflösung, Dateigröße oder Änderungsdatum sortieren und die Auswahl behalten
 - Fotos beim Ändern von Bewertungen oder Farbmarkierungen gleich neu einsortieren
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
 - Mit Esc zum zuletzt betrachteten Foto in der Liste zurückkehren

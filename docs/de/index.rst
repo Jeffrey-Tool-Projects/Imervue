@@ -346,6 +346,8 @@ Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihr
 
 Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende.
 
+Um dieselben Fotos in einer anderen Reihenfolge zu vergleichen, wählen Sie sie aus und klicken Sie auf eine andere Spaltenüberschrift. Auch bei identischen Dateinamen bleiben die Auswahl und die aktive Zelle bei den jeweiligen Fotos.
+
 Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffnen oder im Ordner anzuzeigen. Fehlt die Datei, können Sie den neuen Speicherort angeben. Öffnen Sie das Menü per Tastatur, gilt die Aktion für die ausgewählte Zeile mit Fokus. Beim Kopieren der Pfade bleibt die Reihenfolge aller ausgewählten Zeilen erhalten.
 
 Ist die neue Datei bereits in der Liste, bleiben ihre Zeile sowie vorhandene Bewertungen und Notizen erhalten. Die automatische Zuordnung überspringt mehrdeutige Dateinamen. Taucht das Original während der Dateiauswahl wieder auf, bleiben seine Daten beim Original.

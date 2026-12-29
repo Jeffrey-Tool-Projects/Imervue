@@ -245,6 +245,10 @@ without touching Qt rows, decoding thumbnails, or writing to the shared metadata
 Reversing the order reuses the scan. A new column, a new folder, or a changed file retires
 the old request. Hiding the table pauses the scan. The GUI applies the latest order once
 the values arrive and keeps rows with unknown values last in either direction.
+The model signals a vertical sort to Qt so row selections need fewer persistent
+indexes. The model identifies rows by object identity, including repeated paths,
+and remaps only the cells that moved. A sort reads the current rating or colour
+mapping once, so a later sort sees edits or a newly loaded profile.
 
 In the list menu, Open and Reveal use the row under the pointer or the selected row with
 keyboard focus. Copy Path expands the full-row ranges in display order. Relocation tracks

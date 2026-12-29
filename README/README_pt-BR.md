@@ -109,7 +109,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Abra o menu da foto com o botão direito ou com Shift + F10
 - Copie os caminhos na ordem da lista e vincule novamente as fotos ausentes sem duplicar linhas
 - As miniaturas visíveis têm prioridade ao analisar pastas grandes ou restaurar fotos
-- Ordene a lista inteira por resolução, tamanho do arquivo ou data de modificação enquanto as miniaturas carregam
+- Mantenha a seleção ao ordenar por resolução, tamanho ou data de modificação enquanto as miniaturas carregam
 - As fotos mudam de posição quando você altera a avaliação ou a etiqueta de cor
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - Pressione Esc para voltar à última foto vista na lista

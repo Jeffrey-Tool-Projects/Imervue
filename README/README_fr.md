@@ -109,7 +109,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Menu de la photo accessible par clic droit ou avec Maj + F10
 - Copiez les chemins dans l’ordre de la liste et retrouvez les photos manquantes sans créer de doublons
 - Les vignettes visibles sont prioritaires pendant l’analyse des grands dossiers et la restauration des photos
-- Triez toute la liste par résolution, taille de fichier ou date de modification pendant le chargement des vignettes
+- Gardez votre sélection en triant par résolution, taille ou date de modification pendant le chargement des vignettes
 - Retrouvez chaque photo à sa place après un changement de note ou de couleur
 - La liste conserve la sélection et le tri quand vous annulez une suppression
 - Appuyez sur Échap pour retrouver la dernière photo consultée dans la liste

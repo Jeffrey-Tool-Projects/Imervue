@@ -351,6 +351,8 @@ La vue en liste affiche d’abord les noms et vérifie les fichiers quand les li
 
 Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri.
 
+Pour comparer les mêmes photos dans un autre ordre, sélectionnez-les puis cliquez sur l’en-tête d’une autre colonne. La sélection et la cellule active suivent les photos, même lorsque plusieurs fichiers portent le même nom.
+
 Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’afficher dans son dossier. Si le fichier est introuvable, indiquez son nouvel emplacement. Au clavier, le menu s’applique à la ligne sélectionnée qui a le focus. La copie des chemins reprend toutes les lignes sélectionnées dans l’ordre affiché.
 
 Si le nouveau fichier figure déjà dans la liste, Imervue conserve sa ligne, sa note et ses commentaires. La recherche automatique ignore les noms ambigus. Si le fichier d’origine réapparaît pendant la sélection, ses informations lui restent associées.

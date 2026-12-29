@@ -325,6 +325,8 @@ List view starts with the filenames and checks files as their rows come into vie
 
 Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction.
 
+To compare the same photos in a different order, select them and click another heading. The selection and the active cell follow the photos, even if several rows have the same filename.
+
 In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
 
 If the new file is already in the list, Imervue keeps its row and any ratings or notes you saved there. Automatic matching skips ambiguous names. If the original file reappears while you choose a replacement, its details stay with it.

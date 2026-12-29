@@ -5,15 +5,47 @@ from __future__ import annotations
 from dataclasses import dataclass
 from math import inf
 from operator import gt, lt
+from os import altsep, sep
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import QModelIndex, Qt, Slot
+from PySide6.QtCore import QAbstractItemModel, QModelIndex, Qt, Slot
 
 from Imervue.gui.image_list_rows import _RowMeta
 from Imervue.gui.image_list_sort_worker import _SortValues, _SortWorker
-from Imervue.gui.image_list_values import _rating_for, logger
+from Imervue.gui.image_list_values import _rating_for, _ratings, logger
 from Imervue.system.natural_sort import natural_key
+from Imervue.user_settings.color_labels import COLORS, _store as _color_store
+
+_LAYOUT_SIGNAL = ("QList<QPersistentModelIndex>", QAbstractItemModel.LayoutChangeHint)
+_VERTICAL_SORT = QAbstractItemModel.LayoutChangeHint.VerticalSortHint
+
+
+def _file_name(path: str) -> str:
+    """Use Path for drive-relative paths, UNC roots and directory components."""
+    normalized = path.replace(altsep, sep) if altsep else path
+    name = normalized.rpartition(sep)[2]
+    if not name or name == "." or (altsep and (":" in name or normalized.startswith(sep * 2))):
+        return Path(path).name
+    return name
+
+
+def _file_type(row: _RowMeta) -> str:
+    name = _file_name(row.path)
+    # Path's treatment of leading and trailing dots varies by Python version.
+    if name.startswith(".") or name.endswith("."):
+        return Path(row.path).suffix.lower()
+    dot = name.rfind(".")
+    return name[dot:].lower() if dot >= 0 else ""
+
+
+def _color_rank(color: str | None) -> tuple[int, int | str]:
+    if color is None:
+        return (1, "")
+    try:
+        return (0, COLORS.index(color))
+    except ValueError:
+        return (1, color)
 
 
 def _marked_position(rows: list[_RowMeta], source: int, key, descending: bool) -> int:
@@ -71,28 +103,31 @@ class ImageListSortMixin:
     """Sort cached rows and preserve persistent selection identity."""
 
     def _sort_key(self, column: int):
-        def _color_key(r):
-            from Imervue.user_settings.color_labels import get_color_label, COLORS
+        if column == self.COL_LABEL:
+            labels = None
 
-            c = get_color_label(r.path)
-            if c is None:
-                return (1, "")  # Unlabelled sorts after labelled
-            try:
-                return (0, COLORS.index(c))
-            except ValueError:
-                return (1, c)
+            def label_key(row):
+                nonlocal labels
+                if not row.path:
+                    return _color_rank(None)
+                if labels is None:
+                    labels = _color_store()
+                return _color_rank(labels.get(row.path))
 
-        key_funcs = {
-            self.COL_NAME: lambda r: natural_key(Path(r.path).name),
-            self.COL_RES: lambda r: r.width * r.height if r.width and r.height else None,
-            self.COL_SIZE: lambda r: r.size_kb,
-            self.COL_TYPE: lambda r: Path(r.path).suffix.lower(),
-            self.COL_MTIME: lambda r: r.mtime,
-            self.COL_THUMB: lambda r: natural_key(Path(r.path).name),
-            self.COL_LABEL: _color_key,
-            self.COL_RATING: lambda r: _rating_for(r.path),
-        }
-        return key_funcs.get(column, key_funcs[self.COL_NAME])
+            return label_key
+        if column == self.COL_RATING:
+            ratings = _ratings()
+            return lambda r: _rating_for(r.path, ratings)
+
+        if column == self.COL_RES:
+            return lambda r: r.width * r.height if r.width and r.height else None
+        if column == self.COL_SIZE:
+            return lambda r: r.size_kb
+        if column == self.COL_TYPE:
+            return _file_type
+        if column == self.COL_MTIME:
+            return lambda r: r.mtime
+        return lambda r: natural_key(_file_name(r.path))
 
     @property
     def _busy_column(self) -> int | None:
@@ -216,23 +251,26 @@ class ImageListSortMixin:
             self._start_metadata_sort()
             self._update_sort_header(previous)
 
-    def _apply_layout(self, rows) -> None:
+    def _apply_layout(self, rows: list[_RowMeta]) -> None:
         if all(a is b for a, b in zip(self._rows, rows, strict=True)):
             return
-        self.layoutAboutToBeChanged.emit()
+        # Qt can track a selected span by row when the columns stay fixed.
+        self.layoutAboutToBeChanged[_LAYOUT_SIGNAL].emit([], _VERTICAL_SORT)
         old_indexes = self.persistentIndexList()
         rows_before = self._rows
         self._rows = rows
-        # Remap persistent indexes (selection / current) to their rows' new
-        # positions — without this the layoutChanged contract leaves them mapped
-        # to the old rows, so after a header sort the selection points at the
-        # wrong image. Rows keep their identity, so track by object id.
-        new_row_of = {id(r): i for i, r in enumerate(self._rows)}
-        from_indexes, to_indexes = [], []
-        for idx in old_indexes:
-            if not idx.isValid() or not 0 <= idx.row() < len(rows_before):
-                continue
-            from_indexes.append(idx)
-            to_indexes.append(self.index(new_row_of[id(rows_before[idx.row()])], idx.column()))
-        self.changePersistentIndexList(from_indexes, to_indexes)
-        self.layoutChanged.emit()
+        if old_indexes:
+            # Duplicate paths have distinct row objects. This permutation preserves
+            # all columns, so the remapped positions are already valid table cells.
+            new_row_of = {id(r): i for i, r in enumerate(rows)}
+            from_indexes, to_indexes = [], []
+            for idx in old_indexes:
+                row = idx.row()
+                if not idx.isValid() or not 0 <= row < len(rows_before):
+                    continue
+                target = new_row_of[id(rows_before[row])]
+                if target != row:
+                    from_indexes.append(idx)
+                    to_indexes.append(self.createIndex(target, idx.column()))
+            self.changePersistentIndexList(from_indexes, to_indexes)
+        self.layoutChanged[_LAYOUT_SIGNAL].emit([], _VERTICAL_SORT)
