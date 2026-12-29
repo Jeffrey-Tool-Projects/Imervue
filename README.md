@@ -123,7 +123,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Undo file tree deletions even when a filter hides the photo
 - The file tree also keeps folders with unfinished deletions
 - Smart albums, similar-image search, search by description, and timeline, calendar and map views
-- Batch rename, convert, export, geotag and strip metadata; photos renamed or moved in Imervue keep their ratings and tags
+- Batch rename, convert, export, geotag and strip metadata. Photos keep their ratings and tags when moved in Imervue or when Imervue recognises a rename.
 - Ratings, titles, keywords and colour labels are exchanged with Lightroom, Bridge, darktable and digiKam through XMP
 - Deleting a JPEG keeps the XMP file shared with its RAW original
 - Pending deletions skip photos and sidecars that changed or cannot be verified

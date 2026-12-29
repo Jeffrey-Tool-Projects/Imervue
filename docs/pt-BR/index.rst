@@ -319,6 +319,8 @@ etiqueta que você pode remover, e **Clear filters** remove todas. As condiçõe
 
 O Imervue verifica em segundo plano se faltam fotos. Se faltar alguma, o botão **Missing** indica quantas estão ausentes. Em listas com mais de 3.000 itens, o botão aparece sem a contagem. Arquivos inacessíveis permanecem na lista.
 
+Se você renomear fotos em outro aplicativo com a pasta aberta, o Imervue verifica os identificadores dos arquivos quando disponíveis. Assim, as avaliações, tags e anotações acompanham a foto correta mesmo quando vários arquivos têm o mesmo tamanho e a mesma data de modificação. Se ainda houver várias correspondências, o Imervue mantém os dados no caminho anterior. Se não houver identificador em nenhum dos caminhos, basta uma correspondência única de tamanho, data de modificação e extensão. Nesse caso, o Imervue pode confundir uma substituição com uma mudança de nome.
+
 Combine um nome de arquivo com um intervalo de datas para refinar a busca. O Imervue só verifica as datas das fotos que atendem às outras condições.
 
 A Árvore de Pastas

@@ -329,6 +329,8 @@ autres.
 
 Imervue vérifie en arrière-plan si des photos manquent. Le bouton **Missing** indique le nombre d’entrées manquantes. Au-delà de 3 000 entrées, le bouton apparaît sans nombre. Les fichiers inaccessibles restent dans la liste.
 
+Si vous renommez des photos dans une autre application pendant que le dossier est ouvert, Imervue compare les identifiants des fichiers lorsqu’ils sont disponibles. Les étoiles, les tags et les annotations restent ainsi associés à la bonne photo, même si plusieurs fichiers ont la même taille et la même date de modification. Si plusieurs correspondances restent possibles, les informations sont conservées sous l’ancien chemin. Si aucun des deux identifiants n’est disponible, une correspondance unique de taille, de date de modification et d’extension suffit. Imervue peut alors confondre un remplacement avec un changement de nom.
+
 Pour affiner la recherche, combinez un nom de fichier et une plage de dates. Imervue ne vérifie la date que pour les photos qui répondent aux autres critères.
 
 L'arborescence des dossiers

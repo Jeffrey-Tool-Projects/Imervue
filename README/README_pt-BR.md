@@ -123,7 +123,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Desfaça exclusões na árvore de arquivos mesmo quando um filtro oculta a foto
 - A árvore de arquivos preserva pastas com exclusões pendentes
 - Álbuns inteligentes, pesquisa de imagens similares, pesquisa por descrição e visualizações de linha do tempo, calendário e mapa
-- Renomeia, converte, exporta, aplica geotags e remove metadados em lote; fotos renomeadas ou movidas no Imervue mantêm suas avaliações e tags
+- Renomeie, converta, exporte, adicione geotags ou remova metadados em lote. As fotos mantêm as avaliações e tags quando você as move no Imervue ou quando ele detecta uma mudança de nome.
 - Troca avaliações, títulos, palavras-chave e rótulos de cor com Lightroom, Bridge, darktable e digiKam por meio de XMP
 - Ao excluir um JPEG, o arquivo XMP compartilhado com o RAW é mantido
 - Fotos e arquivos associados que mudaram ou não puderam ser verificados são mantidos ao concluir exclusões pendentes

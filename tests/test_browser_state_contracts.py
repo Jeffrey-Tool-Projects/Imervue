@@ -344,19 +344,23 @@ def test_detect_renames_needs_both_sides_to_change(tmp_path):
     assert detect_renamed_paths([a], [a, str(tmp_path / "b.png")]) == {}
 
 
-def test_detect_renames_prefers_the_closest_stem(tmp_path):
-    first = _file(tmp_path / "holiday_001.png", b"same")
-    second = _file(tmp_path / "zzz.png", b"same")
+def test_detect_renames_tracks_files_even_when_the_closest_stem_is_wrong(tmp_path):
+    first = _file(tmp_path / "holiday_001.png", b"first")
+    second = _file(tmp_path / "zzz.png", b"other")
     os.utime(second, ns=(os.stat(first).st_atime_ns, os.stat(first).st_mtime_ns))
     old_paths = [first, second]
     index = ImageMetadataIndex()
     index.prime(old_paths)
-    renamed_first = str(tmp_path / "holiday_001_edit.png")
+    renamed_first = str(tmp_path / "zzz_edit.png")
+    renamed_second = str(tmp_path / "holiday_001_edit.png")
     os.replace(first, renamed_first)
-    os.replace(second, str(tmp_path / "other.png"))
-    mapping = detect_renamed_paths(old_paths, [renamed_first, str(tmp_path / "other.png")], index)
-    assert mapping[first] == renamed_first
-    assert mapping[second] == str(tmp_path / "other.png")
+    os.replace(second, renamed_second)
+    mapping = detect_renamed_paths(old_paths, [renamed_second, renamed_first], index)
+    if os.path.samestat(os.stat(renamed_first), os.stat(renamed_second)):
+        # The filesystem reported indistinguishable IDs, so neither name is safe.
+        assert mapping == {}
+    else:
+        assert list(mapping.items()) == [(second, renamed_second), (first, renamed_first)]
 
 
 def test_detect_renames_skips_unstattable_new_paths(tmp_path):

@@ -123,7 +123,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Deshaz la eliminación de fotos desde el árbol de archivos incluso si un filtro las oculta
 - El árbol de archivos conserva las carpetas con eliminaciones pendientes
 - Álbumes inteligentes, búsqueda de imágenes similares, búsqueda por descripción y vistas de línea de tiempo, calendario y mapa
-- Renombrar, convertir, exportar, geoetiquetar y eliminar metadatos por lotes; las fotos que renombras o mueves en Imervue conservan sus valoraciones y etiquetas
+- Renombra, convierte, exporta, añade datos de ubicación o elimina metadatos por lotes. Las fotos conservan sus valoraciones y etiquetas cuando las mueves en Imervue o se detecta un cambio de nombre.
 - Las valoraciones, los títulos, las palabras clave y las etiquetas de color se intercambian con Lightroom, Bridge, darktable y digiKam mediante XMP
 - Al eliminar un JPEG se conserva el archivo XMP que comparte con el RAW
 - Las fotos y los archivos asociados que hayan cambiado o no se puedan verificar se conservan al vaciar la lista de eliminaciones pendientes

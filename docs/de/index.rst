@@ -324,6 +324,8 @@ Auch die Bedingungen aus ``Library`` > ``Filter`` stehen hier und wirken mit den
 
 Imervue prüft im Hintergrund, ob Fotos fehlen. Wenn Einträge fehlen, zeigt die Schaltfläche **Missing** ihre Anzahl an. Bei mehr als 3.000 Einträgen erscheint die Schaltfläche ohne Zahl. Dateien mit fehlenden Zugriffsrechten bleiben in der Liste.
 
+Wenn Sie Fotos im geöffneten Ordner mit einem anderen Programm umbenennen, prüft Imervue die Datei-IDs, sofern sie verfügbar sind. So bleiben Bewertungen, Tags und Notizen auch bei gleicher Dateigröße und Änderungszeit dem richtigen Foto zugeordnet. Bleiben mehrere Möglichkeiten, behält Imervue die Daten am alten Pfad. Sind beide IDs unbekannt, genügt eine eindeutige Übereinstimmung bei Größe, Änderungszeit und Dateiendung. Dann kann Imervue eine Ersatzdatei mit einer umbenannten Datei verwechseln.
+
 Kombinieren Sie einen Dateinamen mit einem Zeitraum, um die Suche weiter einzugrenzen. Imervue prüft das Datum nur bei Fotos, die den übrigen Bedingungen entsprechen.
 
 Der Ordnerbaum

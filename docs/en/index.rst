@@ -304,6 +304,8 @@ appear here too and combine with the rest.
 
 Imervue checks for missing photos in the background. The **Missing** button shows how many entries are missing. For lists over 3,000 entries, the button appears without a count. Files that Imervue cannot access stay in the list.
 
+If you rename photos in another app while the folder is open, Imervue checks the file IDs when available. This keeps ratings, tags and notes with the correct photo even when several files share a size and modification time. If more than one match remains, Imervue leaves the saved information at the old path. If neither path has a usable ID, a unique match by size, modification time and extension can still mistake a replacement for a rename.
+
 Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions.
 
 The Folder Tree

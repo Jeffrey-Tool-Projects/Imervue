@@ -123,7 +123,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Auch im Filter ausgeblendete Fotos nach dem Löschen im Dateibaum wiederherstellen
 - Ordner mit noch ausstehenden Löschvorgängen bleiben im Dateibaum erhalten
 - Smart-Alben, Suche nach ähnlichen Bildern, Suche per Beschreibung sowie Zeitleisten-, Kalender- und Kartenansicht
-- Umbenennen, Konvertieren, Exportieren, Geotaggen und Entfernen von Metadaten im Stapel; in Imervue umbenannte oder verschobene Fotos behalten Bewertungen und Tags
+- Fotos im Stapel umbenennen, konvertieren, exportieren, mit Geotags versehen oder Metadaten entfernen. Bewertungen und Tags bleiben beim Verschieben in Imervue oder bei einer erkannten Umbenennung erhalten.
 - Bewertungen, Titel, Stichwörter und Farbetiketten werden über XMP mit Lightroom, Bridge, darktable und digiKam ausgetauscht
 - Beim Löschen eines JPEG bleibt die gemeinsam mit der RAW-Datei genutzte XMP-Datei erhalten
 - Geänderte oder nicht überprüfbare Fotos und Begleitdateien bleiben beim Löschen vorgemerkter Dateien erhalten

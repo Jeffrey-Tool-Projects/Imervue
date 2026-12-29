@@ -277,6 +277,9 @@ def test_rename_to_a_returning_path_checks_the_file_now_on_disk(
         stale = index.sample_hash(destination)
     host.set_rows(before)
     assert pump_until(lambda: host.bar.missing_scan.is_idle)
+    if change == "rename":
+        original = os.stat(destination)
+        assert index.get(destination) is previous
 
     target.unlink()
     assert detect_renamed_paths(before, surviving, index) == {}
@@ -296,12 +299,19 @@ def test_rename_to_a_returning_path_checks_the_file_now_on_disk(
             _write_photo(target, year, (width, 13))
     mapping = detect_renamed_paths(surviving, [destination, *middle], index)
     assert mapping == ({source: destination} if moved else {})
+    if change == "rename":
+        # Equal size and time, but the source replaced the original destination.
+        refreshed = index.peek(destination)
+        if os.path.samestat(original, os.stat(destination)):
+            assert refreshed is previous  # No observable change on this filesystem.
+        else:
+            assert refreshed is not None and refreshed is not previous
+            assert refreshed.file_id == index.previous_stat(source).file_id
+            assert refreshed.width is None
     if change != "missing":
         stat, meta = target.stat(), index.get_stat(destination)
         assert (meta.size, meta.mtime_ns) == (stat.st_size, stat.st_mtime_ns)
-    if change == "rename":
-        assert index.get(destination) is previous
-    elif change in ("both", "fresh_match"):
+    if change in ("both", "fresh_match"):
         assert index.get(destination).width == (15 if moved else 175)
         assert index.sample_hash(destination) != stale
 

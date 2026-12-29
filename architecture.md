@@ -242,7 +242,16 @@ previous entry still matches the object captured at dispatch. This preserves
 newer reads and invalidates dimensions and sampled hashes for old versions.
 For files without cached metadata the scan keeps a separate set of old path
 versions for rename detection, bounded to the last checked list. A new date
-filter reads those files directly, as does a potential rename destination.
+filter reads those files directly. Rename detection reads each distinct new path
+once when an old path has a usable signature. A change in size, modification
+time or file ID invalidates cached dimensions and the sampled hash.
+
+For an external rename, `browser_state_renames.py` groups the disappearing and
+appearing paths by size, nanosecond modification time, extension and file ID
+(device and nonzero inode). Each group must have one path on each side. When
+both file IDs are unavailable, the other fields must uniquely match across
+all changed paths. In that case an unrelated replacement can share the same
+attributes. The watcher uses these pairs to move saved ratings, tags and notes.
 
 In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
 Undo and folder updates reuse surviving rows, their selection and outstanding reads.

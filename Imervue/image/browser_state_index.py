@@ -9,7 +9,7 @@ from __future__ import annotations
 import hashlib
 import os
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 
@@ -18,6 +18,8 @@ from Imervue.image.file_times import local_date
 
 @dataclass(frozen=True)
 class ImageMeta:
+    """Attributes of one observed version of a photo, with dimensions on demand."""
+
     path: str
     name: str
     suffix: str
@@ -26,14 +28,19 @@ class ImageMeta:
     mtime_date: date | None
     width: int | None = None
     height: int | None = None
+    file_id: tuple[int, int] | None = field(default=None, kw_only=True)
 
 
 def read_image_stat(path: str) -> ImageMeta:
     """Read file attributes once, preserving the error for callers that check absence."""
     p = Path(path)
     stat = p.stat()
+    device, inode = getattr(stat, "st_dev", None), getattr(stat, "st_ino", None)
+    file_id = None
+    if isinstance(device, int) and isinstance(inode, int) and inode:
+        file_id = (device, inode)
     return ImageMeta(path, p.name.lower(), p.suffix.lower(), stat.st_size, stat.st_mtime_ns,
-                     local_date(stat.st_mtime))
+                     local_date(stat.st_mtime), file_id=file_id)
 
 
 class ImageMetadataIndex:
@@ -113,7 +120,8 @@ class ImageMetadataIndex:
         """Update a changed version without priming paths that were never cached."""
         cached = self.peek(meta.path)
         previous = cached or self._rename_hints.get(meta.path)
-        if previous and previous.size == meta.size and previous.mtime_ns == meta.mtime_ns:
+        if (previous and previous.size == meta.size and previous.mtime_ns == meta.mtime_ns
+                and previous.file_id == meta.file_id):
             return
         self.discard(meta.path)  # Dimensions and content hashes belong to the old file.
         if cached is not None:
