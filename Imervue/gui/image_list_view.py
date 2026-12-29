@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 from PIL import Image
 from PySide6.QtCore import (
     QModelIndex,
+    QPersistentModelIndex,
     Qt,
     QSize,
     Signal,
@@ -162,19 +163,20 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         selects the row.
         """
         index = self.indexAt(event.position().toPoint())
-        if (
-            event.button() == Qt.MouseButton.LeftButton
-            and index.isValid()
-            and index.column() == ImageListModel.COL_RATING
-            and self._main_window is not None
-        ):
-            rect = self.visualRect(index)
-            strip = self.fontMetrics().horizontalAdvance(_STAR_FILLED * _RATING_MAX)
-            star = star_at(event.position().x(), rect.center().x(), strip)
-            path = self._model.path_at(index.row())
-            if path:
-                self._main_window.mark_list_selection(f"rate_{star}", [path])
+        if (event.button() != Qt.MouseButton.LeftButton or not index.isValid()
+                or index.column() != ImageListModel.COL_RATING or self._main_window is None):
+            return super().mousePressEvent(event)
+        rect = self.visualRect(index)
+        strip = self.fontMetrics().horizontalAdvance(_STAR_FILLED * _RATING_MAX)
+        star = star_at(event.position().x(), rect.center().x(), strip)
+        clicked = QPersistentModelIndex(index)
         super().mousePressEvent(event)
+        # Qt can defer collapsing a multi-selection until release, when a different
+        # photo may already be under the pointer.
+        if not event.modifiers() and clicked.isValid() and self.currentIndex() == clicked:
+            self._select_row_at(self.currentIndex())
+        if clicked.isValid() and (path := self._model.path_at(clicked.row())):
+            self._mark_rows(f"rate_{star}", [path], clicked.row(), keyboard=False)
 
     @staticmethod
     def _reveal_path(path: str) -> None:

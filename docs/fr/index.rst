@@ -271,8 +271,6 @@ fichier est écrit juste sous chaque photo.
 
 Faites un clic droit sur une vignette pour ouvrir le menu de cette photo. Au clavier, placez le focus sur la photo et appuyez sur Maj + F10. Si des photos sont déjà sélectionnées, le menu s’applique à la sélection dans les deux cas.
 
-Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’afficher dans son dossier. Si le fichier est introuvable, indiquez son nouvel emplacement. Au clavier, le menu s’applique à la ligne sélectionnée qui a le focus. La copie des chemins reprend toutes les lignes sélectionnées dans l’ordre affiché.
-
 Vous pouvez parcourir les photos pendant l’analyse d’un grand dossier. Quand des photos sont ajoutées ou restaurées, la grille charge en priorité les vignettes visibles et poursuit les chargements en cours. Dans les grands dossiers, vous pouvez supprimer les photos une à une sans reconstruire tout l’index des vignettes à chaque fois.
 
 Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou en cours de chargement et le focus clavier dans la grille sont conservés. Si vous supprimez la photo ouverte, la suivante s’ouvre, ou la précédente en fin de liste. La suppression de la dernière photo arrête la lecture et affiche la grille vide.
@@ -280,12 +278,6 @@ Si vous supprimez d’autres photos dans l’arborescence, la photo affichée ou
 Lorsque vous supprimez dans l’arborescence une photo de la liste du dossier ouvert, elle passe d’abord par la corbeille d’Imervue, même si un filtre la masque. Vous pouvez annuler la suppression sans désactiver le filtre. Supprimer à nouveau un élément en attente ne l’envoie pas dans la corbeille du système. Les fichiers absents de la liste y vont toujours directement.
 
 Avant de supprimer un dossier, restaurez les éléments en attente ou terminez leur suppression. Les fichiers envoyés directement à la corbeille du système sont aussi vérifiés avant le déplacement. Si l’un d’eux est remplacé pendant l’attente ou la confirmation, le nouveau fichier est conservé.
-
-La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
-
-Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri.
-
-Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.
 
 .. list-table::
    :header-rows: 1
@@ -355,7 +347,17 @@ Modified (aperçu, étiquette, note, nom, résolution, taille, type, date de mod
 en-tête pour trier selon cette colonne. Double-cliquez sur une ligne ou appuyez sur ``Enter`` pour
 ouvrir l'image, et sur ``Esc`` pour revenir à la liste.
 
+La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
+
+Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri.
+
+Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’afficher dans son dossier. Si le fichier est introuvable, indiquez son nouvel emplacement. Au clavier, le menu s’applique à la ligne sélectionnée qui a le focus. La copie des chemins reprend toutes les lignes sélectionnées dans l’ordre affiché.
+
 ``Delete`` retire les lignes sélectionnées et ``Ctrl + Z`` les rétablit, et les touches de note (``1`` – ``5``), de favori (``0``), de tri (``P`` / ``Shift + X`` / ``U``) et de couleur (``F1`` – ``F5``) les marquent, comme dans la grille. Vos raccourcis ont priorité sur les touches de couleur par défaut. Maintenir une touche de marquage ou ``Delete`` n’exécute l’action qu’une fois.
+
+Si vous triez par note ou par couleur, la photo change de place dès que vous modifiez cette valeur. Un clic sur une étoile conserve la sélection de la photo. Si l’avance automatique est activée, une note donnée au clavier sélectionne la photo visible qui suivait avant la modification.
+
+Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.
 
 Mode Deep Zoom
 ^^^^^^^^^^^^^^

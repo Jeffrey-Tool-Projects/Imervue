@@ -110,6 +110,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Copie os caminhos das fotos selecionadas na ordem da lista
 - As miniaturas visíveis têm prioridade ao analisar pastas grandes ou restaurar fotos
 - Ordene a lista inteira por resolução, tamanho do arquivo ou data de modificação enquanto as miniaturas carregam
+- As fotos mudam de posição quando você altera a avaliação ou a etiqueta de cor
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - A lista verifica os arquivos durante a navegação para abrir pastas grandes mais rápido
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas

@@ -10,6 +10,8 @@ from Imervue.gui.image_list_values import LIST_MARK_ACTIONS
 class ImageListEditMixin:
     """Apply list edit shortcuts while retaining selection after rebuilds."""
 
+    _marking = False
+
     def _selected_paths_and_anchor(self) -> tuple[list[str], int]:
         """Read the selection once, keeping the first selected row for Delete."""
         selection = self.selectionModel()
@@ -57,34 +59,44 @@ class ImageListEditMixin:
         action = shortcut_action(event)
         if consume_edit_repeat(event, action):
             return True
-        if action in LIST_MARK_ACTIONS and (paths := self.selected_paths()):
-            self._mark_rows(action, paths)
-        elif action == "undo":
+        if action == "undo":
             window.undo_from_list()
-        elif action == "delete":
+        elif action == "delete" or action in LIST_MARK_ACTIONS:
             paths, row = self._selected_paths_and_anchor()
             if not paths:
                 return False
-            window.delete_list_selection(paths)
-            if self._model.rowCount():
-                self._select_row_at(self._model.index(min(row, self._model.rowCount() - 1), 0))
+            if action == "delete":
+                window.delete_list_selection(paths)
+                if self._model.rowCount():
+                    self._select_row_at(self._model.index(min(row, self._model.rowCount() - 1), 0))
+            else:
+                self._mark_rows(action, paths, row)
         else:
             return False
         event.accept()
         return True
 
-    def _mark_rows(self, action: str, paths: list[str]) -> None:
-        """Follow the table's sort order and discard a pending move if the list changes."""
+    def _mark_rows(self, action: str, paths: list[str], row: int, *, keyboard: bool = True) -> None:
+        """Resolve keyboard advance in the old order before moving any marked rows."""
         current = self.currentIndex()
+        marked = QPersistentModelIndex(self._model.index(row, 0))
         following = None
-        if (len(paths) == 1 and advance_enabled(action) and current.isValid()
-                and self._model.path_at(current.row()) == paths[0]):
+        if keyboard and len(paths) == 1 and current.row() == row and advance_enabled(action):
             following = QPersistentModelIndex(self._next_visible_index())
-        self._main_window.mark_list_selection(action, paths)
-        if (following is not None and following.isValid() and following.row() > current.row()
-                and self.currentIndex() == current and self.selected_paths() == paths
-                and mark_applied(action, paths[0]) and self._next_visible_index() == following):
-            self._select_row_at(QModelIndex(following))
+        nested = self._marking
+        self._marking = True
+        try:
+            self._main_window.mark_list_selection(action, paths)
+            if (following is not None and following.isValid() and following.row() > current.row()
+                    and self.currentIndex() == current and self.selected_paths() == paths
+                    and mark_applied(action, paths[0]) and self._next_visible_index() == following):
+                self._select_row_at(QModelIndex(following))
+        finally:
+            self._marking = nested
+        # During a nested command the outer edit may still be out of order.
+        source = marked.row() if len(paths) == 1 and not nested else None
+        if self._model.reorder_marked(action, source):
+            self.scrollTo(self.currentIndex())
 
     def _next_visible_index(self) -> QModelIndex:
         return self.moveCursor(self.CursorAction.MoveDown, Qt.KeyboardModifier.NoModifier)

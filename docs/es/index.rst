@@ -263,8 +263,6 @@ archivo.
 
 Haz clic con el botón derecho en una miniatura para abrir el menú de esa foto. Con el teclado, lleva el foco a la foto y pulsa Mayús + F10. Si ya hay fotos seleccionadas, el menú se aplica a la selección en ambos casos.
 
-En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
-
 Puedes empezar a ver las fotos mientras Imervue analiza una carpeta grande. Cuando se añaden o se restauran fotos, se da prioridad a las miniaturas visibles y se mantienen las cargas en curso. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
 
 Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás viendo o cargando y el foco del teclado en la cuadrícula. Si eliminas la foto abierta, se abre la siguiente disponible o la anterior al final de la lista. Al eliminar la última foto se detiene la reproducción y se muestra la cuadrícula vacía.
@@ -272,12 +270,6 @@ Si eliminas otras fotos del árbol de archivos, se conservan la foto que estás 
 Al borrar desde el árbol de archivos una foto de la lista de la carpeta abierta, esta pasa primero a la Papelera de Imervue aunque un filtro la oculte. Puedes deshacer la eliminación sin quitar el filtro. Volver a eliminar un elemento pendiente no lo envía a la papelera del sistema. Los archivos fuera de la lista siguen yendo directamente a la papelera del sistema.
 
 Antes de borrar una carpeta, restaura sus elementos pendientes o espera a que termine la eliminación. También se comprueban los archivos que van directamente a la papelera del sistema. Si se sustituye uno de ellos mientras está en cola o durante la confirmación, el archivo nuevo se conserva.
-
-La lista muestra primero los nombres y comprueba los archivos a medida que aparecen sus filas. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. Al restaurar una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
-
-Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente.
-
-Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
 
 .. list-table::
    :header-rows: 1
@@ -346,7 +338,17 @@ Modified (vista previa, etiqueta, valoración, nombre, resolución, tamaño, tip
 Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o pulse ``Enter`` para abrir la
 imagen, y ``Esc`` para volver a la lista.
 
+La lista muestra primero los nombres y comprueba los archivos a medida que aparecen sus filas. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. Al restaurar una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
+
+Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente.
+
+En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
+
 ``Delete`` quita las filas seleccionadas y ``Ctrl + Z`` las recupera, y las teclas de valoración (``1`` – ``5``), favorito (``0``), selección (``P`` / ``Shift + X`` / ``U``) y color (``F1`` – ``F5``) las marcan, como en la cuadrícula. Tus atajos tienen prioridad sobre las teclas de color predeterminadas. Mantener pulsada una tecla de marcado o ``Delete`` solo ejecuta la acción una vez.
+
+Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al modificar ese valor. Si haces clic en una estrella, la foto sigue seleccionada. Con el avance automático activado, al puntuar con el teclado se selecciona la siguiente foto visible según el orden anterior.
+
+Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
 
 Modo Deep Zoom
 ^^^^^^^^^^^^^^

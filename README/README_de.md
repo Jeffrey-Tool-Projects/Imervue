@@ -110,6 +110,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Pfade der ausgewählten Fotos in Listenreihenfolge kopieren
 - Sichtbare Miniaturen haben beim Einlesen großer Ordner und beim Wiederherstellen von Fotos Vorrang
 - Die gesamte Liste schon beim Laden der Vorschaubilder nach Auflösung, Dateigröße oder Änderungsdatum sortieren
+- Fotos beim Ändern von Bewertungen oder Farbmarkierungen gleich neu einsortieren
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
 - Die Listenansicht prüft Dateien beim Blättern und öffnet große Ordner schneller
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen

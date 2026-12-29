@@ -268,8 +268,6 @@ direkt über seinem Dateinamen.
 
 Klicken Sie mit der rechten Maustaste auf eine Miniaturansicht, um das Menü für dieses Foto zu öffnen. Mit der Tastatur setzen Sie den Fokus auf das Foto und drücken Umschalt + F10. Sind bereits Fotos ausgewählt, gilt das Menü in beiden Fällen für die Auswahl.
 
-Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffnen oder im Ordner anzuzeigen. Fehlt die Datei, können Sie den neuen Speicherort angeben. Öffnen Sie das Menü per Tastatur, gilt die Aktion für die ausgewählte Zeile mit Fokus. Beim Kopieren der Pfade bleibt die Reihenfolge aller ausgewählten Zeilen erhalten.
-
 Sie können schon blättern, während Imervue einen großen Ordner einliest. Wenn Fotos hinzukommen oder wiederhergestellt werden, lädt Imervue vorrangig die sichtbaren Miniaturen und setzt bereits laufende Ladevorgänge fort. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
 
 Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade geladene Foto und der Tastaturfokus im Raster erhalten. Löschen Sie das geöffnete Foto, öffnet sich das nächste verbleibende Foto, am Ende der Liste das vorherige. Nach dem Löschen des letzten Fotos stoppt die Wiedergabe und das leere Raster erscheint.
@@ -277,12 +275,6 @@ Wenn Sie andere Fotos im Dateibaum löschen, bleiben das angezeigte oder gerade 
 Fotos aus der Liste des geöffneten Ordners landen beim Löschen im Dateibaum zunächst im Papierkorb von Imervue, auch wenn ein Filter sie ausblendet. Sie können den Vorgang bei aktivem Filter rückgängig machen. Erneutes Löschen eines vorgemerkten Eintrags verschiebt ihn nicht vorzeitig in den Systempapierkorb. Dateien außerhalb der Liste gelangen weiterhin direkt dorthin.
 
 Stellen Sie vorgemerkte Einträge im Ordner wieder her oder schließen Sie ihre Löschung ab, bevor Sie den Ordner löschen. Auch Dateien, die direkt in den Systempapierkorb wandern, werden vor dem Entfernen erneut geprüft. Wird eine Datei in der Warteschlange oder während einer Rückfrage ersetzt, bleibt die neue Datei erhalten.
-
-Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
-
-Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende.
-
-Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.
 
 .. list-table::
    :header-rows: 1
@@ -350,7 +342,17 @@ und einer Liste mit den Spalten Preview · Label · Rating · Name · Resolution
 Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklick auf eine Zeile oder
 ``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
 
+Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
+
+Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende.
+
+Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffnen oder im Ordner anzuzeigen. Fehlt die Datei, können Sie den neuen Speicherort angeben. Öffnen Sie das Menü per Tastatur, gilt die Aktion für die ausgewählte Zeile mit Fokus. Beim Kopieren der Pfade bleibt die Reihenfolge aller ausgewählten Zeilen erhalten.
+
 ``Delete`` entfernt die markierten Zeilen und ``Ctrl + Z`` holt sie zurück, und die Tasten für Bewertung (``1`` – ``5``), Favorit (``0``), Culling (``P`` / ``Shift + X`` / ``U``) und Farbe (``F1`` – ``F5``) markieren sie, wie im Grid. Eigene Tastenkürzel haben Vorrang vor den voreingestellten Farbtasten. Eine gehaltene Markierungstaste oder ``Delete`` löst die Aktion nur einmal aus.
+
+Wenn Sie nach Bewertung oder Farbmarkierung sortieren, wechseln die Fotos beim Bearbeiten dieser Werte an ihre neue Position. Nach einem Klick auf einen Stern bleibt das Foto ausgewählt. Ist der automatische Wechsel aktiviert, wählt eine Bewertung per Tastatur das nächste sichtbare Foto der bisherigen Reihenfolge aus.
+
+Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.
 
 Deep-Zoom-Modus
 ^^^^^^^^^^^^^^^

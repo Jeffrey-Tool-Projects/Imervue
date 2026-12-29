@@ -4,15 +4,32 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import inf
+from operator import gt, lt
 from pathlib import Path
 from threading import Event
 
-from PySide6.QtCore import Qt, Slot
+from PySide6.QtCore import QModelIndex, Qt, Slot
 
 from Imervue.gui.image_list_rows import _RowMeta
 from Imervue.gui.image_list_sort_worker import _SortValues, _SortWorker
 from Imervue.gui.image_list_values import _rating_for, logger
 from Imervue.system.natural_sort import natural_key
+
+
+def _marked_position(rows: list[_RowMeta], source: int, key, descending: bool) -> int:
+    """Search the ordered rows excluding source. Earlier ties stay ahead of it."""
+    value = key(rows[source])
+    before = gt if descending else lt
+    low, high = 0, len(rows) - 1
+    while low < high:
+        middle = (low + high) // 2
+        index = middle if middle < source else middle + 1
+        other = key(rows[index])
+        if before(other, value) or (other == value and index < source):
+            low = middle + 1
+        else:
+            high = middle
+    return low
 
 
 def _uncached_paths(rows: list[_RowMeta], key) -> tuple[str, ...]:
@@ -94,6 +111,30 @@ class ImageListSortMixin:
             self._sort_state = column, order
             return
         self._sort_rows(self._rows, column, order)
+
+    def reorder_marked(self, action: str, row: int | None) -> bool:
+        """Restore rating or label order for one row, or all rows for a batch."""
+        if self._sort_state is None or row == -1:
+            return False
+        column, order = self._sort_state
+        if not ((column == self.COL_RATING and action.startswith("rate_"))
+                or (column == self.COL_LABEL and action.startswith("label_"))):
+            return False
+        if row is None or self._source_paths.count(self._rows[row].path) > 1:
+            self.sort(column, order)
+            return True
+        destination = _marked_position(self._rows, row, self._sort_key(column),
+                                       order == Qt.SortOrder.DescendingOrder)
+        if destination == row:
+            return False
+        root = QModelIndex()
+        # Qt takes the insertion boundary in the old order, before removing the row.
+        boundary = destination + 1 if destination > row else destination
+        if not self.beginMoveRows(root, row, row, root, boundary):
+            return False
+        self._rows.insert(destination, self._rows.pop(row))
+        self.endMoveRows()
+        return True
 
     def _sort_rows(self, rows: list[_RowMeta], column: int, order: Qt.SortOrder) -> None:
         previous = self._busy_column

@@ -250,7 +250,11 @@ the viewer must still contain the old path. Only a confirmed missing file can be
 
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
 `review_advance.py` checks the active image and its neighbour before and after dispatch.
-The table uses a persistent index for the next visible row, so it follows its own sort order.
+The table records the next visible row in a persistent index before applying a mark.
+It resolves keyboard advance in that original order, then moves the edited row if its
+rating or label controls the sort. A binary search locates a single row between stable
+ties. Batch edits, repeated paths, and nested edits use a stable sort. Mouse clicks let
+Qt handle selection before the rating changes.
 An active thumbnail wall takes its targets from selection, focus or hover even if a zoomed
 image remains in memory. The last item stays put regardless of the arrow-key loop setting.
 

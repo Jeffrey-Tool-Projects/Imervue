@@ -249,8 +249,6 @@ After opening a folder, all images are displayed as thumbnails. The file name is
 
 Right-click a thumbnail to act on that photo. With the keyboard, move the focus to a photo and press Shift + F10. If any photos are selected, the menu applies to the selection in either case.
 
-In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
-
 You can start browsing while Imervue scans a large folder. When more photos appear or you restore photos, the grid gives priority to thumbnails on screen and keeps work already in progress. You can delete photos one at a time in a large folder without rebuilding the whole thumbnail index on every press.
 
 Deleting other photos from the file tree keeps the photo you are viewing or loading and the keyboard focus on the grid. If you delete the open photo, the next remaining photo opens, or the previous one at the end. Removing the last photo stops playback and returns to the empty grid.
@@ -258,12 +256,6 @@ Deleting other photos from the file tree keeps the photo you are viewing or load
 Deleting a photo in the file tree keeps it in Imervue’s Recycle Bin if it belongs to the open folder list, even when a filter hides it. You can undo the deletion without clearing the filter. Selecting an item that is already pending does not send it to the system bin a second time. Files outside this list still go directly to the system bin.
 
 If a folder contains a pending deletion, restore that item or finish the deletion before removing the folder. Files sent directly to the system bin are checked again before removal. If a file was replaced while waiting or while you read a warning, the replacement stays on disk.
-
-List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
-
-Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction.
-
-In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
 
 .. list-table::
    :header-rows: 1
@@ -329,7 +321,17 @@ List (Detail) Mode
 with the columns Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Click a heading to
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
 
+List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
+
+Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction.
+
+In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
+
 Press ``Delete`` to remove the selected rows and ``Ctrl + Z`` to restore them. As on the thumbnail wall, you can rate (``1`` – ``5``), favourite (``0``), flag (``P`` / ``Shift + X`` / ``U``) or colour (``F1`` – ``F5``) the selection. Custom shortcuts take priority over the default colour keys. Holding a mark key or ``Delete`` triggers the action only once.
+
+When you sort by rating or colour label, changing a mark moves the photo to its new position. Click a star to keep that photo selected. With automatic advance on, a keyboard rating selects the next visible photo in the order you saw before the change.
+
+In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
 
 Deep Zoom Mode
 ^^^^^^^^^^^^^^

@@ -110,6 +110,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Copia las rutas de las fotos seleccionadas en el orden de la lista
 - Las miniaturas visibles tienen prioridad al explorar carpetas grandes o restaurar fotos
 - Ordena toda la lista por resolución, tamaño de archivo o fecha de modificación mientras se cargan las miniaturas
+- Las fotos cambian de posición al modificar la puntuación o la etiqueta de color
 - La lista conserva la selección y el orden al deshacer una eliminación
 - La vista de lista comprueba los archivos al navegar para abrir antes las carpetas grandes
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas

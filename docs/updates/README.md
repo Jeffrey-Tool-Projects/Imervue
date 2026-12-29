@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-11 | 2026-12-29 | Keep the list sorted as you rate photos or change their colours | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-10 | 2026-12-29 | Use the clicked photo in the list menu and copy paths in display order | #viewer #files #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-09 | 2026-12-29 | Sort the entire photo list before thumbnails finish loading | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-08 | 2026-12-29 | Keep viewer menu actions on the photo you chose | #viewer #files #done | [2026-12-b](2026-12-b.md) |
@@ -290,6 +291,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 47 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 48 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

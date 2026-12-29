@@ -263,8 +263,6 @@ embaixo de cada foto.
 
 Clique com o botão direito em uma miniatura para abrir o menu da foto. Pelo teclado, mova o foco para a foto e pressione Shift + F10. Se já houver fotos selecionadas, o menu se aplicará à seleção nos dois casos.
 
-Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la na pasta. Se o arquivo estiver ausente, indique a nova localização. Ao abrir o menu pelo teclado, a ação se aplica à linha selecionada que está em foco. A cópia dos caminhos inclui todas as linhas selecionadas na ordem em que aparecem.
-
 Você já pode ver as fotos enquanto o Imervue examina uma pasta grande. Quando novas fotos aparecem ou você restaura fotos, a grade prioriza as miniaturas visíveis e mantém os carregamentos em andamento. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.
 
 Se você excluir outras fotos na árvore de arquivos, a foto exibida ou em carregamento e o foco do teclado na grade serão mantidos. Se excluir a foto aberta, a próxima foto disponível será aberta. No fim da lista, será aberta a anterior. Ao excluir a última foto, a reprodução para e a grade fica vazia.
@@ -272,12 +270,6 @@ Se você excluir outras fotos na árvore de arquivos, a foto exibida ou em carre
 Ao excluir pela árvore de arquivos uma foto da lista da pasta aberta, ela vai primeiro para a Lixeira do Imervue, mesmo que um filtro a oculte. Você pode desfazer a exclusão sem remover o filtro. Excluir novamente um item pendente não o envia para a Lixeira do sistema. Os arquivos fora da lista continuam indo diretamente para a Lixeira do sistema.
 
 Antes de excluir uma pasta, restaure os itens pendentes ou espere a exclusão terminar. Os arquivos que vão direto para a Lixeira do sistema também são verificados antes da remoção. Se um deles for substituído enquanto aguarda na fila ou durante a confirmação, o novo arquivo será preservado.
-
-A lista mostra primeiro os nomes e verifica os arquivos conforme as linhas aparecem na tela. Você pode rolar até o fim de uma pasta grande enquanto as miniaturas são carregadas. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
-
-Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente.
-
-Ao desfazer uma exclusão na lista, as fotos voltam à posição indicada pela ordenação atual. As linhas selecionadas que continuam visíveis permanecem selecionadas, e o cursor fica na mesma foto se ela ainda estiver visível.
 
 .. list-table::
    :header-rows: 1
@@ -345,7 +337,17 @@ com as colunas Preview · Label · Rating · Name · Resolution · Size · Type 
 cabeçalho para ordenar por ele. Clique duas vezes em uma linha ou pressione ``Enter`` para abrir a
 imagem, e ``Esc`` para voltar à lista.
 
+A lista mostra primeiro os nomes e verifica os arquivos conforme as linhas aparecem na tela. Você pode rolar até o fim de uma pasta grande enquanto as miniaturas são carregadas. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
+
+Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente.
+
+Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la na pasta. Se o arquivo estiver ausente, indique a nova localização. Ao abrir o menu pelo teclado, a ação se aplica à linha selecionada que está em foco. A cópia dos caminhos inclui todas as linhas selecionadas na ordem em que aparecem.
+
 ``Delete`` remove as linhas selecionadas e ``Ctrl + Z`` as traz de volta, e as teclas de avaliação (``1`` – ``5``), favorito (``0``), seleção (``P`` / ``Shift + X`` / ``U``) e cor (``F1`` – ``F5``) as marcam, como na grade. Seus atalhos têm prioridade sobre as teclas de cor padrão. Manter uma tecla de marcação ou ``Delete`` pressionada executa a ação uma única vez.
+
+Quando você ordena por avaliação ou etiqueta de cor, a foto muda de posição assim que você altera esse valor. Ao clicar em uma estrela, a foto continua selecionada. Com o avanço automático ativado, avaliar pelo teclado seleciona a próxima foto visível na ordem anterior.
+
+Ao desfazer uma exclusão na lista, as fotos voltam à posição indicada pela ordenação atual. As linhas selecionadas que continuam visíveis permanecem selecionadas, e o cursor fica na mesma foto se ela ainda estiver visível.
 
 Modo Deep Zoom
 ^^^^^^^^^^^^^^
