@@ -321,7 +321,7 @@ List (Detail) Mode
 with the columns Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Click a heading to
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
 
-List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
+List view shows filenames first, so you can scroll to the end of a large folder while thumbnails load. For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels. If you restore a deleted photo, a delayed thumbnail from the old row cannot replace the new one.
 
 Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.
 

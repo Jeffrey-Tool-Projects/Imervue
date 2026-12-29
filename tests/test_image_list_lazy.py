@@ -4,15 +4,16 @@ from __future__ import annotations
 from pathlib import Path
 from threading import Thread
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
-from PIL import Image
+from PIL import Image, ImageOps
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QImage
 from shiboken6 import isValid
 
 from Imervue.gui.image_list_view import ImageListModel, _MAX_THUMB_RETRIES, _ThumbWorker
+from Imervue.image import dimensions
 from Imervue.image.browser_state_index import ImageMetadataIndex
 
 _ROLE = Qt.ItemDataRole
@@ -136,6 +137,52 @@ def test_worker_defers_signal_disposal_on_every_exit(qapp, tmp_path, monkeypatch
     assert isValid(signals)
     qapp.sendPostedEvents(signals, QEvent.Type.DeferredDelete)
     assert not isValid(signals)
+
+
+def _read_thumbnail_once(path):
+    worker = _ThumbWorker(str(path))
+    delivered = []
+    worker.signals.done.connect(lambda *args: delivered.append(args))
+    with patch.object(Image, "open", wraps=Image.open) as opened:
+        worker.run()  # No pool owns this runnable.
+    ((name, image, w, h, _, _, ok),) = delivered
+    assert ok and name == str(path)
+    assert opened.call_count == 1
+    return image, (w, h)
+
+
+@pytest.mark.parametrize("orientation", [None, *range(1, 9)])
+def test_thumbnail_and_upright_source_size_share_one_read(qapp, tmp_path, orientation):
+    path = tmp_path / "photo.png"
+    source = Image.new("RGB", (160, 80), "white")
+    source.paste("red", (0, 0, 40, 20))
+    if orientation is None:
+        source.save(path)
+    else:
+        source.getexif()[0x0112] = orientation
+        source.save(path, exif=source.getexif())
+
+    image, size = _read_thumbnail_once(path)
+
+    assert size == ImageOps.exif_transpose(source).size
+    source.thumbnail((48, 48), Image.Resampling.LANCZOS)
+    expected = ImageOps.exif_transpose(source).convert("RGBA")
+    assert (image.width(), image.height()) == expected.size
+    assert bytes(image.constBits()) == expected.tobytes()
+
+
+@pytest.mark.parametrize(("developed", "expected"), [((6000, 4000), (6000, 4000)), (None, (160, 80))])
+def test_raw_thumbnail_size(qapp, tmp_path, monkeypatch, developed, expected):
+    path = tmp_path / "photo.CR2"
+    preview = Image.new("RGB", (160, 80))
+    preview.getexif()[0x0112] = 6
+    preview.save(path, format="JPEG", exif=preview.getexif())
+    monkeypatch.setattr(dimensions, "raw_dimensions", lambda _path: developed)
+
+    image, size = _read_thumbnail_once(path)
+
+    assert size == expected  # Raw preview dimensions are the fallback, even on a rotated thumbnail.
+    assert (image.width(), image.height()) == (24, 48)
 
 
 def test_queued_result_ignores_deleted_model_with_live_wrapper(gallery, qapp):

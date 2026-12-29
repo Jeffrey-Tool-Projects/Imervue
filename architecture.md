@@ -238,6 +238,13 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
+The thumbnail worker takes the original dimensions and EXIF orientation from the same
+open image it scales. RAW files still need libraw for full dimensions. For a separate
+size query, `image/dimensions.py` skips the pixel chunks of a still PNG and asks
+Pillow to interpret any trailing EXIF or text metadata. It restores the file position
+before returning. Animated PNGs, incomplete chunks and scans beyond the chunk or byte
+limit use Pillow's regular reader.
+
 Sorting by resolution, file size, or modification time also needs values for rows outside
 the viewport. `image_list_sort_worker.py` reads missing dimensions or file attributes once
 per distinct path. Each model runs at most one scan. The worker returns immutable values

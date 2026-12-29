@@ -347,7 +347,7 @@ Modified (aperçu, étiquette, note, nom, résolution, taille, type, date de mod
 en-tête pour trier selon cette colonne. Double-cliquez sur une ligne ou appuyez sur ``Enter`` pour
 ouvrir l'image, et sur ``Esc`` pour revenir à la liste.
 
-La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
+La liste affiche d’abord les noms des fichiers. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en une seule passe. Le tri par résolution évite de décoder les pixels de la plupart des PNG non animés. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 
 Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri. À mesure que les photos apparaissent dans le dossier, Imervue les intègre au tri en cours sans reprendre la lecture depuis le début.
 

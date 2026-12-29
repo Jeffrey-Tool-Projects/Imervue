@@ -10,6 +10,7 @@ Pure NumPy transforms (unit-tested); the EXIF read is a thin Pillow wrapper.
 from __future__ import annotations
 
 import re
+import struct
 
 import numpy as np
 from PIL import Image
@@ -61,7 +62,7 @@ def exif_orientation(img: Image.Image) -> int:
     """Return the EXIF orientation code of an open image (1 when absent or unreadable)."""
     try:
         return int(img.getexif().get(_ORIENTATION_TAG, _TOP_LEFT))
-    except (*IMAGE_READ_ERRORS, AttributeError, TypeError):   # corrupt EXIF, or a non-numeric tag
+    except (*IMAGE_READ_ERRORS, AttributeError, TypeError, struct.error):
         return _TOP_LEFT
 
 

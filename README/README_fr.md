@@ -113,7 +113,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Retrouvez chaque photo à sa place après un changement de note ou de couleur
 - La liste conserve la sélection et le tri quand vous annulez une suppression
 - Appuyez sur Échap pour retrouver la dernière photo consultée et la garder à l’écran à la fin du tri
-- La vue en liste vérifie les fichiers au fil de la navigation pour ouvrir les grands dossiers plus vite
+- Parcourez les grands dossiers pendant le chargement des vignettes et triez plus vite les photos PNG par résolution
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
 - Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier
 - Le tri ignore les photos en attente de suppression. Supprimer d’autres photos dans l’arborescence laisse la photo actuelle ouverte. Dans les grands dossiers, vous pouvez supprimer les photos une à une sans reconstruire tout l’index des vignettes à chaque fois.
