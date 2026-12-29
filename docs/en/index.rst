@@ -259,6 +259,8 @@ If a folder contains a pending deletion, restore that item or finish the deletio
 
 List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
 
+Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction.
+
 In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
 
 .. list-table::

@@ -278,6 +278,8 @@ Stellen Sie vorgemerkte Einträge im Ordner wieder her oder schließen Sie ihre 
 
 Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 
+Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende.
+
 Wenn Sie eine Löschung in der Liste rückgängig machen, werden die Fotos entsprechend der aktuellen Sortierung eingefügt. Sichtbare Zeilen bleiben ausgewählt und der Cursor bleibt auf demselben Foto, sofern es noch sichtbar ist.
 
 .. list-table::

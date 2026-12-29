@@ -47,10 +47,12 @@ class ImageListFetchMixin:
         seen the old file, so its result is dropped and the row read afresh.
         """
         wanted = set(paths)
+        changed = False
         for i, row in enumerate(self._rows):
             if row.path not in wanted:
                 continue
-            row.missing = None
+            changed = True
+            row.invalidate()
             self._retry.pop(row.path, None)
             if row.path in self._in_flight:
                 self._stale.add(row.path)
@@ -61,6 +63,8 @@ class ImageListFetchMixin:
                 self.index(i, self.COL_THUMB),
                 [Qt.ItemDataRole.DecorationRole],
             )
+        if changed and self._sort_state and self._sort_state[0] in self._METADATA_COLUMNS:
+            self._sort_rows(self._rows, *self._sort_state)
 
     def _ensure_fetched(self, row: _RowMeta, index: QModelIndex | None = None) -> None:
         if row.fetched or row.path in self._in_flight:
@@ -125,6 +129,11 @@ class ImageListFetchMixin:
             return
         self._retry.pop(path, None)
         missing = request.signals.missing if request else None
+        state = self._sort_state
+        key = None
+        if self._busy_column is None and state and state[0] in self._METADATA_COLUMNS:
+            key = self._sort_key(state[0])
+            previous = key(row)
         self._apply_row_meta(row, self._pixmap_from_image(img), w, h, size_kb, mtime, ok,
                              missing=missing)
         self.dataChanged.emit(
@@ -132,3 +141,6 @@ class ImageListFetchMixin:
             self.index(i, self.COL_COUNT - 1),
             [Qt.ItemDataRole.DecorationRole, Qt.ItemDataRole.DisplayRole],
         )
+        # A synchronous observer can reset the list or issue a new sort.
+        if key is not None and key(row) != previous and self._sort_state is state and isValid(self):
+            self._order_metadata_rows(self._rows)

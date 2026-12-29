@@ -85,6 +85,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         self._main_window = main_window
 
         self._model = ImageListModel()
+        self._model.setParent(self)
         self.setModel(self._model)
 
         self.setAlternatingRowColors(True)
@@ -141,6 +142,16 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         ]
 
     # --- Events ---
+    def hideEvent(self, event) -> None:
+        """Stop an unfinished folder scan while the wall or the viewer is active."""
+        self._model._pause_metadata_sort(True)
+        super().hideEvent(event)
+
+    def showEvent(self, event) -> None:
+        """Resume the current sort after any changes made while hidden."""
+        super().showEvent(event)
+        self._model._pause_metadata_sort(False)
+
     def _on_activate(self, index: QModelIndex) -> None:
         path = self._model.path_at(index.row())
         if path:

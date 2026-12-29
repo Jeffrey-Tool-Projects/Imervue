@@ -51,7 +51,7 @@ class ImageListSyncMixin:
         same_sort = self._sort_state == state
         static = column in (-1, self.COL_NAME, self.COL_THUMB, self.COL_TYPE)
         if same_sort and paths == self._source_paths:
-            if not static:
+            if not static and column not in self._METADATA_COLUMNS:
                 values = map(self._sort_key(column), self._rows)
                 out_of_order = lt if order == Qt.SortOrder.DescendingOrder else gt
                 if any(out_of_order(a, b) for a, b in pairwise(values)):
@@ -61,7 +61,6 @@ class ImageListSyncMixin:
             return
 
         self._reconcile(paths, column, order)
-        self._sort_state = state
 
     def _insert_gap(self, paths, column, order) -> bool:
         count = len(paths) - len(self._source_paths)
@@ -104,8 +103,6 @@ class ImageListSyncMixin:
                 row = self._row_for_path(path)
                 added.append(row)
                 rows.append(row)
-        if column >= 0:
-            rows.sort(key=self._sort_key(column), reverse=order == Qt.SortOrder.DescendingOrder)
         self._source_paths = paths.copy()
         dropped = {id(row) for group in available.values() for row in group}
         if dropped:
@@ -113,4 +110,4 @@ class ImageListSyncMixin:
         # Interleaved inserts would repeatedly shift the tail of the same large list.
         if added:
             self._insert_rows(len(self._rows), added)
-        self._apply_layout(rows)
+        self._sort_rows(rows, column, order)

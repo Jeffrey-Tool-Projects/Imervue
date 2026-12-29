@@ -27,7 +27,8 @@ class ImageListCellsMixin:
             self.COL_MTIME: ("list_col_modified", "Modified"),
         }
         key, fallback = keys[section]
-        return lang.get(key, fallback)
+        label = lang.get(key, fallback)
+        return f"{label}…" if section == self._busy_column else label
 
     def _background_value(self, row, col: int):
         if row.is_missing():
@@ -61,9 +62,10 @@ class ImageListCellsMixin:
         if role == Qt.ItemDataRole.BackgroundRole:
             return self._background_value(row, col)
         if role == Qt.ItemDataRole.DisplayRole:
-            if col in (self.COL_RES, self.COL_SIZE, self.COL_MTIME):
+            value = self._display_value(row, col)
+            if col in self._METADATA_COLUMNS and not value and col != self._busy_column:
                 self._ensure_fetched(row, index)
-            return self._display_value(row, col)
+            return value
         if role == Qt.ItemDataRole.ToolTipRole:
             if row.is_missing():
                 return language_wrapper.language_word_dict.get(

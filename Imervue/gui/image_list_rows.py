@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPixmap
 
+from Imervue.gui.image_list_sort_worker import _SortValues
 from Imervue.gui.image_list_values import _THUMB_SIZE
 
 
@@ -18,6 +19,21 @@ class _RowMeta:
     mtime: float | None = None
     icon: QIcon | None = None
     fetched: bool = False
+
+    def invalidate(self) -> None:
+        """Forget the file's previous metadata but keep its thumbnail until repainted."""
+        self.missing = self.width = self.height = self.size_kb = self.mtime = None
+
+    def merge_values(self, values: _SortValues | _RowMeta) -> None:
+        """Fill gaps left by the index and any thumbnail received during the scan."""
+        if self.missing is None:
+            self.missing = values.missing
+        if values.width and values.height and not (self.width and self.height):
+            self.width, self.height = values.width, values.height
+        if self.size_kb is None:
+            self.size_kb = values.size_kb
+        if self.mtime is None:
+            self.mtime = values.mtime
 
     def is_missing(self) -> bool:
         """Probe a cold row only when a caller needs its presence immediately."""
@@ -38,10 +54,10 @@ class ImageListRowsMixin:
             return row
         # The index only caches successful stats. A later refetch invalidates this.
         row.missing = False
-        row.size_kb = meta.size / 1024 if meta.size else None
+        row.size_kb = meta.size / 1024
         row.width = meta.width
         row.height = meta.height
-        row.mtime = meta.mtime_ns / 1_000_000_000 if meta.mtime_ns else None
+        row.mtime = meta.mtime_ns / 1_000_000_000
         return row
 
     @staticmethod
@@ -60,10 +76,15 @@ class ImageListRowsMixin:
         row: _RowMeta, pm: QPixmap, w: int, h: int, size_kb: float, mtime: float, ok: bool,
         *, missing: bool | None = None,
     ) -> None:
-        row.missing = False if ok else missing
-        row.width = w or None
-        row.height = h or None
-        row.size_kb = size_kb if ok else None
-        row.mtime = mtime if ok else None
+        if missing is True:
+            row.invalidate()
+        if ok or missing is False:
+            row.size_kb = size_kb
+            row.mtime = mtime
+        if ok:
+            row.width = w
+            row.height = h
+        if ok or missing is not None:
+            row.missing = False if ok else missing
         row.icon = QIcon(pm)
         row.fetched = True

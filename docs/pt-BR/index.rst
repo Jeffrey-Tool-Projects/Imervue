@@ -273,6 +273,8 @@ Antes de excluir uma pasta, restaure os itens pendentes ou espere a exclusão te
 
 A lista mostra primeiro os nomes e verifica os arquivos conforme as linhas aparecem na tela. Você pode rolar até o fim de uma pasta grande enquanto as miniaturas são carregadas. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
 
+Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente.
+
 Ao desfazer uma exclusão na lista, as fotos voltam à posição indicada pela ordenação atual. As linhas selecionadas que continuam visíveis permanecem selecionadas, e o cursor fica na mesma foto se ela ainda estiver visível.
 
 .. list-table::

@@ -281,6 +281,8 @@ Avant de supprimer un dossier, restaurez les éléments en attente ou terminez l
 
 La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 
+Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri.
+
 Quand vous annulez une suppression dans la liste, les photos reprennent leur place selon le tri en cours. Les lignes encore visibles restent sélectionnées et le curseur reste sur la même photo si elle est toujours visible.
 
 .. list-table::

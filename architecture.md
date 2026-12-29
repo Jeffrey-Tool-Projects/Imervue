@@ -235,6 +235,14 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
+Sorting by resolution, file size, or modification time also needs values for rows outside
+the viewport. `image_list_sort_worker.py` reads missing dimensions or file attributes once
+per distinct path. Each model runs at most one scan. The worker returns immutable values
+without touching Qt rows, decoding thumbnails, or writing to the shared metadata index.
+Reversing the order reuses the scan. A new column, a new folder, or a changed file retires
+the old request. Hiding the table pauses the scan. The GUI applies the latest order once
+the values arrive and keeps rows with unknown values last in either direction.
+
 `advance_after_mark` is off by default. For a single keyboard rating, pick or reject,
 `review_advance.py` checks the active image and its neighbour before and after dispatch.
 The table uses a persistent index for the next visible row, so it follows its own sort order.

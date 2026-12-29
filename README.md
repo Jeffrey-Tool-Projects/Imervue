@@ -108,6 +108,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Thumbnail wall, sortable list, two pictures side by side, right-to-left double pages for manga, and a second-monitor mirror
 - Open the photo menu with a right-click or Shift + F10
 - Visible thumbnails load first as a folder fills or photos are restored
+- Sort the whole list by resolution, file size, or date modified while thumbnails load
 - Keep your selection and sort order when you undo a deletion in list view
 - List view checks files as you browse, so large folders open faster
 - Stars, favourites, colour labels, pick / reject flags, nested tags, albums, bookmarks and notes

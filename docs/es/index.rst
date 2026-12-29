@@ -273,6 +273,8 @@ Antes de borrar una carpeta, restaura sus elementos pendientes o espera a que te
 
 La lista muestra primero los nombres y comprueba los archivos a medida que aparecen sus filas. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. Al restaurar una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 
+Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente.
+
 Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
 
 .. list-table::

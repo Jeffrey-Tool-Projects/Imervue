@@ -48,6 +48,7 @@ class _ThumbWorker(QRunnable):
             self.signals.deleteLater()
 
     def _fetch(self) -> None:
+        size_kb = mtime = 0.0
         try:
             stat = os.stat(self.path)
             self.signals.missing = False
@@ -72,11 +73,11 @@ class _ThumbWorker(QRunnable):
         except IMAGE_READ_ERRORS as exc:  # missing or unreadable file: expected
             if isinstance(exc, (FileNotFoundError, NotADirectoryError)):
                 self.signals.missing = True
-            self.signals.done.emit(self.path, QImage(), 0, 0, 0.0, 0.0, False)
+            self.signals.done.emit(self.path, QImage(), 0, 0, size_kb, mtime, False)
             return
         except Exception:  # noqa: BLE001 - worker boundary logs the bug and still emits
             logger.exception("Thumbnail worker failed for %s", self.path)
-            self.signals.done.emit(self.path, QImage(), 0, 0, 0.0, 0.0, False)
+            self.signals.done.emit(self.path, QImage(), 0, 0, size_kb, mtime, False)
             return
 
         self.signals.done.emit(self.path, img, w, h, size_kb, mtime, True)

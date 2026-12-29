@@ -11,7 +11,7 @@ from Imervue.gui.image_list_fetch import ImageListFetchMixin, _PendingRead
 from Imervue.gui.image_list_rows import ImageListRowsMixin, _RowMeta
 from Imervue.gui.image_list_display import ImageListDisplayMixin
 from Imervue.gui.image_list_cells import ImageListCellsMixin
-from Imervue.gui.image_list_sort import ImageListSortMixin
+from Imervue.gui.image_list_sort import ImageListSortMixin, _MetadataSort
 from Imervue.gui.image_list_sync import ImageListSyncMixin
 
 _MAX_REMOVE_RUNS = 16
@@ -53,12 +53,15 @@ class ImageListModel(
     COL_TYPE = 6
     COL_MTIME = 7
     COL_COUNT = 8
+    _METADATA_COLUMNS = (COL_RES, COL_SIZE, COL_MTIME)
 
     def __init__(self, paths: list[str] | None = None, metadata_index=None):
         super().__init__()
         self._metadata_index = metadata_index
         self._source_paths = list(paths or ())
         self._sort_state = None
+        self._metadata_sort = _MetadataSort()
+        self.destroyed.connect(lambda *_args, sort=self._metadata_sort: sort.close())
         self._rows: list[_RowMeta] = [self._row_for_path(p) for p in self._source_paths]
         self._pool = QThreadPool.globalInstance()
         self._reads: dict[str, _PendingRead] = {}
@@ -88,7 +91,7 @@ class ImageListModel(
             self._metadata_index = metadata_index
         self.beginResetModel()
         self._source_paths = list(paths)
-        self._sort_state = None
+        self.sort(-1)
         self._rows = [self._row_for_path(p) for p in self._source_paths]
         self._reads.clear()
         self._in_flight.clear()
@@ -102,6 +105,8 @@ class ImageListModel(
         rows = [row for row, meta in enumerate(self._rows) if meta.path in doomed]
         self._source_paths = [p for p in self._source_paths if p not in doomed]
         self._remove_rows(rows)
+        if rows and self._busy_column is not None:
+            self._sort_rows(self._rows, *self._sort_state)
 
     def _remove_rows(self, rows: list[int]) -> None:
         runs = _runs(rows)

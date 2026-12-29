@@ -108,6 +108,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Grade de miniaturas, lista ordenável, duas imagens lado a lado, páginas duplas da direita para a esquerda para mangá e espelhamento em um segundo monitor
 - Abra o menu da foto com o botão direito ou com Shift + F10
 - As miniaturas visíveis têm prioridade ao analisar pastas grandes ou restaurar fotos
+- Ordene a lista inteira por resolução, tamanho do arquivo ou data de modificação enquanto as miniaturas carregam
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - A lista verifica os arquivos durante a navegação para abrir pastas grandes mais rápido
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas

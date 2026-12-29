@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,032 | 197,384 |
+| `tests/` | 1,033 | 197,837 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 282 | 45,522 |
+| `Imervue/gui/` | 283 | 45,766 |
 | `Imervue/image/` | 155 | 16,494 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
 | `Imervue/multi_language/` | 9 | 18,553 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,178** | **398,361** |
+| **總計** | **2,180** | **399,058** |
 
-其中 `Imervue/` 套件本身 1032 檔 / 179,846 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,090 行。
 
-測試碼與產品碼比約 **1.00 : 1**（197,384 vs 197,027 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.00 : 1**（197,837 vs 197,271 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -758,19 +758,20 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_tree_recycle.py` | 57 | 資料夾軟刪除 undo 記錄與還原前後的隱藏列同步；隱藏列變動後呼叫搜尋的 `exclude_hidden`，結果不列待刪資料夾；待刪除集合有變才讓遞迴搜尋結果 `exclude_hidden` |
 | `file_tree_trash.py` | 222 | 排隊時記錄檔案與附屬檔案的身分。系統回收、確認、永久刪除與關閉時清理沿用同一份紀錄。等候執行緒退出才交付結果，關閉時集中列出已保留的路徑。 |
 | `folder_thumbnail_model.py` | 179 | `QFileSystemModel` 子類，用資料夾第一張圖當樹狀圖示（`folder_preview_path` 經串流 `first_image_path`：自然排序首張、兩個預覽 worker、略過系統自訂圖示查詢、跳過 `._` 等隱藏檔，和縮圖牆的第一張一致；取代不穩定的 Windows shell 縮圖） |
-| `image_list_cells.py` | 74 | 讀取縮圖或影像資訊時一併傳入列索引，檔名、提示及背景按需共用檔案狀態。 |
+| `image_list_cells.py` | 76 | 依欄位顯示已讀取的檔案資訊，僅在需要時載入縮圖。讀取排序資料時在欄名顯示「…」。 |
 | `image_list_context.py` | 63 | Build list context actions and relocate missing images. |
 | `image_list_display.py` | 54 | 格式化快取的尺寸、大小及時間，遺失檔案在名稱旁顯示提示。 |
 | `image_list_edit.py` | 77 | 對選取列套用標記、刪除或復原，重新載入後保留選取。啟用自動前進時，按清單排序移到下一個可見的列，並保持欄位。自訂快捷鍵優先於預設色標鍵，忽略連續按住時送出的標記與刪除。 |
-| `image_list_fetch.py` | 134 | 每筆讀取由 `_PendingRead` 保留列與持久索引。排序或增刪後仍只更新原列，逾期結果不會套用到同名新列，暫時性失敗可有限次重試。 |
+| `image_list_fetch.py` | 146 | 用 `_PendingRead` 和持久索引追蹤每筆縮圖。捨棄過期結果，限制重試次數。檔案改寫時清除舊值並更新目前的排序。 |
 | `image_list_keyboard.py` | 33 | Route list activation and copy shortcuts after edit actions. |
-| `image_list_model.py` | 130 | 保留來源路徑次序和表頭排序設定。刪除時合併連續區段，大量分散刪除先集中到末尾，再一次移除。模型銷毀時釋放待處理的縮圖接收物件。 |
-| `image_list_rows.py` | 69 | `_RowMeta` 在畫面需要時才核對未知的檔案狀態，優先採用已有的檔案資訊或背景結果。只在 GUI 執行緒轉換縮圖。 |
-| `image_list_sort.py` | 67 | 按欄位值或檔名自然排序。移動列時同步更新 Qt 持久索引，保留選取與游標。 |
-| `image_list_sync.py` | 116 | 依原始路徑和出現次數重用仍在清單中的列，找出復原列的排序位置。資料來源改變或資料夾完全不同時才重建。 |
+| `image_list_model.py` | 135 | 保留來源次序與表頭排序。批次刪除連續列，將大量分散刪除集中到末尾。銷毀模型時取消排序並釋放縮圖接收物件。 |
+| `image_list_rows.py` | 90 | `_RowMeta` 先用索引快取，再補入排序與縮圖讀到的資料。需要時才確認檔案是否存在。在 GUI 執行緒轉換縮圖。 |
+| `image_list_sort.py` | 197 | 依自然檔名或欄位值排序。背景補齊檔案資訊後只套用最新排序，缺值放在最後。重排時同步更新 Qt 持久索引，保留選取和游標。 |
+| `image_list_sort_worker.py` | 65 | 只讀取排序所缺的檔案屬性或影像尺寸，不建立縮圖。每讀一個檔案前檢查取消狀態，完成後傳回不可變的結果。 |
+| `image_list_sync.py` | 113 | 依路徑與出現次數重用列，將復原列放回正確位置。清單異動時重新核對排序需要的資料。 |
 | `image_list_values.py` | 69 | Rating values, star geometry, and human-readable file sizes. |
-| `image_list_view.py` | 205 | 清單表格與相容匯出。`set_paths` 可完整載入或由瀏覽器要求增量更新，`remove_paths` 直接移除指定列。 |
-| `image_list_worker.py` | 82 | 在背景讀取檔案屬性與縮圖，傳回獨立的 `QImage` 及檔案狀態。每次工作結束都排程釋放訊號物件。 |
+| `image_list_view.py` | 216 | `set_paths` 可完整載入或增量更新，`remove_paths` 直接移除指定列。離開清單時暫停排序讀取，回來後繼續。 |
+| `image_list_worker.py` | 83 | 背景讀取縮圖和檔案資訊。解碼失敗時仍保留已讀取的檔案大小與修改時間。傳回獨立的 `QImage`，再排程釋放訊號物件。 |
 | `dual_image_view.py` | 200 | 雙圖 Split / Manga / RTL；可選 max_edge 限制來源預覽，原本完整尺寸 constructor 保持相容 |
 | `exif_sidebar.py` | 440 | 圖片資訊面板（EXIF、星等元件、備註），由主視窗放進「Image Info」dock；沒有開啟圖片時只顯示說明，不列編輯鈕、星等與備註；`set_active()` 跟著 dock 的顯示狀態開關 EXIF 讀取；尺寸經 `scaled_px` 跟著 UI 縮放，顏色取自主題調色盤 |
 | `breadcrumb_bar.py` | 175 | 麵包屑路徑列（`current_path()` 給上一層導覽；無捲軸；寬度等於路徑本身，照片名稱緊接在後；比可用空間寬時捲到尾端，顏色取自調色盤） |
@@ -1537,6 +1538,10 @@ Paint `animation_export.py`、`paint_project_export.py` 與 MCP writer 使用 `r
 ### 10.21 即時換語言（不重開程式）
 
 介面字串在建構時以 `language_word_dict.get(key)` 取值後只留下字串，不留鍵，所以 `gui/live_language.switch_language()` 反向操作：以舊、新語言同鍵的字串建對照表（`multi_language/retranslation.py`），走訪所有頂層視窗替換看得到的文字。要讓新 UI 自動跟著換：文字直接用字典值（可加結尾冒號／省略號，或 `"名稱: 值"`）；動態文字在需要時才讀 `language_word_dict`。`language_word_dict` 是同一個物件、內容就地重填，所以快取 `self._lang = language_wrapper.language_word_dict` 沒問題，但**不可**快取某語言自己的字典（`english_word_dict` 等）當作作用中字典，也不可以舊字串當查找鍵（例如 `{lang[k]: ...}` 再拿 `currentText()` 查）。組合字串（多個翻譯片段拼接）在下次刷新前維持舊語言；開著的對話框裡 `QTextBrowser` 的長文也一樣。
+
+### 10.22 清單排序與檔案讀取
+
+`ImageListModel` 在 GUI 執行緒管理列、選取和表頭。只有按解析度、檔案大小或修改時間排序時，才會讀取畫面外尚缺的資料。每個模型同時只派一個排序工作，工作只接收路徑和取消通知。改變升降方向會沿用同一批讀取。換欄位、改寫檔案或更換資料夾後，舊結果無法改動目前的列。
 
 ---
 

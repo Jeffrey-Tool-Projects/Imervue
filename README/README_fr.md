@@ -108,6 +108,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Grille de vignettes, liste triable, deux images côte à côte, doubles pages de droite à gauche pour les mangas, et miroir sur un second écran
 - Menu de la photo accessible par clic droit ou avec Maj + F10
 - Les vignettes visibles sont prioritaires pendant l’analyse des grands dossiers et la restauration des photos
+- Triez toute la liste par résolution, taille de fichier ou date de modification pendant le chargement des vignettes
 - La liste conserve la sélection et le tri quand vous annulez une suppression
 - La vue en liste vérifie les fichiers au fil de la navigation pour ouvrir les grands dossiers plus vite
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
