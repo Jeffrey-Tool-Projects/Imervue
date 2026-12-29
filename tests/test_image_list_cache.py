@@ -1,10 +1,13 @@
 """Retain recently displayed previews without losing the list's file facts."""
 from __future__ import annotations
 
+import stat
 from types import SimpleNamespace
+from unittest.mock import Mock
 from weakref import ref
 
 import pytest
+from PIL import Image
 from PySide6.QtCore import QEvent, QPersistentModelIndex, Qt
 from PySide6.QtGui import QImage
 from shiboken6 import isValid
@@ -32,9 +35,10 @@ def _preview(model, i):
     return model.data(model.index(i, model.COL_THUMB), Qt.ItemDataRole.DecorationRole)
 
 
-def _deliver(job, width=80):
+def _deliver(job, width=80, *, signature=None):
     image = QImage(8, 6, QImage.Format.Format_RGB32)
     image.fill(Qt.GlobalColor.red)
+    job.signals.source_signature = signature
     job.signals.done.emit(job.path, image, width, 60, 1.5, 10., True)
 
 
@@ -159,6 +163,79 @@ def _finish_page(table, jobs, count):
         _deliver(jobs.pop(0))
     table.viewport().grab()
     assert not jobs and _retained(table.model()) == count
+
+
+@pytest.mark.parametrize("inode", [0, 7])
+def test_preview_version_lives_exactly_as_long_as_its_pixels(view, monkeypatch, tmp_path, inode):
+    from Imervue.gui import image_list_worker
+
+    table, model, jobs = view
+    path = str(tmp_path / "photo.png")
+    Image.new("RGB", (6, 5), "red").save(path)
+    table.set_paths([path, "other.png"])
+    monkeypatch.setattr(image_list_rows, "_PREVIEW_LIMIT", 1)
+    read = Mock(return_value=SimpleNamespace(
+        st_size=6, st_mtime=12., st_mtime_ns=12_000_000_001, st_dev=0, st_ino=inode))
+    monkeypatch.setattr(image_list_worker, "os", SimpleNamespace(stat=read))
+    _preview(model, 0)
+    jobs.pop().run()
+    expected = (6, 12_000_000_001, ".png")
+    if inode:
+        expected = (*expected, (0, inode))
+    table.refetch([path])
+    assert _preview(model, 0) is not None
+    assert table.preview_signatures({path}) == {path: expected}
+    read.assert_called_once_with(path)
+    for _ in range(_MAX_THUMB_RETRIES + 1):
+        job = jobs.pop()
+        job.signals.source_signature = expected
+        job.signals.done.emit(path, QImage(), 0, 0, 0., 0., False)
+    assert table.preview_signatures({path}) == {}
+    table.refetch([path])
+    _preview(model, 0)
+    _deliver(jobs.pop(), signature=expected)
+    assert table.preview_signatures({path}) == {path: expected}
+    _load(model, jobs, 1)
+    assert table.preview_signatures({path}) == {}
+
+
+@pytest.mark.parametrize(("icons", "background", "stack", "allowed"), [
+    ((7,), 8, 1, False), ((8,), 7, 1, True), ((8, 8), 7, 1, True),
+    ((7, 8), 8, 1, False), ((8, 7), 8, 1, False), ((7, 0, 8), 8, 1, False),
+    ((7, 8, 0), 8, 1, False), ((7, 8, 8), 8, 1, False), ((0, 7, 8), 8, 1, False),
+    ((7, 0), 8, 1, False), ((0, 7), 8, 1, False), ((0,), 7, 1, True),
+    ((7, 8), 8, 0, True), ((8,), 7, 0, False),
+])
+def test_delete_uses_cached_list_occurrences_only_on_the_list_page(
+        view, monkeypatch, icons, background, stack, allowed):
+    from Imervue.gpu_image_view.actions.delete_observation import observe_paths
+    from Imervue.system import deletion_guard
+
+    table, model, jobs = view
+    path = "photo.png"
+    table.set_paths([path] * len(icons) + ["other.png"])
+    attrs = (5, 10, ".png")
+    for i, inode in enumerate(icons):
+        _preview(model, i)
+        _deliver(jobs.pop(), signature=(*attrs, (0, inode)) if inode else attrs)
+    table.refetch([path])
+    window = SimpleNamespace(_browse_mode="list", _view_stack=SimpleNamespace(currentIndex=lambda: stack),
+                             image_list_view=table)
+    version = (*attrs, (0, background))
+    viewer = SimpleNamespace(main_window=window, _tile_file_signatures={path: version},
+                             _deep_zoom_path=path, deep_zoom=SimpleNamespace(source_signature=version))
+    current = deletion_guard.FileIdentity(stat.S_IFREG, 0, 8, 5, 10, 11, None)
+    monkeypatch.setattr(deletion_guard, "_identity", lambda _path: current)
+    class NoScan(list):
+        def __iter__(self):
+            pytest.fail("A mark must not scan the entire library")
+
+    model._rows = NoScan(model._rows)
+    for wall in (True, False):
+        viewer.tile_grid_mode = wall
+        marks = observe_paths(viewer, [path, path, "other.png"])
+        assert (marks[path] is not None) is allowed
+        assert marks["other.png"] is not None
 
 
 def test_a_page_larger_than_the_limit_stays_loaded_until_it_leaves_view(view, monkeypatch):

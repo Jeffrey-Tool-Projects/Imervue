@@ -127,7 +127,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Fotos im Stapel umbenennen, konvertieren, exportieren, mit Geotags versehen oder Metadaten entfernen. Bewertungen und Tags bleiben beim Verschieben in Imervue oder bei einer erkannten Umbenennung erhalten.
 - Bewertungen, Titel, Stichwörter und Farbetiketten werden über XMP mit Lightroom, Bridge, darktable und digiKam ausgetauscht
 - Beim Löschen eines JPEG bleibt die gemeinsam mit der RAW-Datei genutzte XMP-Datei erhalten
-- Geänderte oder nicht überprüfbare Fotos und Begleitdateien bleiben beim Löschen vorgemerkter Dateien erhalten
+- Geänderte oder nicht überprüfbare Fotos und Begleitdateien bleiben beim Löschen vorgemerkter Dateien erhalten. Auch in der Liste gleicht Imervue beim Drücken von Entf die Datei mit ihrem Vorschaubild ab.
 
 ### Entwickeln, ohne das Original zu verlieren
 

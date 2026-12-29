@@ -127,7 +127,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Renomeie, converta, exporte, adicione geotags ou remova metadados em lote. As fotos mantêm as avaliações e tags quando você as move no Imervue ou quando ele detecta uma mudança de nome.
 - Troca avaliações, títulos, palavras-chave e rótulos de cor com Lightroom, Bridge, darktable e digiKam por meio de XMP
 - Ao excluir um JPEG, o arquivo XMP compartilhado com o RAW é mantido
-- Fotos e arquivos associados que mudaram ou não puderam ser verificados são mantidos ao concluir exclusões pendentes
+- Fotos e arquivos associados que mudaram ou não puderam ser verificados são mantidos ao concluir exclusões pendentes. Ao pressionar Delete na lista, o Imervue também compara o arquivo com a miniatura.
 
 ### Revelar sem perder o original
 

@@ -12,6 +12,7 @@ from PySide6.QtCore import (
     QObject,
 )
 from PySide6.QtGui import QImage
+from Imervue.gpu_image_view.tile_loader_offline import FileSignature, file_signature
 from Imervue.image.shown import as_shown_8bit
 from Imervue.image.dimensions import image_dimensions
 from Imervue.image.formats import RAW_EXTENSIONS, ensure_pillow_opener
@@ -37,6 +38,7 @@ class _ThumbWorkerSignals(QObject):
     # decoding failed, so the receiving thread needn't repeat the filesystem I/O.
     missing: bool | None = None
     stat_checked: bool = False
+    source_signature: FileSignature | None = None
 
 
 class _ThumbWorker(QRunnable):
@@ -76,6 +78,8 @@ class _ThumbWorker(QRunnable):
                 self.signals.missing = False
                 size_kb = stat.st_size / 1024
                 mtime = stat.st_mtime
+                if self.demand == _Read.PREVIEW:
+                    self.signals.source_signature = file_signature(self.path, stat)
             if self.demand != _Read.PREVIEW or self.cancelled.is_set():
                 w = h = 0
                 if self.demand == _Read.DIMENSIONS and not self.cancelled.is_set():

@@ -127,7 +127,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Batch rename, convert, export, geotag and strip metadata. Photos keep their ratings and tags when moved in Imervue or when Imervue recognises a rename.
 - Ratings, titles, keywords and colour labels are exchanged with Lightroom, Bridge, darktable and digiKam through XMP
 - Deleting a JPEG keeps the XMP file shared with its RAW original
-- Pending deletions skip photos and sidecars that changed or cannot be verified
+- Pending deletions skip photos and sidecars that changed or cannot be verified. List view also checks the file against its thumbnail when you press Delete.
 
 ### Develop without losing the original
 

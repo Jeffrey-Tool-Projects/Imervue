@@ -364,7 +364,7 @@ Quand vous restaurez une photo ou l’enregistrez à nouveau dans une autre appl
 
 Quand vous passez à la photo suivante, Imervue vérifie si le fichier a changé depuis son préchargement. Si c’est le cas, Imervue le recharge. L’application d’une retouche annule aussi le préchargement de l’ancienne version de cette photo.
 
-Si le fichier de remplacement a le même nom, la même taille et la même date de modification, Imervue peut tout de même actualiser la photo ouverte et sa vignette si le système de fichiers fournit un identifiant différent. Si cet identifiant est absent ou inchangé, le remplacement peut passer inaperçu. Si vous appuyez sur Suppr alors que la photo ouverte ou le mur de vignettes affiche encore l’ancienne version, Imervue conserve les fichiers dont il détecte le remplacement.
+Si le fichier de remplacement a le même nom, la même taille et la même date de modification, Imervue peut tout de même actualiser la photo ouverte et sa vignette si le système de fichiers fournit un identifiant différent. Si cet identifiant est absent ou inchangé, le remplacement peut passer inaperçu. Lorsque vous appuyez sur Suppr, Imervue compare le fichier à la photo ouverte ou à la vignette affichée dans la mosaïque ou la liste. Si Imervue détecte un remplacement, il conserve le nouveau fichier, même si la vignette n’a pas encore été actualisée.
 
 Après un changement de filtre, les photos toujours visibles conservent leurs vignettes et leur sélection. Si Imervue reconnaît un changement de nom, le focus et la sélection suivent la photo tant qu’elle reste visible. Si une autre photo reprend un ancien nom, Imervue abandonne l’ancien aperçu et les chargements en cours pour ce nom.
 

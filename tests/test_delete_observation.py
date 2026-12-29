@@ -184,6 +184,32 @@ def test_mark_uses_the_displayed_photo_during_zoom_and_on_return_to_the_wall(
         watch.deleteLater()
 
 
+@pytest.mark.parametrize(("tab", "displayed"), [(0, 7), (1, 8), (2, 8)])
+@pytest.mark.parametrize("on_disk", [7, 8])
+def test_list_under_another_tab_cannot_authorize_a_restored_file(
+        monkeypatch, tab, displayed, on_disk):
+    from Imervue.gpu_image_view.actions.delete_observation import guard_for
+
+    path = "photo.jpg"
+    old = (5, 10, ".jpg", (0, 7))
+    active = (5, 10, ".jpg", (0, 8))
+    view = _viewer()
+    view.main_window = SimpleNamespace(
+        _main_tabs=SimpleNamespace(currentIndex=lambda: tab),
+        _view_stack=SimpleNamespace(currentIndex=lambda: 1),
+        image_list_view=SimpleNamespace(preview_signatures=lambda _paths: {path: old}))
+    view._tile_file_signatures[path] = active
+    view._deep_zoom_path = path
+    view.deep_zoom = SimpleNamespace(source_signature=active)
+    current = deletion_guard.FileIdentity(stat.S_IFREG, 0, on_disk, 5, 10, 11, None)
+    monkeypatch.setattr(deletion_guard, "_identity", lambda _p: current)
+    for wall in (False, True):
+        view.tile_grid_mode = wall
+        guard = guard_for([_mark(view, [path])])
+        guard.prepare([path])
+        assert guard.allows(path) is (on_disk == displayed)
+
+
 def test_small_mark_freezes_only_selected_versions_before_the_first_capture(monkeypatch):
     from Imervue.gpu_image_view.actions.delete_observation import guard_for
 
@@ -315,6 +341,24 @@ def test_bulk_mark_and_guard_creation_do_not_wait_for_disk(delayed):
     assert guard.prepare(d.paths) == set(d.paths)
     assert all(guard.allows(path) for path in d.paths)
     assert d.calls == d.paths
+
+
+def test_bulk_mark_keeps_list_conflicts_after_the_rows_are_removed(delayed):
+    view = _viewer()
+    changed, conflict = delayed.paths[-2:]
+    versions = {changed: (1, 2, ".jpg"), conflict: None}
+    view.main_window = SimpleNamespace(
+        _view_stack=SimpleNamespace(currentIndex=lambda: 1),
+        image_list_view=SimpleNamespace(preview_signatures=lambda _paths: versions))
+    action = _mark(view, delayed.paths)
+    assert delayed.entered.wait(3)
+    versions.clear()
+    delayed.release.set()
+    guard = delayed.module.guard_for([action])
+    assert guard.prepare(delayed.paths) == set(delayed.paths[:-2])
+    assert all(guard.allows(path) for path in delayed.paths[:-2])
+    assert not guard.allows(changed) and not guard.allows(conflict)
+    assert guard.protected == {changed, conflict}
 
 
 def test_undo_cancels_active_and_queued_reads_without_waiting(delayed):

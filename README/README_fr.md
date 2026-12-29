@@ -127,7 +127,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Renommez, convertissez, exportez, géolocalisez vos photos ou supprimez leurs métadonnées par lots. Les notes et les tags sont conservés lors d’un déplacement dans Imervue ou d’un changement de nom détecté.
 - Les notes, titres, mots-clés et étiquettes de couleur s'échangent avec Lightroom, Bridge, darktable et digiKam par XMP
 - La suppression d’un JPEG conserve le fichier XMP partagé avec le RAW
-- Les photos et fichiers associés modifiés ou impossibles à vérifier sont conservés lors de la suppression des éléments en attente
+- Les photos et fichiers associés modifiés ou impossibles à vérifier sont conservés lors de la suppression des éléments en attente. Dans la liste, la touche Suppr déclenche aussi une vérification du fichier par rapport à sa vignette.
 
 ### Développer sans perdre l'original
 

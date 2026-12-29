@@ -1,6 +1,7 @@
 """Image-list Qt view and compatibility exports."""
 
 from __future__ import annotations
+from collections.abc import Set
 from typing import TYPE_CHECKING
 
 from PIL import Image
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_manager import reveal_or_warn
 
+from Imervue.gpu_image_view.tile_loader_offline import FileSignature
 from Imervue.gpu_image_view.worker_pools import MAX_THUMBNAIL_WORKERS
 from Imervue.gui.image_list_model import ImageListModel
 from Imervue.gui.image_list_edit import ImageListEditMixin
@@ -154,6 +156,10 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         """Return the fully selected paths in the table's current display order."""
         paths, _ = self._selected_paths_and_anchor()
         return paths
+
+    def preview_signatures(self, paths: Set[str]) -> dict[str, FileSignature | None]:
+        """Freeze the cached versions for these paths before removing any rows."""
+        return self._model._previews.signatures(paths)
 
     # --- Events ---
     def scrollTo(

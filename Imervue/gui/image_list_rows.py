@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 from collections import OrderedDict
-from collections.abc import Iterable
+from collections.abc import Iterable, Set
 from dataclasses import dataclass
 from pathlib import Path
 from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPixmap
 
+from Imervue.gpu_image_view.shown_file_watch import displayed_signature
+from Imervue.gpu_image_view.tile_loader_offline import FileSignature, same_file_signature
 from Imervue.gui.image_list_sort_worker import _SortValues
 from Imervue.gui.image_list_values import _THUMB_SIZE
 
@@ -49,12 +51,15 @@ class _RowMeta:
         return self.missing
 
 
+_Preview = tuple[_RowMeta, FileSignature | None]
+
+
 class _PreviewCache:
     """Keep displayed rows pinned and evict the least recently used offscreen pixels."""
 
     def __init__(self):
-        self._recent: OrderedDict[int, _RowMeta] = OrderedDict()
-        self._pinned: OrderedDict[int, _RowMeta] = OrderedDict()
+        self._recent: OrderedDict[int, _Preview] = OrderedDict()
+        self._pinned: OrderedDict[int, _Preview] = OrderedDict()
         self._visible: set[int] = set()
         self._placeholder: QIcon | None = None
 
@@ -72,29 +77,51 @@ class _PreviewCache:
         self._visible = visible
         self._trim()
 
-    def store(self, row: _RowMeta, pm: QPixmap, ok: bool) -> None:
+    def store(self, row: _RowMeta, pm: QPixmap, ok: bool, signature: FileSignature | None) -> None:
         """Remember a completed read, sharing one placeholder for terminal failures."""
         if not ok and self._placeholder is None:
             self._placeholder = QIcon(pm)
         row.icon = QIcon(pm) if ok else self._placeholder
         row.fetched = True
-        self.preview(row)
+        self._touch(row, replace=True, signature=signature if ok else None)
+
+    def _touch(self, row: _RowMeta, *, replace: bool = False,
+               signature: FileSignature | None = None) -> None:
+        key = id(row)
+        cache = self._pinned if key in self._visible else self._recent
+        if replace:
+            cache[key] = row, signature
+        cache.move_to_end(key)
+        self._trim()
 
     def preview(self, row: _RowMeta) -> QIcon | None:
         """Refresh recency on decoration access, including an old icon during refetch."""
         if row.fetched and row.icon is None:
             row.icon = self._placeholder
-        if row.icon is not None:
-            key = id(row)
-            cache = self._pinned if key in self._visible else self._recent
-            cache[key] = row
-            cache.move_to_end(key)
-            self._trim()
+            self._touch(row, replace=True)
+        elif row.icon is not None:
+            self._touch(row)
         return row.icon
+
+    def signatures(self, paths: Set[str]) -> dict[str, FileSignature | None]:
+        """Return versions of cached icons, with None for conflicting occurrences."""
+        versions: dict[str, FileSignature | None] = {}
+        for cache in (self._pinned, self._recent):
+            for row, signature in cache.values():
+                if signature is None or row.path not in paths:
+                    continue
+                previous = versions.setdefault(row.path, signature)
+                if previous is signature or previous is None:
+                    continue
+                if same_file_signature(previous, signature):
+                    versions[row.path] = displayed_signature(signature, previous)
+                else:
+                    versions[row.path] = None
+        return versions
 
     def _trim(self) -> None:
         while self._recent and len(self._recent) + len(self._pinned) > _PREVIEW_LIMIT:
-            _, row = self._recent.popitem(last=False)
+            _, (row, _) = self._recent.popitem(last=False)
             # A terminal failure stays fetched until refetch explicitly permits retries.
             if row.icon is not self._placeholder:
                 row.fetched = False
@@ -111,7 +138,7 @@ class _PreviewCache:
     def clear(self) -> None:
         """Release icons even if the deleted model's Python wrapper survives."""
         for cache in (self._recent, self._pinned):
-            for row in cache.values():
+            for row, _ in cache.values():
                 row.icon = None
             cache.clear()
         self._visible.clear()
@@ -150,6 +177,7 @@ class ImageListRowsMixin:
     def _apply_row_meta(
         self, row: _RowMeta, pm: QPixmap | None, w: int, h: int, size_kb: float,
         mtime: float, ok: bool, *, missing: bool | None = None,
+        signature: FileSignature | None = None,
     ) -> None:
         if missing is True:
             row.invalidate()
@@ -162,4 +190,4 @@ class ImageListRowsMixin:
         if ok or missing is not None:
             row.missing = False if ok else missing
         if pm is not None:
-            self._previews.store(row, pm, ok)
+            self._previews.store(row, pm, ok, signature)

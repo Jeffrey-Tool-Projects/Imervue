@@ -127,7 +127,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Renombra, convierte, exporta, añade datos de ubicación o elimina metadatos por lotes. Las fotos conservan sus valoraciones y etiquetas cuando las mueves en Imervue o se detecta un cambio de nombre.
 - Las valoraciones, los títulos, las palabras clave y las etiquetas de color se intercambian con Lightroom, Bridge, darktable y digiKam mediante XMP
 - Al eliminar un JPEG se conserva el archivo XMP que comparte con el RAW
-- Las fotos y los archivos asociados que hayan cambiado o no se puedan verificar se conservan al vaciar la lista de eliminaciones pendientes
+- Las fotos y los archivos asociados que hayan cambiado o no se puedan verificar se conservan al vaciar la lista de eliminaciones pendientes. Al pulsar Supr en la lista, Imervue también compara el archivo con su miniatura.
 
 ### Revelar sin perder el original
 

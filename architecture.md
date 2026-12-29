@@ -308,9 +308,10 @@ Each list model keeps up to 512 thumbnail icons. Visible previews stay pinned,
 even if the viewport itself exceeds this limit. The model evicts the least
 recently used offscreen icons first. Each occurrence has its own slot, so
 sorting or deleting duplicate paths preserves the other rows. Eviction keeps
-the file details and lets a later paint request a fresh thumbnail. Failed
-reads share one placeholder and wait for an explicit refresh. A model reset
-or destruction releases the cache.
+the file details and lets a later paint request a fresh thumbnail. Each icon
+keeps the file version from the worker’s initial stat until the model replaces
+or evicts it. Failed reads share one placeholder with no version. A model
+reset or destruction releases the cache.
 
 The table answers only the item roles it supports. Alignment constants are shared,
 and each cell formats just its own column. Ratings, colour labels and translated
@@ -765,9 +766,12 @@ Summaries only; `CLAUDE.md` is the source of truth.
 - All deletes batch through `Imervue/system/trash_ops.py` (CLAUDE.md "Environment Gotchas").
   A caller can supply a `system/deletion_guard.py` guard with the original file and sidecar
   observations. Before a mark, `actions/delete_observation.py` compares each preview’s
-  size, modification time and available file ID with the file at that path. While a
-  thumbnail reloads, the original pixels keep their version. A pending or failed
-  refresh does not start over with every sweep. The resulting guard follows the
+  size, modification time and available file ID with the file at that path. In
+  list view, the active table supplies versions for the selected paths from its
+  preview cache. If two rows show different versions of the same photo, the
+  guard protects that path. Opening a photo from the list gives the displayed
+  image priority again. While a thumbnail reloads, the original pixels keep
+  their version. The resulting guard follows the
   entire operation, including fallback. Workers check
   each entry again before removal or retry. Protected names are reported separately
   so they cannot become candidates for permanent deletion. The check uses filesystem

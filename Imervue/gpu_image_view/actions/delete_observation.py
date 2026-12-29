@@ -21,6 +21,7 @@ from Imervue.system.deletion_guard import (
 logger = logging.getLogger("Imervue.delete_observation")
 _SYNC_LIMIT = 8
 _WAIT_SECONDS = 30
+_CONFLICTING_PREVIEWS = object()
 
 
 def _parent(path: str) -> str:
@@ -52,6 +53,8 @@ def _matches_preview(entry: FileIdentity, signature) -> bool:
 
 
 def _read(path: str, signature, marked_ns: int | None = None) -> DeletionSnapshot | None:
+    if signature is _CONFLICTING_PREVIEWS:
+        return None
     try:
         snapshot = deletion_guard.capture(path)
     except (OSError, ValueError, RuntimeError):
@@ -200,10 +203,18 @@ def observe_delete(view, action: dict) -> None:
     action["observations"] = observe_paths(view, action.get("deleted_paths", ()))
 
 
+def _list_is_displayed(window) -> bool:
+    tabs = getattr(window, "_main_tabs", None)
+    if tabs is not None and tabs.currentIndex() != 0:
+        return False
+    stack = getattr(window, "_view_stack", None)
+    return stack is not None and stack.currentIndex() == 1
+
+
 def observe_paths(view, paths: Iterable[str]) -> dict[str, SnapshotSource]:
     """Record the entries accepted for one delete command before UI callbacks run."""
     marked_ns = time.time_ns()
-    paths = tuple(dict.fromkeys(paths))
+    paths = dict.fromkeys(paths)
     cached = getattr(view, "_tile_file_signatures", None) or {}
     # Freeze the selected versions together before the first filesystem observation.
     signatures = {path: cached[path] for path in paths if path in cached}
@@ -219,6 +230,13 @@ def observe_paths(view, paths: Iterable[str]) -> dict[str, SnapshotSource]:
         version = displayed_signature(getattr(frame, "source_signature", None), watched)
         if isinstance(version, tuple):
             signatures[shown] = version
+    window = getattr(view, "main_window", None)
+    table = getattr(window, "image_list_view", None)
+    previews = getattr(table, "preview_signatures", None)
+    if previews is not None and _list_is_displayed(window):
+        for path, version in previews(paths.keys()).items():
+            signatures[path] = version if version is not None else _CONFLICTING_PREVIEWS
+    paths = tuple(paths)
     if len(paths) <= _SYNC_LIMIT:
         return {path: _read(path, signatures.get(path)) for path in paths}
     batch = _Batch(paths, signatures, marked_ns)

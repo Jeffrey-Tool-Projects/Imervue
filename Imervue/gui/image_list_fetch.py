@@ -352,13 +352,17 @@ class ImageListFetchMixin:
         if self._busy_column is None and state and state[0] in self._METADATA_COLUMNS:
             key = self._sort_key(state[0])
         pm = self._pixmap_from_image(img) if preview else None
+        signature = None
+        if request.signals is not None and ok and not img.isNull():
+            signature = request.signals.source_signature
         reorder = False
         for index in request.indices.values():
             if not index.isValid():
                 continue
             row = self._rows[index.row()]
             previous = key(row) if key else None
-            self._apply_row_meta(row, pm, w, h, size_kb, mtime, ok, missing=missing)
+            self._apply_row_meta(row, pm, w, h, size_kb, mtime, ok, missing=missing,
+                                 signature=signature)
             if request.signals is not None and request.signals.stat_checked:
                 row.stat_failed = missing is None
             if request.demand == _Read.DIMENSIONS:
