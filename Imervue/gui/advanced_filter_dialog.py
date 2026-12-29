@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 )
 
 from Imervue.image.dimensions import image_dimensions
+from Imervue.image.file_times import local_datetime
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -74,7 +75,11 @@ def _matches_stat(stat, criteria: FilterCriteria) -> bool:
         return False
     if criteria.max_size_kb is not None and size_kb > criteria.max_size_kb:
         return False
-    mtime_dt = datetime.fromtimestamp(stat.st_mtime)
+    if criteria.after_date is None and criteria.before_date is None:
+        return True
+    mtime_dt = local_datetime(stat.st_mtime)
+    if mtime_dt is None:
+        return False
     if criteria.after_date is not None and mtime_dt < criteria.after_date:
         return False
     return not (criteria.before_date is not None and mtime_dt > criteria.before_date)

@@ -8,11 +8,11 @@ coordinates and draws nothing when its condition does not hold.
 from __future__ import annotations
 
 import os
-import time
 
 from PySide6.QtCore import QPointF, Qt
 from PySide6.QtGui import QColor, QPolygonF
 
+from Imervue.image.file_times import local_date
 from Imervue.system.ui_scale import scaled_px
 
 _VIDEO_BADGE_DISC_RGBA = (0, 0, 0, 150)
@@ -119,9 +119,10 @@ def paint_stack_badge(painter, x1, y1, count: int) -> None:
 
 def mtime_date_label(path: str) -> str:
     try:
-        return time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path)))
+        modified = local_date(os.path.getmtime(path))
     except OSError:
         return ""
+    return modified.strftime("%Y-%m-%d") if modified else ""
 
 
 def paint_date_chip(painter, x0, y0, text: str) -> None:

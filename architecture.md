@@ -241,6 +241,14 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
+File metadata keeps the raw timestamps used for ordering. The conversion helpers
+in `image/file_times.py` return an unknown local date or time if the platform
+cannot represent it. A successful stat still populates the index. Date filters
+skip photos with unknown dates, while other filters and exports can still use
+their size and dimensions. The date-only conversion avoids rounding the last
+fraction of a second into the following day. The information dialog and sidebar
+each get the file size and both timestamps from one stat.
+
 The visible columns determine what each row needs. Even a partly visible preview
 requests a thumbnail. With previews out of view, file size and modification time
 need only a stat. A visible resolution column can request the oriented dimensions

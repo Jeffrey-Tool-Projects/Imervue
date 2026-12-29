@@ -11,7 +11,6 @@ import json
 import logging
 import numbers
 import sqlite3
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -19,6 +18,7 @@ from PIL.ExifTags import TAGS
 
 from Imervue.image.exif_merge import merged_exif, read_exif
 from Imervue.image.dimensions import image_dimensions
+from Imervue.image.file_times import local_datetime
 
 logger = logging.getLogger("Imervue.library.metadata_export")
 
@@ -77,10 +77,13 @@ def _build_one(path: str) -> dict[str, Any]:
     }
     try:
         stat = p.stat()
-        rec["size_bytes"] = stat.st_size
-        rec["modified"] = datetime.fromtimestamp(stat.st_mtime).isoformat()
     except OSError:
         pass
+    else:
+        rec["size_bytes"] = stat.st_size
+        modified = local_datetime(stat.st_mtime)
+        if modified is not None:
+            rec["modified"] = modified.isoformat()
     _populate_image_fields(path, rec)
     _populate_user_fields(str(p), rec)
     return rec

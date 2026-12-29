@@ -1,8 +1,8 @@
 """Render formatted image metadata without starting eager reads."""
 
 from __future__ import annotations
-from datetime import datetime
 from pathlib import Path
+from Imervue.image.file_times import local_datetime
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 from Imervue.gui.image_list_values import _fmt_size, _format_rating, _rating_for
@@ -30,7 +30,8 @@ class ImageListDisplayMixin:
     def _mtime_value(self, row) -> str:
         if row.mtime is None:
             return ""
-        return datetime.fromtimestamp(row.mtime).strftime("%Y-%m-%d %H:%M")
+        modified = local_datetime(row.mtime)
+        return modified.strftime("%Y-%m-%d %H:%M") if modified else "—"
 
     def _display_value(self, row, col: int) -> str:
         if col == self.COL_LABEL:

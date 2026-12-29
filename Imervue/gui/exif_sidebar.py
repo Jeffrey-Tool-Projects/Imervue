@@ -20,7 +20,7 @@ from PySide6.QtWidgets import (
 
 from Imervue.image.exif_merge import get_exif_data
 from Imervue.image.exif_text import field_text
-from Imervue.image.info import get_file_times
+from Imervue.image.file_times import file_times_from_stat
 from Imervue.image.video_frames import is_video_path, probe_video_meta
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.ui_scale import scaled_px
@@ -210,7 +210,8 @@ class ExifSidebar(QWidget):
             return lines
         size_mb = round(stat.st_size / (1024 * 1024), 2)
         lines.append(f"<b>{lang.get('exif_filesize', 'Size')}:</b> {size_mb} MB")
-        ctime, mtime = (moment and moment.replace(microsecond=0) for moment in get_file_times(p))
+        ctime, mtime = (moment and moment.replace(microsecond=0)
+                        for moment in file_times_from_stat(stat))
         if ctime:
             lines.append(f"<b>{lang.get('exif_created', 'Created')}:</b> {ctime}")
         if mtime:

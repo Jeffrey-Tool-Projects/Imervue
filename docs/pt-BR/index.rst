@@ -346,6 +346,8 @@ Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimens�
 
 Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente. À medida que aparecem mais fotos na pasta, o Imervue as inclui na ordenação em andamento sem reler os dados anteriores.
 
+Um travessão (—) indica que o sistema não consegue exibir a data de modificação do arquivo. Você ainda pode ordenar pela data e hora registradas e filtrar por tamanho de arquivo ou dimensões da imagem. Os filtros de data ignoram essa foto.
+
 Para comparar as mesmas fotos em outra ordem, selecione-as e clique no cabeçalho de outra coluna. A seleção e a célula ativa acompanham as fotos mesmo quando vários arquivos têm o mesmo nome.
 
 Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la na pasta. Se o arquivo estiver ausente, indique a nova localização. Ao abrir o menu pelo teclado, a ação se aplica à linha selecionada que está em foco. A cópia dos caminhos inclui todas as linhas selecionadas na ordem em que aparecem.

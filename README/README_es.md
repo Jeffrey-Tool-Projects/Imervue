@@ -109,7 +109,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Abre el menú de la foto con el botón derecho o con Mayús + F10
 - Copia las rutas en el orden de la lista y conserva las valoraciones y notas al localizar fotos que faltan
 - La lista conserva las miniaturas recientes y solo carga las que están a la vista
-- Ordena por resolución, tamaño o fecha de modificación mientras se carga la carpeta sin perder la selección
+- Conserva la selección al ordenar por resolución, tamaño o fecha de modificación aunque falten algunas fechas
 - Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
 - La lista conserva la selección y el orden al deshacer una eliminación
 - Pulsa Esc para volver a la última foto y conservarla en pantalla cuando termine la ordenación

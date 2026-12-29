@@ -330,6 +330,8 @@ For most photos, Imervue reads the dimensions and creates the thumbnail in one p
 
 Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.
 
+A dash (—) means your system cannot display the file’s modified date. Imervue can still sort by the recorded time and filter by file size or image dimensions. Date filters skip that photo.
+
 To compare the same photos in a different order, select them and click another heading. The selection and the active cell follow the photos, even if several rows have the same filename.
 
 In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.

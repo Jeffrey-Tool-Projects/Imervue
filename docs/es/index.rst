@@ -347,6 +347,8 @@ En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para le
 
 Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
 
+Una raya (—) indica que el sistema no puede mostrar la fecha de modificación del archivo. Puedes seguir ordenando por la fecha y la hora registradas y filtrar por tamaño de archivo o dimensiones de la imagen. Los filtros de fecha omiten esa foto.
+
 Para comparar las mismas fotos en otro orden, selecciónalas y haz clic en el encabezado de otra columna. La selección y la celda activa siguen a las fotos aunque varios archivos tengan el mismo nombre.
 
 En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.

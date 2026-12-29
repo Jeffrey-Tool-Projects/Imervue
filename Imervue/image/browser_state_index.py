@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 
+from Imervue.image.file_times import local_date
+
 
 @dataclass(frozen=True)
 class ImageMeta:
@@ -138,17 +140,18 @@ class ImageMetadataIndex:
         """Return ``(metadata, cacheable)``. ``cacheable`` is False when the
         ``stat`` failed transiently, so the caller shouldn't memoise the sentinel."""
         p = Path(path)
-        cacheable = True
         try:
             st = p.stat()
-            size = st.st_size
-            mtime_ns = st.st_mtime_ns
-            mtime_date = date.fromtimestamp(st.st_mtime)
         except OSError:
             size = 0
             mtime_ns = 0
             mtime_date = None
             cacheable = False
+        else:
+            size = st.st_size
+            mtime_ns = st.st_mtime_ns
+            mtime_date = local_date(st.st_mtime)
+            cacheable = True
         width = height = None
         if size and with_dimensions:
             from Imervue.image.dimensions import image_dimensions

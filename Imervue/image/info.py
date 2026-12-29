@@ -11,6 +11,7 @@ from Imervue.gpu_image_view.images.image_loader import load_image_file
 from Imervue.image.dimensions import image_dimensions
 from Imervue.image.exif_merge import get_exif_data
 from Imervue.image.exif_text import field_text
+from Imervue.image.file_times import file_times_from_stat
 from Imervue.multi_language.language_wrapper import language_wrapper
 
 if TYPE_CHECKING:
@@ -55,9 +56,7 @@ def build_image_info(main_gui: GPUImageView, path: Path) -> dict[str, Any]:
         info["file_size_mb"] = round(stat.st_size / (1024 * 1024), 2)
 
         # ===== 檔案時間 =====
-        ctime, mtime = get_file_times(path)
-        info["created_time"] = ctime
-        info["modified_time"] = mtime
+        info["created_time"], info["modified_time"] = file_times_from_stat(stat)
 
         # ===== 讀取真實尺寸 =====
         # Read the true dimensions from the header (cheap, no full decode), NOT
@@ -113,9 +112,9 @@ def show_image_info_dialog(main_gui: GPUImageView, info: dict[str, Any]):
             lang.get("image_info_file_size").format(
                 file_size_mb=info["file_size_mb"]) +
             lang.get("image_info_file_created_time").format(
-                created_time=info["created_time"]) +
+                created_time=info["created_time"] or "—") +
             lang.get("image_info_file_modified_time").format(
-                modified_time=info["modified_time"]) +
+                modified_time=info["modified_time"] or "—") +
             "\n====== EXIF ======\n"
             f"{info['exif_text']}"
     )
@@ -129,18 +128,9 @@ def show_image_info_dialog(main_gui: GPUImageView, info: dict[str, Any]):
 # 檔案時間
 # ==========================================================
 
-def get_file_times(path: Path):
-    stat = path.stat()
-
-    mtime = datetime.fromtimestamp(stat.st_mtime)
-
-    try:
-        ctime = datetime.fromtimestamp(stat.st_ctime)
-    except (OSError, OverflowError, ValueError):
-        # Out-of-range or platform-rejected timestamp.
-        ctime = None
-
-    return ctime, mtime
+def get_file_times(path: Path) -> tuple[datetime | None, datetime | None]:
+    """Return local creation and modification times, propagating stat failures."""
+    return file_times_from_stat(path.stat())
 
 
 # ==========================================================

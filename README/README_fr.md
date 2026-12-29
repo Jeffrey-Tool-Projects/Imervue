@@ -109,7 +109,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Menu de la photo accessible par clic droit ou avec Maj + F10
 - Copiez les chemins dans l’ordre de la liste et conservez les notes et commentaires en retrouvant les photos manquantes
 - La liste garde en mémoire les dernières vignettes affichées et ne charge que les vignettes visibles
-- Gardez votre sélection en triant par résolution, taille ou date de modification pendant la lecture du dossier
+- Conservez votre sélection en triant par résolution, taille ou date de modification, même si certaines dates sont indisponibles
 - Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
 - La liste conserve la sélection et le tri quand vous annulez une suppression
 - Appuyez sur Échap pour retrouver la dernière photo consultée et la garder à l’écran à la fin du tri
