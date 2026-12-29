@@ -22,7 +22,7 @@ import uuid
 from collections.abc import Callable, Iterator
 from concurrent.futures import CancelledError
 from contextlib import contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from threading import Event
 
@@ -382,6 +382,20 @@ class FfmpegExportWorker(_FfmpegWorker):
         return tail or f"ffmpeg exited with {code}"
 
 
+@dataclass(slots=True)
+class _FrameReport:
+    pending: int | None = None
+    final: int | None = None
+
+    def consume(self, line: str) -> None:
+        if line.startswith("frame="):
+            match = _FRAME_COUNT.fullmatch(line)
+            self.pending = int(match[1]) if match else None
+        elif line.startswith("progress="):
+            self.final = self.pending if line == "progress=end" else None
+            self.pending = None
+
+
 class ExportWorker(FfmpegExportWorker):
     """Export the Video Edit tab's segments."""
 
@@ -428,22 +442,14 @@ class ExportWorker(FfmpegExportWorker):
     def _run_export(self, command: list[str]) -> str | None:
         """A successful encode can still lack pictures when a cut precedes the first frame."""
         duration_s = output_duration_s(self._segments, self._settings.speed)
-        final_frames: int | None = None
+        report = _FrameReport()
 
         def follow_progress(proc: subprocess.Popen) -> None:
-            nonlocal final_frames
-            frames = None
             for raw_line in proc.stdout:
                 if self._cancel_requested():
                     return
                 line = raw_line.strip()
-                if line.startswith("frame="):
-                    match = _FRAME_COUNT.fullmatch(line)
-                    frames = int(match[1]) if match else None
-                elif line.startswith("progress="):
-                    # Only trust a count in the final report, never an earlier sample.
-                    final_frames = frames if line == "progress=end" else None
-                    frames = None
+                report.consume(line)
                 fraction = progress_fraction(line, duration_s)
                 if fraction is not None:
                     self._report(fraction)
@@ -451,6 +457,7 @@ class ExportWorker(FfmpegExportWorker):
         error = self._run_ffmpeg(command, follow_progress, stdout=subprocess.PIPE,
                                  stdin=subprocess.DEVNULL, text=True, encoding="utf-8",
                                  errors="replace")
+        final_frames = report.final
         if error is not None or final_frames is None:
             return error
         expected = expected_frame_count(self._segments, self._settings, self._probe.fps)

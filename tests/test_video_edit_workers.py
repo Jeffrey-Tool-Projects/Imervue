@@ -863,6 +863,8 @@ def test_only_a_short_final_frame_count_blocks_replacement(
     (["frame=-1", "progress=end"], 25),
     (["frame=0", "progress=end"], 0),
     ([], 25),
+    (["frame=0", "progress=end", "progress=end"], 25),
+    (["frame=0", "progress=end", "frame=25", "progress=end"], 25),
 ])
 def test_missing_or_unusable_frame_counts_allow_an_otherwise_successful_export(
         qapp, tmp_path, monkeypatch, lines, fps):
@@ -875,6 +877,26 @@ def test_missing_or_unusable_frame_counts_allow_an_otherwise_successful_export(
     _mock_export_progress(monkeypatch, lines)
     worker.run()
     assert done == [(True, str(output))] and output.read_bytes() == b"new"
+
+
+def test_encoder_error_takes_priority_over_a_short_final_report(qapp, tmp_path, monkeypatch):
+    def launch(command, *, stderr, **_options):
+        Path(command[-1]).write_bytes(b"partial")
+        stderr.write(b"encoder failed")
+        return nullcontext(SimpleNamespace(stdout=["frame=24", "progress=end"],
+                                           poll=lambda: 1, wait=lambda: 1))
+
+    monkeypatch.setattr(vw, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(vw.subprocess, "Popen", launch)
+    output = tmp_path / "out.mp4"
+    output.write_bytes(b"original")
+    worker = vw.ExportWorker("in.mp4", str(output), (Segment(0, 1000),),
+                             VideoExportSettings(), _AV)
+    done = _collect(worker.done)
+    worker.run()
+    assert done == [(False, "encoder failed")]
+    assert worker.job_state.snapshot().items[0].error == "encoder failed"
+    assert output.read_bytes() == b"original" and list(tmp_path.iterdir()) == [output]
 
 
 def test_cancellation_on_the_last_report_takes_priority_over_missing_frames(

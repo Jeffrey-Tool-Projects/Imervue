@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-43 | 2026-12-29 | Track the final frame count for each video export | #video #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-42 | 2026-12-29 | Confirm preset replacement and recover a missing preset during import | #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-41 | 2026-12-29 | Apply a preset to a batch of photos as they arrive | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-40 | 2026-12-29 | Show saved adjustments when you browse back to an edited photo | #viewer #done | [2026-12-b](2026-12-b.md) |
