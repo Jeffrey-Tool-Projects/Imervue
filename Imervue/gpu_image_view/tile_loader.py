@@ -302,7 +302,10 @@ def ensure_filmstrip_thumbnail(view: GPUImageView, path: str) -> None:
         return
     view._filmstrip_pending.add(path)
     if queue is not None:
-        queue.request(path, filmstrip=True)
+        # A reused name can still occupy a slot after its old result was retired.
+        running = queue.active.get(path)
+        replay = running is not None and _tile_requests(view).get(path) is not running
+        queue.request(path, filmstrip=True, replay=replay)
         pump_thumbnail_workers(view)
         return
     worker = LoadThumbnailWorker(path, view.thumbnail_size, view._load_generation)

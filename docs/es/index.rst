@@ -352,6 +352,8 @@ En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para le
 
 Si restauras una foto o la sobrescribes en otra aplicación, Imervue actualiza el mosaico y la tira de imágenes al detectar el cambio. Una vista previa anterior o un reintento tardío ya no reemplaza la miniatura nueva.
 
+Si cambias de filtro, las fotos que siguen visibles conservan sus miniaturas y su selección. Si Imervue reconoce un cambio de nombre, el foco y la selección siguen a la foto mientras cumpla el filtro. Cuando otra foto reutiliza un nombre, Imervue descarta la vista previa anterior y las cargas pendientes de ese nombre.
+
 Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
 
 Una raya (—) indica que el sistema no puede mostrar la fecha de modificación del archivo. Puedes seguir ordenando por la fecha y la hora registradas y filtrar por tamaño de archivo o dimensiones de la imagen. Los filtros de fecha omiten esa foto.

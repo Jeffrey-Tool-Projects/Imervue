@@ -403,6 +403,15 @@ folder-icon queries before enumeration to reduce competing disk work.
    older requests, including pending retries at 200 and 400 ms. Each decode
    captures the file size and modification time before reading pixels. Original-size
    previews also use that version check, even though they skip the thumbnail disk cache.
+   The folder refresh compares paths once, then passes the verified renames to
+   both the metadata index and the viewer. Filter changes pass an empty mapping.
+   Only callers that omit the mapping use the older signature comparison.
+   A confirmed rename carries zoom and pan to the new path. The file watcher
+   keeps its original signature so a later edit still triggers a reload.
+   Previews and selection move only between visible rows. Departed paths and
+   both ends of a rename lose their outstanding requests. If a filmstrip
+   request still owns a worker slot, its replacement waits for that slot to
+   clear and ignores any pixels from the old request.
    When a folder scan appends a batch, the queue checks the indexed prefix and adds
    only new positions. A single deletion from a verified list of unique photos
    records the gap in `ThumbnailPositions`. A lookup subtracts earlier gaps from

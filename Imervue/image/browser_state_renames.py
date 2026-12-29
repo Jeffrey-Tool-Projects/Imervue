@@ -11,15 +11,27 @@ _Signature = tuple[int, int, str, tuple[int, int] | None]
 def detect_renamed_paths(old_paths: Iterable[str], new_paths: Iterable[str],
                          index: ImageMetadataIndex | None = None) -> dict[str, str]:
     """Follow unambiguous same-file renames in destination listing order."""
+    renames, _ = folder_path_changes(old_paths, new_paths, index)
+    return renames
+
+
+def folder_path_changes(old_paths: Iterable[str], new_paths: Iterable[str],
+                        index: ImageMetadataIndex | None = None) -> tuple[dict[str, str], set[str]]:
+    """Return verified renames and the paths that disappeared without a match."""
     before, after = dict.fromkeys(old_paths), dict.fromkeys(new_paths)
-    if before.keys() <= after.keys() or after.keys() <= before.keys():
-        return {}
-    old = _unique_paths((p for p in before if p not in after), index, old=True)
+    if before.keys() <= after.keys():
+        return {}, set()
+    removed = before.keys() - after.keys()
+    if after.keys() <= before.keys():
+        return {}, removed
+    old = _unique_paths(removed, index, old=True)
     if not old:
-        return {}
+        return {}, removed
     new = _unique_paths((p for p in after if p not in before), index, old=False)
-    return {source: target for key, target in new.items()
-            if target is not None and (source := old.get(key)) is not None}
+    renames = {source: target for key, target in new.items()
+               if target is not None and (source := old.get(key)) is not None}
+    removed.difference_update(renames)
+    return renames, removed
 
 
 def _unique_paths(paths: Iterable[str], index: ImageMetadataIndex | None,
@@ -75,18 +87,23 @@ def migrate_view_path_state(view, mapping: dict[str, str]) -> None:
         "tile_cache",
         "tile_errors",
         "_tile_load_times",
+        "_tile_file_signatures",
         "_filmstrip_thumb_cache",
         "tile_textures",
         "_tile_tex_sizes",
         "_view_memory",
     )
+    # A running decode still reports the original path. Its replacement needs a fresh request.
+    pending = getattr(view, "_filmstrip_pending", None)
+    if isinstance(pending, set):
+        pending.difference_update(mapping)
     for old, new in mapping.items():
         for attr in attrs:
             data = getattr(view, attr, None)
             if isinstance(data, dict) and old in data and new not in data:
                 data[new] = data.pop(old)
         for attr in (
-            "offline_paths", "_tile_error_toasted", "_filmstrip_pending", "selected_tiles",
+            "offline_paths", "_tile_error_toasted", "selected_tiles",
         ):
             data = getattr(view, attr, None)
             if isinstance(data, set) and old in data:

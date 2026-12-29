@@ -315,7 +315,7 @@ def test_wall_filter_runs_once_for_a_batch_and_keeps_non_matches_hidden(dialog, 
     viewer._current_path = lambda: None
     viewer.model.set_images([])
     viewer._unfiltered_images = _paths("ace")
-    sync = Mock(side_effect=lambda v, paths: v.model.set_images(paths))
+    sync = Mock(side_effect=lambda v, paths, *, rename_map: v.model.set_images(paths))
     monkeypatch.setattr(tile_loader, "sync_tile_grid_incremental", sync)
     _restore(dialog, "bd")
     assert viewer.model.images == _paths("b")

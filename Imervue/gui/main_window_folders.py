@@ -16,7 +16,8 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QRunnable, QThreadPool, Qt, Signal
 
 from Imervue.system.qt_timers import call_later
-from Imervue.image.browser_state import detect_renamed_paths, filter_paths, migrate_view_path_state
+from Imervue.image.browser_state import filter_paths
+from Imervue.image.browser_state_renames import folder_path_changes
 from Imervue.system.file_transfer import follow_saved_data
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.user_settings.user_setting_dict import schedule_save, user_setting_dict
@@ -306,9 +307,11 @@ class MainWindowFoldersMixin:
             new_images = [p for p in new_images if p not in pending]
         old_images = list(viewer.model.images)
         old_full = list(getattr(viewer, "_unfiltered_images", None) or old_images)
-        rename_map = detect_renamed_paths(old_full, new_images, self._image_metadata_index)
+        rename_map, removed = folder_path_changes(old_full, new_images, self._image_metadata_index)
+        if removed or rename_map:
+            from Imervue.gpu_image_view.tile_loader_sync import retire_folder_paths
+            retire_folder_paths(viewer, removed, rename_map)
         if rename_map:
-            migrate_view_path_state(viewer, rename_map)
             for old, new in rename_map.items():
                 self._image_metadata_index.move(old, new)
             # A rename made outside Imervue: the rating, tags and library notes
@@ -350,9 +353,18 @@ class MainWindowFoldersMixin:
 
         if viewer.tile_grid_mode:
             from Imervue.gpu_image_view.tile_loader import sync_tile_grid_incremental
-            sync_tile_grid_incremental(viewer, filtered_images)
+            sync_tile_grid_incremental(viewer, filtered_images, rename_map=rename_map)
             return
 
+        if rename_map:
+            from Imervue.gpu_image_view.tile_loader_sync import carry_renamed_tiles
+            carry_renamed_tiles(viewer, rename_map, set(old_images), set(filtered_images))
+            displayed = getattr(viewer, "_deep_zoom_path", None)
+            if displayed in rename_map and not loading_path:
+                viewer._deep_zoom_path = rename_map[displayed]
+                watch = getattr(viewer, "_shown_file_watch", None)
+                if watch is not None:
+                    watch.rename(displayed, viewer._deep_zoom_path)
         self._reconcile_deep_zoom_onto_list(filtered_images, current_path, old_index)
 
     def _reconcile_deep_zoom_onto_list(self, filtered: list[str],
@@ -365,15 +377,23 @@ class MainWindowFoldersMixin:
         ``current`` is the path that should stay shown (the loading target when a
         load is in flight, else the displayed image).
         """
+        from Imervue.gpu_image_view.view_state import resolve_loaded_index
         viewer = self.viewer
         viewer.model.set_images(filtered)
         active_deep_zoom = (
             viewer.deep_zoom is not None
             or bool(getattr(viewer, "_deep_zoom_loading", None))
         )
-        if current in filtered:
-            viewer.current_index = filtered.index(current)
+        index = resolve_loaded_index(filtered, old_index, current) if current else None
+        if index is not None:
+            viewer.current_index = index
             self.refresh_list_view()
+            loading = getattr(viewer, "_deep_zoom_loading", None)
+            if loading and loading != current:
+                # A renamed load can no longer receive the original worker's result.
+                viewer._deep_zoom_path = None
+                viewer.load_deep_zoom_image(current)
+                return
             # Same image, but the list length may have crossed the filmstrip
             # threshold (1 <-> many), changing the reserved bottom band the fit
             # letterboxes above. Re-fit so it doesn't stay the wrong size with the

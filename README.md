@@ -110,7 +110,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Copy paths in list order. Retry a failed photo even after its thumbnail appears.
 - Keep ratings and notes when relinking photos or removing them from view
 - Browse file details without loading offscreen thumbnails, then scroll back to recent previews
-- Refresh the thumbnail wall and filmstrip when a photo changes
+- Keep the correct thumbnails and selections when filtering or renaming photos
 - Keep your selection when sorting by resolution, file size or modified date, even if some dates are unavailable
 - Review ratings and colour labels as you scroll. Edits update the sort order.
 - Keep your selection and sort order when you undo a deletion in list view

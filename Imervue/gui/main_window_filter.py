@@ -147,8 +147,7 @@ class MainWindowFilterMixin:
         self._update_filter_results(base, filtered)
         if viewer.tile_grid_mode:
             from Imervue.gpu_image_view.tile_loader import sync_tile_grid_incremental
-            sync_tile_grid_incremental(viewer, filtered)
-            viewer.current_index = filtered.index(current) if current in filtered else 0
+            sync_tile_grid_incremental(viewer, filtered, rename_map={})
             self.refresh_list_view()
             viewer.update()
             return

@@ -66,6 +66,11 @@ class ShownFileWatch(QObject):
         else:
             self._poll.start()
 
+    def rename(self, old: str, new: str) -> None:
+        """Retarget a verified rename without resetting the loaded version or poll."""
+        if self._path == old:
+            self._path = new
+
     def _tick(self) -> None:
         path = self._path
         if path is None:
