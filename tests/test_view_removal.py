@@ -7,7 +7,8 @@ from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
-from PySide6.QtCore import QItemSelectionModel, Qt
+from PySide6.QtCore import QItemSelectionModel, QPersistentModelIndex, Qt
+from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QWidget
 
 from Imervue.gpu_image_view import tile_loader
@@ -446,7 +447,7 @@ def test_error_alone_identifies_the_last_photo_even_when_the_cursor_moved(window
 
 
 @pytest.mark.parametrize("entry", ["batch", "panel"])
-def test_only_removed_paths_leave_caches_queue_and_panel(window, entry, monkeypatch):
+def test_only_removed_paths_leave_caches_queue_and_panel(window, entry):
     a, b, c, bad = window.a, window.b, window.c, window.bad
     window.show_rows([bad, a, c], 1, base=[bad, a, b, c], query="png")
     view = window.viewer
@@ -457,6 +458,8 @@ def test_only_removed_paths_leave_caches_queue_and_panel(window, entry, monkeypa
         Path(b).unlink()
     panel = window.image_issue_panel
     panel.add_issue(c, "busy")
+    model = panel._list.model()
+    survivor = QPersistentModelIndex(model.index(0, 0))
     panel.add_issue(bad, "missing")
     panel.add_issue(b, "broken")
     paths = {bad, a, b, c}
@@ -473,8 +476,7 @@ def test_only_removed_paths_leave_caches_queue_and_panel(window, entry, monkeypa
     removed_worker = view._prefetch.workers[b] = Mock(path=b)
     live_worker = view._prefetch.workers[c] = Mock(path=c)
     view._on_prefetch_loaded = Mock()
-    refresh = Mock(wraps=panel._refresh)
-    monkeypatch.setattr(panel, "_refresh", refresh)
+    resets, inserts = QSignalSpy(model.modelReset), QSignalSpy(model.rowsInserted)
 
     window.remove(entry, bad, b)
 
@@ -493,7 +495,8 @@ def test_only_removed_paths_leave_caches_queue_and_panel(window, entry, monkeypa
     view._prefetch._on_completed(removed_worker, object(), "")
     view._on_prefetch_loaded.assert_not_called()
     assert panel.issue_count() == 1 and panel._list.item(0).toolTip() == c
-    refresh.assert_called_once()
+    assert survivor == model.index(0, 0) and survivor.data(Qt.ItemDataRole.UserRole) == c
+    assert resets.count() == inserts.count() == 0
     if entry == "panel":
         assert Path(b).read_bytes() == original
 

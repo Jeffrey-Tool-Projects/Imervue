@@ -7,7 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QEvent, QItemSelectionModel, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QItemSelectionModel, QPersistentModelIndex, Qt
+from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QFileDialog, QMenu, QPushButton, QWidget
 from shiboken6 import isValid
 
@@ -332,7 +333,7 @@ def test_unlisted_target_keeps_data_saved_with_native_separators(window):
     assert image_index.get_note(new) == "already saved"
 
 
-def test_relinking_many_issues_rebuilds_the_panel_once(window):
+def test_relinking_many_issues_keeps_the_unresolved_row(window):
     panel = ImageIssuePanel(None)
     window.image_issue_panel = panel
     mapping = {str(Path(window.folder) / "gone" / Path(new).name): new
@@ -342,14 +343,17 @@ def test_relinking_many_issues_rebuilds_the_panel_once(window):
         for path in mapping:
             panel.add_issue(path, "missing")
         panel.add_issue(window.new, "failed to decode")
-        resets = []
-        panel._list.model().modelReset.connect(lambda: resets.append(True))
+        model = panel._list.model()
+        row = next(i for i in range(model.rowCount()) if panel._list.item(i).toolTip() == window.new)
+        survivor = QPersistentModelIndex(model.index(row, 0))
+        resets, inserts = QSignalSpy(model.modelReset), QSignalSpy(model.rowsInserted)
 
         window._apply_missing_replacements(mapping)
 
         assert panel.issue_count() == panel._list.count() == 1
         assert panel._list.item(0).toolTip() == window.new
-        assert len(resets) == 1
+        assert survivor == model.index(0, 0) and survivor.data(Qt.ItemDataRole.UserRole) == window.new
+        assert resets.count() == inserts.count() == 0
     finally:
         panel.deleteLater()
 

@@ -1,6 +1,7 @@
 """Central image load issue panel."""
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections.abc import Iterable
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -22,6 +23,7 @@ from Imervue.gui.file_filters import viewer_filter
 from Imervue.gui.image_view_removal import remove_from_view
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_manager import reveal_or_warn
+from Imervue.system.qt_timers import call_later
 
 if TYPE_CHECKING:
     from Imervue.Imervue_main_window import ImervueMainWindow
@@ -34,6 +36,9 @@ class ImageIssuePanel(QWidget):
         super().__init__(ui)
         self._ui = ui
         self._issues: dict[str, str] = {}
+        self._items: dict[str, QListWidgetItem] = {}
+        self._sort_keys: list[str] = []
+        self._pending_top: int | None = None
         lang = language_wrapper.language_word_dict
 
         layout = QVBoxLayout(self)
@@ -45,6 +50,7 @@ class ImageIssuePanel(QWidget):
 
         self._list = QListWidget()
         self._list.setSelectionMode(QListWidget.SelectionMode.ExtendedSelection)
+        self._list.setVerticalScrollMode(QListWidget.ScrollMode.ScrollPerItem)
         layout.addWidget(self._list, stretch=1)
 
         row = QHBoxLayout()
@@ -61,10 +67,26 @@ class ImageIssuePanel(QWidget):
         layout.addLayout(row)
 
     def add_issue(self, path: str, message: str) -> None:
+        """Show a new failure or update just its message without disturbing the selection."""
         if not path:
             return
-        self._issues[path] = message or "Load failed"
-        self._refresh()
+        message = message or "Load failed"
+        if self._issues.get(path) != message:
+            self._issues[path] = message
+            name = Path(path).name
+            text = f"{name} - {message}"
+            if path in self._items:
+                self._items[path].setText(text)
+            else:
+                item = QListWidgetItem(text)
+                item.setToolTip(path)
+                item.setData(Qt.ItemDataRole.UserRole, path)
+                self._items[path] = item
+                key = name.lower()
+                row = bisect_right(self._sort_keys, key)
+                self._sort_keys.insert(row, key)
+                self._shift_top(row, 1)
+                self._list.insertItem(row, item)
         dock = getattr(self._ui, "_image_issue_dock", None)
         if dock is not None:
             dock.show()
@@ -73,18 +95,60 @@ class ImageIssuePanel(QWidget):
         self.clear_issues((path,))
 
     def clear_issues(self, paths: Iterable[str]) -> None:
-        """Remove resolved issues and rebuild the list at most once per batch."""
-        previous = len(self._issues)
-        for path in paths:
-            self._issues.pop(path, None)
-        if len(self._issues) != previous:
-            self._refresh()
+        """Drop only resolved rows, in reverse order so the earlier rows stay valid."""
+        resolved = {path for path in paths if path in self._items}
+        if not resolved:
+            return
+        if self._list.currentIndex().data(Qt.ItemDataRole.UserRole) in resolved:
+            # Otherwise Qt can make an unrelated neighbour the new action target.
+            self._list.selectionModel().clearCurrentIndex()
+        if len(resolved) == len(self._items):
+            self._pending_top = None
+            self._issues.clear()
+            self._items.clear()
+            self._sort_keys.clear()
+            self._list.model().removeRows(0, len(resolved))
+            return
+        rows = sorted((self._list.row(self._items[path]), path) for path in resolved)
+        while rows:
+            start = stop = rows[-1][0] + 1
+            while rows and rows[-1][0] == start - 1:
+                start, path = rows.pop()
+                del self._issues[path]
+                del self._items[path]
+            self._shift_top(start, start - stop)
+            del self._sort_keys[start:stop]
+            self._list.model().removeRows(start, stop - start)
+
+    def _shift_top(self, row: int, delta: int) -> None:
+        """Keep the same top item through a burst without forcing layout for every row."""
+        if not self._list.isVisible():
+            return
+        top = self._pending_top
+        if top is None:
+            top = self._list.verticalScrollBar().value()
+            if not top and not self._list.selectionModel().hasSelection():
+                return
+        if row > top or (row == top and delta < 0):
+            return
+        if self._pending_top is None:
+            call_later(0, self, lambda: self._restore_top(top))
+        self._pending_top = max(row, top + delta)
+
+    def _restore_top(self, original: int) -> None:
+        top, self._pending_top = self._pending_top, None
+        if top is not None and self._list.verticalScrollBar().value() == original:
+            index = self._list.model().index(top, 0)
+            self._list.scrollTo(index, QListWidget.ScrollHint.PositionAtTop)
 
     def issue_count(self) -> int:
         return len(self._issues)
 
     def selected_paths(self) -> list[str]:
-        return [item.data(Qt.ItemDataRole.UserRole) for item in self._list.selectedItems()]
+        """Return paths in display order even when Qt splits or reorders selection ranges."""
+        selected = self._list.selectionModel().selectedIndexes()
+        selected.sort(key=lambda index: index.row())
+        return [index.data(Qt.ItemDataRole.UserRole) for index in selected]
 
     def retry_selected(self) -> None:
         viewer = self._ui.viewer
@@ -112,6 +176,12 @@ class ImageIssuePanel(QWidget):
             return
         old_path = paths[0]
         issue = self._issues[old_path]
+        item = self._items[old_path]
+
+        def unchanged() -> bool:
+            return (isValid(self) and self._items.get(old_path) is item
+                    and self._issues.get(old_path) == issue)
+
         lang = language_wrapper.language_word_dict
         new_path, _ = QFileDialog.getOpenFileName(
             self,
@@ -119,22 +189,8 @@ class ImageIssuePanel(QWidget):
             str(Path(old_path).parent),
             viewer_filter(),
         )
-        if not new_path or not isValid(self) or not isValid(self._ui):
-            return
-        if self._issues.get(old_path) != issue:
+        if not new_path or not unchanged() or not isValid(self._ui):
             return
         apply = getattr(self._ui, "_apply_missing_replacements", None)
-        if (apply is not None and apply({old_path: new_path})
-                and isValid(self) and self._issues.get(old_path) == issue):
+        if apply is not None and apply({old_path: new_path}) and unchanged():
             self.clear_issue(old_path)
-
-    def _refresh(self) -> None:
-        self._list.clear()
-        for path, message in sorted(
-            self._issues.items(),
-            key=lambda item: Path(item[0]).name.lower(),
-        ):
-            item = QListWidgetItem(f"{Path(path).name} - {message}")
-            item.setToolTip(path)
-            item.setData(Qt.ItemDataRole.UserRole, path)
-            self._list.addItem(item)

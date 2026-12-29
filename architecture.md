@@ -307,6 +307,13 @@ keyboard focus. Copy Path expands the full-row ranges in display order. Relocati
 one row through the menu and the file dialog with a persistent index. Both the table and
 the viewer must still contain the old path. Only a confirmed missing file can be relinked.
 
+`gui/image_issue_panel.py` keeps one list item per path and inserts each new
+failure after existing entries with the same lowercase filename. Updating a
+message preserves the item, selection and focus. Single-photo actions use the
+first selected row in visual order, even when Qt splits a selection range.
+A relocation dialog checks the original item and message before applying a
+change. A path can disappear and fail again while the dialog is open.
+
 `gui/image_view_removal.py` handles both explicit removals from the image issues
 panel and confirmed absences in the batch menu. The batch checks each distinct
 path once for removal. Pending deletions stay under the undo stack's control.

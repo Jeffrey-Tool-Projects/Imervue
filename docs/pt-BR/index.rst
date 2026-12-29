@@ -356,7 +356,7 @@ Se o novo arquivo já estiver na lista, ele manterá a linha, a avaliação e as
 
 No painel de miniaturas ou na visualização ampliada, clique com o botão direito na foto ausente e indique a nova localização. O arquivo será aberto mesmo que o filtro atual o oculte. Se o carregamento falhar, pressione ``Esc`` para voltar e interromper as tentativas automáticas. Você ainda poderá tentar de novo no painel de problemas de carregamento.
 
-Você pode retirar as fotos ausentes da visualização ou selecionar itens no painel de problemas de carregamento e removê-los. Os arquivos, as avaliações e as anotações são preservados. Se você retirar a foto aberta, o Imervue abrirá uma foto vizinha nos resultados atuais. Se a visualização ficar vazia, você voltará ao painel de miniaturas.
+Você pode retirar as fotos ausentes da visualização ou selecionar itens no painel de problemas de carregamento e removê-los. Os arquivos, as avaliações e as anotações são preservados. Se você retirar a foto aberta, o Imervue abrirá uma foto vizinha nos resultados atuais. Se a visualização ficar vazia, você voltará ao painel de miniaturas. Quando surgem novos erros no painel, as outras fotos continuam selecionadas. Para mostrar o local do arquivo ou vincular a foto novamente, o Imervue usa a primeira linha selecionada de cima para baixo.
 
 ``Delete`` remove as linhas selecionadas e ``Ctrl + Z`` as traz de volta, e as teclas de avaliação (``1`` – ``5``), favorito (``0``), seleção (``P`` / ``Shift + X`` / ``U``) e cor (``F1`` – ``F5``) as marcam, como na grade. Seus atalhos têm prioridade sobre as teclas de cor padrão. Manter uma tecla de marcação ou ``Delete`` pressionada executa a ação uma única vez.
 

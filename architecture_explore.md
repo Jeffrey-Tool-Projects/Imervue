@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,048 | 202,257 |
+| `tests/` | 1,048 | 202,495 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 284 | 46,668 |
+| `Imervue/gui/` | 284 | 46,724 |
 | `Imervue/image/` | 156 | 16,639 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,746 |
 | `Imervue/multi_language/` | 9 | 18,558 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,197** | **404,648** |
+| **總計** | **2,197** | **404,942** |
 
-其中 `Imervue/` 套件本身 1035 檔 / 181,235 行。
+其中 `Imervue/` 套件本身 1035 檔 / 181,291 行。
 
-測試碼與產品碼比約 **1.02 : 1**（202,257 vs 198,441 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.02 : 1**（202,495 vs 198,497 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -663,7 +663,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-284 個檔、46,668 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+284 個檔、46,724 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -783,7 +783,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `pending_commit.py` | 230 | `PendingCommit` 在移往系統回收筒、確認與後續永久刪除期間保留原始動作與同一份 `DeletionGuard`。完成後移除成功的路徑，依目前篩選還原保留的照片並重算其他待刪位置。關閉視窗時等待背景工作，結算一次。與檔案樹共用 `start_delete_worker`，`join_without_delivery` 在檔案樹關閉時停用已排程的回呼 |
 | `trash_failure_notice.py` | 133 | `offer_permanent_delete` 與 `offer_permanent_delete_async` 在系統回收筒拒收時列出所有不同路徑，預設保留。確認後重新核對檔案，略過已變更或無法確認的項目。資料夾包含其內容，檔案包含對應的附屬檔案。`commit_pending_in_background` 與 `finish_pending_commit` 分別由 File 選單與關閉視窗呼叫 |
 | `hover_preview.py` | 298 | 縮圖懸停放大彈窗（在執行緒池解碼 `_DecodeJob`，快取 16 張、游標離開後的結果丟棄；`hover_preview_settings` 開關與延遲；預覽依 EXIF 轉正，標題列顯示圖片本身尺寸） |
-| `image_issue_panel.py` | 140 | 圖片載入問題面板。批次移除已處理的項目，重新定位時確認視窗與照片仍有效。 |
+| `image_issue_panel.py` | 196 | 圖片載入問題面板。依檔名排序，逐列更新錯誤，保留未受影響的選取與焦點。重新定位時檢查原始項目是否仍有效。 |
 | `image_view_removal.py` | 135 | 清單與問題面板共用檢視移除流程，保留其餘列的選取與鍵盤焦點。中止已移除照片的讀取，清理快取與重試。 |
 | `multi_monitor_window.py` | 295 | 多螢幕鏡像視窗 |
 | `commands.py` | 147 | 命令面板在選單之外的命令：`keyboard_actions`（每個 Shortcut Settings 命令一個 QAction，經 `viewer.run_shortcut_action` 執行，離開 Imervue 分頁時停用並說明原因）、`shortcut_text`／`action_shortcut_text`（列上顯示按鍵）、`english_label`（英文名稱可搜尋）、`PaletteButton`（主分頁旁開啟命令面板的按鈕）、`install_palette_shortcut`／`refresh_palette_shortcut`（視窗層級快捷鍵，Paint 分頁停用，隨 Shortcut Settings 更新） |
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,048 個 Python 檔、202,257 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,048 個 Python 檔、202,495 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

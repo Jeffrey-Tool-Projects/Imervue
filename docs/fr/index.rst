@@ -366,7 +366,7 @@ Si le nouveau fichier figure déjà dans la liste, il conserve sa ligne, sa note
 
 Dans la grille de vignettes ou en vue agrandie, faites un clic droit sur la photo manquante et indiquez son nouvel emplacement. Le fichier s’ouvre même si le filtre actif le masque. En cas d’échec, appuyez sur ``Esc`` pour revenir en arrière et arrêter les tentatives automatiques. Vous pourrez réessayer depuis le panneau des problèmes de chargement.
 
-Vous pouvez retirer les photos manquantes de la vue ou sélectionner des entrées à retirer dans le panneau des erreurs de chargement. Les fichiers, les notes et les commentaires restent intacts. Si vous retirez la photo affichée, Imervue ouvre une photo voisine parmi les résultats affichés. Si la vue est vide, vous revenez à la grille de vignettes.
+Vous pouvez retirer les photos manquantes de la vue ou sélectionner des entrées à retirer dans le panneau des erreurs de chargement. Les fichiers, les notes et les commentaires restent intacts. Si vous retirez la photo affichée, Imervue ouvre une photo voisine parmi les résultats affichés. Si la vue est vide, vous revenez à la grille de vignettes. Quand le panneau affiche de nouvelles erreurs, les autres photos restent sélectionnées. Pour afficher le dossier d’une photo ou la retrouver, Imervue utilise la première ligne sélectionnée en partant du haut.
 
 ``Delete`` retire les lignes sélectionnées et ``Ctrl + Z`` les rétablit, et les touches de note (``1`` – ``5``), de favori (``0``), de tri (``P`` / ``Shift + X`` / ``U``) et de couleur (``F1`` – ``F5``) les marquent, comme dans la grille. Vos raccourcis ont priorité sur les touches de couleur par défaut. Maintenir une touche de marquage ou ``Delete`` n’exécute l’action qu’une fois.
 
