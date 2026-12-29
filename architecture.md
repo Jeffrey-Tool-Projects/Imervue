@@ -241,7 +241,15 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
-List view admits at most eight thumbnail or presence requests to the shared Qt
+The visible columns determine what each row needs. Even a partly visible preview
+requests a thumbnail. With previews out of view, file size and modification time
+need only a stat. A visible resolution column can request the oriented dimensions
+without creating a thumbnail. The model reuses known attributes and lets an
+active sort supply its column. If a column changes during a read, the replacement
+waits until the old worker finishes. An unsuccessful detail read stays quiet on
+repaint, but a preview request or file refresh can try again.
+
+List view admits at most eight row reads to the shared Qt
 thread pool, respecting a smaller pool limit. The remaining requests wait in
 `image_list_fetch.py`. The table drops requests for rows that move out of view
 during a scroll or a layout change. Another visible occurrence can keep the read

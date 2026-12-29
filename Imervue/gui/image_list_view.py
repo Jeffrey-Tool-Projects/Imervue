@@ -195,8 +195,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         rows = self._visible_rows(first, height)
         columns = (self._model.COL_THUMB,)
         if not self._column_visible(self._model.COL_THUMB):
-            columns = tuple(c for c in self._model._METADATA_COLUMNS
-                            if c != self._model._busy_column and self._column_visible(c))
+            columns = tuple(c for c in self._model._METADATA_COLUMNS if self._column_visible(c))
         self._model._keep_visible_reads(rows, columns)
 
     def _visible_rows(self, first: int, height: int) -> range | set[int]:

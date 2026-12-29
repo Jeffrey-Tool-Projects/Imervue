@@ -24,11 +24,12 @@ class _RowMeta:
     icon: QIcon | None = None
     fetched: bool = False
     stat_failed: bool = False
+    dimensions_failed: bool = False
 
     def invalidate(self) -> None:
         """Forget the file's previous metadata but keep its thumbnail until repainted."""
         self.missing = self.width = self.height = self.size_kb = self.mtime = None
-        self.stat_failed = False
+        self.stat_failed = self.dimensions_failed = False
 
     def merge_values(self, values: _SortValues | _RowMeta) -> None:
         """Fill gaps left by the index and any thumbnail received during the scan."""
@@ -155,13 +156,10 @@ class ImageListRowsMixin:
         if ok or missing is False:
             row.size_kb = size_kb
             row.mtime = mtime
-        if ok:
+        if ok or (w and h):
             row.width = w
             row.height = h
         if ok or missing is not None:
             row.missing = False if ok else missing
-        if pm is None:
-            # An inconclusive stat stays unknown until a refresh or an explicit check.
-            row.stat_failed = missing is None
-            return
-        self._previews.store(row, pm, ok)
+        if pm is not None:
+            self._previews.store(row, pm, ok)

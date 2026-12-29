@@ -345,6 +345,8 @@ Sie können Bewertungen und Farbmarkierungen schon prüfen, während die Vorscha
 
 Die Liste zeigt zuerst die Dateinamen. Sie können direkt ans Ende eines großen Ordners scrollen, während Imervue im Hintergrund nach fehlenden Fotos sucht und Vorschaubilder lädt. Beim Scrollen oder Ordnerwechsel überspringt Imervue ausstehende Vorschaubilder, die nicht mehr sichtbar sind. Imervue behält die zuletzt angezeigten Vorschaubilder im Speicher. Wenn Sie weit zurückscrollen, lädt Imervue manche Vorschaubilder erneut. Die Dateidetails bleiben dabei sichtbar.
 
+Scrollen Sie nach rechts, bis die Vorschaubilder aus dem Blickfeld verschwinden. Dann können Sie Dateigröße und Änderungsdatum prüfen, ohne neue Vorschaubilder zu erstellen. Ist die Spalte für die Auflösung sichtbar, liest Imervue auch die Bildmaße. Scrollen Sie für die Vorschau wieder nach links.
+
 Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaubild in einem Durchgang. Beim Sortieren nach Auflösung kann es die Pixeldaten der meisten nicht animierten PNGs überspringen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 
 Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende. Fotos, die beim Einlesen des Ordners hinzukommen, werden gleich mit einsortiert. Die bereits erfassten Dateidaten bleiben dabei erhalten.

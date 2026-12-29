@@ -1,7 +1,8 @@
-"""Decode detached thumbnail images away from the GUI thread."""
+"""Read file attributes, dimensions or detached thumbnails away from the GUI thread."""
 
 from __future__ import annotations
 import os
+from enum import IntEnum
 from pathlib import Path
 from threading import Event
 from PIL import Image
@@ -20,26 +21,39 @@ from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.gui.image_list_values import _THUMB_SIZE, logger
 
 
+class _Read(IntEnum):
+    STAT = 1
+    DIMENSIONS = 2
+    PREVIEW = 3
+
+
 class _ThumbWorkerSignals(QObject):
     # path, img, w, h, size_kb, mtime, ok. Carries a QImage (safe to build on a
     # worker thread) — NOT a QPixmap, which is a QPaintDevice and undefined to
     # create off the GUI thread. The receiving slot converts it. ``ok`` means a
-    # thumbnail was decoded. A presence-only read returns just the stat below.
+    # thumbnail was decoded. Metadata reads can supply dimensions without pixels.
     done = Signal(str, QImage, int, int, float, float, bool)
     # Each runnable owns one signal object. Preserve its stat result even when
     # decoding failed, so the receiving thread needn't repeat the filesystem I/O.
     missing: bool | None = None
+    stat_checked: bool = False
 
 
 class _ThumbWorker(QRunnable):
     """Fetch file stat + a scaled thumbnail off the UI thread."""
 
-    def __init__(self, path: str, *, presence_only: bool = False):
+    def __init__(self, path: str, *, presence_only: bool = False,
+                 demand: _Read = _Read.PREVIEW, skip_stat: bool = False):
         super().__init__()
         self.path = path
-        self.presence_only = presence_only
+        self.demand = _Read.STAT if presence_only else demand
+        self.skip_stat = skip_stat
         self.cancelled = Event()
         self.signals = _ThumbWorkerSignals()
+
+    @property
+    def presence_only(self) -> bool:
+        return self.demand == _Read.STAT
 
     def run(self) -> None:
         """Send the result and schedule signal cleanup on the owning GUI thread."""
@@ -56,12 +70,17 @@ class _ThumbWorker(QRunnable):
     def _fetch(self) -> None:
         size_kb = mtime = 0.0
         try:
-            stat = os.stat(self.path)
-            self.signals.missing = False
-            size_kb = stat.st_size / 1024
-            mtime = stat.st_mtime
-            if self.presence_only or self.cancelled.is_set():
-                self.signals.done.emit(self.path, QImage(), 0, 0, size_kb, mtime, False)
+            if not self.skip_stat:
+                self.signals.stat_checked = True
+                stat = os.stat(self.path)
+                self.signals.missing = False
+                size_kb = stat.st_size / 1024
+                mtime = stat.st_mtime
+            if self.demand != _Read.PREVIEW or self.cancelled.is_set():
+                w = h = 0
+                if self.demand == _Read.DIMENSIONS and not self.cancelled.is_set():
+                    w, h = image_dimensions(self.path) or (0, 0)
+                self.signals.done.emit(self.path, QImage(), w, h, size_kb, mtime, False)
                 return
             ext = Path(self.path).suffix.lower()
             ensure_pillow_opener(ext)

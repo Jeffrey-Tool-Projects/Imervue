@@ -226,6 +226,11 @@ class ImageListSortMixin:
             for row in pending.rows:
                 if (value := by_path.get(row.path)) is not None:
                     row.merge_values(value)
+                    # The next paint must not repeat an unsuccessful scan.
+                    if previous == self.COL_RES:
+                        row.dimensions_failed = not (row.width and row.height)
+                    else:
+                        row.stat_failed = row.size_kb is None and row.missing is not True
             if pending.batch_end < len(pending.rows):
                 self._start_metadata_sort(pending.batch_end)
             else:

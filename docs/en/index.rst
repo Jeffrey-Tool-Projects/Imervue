@@ -324,6 +324,8 @@ You can check ratings and colour labels while previews are still loading.
 
 List view shows filenames first, so you can scroll to the end of a large folder while Imervue checks for missing photos and loads thumbnails in the background. When you scroll past a photo or switch folders, Imervue skips queued previews that are no longer in view. Imervue keeps recent thumbnails in memory. When you scroll back to an older photo, its thumbnail may reload while the file details stay visible.
 
+Scroll sideways until the thumbnails are out of view to check file sizes and dates without generating previews. Imervue reads image dimensions when the resolution column is visible. Scroll back to see the thumbnails.
+
 For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels. If you restore a deleted photo, a delayed thumbnail from the old row cannot replace the new one.
 
 Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.

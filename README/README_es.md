@@ -108,7 +108,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Muro de miniaturas, lista ordenable, dos imágenes lado a lado, doble página de derecha a izquierda para manga y una ventana espejo para el segundo monitor
 - Abre el menú de la foto con el botón derecho o con Mayús + F10
 - Copia las rutas en el orden de la lista y conserva las valoraciones y notas al localizar fotos que faltan
-- La vista de lista carga primero las miniaturas visibles y guarda en memoria las que acabas de ver
+- La lista conserva las miniaturas recientes y solo carga las que están a la vista
 - Ordena por resolución, tamaño o fecha de modificación mientras se carga la carpeta sin perder la selección
 - Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
 - La lista conserva la selección y el orden al deshacer una eliminación

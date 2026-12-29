@@ -74,7 +74,7 @@ def test_paint_resolves_presence_off_thread(gallery, tmp_path, monkeypatch, pump
     paths = [present, absent]
     calls = _trace_files(monkeypatch, paths)
     opened = Mock(wraps=Image.open)
-    monkeypatch.setattr(image_list_worker, "Image", SimpleNamespace(open=opened, Resampling=Image.Resampling))
+    monkeypatch.setattr(Image, "open", opened)
     try:
         table.set_paths(paths)
         table.show()

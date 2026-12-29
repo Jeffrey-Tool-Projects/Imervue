@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 from collections import OrderedDict
+from collections.abc import Iterator
 from threading import Event
 from weakref import ref
 from PySide6.QtCore import (
@@ -16,22 +17,22 @@ from PySide6.QtGui import QImage
 from shiboken6 import isValid
 
 from Imervue.gui.image_list_rows import _RowMeta
-from Imervue.gui.image_list_worker import _ThumbWorker, _ThumbWorkerSignals
+from Imervue.gui.image_list_worker import _Read, _ThumbWorker, _ThumbWorkerSignals
 from Imervue.gui.image_list_values import _MAX_THUMB_RETRIES, logger
 
 
 class _PendingRead(QObject):
     """One GUI-thread receiver per read, even if a path is removed and restored."""
 
-    def __init__(self, model, path: str, *, presence_only: bool = False):
+    def __init__(self, model, path: str, demand: _Read = _Read.PREVIEW):
         super().__init__()
         self._model = ref(model)
         self.path = path
         self.signals: _ThumbWorkerSignals | None = None
         self.cancelled: Event | None = None
         self.indices: dict[int, QPersistentModelIndex] = {}
-        self.presence_only = presence_only
-        if presence_only:
+        self.demand = demand
+        if demand == _Read.STAT:
             self._defer_presence()
 
     def cancel(self) -> None:
@@ -51,8 +52,12 @@ class _PendingRead(QObject):
 
     def _check_presence(self) -> None:
         model = self._live_model()
-        if model is not None and self.presence_only:
+        if model is not None and self.demand == _Read.STAT and self.path not in model._in_flight:
             model._start_read(self)
+
+    def rows(self, model) -> Iterator[_RowMeta]:
+        """Yield the requested occurrences still in the model after a layout change."""
+        return (model._rows[i.row()] for i in self.indices.values() if i.isValid())
 
     def needs_stat(self, model) -> bool:
         # A sort or explicit query may have supplied the answer while we waited.
@@ -62,8 +67,7 @@ class _PendingRead(QObject):
                 self._defer_presence, Qt.ConnectionType.SingleShotConnection
             )
             return False
-        if any(i.isValid() and model._rows[i.row()].missing is None
-               for i in self.indices.values()):
+        if any(model._needs_stat(row) for row in self.rows(model)):
             return True
         model._reads.pop(self.path)
         return False
@@ -95,6 +99,8 @@ class _ReadQueue:
         self.stale: set[str] = set()
         self.paused = False
         self.limit: int | None = None
+        # None keeps full previews for standalone models and visible preview columns.
+        self.details: tuple[int, ...] | None = None
 
     def forget(self, path: str) -> None:
         """Drop demand now. A submitted job still holds its slot until delivery."""
@@ -152,8 +158,8 @@ class ImageListFetchMixin:
         if changed and self._sort_state and self._sort_state[0] in self._METADATA_COLUMNS:
             self._sort_rows(self._rows, *self._sort_state)
 
-    def _row_changed(self, i: int, *, refetch: bool = False, presence_only: bool = False) -> None:
-        roles = [] if presence_only else [Qt.ItemDataRole.DecorationRole]
+    def _row_changed(self, i: int, *, refetch: bool = False, preview: bool = True) -> None:
+        roles = [Qt.ItemDataRole.DecorationRole] if preview else []
         last = self.COL_COUNT - 1
         if self._defer_presence:
             roles.extend((Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.BackgroundRole,
@@ -174,23 +180,50 @@ class ImageListFetchMixin:
             if found is None:
                 return
             index = self.index(found[0], self.COL_THUMB)
+        demand = _Read.STAT if presence_only else _Read.PREVIEW
+        if not presence_only and index.column() != self.COL_THUMB:
+            demand = self._visible_read(row)
+            if demand is None:
+                return
         request = self._reads.get(row.path)
         if request is None:
-            request = _PendingRead(self, row.path, presence_only=presence_only)
+            request = _PendingRead(self, row.path, demand)
             self._reads[row.path] = request
         # Only requested occurrences need a position. Qt also tracks them through sorts.
         if id(row) not in request.indices:
             request.indices[id(row)] = QPersistentModelIndex(index)
-        if presence_only:
+        if demand == _Read.STAT:
             return
-        if request.presence_only:
-            request.presence_only = False
-            if row.path in self._in_flight:
-                # A column became visible while a stat-only read was already running.
-                self._stale.add(row.path)
-                request.cancel()
+        if demand > request.demand:
+            self._change_read(request, demand)
         if row.path not in self._in_flight and row.path not in self._queue.waiting:
             self._start_read(request)
+
+    def _needs_stat(self, row: _RowMeta) -> bool:
+        columns = self._queue.details or ()
+        return not row.stat_failed and row.missing is not True and (
+            row.missing is None or (self.COL_SIZE in columns and row.size_kb is None)
+            or (self.COL_MTIME in columns and row.mtime is None)
+        )
+
+    def _visible_read(self, row: _RowMeta) -> _Read | None:
+        if row.fetched:
+            return None
+        columns = self._queue.details
+        if columns is None:
+            return _Read.PREVIEW
+        if (self.COL_RES in columns and self._busy_column != self.COL_RES
+                and not (row.width and row.height) and not row.dimensions_failed
+                and not row.stat_failed and row.missing is not True):
+            return _Read.DIMENSIONS
+        return _Read.STAT if self._needs_stat(row) else None
+
+    def _change_read(self, request: _PendingRead, demand: _Read) -> None:
+        request.demand = demand
+        if request.path in self._in_flight:
+            # Let the current worker drain before submitting its replacement.
+            self._stale.add(request.path)
+            request.cancel()
 
     def _start_read(self, request: _PendingRead) -> None:
         self._queue.waiting[request.path] = request
@@ -206,11 +239,18 @@ class ImageListFetchMixin:
             limit = min(limit, max(1, self._pool.maxThreadCount()))
         while queue.waiting and (limit is None or len(queue.active) < limit):
             path, request = queue.waiting.popitem(last=False)
-            if request.presence_only and not request.needs_stat(self):
+            if request.demand == _Read.DIMENSIONS and not any(
+                    self._visible_read(row) == _Read.DIMENSIONS for row in request.rows(self)):
+                request.demand = _Read.STAT
+            if request.demand == _Read.STAT and not request.needs_stat(self):
                 continue
             self._in_flight.add(path)
             queue.active.add(request)
-            worker = _ThumbWorker(path, presence_only=request.presence_only)
+            skip_stat = request.demand == _Read.DIMENSIONS and (
+                self._busy_column in (self.COL_SIZE, self.COL_MTIME)
+                or not any(self._needs_stat(row) for row in request.rows(self))
+            )
+            worker = _ThumbWorker(path, demand=request.demand, skip_stat=skip_stat)
             request.signals = worker.signals
             request.cancelled = worker.cancelled
             worker.signals.done.connect(request._receive_thumbnail)
@@ -225,30 +265,35 @@ class ImageListFetchMixin:
     def _keep_visible_reads(self, visible: range | set[int], columns: tuple[int, ...]) -> None:
         """Retain an outstanding path when another occurrence comes into view."""
         preview = self.COL_THUMB in columns
+        previous = self._queue.details
+        self._queue.details = None if preview else columns
         self._previews.set_visible((self._rows[i] for i in visible) if preview else ())
         if not self._reads:
             return
-        metadata = () if preview else tuple(map(self._sort_key, columns))
-
-        def needed(row, request):
-            if request.presence_only:
-                return row.missing is None
-            return not row.fetched and (preview or any(key(row) is None for key in metadata))
 
         lost = {}
         for path, request in tuple(self._reads.items()):
+            if request.demand == _Read.PREVIEW and previous is not None:
+                # An explicit decoration request can come from outside the viewport.
+                continue
             for key, index in tuple(request.indices.items()):
                 i = index.row()
-                if i not in visible or not needed(self._rows[i], request):
+                if i not in visible or self._visible_read(self._rows[i]) is None:
                     del request.indices[key]
             if not request.indices:
                 lost[path] = request
+            elif not preview:
+                demand = max(self._visible_read(row) for row in request.rows(self))
+                if demand < request.demand:
+                    self._change_read(request, demand)
         if not lost:
             return
         for i in visible:
             row = self._rows[i]
-            if (request := lost.get(row.path)) is not None and needed(row, request):
+            if (request := lost.get(row.path)) is not None and (demand := self._visible_read(row)):
                 request.indices[id(row)] = QPersistentModelIndex(self.index(i, self.COL_THUMB))
+                if demand < request.demand:
+                    self._change_read(request, demand)
                 del lost[row.path]
         for path in lost:
             self._queue.forget(path)
@@ -293,7 +338,8 @@ class ImageListFetchMixin:
         self._queue.active.discard(request)
         self._queue.waiting.pop(path, None)
         self._in_flight.discard(path)
-        if path in self._stale or (not request.presence_only and not ok and self._bump_retry(path)):
+        preview = request.demand == _Read.PREVIEW
+        if path in self._stale or (preview and not ok and self._bump_retry(path)):
             # Discard stale reads without charging the transient failure budget.
             self._stale.discard(path)
             self._start_read(request)
@@ -305,7 +351,7 @@ class ImageListFetchMixin:
         key = None
         if self._busy_column is None and state and state[0] in self._METADATA_COLUMNS:
             key = self._sort_key(state[0])
-        pm = None if request.presence_only else self._pixmap_from_image(img)
+        pm = self._pixmap_from_image(img) if preview else None
         reorder = False
         for index in request.indices.values():
             if not index.isValid():
@@ -313,11 +359,15 @@ class ImageListFetchMixin:
             row = self._rows[index.row()]
             previous = key(row) if key else None
             self._apply_row_meta(row, pm, w, h, size_kb, mtime, ok, missing=missing)
+            if request.signals is not None and request.signals.stat_checked:
+                row.stat_failed = missing is None
+            if request.demand == _Read.DIMENSIONS:
+                row.dimensions_failed = not (w and h)
             if key and key(row) != previous:
                 reorder = True
         for index in request.indices.values():
             if index.isValid():
-                self._row_changed(index.row(), presence_only=request.presence_only)
+                self._row_changed(index.row(), preview=preview)
         # A synchronous observer can reset the list or issue a new sort.
         if reorder and self._sort_state is state and isValid(self):
             self._order_metadata_rows(self._rows)
