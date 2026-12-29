@@ -2332,6 +2332,7 @@ chinese_word_dict = {
     "missing_batch_none": "没有可匹配的缺失文件",
     "missing_batch_removed_done": "已移除 {n} 个缺失文件",
     "missing_batch_relinked_done": "已重新链接 {n} 个缺失文件",
+    "missing_relink_failed": "无法更新图库，照片路径未更改。请重试。",
     "image_retry_load": "重试加载",
     "status_loading_full_image": "正在加载完整图像...",
     "image_issues_title": "图像加载问题",

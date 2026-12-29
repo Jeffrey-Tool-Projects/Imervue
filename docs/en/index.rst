@@ -329,7 +329,7 @@ To compare the same photos in a different order, select them and click another h
 
 In list view, right-click the photo you want to open, show in its folder, or locate again if missing. With the keyboard, open the menu on the current selected row. Copying paths includes all selected rows in the order shown.
 
-If the new file is already in the list, Imervue keeps its row and any ratings or notes you saved there. Automatic matching skips ambiguous names. If the original file reappears while you choose a replacement, its details stay with it.
+If the replacement is already listed, it keeps its row, ratings and notes. Imervue skips ambiguous matches and leaves the original photo alone if it reappears. If the library cannot be updated, the paths stay unchanged so you can retry. To refresh dimensions and similarity results for a new file, scan its folder with **Compute pHash for scanned files** selected.
 
 To open a replacement from the thumbnail wall or full-size view, right-click the missing photo and choose **Relocate Missing File**. The photo opens even if the current filter would hide it. If loading fails, press ``Esc`` to return and stop automatic retries. You can still retry from the image issues panel.
 

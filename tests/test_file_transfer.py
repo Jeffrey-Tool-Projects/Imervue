@@ -287,12 +287,111 @@ class TestSavedDataFollowsAMove:
         assert result.failed == []
         assert any("re-point the library" in r.getMessage() for r in caplog.records)
 
-    def test_relinking_keeps_what_the_new_path_already_has(self, tmp_path):
+    def test_inferred_move_keeps_image_data_and_existing_destination_values(self, tmp_path):
         from Imervue.library import image_index
         from Imervue.user_settings.user_setting_dict import user_setting_dict
         old, new = str(tmp_path / "gone.jpg"), str(tmp_path / "found.jpg")
         user_setting_dict["image_ratings"] = {old: 5, new: 2}
+        image_index.upsert_image(old, width=40, height=24, phash=7)
         image_index.set_note(old, "old note")
         file_transfer.follow_saved_data({old: new}, keep_existing=True)
         assert user_setting_dict["image_ratings"] == {old: 5, new: 2}
         assert image_index.get_note(new) == "old note"
+        row = image_index.get_image(new)
+        assert (row["width"], row["height"], row["phash"]) == (40, 24, 7)
+
+    def test_manual_relink_moves_settings_without_creating_a_library(self, tmp_path):
+        from Imervue.library import image_index
+        from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+        old, new = str(tmp_path / "a.jpg"), str(tmp_path / "b.jpg")
+        user_setting_dict["image_ratings"] = {old: 5}
+        file_transfer.relink_saved_data({old: new})
+        assert user_setting_dict["image_ratings"] == {new: 5}
+        assert not image_index.get_db_path().exists()
+
+    def test_inaccessible_library_does_not_count_as_an_unused_library(self, tmp_path, monkeypatch):
+        import sqlite3
+        from unittest.mock import Mock
+
+        from Imervue.library import image_index, index_connection
+        from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+        old, new = str(tmp_path / "gone.png"), str(tmp_path / "new.png")
+        image_index.set_note(old, "keep me")
+        image_index.close()
+        user_setting_dict["image_ratings"] = {old: 4}
+        inaccessible = Mock()
+        inaccessible.exists.return_value = False
+        inaccessible.stat.side_effect = PermissionError("access denied")
+        with monkeypatch.context() as m:
+            m.setattr(index_connection, "get_db_path", lambda: inaccessible)
+            with pytest.raises(sqlite3.OperationalError):
+                file_transfer.relink_saved_data({old: new})
+        assert image_index.get_note(old) == "keep me"
+        assert user_setting_dict["image_ratings"] == {old: 4}
+
+    def test_locked_library_leaves_a_manual_relink_ready_to_retry(self, tmp_path):
+        import sqlite3
+        from contextlib import closing
+
+        from Imervue.library import image_index
+        from Imervue.user_settings.user_setting_dict import user_setting_dict
+
+        old, new = str(tmp_path / "missing.jpg"), str(tmp_path / "replacement.jpg")
+        user_setting_dict.update(image_ratings={old: 4}, image_favorites=[old],
+                                 image_titles={old: "first", new: "second"})
+        image_index.set_note(old, "print this")
+        image_index.conn().execute("PRAGMA busy_timeout = 0")
+        with closing(sqlite3.connect(image_index.get_db_path())) as lock:
+            lock.execute("BEGIN IMMEDIATE")
+            with pytest.raises(sqlite3.OperationalError, match="locked"):
+                file_transfer.relink_saved_data({old: new})
+        assert user_setting_dict["image_ratings"] == {old: 4}
+        assert user_setting_dict["image_favorites"] == [old]
+        assert image_index.get_note(old) == "print this"
+        assert image_index.get_note(new) == ""
+
+        file_transfer.relink_saved_data({old: new})
+        assert user_setting_dict["image_ratings"] == {new: 4}
+        assert user_setting_dict["image_favorites"] == [new]
+        assert user_setting_dict["image_titles"] == {old: "first", new: "second"}
+        assert image_index.get_note(old) == ""
+        assert image_index.get_note(new) == "print this"
+
+    def test_relink_rescans_a_replacement_with_the_same_size_and_mtime(self, tmp_path):
+        from PIL import Image
+
+        from Imervue.library import image_index, scanner
+        from Imervue.library.phash import compute_phash
+
+        old, found = tmp_path / "gone.bmp", tmp_path / "replacement.bmp"
+        for path, size in ((old, (40, 24)), (found, (24, 40))):
+            image = Image.new("RGB", size, "white")
+            image.paste("black", (2, 3, 10, 15))
+            image.save(path)
+            os.utime(path, (1_710_000_000, 1_710_000_000))
+        assert old.stat().st_size == found.stat().st_size
+        assert old.stat().st_mtime == found.stat().st_mtime
+        scanner.LibraryScanner([], paths=[str(old)]).run()
+        image_index.upsert_image(str(old), taken_at=1_450_000_000)
+        previous = image_index.get_image(str(old))
+        expected = compute_phash(found)
+        assert previous["phash"] is not None and expected is not None
+        assert image_index.similar_by_phash(expected, max_distance=0) == []
+        old.unlink()
+
+        new = str(found)
+        file_transfer.relink_saved_data({str(old): new})
+        query = image_index.ImageQuery(name_contains="replacement")
+        assert image_index.search_images(query) == [new]
+        row = image_index.get_image(new)
+        assert (row["width"], row["height"], row["phash"]) == (None, None, None)
+        assert (row["size"], row["mtime"], row["taken_at"], row["indexed_at"]) == (None,) * 4
+
+        scanner.LibraryScanner([], paths=[new]).run()
+        row = image_index.get_image(new)
+        assert (row["width"], row["height"]) == (24, 40)
+        assert (row["size"], row["mtime"]) == (found.stat().st_size, found.stat().st_mtime)
+        assert row["taken_at"] is None and row["indexed_at"] is not None
+        assert image_index.similar_by_phash(expected, max_distance=0) == [(new, 0)]

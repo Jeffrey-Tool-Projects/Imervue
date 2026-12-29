@@ -82,6 +82,35 @@ def window(qapp, image_folder):
         ui.image_list_view.deleteLater()
 
 
+def test_library_write_error_keeps_the_missing_row_and_details_for_retry(window):
+    old, new = window.old, window.new
+    user_setting_dict[_RATINGS] = {old: 4}
+    image_index.set_note(old, "sunset")
+    image_index.upsert_image(old, width=640, height=480, mtime=123)
+    errors = []
+    window.toast = SimpleNamespace(error=errors.append)
+    db = image_index.conn()
+    db.execute("CREATE TEMP TRIGGER deny_note BEFORE UPDATE ON notes "
+               "BEGIN SELECT RAISE(ABORT, 'read-only library'); END")
+    try:
+        assert not window._apply_missing_replacements({old: new})
+    finally:
+        db.execute("DROP TRIGGER deny_note")
+
+    assert len(errors) == 1 and errors[0]
+    assert not window.cleared and not window.toasts and not window.filtered
+    assert window.viewer.model.images == window.viewer._unfiltered_images == [old]
+    assert window.image_list_view.model().path_at(0) == old
+    assert user_setting_dict[_RATINGS] == {old: 4}
+    assert image_index.get_note(old) == "sunset" and image_index.get_image(new) is None
+
+    assert window._apply_missing_replacements({old: new})
+    assert window.viewer.model.images == [new] and window.cleared == [old]
+    assert user_setting_dict[_RATINGS] == {new: 4}
+    assert image_index.get_note(new) == "sunset"
+    assert image_index.get_image(new)["width"] is None
+
+
 @pytest.mark.parametrize("first", [True, False])
 def test_keep_rediscovered_row_current_photo_and_duplicates(window, first):
     old, new, other, current = window.old, window.new, window.other, window.current

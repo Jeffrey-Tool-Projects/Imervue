@@ -335,6 +335,11 @@ folder-icon queries before enumeration to reduce competing disk work.
    The viewer menu opens the confirmed replacement even outside the active filter.
    Other entry points retry only the active failed photo. Escape dismisses a
    failed load and retires its scheduled retries. The issue panel keeps the record.
+   Relinking updates the library before the profile and viewer. An inaccessible
+   library or failed transaction leaves the old links available for retry. Only
+   image records that move to a new location lose their file-derived fields.
+   The next scan can identify different content even at the same size and mtime.
+   A physical move or inferred rename still carries the image fields along.
 3. **Edit and delete** — single-image tool: `_open_<feature>()` in `menu/extra_tools_open_*.py` →
    `gui/<feature>_dialog.py` → `EffectWorker` (`gui/_apply_save.py`) → `image/<feature>.py` → saved
    copy. Modify tab: slider edits → `Recipe` (`image/recipe.py`) persisted by `image/recipe_store.py`.

@@ -355,7 +355,7 @@ Pour comparer les mêmes photos dans un autre ordre, sélectionnez-les puis cliq
 
 Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’afficher dans son dossier. Si le fichier est introuvable, indiquez son nouvel emplacement. Au clavier, le menu s’applique à la ligne sélectionnée qui a le focus. La copie des chemins reprend toutes les lignes sélectionnées dans l’ordre affiché.
 
-Si le nouveau fichier figure déjà dans la liste, Imervue conserve sa ligne, sa note et ses commentaires. La recherche automatique ignore les noms ambigus. Si le fichier d’origine réapparaît pendant la sélection, ses informations lui restent associées.
+Si le nouveau fichier figure déjà dans la liste, il conserve sa ligne, sa note et ses commentaires. Imervue ignore les correspondances ambiguës et les originaux réapparus entre-temps. Si la mise à jour de la photothèque échoue, les chemins restent inchangés et vous pouvez réessayer. Pour actualiser les dimensions et les données de recherche par similarité, analysez le dossier avec le calcul du pHash activé.
 
 Dans la grille de vignettes ou en vue agrandie, faites un clic droit sur la photo manquante et indiquez son nouvel emplacement. Le fichier s’ouvre même si le filtre actif le masque. En cas d’échec, appuyez sur ``Esc`` pour revenir en arrière et arrêter les tentatives automatiques. Vous pourrez réessayer depuis le panneau des problèmes de chargement.
 

@@ -8,7 +8,9 @@ bookmarks, library notes and cull flags) to the new paths.
 """
 from __future__ import annotations
 
+import logging
 import os
+import sqlite3
 from bisect import bisect_left
 from collections import Counter
 from pathlib import Path
@@ -27,7 +29,9 @@ from Imervue.image.browser_state import (
 )
 from Imervue.image.browser_state_repair import confirmed_relinks, is_missing_path, relink_paths
 from Imervue.multi_language.language_wrapper import language_wrapper
-from Imervue.system.file_transfer import follow_saved_data
+from Imervue.system.file_transfer import relink_saved_data
+
+logger = logging.getLogger("Imervue.missing")
 
 
 def _active_zoom_error(viewer) -> str | None:
@@ -203,7 +207,15 @@ class MainWindowMissingMixin:
             return False
 
         # A relink can name a different photo. Only user data and selection follow.
-        follow_saved_data(mapping, keep_existing=True)
+        try:
+            relink_saved_data(mapping)
+        except sqlite3.Error:
+            logger.warning("Could not relink photos in the library", exc_info=True)
+            self.toast.error(language_wrapper.language_word_dict.get(
+                "missing_relink_failed",
+                "Could not update the library. Photo paths are unchanged. Try again.",
+            ))
+            return False
         retry = mapping.get(open_replacement_for or error)
         _relink_rows(viewer, mapping, retry)
         _drop_old_thumbnails(viewer, set(mapping))

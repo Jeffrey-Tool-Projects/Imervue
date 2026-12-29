@@ -309,6 +309,19 @@ def sidecars_of(path: str, *, owners: AdobeSidecarOwners | None = None) -> list[
             if side.is_file() and (not adobe or owners.shared(image) is False)]
 
 
+def relink_saved_data(files: Mapping[str, str]) -> None:
+    """Re-key saved data for replacement files, preserving existing destination data.
+
+    A failed library write must reach the caller before any settings change
+    so the user can retry the same relink.
+    """
+    from Imervue.library import image_index
+    from Imervue.user_settings.path_metadata import move_path_metadata
+
+    image_index.move_paths(files, keep_existing=True, invalidate_image_data=True)
+    move_path_metadata(files, keep_existing=True)
+
+
 def follow_saved_data(files: Mapping[str, str], folders: Mapping[str, str] | None = None, *,
                       keep_existing: bool = False) -> None:
     """Re-key what Imervue saved per image path for files and folders now elsewhere.

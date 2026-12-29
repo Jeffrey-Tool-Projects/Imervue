@@ -2332,6 +2332,7 @@ traditional_chinese_word_dict = {
     "missing_batch_none": "沒有可配對的遺失檔案",
     "missing_batch_removed_done": "已移除 {n} 個遺失檔案",
     "missing_batch_relinked_done": "已重新連結 {n} 個遺失檔案",
+    "missing_relink_failed": "無法更新圖庫，照片路徑維持原狀。請再試一次。",
     "image_retry_load": "重試載入",
     "status_loading_full_image": "正在載入完整圖片...",
     "image_issues_title": "圖片載入問題",

@@ -345,7 +345,7 @@ Para comparar as mesmas fotos em outra ordem, selecione-as e clique no cabeçalh
 
 Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la na pasta. Se o arquivo estiver ausente, indique a nova localização. Ao abrir o menu pelo teclado, a ação se aplica à linha selecionada que está em foco. A cópia dos caminhos inclui todas as linhas selecionadas na ordem em que aparecem.
 
-Se o novo arquivo já estiver na lista, o Imervue manterá a linha, a avaliação e as notas desse arquivo. A busca automática ignora nomes ambíguos. Se o original reaparecer durante a escolha do arquivo, os dados ficarão associados a ele.
+Se o novo arquivo já estiver na lista, ele manterá a linha, a avaliação e as notas. O Imervue ignora correspondências ambíguas e originais que reaparecem durante a seleção. Se a biblioteca não puder ser atualizada, os caminhos permanecerão inalterados e você poderá tentar de novo. Para atualizar as dimensões e os dados da busca por similaridade, ative o cálculo do pHash e verifique a pasta.
 
 No painel de miniaturas ou na visualização ampliada, clique com o botão direito na foto ausente e indique a nova localização. O arquivo será aberto mesmo que o filtro atual o oculte. Se o carregamento falhar, pressione ``Esc`` para voltar e interromper as tentativas automáticas. Você ainda poderá tentar de novo no painel de problemas de carregamento.
 

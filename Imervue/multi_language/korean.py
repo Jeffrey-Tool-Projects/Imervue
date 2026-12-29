@@ -2352,6 +2352,7 @@ korean_word_dict = {
     "missing_batch_none": "매칭할 누락 파일이 없습니다",
     "missing_batch_removed_done": "누락 파일 {n}개 제거",
     "missing_batch_relinked_done": "누락 파일 {n}개 다시 연결",
+    "missing_relink_failed": "라이브러리를 업데이트할 수 없어 사진 경로가 그대로 유지되었습니다. 다시 시도하세요.",
     "image_retry_load": "로드 재시도",
     "status_loading_full_image": "전체 이미지 로드 중...",
     "image_issues_title": "이미지 로드 문제",

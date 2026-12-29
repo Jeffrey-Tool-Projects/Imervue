@@ -2347,6 +2347,7 @@ japanese_word_dict = {
     "missing_batch_none": "照合できる欠落ファイルがありません",
     "missing_batch_removed_done": "{n} 件の欠落ファイルを削除しました",
     "missing_batch_relinked_done": "{n} 件の欠落ファイルを再リンクしました",
+    "missing_relink_failed": "ライブラリを更新できませんでした。写真のパスは変更されていません。もう一度お試しください。",
     "image_retry_load": "読み込みを再試行",
     "status_loading_full_image": "フル画像を読み込み中...",
     "image_issues_title": "画像読み込みの問題",

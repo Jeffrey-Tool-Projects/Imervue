@@ -346,7 +346,7 @@ Para comparar las mismas fotos en otro orden, selecciónalas y haz clic en el en
 
 En la lista, haz clic con el botón derecho en una foto para abrirla o mostrarla en su carpeta. Si falta el archivo, puedes indicar su nueva ubicación. Al abrir el menú con el teclado, la acción se aplica a la fila seleccionada que tiene el foco. Al copiar las rutas, se incluyen todas las filas seleccionadas en el orden en que aparecen.
 
-Si el archivo nuevo ya aparece en la lista, Imervue conserva su fila, su valoración y sus notas. La búsqueda automática omite los nombres ambiguos. Si el original reaparece mientras eliges un archivo, conserva sus datos.
+Si el archivo nuevo ya figura en la lista, conserva su fila, su valoración y sus notas. Imervue omite las coincidencias ambiguas y los originales que reaparecen durante la selección. Si no puede actualizar la biblioteca, las rutas se mantienen para que puedas volver a intentarlo. Para actualizar las dimensiones y los datos de búsqueda por similitud, marca **Calcular pHash de los archivos analizados** y analiza la carpeta.
 
 En el mosaico de miniaturas o en la vista ampliada, haz clic con el botón derecho en la foto que falta e indica su nueva ubicación. El archivo se abrirá aunque el filtro actual lo oculte. Si falla la carga, pulsa ``Esc`` para volver y detener los reintentos automáticos. Puedes volver a intentarlo desde el panel de problemas de carga.
 

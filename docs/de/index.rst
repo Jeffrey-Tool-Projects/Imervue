@@ -350,7 +350,7 @@ Um dieselben Fotos in einer anderen Reihenfolge zu vergleichen, wählen Sie sie 
 
 Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffnen oder im Ordner anzuzeigen. Fehlt die Datei, können Sie den neuen Speicherort angeben. Öffnen Sie das Menü per Tastatur, gilt die Aktion für die ausgewählte Zeile mit Fokus. Beim Kopieren der Pfade bleibt die Reihenfolge aller ausgewählten Zeilen erhalten.
 
-Ist die neue Datei bereits in der Liste, bleiben ihre Zeile sowie vorhandene Bewertungen und Notizen erhalten. Die automatische Zuordnung überspringt mehrdeutige Dateinamen. Taucht das Original während der Dateiauswahl wieder auf, bleiben seine Daten beim Original.
+Ist die neue Datei bereits in der Liste, bleiben ihre Zeile, Bewertungen und Notizen erhalten. Imervue überspringt mehrdeutige Treffer und wieder aufgetauchte Originale. Schlägt das Aktualisieren der Bibliothek fehl, bleiben die Pfade für einen erneuten Versuch unverändert. Aktivieren Sie beim Scannen des Ordners die pHash-Berechnung, um die Abmessungen und die Daten für die Ähnlichkeitssuche zu aktualisieren.
 
 Klicken Sie in der Miniaturansicht oder der Großansicht mit der rechten Maustaste auf das fehlende Foto und geben Sie den neuen Speicherort an. Die Datei öffnet sich auch dann, wenn der aktuelle Filter sie ausblenden würde. Schlägt das Laden fehl, kehren Sie mit ``Esc`` zurück und stoppen die automatischen Versuche. Im Bereich für Ladeprobleme können Sie es erneut versuchen.
 

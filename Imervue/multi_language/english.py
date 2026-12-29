@@ -2375,6 +2375,7 @@ english_word_dict = {
     "missing_batch_none": "No missing files matched",
     "missing_batch_removed_done": "Removed {n} missing file(s)",
     "missing_batch_relinked_done": "Relinked {n} missing file(s)",
+    "missing_relink_failed": "Could not update the library. Photo paths are unchanged. Try again.",
     "image_retry_load": "Retry Load",
     "status_loading_full_image": "Loading full image...",
     "image_issues_title": "Image load issues",
