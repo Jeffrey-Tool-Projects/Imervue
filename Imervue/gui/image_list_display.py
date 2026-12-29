@@ -48,7 +48,7 @@ class ImageListDisplayMixin:
     @staticmethod
     def _name_value(row) -> str:
         name = Path(row.path).name
-        if row.is_missing():
+        if row.missing:
             lang = language_wrapper.language_word_dict
             return f"{name}  [{lang.get('tile_missing', 'Missing')}]"
         return name

@@ -31,7 +31,7 @@ class ImageListCellsMixin:
         return f"{label}…" if section == self._busy_column else label
 
     def _background_value(self, row, col: int):
-        if row.is_missing():
+        if row.missing:
             return QColor(90, 36, 36, 140)
         if col != self.COL_LABEL:
             return None
@@ -59,6 +59,14 @@ class ImageListCellsMixin:
             return None
         if role == Qt.ItemDataRole.UserRole:
             return row.path
+        if row.missing is None and (
+            role in (Qt.ItemDataRole.BackgroundRole, Qt.ItemDataRole.ToolTipRole)
+            or (role == Qt.ItemDataRole.DisplayRole and col == self.COL_NAME)
+        ):
+            if not self._defer_presence:
+                row.is_missing()
+            elif not row.stat_failed:
+                self._ensure_fetched(row, index, presence_only=True)
         if role == Qt.ItemDataRole.BackgroundRole:
             return self._background_value(row, col)
         if role == Qt.ItemDataRole.DisplayRole:
@@ -67,7 +75,7 @@ class ImageListCellsMixin:
                 self._ensure_fetched(row, index)
             return value
         if role == Qt.ItemDataRole.ToolTipRole:
-            if row.is_missing():
+            if row.missing:
                 return language_wrapper.language_word_dict.get(
                     "missing_relocate_hint",
                     "This file is missing. Relocate it or remove it from the view.",

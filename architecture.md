@@ -230,9 +230,12 @@ Undo and folder updates reuse surviving rows, their selection and outstanding re
 If a folder or filter removes a photo during deep zoom, the window refreshes the list
 as soon as it opens the neighbouring photo. Escape looks up the last viewed path in
 display order, keeping the current column, matching duplicate, and any multi-selection.
-The model creates rows without probing every file. Cached stats, a visible name or
-a thumbnail result resolve a row's missing status. Each pending read tracks one
-row and a persistent index. Sorting remaps that index with the current selection.
+The model creates rows without probing every file. In the table, names, tooltips and
+background colours use cached presence. A thumbnail request in the same paint supplies
+the file status. Rows that only need a presence check use a background stat. Explicit
+model queries for missing files still give an immediate answer. One pending request
+tracks all interested occurrences of a path with persistent indexes. Sorting remaps
+those indexes with the current selection.
 A result reaches only the original request, even when a photo is restored at the
 same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.

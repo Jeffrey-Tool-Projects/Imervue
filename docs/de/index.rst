@@ -342,7 +342,7 @@ und einer Liste mit den Spalten Preview · Label · Rating · Name · Resolution
 Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklick auf eine Zeile oder
 ``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
 
-Die Listenansicht zeigt zuerst die Dateinamen. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaubild in einem Durchgang. Beim Sortieren nach Auflösung kann es die Pixeldaten der meisten nicht animierten PNGs überspringen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
+Die Liste zeigt zuerst die Dateinamen. Sie können direkt ans Ende eines großen Ordners scrollen, während Imervue im Hintergrund nach fehlenden Fotos sucht und Vorschaubilder lädt. Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaubild in einem Durchgang. Beim Sortieren nach Auflösung kann es die Pixeldaten der meisten nicht animierten PNGs überspringen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 
 Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende. Fotos, die beim Einlesen des Ordners hinzukommen, werden gleich mit einsortiert. Die bereits erfassten Dateidaten bleiben dabei erhalten.
 

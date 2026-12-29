@@ -55,9 +55,11 @@ class ImageListModel(
     COL_COUNT = 8
     _METADATA_COLUMNS = (COL_RES, COL_SIZE, COL_MTIME)
 
-    def __init__(self, paths: list[str] | None = None, metadata_index=None):
+    def __init__(self, paths: list[str] | None = None, metadata_index=None, *,
+                 defer_presence: bool = False):
         super().__init__()
         self._metadata_index = metadata_index
+        self._defer_presence = defer_presence
         self._source_paths = list(paths or ())
         self._sort_state = None
         self._metadata_sort = _MetadataSort()

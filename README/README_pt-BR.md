@@ -113,7 +113,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - As fotos mudam de posição quando você altera a avaliação ou a etiqueta de cor
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - Pressione Esc para voltar à última foto vista e mantê-la na tela quando a ordenação terminar
-- Explore pastas grandes enquanto as miniaturas carregam e ordene fotos PNG por resolução mais rápido
+- Identifique fotos ausentes enquanto navega e ordene PNGs por resolução mais rápido
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
 - Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
 - A seleção ignora fotos com exclusão pendente. Ao excluir outras fotos na árvore de arquivos, a foto atual continua aberta. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.

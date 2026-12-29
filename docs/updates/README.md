@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-20 | 2026-12-29 | Keep file checks out of list painting | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-19 | 2026-12-29 | Read thumbnail dimensions once and sort still PNGs faster | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-18 | 2026-12-29 | Keep relinks retryable and refresh the replacement photo in the library | #library #files #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-17 | 2026-12-29 | Relink photos from the thumbnail wall and leave failed loads with Esc | #viewer #files #done | [2026-12-b](2026-12-b.md) |
@@ -299,6 +300,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 56 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 57 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

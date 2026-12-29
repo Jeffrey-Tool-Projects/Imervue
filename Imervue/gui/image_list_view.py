@@ -85,7 +85,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         super().__init__()
         self._main_window = main_window
 
-        self._model = ImageListModel()
+        self._model = ImageListModel(defer_presence=True)
         self._model.setParent(self)
         self.setModel(self._model)
 

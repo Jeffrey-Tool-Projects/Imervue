@@ -22,9 +22,8 @@ from Imervue.gui.image_list_values import _THUMB_SIZE, logger
 class _ThumbWorkerSignals(QObject):
     # path, img, w, h, size_kb, mtime, ok. Carries a QImage (safe to build on a
     # worker thread) — NOT a QPixmap, which is a QPaintDevice and undefined to
-    # create off the GUI thread. The receiving slot converts it. ``ok`` is False
-    # when the stat/decode failed (transient read race), so the model can retry
-    # instead of caching a permanent placeholder or stranding the in-flight row.
+    # create off the GUI thread. The receiving slot converts it. ``ok`` means a
+    # thumbnail was decoded. A presence-only read returns just the stat below.
     done = Signal(str, QImage, int, int, float, float, bool)
     # Each runnable owns one signal object. Preserve its stat result even when
     # decoding failed, so the receiving thread needn't repeat the filesystem I/O.
@@ -34,9 +33,10 @@ class _ThumbWorkerSignals(QObject):
 class _ThumbWorker(QRunnable):
     """Fetch file stat + a scaled thumbnail off the UI thread."""
 
-    def __init__(self, path: str):
+    def __init__(self, path: str, *, presence_only: bool = False):
         super().__init__()
         self.path = path
+        self.presence_only = presence_only
         self.signals = _ThumbWorkerSignals()
 
     def run(self) -> None:
@@ -54,6 +54,9 @@ class _ThumbWorker(QRunnable):
             self.signals.missing = False
             size_kb = stat.st_size / 1024
             mtime = stat.st_mtime
+            if self.presence_only:
+                self.signals.done.emit(self.path, QImage(), 0, 0, size_kb, mtime, False)
+                return
             ext = Path(self.path).suffix.lower()
             ensure_pillow_opener(ext)
             with Image.open(self.path) as src:

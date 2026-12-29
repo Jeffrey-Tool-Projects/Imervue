@@ -338,7 +338,7 @@ Modified (vista previa, etiqueta, valoración, nombre, resolución, tamaño, tip
 Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o pulse ``Enter`` para abrir la
 imagen, y ``Esc`` para volver a la lista.
 
-La lista muestra primero los nombres de los archivos. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos. Si restauras una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
+La lista muestra primero los nombres de los archivos. Puedes ir directamente al final de una carpeta grande mientras Imervue comprueba en segundo plano si faltan fotos y carga las miniaturas. En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos. Si restauras una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 
 Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
 
