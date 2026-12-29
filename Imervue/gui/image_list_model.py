@@ -7,7 +7,7 @@ from PySide6.QtCore import (
     QThreadPool,
 )
 
-from Imervue.gui.image_list_fetch import ImageListFetchMixin, _PendingRead
+from Imervue.gui.image_list_fetch import ImageListFetchMixin, _ReadQueue
 from Imervue.gui.image_list_rows import ImageListRowsMixin, _RowMeta
 from Imervue.gui.image_list_display import ImageListDisplayMixin
 from Imervue.gui.image_list_cells import ImageListCellsMixin
@@ -66,14 +66,15 @@ class ImageListModel(
         self.destroyed.connect(lambda *_args, sort=self._metadata_sort: sort.close())
         self._rows: list[_RowMeta] = [self._row_for_path(p) for p in self._source_paths]
         self._pool = QThreadPool.globalInstance()
-        self._reads: dict[str, _PendingRead] = {}
+        self._queue = _ReadQueue()
+        self._reads = self._queue.requests
         # Drop the receivers even when Python keeps the deleted model wrapper alive.
-        self.destroyed.connect(lambda *_args, reads=self._reads: reads.clear())
-        self._in_flight: set[str] = set()
+        self.destroyed.connect(lambda *_args, queue=self._queue: queue.close())
+        self._in_flight = self._queue.in_flight
         # path -> transient fetch-failure retry count (see _MAX_THUMB_RETRIES)
-        self._retry: dict[str, int] = {}
+        self._retry = self._queue.retry
         # In-flight reads that began before the file changed on disk (see refetch)
-        self._stale: set[str] = set()
+        self._stale = self._queue.stale
 
     # --- QAbstractItemModel API ---
     def rowCount(self, parent: QModelIndex | None = None) -> int:
@@ -92,13 +93,10 @@ class ImageListModel(
         if metadata_index is not None:
             self._metadata_index = metadata_index
         self.beginResetModel()
-        self._source_paths = list(paths)
         self.sort(-1)
+        self._queue.clear()
+        self._source_paths = list(paths)
         self._rows = [self._row_for_path(p) for p in self._source_paths]
-        self._reads.clear()
-        self._in_flight.clear()
-        self._retry.clear()
-        self._stale.clear()
         self.endResetModel()
 
     def remove_paths(self, paths) -> None:

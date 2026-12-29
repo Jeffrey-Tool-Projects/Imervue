@@ -241,6 +241,14 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
+List view admits at most eight thumbnail or presence requests to the shared Qt
+thread pool, respecting a smaller pool limit. The remaining requests wait in
+`image_list_fetch.py`. The table drops requests for rows that move out of view
+during a scroll or a layout change. Another visible occurrence can keep the read
+alive. Hiding or resetting the list cancels pending work. Submitted workers check
+for cancellation before the file check and before decoding. They keep their slots
+until completion, so repeated folder changes cannot overfill the pool.
+
 The table answers only the item roles it supports. Alignment constants are shared,
 and each cell formats just its own column. Ratings, colour labels and translated
 missing-file notices come from the active profile and language at display time.

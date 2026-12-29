@@ -1,6 +1,8 @@
 """Track lazy reads, stale results, and bounded retries."""
 
 from __future__ import annotations
+from collections import OrderedDict
+from threading import Event
 from weakref import ref
 from PySide6.QtCore import (
     QModelIndex,
@@ -15,7 +17,7 @@ from shiboken6 import isValid
 
 from Imervue.gui.image_list_rows import _RowMeta
 from Imervue.gui.image_list_worker import _ThumbWorker, _ThumbWorkerSignals
-from Imervue.gui.image_list_values import _MAX_THUMB_RETRIES
+from Imervue.gui.image_list_values import _MAX_THUMB_RETRIES, logger
 
 
 class _PendingRead(QObject):
@@ -26,10 +28,15 @@ class _PendingRead(QObject):
         self._model = ref(model)
         self.path = path
         self.signals: _ThumbWorkerSignals | None = None
+        self.cancelled: Event | None = None
         self.indices: dict[int, QPersistentModelIndex] = {}
         self.presence_only = presence_only
         if presence_only:
             self._defer_presence()
+
+    def cancel(self) -> None:
+        if self.cancelled is not None:
+            self.cancelled.set()
 
     @Slot()
     def _defer_presence(self) -> None:
@@ -44,24 +51,76 @@ class _PendingRead(QObject):
 
     def _check_presence(self) -> None:
         model = self._live_model()
-        if model is None or not self.presence_only:
-            return
+        if model is not None and self.presence_only:
+            model._start_read(self)
+
+    def needs_stat(self, model) -> bool:
+        # A sort or explicit query may have supplied the answer while we waited.
         if model._busy_column in (model.COL_SIZE, model.COL_MTIME):
             # These sorts also stat the file. Recheck when the sort ends or is cancelled.
             model.headerDataChanged.connect(
                 self._defer_presence, Qt.ConnectionType.SingleShotConnection
             )
-        elif any(i.isValid() and model._rows[i.row()].missing is None
-                 for i in self.indices.values()):
-            model._start_read(self)
-        else:
-            model._reads.pop(self.path)
+            return False
+        if any(i.isValid() and model._rows[i.row()].missing is None
+               for i in self.indices.values()):
+            return True
+        model._reads.pop(self.path)
+        return False
 
     @Slot(str, QImage, int, int, float, float, bool)
     def _receive_thumbnail(self, path, img, w, h, size_kb, mtime, ok) -> None:
         # A queued sender may already have been destroyed and its address reused.
-        if (model := self._live_model()) is not None and self.path == path:
+        model = self._model()
+        if model is None or not isValid(model) or self.path != path:
+            return
+        if model._reads.get(path) is self:
             model._on_fetched(path, img, w, h, size_kb, mtime, ok)
+        else:
+            model._queue.active.discard(self)
+        if isValid(model):
+            model._pump_reads()
+
+
+class _ReadQueue:
+    """Keep cancelled receivers until the shared pool returns their slots."""
+
+    def __init__(self):
+        self.requests: dict[str, _PendingRead] = {}
+        self.waiting: OrderedDict[str, _PendingRead] = OrderedDict()
+        # A reset can leave two submitted jobs for a path. Only one is still wanted.
+        self.active: set[_PendingRead] = set()
+        self.in_flight: set[str] = set()
+        self.retry: dict[str, int] = {}
+        self.stale: set[str] = set()
+        self.paused = False
+        self.limit: int | None = None
+
+    def forget(self, path: str) -> None:
+        """Drop demand now. A submitted job still holds its slot until delivery."""
+        self.waiting.pop(path, None)
+        self.in_flight.discard(path)
+        self.retry.pop(path, None)
+        self.stale.discard(path)
+        if (request := self.requests.pop(path, None)) is not None:
+            request.cancel()
+            request.indices.clear()
+
+    def clear(self) -> None:
+        """Cancel every read on reset or hide without blocking the GUI."""
+        for request in self.requests.values():
+            request.cancel()
+            request.indices.clear()
+        self.requests.clear()
+        self.waiting.clear()
+        self.in_flight.clear()
+        self.retry.clear()
+        self.stale.clear()
+
+    def close(self) -> None:
+        """Release all receivers when the model is destroyed."""
+        self.clear()
+        self.active.clear()
 
 
 class ImageListFetchMixin:
@@ -85,6 +144,7 @@ class ImageListFetchMixin:
             self._retry.pop(row.path, None)
             if row.path in self._in_flight:
                 self._stale.add(row.path)
+                self._reads[row.path].cancel()
                 # A visible duplicate may already have a cached answer of its own.
                 if not self._defer_presence:
                     continue
@@ -106,7 +166,7 @@ class ImageListFetchMixin:
 
     def _ensure_fetched(self, row: _RowMeta, index: QModelIndex | None = None, *,
                         presence_only: bool = False) -> None:
-        if row.fetched:
+        if row.fetched or self._queue.paused:
             return
         if index is None:
             # A caller outside data() can supply just the row object.
@@ -128,15 +188,67 @@ class ImageListFetchMixin:
             if row.path in self._in_flight:
                 # A column became visible while a stat-only read was already running.
                 self._stale.add(row.path)
-        if row.path not in self._in_flight:
+                request.cancel()
+        if row.path not in self._in_flight and row.path not in self._queue.waiting:
             self._start_read(request)
 
     def _start_read(self, request: _PendingRead) -> None:
-        self._in_flight.add(request.path)
-        worker = _ThumbWorker(request.path, presence_only=request.presence_only)
-        request.signals = worker.signals
-        worker.signals.done.connect(request._receive_thumbnail)
-        self._pool.start(worker)
+        self._queue.waiting[request.path] = request
+        self._pump_reads()
+
+    def _pump_reads(self) -> None:
+        queue = self._queue
+        if not queue.waiting:
+            return
+        # Standalone models serve explicit requests without a viewport.
+        limit = queue.limit
+        if limit is not None and hasattr(self._pool, "maxThreadCount"):
+            limit = min(limit, max(1, self._pool.maxThreadCount()))
+        while queue.waiting and (limit is None or len(queue.active) < limit):
+            path, request = queue.waiting.popitem(last=False)
+            if request.presence_only and not request.needs_stat(self):
+                continue
+            self._in_flight.add(path)
+            queue.active.add(request)
+            worker = _ThumbWorker(path, presence_only=request.presence_only)
+            request.signals = worker.signals
+            request.cancelled = worker.cancelled
+            worker.signals.done.connect(request._receive_thumbnail)
+            try:
+                self._pool.start(worker)
+            except RuntimeError:
+                queue.active.discard(request)
+                queue.forget(path)
+                worker.signals.deleteLater()
+                logger.exception("Could not start list read for %s", path)
+
+    def _keep_visible_reads(self, visible: range | set[int], columns: tuple[int, ...]) -> None:
+        """Retain an outstanding path when another occurrence comes into view."""
+        preview = self.COL_THUMB in columns
+        metadata = () if preview else tuple(map(self._sort_key, columns))
+
+        def needed(row, request):
+            if request.presence_only:
+                return row.missing is None
+            return not row.fetched and (preview or any(key(row) is None for key in metadata))
+
+        lost = {}
+        for path, request in tuple(self._reads.items()):
+            for key, index in tuple(request.indices.items()):
+                i = index.row()
+                if i not in visible or not needed(self._rows[i], request):
+                    del request.indices[key]
+            if not request.indices:
+                lost[path] = request
+        if not lost:
+            return
+        for i in visible:
+            row = self._rows[i]
+            if (request := lost.get(row.path)) is not None and needed(row, request):
+                request.indices[id(row)] = QPersistentModelIndex(self.index(i, self.COL_THUMB))
+                del lost[row.path]
+        for path in lost:
+            self._queue.forget(path)
 
     def _forget_rows(self, rows: list[_RowMeta]) -> None:
         for row in rows:
@@ -146,10 +258,7 @@ class ImageListFetchMixin:
                 request.indices.pop(id(row), None)
                 if request.indices:
                     continue
-            self._reads.pop(path, None)
-            self._in_flight.discard(path)
-            self._retry.pop(path, None)
-            self._stale.discard(path)
+            self._queue.forget(path)
 
     def _row_index(self, path: str, target: _RowMeta | None = None) -> tuple[int, _RowMeta] | None:
         for i, row in enumerate(self._rows):
@@ -177,13 +286,15 @@ class ImageListFetchMixin:
             i, row = found
             request = self._reads[path] = _PendingRead(self, path)
             request.indices[id(row)] = QPersistentModelIndex(self.index(i, 0))
+        self._queue.active.discard(request)
+        self._queue.waiting.pop(path, None)
+        self._in_flight.discard(path)
         if path in self._stale or (not request.presence_only and not ok and self._bump_retry(path)):
             # Discard stale reads without charging the transient failure budget.
             self._stale.discard(path)
             self._start_read(request)
             return
         self._reads.pop(path)
-        self._in_flight.discard(path)
         self._retry.pop(path, None)
         missing = request.signals.missing if request.signals is not None else None
         state = self._sort_state

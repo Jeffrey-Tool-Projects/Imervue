@@ -3,6 +3,7 @@
 from __future__ import annotations
 import os
 from pathlib import Path
+from threading import Event
 from PIL import Image
 from PySide6.QtCore import (
     QRunnable,
@@ -37,12 +38,17 @@ class _ThumbWorker(QRunnable):
         super().__init__()
         self.path = path
         self.presence_only = presence_only
+        self.cancelled = Event()
         self.signals = _ThumbWorkerSignals()
 
     def run(self) -> None:
         """Send the result and schedule signal cleanup on the owning GUI thread."""
         try:
-            self._fetch()
+            if self.cancelled.is_set():
+                # The abandoned request still occupies a slot until the GUI hears back.
+                self.signals.done.emit(self.path, QImage(), 0, 0, 0., 0., False)
+            else:
+                self._fetch()
         finally:
             # A reset can drop the receiver while the pool still owns this runnable.
             self.signals.deleteLater()
@@ -54,7 +60,7 @@ class _ThumbWorker(QRunnable):
             self.signals.missing = False
             size_kb = stat.st_size / 1024
             mtime = stat.st_mtime
-            if self.presence_only:
+            if self.presence_only or self.cancelled.is_set():
                 self.signals.done.emit(self.path, QImage(), 0, 0, size_kb, mtime, False)
                 return
             ext = Path(self.path).suffix.lower()

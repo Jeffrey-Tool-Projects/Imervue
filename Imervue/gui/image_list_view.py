@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.file_manager import reveal_or_warn
 
+from Imervue.gpu_image_view.worker_pools import MAX_THUMBNAIL_WORKERS
 from Imervue.gui.image_list_model import ImageListModel
 from Imervue.gui.image_list_edit import ImageListEditMixin
 from Imervue.gui.image_list_keyboard import ImageListKeyboardMixin
@@ -86,6 +87,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         self._main_window = main_window
 
         self._model = ImageListModel(defer_presence=True)
+        self._model._queue.limit = MAX_THUMBNAIL_WORKERS
         self._model.setParent(self)
         self.setModel(self._model)
 
@@ -116,9 +118,15 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         h.sortIndicatorChanged.connect(self._cancel_sort_scroll)
         self._model.headerDataChanged.connect(self._cancel_sort_scroll)
         self.verticalScrollBar().valueChanged.connect(self._cancel_sort_scroll)
+        self.verticalScrollBar().valueChanged.connect(self._trim_reads)
         self.horizontalScrollBar().valueChanged.connect(self._cancel_sort_scroll)
+        self.horizontalScrollBar().valueChanged.connect(self._trim_reads)
         self._model.layoutAboutToBeChanged.connect(self._check_sort_scroll)
         self._model.layoutChanged.connect(self._finish_sort_scroll)
+        # A completion can start another read before Qt repaints the new order.
+        for change in (self._model.layoutChanged, self._model.rowsInserted,
+                       self._model.rowsRemoved, self._model.rowsMoved):
+            change.connect(self._trim_reads)
         self.doubleClicked.connect(self._on_activate)
 
     # --- Public API ---
@@ -175,14 +183,40 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
                 and self._follow_sort == self._model._sort_state):
             self.scrollTo(self.currentIndex())
 
+    def _trim_reads(self) -> None:
+        if not self._model._reads or not self.isVisible():
+            return
+        first = self.rowAt(0)
+        height = self.viewport().height()
+        if first < 0 or height <= 0 or self.columnAt(0) < 0:
+            self._model._queue.clear()
+            return
+        last = self.rowAt(height - 1)
+        end = self._model.rowCount()
+        rows = range(first, end if last < 0 else min(end, last + 1))
+        if self.verticalHeader().sectionsHidden():
+            rows = {i for i in rows if not self.isRowHidden(i)}
+        columns = (self._model.COL_THUMB,)
+        if not self._column_visible(self._model.COL_THUMB):
+            columns = tuple(c for c in self._model._METADATA_COLUMNS
+                            if c != self._model._busy_column and self._column_visible(c))
+        self._model._keep_visible_reads(rows, columns)
+
+    def _column_visible(self, column: int) -> bool:
+        width = self.columnWidth(column)
+        return width > 0 and -width < self.columnViewportPosition(column) < self.viewport().width()
+
     def hideEvent(self, event) -> None:
         """Stop an unfinished folder scan while the wall or the viewer is active."""
+        self._model._queue.paused = True
+        self._model._queue.clear()
         self._model._pause_metadata_sort(True)
         super().hideEvent(event)
 
     def showEvent(self, event) -> None:
         """Resume the current sort after any changes made while hidden."""
         super().showEvent(event)
+        self._model._queue.paused = False
         self._model._pause_metadata_sort(False)
 
     def _on_activate(self, index: QModelIndex) -> None:
@@ -224,6 +258,7 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         empty viewport. The same widget paints a populated table
         normally — the hint only shows when ``rowCount`` is 0.
         """
+        self._trim_reads()
         super().paintEvent(event)
         if self._model.rowCount() > 0:
             return
