@@ -101,6 +101,9 @@ def load_tile_grid_async(view: GPUImageView, image_paths) -> None:
     reset_view_memory_on_switch(view, image_paths)
     view.model.set_images(image_paths)
     view.tile_cache.clear()
+    for name in ("_tile_file_signatures", "_filmstrip_thumb_cache"):
+        if cache := getattr(view, name, None):
+            cache.clear()
     view._tile_max_dimensions = (0, 0)
     getattr(view, "tile_errors", {}).clear()
     getattr(view, "_tile_error_toasted", set()).clear()
@@ -342,7 +345,15 @@ def tick_offline_sweep(view: GPUImageView) -> None:
     if not paths:
         return
     view._offline_scan_inflight = True
-    known = dict(getattr(view, "_tile_file_signatures", {}))   # a snapshot for the worker thread
+    # Keep checking every path for absence. Exclude busy or failed previews
+    # only from rewrite detection so a slow refresh or retry cannot restart
+    # every sweep, and a permanent error still waits for a manual retry.
+    known = dict(getattr(view, "_tile_file_signatures", None) or {})
+    queue = getattr(view, "_tile_queue", None)
+    for pending in (getattr(view, "_tile_requests", None) or (), getattr(queue, "active", ()),
+                    getattr(queue, "urgent", ()), getattr(view, "tile_errors", ())):
+        for path in pending:
+            known.pop(path, None)
     worker = OfflineScanWorker(paths, view._load_generation, known)
     worker.signals.finished.connect(view._on_offline_scan_finished)
     QThreadPool.globalInstance().start(worker)

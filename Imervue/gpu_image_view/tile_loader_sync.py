@@ -17,6 +17,7 @@ if TYPE_CHECKING:  # pragma: no cover - typing only
     from collections.abc import Iterable, Mapping
 
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+    from Imervue.gpu_image_view.tile_loader_offline import FileAttributes, FileSignature
 
 
 def tile_grid_needs_reload(tile_cache, images) -> bool:
@@ -242,23 +243,32 @@ def _drop_tile_path(view: GPUImageView, path: str) -> None:
         free_tile_textures(view, (path,))
 
 
-def _detect_renamed_cached_paths(view: GPUImageView, old_only, new_only) -> dict[str, str]:
+def _detect_renamed_cached_paths(view: GPUImageView, old_only: list[str],
+                                 new_only: list[str]) -> dict[str, str]:
     signatures = getattr(view, "_tile_file_signatures", {})
     if not new_only or not isinstance(signatures, dict):
         return {}
-    by_sig: dict[tuple[int, int, str], list[str]] = {}
-    for old in old_only:
-        sig = signatures.get(old) or file_signature(old)
+    sources = {p: signatures.get(p) or file_signature(p) for p in dict.fromkeys(old_only)}
+    by_sig: dict[FileSignature, list[str]] = {}
+    # Reverse each group so pop() takes the first unmatched row in listing order.
+    for old, sig in reversed(sources.items()):
         if sig is not None:
             by_sig.setdefault(sig, []).append(old)
     out: dict[str, str] = {}
-    used: set[str] = set()
-    for new in new_only:
+    # A destination without an ID must not consume a later destination's exact match.
+    unidentified: dict[FileAttributes, list[str]] = {}
+    for new in dict.fromkeys(new_only):
         sig = file_signature(new)
-        candidates = [p for p in by_sig.get(sig, []) if p not in used]
-        if not candidates:
+        if sig is None:
             continue
-        old = candidates[0]
-        used.add(old)
-        out[old] = new
+        if len(sig) == 3:
+            unidentified.setdefault(sig, []).append(new)
+        elif candidates := by_sig.get(sig) or by_sig.get(sig[:3]):
+            out[candidates.pop()] = new
+    if unidentified:
+        for targets in unidentified.values():
+            targets.reverse()
+        for old, sig in sources.items():
+            if sig is not None and old not in out and (targets := unidentified.get(sig[:3])):
+                out[old] = targets.pop()
     return out

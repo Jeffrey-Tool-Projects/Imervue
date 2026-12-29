@@ -351,6 +351,8 @@ Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimens�
 
 Se você restaurar uma foto ou sobrescrever o arquivo em outro aplicativo, o Imervue atualizará o painel e a tira de imagens ao detectar a mudança. Uma prévia antiga ou uma nova tentativa de carregamento que chegar depois não substituirá a miniatura atual.
 
+Mesmo que o novo arquivo tenha o mesmo nome, tamanho e horário de modificação, o Imervue pode atualizar a foto aberta e a miniatura se o sistema de arquivos informar um identificador diferente. Se o identificador não mudar ou estiver indisponível, a substituição pode passar despercebida. Se você pressionar Delete enquanto o mural de miniaturas ainda mostrar a foto antiga, o Imervue preservará os arquivos cuja substituição detectar.
+
 Quando você muda de filtro, as fotos que continuam visíveis mantêm as miniaturas e a seleção. Se o Imervue detectar uma mudança de nome, o foco e a seleção acompanham a foto enquanto ela atender ao filtro. Se outra foto reutilizar o nome, o Imervue descarta a prévia anterior e os carregamentos pendentes desse nome.
 
 Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente. À medida que aparecem mais fotos na pasta, o Imervue as inclui na ordenação em andamento sem reler os dados anteriores.

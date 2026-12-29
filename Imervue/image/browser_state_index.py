@@ -14,6 +14,7 @@ from datetime import date
 from pathlib import Path
 from weakref import WeakSet, ref
 
+from Imervue.image.file_stat import file_id_from_stat
 from Imervue.image.file_times import local_date
 
 METADATA_PRIME_LIMIT = 512
@@ -47,12 +48,8 @@ def read_image_stat(path: str) -> ImageMeta:
     """Read file attributes once, preserving the error for callers that check absence."""
     p = Path(path)
     stat = p.stat()
-    device, inode = getattr(stat, "st_dev", None), getattr(stat, "st_ino", None)
-    file_id = None
-    if isinstance(device, int) and isinstance(inode, int) and inode:
-        file_id = (device, inode)
     return ImageMeta(path, p.name.lower(), p.suffix.lower(), stat.st_size, stat.st_mtime_ns,
-                     local_date(stat.st_mtime), file_id=file_id)
+                     local_date(stat.st_mtime), file_id=file_id_from_stat(stat))
 
 
 class ImageMetadataIndex:

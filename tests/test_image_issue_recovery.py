@@ -323,9 +323,13 @@ def test_offline_recovery_refreshes_cached_pixels_but_keeps_a_thumbnail_error(wi
         assert panel.selected_paths() == [_A] and panel._list.item(0).text().endswith(_THUMB)
     else:
         assert window.thumbnails == [_A] and panel.issue_count() == 0
-        assert not view._filmstrip_thumb_cache and not view._tile_file_signatures
+        assert not view._filmstrip_thumb_cache
+        # The old tile's version protects it until the replacement actually arrives.
+        assert view._tile_file_signatures == {_A: (1, 2, ".jpg")}
+        view._tile_requests[_A].source_signature = (1, 3, ".jpg", (0, 7))
         tile_loader.on_thumbnail_loaded(view, _PIXELS, _A, 0)
         assert view.tile_cache[_A] is _PIXELS
+        assert view._tile_file_signatures == {_A: (1, 3, ".jpg", (0, 7))}
 
 
 def test_relocation_clears_both_failures_and_allows_a_new_thumbnail_at_the_old_path(

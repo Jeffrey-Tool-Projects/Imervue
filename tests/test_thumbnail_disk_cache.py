@@ -3,12 +3,15 @@ from __future__ import annotations
 
 import threading
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
 from PIL import Image
 
 from Imervue.image import thumbnail_disk_cache as tdc
+
+_PHOTO = "photo.png"
 
 
 @pytest.fixture(autouse=True)
@@ -61,6 +64,22 @@ class TestKey:
     def test_depends_on_size(self, source_image):
         assert tdc.ThumbnailDiskCache._key(source_image, 128) != \
                tdc.ThumbnailDiskCache._key(source_image, 256)
+
+    @pytest.mark.parametrize("path", [_PHOTO, "photo.CR3"])
+    @pytest.mark.parametrize("replacement", [(0, 8), (1, 7)])
+    def test_same_attributes_on_a_different_file_miss(self, path, replacement):
+        stat = SimpleNamespace(st_size=100, st_mtime_ns=123, st_dev=0, st_ino=7)
+        key = tdc.ThumbnailDiskCache._key(path, 128, source_stat=stat)
+        stat.st_dev, stat.st_ino = replacement
+        assert key and tdc.ThumbnailDiskCache._key(path, 128, source_stat=stat) != key
+
+    def test_missing_or_zero_inode_keeps_the_attribute_key(self):
+        stat = SimpleNamespace(st_size=100, st_mtime_ns=123)
+        key = tdc.ThumbnailDiskCache._key(_PHOTO, 128, source_stat=stat)
+        stat.st_dev, stat.st_ino = 2, 0
+        assert key and tdc.ThumbnailDiskCache._key(_PHOTO, 128, source_stat=stat) == key
+        stat.st_ino = 1
+        assert tdc.ThumbnailDiskCache._key(_PHOTO, 128, source_stat=stat) != key
 
     def test_depends_on_the_key_version(self, source_image, monkeypatch):
         """Bumping the version retires entries baked the old way (v2: EXIF-upright)."""
@@ -132,6 +151,17 @@ class TestPutGetRoundtrip:
         c.put(source_image, 128, _thumb())
         Path(source_image).write_bytes(b"different payload with different size")
         assert c.get(source_image, 128) is None
+
+    def test_late_write_for_a_replaced_file_cannot_poison_a_reopened_cache(self, cache_dir):
+        first = SimpleNamespace(st_size=100, st_mtime_ns=123, st_dev=2, st_ino=1)
+        second = SimpleNamespace(st_size=100, st_mtime_ns=123, st_dev=2, st_ino=2)
+        cache = tdc.ThumbnailDiskCache()
+        fresh = _thumb()
+        cache.put(_PHOTO, 128, fresh, source_stat=second)
+        cache.put(_PHOTO, 128, np.zeros_like(fresh), source_stat=first)
+        cache.close()
+        resumed = tdc.ThumbnailDiskCache()
+        np.testing.assert_array_equal(resumed.get(_PHOTO, 128, source_stat=second), fresh)
 
 
 # ---------------------------------------------------------------------------

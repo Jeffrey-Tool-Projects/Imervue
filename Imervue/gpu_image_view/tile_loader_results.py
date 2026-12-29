@@ -73,6 +73,17 @@ def on_thumbnail_loaded(view: GPUImageView, img_data, path, generation) -> None:
 def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> None:
     """Reconcile wall and filmstrip state when either route supplies fresh pixels."""
     worker = _tile_requests(view).pop(path, None)
+    # Publish the displayed version before any recovery callback can observe the new pixels.
+    sig = getattr(worker, "source_signature", None)
+    if wall and worker is None:
+        sig = take_landed_signature(path)
+    signatures = getattr(view, "_tile_file_signatures", None)
+    if sig is not None:
+        if not isinstance(signatures, dict):
+            view._tile_file_signatures = signatures = {}
+        signatures[path] = sig
+    elif signatures:
+        signatures.pop(path, None)
     _finish_filmstrip_request(view, path)
     # A paint may have rebuilt the filmstrip pixmap while the old tile stayed visible.
     getattr(view, "_filmstrip_thumb_cache", {}).pop(path, None)
@@ -86,16 +97,6 @@ def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> 
     getattr(view, "_tile_error_toasted", set()).discard(path)
     getattr(view, "_tile_retry_counts", {}).pop(path, None)
     view._tile_load_times[path] = time.monotonic()
-    # Only standalone wall callbacks need the legacy path-based lookup.
-    sig = getattr(worker, "source_signature", None)
-    if wall and worker is None:
-        sig = take_landed_signature(path)
-    if sig is not None:
-        signatures = getattr(view, "_tile_file_signatures", None)
-        if not isinstance(signatures, dict):
-            signatures = {}
-            view._tile_file_signatures = signatures
-        signatures[path] = sig
     if clear_issue or hasattr(getattr(view, "main_window", None), "update_thumbnail_issue"):
         _update_tile_issue(view, path)
     view._overlay.ensure_fade_pump()

@@ -110,7 +110,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Copiez les chemins dans l’ordre de la liste. Relancez l’ouverture d’une photo même si la vignette est visible.
 - Conservez les notes et commentaires des photos que vous retrouvez ou retirez de la vue
 - La liste garde en mémoire les dernières vignettes affichées et ne charge que les vignettes visibles
-- Conservez les bonnes vignettes et la sélection lorsque vous filtrez ou renommez des photos
+- Conservez la sélection après un filtrage ou un changement de nom et actualisez les vignettes des fichiers remplacés
 - Conservez votre sélection en triant par résolution, taille ou date de modification, même si certaines dates sont indisponibles
 - Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
 - La liste conserve la sélection et le tri quand vous annulez une suppression

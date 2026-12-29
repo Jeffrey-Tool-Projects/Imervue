@@ -8,7 +8,8 @@ ballooned past 10 GB. PNG with compress_level=1 typically gets 3–5× smaller
 with negligible decode overhead (PIL's PNG fast path), and is a standard
 format anyone can inspect if they peek into the cache folder.
 
-Cache key = md5(absolute_path | mtime_ns | file_size | thumbnail_size | recipe_hash).
+Cache key = md5(version | path | mtime_ns | file_size | thumbnail_size | recipe_hash),
+prefixed before hashing with the device and inode when the filesystem supplies them.
 
 ``recipe_hash`` is the Develop panel's non-destructive edit fingerprint
 (empty string for untouched images). When it changes, the thumbnail
@@ -40,6 +41,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
+from Imervue.image.file_stat import file_id_from_stat
 from Imervue.image.formats import RAW_EXTENSIONS
 from Imervue.image.read_errors import IMAGE_READ_ERRORS
 from Imervue.system.atomic_write import replace_atomically
@@ -196,6 +198,10 @@ class ThumbnailDiskCache:
             is_raw = Path(path).suffix.lower() in RAW_EXTENSIONS
             version = _RAW_KEY_VERSION if is_raw else _KEY_VERSION
             raw = f"{version}|{path}|{st.st_mtime_ns}|{st.st_size}|{size}|{recipe_hash}"
+            # Keep the legacy key only on filesystems without usable IDs. A known
+            # replacement must never hit the previous file's attribute-only entry.
+            if file_id := file_id_from_stat(st):
+                raw = f"{file_id[0]}:{file_id[1]}|{raw}"
         except OSError:
             return ""
         return hashlib.md5(raw.encode(), usedforsecurity=False).hexdigest()

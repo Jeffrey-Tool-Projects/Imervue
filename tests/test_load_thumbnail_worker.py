@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -147,6 +148,37 @@ def test_replacement_after_delivery_cannot_reuse_the_old_pixels(tmp_path, disk_c
     worker.run()
     assert disk_cache.total_bytes() > 0
     assert disk_cache.get(path, 16) is None
+
+
+def test_same_attributes_replacement_decodes_once_then_hits_its_own_cache(
+        tmp_path, disk_cache, monkeypatch):
+    from Imervue.gpu_image_view import tile_loader_offline as offline
+    path = str(tmp_path / "photo.png")
+    stat = os.stat
+    reads, decodes, delivered = [], [], []
+
+    def source_stat(source, *args, **kwargs):
+        if str(source) != path:
+            return stat(source, *args, **kwargs)
+        reads.append(inode)
+        return SimpleNamespace(st_size=10, st_mtime_ns=5, st_dev=0, st_ino=inode)
+
+    def decode(_recipe):
+        decodes.append(inode)
+        return np.full((2, 2, 4), inode, dtype=np.uint8)
+
+    monkeypatch.setattr(mod.recipe_store, "get_for_path", lambda _path: None)
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "stat", source_stat)
+        for inode in (1, 2, 2):
+            worker = mod.LoadThumbnailWorker(path, size=16)
+            patch.setattr(worker, "_bake_fresh", decode)
+            worker.signals.finished.connect(lambda pixels, *_args: delivered.append(pixels[0, 0, 0]))
+            worker.run()
+            assert offline.take_landed_signature(path) == (10, 5, ".png", (0, inode))
+    assert reads == [1, 2, 2]
+    assert decodes == [1, 2]
+    assert delivered == [1, 2, 2]
 
 
 def test_an_aborted_full_size_decode_is_neither_cached_nor_returned(tmp_path, monkeypatch):

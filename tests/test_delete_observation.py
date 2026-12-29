@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import stat
 import sys
 import threading
 from copy import deepcopy
@@ -108,6 +109,60 @@ def test_cached_image_is_not_authority_for_a_directory_now_holding_the_name(tmp_
     guard.prepare([path])
     assert not guard.allows(path)
     assert path in guard.protected
+
+
+@pytest.mark.parametrize(("signature", "current", "allowed"), [
+    ((5, 10), (0, 7), True),
+    ((5, 10, ".jpg"), (0, 7), True),
+    ((5, 11), (0, 7), False),
+    ((5, 10, ".jpg", (0, 7)), (0, 7), True),
+    ((5, 10, ".jpg", (0, 7)), (0, 8), False),
+    ((5, 10, ".jpg", (0, 7)), (1, 7), False),
+    ((5, 10, ".jpg", (0, 7)), (1, 0), True),
+    ((5, 10, ".jpg", (0, 0)), (1, 7), True),
+    ((5, 10, ".jpg", None), (1, 7), True),
+    ((5, 11, ".jpg", (0, 7)), (0, 7), False),
+])
+def test_mark_compares_the_displayed_version_with_the_captured_entry(
+        monkeypatch, signature, current, allowed):
+    from Imervue.gpu_image_view.actions.delete_observation import guard_for
+
+    path = "preview.jpg"
+    entry = deletion_guard.FileIdentity(stat.S_IFREG, *current, 5, 10, 11, None)
+    capture = Mock(return_value=deletion_guard.DeletionSnapshot(path, entry, ()))
+    monkeypatch.setattr(deletion_guard, "capture", capture)
+    monkeypatch.setattr(deletion_guard, "_identity", lambda _p: entry)
+    view = _viewer()
+    view._tile_file_signatures[path] = signature
+    guard = guard_for([_mark(view, [path])])
+    guard.prepare([path])
+    assert guard.allows(path) is allowed
+    assert guard.protected == (set() if allowed else {path})
+    capture.assert_called_once_with(path)
+
+
+def test_small_mark_freezes_only_selected_versions_before_the_first_capture(monkeypatch):
+    from Imervue.gpu_image_view.actions.delete_observation import guard_for
+
+    class OnlyLookups(dict):
+        def __iter__(self):
+            pytest.fail("A small mark must not copy the entire wall")
+
+        keys = items = values = __iter__
+
+    view = _viewer()
+    first, second = "first.jpg", "second.jpg"
+    current = deletion_guard.FileIdentity(stat.S_IFREG, 0, 8, 5, 10, 11, None)
+    view._tile_file_signatures = OnlyLookups({second: (5, 10, ".jpg", (0, 7))})
+
+    def capture(path):
+        if path == first:
+            view._tile_file_signatures[second] = (5, 10, ".jpg", (0, 8))
+        return deletion_guard.DeletionSnapshot(path, current, ())
+
+    monkeypatch.setattr(deletion_guard, "capture", capture)
+    guard = guard_for([_mark(view, [first, second])])
+    assert guard.prepare([first, second]) == {first}
 
 
 def test_guard_combines_active_paths_and_denies_missing_or_conflicting_marks(tmp_path):
@@ -322,6 +377,25 @@ def test_copied_thumbnail_signature_blocks_an_older_different_file(delayed):
     guard.prepare(d.paths)
     assert guard.allows(d.paths[0])
     assert not guard.allows(path)
+
+
+def test_delayed_mark_keeps_the_id_visible_before_the_new_preview_lands(delayed, monkeypatch):
+    d = delayed
+    path = d.paths[-1]
+    replacement = deletion_guard.FileIdentity(stat.S_IFREG, 0, 8, 5, 10, 11, None)
+    lookup = deletion_guard._identity
+    monkeypatch.setattr(deletion_guard, "_identity",
+                        lambda p: replacement if p == path else lookup(p))
+    view = _viewer()
+    view._tile_file_signatures[path] = (5, 10, ".jpg", (0, 7))
+    action = _mark(view, d.paths)
+    assert d.entered.wait(3)
+    view._tile_file_signatures[path] = (5, 10, ".jpg", (0, 8))
+    d.release.set()
+    guard = d.module.guard_for([action])
+    assert guard.prepare(d.paths) == set(d.paths) - {path}
+    assert not guard.allows(path) and guard.protected == {path}
+    assert all(guard.allows(p) for p in d.paths[:-1])
 
 
 def test_failed_reader_start_cannot_grant_permission(tmp_path, monkeypatch, watch_support):

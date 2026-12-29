@@ -160,10 +160,13 @@ class TestThumbnailLanding:
 
     def test_add_thumbnail_rejects_stale_generation_but_accepts_none(self):
         view = _fake_view(["a.png"], generation=2)
+        view._tile_file_signatures["a.png"] = (5, 10, ".png")
         tile_loader.add_thumbnail(view, "old", "a.png", 1)
         assert view.tile_cache == {}
+        assert "a.png" in view._tile_file_signatures
         tile_loader.add_thumbnail(view, "new", "a.png")
         assert view.tile_cache == {"a.png": "new"}
+        assert not view._tile_file_signatures
 
     def test_progress_forwards_the_counters(self):
         shown: list = []
@@ -292,6 +295,8 @@ class TestFolderSwitch:
             setattr(view, name, lambda _n=name: calls.append(_n))
         view._view_memory = {"old.png": 1}
         view._user_locked_view = True
+        view._tile_file_signatures["old.png"] = (5, 10, ".png")
+        view._filmstrip_thumb_cache["old.png"] = object()
         view.tile_errors["old.png"] = "bad"
         view._filmstrip_pending.add("old.png")
 
@@ -306,6 +311,8 @@ class TestFolderSwitch:
         assert view._load_generation == 2
         assert view.model.images == ["a.png", "b.png"]
         assert (view.tile_cache, view.tile_errors, view._filmstrip_pending) == ({}, {}, set())
+        assert not view._tile_file_signatures
+        assert not view._filmstrip_thumb_cache
         assert (view._view_memory, view._user_locked_view) == ({}, False)
         assert view.tile_grid_mode is True
         assert progress[0] == (0, 2)

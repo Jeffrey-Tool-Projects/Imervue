@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from threading import Event, Lock, Thread
 
 from Imervue.gpu_image_view.actions import delete_watch
+from Imervue.image.file_stat import usable_file_id
 from Imervue.system import deletion_guard
 from Imervue.system.deletion_guard import (
     DeletionGuard, DeletionSnapshot, FileIdentity, SnapshotSource,
@@ -38,6 +39,17 @@ def _newer(identity, marked_ns: int) -> bool:
         identity.mtime_ns, identity.ctime_ns, identity.birthtime_ns or 0) > marked_ns
 
 
+def _matches_preview(entry: FileIdentity, signature) -> bool:
+    """A marked name must still hold the regular file whose pixels were displayed."""
+    if entry.kind != stat.S_IFREG or signature[:2] != (entry.size, entry.mtime_ns):
+        return False
+    if len(signature) < 4 or signature[3] is None:  # Older marks have no file ID.
+        return True
+    shown = usable_file_id(*signature[3])
+    current = usable_file_id(entry.device, entry.inode)
+    return shown is None or current is None or shown == current
+
+
 def _read(path: str, signature, marked_ns: int | None = None) -> DeletionSnapshot | None:
     try:
         snapshot = deletion_guard.capture(path)
@@ -45,7 +57,7 @@ def _read(path: str, signature, marked_ns: int | None = None) -> DeletionSnapsho
         return None
     entry = snapshot.identity
     if (signature is not None and isinstance(entry, FileIdentity)
-            and (entry.kind != stat.S_IFREG or signature[:2] != (entry.size, entry.mtime_ns))):
+            and not _matches_preview(entry, signature)):
         return None
     if marked_ns is not None and (
             _newer(entry, marked_ns)
@@ -192,9 +204,10 @@ def observe_paths(view, paths: Iterable[str]) -> dict[str, SnapshotSource]:
     marked_ns = time.time_ns()
     paths = tuple(dict.fromkeys(paths))
     cached = getattr(view, "_tile_file_signatures", None) or {}
-    if len(paths) <= _SYNC_LIMIT:
-        return {path: _read(path, cached.get(path)) for path in paths}
+    # Freeze the selected versions together before the first filesystem observation.
     signatures = {path: cached[path] for path in paths if path in cached}
+    if len(paths) <= _SYNC_LIMIT:
+        return {path: _read(path, signatures.get(path)) for path in paths}
     batch = _Batch(paths, signatures, marked_ns)
     if not batch.groups:
         batch.run()

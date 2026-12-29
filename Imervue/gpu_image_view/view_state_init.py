@@ -17,6 +17,7 @@ from Imervue.gpu_image_view.tile_layout import default_thumbnail_size, resolve_t
 
 if TYPE_CHECKING:
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+    from Imervue.gpu_image_view.tile_loader_offline import FileSignature
 
 
 def init_grid_state(view: GPUImageView) -> None:
@@ -64,8 +65,8 @@ def init_grid_state(view: GPUImageView) -> None:
     view._offline_sweep_timer.timeout.connect(view._tick_offline_sweep)
     # path -> monotonic arrival time, for the thumbnail fade-in animation.
     view._tile_load_times: dict[str, float] = {}
-    # path -> (size, mtime_ns, suffix), used to migrate tile cache on rename.
-    view._tile_file_signatures: dict[str, tuple[int, int, str]] = {}
+    # Version captured before decoding, used to detect replacements and follow renames.
+    view._tile_file_signatures: dict[str, FileSignature] = {}
     # Async PBO streaming uploader; allocated in initializeGL once a
     # GL context exists. Stays None (synchronous fallback) until then.
     view._tile_uploader = None

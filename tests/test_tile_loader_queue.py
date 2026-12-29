@@ -7,9 +7,13 @@ import numpy as np
 import pytest
 from PySide6.QtCore import QMutex
 
-from Imervue.gpu_image_view import tile_loader
+from Imervue.gpu_image_view import tile_loader, tile_loader_offline, tile_loader_results
 from Imervue.gpu_image_view.tile_viewport import viewport_for
-from tests.test_tile_loader import _FakeWorker, _fake_view
+from tests.test_tile_loader import _FakePoolClass, _FakeWorker, _fake_view
+
+_PHOTO = "photo.png"
+_OLD = (10, 20, ".png", (0, 1))
+_NEW = (10, 20, ".png", (0, 2))
 
 
 @pytest.fixture
@@ -38,6 +42,109 @@ def _finish(view, worker):
     array = np.ones((20, 32, 4), dtype=np.uint8)
     for callback in tuple(worker.signals.finished.connected):
         callback(array, worker.path, worker.generation)
+
+
+@pytest.fixture
+def rewrite_view(monkeypatch, qapp):
+    monkeypatch.setattr(_FakeWorker, "created", [])
+    monkeypatch.setattr(tile_loader, "LoadThumbnailWorker", _FakeWorker)
+    monkeypatch.setattr(tile_loader, "QThreadPool", _FakePoolClass)
+    monkeypatch.setattr(_FakePoolClass, "started", [])
+    monkeypatch.setattr(tile_loader_offline, "file_signature", lambda _path: _NEW)
+    view = _fake_view([_PHOTO], cache={_PHOTO: "old"})
+    view.grid_mutex = QMutex()
+    view.thumbnail_pool.maxThreadCount = lambda: 1
+    view.tile_grid_mode = True
+    view._tile_file_signatures[_PHOTO] = _OLD
+    view._on_offline_scan_finished = lambda *args: tile_loader.on_offline_scan_finished(view, *args)
+    return view
+
+
+def _sweep(view):
+    tile_loader.tick_offline_sweep(view)
+    worker = _FakePoolClass.started.pop()
+    worker.run()
+    return worker._known
+
+
+@pytest.mark.parametrize("managed", [False, True])
+def test_slow_refresh_keeps_the_displayed_version_and_finishes_once(rewrite_view, managed):
+    view = rewrite_view
+    if managed:
+        view.model.images.append("busy")
+        tile_loader._spawn_thumbnail_workers(view, 1)
+    assert _sweep(view) == {_PHOTO: _OLD}
+    if managed:
+        assert _PHOTO in view._tile_queue.urgent and _PHOTO not in view._tile_requests
+        assert _PHOTO not in _sweep(view)
+        _finish(view, view._tile_queue.active["busy"])
+    worker = view._tile_requests[_PHOTO]
+    assert _PHOTO not in _sweep(view)
+    assert view.tile_cache[_PHOTO] == "old" and view._tile_file_signatures[_PHOTO] == _OLD
+    worker.source_signature = _NEW
+    _finish(view, worker)
+    assert _sweep(view)[_PHOTO] == _NEW
+    assert view.tile_cache[_PHOTO][0, 0, 0] == 1
+    assert not view.active_tile_workers and not view._tile_requests
+    assert sum(w.path == _PHOTO for w in view.thumbnail_pool.started) == 1
+
+
+def test_offline_recovery_publishes_the_new_version_before_callbacks(rewrite_view, monkeypatch):
+    view = rewrite_view
+    _sweep(view)
+    worker = view._tile_requests[_PHOTO]
+    with monkeypatch.context() as patch:
+        patch.setattr(tile_loader_offline, "file_signature", lambda _path: None)
+        _sweep(view)
+    assert view.offline_paths == {_PHOTO}
+    versions = []
+    view.main_window.refetch_list_rows = lambda _paths: versions.append(
+        view._tile_file_signatures[_PHOTO])
+    worker.source_signature = _NEW
+    _finish(view, worker)
+    assert versions == [_NEW] and not view.offline_paths
+
+
+def test_late_worker_cannot_replace_the_new_preview_signature(rewrite_view):
+    view = rewrite_view
+    _sweep(view)
+    stale = view._tile_requests[_PHOTO]
+    stale.source_signature = _OLD
+    fresh = _FakeWorker(_PHOTO, 32, 1)
+    fresh.source_signature = _NEW
+    tile_loader.track_tile_worker(view, fresh, mode="wall")
+    _finish(view, fresh)
+    pixels = view.tile_cache[_PHOTO]
+    _finish(view, stale)
+    assert view.tile_cache[_PHOTO] is pixels
+    assert view._tile_file_signatures == {_PHOTO: _NEW}
+    assert not view._tile_requests and not view.active_tile_workers
+
+
+@pytest.mark.parametrize(("message", "attempts"), [("resource busy", 3), ("bad pixels", 1)])
+def test_refresh_failures_obey_backoff_and_wait_for_an_explicit_retry(
+        rewrite_view, monkeypatch, message, attempts):
+    view = rewrite_view
+    retries = []
+    monkeypatch.setattr(tile_loader_results, "call_later",
+                        lambda _delay, _owner, callback: retries.append(callback))
+    tile_loader._spawn_thumbnail_workers(view, 1)
+    _sweep(view)
+    for attempt in range(attempts):
+        worker = view._tile_requests[_PHOTO]
+        tile_loader.on_thumbnail_error(view, _PHOTO, message, 1)
+        tile_loader.discard_tile_worker(view, worker)
+        assert _PHOTO not in _sweep(view)
+        assert not view.active_tile_workers and view._tile_file_signatures[_PHOTO] == _OLD
+        if attempt + 1 < attempts:
+            retries.pop()()
+    assert not retries and view.tile_errors == {_PHOTO: message}
+    tile_loader._retry_thumbnail(view, _PHOTO, 1)
+    worker = view._tile_requests[_PHOTO]
+    worker.source_signature = _NEW
+    _finish(view, worker)
+    assert _sweep(view) == {_PHOTO: _NEW}
+    assert not view.tile_errors and not view.active_tile_workers
 
 
 class _ObservedCache(dict):

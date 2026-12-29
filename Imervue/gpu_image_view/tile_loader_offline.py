@@ -16,27 +16,43 @@ from typing import TYPE_CHECKING
 
 from PySide6.QtCore import QObject, QRunnable, Signal
 
+from Imervue.image.file_stat import file_id_from_stat
+
 if TYPE_CHECKING:  # pragma: no cover - typing only
     from Imervue.gpu_image_view.gpu_image_view import GPUImageView
+
+FileAttributes = tuple[int, int, str]
+FileSignature = FileAttributes | tuple[int, int, str, tuple[int, int]]
 
 
 def file_signature(
     path: str, source_stat: os.stat_result | None = None,
-) -> tuple[int, int, str] | None:
-    """``(size, mtime_ns, suffix)`` of *path*, or None when it can't be stat'ed."""
+) -> FileSignature | None:
+    """Return size, mtime_ns, suffix and an optional file ID, or None if stat failed."""
     try:
         # *path* is the picture the viewer is showing, from the user's own folder.
         st = source_stat if source_stat is not None else os.stat(path)  # NOSONAR
     except OSError:
         return None
-    return (st.st_size, st.st_mtime_ns, Path(path).suffix.lower())
+    suffix = Path(path).suffix.lower()
+    file_id = file_id_from_stat(st)
+    if file_id is None:
+        return st.st_size, st.st_mtime_ns, suffix
+    return st.st_size, st.st_mtime_ns, suffix, file_id
+
+
+def same_file_signature(first: FileSignature | None, second: FileSignature | None) -> bool:
+    """Compare IDs when both observations have one, otherwise compare attributes alone."""
+    if first is None or second is None or len(first) == len(second):
+        return first == second
+    return first[:3] == second[:3]
 
 
 # Signatures the thumbnail workers took next to their decode, waiting for the
 # GUI thread to collect them when the tile lands; bounded because a worker
 # whose result is discarded never comes to collect.
 _SIGNATURE_LIMIT = 4096
-_landed_signatures: OrderedDict[str, tuple[int, int, str] | None] = OrderedDict()
+_landed_signatures: OrderedDict[str, FileSignature | None] = OrderedDict()
 _landed_lock = threading.Lock()
 
 
@@ -50,7 +66,7 @@ def note_landed_signature(path: str, source_stat: os.stat_result | None = None) 
             _landed_signatures.popitem(last=False)
 
 
-def take_landed_signature(path: str) -> tuple[int, int, str] | None:
+def take_landed_signature(path: str) -> FileSignature | None:
     """The signature a worker took for *path*, or a stat now if none is waiting."""
     with _landed_lock:
         if path in _landed_signatures:
@@ -66,7 +82,7 @@ class OfflineScanWorker(QRunnable):
     """Stat every folder path off the GUI thread; report the missing and the rewritten ones."""
 
     def __init__(self, paths: list[str], generation: int,
-                 known: dict[str, tuple[int, int, str]] | None = None) -> None:
+                 known: dict[str, FileSignature] | None = None) -> None:
         super().__init__()
         self._paths = paths
         self._generation = generation
@@ -81,7 +97,7 @@ class OfflineScanWorker(QRunnable):
 def scan_folder_paths(paths, known) -> tuple[set[str], set[str]]:
     """Pure sweep body: ``(missing, rewritten)`` among *paths*, one stat each.
 
-    Missing: no longer on disk. Rewritten: still there, but its size or
+    Missing: no longer on disk. Rewritten: still there, but its size, file ID or
     modification time moved away from the signature *known* recorded when its
     thumbnail was decoded - another program saved over it. A path *known*
     has no signature for is never rewritten.
@@ -92,7 +108,7 @@ def scan_folder_paths(paths, known) -> tuple[set[str], set[str]]:
         signature = file_signature(path)
         if signature is None:
             missing.add(path)
-        elif path in known and known[path] != signature:
+        elif path in known and not same_file_signature(known[path], signature):
             rewritten.add(path)
     return missing, rewritten
 
@@ -157,11 +173,10 @@ def recover_loaded_image(view: GPUImageView, path: str) -> None:
 def refresh_rewritten_tile(view: GPUImageView, path: str, generation: int) -> None:
     """Decode *path*'s thumbnail again: another program rewrote the file.
 
-    The old thumbnail stays on screen until the new one lands (which also
-    replaces its texture). The filmstrip copy and a prefetched full decode go
-    now, so paging to the picture shows the new pixels.
+    Keep the old thumbnail and its signature together until the new pixels
+    land. A deletion marked while decoding must still check the displayed
+    version. Drop the filmstrip copy and any prefetched full decode now.
     """
-    getattr(view, "_tile_file_signatures", {}).pop(path, None)   # the new decode records it again
     getattr(view, "_filmstrip_thumb_cache", {}).pop(path, None)
     prefetch = getattr(view, "_prefetch", None)
     if prefetch is not None:

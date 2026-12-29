@@ -412,8 +412,14 @@ folder-icon queries before enumeration to reduce competing disk work.
    holds weak references to the worker and view. It accepts a result only if that
    worker still owns the path. Removal, restoration and manual retry invalidate
    older requests, including pending retries at 200 and 400 ms. Each decode
-   captures the file size and modification time before reading pixels. Original-size
-   previews also use that version check, even though they skip the thumbnail disk cache.
+   records size, modification time and an optional file ID before reading pixels.
+   The folder sweep and open photo watcher compare IDs when both observations
+   have one. A different ID reveals a replacement even if the size and time
+   match. The disk cache includes the same ID in its key, so an older worker
+   finishing late writes to a separate entry. With an ID, the first lookup
+   after this change rebuilds an older thumbnail. Without one, the cache uses
+   its original key. Original-size previews also use the version check, even
+   though they skip the thumbnail disk cache.
    The folder refresh compares paths once, then passes the verified renames to
    both the metadata index and the viewer. Filter changes pass an empty mapping.
    Only callers that omit the mapping use the older signature comparison.
@@ -750,7 +756,11 @@ Summaries only; `CLAUDE.md` is the source of truth.
   `[tool.bandit]` stay in sync (CLAUDE.md "Suppressions & Skip Configuration").
 - All deletes batch through `Imervue/system/trash_ops.py` (CLAUDE.md "Environment Gotchas").
   A caller can supply a `system/deletion_guard.py` guard with the original file and sidecar
-  observations. Reuse it for the entire operation, including fallback. Workers check
+  observations. Before a mark, `actions/delete_observation.py` compares each preview’s
+  size, modification time and available file ID with the file at that path. While a
+  thumbnail reloads, the original pixels keep their version. A pending or failed
+  refresh does not start over with every sweep. The resulting guard follows the
+  entire operation, including fallback. Workers check
   each entry again before removal or retry. Protected names are reported separately
   so they cannot become candidates for permanent deletion. The check uses filesystem
   metadata, which cannot make a later shell operation atomic.
