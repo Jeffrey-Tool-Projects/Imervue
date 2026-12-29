@@ -328,11 +328,13 @@ folder-icon queries before enumeration to reduce competing disk work.
    Export uses the captured path. Delete and rotation verify the target again
    when the user acts. A batch that reads the selection checks it first.
    The popup releases its actions on close, including when a plugin raises.
-   List, issue panel and batch relinks check the current folder, pending deletions,
-   original file and proposed target again after file selection. Each match needs
+   List, viewer menu, issue panel and batch relinks check the current folder,
+   pending deletions and both paths again after file selection. Each match needs
    a unique destination. A rediscovered file keeps its row and existing user data.
-   The window remaps selection before filtering, discards the old previews and
-   retries a failed full-size load only if that photo is still active.
+   The window remaps selection before filtering and discards the old previews.
+   The viewer menu opens the confirmed replacement even outside the active filter.
+   Other entry points retry only the active failed photo. Escape dismisses a
+   failed load and retires its scheduled retries. The issue panel keeps the record.
 3. **Edit and delete** — single-image tool: `_open_<feature>()` in `menu/extra_tools_open_*.py` →
    `gui/<feature>_dialog.py` → `EffectWorker` (`gui/_apply_save.py`) → `image/<feature>.py` → saved
    copy. Modify tab: slider edits → `Recipe` (`image/recipe.py`) persisted by `image/recipe_store.py`.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from PySide6.QtCore import QPoint, QPointF
 from PySide6.QtWidgets import QMenu
+from shiboken6 import isValid
 from Imervue.menu.right_click_target import bind_menu_target
 from Imervue.menu.recent_menu import build_recent_menu
 from Imervue.menu.right_click_batch import _batch_actions
@@ -128,10 +129,11 @@ def right_click_context_menu(main_gui: GPUImageView, global_pos: QPoint | QPoint
     try:
         bind_menu_target(main_gui, menu, local_pos, keyboard=keyboard)
         _populate_menu(main_gui, menu, local_pos)
-        if menu.actions():
+        if isValid(menu) and menu.actions():
             menu.exec(global_pos.toPoint() if isinstance(global_pos, QPointF) else global_pos)
     finally:
-        menu.deleteLater()
+        if isValid(menu):
+            menu.deleteLater()
 
 
 def _populate_menu(main_gui: GPUImageView, build_right_click_menu: QMenu,

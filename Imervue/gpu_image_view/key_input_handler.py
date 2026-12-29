@@ -196,12 +196,11 @@ class KeyInputHandler:
             view.selected_tiles.clear()
             view.update()
             return True
-        # Also catch the in-flight loading states where ``deep_zoom`` is still
-        # None: waiting on a promoted prefetch worker, or the 0–300 ms
-        # progressive-preview window (only the preview worker is set). Without
-        # this, Escape (and the arrow keys, gated on ``deep_zoom``) do nothing
-        # and a stuck load has no keyboard way back to the wall.
-        if (view.deep_zoom or view.active_deep_zoom_worker
+        # A failed decode can leave just an error on screen. Pending loads can
+        # still be cancelled while the wall is visible, even before a preview.
+        showing_zoom = not view.tile_grid_mode and (
+            view.deep_zoom or getattr(view, "_deep_zoom_error", None))
+        if (showing_zoom or view.active_deep_zoom_worker
                 or getattr(view, "_deep_zoom_loading", None)
                 or getattr(view, "active_deep_zoom_preview_worker", None)):
             self.exit_deep_zoom_to_grid()
@@ -210,6 +209,11 @@ class KeyInputHandler:
 
     def exit_deep_zoom_to_grid(self) -> None:
         view = self._view
+        if not view.tile_grid_mode and getattr(view, "_deep_zoom_error", None):
+            # The failed worker has already finished, but its retry can still fire.
+            if hasattr(view, "_deep_zoom_request_id"):
+                view._deep_zoom_request_id += 1
+            view._deep_zoom_error = None
         view._cancel_deep_zoom_worker()
         view._cancel_all_prefetch()
         # Thumbnail size changed while zoomed in → the cached tiles are the

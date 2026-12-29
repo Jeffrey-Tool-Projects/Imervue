@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-17 | 2026-12-29 | Relink photos from the thumbnail wall and leave failed loads with Esc | #viewer #files #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-16 | 2026-12-29 | Keep file reads in progress when more photos arrive | #performance #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-15 | 2026-12-29 | Keep the current photo visible after a delayed list sort | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-14 | 2026-12-29 | Reduce the cost of sorting large photo selections | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
@@ -296,6 +297,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 53 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 54 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

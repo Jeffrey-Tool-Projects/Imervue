@@ -19,6 +19,7 @@ from shiboken6 import isValid
 
 from Imervue.gpu_image_view.actions.delete import pending_deleted_paths
 from Imervue.gpu_image_view.actions.delete_view import _drop_thumbnails
+from Imervue.gpu_image_view.tile_loader_results import image_is_current
 from Imervue.image.browser_state import (
     auto_match_same_name,
     relocate_root,
@@ -183,8 +184,9 @@ class MainWindowMissingMixin:
         except ValueError:
             return parents[0] if parents else ""
 
-    def _apply_missing_replacements(self, mapping: dict[str, str]) -> bool:
-        """Apply only live, unambiguous relinks and report whether anything changed."""
+    def _apply_missing_replacements(self, mapping: dict[str, str], *,
+                                    open_replacement_for: str | None = None) -> bool:
+        """Apply live relinks and open the confirmed path for an explicit choice or zoom retry."""
         viewer = self.viewer
         if not mapping or getattr(viewer, "model", None) is None:
             self._toast_missing_result("missing_batch_none", 0)
@@ -202,7 +204,7 @@ class MainWindowMissingMixin:
 
         # A relink can name a different photo. Only user data and selection follow.
         follow_saved_data(mapping, keep_existing=True)
-        retry = mapping.get(error)
+        retry = mapping.get(open_replacement_for or error)
         _relink_rows(viewer, mapping, retry)
         _drop_old_thumbnails(viewer, set(mapping))
         prefetch = getattr(viewer, "_prefetch", None)
@@ -224,7 +226,11 @@ class MainWindowMissingMixin:
         if (current != row and 0 <= row < len(visible) and 0 <= current < len(visible)
                 and visible[current] == visible[row] and visible == viewer.model.images):
             viewer.current_index = row
-        if retry and retry in viewer.model.images:
+        if retry and image_is_current(viewer, retry):
+            # A hidden destination returns at its folder position after filtering.
+            if getattr(viewer, "focused_tile_index", -1) == row:
+                viewer.focused_tile_index = viewer.current_index
+            viewer.tile_grid_mode = False
             viewer.load_deep_zoom_image(retry)
         self._toast_missing_result("missing_batch_relinked_done", len(mapping))
         return True

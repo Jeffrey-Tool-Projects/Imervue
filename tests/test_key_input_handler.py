@@ -99,6 +99,20 @@ def test_escape_no_state_not_consumed():
     assert consumed is False
 
 
+@pytest.mark.parametrize("preview", [None, object()])
+@pytest.mark.parametrize("loading", [False, True])
+def test_escape_on_the_wall_cancels_a_pending_load_but_ignores_a_hidden_error(preview, loading):
+    error = ("gone.png", "missing")
+    view = _view(tile_grid_mode=True, deep_zoom=preview, _deep_zoom_error=error)
+    view.active_deep_zoom_worker = object() if loading else None
+    view.main_window.isFullScreen = lambda: False
+    handler = KeyInputHandler(view)
+    exited = []
+    handler.exit_deep_zoom_to_grid = lambda: exited.append(True)
+    assert handler._handle_builtin(Qt.Key.Key_Escape, Qt.KeyboardModifier.NoModifier) is loading
+    assert exited == ([True] if loading else [])
+
+
 def test_escape_exits_while_a_load_is_in_flight_with_no_image_yet():
     # Waiting on a promoted prefetch worker: deep_zoom/active worker are both
     # None but a load is pending. Escape must still bail back to the wall.

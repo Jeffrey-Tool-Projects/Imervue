@@ -347,6 +347,8 @@ Na lista, clique com o botão direito em uma foto para abrir a foto ou exibi-la 
 
 Se o novo arquivo já estiver na lista, o Imervue manterá a linha, a avaliação e as notas desse arquivo. A busca automática ignora nomes ambíguos. Se o original reaparecer durante a escolha do arquivo, os dados ficarão associados a ele.
 
+No painel de miniaturas ou na visualização ampliada, clique com o botão direito na foto ausente e indique a nova localização. O arquivo será aberto mesmo que o filtro atual o oculte. Se o carregamento falhar, pressione ``Esc`` para voltar e interromper as tentativas automáticas. Você ainda poderá tentar de novo no painel de problemas de carregamento.
+
 ``Delete`` remove as linhas selecionadas e ``Ctrl + Z`` as traz de volta, e as teclas de avaliação (``1`` – ``5``), favorito (``0``), seleção (``P`` / ``Shift + X`` / ``U``) e cor (``F1`` – ``F5``) as marcam, como na grade. Seus atalhos têm prioridade sobre as teclas de cor padrão. Manter uma tecla de marcação ou ``Delete`` pressionada executa a ação uma única vez.
 
 Quando você ordena por avaliação ou etiqueta de cor, a foto muda de posição assim que você altera esse valor. Ao clicar em uma estrela, a foto continua selecionada. Com o avanço automático ativado, avaliar pelo teclado seleciona a próxima foto visível na ordem anterior.

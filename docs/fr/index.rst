@@ -357,6 +357,8 @@ Dans la liste, faites un clic droit sur une photo pour l’ouvrir ou l’affiche
 
 Si le nouveau fichier figure déjà dans la liste, Imervue conserve sa ligne, sa note et ses commentaires. La recherche automatique ignore les noms ambigus. Si le fichier d’origine réapparaît pendant la sélection, ses informations lui restent associées.
 
+Dans la grille de vignettes ou en vue agrandie, faites un clic droit sur la photo manquante et indiquez son nouvel emplacement. Le fichier s’ouvre même si le filtre actif le masque. En cas d’échec, appuyez sur ``Esc`` pour revenir en arrière et arrêter les tentatives automatiques. Vous pourrez réessayer depuis le panneau des problèmes de chargement.
+
 ``Delete`` retire les lignes sélectionnées et ``Ctrl + Z`` les rétablit, et les touches de note (``1`` – ``5``), de favori (``0``), de tri (``P`` / ``Shift + X`` / ``U``) et de couleur (``F1`` – ``F5``) les marquent, comme dans la grille. Vos raccourcis ont priorité sur les touches de couleur par défaut. Maintenir une touche de marquage ou ``Delete`` n’exécute l’action qu’une fois.
 
 Si vous triez par note ou par couleur, la photo change de place dès que vous modifiez cette valeur. Un clic sur une étoile conserve la sélection de la photo. Si l’avance automatique est activée, une note donnée au clavier sélectionne la photo visible qui suivait avant la modification.

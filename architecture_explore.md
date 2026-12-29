@@ -68,15 +68,15 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,039 | 199,793 |
+| `tests/` | 1,040 | 200,053 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 283 | 46,146 |
+| `Imervue/gui/` | 283 | 46,152 |
 | `Imervue/image/` | 155 | 16,565 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,723 |
 | `Imervue/multi_language/` | 9 | 18,553 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,504 |
-| `Imervue/menu/` | 28 | 4,672 |
+| `Imervue/menu/` | 28 | 4,700 |
 | `Imervue/` 根層 | 17 | 2,250 |
 | `Imervue/plugin/` | 24 | 3,526 |
 | `Imervue/system/` | 42 | 4,610 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,186** | **401,465** |
+| **總計** | **2,187** | **401,763** |
 
-其中 `Imervue/` 套件本身 1033 檔 / 180,541 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,579 行。
 
-測試碼與產品碼比約 **1.01 : 1**（199,793 vs 197,722 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.01 : 1**（200,053 vs 197,760 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -530,7 +530,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `input_controller_zoom.py` | 219 | `InputZoomMixin`：滾輪／鍵盤縮放與縮放極限 toast、雙擊 fit↔100%、minimap 點擊導航、框選放大；擁有 `ZOOM_MIN`/`ZOOM_MAX` 與步進常數 |
 | `tile_selection.py` | 49 | 縮圖牆標準多選的純邏輯：`select_range`（錨點到目標的範圍）、`click_selection`（Ctrl 切換並移動錨點、Shift 選範圍、Ctrl+Shift 加入範圍） |
 | `input_controller_tiles.py` | 177 | `InputTileMixin`：hover 座標、中鍵平移與慣性、縮圖牆拖曳框選／拖出、Ctrl／Shift 點選多選（`click_select`）、放開時 tile 命中後以載入索引驗證路徑與 Deep Zoom 位置 |
-| `key_input_handler.py` | 333 | 鍵盤事件路由，縮圖牆、Deep Zoom 和清單共用快捷鍵查詢，長按標記或刪除鍵只執行一次。自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 回縮圖牆保留有效 viewport queue、warm cache 與 grid offsets；cold／stale 與尺寸變更仍初始化重載 |
+| `key_input_handler.py` | 337 | 鍵盤事件路由，縮圖牆、Deep Zoom 和清單共用快捷鍵查詢，長按標記或刪除鍵只執行一次。自訂 F1–F5、F8 優先；Esc 先離開劇院模式；Esc 離開載入錯誤時取消該次自動重試，返回縮圖牆保留有效佇列、快取及捲動位置；cold／stale 與尺寸變更仍初始化重載 |
 | `review_advance.py` | 58 | `advance_after_mark` 預設關閉。評分、保留或剔除後，只有焦點與下一張仍相符才前進。處理單張照片的快捷鍵時只讀目前與相鄰項目。 |
 | `key_action_dispatcher.py` | 440 | 把 shortcut_manager 解析出的**動作名稱**表格化派送到檢視器操作；影片疊層播放中時，動畫鍵（Space、`,`／`.`、`[`／`]`）改為播放／暫停、前後跳 5 秒、調速 |
 | `browse_features.py` | 195 | Deep-zoom 瀏覽行為：filmstrip 導航、閱讀模式捲動、平移夾限 |
@@ -722,7 +722,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `tooltip_text.py` | 165 | 多語言提示範本、`plain_label`（標籤：去 mnemonic）與 `plain_help`（說明文字：`&` 保留）、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
 | `live_language.py` | 274 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder |
 | `main_window_filter.py` | 284 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分，加上 Filter 選單的顏色／類型／分揀條件，`set_filter_condition`、`MENU_ONLY_CONDITIONS`）、套用並盡量保住目前圖片、狀態存回 |
-| `main_window_missing.py` | 292 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤，重試當前大圖。 |
+| `main_window_missing.py` | 298 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤。重試當前大圖或開啟縮圖牆指定的新檔，保留篩選與返回位置。 |
 | `main_window_folders.py` | 406 | `MainWindowFoldersMixin`：輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整時保留大圖，若原圖離開清單則開啟鄰圖並同步清單。負責資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，回 GUI 執行緒 `absorb_stats`；資料夾工作階段改 `schedule_save()` 延後寫入 |
 | `main_window_tabs.py` | 262 | `MainWindowTabsMixin`：資料夾分頁的開關、移動、循環、右鍵選單，讓分頁、檔案樹與檢視器指向同一路徑；`open_launch_paths` 把啟動帶入的每個檔案各開一個分頁並把視窗帶到前面 |
 | `main_window_screens.py` | 194 | `MainWindowScreensMixin`：視窗幾何存回（落在仍存在的螢幕上）、跨不同縮放比例螢幕時重算、移動／縮放後重新適配 |
@@ -878,9 +878,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `extra_tools_open_develop.py` | 141 | Develop 子選單的色調／色彩項目進入點，含 `_open_layers`（圖層結果經 `commit_recipe` 成為可撤銷的一步） |
 | `extra_tools_open_effects.py` | 174 | Develop 的創意特效、Retouch & Transform、Multi-Image 子選單的 `_open_*` 進入點 |
 | `right_click_target.py` | 138 | `MenuTarget` stores the paths from the live selection, pointer, keyboard focus or zoom view. Recheck the target or decoder at activation. |
-| `right_click_menu.py` | 193 | Bind the viewer menu before adding actions and plugins. Release the popup on every exit. |
+| `right_click_menu.py` | 195 | 組裝選單前先鎖定目標。外掛或選檔器關閉檢視器時，不再操作已銷毀的選單。 |
 | `right_click_current.py` | 121 | Use the captured path for Copy Path, reveal, export, wallpaper and Edit Video. Copy Image and OCR require the matching active decoder. |
-| `right_click_recovery.py` | 80 | Relocate the original missing photo if it still has a row. Retry only the targeted load. |
+| `right_click_recovery.py` | 106 | 縮圖牆與大圖重新定位。對話框關閉後重新確認選單目標、檢視器與資料模型，再交給主視窗重連並開啟照片。 |
 | `right_click_navigation.py` | 80 | Build image navigation, parent-folder, comparison and slideshow actions. |
 | `right_click_library.py` | 83 | Use the menu target for image info, bookmarks, tags and albums. Also open search and events. |
 | `right_click_maintenance.py` | 93 | Run library maintenance and ordered staging-tray operations. |

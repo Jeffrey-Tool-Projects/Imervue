@@ -352,6 +352,8 @@ Klicken Sie in der Liste mit der rechten Maustaste auf ein Foto, um es zu öffne
 
 Ist die neue Datei bereits in der Liste, bleiben ihre Zeile sowie vorhandene Bewertungen und Notizen erhalten. Die automatische Zuordnung überspringt mehrdeutige Dateinamen. Taucht das Original während der Dateiauswahl wieder auf, bleiben seine Daten beim Original.
 
+Klicken Sie in der Miniaturansicht oder der Großansicht mit der rechten Maustaste auf das fehlende Foto und geben Sie den neuen Speicherort an. Die Datei öffnet sich auch dann, wenn der aktuelle Filter sie ausblenden würde. Schlägt das Laden fehl, kehren Sie mit ``Esc`` zurück und stoppen die automatischen Versuche. Im Bereich für Ladeprobleme können Sie es erneut versuchen.
+
 ``Delete`` entfernt die markierten Zeilen und ``Ctrl + Z`` holt sie zurück, und die Tasten für Bewertung (``1`` – ``5``), Favorit (``0``), Culling (``P`` / ``Shift + X`` / ``U``) und Farbe (``F1`` – ``F5``) markieren sie, wie im Grid. Eigene Tastenkürzel haben Vorrang vor den voreingestellten Farbtasten. Eine gehaltene Markierungstaste oder ``Delete`` löst die Aktion nur einmal aus.
 
 Wenn Sie nach Bewertung oder Farbmarkierung sortieren, wechseln die Fotos beim Bearbeiten dieser Werte an ihre neue Position. Nach einem Klick auf einen Stern bleibt das Foto ausgewählt. Ist der automatische Wechsel aktiviert, wählt eine Bewertung per Tastatur das nächste sichtbare Foto der bisherigen Reihenfolge aus.
