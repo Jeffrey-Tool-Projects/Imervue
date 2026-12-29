@@ -112,7 +112,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Conserva la selección al ordenar por resolución, tamaño o fecha de modificación mientras se cargan las miniaturas
 - Las fotos cambian de posición al modificar la puntuación o la etiqueta de color
 - La lista conserva la selección y el orden al deshacer una eliminación
-- Pulsa Esc para volver a la última foto vista en la lista
+- Pulsa Esc para volver a la última foto y conservarla en pantalla cuando termine la ordenación
 - La vista de lista comprueba los archivos al navegar para abrir antes las carpetas grandes
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas
 - Opción de pasar a la siguiente foto al valorar, elegir o rechazar con el teclado

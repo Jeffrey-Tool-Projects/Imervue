@@ -337,7 +337,7 @@ When you sort by rating or colour label, changing a mark moves the photo to its 
 
 In list view, undoing a deletion puts photos back in the current sort order. Any rows you kept selected stay selected, and the cursor stays on the same photo if it is still visible.
 
-Press ``Esc`` to return to the last photo you viewed, even if the list uses a different sort order. If a filter or folder update removes that photo, the cursor follows the photo that opens in its place. When several rows remain selected, the list keeps that selection.
+Press ``Esc`` to return to the last photo you viewed, even if the list uses a different sort order. If a filter or folder update removes that photo, the cursor follows the photo that opens in its place. When several rows remain selected, the list keeps that selection. If you press ``Esc`` or use the arrow keys while the list is still sorting, the current photo stays in view when the rows move. Scroll manually to keep your chosen position instead.
 
 Deep Zoom Mode
 ^^^^^^^^^^^^^^

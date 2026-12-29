@@ -249,6 +249,9 @@ The model signals a vertical sort to Qt so row selections need fewer persistent
 indexes. The model identifies rows by object identity, including repeated paths,
 and remaps only the cells that moved. A sort reads the current rating or colour
 mapping once, so a later sort sees edits or a newly loaded profile.
+During a pending sort, the table remembers navigation to the current cell. It
+reveals that cell when the rows settle, provided the user has not scrolled away
+or started a different sort. Removing the current row cancels this behaviour.
 
 In the list menu, Open and Reveal use the row under the pointer or the selected row with
 keyboard focus. Copy Path expands the full-row ranges in display order. Relocation tracks

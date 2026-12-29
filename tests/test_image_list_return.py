@@ -4,7 +4,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from PySide6.QtCore import QItemSelection, QItemSelectionModel, QPersistentModelIndex, Qt
+from PySide6.QtCore import QItemSelection, QItemSelectionModel, QPersistentModelIndex, QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QStackedWidget, QWidget
 
@@ -167,27 +167,107 @@ def test_return_scrolls_to_the_new_position_after_a_selection_observer_sorts(bro
     assert table.currentIndex().row() == len(paths) - 2
 
 
-def test_cursor_and_selection_follow_late_metadata_sort(browser, tmp_path, pump_until):
+@pytest.fixture
+def pending_sort(browser, tmp_path):
     files = [tmp_path / f"{i}.jpg" for i in range(25)]
     for i, file in enumerate(files):
         file.write_bytes(bytes(i + 1))
     paths = [str(file) for file in files]
     browser.show_list(paths)
     table = browser.image_list_view
+    table.setCurrentIndex(table.model().index(0, table.model().COL_TYPE))
     table.sortByColumn(table.model().COL_SIZE, Qt.SortOrder.DescendingOrder)
-    first = next(job for job in browser.jobs if isinstance(job, _SortWorker))
+    return paths
+
+
+def _finish_scan(browser):
+    scan = next(job for job in browser.jobs if isinstance(job, _SortWorker))
+    browser.jobs.remove(scan)
+    scan.run()
+
+
+@pytest.mark.parametrize("viewed", [0, 1])
+def test_cursor_and_selection_follow_late_metadata_sort(browser, pending_sort, pump_until, viewed):
+    table = browser.image_list_view
     browser.open_row(0)
-    first.run()
-    QTest.keyClick(browser.viewer, Qt.Key.Key_Right)
-    _assert_return(browser, paths[1], [paths[1]])
+    _finish_scan(browser)
+    if viewed:
+        QTest.keyClick(browser.viewer, Qt.Key.Key_Right)
+    path = pending_sort[viewed]
+    _assert_return(browser, path, [path])
     cursor = QPersistentModelIndex(table.currentIndex())
 
-    resumed = next(job for job in browser.jobs if isinstance(job, _SortWorker) and job is not first)
-    resumed.run()
+    _finish_scan(browser)
 
-    assert pump_until(lambda: cursor.row() == len(paths) - 2)
+    assert pump_until(lambda: cursor.row() == len(pending_sort) - 1 - viewed)
     assert cursor == table.currentIndex()
-    assert table.selected_paths() == [paths[1]]
+    assert table.selected_paths() == [path]
+    assert table.viewport().rect().intersects(table.visualRect(table.currentIndex()))
+
+
+@pytest.mark.parametrize("remove_first", [False, True])
+def test_arrow_keeps_the_current_photo_visible_after_sort(browser, pending_sort, remove_first):
+    table = browser.image_list_view
+    QTest.keyClick(table, Qt.Key.Key_Down)
+    if remove_first:
+        table.remove_paths(pending_sort[:1])
+        _finish_scan(browser)
+    _finish_scan(browser)
+
+    assert table.currentIndex() == table.model().index(len(pending_sort) - 2, table.model().COL_TYPE)
+    assert table.selected_paths() == pending_sort[1:2]
+    assert table.viewport().rect().intersects(table.visualRect(table.currentIndex()))
+
+
+@pytest.mark.parametrize("scroll", [None, 1, 10])
+def test_late_sort_respects_a_header_click_or_manual_scroll(browser, pending_sort, scroll):
+    table = browser.image_list_view
+    bar = table.verticalScrollBar()
+    if scroll is not None:
+        QTest.keyClick(table, Qt.Key.Key_Down)
+        bar.setValue(scroll)
+    before = bar.value()
+    _finish_scan(browser)
+
+    assert table.model().path_at(0) == pending_sort[-1]
+    assert bar.value() == before
+
+
+@pytest.mark.parametrize("sort", ["name", "size", "model"])
+def test_a_new_sort_cancels_the_previous_navigation(browser, pending_sort, sort):
+    table = browser.image_list_view
+    QTest.keyClick(table, Qt.Key.Key_Down)
+    if sort == "model":
+        table.model().sort(table.model().COL_NAME, Qt.SortOrder.DescendingOrder)
+    else:
+        header = table.horizontalHeader()
+        section = table.model().COL_NAME if sort == "name" else table.model().COL_SIZE
+        position = QPoint(header.sectionViewportPosition(section) + 10, header.height() // 2)
+        QTest.mouseClick(header.viewport(), Qt.MouseButton.LeftButton, pos=position)
+        if header.sortIndicatorOrder() == Qt.SortOrder.AscendingOrder:
+            QTest.mouseClick(header.viewport(), Qt.MouseButton.LeftButton, pos=position)
+        assert header.sortIndicatorSection() == section
+    _finish_scan(browser)
+
+    assert table.model().path_at(0) == pending_sort[-1]
+    assert table.selected_paths() == pending_sort[1:2]
+    assert table.verticalScrollBar().value() == 0
+
+
+@pytest.mark.parametrize("reset", [False, True])
+def test_removing_the_current_photo_does_not_follow_an_unselected_row(browser, pending_sort, reset):
+    table = browser.image_list_view
+    QTest.keyClick(table, Qt.Key.Key_Down)
+    if reset:
+        table.set_paths(pending_sort[2:])
+    else:
+        table.remove_paths(pending_sort[1:2])
+    _finish_scan(browser)
+    _finish_scan(browser)
+
+    assert table.model().path_at(0) == pending_sort[-1]
+    assert not table.selected_paths()
+    assert table.verticalScrollBar().value() == 0
 
 
 @pytest.mark.parametrize("viewer_empty", [False, True])

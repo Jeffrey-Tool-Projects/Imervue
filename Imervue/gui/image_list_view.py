@@ -112,6 +112,13 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         self.setColumnWidth(ImageListModel.COL_SIZE, 100)
         self.setColumnWidth(ImageListModel.COL_TYPE, 70)
 
+        self._follow_sort: tuple[int, Qt.SortOrder] | None = None
+        h.sortIndicatorChanged.connect(self._cancel_sort_scroll)
+        self._model.headerDataChanged.connect(self._cancel_sort_scroll)
+        self.verticalScrollBar().valueChanged.connect(self._cancel_sort_scroll)
+        self.horizontalScrollBar().valueChanged.connect(self._cancel_sort_scroll)
+        self._model.layoutAboutToBeChanged.connect(self._check_sort_scroll)
+        self._model.layoutChanged.connect(self._finish_sort_scroll)
         self.doubleClicked.connect(self._on_activate)
 
     # --- Public API ---
@@ -141,6 +148,33 @@ class ImageListView(ImageListKeyboardMixin, ImageListEditMixin, ImageListContext
         return paths
 
     # --- Events ---
+    def scrollTo(
+        self, index: QModelIndex | QPersistentModelIndex,
+        hint: QAbstractItemView.ScrollHint = QAbstractItemView.ScrollHint.EnsureVisible,
+    ) -> None:
+        """Keep a keyboard move or return from zoom visible when its pending sort finishes."""
+        super().scrollTo(index, hint)
+        # Qt also scrolls to a temporary neighbour while removing the current row.
+        self._follow_sort = None
+        if (self._model._busy_column is not None and index == self.currentIndex()
+                and self.state() != self.State.CollapsingState):
+            self._follow_sort = self._model._sort_state
+
+    def _cancel_sort_scroll(self) -> None:
+        self._follow_sort = None
+
+    def _check_sort_scroll(self) -> None:
+        if self._follow_sort is None:
+            return
+        current = self.visualRect(self.currentIndex())
+        if not self.isVisible() or not self.viewport().rect().intersects(current):
+            self._follow_sort = None
+
+    def _finish_sort_scroll(self) -> None:
+        if (self._follow_sort and self._model._busy_column is None
+                and self._follow_sort == self._model._sort_state):
+            self.scrollTo(self.currentIndex())
+
     def hideEvent(self, event) -> None:
         """Stop an unfinished folder scan while the wall or the viewer is active."""
         self._model._pause_metadata_sort(True)

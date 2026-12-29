@@ -354,7 +354,7 @@ Si ordenas por puntuación o etiqueta de color, la foto cambia de posición al m
 
 Al deshacer una eliminación en la lista, las fotos vuelven a su lugar según el orden actual. Las filas seleccionadas que sigan visibles conservarán la selección. El cursor se mantendrá en la misma foto si sigue visible.
 
-Pulsa ``Esc`` para volver a la última foto que viste, aunque la lista tenga otro orden. Si un filtro o una actualización de la carpeta quita esa foto de la lista, el cursor pasa a la foto que se abre en su lugar. Si al volver siguen seleccionadas varias filas, se conserva esa selección.
+Pulsa ``Esc`` para volver a la última foto que viste, aunque la lista tenga otro orden. Si un filtro o una actualización de la carpeta quita esa foto de la lista, el cursor pasa a la foto que se abre en su lugar. Si al volver siguen seleccionadas varias filas, se conserva esa selección. Si vuelves con ``Esc`` o usas las flechas mientras se ordena la lista, la foto actual seguirá visible al terminar. Si te desplazas manualmente, la lista mantendrá la posición que hayas elegido.
 
 Modo Deep Zoom
 ^^^^^^^^^^^^^^
