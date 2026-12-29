@@ -104,6 +104,17 @@ def test_full_resolution_backfill_is_bounded_and_eventually_discovers_all_extent
     assert not queue.plan(_viewport(100, y=-100_000), cache, {}, set(), full_resolution=True)
 
 
+def test_full_resolution_backfill_revisits_evicted_photos():
+    paths = [str(i) for i in range(100)]
+    queue = ThumbnailQueue(paths, 1, limit=2)
+    cache = dict.fromkeys(paths)
+    viewport = _viewport(100, y=-100_000)
+    assert not queue.plan(viewport, cache, {}, set(), full_resolution=True)
+    del cache["3"], cache["70"]
+    queue.revisit({"3", "70", "unknown"})
+    assert queue.plan(viewport, cache, {}, set(), full_resolution=True) == ["3", "70"]
+
+
 def test_progress_is_current_workload_not_all_unvisited_files():
     images = [str(i) for i in range(100_000)]
     queue = ThumbnailQueue(images, 1)

@@ -10,10 +10,11 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from copy import deepcopy
+from typing import Any
 
 from Imervue.image.recipe import Recipe
-from Imervue.image.recipe_diff import copy_active_adjustments
-from Imervue.image.recipe_store import RecipeStore
+from Imervue.image.recipe_diff import selective_merge
+from Imervue.image.recipe_store import RecipeChanges, RecipeStore
 
 PRESETS_KEY = "develop_presets"
 
@@ -73,24 +74,28 @@ class DevelopPresetStore:
         return True
 
 
-def _write_preset(recipe: Recipe, paths: Iterable[str], store, *, merge: bool) -> list[str]:
+def write_preset(
+    recipe: Recipe, paths: Iterable[str], store: Any, *, merge: bool = False,
+) -> RecipeChanges:
+    """Write the preset and report accepted photos and their shared masters."""
     if type(store) is RecipeStore:
-        return store.apply_preset(paths, recipe, merge=merge)
+        return store.apply_preset_changes(paths, recipe, merge=merge)
 
     snapshot = deepcopy(recipe)
-    accepted = []
+    changes = RecipeChanges.for_preset(snapshot, merge)
     for path in map(str, paths):
         updated = snapshot
-        if merge:
-            updated = copy_active_adjustments(store.get_for_path(path) or Recipe(), snapshot)
+        if changes.merge_fields is not None:
+            current = store.get_for_path(path) or Recipe()
+            updated = selective_merge(current, snapshot, changes.merge_fields)
         store.set_for_path(path, deepcopy(updated))
-        accepted.append(path)
-    return accepted
+        changes.paths.append(path)
+    return changes
 
 
 def apply_recipe_to_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
     """Replace each recipe independently and return the number of accepted paths."""
-    return len(_write_preset(recipe, paths, store, merge=False))
+    return len(write_preset(recipe, paths, store).paths)
 
 
 def merge_recipe_into_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
@@ -99,6 +104,6 @@ def merge_recipe_into_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
     Unlike :func:`apply_recipe_to_paths` (which replaces the whole recipe), this
     keeps each image's own settings (crop, and any field the preset leaves at
     its default) and copies over just the fields the preset sets away from
-    default, via :func:`recipe_diff.copy_active_adjustments`. Returns the count.
+    default. Returns the count.
     """
-    return len(_write_preset(recipe, paths, store, merge=True))
+    return len(write_preset(recipe, paths, store, merge=True).paths)

@@ -38,6 +38,7 @@ class LoadDeepZoomWorker(QRunnable):
         super().__init__()
         self.path = path
         self.recipe = recipe
+        self.recipe_identity = ""
         self._load_stored_recipe = load_stored_recipe
         self.preview = preview
         self.signals = _DeepZoomWorkerSignals()
@@ -62,7 +63,8 @@ class LoadDeepZoomWorker(QRunnable):
             )
             if self._abort:
                 return
-            dzi = DeepZoomImage(img_data, source_signature=self.source_signature)
+            dzi = DeepZoomImage(img_data, source_signature=self.source_signature,
+                                recipe_identity=self.recipe_identity)
             del img_data  # 釋放原始圖片記憶體，金字塔已持有降採樣副本
             if not self._abort and self._reserve_result(dzi):
                 result = dzi
@@ -87,9 +89,9 @@ class LoadDeepZoomWorker(QRunnable):
                 return False
             observed = None
             if self._load_stored_recipe:
-                from Imervue.image.recipe_store import recipe_store
+                from Imervue.image.recipe_store import recipe_for_worker, recipe_store
                 try:
-                    self.recipe, observed = recipe_store.get_for_decode(self.path)
+                    self.recipe, observed = recipe_for_worker(recipe_store, self)
                 except RecipeSourceChangedError:
                     continue
             if self._abort or not self._reserve_decode() or self._abort:

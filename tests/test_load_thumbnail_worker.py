@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock
 
 import numpy as np
 import pytest
@@ -171,7 +171,7 @@ def test_same_attributes_replacement_decodes_once_then_hits_its_own_cache(
         decodes.append(inode)
         return np.full((2, 2, 4), inode, dtype=np.uint8)
 
-    monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path: (None, version()))
+    monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path, **kw: (None, version()))
     with monkeypatch.context() as patch:
         patch.setattr(os, "stat", source_stat)
         for inode in (1, 2, 2):
@@ -263,7 +263,7 @@ def test_thumbnail_uses_the_known_id_for_cache_and_display(tmp_path, disk_cache,
     assert delivered == [255]
     assert worker.source_signature == (10, 5, ".png", (0, 7))
     assert disk_cache.get(path, 16, source_stat=strong) is not None
-    lookup.assert_called_once_with(path)
+    lookup.assert_called_once_with(path, on_identity=ANY)
 
 
 @pytest.mark.parametrize("first", ["different", "appeared", "vanished"])
@@ -373,7 +373,7 @@ def test_original_size_stats_once_per_stage_without_disk_cache(
 
     if not stored:
         observed = None if synthetic else os.stat(worker.path)
-        monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path: (None, observed))
+        monkeypatch.setattr(mod.recipe_store, "get_for_decode", lambda _path, **kw: (None, observed))
     monkeypatch.setattr(mod.thumbnail_disk_cache, "get", lambda *_a, **_kw: events.append("read"))
     monkeypatch.setattr(mod.thumbnail_disk_cache, "put", lambda *_a, **_kw: events.append("write"))
     monkeypatch.setattr(worker, "_bake_fresh", decode)

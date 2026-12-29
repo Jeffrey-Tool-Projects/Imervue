@@ -10,10 +10,11 @@ from PySide6.QtWidgets import (
     QListWidgetItem, QPushButton, QVBoxLayout,
 )
 
+from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
 from Imervue.gui.batch_export_dialog import BatchExportDialog
 from Imervue.gui.dual_image_view import DualImageView
 from Imervue.image import export_presets
-from Imervue.image.develop_presets import DevelopPresetStore, apply_recipe_to_paths
+from Imervue.image.develop_presets import DevelopPresetStore, write_preset
 from Imervue.image.recipe_store import recipe_store
 from Imervue.library import image_index
 from Imervue.library.photo_workflow import PhotoWorkflow
@@ -245,17 +246,15 @@ class PhotoWorkflowDialog(QDialog):
         if recipe is None or not targets:
             return
         try:
-            count = apply_recipe_to_paths(recipe, targets, recipe_store)
+            changes = write_preset(recipe, targets, recipe_store)
         except (OSError, ValueError, RuntimeError) as exc:
             logger.exception("Could not apply workflow preset")
             self._notice(str(exc), error=True)
             return
-        reload_current = getattr(self._ui.viewer, "reload_current_image_with_recipe", None)
-        if callable(reload_current):
-            reload_current()
+        notify_recipe_changes(self._ui.viewer, changes)
         self._notice(_word(
             "photo_workflow_applied", "Preset applied to {n} photos",
-        ).format(n=count))
+        ).format(n=len(changes.paths)))
 
     def _export_selected(self):
         if not self.refresh_states():

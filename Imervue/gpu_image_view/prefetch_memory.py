@@ -98,6 +98,14 @@ class PrefetchMemoryMixin:
             self._filmstrip_thumb_cache.clear()
             self._filmstrip_pending.clear()
             self.tile_cache.clear()
+            identities = getattr(self, "_tile_recipe_identities", None)
+            if identities:
+                textures = getattr(self, "tile_textures", {})
+                errors = getattr(self, "tile_errors", {})
+                self._tile_recipe_identities = {
+                    path: identities[path] for path in textures.keys() | errors.keys()
+                    if path in identities
+                }
             if manager is not None:
                 manager.max_cache = min(getattr(manager, "max_cache", 256), 48)
 

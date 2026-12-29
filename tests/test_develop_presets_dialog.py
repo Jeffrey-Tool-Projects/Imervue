@@ -91,6 +91,31 @@ def test_apply_to_selection_targets_selected_tiles(qapp, monkeypatch):
 
 
 @pytest.mark.parametrize("action", ["_apply_current", "_apply_selection", "_merge_selection"])
+def test_only_committed_preset_paths_refresh_once(qapp, tmp_path, monkeypatch, action):
+    _seed()
+    legacy, refreshed = [], []
+    viewer = _viewer(legacy)
+    first, second, missing = (tmp_path / name for name in ("one.png", "two.png", "gone.png"))
+    first.write_bytes(b"first")
+    second.write_bytes(b"second")
+    viewer.model.images = [str(first)]
+    viewer.selected_tiles = [second, missing, first]
+    viewer.reload_images_with_recipes = refreshed.append
+    monkeypatch.setattr(mod, "recipe_store", RecipeStore(tmp_path / "recipes.json"))
+    monkeypatch.setattr(QMessageBox, "information", lambda *args: None)
+    dlg = DevelopPresetsDialog(viewer)
+    try:
+        dlg._list.setCurrentRow(0)
+        getattr(dlg, action)()
+        expected = [str(first)] if action == "_apply_current" else [str(second), str(first)]
+        viewer.model.images = viewer.selected_tiles = [str(missing)]
+        getattr(dlg, action)()
+        assert refreshed == [expected] and not legacy
+    finally:
+        dlg.deleteLater()
+
+
+@pytest.mark.parametrize("action", ["_apply_current", "_apply_selection", "_merge_selection"])
 @pytest.mark.parametrize("failure", ["locked", "invalid"])
 def test_failed_apply_warns_and_keeps_the_selection(qapp, tmp_path, monkeypatch, action, failure):
     _seed()

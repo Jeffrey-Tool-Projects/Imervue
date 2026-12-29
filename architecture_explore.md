@@ -68,11 +68,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,055 | 206,609 |
+| `tests/` | 1,055 | 207,560 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 285 | 47,075 |
-| `Imervue/image/` | 157 | 17,011 |
-| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,168 |
+| `Imervue/gui/` | 285 | 47,167 |
+| `Imervue/image/` | 157 | 17,065 |
+| `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 17,448 |
 | `Imervue/multi_language/` | 9 | 18,558 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
 | `Imervue/library/` | 53 | 5,529 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,206** | **410,201** |
+| **總計** | **2,206** | **411,578** |
 
-其中 `Imervue/` 套件本身 1037 檔 / 182,436 行。
+其中 `Imervue/` 套件本身 1037 檔 / 182,862 行。
 
-測試碼與產品碼比約 **1.03 : 1**（206,609 vs 199,642 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.04 : 1**（207,560 vs 200,068 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -362,7 +362,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `file_stat.py` | 33 | 從既有的 `stat` 取得檔案識別碼，供改名比對、監看及縮圖快取共用。核對解碼前兩次查詢的檔案版本，屬性相符時保留可用的識別碼。 |
 
 
-157 個模組、17,011 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+157 個模組、17,065 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -380,14 +380,14 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `recipe_compositing.py` | 53 | Masks 與 layer stack 解碼、空集合短路及套用錯誤處理。 |
 | `recipe_file_identity.py` | 112 | 取檔案開頭、中間和結尾各 4 KB，保留現行與舊版內容鍵。以大小、修改時間和檔案識別碼核對最近 8,192 個路徑。開檔後核對來源，讀取內容時釋放快取鎖。 |
 | `develop_preview.py` | 151 | Modify 的純 CPU 預覽：共享不變來源、快取完整幾何／低解析像素、縮放局部遮罩座標；全尺寸模式與 `Recipe.apply` 像素相同，每個具名階段之間檢查取消 |
-| `recipe_store.py` | 249 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
+| `recipe_store.py` | 296 | 單一 JSON 檔支撐的記憶體 recipe 索引 `RecipeStore`（組合下列三個 mixin）：以 identity 為主的 `get`/`set`/`delete`（identity recipe 只清掉主 recipe、保留虛擬副本）與以路徑為主的 `get_for_path`/`set_for_path`/`delete_for_path`。`get_for_decode` 一起回傳設定與查詢時的檔案屬性。讀取主設定、虛擬副本或移轉設定時給呼叫者獨立的副本，避免編輯者改動儲存庫中的圖層與曲線。批次套用或合併預設集時，`apply_preset` 先固定預設值與路徑順序，讀取識別碼期間若收到檔案改寫通知就重試一次。持鎖期間在副本裡更新主設定與移轉舊紀錄，存檔成功才替換記憶體索引並回傳已接受的路徑。`apply_preset_changes` 另以 `RecipeChanges` 傳回主設定識別碼和合併欄位。模組層單例 `recipe_store`（測試在此替換），`carry_recipe(path, change, transform)` 在改寫檔案（EXIF、無損旋轉）後讓 recipe 跟著檔案，於呼叫時讀取單例 |
 | `recipe_store_identity.py` | 93 | `RecipeStoreIdentityMixin`：`rekey(old, new, transform)` 把 recipe 與虛擬副本搬到新 identity（不能全部轉換就不動，`_transformed_entry`），`identity_for(path)` 與解碼查詢共用同一套舊版設定移轉流程 |
 | `recipe_store_persistence.py` | 134 | `RecipeStorePersistenceMixin`：延遲首次載入、逐筆與逐個變體的解碼過濾（解不開的單筆原樣寫回）、tmp + `os.replace` 原子存檔（排序鍵、縮排 2、保留非 ASCII）；讀不到的 store 檔由 `UnreadableFileGuard` 看守。批次寫入失敗會清掉暫存檔、回報錯誤。逐張編輯遇到寫入錯誤時仍保留記憶體裡的更新；`_RECIPE_DECODE_ERRORS` 與 `Imervue.recipe_store` logger 的擁有者 |
 | `recipe_store_variants.py` | 117 | `RecipeStoreVariantsMixin`：**virtual copies**（同一張圖的具名 recipe 變體）的 list／get／save／delete／rename 與其路徑版包裝 |
 | `recipe_adjustments.py` | 142 | `Recipe.apply` 用到的逐通道色調調整；白平衡、亮暗部、白／黑場、vibrance 各先試對應的 `native` 核心，否則跑 NumPy float32 |
 | `develop_backends.py` | 136 | CPU fallback reason 與 generation-specific provider leases，保留其他視窗 GPU registration |
 | `recipe_diff.py` | 63 | 兩個 recipe 的 diff 與選擇性合併 |
-| `develop_presets.py` | 104 | 管理具名顯影預設。讀取預設集時複製巢狀設定。整批套用或合併預設集時回傳接受的照片數，也能逐張寫入自訂的儲存介面。 |
+| `develop_presets.py` | 109 | 管理具名顯影預設。讀取預設集時複製巢狀設定。`write_preset` 回傳獲接受的路徑、識別碼與合併欄位供畫面更新。既有套用與合併函式回傳照片數，也能逐張寫入自訂的儲存介面。 |
 
 #### 色調 / 顏色
 
@@ -445,7 +445,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 `formats.py`(88) 能開的副檔名唯一來源：`COMMON_RASTER_EXTENSIONS`（Paint 開檔與拖放共用的 PNG、JPEG、WebP、BMP、TIFF）、`JPEG_EXTENSIONS`（`.jpg`／`.jpeg`／`.jpe`／`.jfif`／`.jif`，類型篩選、影像整理、各批次工具與 Paint 的 JPEG 判斷都用它）、`PILLOW_EXTRA_EXTENSIONS`（ICO、TGA、DDS、QOI、JPEG 2000、Netpbm、PCX、PSD 的合併圖：Pillow 自己讀得了，只供檢視，原地存檔不認得它們）、`RAW_EXTENSIONS`（LibRaw 讀得了的 23 種相機 RAW；RAW+JPEG 堆疊也用它）、`STILL_IMAGE_EXTENSIONS`（媒體庫）、`VIEWER_EXTENSIONS`（再加影片；檢視器、檔案樹、拖放、開啟對話框）、`RASTER_EXTENSIONS`（去掉要 Qt 的 SVG；CLI 與 MCP）、`ensure_pillow_opener(ext)` ·
 `save_formats.py`(110) 輸出格式中繼資料與 `save_image`（寫到路徑一律原子替換）；HEIC、JXL 依選用套件，AVIF 依 Pillow 有無 libavif 決定是否提供· `optimize.py`(73) 目標檔案大小編碼 ·
 `export_presets.py`(94) 匯出預設包 · `video_frames.py`(248) 影片解碼原語（瀏覽器與外掛共用）與 `find_ffmpeg`（PATH 上的 ffmpeg，否則 `imageio-ffmpeg` 附的；GIF／影片對話框與影片編輯分頁共用） ·
-`pyramid.py`(39) `DeepZoomImage` 影像金字塔，記錄解碼前的來源檔案版本 · `tile_manager.py`(94) 圖磚 LRU 快取與淘汰 ·
+`pyramid.py`(40) `DeepZoomImage` 影像金字塔，記錄解碼前的來源版本與編修設定識別碼 · `tile_manager.py`(94) 圖磚 LRU 快取與淘汰 ·
 `folder_index.py`(91) 每資料夾圖片清單快取（只用於依解析度排序：其他排序直接以 `scandir` 掃描，比逐檔確認快取的路徑還在快得多） ·
 `read_errors.py`(15) `IMAGE_READ_ERRORS`：Pillow 讀圖失敗會丟的例外（`OSError`、`ValueError`、`SyntaxError`（損壞的 WebP EXIF）、`DecompressionBombError`）
 
@@ -468,7 +468,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 其他
 
-`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(326) `ImageMeta` 與 `ImageMetadataIndex`（`begin_read` 和 `finish_read` 記錄每批背景工作還能更新哪些檔案。覆寫或恢復後，作廢該照片的日期、尺寸和取樣雜湊，保留改名比對所需的檔案資訊）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(123) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、先比對其他條件再查日期、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(130) 每次篩選解析一次條件，批次查詢最愛時建立集合。判斷標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(112) 依大小、修改時間、副檔名與檔案識別碼核對外部改名，只搬移配對明確的照片與檢視器快取 ·
+`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(326) `ImageMeta` 與 `ImageMetadataIndex`（`begin_read` 和 `finish_read` 記錄每批背景工作還能更新哪些檔案。覆寫或恢復後，作廢該照片的日期、尺寸和取樣雜湊，保留改名比對所需的檔案資訊）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(123) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、先比對其他條件再查日期、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(130) 每次篩選解析一次條件，批次查詢最愛時建立集合。判斷標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(113) 依大小、修改時間、副檔名與檔案識別碼核對外部改名，只搬移配對明確的照片與檢視器快取 ·
 `batch_move_planner.py`(114) 無碰撞批次搬移規劃 · `animation_edit.py`(95) GIF/APNG 反轉/回力鏢/速度 ·
 `caption.py`(91) 本地視覺 LLM 產生 alt-text（經 `system/local_llm.post_json`；EXIF 編輯器的 Describe 用它） · `ocr.py`(159) Tesseract · `portrait_retouch.py`(177) ·
 `speech_*`／`text_*` 相關在 `paint/`
@@ -483,21 +483,21 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `gpu_image_view.py` | 375 | 主 GL widget：建構子、worker pool／collaborator 初始化、`initializeGL`／`resizeGL`／`paintGL`（不巢狀：繪製中又來的重繪延到這一幀之後；每次重繪檢查影片疊層是否已不屬於目前畫面，是就延後停止）、show／hide（隱藏時暫停影片）／key／gesture／drag-drop 等 Qt 事件覆寫；其餘方法來自下面八個 mixin（皆排在 `QOpenGLWidget` 之前、不定義 `__init__`） |
-| `view_recipe.py` | 97 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖（`annotate=True` 時切到註解頁）、recipe commit 推入 undo、recipe／CVD 檢視模式改變後丟掉預取並重載當前圖（先存縮放位置再拆 deep zoom），並讓（即使隱藏的）Modify 面板改用存下的 recipe |
+| `view_recipe.py` | 162 | `ViewRecipeMixin`：開「修改」分頁並綁定當前圖（`annotate=True` 時切到註解頁）、recipe commit 推入 undo、依實際修改的路徑一次撤銷舊預取、更新縮圖，只重載正在顯示或載入的目標並保留縮放位置。隱藏的修改面板也按目前綁定的照片判斷是否更新，與預取、顯示中的影像和縮圖分開比對共用的編修設定。來源改寫和 CVD 切換沿用原有的單張重載入口 |
 | `view_browse_actions.py` | 101 | `ViewBrowseActionsMixin` 同步目前路徑與狀態列。處理書籤、剪貼簿、快捷鍵、瀏覽歷史、色標、篩選、隨機跳圖與縮放位置。右鍵書籤沿用開啟選單時的路徑。 |
-| `view_resources.py` | 221 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
+| `view_resources.py` | 223 | `ViewResourcesMixin`：tile wall／deep zoom 紋理釋放（含 make-current 守衛與 minimap；進出 deep zoom 時通知主視窗的 `deep_zoom_chrome` 收合／還原面板）、tile／deep-zoom／預取 worker 取消（cancel 退休 viewport queue／pending markers，實際解碼仍由 pool 持有到結束）、動畫播放起停、影片疊層起停（`_init_video` 第一次開影片時才建 `VideoPlayerOverlay`，檢視器不在畫面上時只載入不播放；`_clear_deep_zoom` 會 `_stop_video` 釋放檔案；`_video_is_stale` 供 `paintGL` 兜底未經 `_clear_deep_zoom` 離開的路徑）、清空 tile wall |
 | `view_tile_grid.py` | 110 | `ViewTileGridMixin`：縮圖尺寸變更（牆上重建、deep zoom 中延後）、`tile_loader` 入口與 worker 回呼、hover 預覽、縮圖牆捲動夾限 |
 | `view_state_init.py` | 283 | 建構子狀態初始化（tile grid、deep zoom、互動、顯示）；追蹤 cached tile 最大尺寸供 O(1) viewport bound，不碰 GL |
 | `deep_zoom_loading.py` | 321 | `DeepZoomLoadingMixin`：開一張圖的狀態機（預覽及全尺寸工作各自在背景查詢並套用編輯設定、過期結果丟棄、暫時性錯誤最多重試兩次、原圖讀取成功時復原離線預覽、首幀通知；全尺寸圖上螢幕後分派外掛的 `on_image_loaded`；影片在載入封面影格的同時就交給影片疊層播放） |
 | `shown_file_watch.py` | 113 | `ShownFileWatch` 監看放大中的照片，檔案改名後會沿用已載入的檔案簽章，繼續監看新路徑；`load_deep_zoom_image` 每次載入時 `follow` 並記下大小、修改時間與可用的檔案識別碼，供預載比對、漸進式解碼與刪除標記共用，之後每 `POLL_MS`（500 ms）用 `os.stat` 量一次，變了之後又連續一次沒變（寫完了）才經 `_reload_rewritten_image` 重新載入並重解縮圖；外部編輯器就地覆寫、寫副本再改名蓋過去、保留原修改時間的存檔都看得到。刻意不用 `QFileSystemWatcher` 監看檔案：在 Windows 上它讓其他程式改名蓋過去的存檔約一成被拒絕存取（實測 600 次 54 次），資料夾監看與 `os.stat` 都不會 |
 | `view_fitting.py` | 304 | `ViewFittingMixin`：fit window/width/height、新圖初始視圖、版面／換螢幕／載入後的 settle 重算（`settle_poll`） |
-| `prefetch_memory.py` | 126 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
+| `prefetch_memory.py` | 134 | `PrefetchMemoryMixin`：相鄰圖預取與 RSS 壓力清理；CPU 陣列以視窗 RAM 配額判斷，不混用 VRAM |
 | `view_mouse.py` | 222 | `ViewMouseMixin` 處理滾輪、觸控板、平移、框選縮放與雙擊。右鍵選單依點擊位置取圖，鍵盤選單依焦點取圖，兩者皆優先沿用選取範圍。 |
 | `gl_renderer.py` | 349 | 現代 OpenGL 渲染器（VBO + GLSL），shader 編譯失敗時退回 immediate mode |
 | `tile_grid_renderer.py` | 295 | 繪製、載入與淘汰共用 TileViewport；選取、鍵盤焦點、placeholder 與格線取目前主題的顏色。略過零面積的格子，超出本幀上傳額度時先畫 placeholder 並要求下一幀。畫完格線且無延後的上傳後，才允許排程預讀 |
-| `tile_viewport.py` | 180 | 縮圖牆的唯一幾何來源：欄位水平置中（`grid_offset_x` 之上再加邊距）、列距 = 格子 + 檔名行（`caption_height`，跟著 UI 縮放）、`image_rect` 讓照片水平置中並貼齊格子底線；列／欄 buffer 候選與 cached 最大尺寸。繪製／載入／淘汰共用，捲動也只走 `clamp_wall_scroll` / `reveal_tile` / `scroll_to_tile` |
+| `tile_viewport.py` | 188 | 原尺寸模式在同一載入代次保留第一張有效縮圖的寬度，避免補圖時欄數變動。縮圖牆的唯一幾何來源：欄位水平置中（`grid_offset_x` 之上再加邊距）、列距 = 格子 + 檔名行（`caption_height`，跟著 UI 縮放）、`image_rect` 讓照片水平置中並貼齊格子底線；列／欄 buffer 候選與 cached 最大尺寸。繪製／載入／淘汰共用，捲動也只走 `clamp_wall_scroll` / `reveal_tile` / `scroll_to_tile` |
 | `thumbnail_positions.py` | 58 | `ThumbnailPositions` 依最初出現的順序索引路徑。單張刪除只記錄空位，查詢時扣除前方空位並核對現有路徑。累積至多 4,096 個空位後重整位置。 |
-| `thumbnail_queue.py` | 149 | 純運算 bounded 工作計畫；可見格全部取得縮圖或回報錯誤後才預讀上下各一個畫面（`LOOKAHEAD_SCREENS`）、捲動替換 unstarted work、路徑位置索引（尾端追加只索引新檔，單張移除核對位置，重複路徑或索引不符時重建。明確重新整理時核對原清單順序）、當前工作進度、filmstrip／retry 與 full-size extent 的 bounded backfill |
+| `thumbnail_queue.py` | 156 | 純運算 bounded 工作計畫；可見格全部取得縮圖或回報錯誤後才預讀上下各一個畫面（`LOOKAHEAD_SCREENS`）、捲動替換 unstarted work、路徑位置索引（尾端追加只索引新檔，單張移除核對位置，重複路徑或索引不符時重建。明確重新整理時核對原清單順序）、當前工作進度、filmstrip／retry 與 full-size extent 的 bounded backfill |
 | `deep_zoom_renderer.py` | 281 | Deep-zoom 圖磚 + minimap GL 繪製（minimap 只在圖片超出畫布時顯示，見 `fit_view.minimap_visible`；底片條的 letterbox 帶照畫） |
 | `overlay_painter.py` | 172 | `OverlayPainter`：`QPainter` 疊層的編排——依狀態挑出啟用的疊層並固定繪製順序、逐層隔離例外、合成到離屏 `QImage`；各疊層由下列四個 mixin 提供（文字與幾何在 `osd_text.py`、`hud_geometry.py`，圖磚徽章在 `tile_badges.py`） |
 | `overlay_tiles.py` | 276 | `OverlayTilesMixin`：圖磚牆疊層——檔名標題、徽章、placeholder 轉圈、掃描中整牆轉圈（下方提示可直接點資料夾面板的圖片進 Deep Zoom）、載入失敗／遺失面板，以及會補畫淡入最後一幀的重繪計時器 |
@@ -544,9 +544,9 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `tile_loader.py` | 359 | 可見縮圖、filmstrip 與重試共用有限的 worker slots；每次交付核對工作身分，重複請求合併，原檔被覆寫時取消舊結果並另排一次。繪圖端在幀末開放畫面外預讀。持有 `LoadThumbnailWorker`／`QThreadPool` 的使用點與每 4 秒離線掃描計時器；三個 `tile_loader_*` 兄弟模組的公開名稱都由此 re-export |
-| `tile_loader_results.py` | 250 | 縮圖回傳時檢查載入代次和路徑，手動重試或更新照片後取消舊計時器、grid mutex 下寫入 tile cache 與檔案簽章、Missing／失敗狀態與一次性 toast、暫時性錯誤最多兩次退避重試、進度列合併更新（載完的縮圖牆只報一次，重繪不再重複；`paintGL` 裡只排 16 ms 計時器，不當場動狀態列）、undo／filmstrip 直接插入；落地取 worker 記下的檔案簽章，不在 GUI 執行緒 stat |
-| `tile_loader_sync.py` | 274 | 圖片清單變動：增量同步保留暖快取；後續掃描或還原只新增照片時保留正在解碼的工作與同一世代的佇列，進度只查本次需要的縮圖，有圖片離開才取消重排；切換篩選時不比對改名，資料夾更新只採用已核對的配對，保留焦點、選取與有效的縮圖；換資料夾重置 view memory、冷快取 reload 與 filmstrip 去重的純函式判斷 |
+| `tile_loader.py` | 491 | 可見縮圖、filmstrip 與重試共用有限的 worker slots；每次交付核對工作身分，重複請求合併，原檔被覆寫時取消舊結果並另排一次。編輯設定變更時一起清掉受影響的縮圖與紋理，執行中的工作釋出名額後才補讀。繪圖端在幀末開放畫面外預讀。持有 `LoadThumbnailWorker`／`QThreadPool` 的使用點與每 4 秒離線掃描計時器；三個 `tile_loader_*` 兄弟模組的公開名稱都由此 re-export |
+| `tile_loader_results.py` | 263 | 縮圖回傳時檢查載入代次和路徑，手動重試或更新照片後取消舊計時器、grid mutex 下寫入 tile cache、編修設定識別碼與檔案簽章、Missing／失敗狀態與一次性 toast、暫時性錯誤最多兩次退避重試、進度列合併更新（載完的縮圖牆只報一次，重繪不再重複；`paintGL` 裡只排 16 ms 計時器，不當場動狀態列）、undo／filmstrip 直接插入；落地取 worker 記下的檔案簽章，不在 GUI 執行緒 stat |
+| `tile_loader_sync.py` | 275 | 圖片清單變動：增量同步保留暖快取；後續掃描或還原只新增照片時保留正在解碼的工作與同一世代的佇列，進度只查本次需要的縮圖，有圖片離開才取消重排；切換篩選時不比對改名，資料夾更新只採用已核對的配對，保留焦點、選取與有效的縮圖；換資料夾重置 view memory、冷快取 reload 與 filmstrip 去重的純函式判斷 |
 | `tile_loader_offline.py` | 202 | 在背景比對檔案大小、修改時間、副檔名與可用的檔案識別碼：消失／恢復／被他程式覆寫的檔案切換狀態、重新解碼並批次 refetch 清單列；`note_landed_signature`／`take_landed_signature`：記錄縮圖 worker 讀到的檔案版本，落地時 GUI 執行緒直接取用（上限 4096 筆） |
 | `tile_textures.py` | 161 | incoming mipmap 容量前先淘汰畫面外貼圖；使用共享 viewport 候選計算精確 cached visibility，GL 刪除成功才記帳；`UploadBudget`／`UPLOAD_BYTES_PER_FRAME`（16 MB）：一幀新上傳的紋理上限，第一張一定放行 |
 | `tile_wall_loading.py` | 99 | 牆面 loading 狀態與轉圈幾何（大資料夾/網路磁碟不再空白） |
@@ -565,11 +565,11 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
 | `image_loader.py` | 245 | **核心載入路徑**：`decode_image_file()`（解碼成檢視器看到的 RGBA，不套 recipe 與檢視模擬；Modify 與 Paint 用它當底圖）、`decode_image(path, *, max_edge=None)`（同一份解碼成 Pillow 影像，全不透明轉 RGB，可縮到長邊；輸出與預覽共用）、`load_image_file()`（RAW/SVG/HEIF/JXL/一般點陣 → RGBA，可套 recipe）、`open_path()` 對外入口（資料夾／檔案分派到 `image_loader_open`）；點陣圖（大圖與縮圖）先經 `to_eight_bit` 把 16 位元與浮點灰階縮成 8 位元、再轉 sRGB，並依 EXIF Orientation 轉正（舊 recipe 帶幾何時例外，見 `Recipe.base_is_oriented`）；能開的副檔名取自 `image/formats.py`；`_load_raw`、`decode_slot`、`load_image_file` 留在這裡供測試替換，並 re-export 三個子模組的所有名稱 |
-| `image_loader_deep_zoom.py` | 124 | `LoadDeepZoomWorker` 在背景建立金字塔。預覽、預載及全尺寸影像都在解碼前核對設定所屬的檔案版本。換檔時重查一次並重估記憶體用量。所有結束路徑都發出 `completed`；解碼在呼叫時經 `image_loader.load_image_file` 查找，替換仍生效 |
+| `image_loader_deep_zoom.py` | 126 | `LoadDeepZoomWorker` 在背景建立金字塔。預覽、預載及全尺寸影像都在解碼前核對設定所屬的檔案版本。換檔時重查一次並重估記憶體用量。所有結束路徑都發出 `completed`；解碼在呼叫時經 `image_loader.load_image_file` 查找，替換仍生效 |
 | `image_loader_scan.py` | 199 | 資料夾列舉：`_is_listed`（跳過隱藏檔）、`_scan_images`（依排序一次排完，修改時間／大小取自 scandir 的 stat）、`_scan_images_for_user`（依解析度或拍攝日期這類要逐檔讀標頭的排序（`_HEADER_SORTS`）走 `folder_index` 快取）、`_sort_for_user`、`FolderScanWorker`（分批掃描大資料夾：第一批 32 張先送、之後每批 256；批次只按名稱或免開檔的排序，要讀標頭的排序只在最後一次；未中止就一定送 `finished`，失敗時保留已列出的檔案） |
 | `image_loader_open.py` | 178 | 開啟資料夾／檔案到檢視器：漸進式資料夾掃描（`cancel_folder_scan` 世代號作廢過期批次、`FolderScanUpdates` 合併、結束時 HEIF 提示與 `dispatch_folder_opened`）、`_open_file`（整個資料夾重建清單，直接開啟的隱藏檔仍加進清單，重套瀏覽篩選）、RAW+JPEG 堆疊收合 |
 | `images/folder_scan_updates.py` | 52 | 掃描首批立即呈現，其後 50ms 合併結果，結束採用最終排序；切換路徑與關閉時取消，避免重複重建與過期回呼 |
-| `load_thumbnail_worker.py` | 205 | 單張縮圖解碼 `QRunnable`（點陣圖交給 `image_loader._load_raster_thumbnail`／`_load_raster`，和檢視器同一條解碼：EXIF 轉正、sRGB、16 位元灰階縮放、巨圖一次一張的 `decode_slot`；RAW 取 `raw_loader.develop_raw(thumbnail=True)` 的轉正預覽）。查詢磁碟快取與解碼前先核對編輯設定所屬的檔案版本。原尺寸影像也保留版本。先交付像素，縮小的預覽再寫入磁碟快取；解碼中被取消的縮圖仍可寫入快取 |
+| `load_thumbnail_worker.py` | 206 | 單張縮圖解碼 `QRunnable`（點陣圖交給 `image_loader._load_raster_thumbnail`／`_load_raster`，和檢視器同一條解碼：EXIF 轉正、sRGB、16 位元灰階縮放、巨圖一次一張的 `decode_slot`；RAW 取 `raw_loader.develop_raw(thumbnail=True)` 的轉正預覽）。查詢磁碟快取與解碼前先核對編輯設定所屬的檔案版本。原尺寸影像也保留版本。先交付像素，縮小的預覽再寫入磁碟快取；解碼中被取消的縮圖仍可寫入快取 |
 | `image_model.py` | 24 | `ImageModel`：目前資料夾的圖片路徑清單 |
 | `prefetch.py` | 178 | 預載視窗大小與方向追蹤（`NavigationDirectionTracker`） |
 
@@ -583,7 +583,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `delete_view.py` | 196 | 檢視器與檔案樹共用 `apply_image_removal`。刪除其他照片時保留顯示或載入中的目標，更新鍵盤焦點、捲動、選取、快取與表格列。目標被移除時開鄰近照片，最後一張移除時停止載入、播放與監看 |
 | `restore.py` | 279 | `remember_positions` 只記錄待刪照片在完整清單的位置。連續刪除時重用已核對的位置，重掃後重新計算缺口。`restore_images` 依現有順序與篩選批次還原，重掃後可補回原位置，保留焦點、放大或載入中的照片，並同步縮圖佇列。`rebase_after_purge` 依成功刪除的照片重算剩餘位置 |
 | `select.py` | 232 | 上下張切換（含 wrap-around toast）、跳到上/下一個有圖的兄弟資料夾（和資料夾樹同一個順序：自然排序、略過隱藏資料夾）、框選圖磚；`selected_in_view_order` / `selection_or_all` 依瀏覽順序回傳選取（`selected_tiles` 是 set） |
-| `batch_ops.py` | 290 | 批次重新命名（經 `batch_rename.rename_files`）/ 移動 / 複製（經 `file_transfer.transfer_into`，不覆蓋）/ 旋轉（逐檔走 `lossless_rotate`） |
+| `batch_ops.py` | 291 | 批次重新命名（經 `batch_rename.rename_files`）/ 移動 / 複製（經 `file_transfer.transfer_into`，不覆蓋）/ 旋轉（逐檔走 `lossless_rotate`） |
 | `compare_dialog.py` | 235 | 圖片比對：並排(2/4)、疊加(alpha)、差異(gain-boost)、A\|B 分割；`CompareDialog` 建構挑選面板與分頁、選取檢查與 `_warn`，`open_compare_dialog` 入口；仍是檢視與影像運算各名稱的匯入位置 |
 | `compare_dialog_image_label.py` | 124 | `_ImageLabel`：比對用的單張檢視，等比縮放置中、滾輪縮放、拖曳平移並發出 `view_changed` 讓並排圖磚同步 |
 | `compare_dialog_split_label.py` | 120 | `_SplitLabel`：A\|B 分割檢視，可拖曳分隔線（`split_changed`）與把手繪製 |
@@ -596,7 +596,7 @@ OpenGL 檢視器。`GPUImageView(QOpenGLWidget)`（358 行）只保留 GL 生命
 | `keyboard_actions.py` | 343 | 鍵盤快捷動作實作（Ctrl+C 複製檢視器顯示的金字塔底層，沒有時才解碼檔案；評分 `rate_current_image` 與我的最愛 `toggle_favorite` 作用在 `resolve_cull_targets` 的照片上，全都已是那個狀態時清除；兩者都可用 `targets=` 指定照片） |
 | `lossless_rotate.py` | 117 | 90° 旋轉檔案：JPEG 只改 EXIF 轉向標籤（`jpeg_orientation`，不需 piexif、其餘位元組不變）；其他格式從檢視器看到的影像轉後原子重存，以 `in_place_save.carried_save_kwargs` 帶回 metadata 與壓縮設定；RAW、多影格等無法完整寫回的檔案拒絕處理；經 `recipe_store.carry_recipe` 讓 Modify recipe 跟著轉（`recipe.turned_with_file`） |
 | `drag_out.py` | 75 | 從圖磚拖出檔案 URI 到 Explorer / Chrome / Discord |
-| `recipe_commands.py` | 97 | `EditRecipeCommand`：顯影編輯的 undo/redo（存新舊 recipe dict）；`commit_recipe()` 讓所有 recipe 對話框推入同一個 undo stack，`working_recipe()` 給可編輯的獨立副本 |
+| `recipe_commands.py` | 137 | `EditRecipeCommand`：顯影編輯的 undo/redo（存新舊 recipe dict 與主設定識別碼）。`notify_recipe_changes` 把已寫入的目標一次交給檢視器更新；`commit_recipe()` 讓所有 recipe 對話框推入同一個 undo stack，`working_recipe()` 給可編輯的獨立副本 |
 
 ### 6.11 `Imervue/library/`
 
@@ -662,19 +662,19 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-285 個檔、47,075 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+285 個檔、47,167 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
 | 模組 | 行數 | 功用 |
 | --- | ---: | --- |
-| `develop_panel.py` | 402 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
-| `develop_annotation_drafts.py` | 94 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解依圖片保留，畫布換圖時暫存、回到該圖時放回；覆寫／裁切後忘記、另存副本後在改動前算已存、刪圖時丟棄；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時直接寫入仍在防抖中的調整 |
+| `develop_panel.py` | 469 | Modify 控制器 `DevelopPanel`：狀態與綁定、undo／redo 步進、左右鍵切圖、右鍵選單與刪除、recipe 提交；`reload_from_store()` 接手外部（對話框、undo）改過的 recipe，`merge_from_store()` 保留不在預設集內的未儲存調整，來源不明時不寫回。移除重複路徑的其中一列後，切換至倖存列並保留該照片草稿；擁有 `recipe_store`（測試在此替換），覆寫後重設 recipe 並重載畫布與 viewer；右鍵選單分列「覆寫原檔」與「另存副本…」；行為組合自下列 mixin |
+| `develop_annotation_drafts.py` | 105 | `DevelopAnnotationDraftsMixin`：未烘焙也未另存的註解按路徑與照片識別碼分開保留，畫布換圖時暫存、回到該圖時放回；覆寫或裁切後移除對應版本，另存副本只記錄實際存下的註解，刪圖成功後才丟棄該版本；`unsaved_annotation_paths()` 給關閉確認，`flush_pending_recipe()` 關閉時核對綁定照片後才寫入尚未提交的調整 |
 | `develop_drawing_tools.py` | 208 | `DevelopDrawingToolsMixin`：雙欄向量工具盤與方向工具列、目前工具與切換（選取繪圖工具切至註解屬性）、裁切比例／取消、顏色／筆刷／字型轉送到畫布 |
-| `develop_canvas_lifecycle.py` | 222 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取的來源解碼、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
+| `develop_canvas_lifecycle.py` | 222 | `DevelopCanvasLifecycleMixin`：依路徑與 EXIF 方向快取來源解碼，綁定的照片改變時重建畫布、套 recipe 載入、建立內嵌 AnnotationCanvas 並重套繪圖狀態、確定性拆除舊畫布 |
 | `develop_unified_undo.py` | 94 | `UnifiedUndoMixin`：Modify 的單一復原順序——監看畫布筆畫 undo stack 與配方 commit，Ctrl+Z／Ctrl+Y（畫布的 `undo_handler`／`redo_handler`）依先後取回最新的一筆；各區自己的 Undo 按鈕也會被記錄 |
 | `edit_history.py` | 55 | `EditHistory`：兩種編輯（筆畫／配方）依序的純紀錄（pushed／undone／redone／reset） |
-| `develop_canvas_save.py` | 163 | `DevelopCanvasSaveMixin`：套用裁切寫進配方的 crop（`composed_crop` 疊加已有裁切，原檔不動）、註解烘焙存回原檔（寫回原檔前經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
+| `develop_canvas_save.py` | 188 | `DevelopCanvasSaveMixin`：套用裁切寫進配方的 crop（`composed_crop` 疊加已有裁切，原檔不動）、註解烘焙存回原檔（確認前後核對原檔與畫布，經 `confirm_once` 問一次，可「不再詢問」）（無法原地改寫的格式另存副本）；副本拒絕以原檔或其別名為目的（`is_source_destination`），成功後顯示存檔結果、失敗提示，畫布上的存檔 toast |
 | `develop_save_controls.py` | 100 | `DevelopSaveControlsMixin`：副本（主要按鈕）／覆寫操作、原檔名稱（完整路徑在提示）與格式能力（`can_rewrite_in_place`）；`is_source_destination` 拒絕以副本覆蓋原檔或其別名（硬連結／符號連結） |
 | `paint_handoff.py` | 138 | 原圖／目前顯影結果的明確交接（`PaintHandoffDialog`、`choose_paint_handoff`）；完整解析度與可選標註，新建 Paint 文件並保留既有 Undo |
 | `remembered_options.py` | 110 | 一次性工具記住上次執行的設定（滑桿、數值框、選項、勾選，依種類與順序、檢查範圍；`remember_options`／`restore_options`），由 `apply_save_buttons(remember=)` 與外掛 `ToolDialogMixin` 使用 |
@@ -796,7 +796,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `settle_poll.py` | 58 | **有界重試**：視窗還在 settle 時反覆重跑佈局步驟（解決 `singleShot(0)` 跨不了 OS 視窗變更的問題）；`owner=` 讓鏈隨物件銷毀而停 |
 | `workspace_manager.py` | 158 | 具名工作區預設（幾何 + 佈局快照，含 Imervue / Modify 兩個分頁的 dock 版面） |
 | `query_search.py` | 41 | 查詢字串輸入 → 過濾縮圖牆 |
-| `photo_workflow_dialog.py` | 296 | 每視窗 modeless 搜尋→比較→挑片→既有顯影 preset→既有批次匯出；500 筆分頁、保留隱藏勾選／preset／回程，外部 DB 挑片同步，800px 來源比較 |
+| `photo_workflow_dialog.py` | 295 | 每視窗 modeless 搜尋→比較→挑片→既有顯影 preset→既有批次匯出；500 筆分頁、保留隱藏勾選／preset／回程，外部 DB 挑片同步，800px 來源比較。只通知檢視器更新已套用預設集的照片 |
 | `background_jobs.py` | 159 | 跨視窗背景工作面板外殼：`job_registry()` 每個 QApplication 一份（存在 app 屬性）、`drain_background_jobs()`、`BackgroundJobsDialog`（取消／停止錄影、失敗重試、完整 JSON 報告、雙擊或「Open output」開啟成功輸出、開啟所在資料夾）與 `open_background_jobs()`；re-export `Job` / `JobRegistry` / `RetryFactory` |
 | `background_jobs_registry.py` | 174 | `Job` + `JobRegistry`：register 時 setParent(None) 持有執行緒直到 actual exit；`add_activity` 追蹤 GUI 持有的錄影 activity（取消即完成片段，完成訊號後才 settle）；100ms 輪詢 immutable summaries、cooperative cancel、failure-only 單次 retry、單張 completed results、Clear finished、結束時 drain |
 | `background_jobs_rows.py` | 105 | `JobRowsMixin`：工作摘要列（未 settle 的 terminal 顯示 finishing）、選取工作的 bounded 500 筆明細列（重建後保留選取的輸出列）與按鈕啟用狀態（activity 顯示 Stop） |
@@ -817,7 +817,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 `filmic_tonemap_dialog.py`(128) · `tone_equalizer_dialog.py`(118) · `detail_equalizer_dialog.py`(113) ·
 `auto_color_balance_dialog.py`(200) · `local_contrast_dialog.py`(122) · `clahe_dialog.py`(102) ·
 `defringe_dialog.py`(117) · `graduated_density_dialog.py`(135) · `soft_proof_dialog.py`(128) ·
-`develop_presets_dialog.py`(173) 批次套用與合併。儲存失敗時保留選取，顯示錯誤。 · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(183) 分割滑桿對照 ·
+`develop_presets_dialog.py`(163) 批次套用與合併。儲存失敗時保留選取，顯示錯誤。 · `virtual_copies_dialog.py`(156) · `before_after_dialog.py`(183) 分割滑桿對照 ·
 `layers_dialog.py`(290) 疊加圖層堆疊管理（清單、表單同步、增刪排序、Apply 送出序列化堆疊）· `layers_dialog_model.py`(78) 無 Qt 的圖層上下移、依種類預設參數新增、清單列摘要 · `layers_dialog_editor.py`(101) `LayersEditorMixin` 表單編輯寫回圖層與顏色／圖片／LUT 選取器 · `masks_dialog.py`(221) 局部調整遮罩
 
 #### 效果 / 濾鏡對話框
@@ -1254,7 +1254,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,055 個 Python 檔、206,609 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,055 個 Python 檔、207,560 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

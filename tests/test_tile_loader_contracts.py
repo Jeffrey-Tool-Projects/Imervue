@@ -226,11 +226,13 @@ class TestIncrementalSync:
         view._filmstrip_thumb_cache["a.png"] = 1
         view._tile_load_times["a.png"] = 1.0
         view._tile_file_signatures["a.png"] = (1, 2, ".png")
+        view._tile_recipe_identities = {"a.png": "master"}
         tile_loader.sync_tile_grid_incremental(view, ["b.png"])
         assert view.tile_errors == {}
         assert view._filmstrip_thumb_cache == {}
         assert view._tile_load_times == {}
         assert view._tile_file_signatures == {}
+        assert view._tile_recipe_identities == {}
 
     def test_rename_migrates_the_file_signature(self, tmp_path):
         old = tmp_path / "old.png"
@@ -238,9 +240,11 @@ class TestIncrementalSync:
         sig = tile_loader.file_signature(str(old))
         view = _fake_view([str(old)], cache={str(old): 1})
         view._tile_file_signatures[str(old)] = sig
+        view._tile_recipe_identities = {str(old): "master"}
         old.replace(tmp_path / "new.png")
         tile_loader.sync_tile_grid_incremental(view, [str(tmp_path / "new.png")])
         assert view._tile_file_signatures == {str(tmp_path / "new.png"): sig}
+        assert view._tile_recipe_identities == {str(tmp_path / "new.png"): "master"}
 
     def test_two_identical_renames_pair_each_old_path_once(self, tmp_path):
         olds = [tmp_path / "a.png", tmp_path / "b.png"]
@@ -296,6 +300,7 @@ class TestFolderSwitch:
         view._view_memory = {"old.png": 1}
         view._user_locked_view = True
         view._tile_file_signatures["old.png"] = (5, 10, ".png")
+        view._tile_recipe_identities = {"old.png": "master"}
         view._filmstrip_thumb_cache["old.png"] = object()
         view.tile_errors["old.png"] = "bad"
         view._filmstrip_pending.add("old.png")
@@ -313,6 +318,7 @@ class TestFolderSwitch:
         assert (view.tile_cache, view.tile_errors, view._filmstrip_pending) == ({}, {}, set())
         assert not view._tile_file_signatures
         assert not view._filmstrip_thumb_cache
+        assert not view._tile_recipe_identities
         assert (view._view_memory, view._user_locked_view) == ({}, False)
         assert view.tile_grid_mode is True
         assert progress[0] == (0, 2)

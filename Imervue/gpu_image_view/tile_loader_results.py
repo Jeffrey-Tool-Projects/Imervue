@@ -70,9 +70,22 @@ def on_thumbnail_loaded(view: GPUImageView, img_data, path, generation) -> None:
     view.update()
 
 
+def _finish_request(view: GPUImageView, path: str):
+    worker = _tile_requests(view).pop(path, None)
+    identity = getattr(worker, "recipe_identity", "")
+    identities = getattr(view, "_tile_recipe_identities", None)
+    if identity:
+        if identities is None:
+            view._tile_recipe_identities = identities = {}
+        identities[path] = identity
+    elif identities:
+        identities.pop(path, None)
+    return worker
+
+
 def _thumbnail_ready(view: GPUImageView, img_data, path: str, *, wall: bool) -> None:
     """Reconcile wall and filmstrip state when either route supplies fresh pixels."""
-    worker = _tile_requests(view).pop(path, None)
+    worker = _finish_request(view, path)
     # Publish the displayed version before any recovery callback can observe the new pixels.
     sig = getattr(worker, "source_signature", None)
     if wall and worker is None:
@@ -126,7 +139,7 @@ def on_thumbnail_error(view: GPUImageView, path: str, message: str, generation: 
         return
     if not image_is_current(view, path):
         return
-    _tile_requests(view).pop(path, None)
+    _finish_request(view, path)
     _finish_filmstrip_request(view, path)
     message = message or "Load failed"
     if is_missing_file_error(message):

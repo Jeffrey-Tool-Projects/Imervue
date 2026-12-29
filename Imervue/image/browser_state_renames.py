@@ -88,6 +88,7 @@ def migrate_view_path_state(view, mapping: dict[str, str]) -> None:
         "tile_errors",
         "_tile_load_times",
         "_tile_file_signatures",
+        "_tile_recipe_identities",
         "_filmstrip_thumb_cache",
         "tile_textures",
         "_tile_tex_sizes",

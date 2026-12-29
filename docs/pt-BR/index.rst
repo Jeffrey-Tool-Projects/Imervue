@@ -905,6 +905,8 @@ Restaurando Arquivos Sobrescritos
 
 Antes de o Imervue sobrescrever uma foto — uma edição ou anotações salvas sobre o original, metadados removidos ou reescritos no lugar, uma rotação que precisa ser recodificada —, ele guarda uma cópia. ``File`` > ``Restore Overwritten Files…`` lista as cópias, da mais recente para a mais antiga, e devolve uma; a foto como estava também é guardada, então uma restauração pode ser desfeita. As 200 cópias mais recentes são mantidas, até 2 GB.
 
+Se a foto aberta em Modify foi substituída, confira a imagem antes de salvar. O Imervue cancela a substituição do arquivo se detectar a mudança, mesmo durante a confirmação. As anotações ainda não salvas continuam vinculadas à primeira foto. Para recuperá-las, coloque essa foto no mesmo caminho e abra-a novamente antes de sair do Imervue.
+
 ----
 
 Exportando Imagens
@@ -3346,7 +3348,9 @@ Revelação Não Destrutiva (Develop)
        exemplo, ao combinar uma predefinição que altera só a exposição, cada foto mantém seu
        recorte. O Imervue pula as fotos que não consegue ler e salva o lote de uma vez. Se houver
        falha ao salvar, os ajustes anteriores e a seleção ficam preservados para que você possa
-       tentar novamente.
+       tentar novamente. O mosaico e a tira de fotos também mostram as alterações nas cópias que
+       compartilham os mesmos ajustes. Ao combinar, você mantém os valores ainda não salvos dos
+       controles que a predefinição não altera.
    * - ``Tone Curve``
      - Edita uma curva RGB mestra e curvas separadas de vermelho, verde e azul sobre um histograma
        (clique para adicionar, arraste para mover, clique com o botão direito para remover um ponto);

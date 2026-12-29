@@ -920,6 +920,8 @@ Restaurer les fichiers écrasés
 
 Avant qu'Imervue n'écrase une photo — une modification ou des annotations enregistrées sur l'original, des métadonnées supprimées ou réécrites sur place, une rotation à réencoder —, il en garde une copie. ``File`` > ``Restore Overwritten Files…`` liste les copies, la plus récente d'abord, et en remet une ; la photo telle qu'elle était est gardée aussi, donc une restauration peut être annulée. Les 200 copies les plus récentes sont conservées, dans la limite de 2 Go.
 
+Si la photo ouverte dans Modify a été remplacée, vérifiez-la avant de l’enregistrer. Imervue annule l’écrasement dès qu’il détecte ce changement, même pendant la confirmation. Les annotations non enregistrées restent associées à la première photo. Pour les retrouver, remettez cette photo au même emplacement sous le même nom et rouvrez-la avant de quitter Imervue.
+
 ----
 
 Exporter des images
@@ -3425,7 +3427,9 @@ Sous-menu Develop (Non-Destructive)
        actifs. Par exemple, la fusion d’un préréglage qui agit uniquement sur l’exposition
        préserve le recadrage de chaque photo. Imervue ignore les photos illisibles et enregistre
        le lot en une seule fois. En cas d’échec, vos réglages et votre sélection sont conservés
-       pour une nouvelle tentative.
+       pour une nouvelle tentative. Les vignettes et le film fixe reflètent aussi les
+       modifications des copies qui partagent les mêmes réglages. La fusion conserve les valeurs
+       non enregistrées des curseurs que le préréglage ne modifie pas.
    * - ``Tone Curve``
      - Modifie une courbe RGB principale et des courbes rouge, verte et bleue séparées sur un
        histogramme (cliquez pour ajouter un point, faites-le glisser pour le déplacer, clic droit

@@ -39,8 +39,9 @@ from Imervue.gui.develop_preview_panel import DevelopPreviewMixin
 from Imervue.gui.develop_right_panel import DevelopRightPanelMixin
 from Imervue.gui.develop_unified_undo import UnifiedUndoMixin
 from Imervue.image.in_place_save import can_rewrite_in_place
-from Imervue.image.recipe import Recipe
-from Imervue.image.recipe_store import recipe_store
+from Imervue.image.recipe import Recipe, file_identity
+from Imervue.image.recipe_diff import changed_fields, selective_merge
+from Imervue.image.recipe_store import RecipeStore, recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
 from Imervue.system.best_effort import best_effort
 
@@ -49,6 +50,18 @@ if TYPE_CHECKING:
     from Imervue.gui.annotation_dialog import AnnotationCanvas
 
 logger = logging.getLogger("Imervue.develop_panel")
+
+
+def _source_master(path: str) -> str:
+    if type(recipe_store) is RecipeStore:
+        return recipe_store.identity_for(path)
+    return file_identity(path)
+
+
+def _read_master(path: str, master: str) -> Recipe:
+    if type(recipe_store) is RecipeStore:
+        return recipe_store.get(master) or Recipe()
+    return recipe_store.get_for_path(path) or Recipe()
 
 
 def _rebind_target_after_delete(images: list[str], current_index: int) -> str | None:
@@ -129,6 +142,7 @@ class DevelopPanel(
         super().__init__()
         self._main_gui = main_gui
         self._path: str | None = None
+        self._bound_master = ""
         self._current = Recipe()
         self._committed = Recipe()
         self._suppress_signals = False
@@ -192,22 +206,39 @@ class DevelopPanel(
             self._set_enabled(False)
             self._sync_sliders()
             self._destroy_canvas()
+            self._bound_master = ""
             self._sync_save_controls()
             return
 
-        if self._canvas_source_path != path:
-            self._reset_edit_history()
-            # New image — load the saved recipe from the store.
-            self._current = recipe_store.get_for_path(path) or Recipe()
-            self._committed = Recipe.from_dict(self._current.to_dict())
-            self._set_enabled(True)
-            self._sync_sliders()
-            self._create_canvas(path)
+        master = _source_master(path)
+        if not master and type(recipe_store) is RecipeStore:
+            master = _source_master(path)
+        if self._canvas_source_path != path or self._source_changed(master):
+            self._bind_source(path, master)
         else:
-            # Same path — keep the working recipe to preserve unsaved edits.
             self._set_enabled(True)
+            self._sync_save_controls()
 
+    def _source_changed(self, master: str) -> bool:
+        if not master or self._bound_master == master:
+            return False
+        return bool(self._bound_master) or type(recipe_store) is RecipeStore
+
+    def _bind_source(self, path: str, master: str) -> None:
+        self._destroy_canvas()
+        self._reset_edit_history()
+        self._invalidate_decoded_source()
+        self._bound_master = master
+        self._current = _read_master(path, master)
+        self._committed = Recipe.from_dict(self._current.to_dict())
+        self._set_enabled(True)
+        self._sync_sliders()
+        self._create_canvas(path)
         self._sync_save_controls()
+
+    def current_path(self) -> str | None:
+        """Return the bound photo, including while the Modify tab is hidden."""
+        return self._path
 
     def reload_from_store(self, path: str) -> None:
         """Adopt *path*'s stored recipe after something outside the panel changed it.
@@ -218,13 +249,33 @@ class DevelopPanel(
         no-op for another picture, or when the store already matches what the
         panel shows (the panel's own commit coming back).
         """
+        self._adopt_stored_recipe(path, None)
+
+    def merge_from_store(self, path: str, merge_fields: frozenset[str]) -> None:
+        """Retain pending edits to fields the preset did not touch."""
+        self._adopt_stored_recipe(path, merge_fields)
+
+    def _adopt_stored_recipe(self, path: str, merge_fields: frozenset[str] | None) -> None:
         if self._path is None or path != self._path:
             return
-        stored = recipe_store.get_for_path(path) or Recipe()
-        if stored == self._current:
+        master = _source_master(path)
+        if not master and type(recipe_store) is RecipeStore:
             return
-        self._debounce.stop()
-        self._current = stored
+        if self._source_changed(master):
+            self._bind_source(path, master)
+            return
+        stored = _read_master(path, master)
+        if stored == self._current == self._committed and not self._debounce.isActive():
+            return
+        draft = stored
+        pending = set()
+        if merge_fields is not None:
+            pending = set(changed_fields(self._committed, self._current)) - merge_fields
+            draft = selective_merge(stored, self._current, pending)
+        sliders = {"exposure", "brightness", "contrast", "saturation", *self._adv_sliders}
+        if not any(getattr(draft, name) != getattr(stored, name) for name in pending & sliders):
+            self._debounce.stop()
+        self._current = draft
         self._committed = Recipe.from_dict(stored.to_dict())
         self._sync_sliders()
         self._refresh_canvas_base()
@@ -250,20 +301,29 @@ class DevelopPanel(
         what Undo takes back. A command for another picture on top of the
         stack is left alone.
         """
-        self._debounce.stop()
-        self._commit_recipe()
+        path = self._path
+        if path is None:
+            return
         stack = self._undo_stack
         command = stack.command(stack.index() - 1 if backwards else stack.index())
-        if self._path is None or getattr(command, "path", None) != self._path:
+        if getattr(command, "path", None) != path or not self._source_changed(
+                getattr(command, "master", "")):
+            self._debounce.stop()
+            self._commit_recipe()
+            command = stack.command(stack.index() - 1 if backwards else stack.index())
+        if getattr(command, "path", None) != path:
             return
+        count = stack.count()
         if backwards:
             stack.undo()
         else:
             stack.redo()
-        self._current = recipe_store.get_for_path(self._path) or Recipe()
-        self._committed = Recipe.from_dict(self._current.to_dict())
-        self._sync_sliders()
-        self._refresh_canvas_base()
+        if self._path != path:
+            return
+        if stack.count() < count:
+            self.bind_to_path(path)
+        else:
+            self.reload_from_store(path)
 
     def _reload_after_overwrite(self, path: str, failure_message: str) -> None:
         """Reset the recipe now baked into *path*, then reload the canvas and the viewer.
@@ -271,18 +331,12 @@ class DevelopPanel(
         Kept here because this module owns ``recipe_store`` (tests and the
         benchmark rebind it on this module).
         """
-        # The recipe adjustments are now baked into the saved file — reset
-        # the recipe so they won't be applied again by the viewer.
-        self._current = Recipe()
-        self._committed = Recipe()
-        recipe_store.set_for_path(path, Recipe())
-        self._sync_sliders()
-
-        # The on-disk pixels changed — the cached decode for this path is stale.
-        self._invalidate_decoded_source()
-
-        # Reload the image in both the canvas and the main viewer
-        self._create_canvas(path)
+        if type(recipe_store) is RecipeStore:
+            master = recipe_store.set_for_edit(path, Recipe())
+        else:
+            recipe_store.set_for_path(path, Recipe())
+            master = file_identity(path)
+        self._bind_source(path, master)
         try:
             from Imervue.gpu_image_view.images.image_loader import open_path
             self._main_gui._clear_deep_zoom()
@@ -358,12 +412,15 @@ class DevelopPanel(
         made current first because the viewer is hidden on the Modify tab.
         """
         from Imervue.gpu_image_view.actions.delete import delete_current_image
+        from Imervue.gpu_image_view.actions.delete_view import current_image_row
+
         viewer = self._main_gui
-        images = list(getattr(viewer.model, "images", []) or [])
-        if not (0 <= viewer.current_index < len(images)):
+        row = current_image_row(viewer)
+        path, master = self._canvas_source_path, self._bound_master
+        if (row is None or not path or not master or self._path != path
+                or viewer.model.images[row] != path or file_identity(path) != master):
             return
-        # Annotations on a deleted image go with it; closing must not ask about them.
-        self._forget_annotations(images[viewer.current_index])
+        count = len(viewer.model.images)
         with best_effort("make the viewer GL context current", logger):
             viewer.makeCurrent()
         try:
@@ -371,8 +428,11 @@ class DevelopPanel(
         finally:
             with best_effort("release the viewer GL context", logger):
                 viewer.doneCurrent()
-        target = _rebind_target_after_delete(
-            list(viewer.model.images), viewer.current_index)
+        if len(viewer.model.images) >= count:
+            return
+        if path not in viewer.model.images:
+            self._forget_annotations(path, master)
+        target = _rebind_target_after_delete(viewer.model.images, viewer.current_index)
         self.bind_to_path(target)
 
     # ------------------------------------------------------------------
@@ -391,6 +451,13 @@ class DevelopPanel(
             return
         if self._current == self._committed:
             return
+        if self._bound_master or type(recipe_store) is RecipeStore:
+            master = _source_master(self._path)
+            if self._source_changed(master):
+                self._bind_source(self._path, master)
+                return
+            if not master:
+                return
         old_recipe = Recipe.from_dict(self._committed.to_dict())
         new_recipe = Recipe.from_dict(self._current.to_dict())
         self._committed = Recipe.from_dict(self._current.to_dict())

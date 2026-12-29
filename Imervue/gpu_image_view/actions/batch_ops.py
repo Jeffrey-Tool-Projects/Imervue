@@ -143,6 +143,7 @@ class BatchRenameDialog(QDialog):
         images[:] = [mapping.get(path, path) for path in images]
         for old, _new in renamed:
             self._gui.tile_cache.pop(old, None)
+            getattr(self._gui, "_tile_recipe_identities", {}).pop(old, None)
             self._gui.selected_tiles.discard(old)
         # Free the stale textures (renamed paths) under the GL context so they
         # aren't orphaned on the GPU and the VRAM budget stays accurate.

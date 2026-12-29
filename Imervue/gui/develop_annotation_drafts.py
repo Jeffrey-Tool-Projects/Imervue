@@ -26,8 +26,8 @@ class DevelopAnnotationDraftsMixin:
     """Per-image annotation drafts of :class:`~Imervue.gui.develop_panel.DevelopPanel`."""
 
     def _init_annotation_drafts(self) -> None:
-        self._annotation_drafts: dict[str, list] = {}
-        self._saved_annotations: dict[str, str] = {}
+        self._annotation_drafts: dict[tuple[str, str], list] = {}
+        self._saved_annotations: dict[tuple[str, str], str] = {}
 
     def _canvas_annotations(self) -> list:
         canvas = getattr(self, "_canvas", None)
@@ -38,40 +38,43 @@ class DevelopAnnotationDraftsMixin:
         annotations = self._canvas_annotations()
         if not path or not annotations:
             return False
-        return annotation_signature(annotations) != self._saved_annotations.get(path)
+        saved = self._saved_annotations.get((path, self._bound_master))
+        return annotation_signature(annotations) != saved
 
     def _stash_annotation_draft(self) -> None:
         """Keep the canvas's unsaved annotations for its image before the canvas goes away."""
         path = getattr(self, "_canvas_source_path", None)
         if not path:
             return
+        key = (path, self._bound_master)
         if self._current_annotations_unsaved():
-            self._annotation_drafts[path] = self._canvas_annotations()
+            self._annotation_drafts[key] = self._canvas_annotations()
         else:
-            self._annotation_drafts.pop(path, None)
+            self._annotation_drafts.pop(key, None)
 
     def _restore_annotation_draft(self, path: str) -> None:
         """Put back the annotations left unsaved on *path* when the user returns to it."""
-        draft = self._annotation_drafts.pop(path, None)
+        draft = self._annotation_drafts.pop((path, self._bound_master), None)
         if draft and self._canvas is not None:
             self._canvas.set_annotations(draft)
 
-    def _forget_annotations(self, path: str) -> None:
+    def _forget_annotations(self, path: str, master: str | None = None) -> None:
         """The annotations are baked into *path* (or dropped with it): nothing is left unsaved."""
-        self._annotation_drafts.pop(path, None)
-        self._saved_annotations.pop(path, None)
-        if self._canvas is not None and self._canvas_source_path == path:
+        key = (path, self._bound_master if master is None else master)
+        self._annotation_drafts.pop(key, None)
+        self._saved_annotations.pop(key, None)
+        if self._canvas is not None and (self._canvas_source_path, self._bound_master) == key:
             self._canvas.set_annotations([])
 
-    def _mark_annotations_saved(self, path: str) -> None:
-        """A copy holds the canvas's annotations; only a later change makes them unsaved again."""
-        self._annotation_drafts.pop(path, None)
-        if self._canvas is not None and self._canvas_source_path == path:
-            self._saved_annotations[path] = annotation_signature(self._canvas_annotations())
+    def _mark_annotations_saved(self, key: tuple[str, str], signature: str) -> None:
+        draft = self._annotation_drafts.get(key)
+        if draft and annotation_signature(draft) == signature:
+            del self._annotation_drafts[key]
+        self._saved_annotations[key] = signature
 
     def unsaved_annotation_paths(self) -> list[str]:
         """Images whose Modify annotations would be lost: the stashed drafts and the open canvas."""
-        paths = list(self._annotation_drafts)
+        paths = list(dict.fromkeys(path for path, _master in self._annotation_drafts))
         current = getattr(self, "_canvas_source_path", None)
         if current and current not in paths and self._current_annotations_unsaved():
             paths.append(current)
@@ -89,6 +92,14 @@ class DevelopAnnotationDraftsMixin:
         if path is None or self._current == self._committed:
             return
         from Imervue.gui.develop_panel import recipe_store
-        from Imervue.image.recipe import Recipe
-        recipe_store.set_for_path(path, self._current)
+        from Imervue.image.recipe import Recipe, file_identity
+        from Imervue.image.recipe_store import RecipeStore
+        if self._bound_master and file_identity(path) != self._bound_master:
+            return
+        if type(recipe_store) is RecipeStore:
+            if not self._bound_master:
+                return
+            recipe_store.set(self._bound_master, self._current, last_path=path)
+        else:
+            recipe_store.set_for_path(path, self._current)
         self._committed = Recipe.from_dict(self._current.to_dict())

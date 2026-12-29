@@ -86,6 +86,13 @@ class ThumbnailQueue:
         if path not in self.active or replay:
             self.urgent[path] = "filmstrip" if filmstrip else "wall"
 
+    def revisit(self, paths: Collection[str]) -> None:
+        """Let full-resolution backfill reach earlier tiles whose pixels were evicted."""
+        for path in paths:
+            index = self.positions.get(path)
+            if index is not None and index < self._background_cursor:
+                self._background_cursor = index
+
     def plan(self, viewport: TileViewport, cached: Mapping[str, object],
              failed: Mapping[str, object], offline: Collection[str], *,
              wall: bool = True, hover: str | None = None,

@@ -915,6 +915,8 @@ Recuperar archivos sobrescritos
 
 Antes de que Imervue sobrescriba una foto —una edición o anotaciones guardadas sobre el original, metadatos eliminados o reescritos en el sitio, un giro que tiene que recodificar— guarda una copia. ``File`` > ``Restore Overwritten Files…`` enumera las copias, la más reciente primero, y devuelve una; la foto tal como estaba también se guarda, así que una restauración se puede deshacer. Se conservan las 200 copias más recientes, hasta 2 GB.
 
+Si se ha sustituido la foto abierta en Modify, compruébala antes de guardar. Imervue cancela la sobrescritura si detecta el cambio, incluso durante la confirmación. Las anotaciones sin guardar siguen vinculadas a la primera foto. Para recuperarlas, vuelve a colocar esa foto en la misma ruta y ábrela de nuevo antes de salir de Imervue.
+
 ----
 
 Exportar imágenes
@@ -3384,7 +3386,9 @@ Revelado no destructivo (Develop, Non-Destructive)
        Por ejemplo, si combinas un ajuste que solo cambia la exposición, cada foto conserva su
        recorte. Imervue omite las fotos que no puede leer y guarda el lote de una vez. Si no se
        puede guardar, se mantienen los ajustes anteriores y la selección para que puedas volver a
-       intentarlo.
+       intentarlo. El mosaico y la tira de imágenes también actualizan las copias que comparten
+       los mismos ajustes. Al combinar, se conservan los cambios sin guardar en los controles que
+       el ajuste preestablecido deja intactos.
    * - ``Tone Curve``
      - Edita una curva RGB maestra y curvas roja, verde y azul independientes sobre un histograma
        (clic para añadir, arrastrar para mover, clic derecho para quitar un punto); guardado en la

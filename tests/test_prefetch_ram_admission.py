@@ -14,13 +14,15 @@ from Imervue.gpu_image_view.prefetch_memory import PrefetchMemoryMixin
 from Imervue.gpu_image_view.prefetch_scheduler import PrefetchScheduler
 from Imervue.gpu_image_view.ram_budget import RamBudget
 from Imervue.gpu_image_view.shown_file_watch import ShownFileWatch
+from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
 
 
-class _View(QObject):
+class _View(QObject, ViewRecipeMixin):
     def __init__(self):
         super().__init__()
         self.model = SimpleNamespace(images=["a.png", "b.png", "c.png"])
         self.current_index = 0
+        self.main_window = SimpleNamespace()
         self._hover_tile_path = None
         self.deep_zoom = None
         self.prefetch_pool = QThreadPool()
@@ -59,6 +61,70 @@ class _WatchingView(_View, DeepZoomLoadingMixin):
             setattr(self, name, Mock())
 
 
+@pytest.mark.parametrize("phase", ["cache", "queued", "active"])
+def test_shared_master_retires_only_its_own_prefetch_after_identity_cache_eviction(
+        qapp, tmp_path, monkeypatch, pump_until, phase):
+    from pathlib import Path
+
+    from Imervue.gpu_image_view import ram_budget
+    from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
+    from Imervue.image import recipe_store as stores
+    from Imervue.image.develop_presets import write_preset
+    from Imervue.image.recipe import Recipe, clear_identity_cache
+
+    view = _View()
+    view.tile_grid_mode = True
+    scheduler = view._prefetch
+    source, copy, sibling = (tmp_path / name for name in view.model.images)
+    for path in (source, copy, sibling):
+        path.write_bytes(b"other" if path == sibling else b"same")
+    view.model.images = [str(source), str(copy), str(sibling)]
+    store = stores.RecipeStore(tmp_path / "recipes.json")
+    monkeypatch.setattr(stores, "recipe_store", store)
+    entered, release = Event(), Event()
+
+    def decode(path, **_kwargs):
+        if path == str(copy):
+            entered.set()
+            if phase == "active" and not release.wait(10):
+                raise TimeoutError("test decoder was not released")
+        return np.zeros((2, 2, 4), dtype=np.uint8)
+
+    monkeypatch.setattr(image_loader, "load_image_file", decode)
+    monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_args: 40)
+    try:
+        scheduler._spawn_workers([str(sibling)])
+        assert pump_until(lambda: scheduler.has(str(sibling)))
+        scheduler._spawn_workers([str(copy)])
+        worker = scheduler.workers[str(copy)]
+        assert entered.wait(5)
+        if phase == "cache":
+            assert pump_until(lambda: scheduler.has(str(copy)))
+        elif phase == "queued":
+            assert view.prefetch_pool.waitForDone(5000)
+        clear_identity_cache()
+        changes = write_preset(Recipe(exposure=.5), [source], store)
+        stat = Path.stat
+
+        def check_stat(path, *args, **kwargs):
+            assert path not in (copy, sibling)
+            return stat(path, *args, **kwargs)
+
+        with monkeypatch.context() as patch:
+            patch.setattr(Path, "stat", check_stat)
+            notify_recipe_changes(view, changes)
+        if phase != "cache":
+            assert worker in scheduler.budget.reservations
+        release.set()
+        assert pump_until(lambda: not scheduler.workers and not scheduler._retired)
+        assert list(scheduler.cache) == [str(sibling)] and not view.errors
+    finally:
+        release.set()
+        scheduler.cancel_all()
+        view.prefetch_pool.waitForDone(10000)
+        view.deleteLater()
+
+
 @pytest.mark.parametrize(("phase", "changed", "failed"), [
     ("cache", False, False), ("cache", True, False),
     ("queued", False, False), ("queued", True, False), ("queued", True, True),
@@ -87,7 +153,7 @@ def test_open_checks_the_version_from_before_a_speculative_decode(
         return np.zeros((2, 2, 4), dtype=np.uint8)
 
     monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_args: 40)
-    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _path: (None, source.stat()))
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _path, **kw: (None, source.stat()))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
     scheduler = view._prefetch
     try:
@@ -146,7 +212,7 @@ def test_display_adopts_the_decoded_version_before_callbacks(
     decode = Mock(return_value=np.zeros((2, 2, 4), np.uint8))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
     monkeypatch.setattr(ram_budget, "decode_reservation", lambda *_a: 40)
-    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p: (None, stat))
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p, **kw: (None, stat))
     observed = []
     view._fit_to_window = lambda: observed.append(watch.signature)
     view._finalize_deep_zoom_display = lambda _p: observed.append(watch.signature)
@@ -196,8 +262,9 @@ def test_stored_recipe_is_resolved_on_the_worker_before_admission(
     view.active_deep_zoom_worker = view.active_deep_zoom_preview_worker = None
     latest = Recipe(exposure=-1)
 
-    def lookup(_path):
+    def lookup(_path, *, on_identity):
         calls.append(("lookup", QThread.currentThread() == qapp.thread()))
+        on_identity("master")
         if cancel == "lookup" and queued:
             queued[0].abort()
         return latest, None
@@ -234,6 +301,7 @@ def test_stored_recipe_is_resolved_on_the_worker_before_admission(
                 expected.append(("estimate", 0.5))
             expected.append(("decode", route == "preview", 0.5))
         assert calls == expected
+        assert queued[0].recipe_identity == ("" if cancel == "queued" else "master")
         assert not view._prefetch.budget.reservations
     finally:
         pool.waitForDone(10000)
@@ -274,7 +342,7 @@ def test_promoted_mismatch_adopts_the_fresh_foreground_version_before_display(
     view._finalize_deep_zoom_display = lambda _p: observed.append(watch.signature)
     decode = Mock(return_value=np.zeros((2, 2, 4), dtype=np.uint8))
     monkeypatch.setattr(image_loader, "load_image_file", decode)
-    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p: (None, source.stat()))
+    monkeypatch.setattr(recipe_store, "get_for_decode", lambda _p, **kw: (None, source.stat()))
     try:
         worker = image_loader.LoadDeepZoomWorker(path, memory_budget=view._prefetch.budget)
         view._prefetch.workers[path] = worker

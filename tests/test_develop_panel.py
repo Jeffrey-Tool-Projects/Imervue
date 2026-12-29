@@ -1080,6 +1080,35 @@ def test_another_pictures_edit_on_top_is_left_alone(viewer_stack, sample_file, t
     assert store.get_for_path(other).exposure == pytest.approx(1.0)
 
 
+@pytest.mark.parametrize("state", ["bound", "pending", "stale"])
+def test_retiring_obsolete_history_leaves_the_replacement_canvas_alone(
+        viewer_stack, real_image, tmp_path, monkeypatch, state):
+    from PIL import Image
+
+    p, store, stack = viewer_stack
+    path = str(real_image)
+    p.bind_to_path(path)
+    p._brightness.setValue(50)
+    p._commit_recipe()
+    assert stack.count() == 1
+    other = tmp_path / "replacement.png"
+    Image.new("RGB", (100, 80), (192, 0, 0)).save(other)
+    other.replace(real_image)
+    store.set_for_path(path, Recipe(contrast=.1))
+    if state != "stale":
+        p.bind_to_path(path)
+        if state == "pending":
+            p._debounce.setInterval(60_000)
+            p._brightness.setValue(20)
+        monkeypatch.setattr(p, "_refresh_canvas_base", lambda: pytest.fail("unrelated reload"))
+    p.step_edit(backwards=True)
+    assert stack.count() == 0
+    assert store.get_for_path(path) == Recipe(contrast=.1)
+    assert p._decode_source(path).getpixel((0, 0))[:3] == (192, 0, 0)
+    assert p.current_recipe() == Recipe(contrast=.1, brightness=.2 if state == "pending" else 0)
+    assert p._debounce.isActive() == (state == "pending")
+
+
 def test_an_outside_edit_is_adopted_and_survives_the_next_slider_tick(viewer_stack, sample_file):
     """A dialog's edit was wiped: the panel committed its stale copy on the next slider move."""
     from Imervue.image.recipe import Recipe
@@ -1107,8 +1136,274 @@ def test_reload_from_store_ignores_another_picture(panel, sample_file, tmp_path)
     assert p._exposure.value() == 0  # noqa: SLF001
 
 
+def test_preset_matching_a_pending_slider_becomes_the_committed_baseline(panel, sample_file):
+    p, store = panel
+    path = str(sample_file)
+    p.bind_to_path(path)
+    p._brightness.setValue(20)
+    assert p._debounce.isActive()
+    before = []
+    p.recipe_committed.connect(lambda _, old, _new: before.append(old.brightness))
+    store.set_for_path(path, p.current_recipe())
+    p.reload_from_store(path)
+    assert not p._debounce.isActive()
+    p._brightness.setValue(40)
+    p._debounce.stop()
+    p._commit_recipe()
+    assert before == [.2]
+
+
+@pytest.mark.parametrize("through_copy", [False, True])
+@pytest.mark.parametrize("mode", ["merge", "cover", "rotation", "replace"])
+def test_presets_refresh_the_bound_panel_and_keep_unrelated_drafts(
+        panel, sample_file, tmp_path, through_copy, mode):
+    from types import SimpleNamespace
+
+    from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
+    from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
+    from Imervue.image.develop_presets import write_preset
+    from Imervue.image.recipe import clear_identity_cache
+
+    class Viewer(ViewRecipeMixin):
+        pass
+
+    p, store = panel
+    path = str(sample_file)
+    target = sample_file
+    if through_copy:
+        target = tmp_path / "copy.png"
+        target.write_bytes(sample_file.read_bytes())
+    viewer = Viewer()
+    viewer.main_window = SimpleNamespace(modify_panel=p)
+    store.set_for_path(path, Recipe(exposure=.2, contrast=.4))
+    p.bind_to_path(path)
+    commits = []
+    p.recipe_committed.connect(lambda _, old, new: commits.append((old, new)))
+    p._rotate(1)
+    p._flip_h()
+    if mode != "rotation":
+        p._brightness.setValue(15)
+        p._exposure.setValue(50)
+    clear_identity_cache()
+    preset = Recipe(exposure=.2, brightness=.3 if mode == "cover" else 0)
+    changes = write_preset(preset, [target], store, merge=mode != "replace")
+    notify_recipe_changes(viewer, changes)
+    saved = store.get_for_path(path)
+    draft = p.current_recipe()
+    assert p._committed == saved and not commits
+    assert draft.exposure == saved.exposure == .2
+    assert draft.brightness == (.15 if mode == "merge" else saved.brightness)
+    assert draft.rotate_steps == int(mode != "replace") and draft.flip_h == (mode != "replace")
+    assert p._debounce.isActive() == (mode == "merge")
+    p._contrast.setValue(37)
+    p._debounce.stop()
+    p._commit_recipe()
+    assert commits == [(saved, p.current_recipe())]
+
+
+@pytest.mark.parametrize("through_copy", [False, True])
+@pytest.mark.parametrize("draft", ["slider", "rotation", "same_recipe"])
+def test_replacement_never_inherits_a_hidden_panels_pending_edits(
+        panel, real_image, tmp_path, pump_until, through_copy, draft):
+    from types import SimpleNamespace
+
+    from PIL import Image
+
+    from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
+    from Imervue.image.develop_presets import write_preset
+
+    p, store = panel
+    path = str(real_image)
+    preset = Recipe(exposure=-1)
+    if draft == "same_recipe":
+        store.set_for_path(path, preset)
+    p.bind_to_path(path)
+    p._debounce.setInterval(60_000)
+    if draft == "slider":
+        p._brightness.setValue(20)
+    if draft == "rotation":
+        p._rotate(1)
+    copy = tmp_path / "copy.png"
+    Image.new("RGB", (100, 80), (192, 0, 0)).save(copy)
+    replacement = tmp_path / "new.png"
+    replacement.write_bytes(copy.read_bytes())
+    replacement.replace(real_image)
+    target = copy if through_copy else real_image
+    changes = write_preset(preset, [target], store, merge=True)
+    ViewRecipeMixin.reload_recipe_changes(SimpleNamespace(_develop_panel=p), changes)
+    p.flush_pending_recipe()
+    assert store.get_for_path(path) == p.current_recipe() == p._committed == preset
+    assert not p._debounce.isActive()
+    assert pump_until(lambda: p._preview.is_idle)
+    assert p._decoded_source.getpixel((0, 0))[:3] == (192, 0, 0)
+    red, green, blue, _ = p.canvas().get_base_pil().getpixel((0, 0))
+    assert 0 < red < 192 and green == blue == 0
+
+
+@pytest.mark.parametrize("action", ["commit", "flush", "rebind"])
+def test_unannounced_replacement_cannot_receive_an_older_draft(
+        panel, real_image, tmp_path, action):
+    from PIL import Image
+
+    p, store = panel
+    path = str(real_image)
+    p.bind_to_path(path)
+    emitted = _connect_store_writer(p, store)
+    p._debounce.setInterval(60_000)
+    p._brightness.setValue(15)
+    replacement = tmp_path / "new.png"
+    Image.new("RGB", (20, 30), (192, 0, 0)).save(replacement)
+    replacement.replace(real_image)
+    if action == "commit":
+        p._commit_recipe()
+    if action == "rebind":
+        p.bind_to_path(path)
+    p.flush_pending_recipe()
+    assert not emitted and store.get_for_path(path) is None
+    if action != "flush":
+        assert p.current_recipe() == Recipe()
+        assert p.canvas().get_base_pil().size == (20, 30)
+
+
+def test_initial_master_lookup_retries_once_before_binding(panel, real_image, monkeypatch):
+    p, store = panel
+    path = str(real_image)
+    stored = Recipe(contrast=.2)
+    store.set_for_path(path, stored)
+    lookup = store.identity_for
+    calls = []
+
+    def transient(source):
+        calls.append(source)
+        return "" if len(calls) == 1 else lookup(source)
+
+    monkeypatch.setattr(store, "identity_for", transient)
+    p.bind_to_path(path)
+    assert calls == [path, path]
+    assert p.current_recipe() == stored and p._can_edit_source(path, p.canvas())
+    p.bind_to_path(path)
+    assert calls == [path, path, path]
+
+
+@pytest.mark.parametrize("action", ["unresolved", "commit", "flush", "rebind", "merge"])
+def test_unverified_native_draft_cannot_move_to_the_first_known_owner(
+        panel, real_image, tmp_path, monkeypatch, action):
+    from PIL import Image
+
+    from Imervue.gui.annotation_models import Annotation
+
+    p, store = panel
+    path = str(real_image)
+    emitted = _connect_store_writer(p, store)
+    with monkeypatch.context() as patch:
+        patch.setattr(store, "identity_for", lambda _path: "")
+        p.bind_to_path(path)
+        p._debounce.setInterval(60_000)
+        p._brightness.setValue(15)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        if action == "unresolved":
+            p._commit_recipe()
+            p.flush_pending_recipe()
+
+    replacement = tmp_path / "new.png"
+    Image.new("RGB", (20, 30), (192, 0, 0)).save(replacement)
+    replacement.replace(real_image)
+    stored = Recipe(exposure=.2)
+    store.set_for_path(path, stored)
+    if action == "commit":
+        p._commit_recipe()
+    elif action == "flush":
+        p.flush_pending_recipe()
+    elif action == "merge":
+        p.merge_from_store(path, frozenset({"exposure"}))
+    assert not emitted and store.get_for_path(path) == stored
+    p.bind_to_path(path)
+    assert p.current_recipe() == stored and p._can_edit_source(path, p.canvas())
+    assert p.canvas().get_base_pil().size == (20, 30)
+    assert p.canvas().get_annotations() == [] and p.unsaved_annotation_paths() == [path]
+
+
 class TestOverwriteConfirmation:
     """Ctrl+S / Overwrite / crop write over the original only after a Yes."""
+
+    @pytest.mark.parametrize("event", [
+        "before", "during", "missing", "navigate", "reopen", "crop", "drawing", "slider",
+    ])
+    def test_revalidation_prevents_writing_or_forgetting_the_wrong_canvas(
+            self, panel, real_image, tmp_path, monkeypatch, event):
+        from PIL import Image
+
+        from Imervue.gui.annotation_models import Annotation
+
+        p, store = panel
+        path = str(real_image)
+        p.bind_to_path(path)
+        p._debounce.setInterval(60_000)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        other = tmp_path / "replacement.png"
+        Image.new("RGB", (100, 80), (192, 0, 0)).save(other)
+        asked, writes, failures = [], [], []
+
+        def confirm(source):
+            asked.append(source)
+            if event == "during":
+                other.replace(real_image)
+            elif event == "missing":
+                real_image.replace(tmp_path / "gone.png")
+            elif event == "reopen":
+                p.bind_to_path(None)
+                p.bind_to_path(path)
+            elif event == "navigate":
+                p.bind_to_path(str(other))
+            elif event == "slider":
+                p._brightness.setValue(20)
+            if event in ("navigate", "drawing"):
+                p.canvas().set_annotations([Annotation(kind="ellipse", points=[(1, 1), (9, 9)])])
+            return True
+
+        monkeypatch.setattr(p, "_confirm_overwrite", confirm)
+        monkeypatch.setattr(p, "_write_over_source", lambda source, _img: writes.append(source))
+        monkeypatch.setattr(p, "_show_save_failure", failures.append)
+        if event in ("before", "crop"):
+            other.replace(real_image)
+        if event == "crop":
+            p._canvas._crop_rect = (10, 5, 40, 30)
+            p._apply_crop()
+        else:
+            p._save_annotation()
+        assert writes == [] and failures == [path]
+        assert asked == ([] if event in ("before", "crop") else [path])
+        assert path in p.unsaved_annotation_paths() and not len(store)
+        shape = "ellipse" if event in ("navigate", "drawing") else "rect"
+        assert [a.kind for a in p.canvas().get_annotations()] == [shape]
+        if event == "slider":
+            assert p.current_recipe().brightness == .2 and p._debounce.isActive()
+
+    def test_stable_photo_can_be_saved_with_a_path_only_store(
+            self, panel, real_image, monkeypatch):
+        from types import SimpleNamespace
+
+        from Imervue.gpu_image_view.images import image_loader
+        from Imervue.gui import develop_panel
+        from Imervue.gui.annotation_models import Annotation
+
+        p, _ = panel
+        path = str(real_image)
+        before = real_image.read_bytes()
+        saved = {path: Recipe(exposure=-1)}
+        store = SimpleNamespace(get_for_path=saved.get, set_for_path=saved.__setitem__)
+        monkeypatch.setattr(develop_panel, "recipe_store", store)
+        monkeypatch.setattr(image_loader, "open_path", lambda **kwargs: None)
+        monkeypatch.setattr(p, "_confirm_overwrite", lambda _path: True)
+        p.bind_to_path(path)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        p._save_annotation()
+        assert real_image.read_bytes() != before
+        assert saved[path] == p.current_recipe() == Recipe()
+        assert not p.unsaved_annotation_paths()
+        p._brightness.setValue(10)
+        p.flush_pending_recipe()
+        assert saved[path].brightness == .1
 
     def test_declining_leaves_the_original_untouched(self, panel, real_image, monkeypatch):
         from Imervue.gui import dialog_rows
@@ -1171,6 +1466,34 @@ class TestAnnotationDrafts:
         assert len(p._canvas.get_annotations()) == 1
         assert p.unsaved_annotation_paths() == [first]
 
+    def test_same_name_keeps_each_photos_annotations_until_its_return(
+            self, panel, real_image, tmp_path):
+        from PIL import Image
+
+        from Imervue.gui.annotation_models import Annotation
+
+        p, _ = panel
+        path = str(real_image)
+        original = real_image.read_bytes()
+        other = tmp_path / "second.png"
+        Image.new("RGB", (100, 80), (192, 0, 0)).save(other)
+        second = other.read_bytes()
+        p.bind_to_path(path)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+        other.replace(real_image)
+        p.reload_from_store(path)
+        assert p.canvas().get_annotations() == []
+        assert p.unsaved_annotation_paths() == [path]
+        p.canvas().set_annotations([Annotation(kind="ellipse", points=[(2, 2), (9, 9)])])
+        for pixels, kind in [(original, "rect"), (second, "ellipse")]:
+            assert p.unsaved_annotation_paths() == [path]
+            other.write_bytes(pixels)
+            other.replace(real_image)
+            p.bind_to_path(path)
+            assert [a.kind for a in p.canvas().get_annotations()] == [kind]
+        p._forget_annotations(path)
+        assert p.unsaved_annotation_paths() == [path]
+
     def test_overwriting_bakes_them_and_leaves_nothing_unsaved(self, panel, real_image):
         from Imervue.gui.annotation_models import Annotation
         p, _ = panel
@@ -1192,6 +1515,41 @@ class TestAnnotationDrafts:
         assert p.unsaved_annotation_paths() == []
         p._canvas.set_annotations([Annotation(kind="ellipse", points=[(1, 1), (9, 9)])])
         assert p.unsaved_annotation_paths() == [str(real_image)]
+
+    @pytest.mark.parametrize("event", ["edit", "swap", "stash", "navigate"])
+    def test_save_copy_marks_only_the_baked_annotations_as_saved(
+            self, panel, real_image, tmp_path, monkeypatch, event):
+        from PIL import Image
+
+        from Imervue.gui import annotation_file_actions
+        from Imervue.gui.annotation_models import Annotation
+
+        p, _ = panel
+        path = str(real_image)
+        other = tmp_path / "other.png"
+        Image.new("RGB", (100, 80), (192, 0, 0)).save(other)
+        target = tmp_path / "copy.png"
+        p.bind_to_path(path)
+        p.canvas().set_annotations([Annotation(kind="rect", points=[(5, 5), (40, 30)])])
+
+        def choose(*_args):
+            if event == "swap":
+                other.replace(real_image)
+                p.bind_to_path(path)
+            elif event == "navigate":
+                p.bind_to_path(str(other))
+            p.canvas().set_annotations([Annotation(kind="ellipse", points=[(1, 1), (9, 9)])])
+            if event == "stash":
+                p.bind_to_path(str(other))
+            return str(target)
+
+        monkeypatch.setattr(annotation_file_actions, "ask_save_as_path", choose)
+        p._save_copy()
+        edited = str(other) if event == "navigate" else path
+        assert target.is_file() and p.unsaved_annotation_paths() == [edited]
+        p.bind_to_path(None)
+        p.bind_to_path(edited)
+        assert [a.kind for a in p.canvas().get_annotations()] == ["ellipse"]
 
     def test_flush_pending_recipe_stores_the_last_slider_move(self, panel, real_image):
         p, store = panel

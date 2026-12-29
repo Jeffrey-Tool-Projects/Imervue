@@ -228,7 +228,8 @@ def sync_tile_grid_incremental(view: GPUImageView, image_paths: list[str], *,
 
 def _drop_tile_path(view: GPUImageView, path: str) -> None:
     for name in ("tile_cache", "tile_errors", "_filmstrip_thumb_cache", "_tile_load_times",
-                 "_tile_file_signatures", "_tile_requests", "_tile_retry_counts"):
+                 "_tile_file_signatures", "_tile_requests", "_tile_retry_counts",
+                 "_tile_recipe_identities"):
         cache = getattr(view, name, None)
         if cache:
             cache.pop(path, None)

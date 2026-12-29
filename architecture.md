@@ -500,6 +500,20 @@ folder-icon queries before enumeration to reduce competing disk work.
    The store returns independent copies of curves, layers and nested settings,
    including values from newer releases. Editing a working copy cannot change a
    stored recipe, a named preset or a virtual copy through a shared list.
+   The viewer receives a `RecipeChanges` record with accepted paths, master keys
+   and, for a merge, the adjusted fields. Undo and redo send one change through
+   the same route. Workers report which master they read. The viewer matches
+   resident thumbnails, prefetched frames, the active image and the Modify panel
+   separately. Copies can share a master, and a thumbnail can outlive a file
+   replacement. Merging keeps draft edits outside the preset's fields when the
+   panel is still bound to that master. In-memory annotation drafts use both
+   path and master. The panel checks the bound photo before committing, closing,
+   cropping or deleting and again after confirming an overwrite. Saving a copy
+   marks only the annotations included in that copy. An undo command checks the
+   master it edited before replaying an adjustment.
+   A retired thumbnail worker keeps its slot until its last signal. The wall,
+   filmstrip and full-resolution backfill request fresh pixels as needed. The
+   original-size wall keeps its first measured cell width through these updates.
    Modify preview: a per-panel latest-generation scheduler coalesces requests, renders reduced
    then full pixels on the global pool, and installs prepared QImages through queued UI signals.
    Geometry stays full-size; saves/destructive effects resolve canonical pixels first. Jobs own

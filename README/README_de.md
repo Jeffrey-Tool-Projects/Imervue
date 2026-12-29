@@ -134,9 +134,10 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 ![Der Modify-Tab nach Änderungen an Belichtung, Kontrast und Sättigung](../Description/Images/en/modify.webp)
 
 - Belichtung, Weißabgleich, Tonwertbereiche, Tonwertkurve, `.cube`-LUTs, Split-Toning, lokale Masken und Ebenen werden als Rezept zum Foto gespeichert, sodass Sie sie jederzeit ändern oder zurücksetzen können
-- Eine Vorgabe auf die Auswahl anwenden und alles auf einmal speichern oder nur die aktiven Einstellungen übernehmen
+- Eine Vorgabe auf die Auswahl anwenden oder nur ihre aktiven Einstellungen übernehmen. Kachelansicht und Filmstreifen zeigen die Änderungen
 - Healing-Brush, Klonstempel, Objektivkorrektur, Rauschreduktion, HDR-Merge, Panorama und Focus-Stacking speichern eine neue Datei
 - **Overwrite original** fragt vorher nach, und **File > Restore Overwritten Files…** holt die frühere Fassung zurück
+- Erkennt Imervue, dass ein anderes Foto das Original ersetzt hat, bricht es das Überschreiben ab
 
 ### Malen und animieren
 

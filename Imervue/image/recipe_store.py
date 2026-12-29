@@ -23,11 +23,12 @@ import sys
 import threading
 from collections.abc import Callable, Iterable
 from copy import deepcopy
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from Imervue.image.recipe import Recipe, file_identities, file_identity
-from Imervue.image.recipe_diff import copy_active_adjustments
+from Imervue.image.recipe_diff import changed_fields, selective_merge
 from Imervue.image.recipe_file_identity import observed_file_identities
 from Imervue.image.recipe_store_identity import RecipeStoreIdentityMixin, _migrate_entry
 from Imervue.image.recipe_store_persistence import (
@@ -40,6 +41,20 @@ from Imervue.system.unreadable_guard import UnreadableFileGuard
 logger = logging.getLogger("Imervue.recipe_store")
 
 _STORE_FILENAME = "recipes.json"
+
+
+@dataclass
+class RecipeChanges:
+    """Accepted occurrences and shared masters, with the field mask for a merge."""
+
+    paths: list[str] = field(default_factory=list)
+    identities: set[str] = field(default_factory=set)
+    merge_fields: frozenset[str] | None = None
+
+    @classmethod
+    def for_preset(cls, recipe: Recipe, merge: bool) -> RecipeChanges:
+        """Derive the field mask from the same snapshot as the saved values."""
+        return cls(merge_fields=frozenset(changed_fields(Recipe(), recipe)) if merge else None)
 
 
 def _default_store_path() -> Path:
@@ -141,26 +156,40 @@ class RecipeStore(
     def get_for_path(self, path: str) -> Recipe | None:
         return self.get(self.identity_for(path))
 
-    def get_for_decode(self, path: str) -> tuple[Recipe | None, os.stat_result | None]:
+    def get_for_decode(
+        self, path: str, *, on_identity: Callable[[str], None] | None = None,
+    ) -> tuple[Recipe | None, os.stat_result | None]:
         """Return the recipe and the source version used to look it up."""
         identities, observed = observed_file_identities(path)
+        if on_identity is not None:
+            on_identity(identities[0])
         return self.get(self._migrate_identity(*identities)), observed
 
     def set_for_path(self, path: str, recipe: Recipe) -> None:
+        self.set_for_edit(path, recipe)
+
+    def set_for_edit(self, path: str, recipe: Recipe) -> str:
+        """Write a single edit and return the exact master it modified."""
         identity = self.identity_for(path)
-        if not identity:
-            return
-        self.set(identity, recipe, last_path=str(path))
+        if identity:
+            self.set(identity, recipe, last_path=str(path))
+        return identity
 
     def apply_preset(
         self, paths: Iterable[str | Path], recipe: Recipe, *, merge: bool = False,
     ) -> list[str]:
         """Apply a preset atomically and return the accepted paths in selection order."""
+        return self.apply_preset_changes(paths, recipe, merge=merge).paths
+
+    def apply_preset_changes(
+        self, paths: Iterable[str | Path], recipe: Recipe, *, merge: bool = False,
+    ) -> RecipeChanges:
+        """Capture the preset once and report the masters accepted by the write."""
         try:
             snapshot = deepcopy(recipe)
             selection = list(map(str, paths))
             if not selection:
-                return []
+                return RecipeChanges()
             for _ in range(2):
                 with self._lock:
                     revision = self._rekey_revision
@@ -173,7 +202,7 @@ class RecipeStore(
                     if revision != self._rekey_revision:
                         continue
                     if not targets:
-                        return []
+                        return RecipeChanges()
                     self._ensure_loaded()
                     return self._apply_preset_locked(targets, snapshot, merge)
         except (TypeError, IndexError) as exc:
@@ -182,9 +211,9 @@ class RecipeStore(
 
     def _apply_preset_locked(
         self, targets: list[tuple[str, str, str]], recipe: Recipe, merge: bool,
-    ) -> list[str]:
+    ) -> RecipeChanges:
         staged = self._entries.copy()
-        accepted = []
+        changes = RecipeChanges.for_preset(recipe, merge)
         changed = False
         for path, identity, legacy in targets:
             if identity not in staged and (
@@ -193,16 +222,17 @@ class RecipeStore(
                 continue
             _migrate_entry(staged, identity, legacy)
             updated = recipe
-            if merge:
+            if changes.merge_fields is not None:
                 entry = staged.get(identity)
                 current = Recipe.from_dict(entry["recipe"]) if entry else Recipe()
-                updated = copy_active_adjustments(current, recipe)
+                updated = selective_merge(current, recipe, changes.merge_fields)
             changed |= _set_master(staged, identity, updated, path)
-            accepted.append(path)
+            changes.paths.append(path)
+            changes.identities.add(identity)
         if changed:
             self._write_entries_locked(staged)
             self._entries = staged
-        return accepted
+        return changes
 
     def delete_for_path(self, path: str) -> None:
         identity = self.identity_for(path)
@@ -230,6 +260,23 @@ class RecipeStore(
 # Module-level singleton. Tests that need an isolated store should instantiate
 # RecipeStore directly with a tmp path instead of poking at this global.
 recipe_store = RecipeStore()
+
+
+class _RecipeWorker(Protocol):
+    path: str
+    recipe_identity: str
+
+
+def recipe_for_worker(
+    store: RecipeStore, worker: _RecipeWorker,
+) -> tuple[Recipe | None, os.stat_result | None]:
+    """Publish the worker's master before reading settings a concurrent edit can change."""
+    def remember(identity: str) -> None:
+        worker.recipe_identity = identity
+
+    if type(store) is RecipeStore:
+        return store.get_for_decode(worker.path, on_identity=remember)
+    return store.get_for_decode(worker.path)
 
 
 def carry_recipe(path: str | Path, change: Callable[[], bool],

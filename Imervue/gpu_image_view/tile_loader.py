@@ -69,6 +69,7 @@ __all__ = [
     "on_thumbnail_loaded",
     "pump_thumbnail_workers",
     "refetch_list_rows",
+    "refresh_recipe_tiles",
     "refresh_rewritten_tile",
     "reset_view_memory_on_switch",
     "scan_folder_paths",
@@ -101,7 +102,7 @@ def load_tile_grid_async(view: GPUImageView, image_paths) -> None:
     reset_view_memory_on_switch(view, image_paths)
     view.model.set_images(image_paths)
     view.tile_cache.clear()
-    for name in ("_tile_file_signatures", "_filmstrip_thumb_cache"):
+    for name in ("_tile_file_signatures", "_filmstrip_thumb_cache", "_tile_recipe_identities"):
         if cache := getattr(view, name, None):
             cache.clear()
     view._tile_max_dimensions = (0, 0)
@@ -129,9 +130,103 @@ def load_tile_grid_async(view: GPUImageView, image_paths) -> None:
 
 
 def _spawn_thumbnail_workers(view: GPUImageView, gen: int) -> None:
-    limit = getattr(view.thumbnail_pool, "maxThreadCount", lambda: 8)()
-    view._tile_queue = ThumbnailQueue(view.model.images, gen, limit=limit)
+    _create_thumbnail_queue(view, gen)
     pump_thumbnail_workers(view)
+
+
+def _create_thumbnail_queue(view: GPUImageView, gen: int) -> ThumbnailQueue:
+    limit = getattr(view.thumbnail_pool, "maxThreadCount", lambda: 8)()
+    view._tile_queue = queue = ThumbnailQueue(view.model.images, gen, limit=limit)
+    tile_requests = getattr(view, "_tile_requests", {})
+    for worker in view.active_tile_workers:
+        if worker.generation != gen:
+            continue
+        path = worker.path
+        queue.started(path, worker)
+        owner = tile_requests.get(path)
+        if isinstance(owner, _TileDelivery):
+            if owner.retry_requested:
+                tile_requests.pop(path)
+            queue.request(path, filmstrip=path in view._filmstrip_pending, replay=True)
+    return queue
+
+
+def _edited_tiles(
+    view: GPUImageView, paths: set[str], identities: set[str],
+) -> tuple[set[str], set[str]]:
+    cached = getattr(view, "_tile_recipe_identities", {})
+    aliases = {path for path, key in cached.items() if key in identities and path not in paths}
+    retire = set()
+    for path, owner in getattr(view, "_tile_requests", {}).items():
+        key = getattr(owner, "recipe_identity", None)
+        if path in paths or key in identities or (key is None and path in aliases):
+            retire.add(path)
+            if path not in paths:
+                aliases.add(path)
+    return (paths | aliases if aliases else paths), retire
+
+
+def refresh_recipe_tiles(
+    view: GPUImageView, paths: set[str], *, identities: set[str] | None = None,
+) -> None:
+    """Evict baked pixels together and replay only work that already had a slot."""
+    retire = paths
+    if identities:
+        paths, retire = _edited_tiles(view, paths, identities)
+    cached = getattr(view, "tile_cache", {})
+    evicted = cached.keys() & paths
+    for path in evicted:
+        cached.pop(path)
+    errors = getattr(view, "tile_errors", {})
+    for path in errors.keys() & paths:
+        if path not in getattr(view, "offline_paths", ()):
+            errors.pop(path)
+            evicted.add(path)
+    for name in ("_filmstrip_thumb_cache", "_tile_load_times", "_tile_retry_counts",
+                 "_tile_recipe_identities"):
+        cache = getattr(view, name, {})
+        for path in cache.keys() & paths:
+            cache.pop(path)
+    textures = getattr(view, "tile_textures", {}).keys() & paths
+    if textures:
+        from Imervue.gpu_image_view.tile_textures import free_tile_textures
+        free_tile_textures(view, textures)
+
+    queue = getattr(view, "_tile_queue", None)
+    if (queue is None and evicted and getattr(view, "tile_grid_mode", False)
+            and hasattr(view, "thumbnail_pool") and view.model.images):
+        queue = _create_thumbnail_queue(view, view._load_generation)
+    _retire_recipe_requests(view, retire, queue)
+    if queue is not None and evicted:
+        if view.thumbnail_size is None:
+            queue.sync(view.model.images)
+            queue.revisit(evicted)
+        if view.tile_grid_mode:
+            pump_thumbnail_workers(view)
+    if hasattr(view, "update"):
+        view.update()
+
+
+def _retire_recipe_requests(view, paths: set[str], queue: ThumbnailQueue | None) -> None:
+    tile_requests = getattr(view, "_tile_requests", {})
+    pending = getattr(view, "_filmstrip_pending", set())
+    for path in tile_requests.keys() & paths:
+        owner = tile_requests[path]
+        if isinstance(owner, _TileDelivery):
+            continue
+        tile_requests.pop(path)
+        delivery = getattr(owner, "_tile_delivery", None)
+        if delivery is None:
+            continue
+        if (path in getattr(view, "offline_paths", ()) or owner not in view.active_tile_workers
+                or owner.generation != view._load_generation):
+            pending.discard(path)
+            if queue is not None:
+                queue.urgent.pop(path, None)
+        else:
+            tile_requests[path] = delivery
+            if queue is not None:
+                queue.request(path, filmstrip=path in pending, replay=True)
 
 
 def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False,
@@ -145,22 +240,31 @@ def pump_thumbnail_workers(view: GPUImageView, *, allow_lookahead: bool = False,
     if queue is None or queue.generation != view._load_generation:
         return
     queue.sync(view.model.images)
+    offline = getattr(view, "offline_paths", set())
+    tile_requests = getattr(view, "_tile_requests", {})
     paths = queue.plan(
         viewport_for(view), view.tile_cache, getattr(view, "tile_errors", {}),
-        getattr(view, "offline_paths", set()), wall=getattr(view, "tile_grid_mode", True),
+        offline, wall=getattr(view, "tile_grid_mode", True),
         hover=getattr(view, "_hover_tile_path", None),
         full_resolution=view.thumbnail_size is None, allow_lookahead=allow_lookahead,
     )
     slots = max(0, queue.limit - len(view.active_tile_workers))
-    for path in paths[:slots]:
-        if not image_is_current(view, path):
+    for path in paths:
+        if not slots:
+            break
+        edit = isinstance(tile_requests.get(path), _TileDelivery)
+        if (edit and path in offline) or not image_is_current(view, path):
             queue.urgent.pop(path, None)
             queue.requested.discard(path)
+            if edit:
+                tile_requests.pop(path)
+                view._filmstrip_pending.discard(path)
             continue
         worker = LoadThumbnailWorker(path, view.thumbnail_size, queue.generation)
         mode = queue.started(path, worker)
         track_tile_worker(view, worker, mode=mode)
         view.thumbnail_pool.start(worker, 10)
+        slots -= 1
     view._tile_load_total = len(queue.requested)
     _bump_tile_progress(view, painting=painting)
 
@@ -173,6 +277,7 @@ class _TileDelivery(QObject):
         self._view = _view_ref(view)
         self._worker = ref(worker)
         self._mode = mode
+        self.retry_requested = False
 
     def _current_view(self, path: str, generation: int):
         view, worker = self._view(), self._worker()
@@ -208,6 +313,30 @@ class _TileDelivery(QObject):
         view, worker = self._view(), self._worker()
         if view is not None and isValid(view) and worker is not None:
             discard_tile_worker(view, worker)
+            tile_requests = getattr(view, "_tile_requests", {})
+            if (getattr(view, "_tile_queue", None) is None and tile_requests
+                    and tile_requests.get(worker.path) is self):
+                tile_requests.pop(worker.path)
+                self._replay_direct(view, worker)
+
+    def _replay_direct(self, view, worker) -> None:
+        path = worker.path
+        if worker.generation != view._load_generation:
+            return
+        getattr(view, "_filmstrip_pending", set()).discard(path)
+        if self.retry_requested:
+            _retry_thumbnail(view, path, worker.generation)
+            return
+        if path in getattr(view, "offline_paths", ()):
+            return
+        if self._mode == "filmstrip":
+            ensure_filmstrip_thumbnail(view, path)
+        elif self._mode == "restore":
+            from Imervue.gpu_image_view.actions.restore import reload_thumbnail
+            if image_is_current(view, path):
+                reload_thumbnail(view, path)
+        else:
+            _retry_thumbnail(view, path, worker.generation)
 
 
 def track_tile_worker(view: GPUImageView, worker, *, mode: str | None = None) -> None:
@@ -266,6 +395,9 @@ def _retry_thumbnail(
         pump_thumbnail_workers(view)
         return
     current = tile_requests.get(path)
+    if isinstance(current, _TileDelivery):
+        current.retry_requested = True
+        return
     if current in view.active_tile_workers:
         if not replay:
             return

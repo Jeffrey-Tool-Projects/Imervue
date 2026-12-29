@@ -10,7 +10,7 @@ from Imervue.gpu_image_view.tile_loader_offline import file_signature
 from Imervue.image.file_stat import reconcile_file_stats
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_file_identity import RecipeSourceChangedError
-from Imervue.image.recipe_store import recipe_store
+from Imervue.image.recipe_store import recipe_for_worker, recipe_store
 from Imervue.image.thumbnail_disk_cache import thumbnail_disk_cache
 from Imervue.system.best_effort import best_effort
 
@@ -29,6 +29,7 @@ class LoadThumbnailWorker(QRunnable):
         self.path = path
         self.size = size      # None means use the original image size
         self.generation = generation
+        self.recipe_identity = ""
         self.signals = WorkerSignals()
         self._tile_delivery = None
         self._abort = False
@@ -73,7 +74,7 @@ class LoadThumbnailWorker(QRunnable):
             if self._abort:
                 return None
             try:
-                recipe, observed = recipe_store.get_for_decode(self.path)
+                recipe, observed = recipe_for_worker(recipe_store, self)
             except RecipeSourceChangedError:
                 continue
             if self._abort:

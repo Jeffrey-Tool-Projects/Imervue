@@ -73,7 +73,10 @@ def test_search_compare_cull_preset_export_and_return_preserve_same_targets(ui, 
     store.save("Bright", Recipe(brightness=.25))
     dialog.refresh_presets()
     dialog._develop.setCurrentText("Bright")
+    refreshed = []
+    ui.viewer.reload_images_with_recipes = refreshed.append
     dialog._apply()
+    assert refreshed == [list(expected)]
     assert recipe_store.get_for_path(paths[0]).brightness == .25
     assert recipe_store.get_for_path(paths[2]).brightness == .25
     assert recipe_store.get_for_path(paths[1]) is None
@@ -172,7 +175,7 @@ def test_recipe_failure_keeps_selection_and_preset(ui, monkeypatch, error):
     def fail(*_args):
         raise error
 
-    monkeypatch.setattr(mod, "apply_recipe_to_paths", fail)
+    monkeypatch.setattr(mod, "write_preset", fail)
     dialog._apply()
     assert str(error) in dialog._count.text()
     assert len(dialog.workflow.targets()) == 3 and dialog.workflow.develop_preset == "Preset"

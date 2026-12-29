@@ -921,6 +921,8 @@ Rotation und Spiegelung
 
 Bevor Imervue ein Foto überschreibt — eine Bearbeitung oder Anmerkungen über dem Original, Metadaten, die an Ort und Stelle entfernt oder geändert werden, eine Drehung, die neu kodiert werden muss —, legt es eine Kopie ab. ``File`` > ``Restore Overwritten Files…`` listet die Kopien, die neueste zuerst, und legt eine zurück; das Foto im aktuellen Zustand wird ebenfalls aufbewahrt, sodass sich eine Wiederherstellung rückgängig machen lässt. Die neuesten 200 Kopien bleiben erhalten, bis zu 2 GB.
 
+Prüfe das Foto vor dem Speichern, wenn die in Modify geöffnete Datei ausgetauscht wurde. Erkennt Imervue den Austausch, bricht es das Überschreiben auch während der Bestätigung ab. Ungespeicherte Anmerkungen gehören zum ursprünglichen Foto. Lege es unter demselben Pfad ab und öffne es vor dem Beenden von Imervue erneut, um die Anmerkungen wiederzusehen.
+
 ----
 
 Bilder exportieren
@@ -3451,7 +3453,10 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
        ein Foto oder die Auswahl an oder übernimm nur ihre aktiven Einstellungen. Übernimmst du
        etwa nur die Belichtung, bleibt der Bildausschnitt jedes Fotos erhalten. Imervue
        überspringt unlesbare Fotos und speichert die Änderungen in einem Schritt. Schlägt das
-       Speichern fehl, bleiben Einstellungen und Auswahl für einen neuen Versuch erhalten.
+       Speichern fehl, bleiben Einstellungen und Auswahl für einen neuen Versuch erhalten. Die
+       Kachelansicht und der Filmstreifen zeigen die Änderungen auch bei Kopien mit gemeinsamen
+       Einstellungen. Beim Zusammenführen bleiben ungespeicherte Reglerwerte erhalten, die die
+       Vorgabe nicht ändert.
    * - ``Tone Curve``
      - Bearbeitet eine RGB-Master-Kurve sowie getrennte Rot-, Grün- und Blaukurven über einem
        Histogramm (Klicken fügt einen Punkt hinzu, Ziehen verschiebt ihn, Rechtsklick entfernt

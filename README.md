@@ -134,9 +134,10 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 ![The Modify tab with exposure, contrast and saturation adjusted](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/modify.webp)
 
 - Exposure, white balance, tonal ranges, tone curve, `.cube` LUTs, split toning, local masks and layers are kept as a recipe for the photo, so you can change or reset them at any time
-- Apply a preset to selected photos in one save, or merge only its active adjustments
+- Apply a preset to a selection in one save, or merge its active adjustments. The wall and filmstrip show the updated photos
 - Healing, clone stamp, lens correction, noise reduction, HDR merge, panorama and focus stacking save a new file
 - **Overwrite original** asks first, and **File > Restore Overwritten Files…** brings the earlier version back
+- If Imervue detects that another photo has taken the original's place, it stops the overwrite
 
 ### Paint and animate
 

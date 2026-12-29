@@ -15,6 +15,7 @@ from Imervue.image.develop_presets import (
     DevelopPresetStore,
     apply_recipe_to_paths,
     merge_recipe_into_paths,
+    write_preset,
 )
 from Imervue.image.recipe import Recipe, file_identities
 from Imervue.image.recipe_store import RecipeStore
@@ -269,6 +270,27 @@ def test_batch_samples_in_order_once_and_publishes_once(store, photos, monkeypat
     assert reopened.get_variant(key, "draft") == Recipe(brightness=.2)
     assert reopened.get(key).contrast == (.4 if batch is merge_recipe_into_paths else 0)
     assert reopened.get_for_path(second) == Recipe(exposure=.5)
+
+
+@pytest.mark.parametrize("merge", [False, True])
+def test_changes_report_only_accepted_master_keys_and_the_original_mask(store, photos, merge):
+    first, second, alias = photos
+    key = file_identities(first)[0]
+    rejected = file_identities(second)[0]
+    store.path.write_text(json.dumps({rejected: {"future": 1}}), encoding="utf-8")
+    preset = Recipe(exposure=1)
+
+    def selection():
+        yield first
+        preset.exposure, preset.contrast = 0, .5
+        yield second
+        yield alias
+        yield first
+
+    changes = write_preset(preset, selection(), store, merge=merge)
+    assert changes.paths == list(map(str, (first, alias, first)))
+    assert changes.identities == {key}
+    assert changes.merge_fields == ({"exposure"} if merge else None)
 
 
 def test_batch_skips_unreadable_entries_and_missing_photos(tmp_path, photos, batch, store):

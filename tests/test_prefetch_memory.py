@@ -62,3 +62,19 @@ def test_ram_cache_decisions_do_not_depend_on_vram_capacity():
     view._vram_limit = 1000000
     M.enforce_memory_pressure(view)
     assert calls == ["cancel"]
+
+
+def test_ram_clear_keeps_master_keys_for_remaining_textures_and_errors():
+    keys = {"cold": "one", "texture": "two", "failed": "three"}
+    view = SimpleNamespace(
+        deep_zoom=SimpleNamespace(levels=[np.zeros(8, dtype=np.uint8)]),
+        _prefetch=SimpleNamespace(budget=SimpleNamespace(limit_bytes=100)),
+        _filmstrip_thumb_cache={}, _filmstrip_pending=set(), tile_manager=None,
+        _process_rss_bytes=lambda: 2, _ram_pressure_limit_bytes=lambda: 1,
+        _cancel_all_prefetch=lambda: None, _tile_recipe_identities=keys,
+        tile_cache={"cold": object(), "texture": object()},
+        tile_textures={"texture": 3}, tile_errors={"failed": "invalid"},
+    )
+    M.enforce_memory_pressure(view)
+    assert not view.tile_cache
+    assert view._tile_recipe_identities == {"texture": "two", "failed": "three"}

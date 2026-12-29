@@ -134,9 +134,10 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 ![A aba Modify com exposição, contraste e saturação ajustados](../Description/Images/en/modify.webp)
 
 - Exposição, balanço de branco, faixas tonais, curva de tons, LUTs `.cube`, tonalização dividida, máscaras locais e camadas ficam guardados como uma receita da foto, então você pode mudá-los ou redefini-los a qualquer momento
-- Aplique uma predefinição à seleção e salve o lote de uma vez ou combine apenas os ajustes ativos
+- Aplique uma predefinição à seleção ou combine apenas os ajustes ativos. As miniaturas e a tira de fotos mostram as alterações
 - Pincel de cura, carimbo de clonagem, correção de lente, redução de ruído, mesclagem HDR, panorama e empilhamento de foco salvam um novo arquivo
 - **Overwrite original** pergunta antes, e **File > Restore Overwritten Files…** traz de volta a versão anterior
+- Se o Imervue detectar que outra foto substituiu a original, ele cancela a gravação sobre o arquivo
 
 ### Pintura e animação
 

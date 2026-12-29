@@ -75,14 +75,17 @@ def test_decode_lookup_returns_its_own_observation_even_if_the_cache_changes(
         store.set_for_path(path, Recipe(exposure=0.5))
     before = sample_image.stat()
     get = store.get
+    keys = []
 
     def replace(identity):
+        assert keys == [identity]
         sample_image.write_bytes(b"replacement")
         store.identity_for(path)
         return get(identity)
 
     monkeypatch.setattr(store, "get", replace)
-    recipe, observed = store.get_for_decode(path)
+    recipe, observed = store.get_for_decode(path, on_identity=keys.append)
+    assert keys and keys[0] != store.identity_for(path)
     assert observed.st_size == before.st_size
     assert (recipe.exposure if recipe else None) == (0.5 if edited else None)
 

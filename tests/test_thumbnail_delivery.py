@@ -1,6 +1,7 @@
 """Queued worker results and delayed retries belong to a single thumbnail request."""
 from __future__ import annotations
 
+import json
 import os
 from collections import OrderedDict
 from threading import Event
@@ -13,13 +14,18 @@ from PySide6.QtCore import QThread
 
 from Imervue.gpu_image_view import tile_loader, tile_loader_offline, tile_loader_results
 from Imervue.gpu_image_view.actions import delete_view, restore
+from Imervue.gpu_image_view.actions import recipe_commands
 from Imervue.gpu_image_view.deep_zoom_loading import DeepZoomLoadingMixin
 from Imervue.gpu_image_view.images import load_thumbnail_worker
 from Imervue.gpu_image_view.images.image_model import ImageModel
 from Imervue.gpu_image_view.thumbnail_queue import ThumbnailQueue
+from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
 from Imervue.gpu_image_view.view_resources import ViewResourcesMixin
 from Imervue.gpu_image_view.view_tile_grid import ViewTileGridMixin
 from Imervue.gui.image_view_removal import discard_view_paths
+from Imervue.image.develop_presets import write_preset
+from Imervue.image.recipe import Recipe, clear_identity_cache, file_identity
+from Imervue.image.recipe_store import RecipeStore
 from Imervue.menu.right_click_recovery import _retry_load
 from tests.test_thumbnail_queue_qt import Host
 
@@ -45,7 +51,7 @@ class _Cache(dict):
         super().__setitem__(path, data)
 
 
-class _View(Host, ViewTileGridMixin, DeepZoomLoadingMixin):
+class _View(Host, ViewTileGridMixin, DeepZoomLoadingMixin, ViewRecipeMixin):
     def __init__(self, paths):
         super().__init__()
         self.model = ImageModel()
@@ -121,7 +127,7 @@ def _drain(view, pump_until):
 
 
 @pytest.mark.parametrize(("route", "managed"), _ROUTES)
-@pytest.mark.parametrize("action", ["undo", "rewrite", "panel"])
+@pytest.mark.parametrize("action", ["undo", "rewrite", "panel", "recipe"])
 @pytest.mark.parametrize("failure", [None, _BUSY, _BROKEN])
 def test_replaced_request_never_lands_even_for_the_same_path(
         view, pump_until, monkeypatch, timers, route, managed, action, failure):
@@ -146,6 +152,11 @@ def test_replaced_request_never_lands_even_for_the_same_path(
     _write(path, _NEW)
     if action == "rewrite":
         tile_loader.refresh_rewritten_tile(view, path, view._load_generation)
+    elif action == "recipe":
+        occupied = view.active_tile_workers.copy()
+        ViewRecipeMixin.reload_images_with_recipes(view, [path])
+        ViewRecipeMixin.reload_images_with_recipes(view, [path])
+        assert view.active_tile_workers == occupied
     else:
         view.remove_then_restore(path, panel=action == "panel")
         view.start(route)
@@ -155,6 +166,187 @@ def test_replaced_request_never_lands_even_for_the_same_path(
         assert [write for write in view.tile_cache.writes if write[0] == other] == [(other, _OTHER, view.thread())]
     assert not view.issues and not view.tile_errors and not view.offline_paths and not timers
     assert view._load_generation == 1
+
+
+@pytest.mark.parametrize("managed", [True, False])
+@pytest.mark.parametrize("late", [True, False])
+def test_recipe_change_does_not_revive_offline_running_preview(view, pump_until, managed, late):
+    path = view.model.images[0]
+    _manage(view, managed)
+    view.start("strip")
+    assert view.thumbnail_pool.waitForDone(10_000)
+    if not late:
+        view.offline_paths.add(path)
+    ViewRecipeMixin.reload_images_with_recipes(view, [path])
+    if late:
+        view.offline_paths.add(path)
+    _drain(view, pump_until)
+    assert view.offline_paths == {path}
+    assert not view.tile_cache.writes and not view._tile_requests
+    tile_loader.on_offline_scan_finished(view, [], view._load_generation)
+    _drain(view, pump_until)
+    assert not view.offline_paths and set(view.tile_cache) == {path}
+
+
+@pytest.mark.parametrize("wall", [True, False])
+def test_edit_refills_a_warm_direct_wall_only_when_displayed(view, pump_until, wall):
+    first, other = view.model.images
+    for path in (first, other):
+        tile_loader.ensure_filmstrip_thumbnail(view, path)
+    _drain(view, pump_until)
+    assert set(view.tile_cache) == {first, other}
+    view.tile_grid_mode = wall
+    view.grid_offset_y = -3
+    view.selected_tiles = {other}
+    _write(first, _NEW)
+    ViewRecipeMixin.reload_images_with_recipes(view, [first])
+    _drain(view, pump_until)
+    assert view.grid_offset_y == -3 and view.selected_tiles == {other}
+    assert view._load_generation == 1
+    if wall:
+        assert view.tile_cache.writes[2:] == [(first, _NEW, view.thread())]
+        assert set(view.tile_cache) == {first, other}
+    else:
+        assert getattr(view, "_tile_queue", None) is None
+        assert set(view.tile_cache) == {other}
+
+
+@pytest.mark.parametrize("queued", [False, True])
+@pytest.mark.parametrize("command", [False, True])
+def test_edit_through_a_copy_replaces_only_related_thumbnails(
+        view, tmp_path, monkeypatch, pump_until, queued, command):
+    first, other = view.model.images
+    alias = str(tmp_path / "copy.png")
+    _write(alias, _OLD)
+    store = RecipeStore(tmp_path / "recipes.json")
+    monkeypatch.setattr(load_thumbnail_worker, "recipe_store", store)
+    monkeypatch.setattr(recipe_commands, "recipe_store", store)
+    _manage(view)
+    view.start("wall")
+    assert view.thumbnail_pool.waitForDone(10_000)
+    if not queued:
+        _drain(view, pump_until)
+    clear_identity_cache()
+    preset = Recipe(exposure=-1)
+    if command:
+        edit = recipe_commands.EditRecipeCommand(view, alias, Recipe(), preset)
+        edit.redo()
+    else:
+        recipe_commands.notify_recipe_changes(view, write_preset(preset, [alias], store))
+    _drain(view, pump_until)
+    writes = [colour for path, colour, _ in view.tile_cache.writes if path == first]
+    assert len(writes) == (1 if queued else 2)
+    assert 0 < writes[-1][0] < _OLD[0]
+    if command:
+        edit.undo()
+        _drain(view, pump_until)
+        assert view.tile_cache.writes[-1][:2] == (first, _OLD)
+    assert sum(path == other for path, *_ in view.tile_cache.writes) == 1
+
+
+@pytest.mark.parametrize("deferred", [False, True])
+def test_warm_wall_refill_waits_for_an_existing_direct_slot(view, pump_until, deferred):
+    first, other = view.model.images
+    view.thumbnail_pool.setMaxThreadCount(1)
+    tile_loader.ensure_filmstrip_thumbnail(view, other)
+    _drain(view, pump_until)
+    view.start("strip")
+    assert view.thumbnail_pool.waitForDone(10_000)
+    occupied = view.active_tile_workers.copy()
+    _write(first, _NEW)
+    if deferred:
+        ViewRecipeMixin.reload_images_with_recipes(view, [first])
+    view.tile_grid_mode = True
+    ViewRecipeMixin.reload_images_with_recipes(view, [first, other])
+    assert view.active_tile_workers == occupied
+    _drain(view, pump_until)
+    assert view.tile_cache.writes[1:] == [
+        (first, _NEW, view.thread()), (other, _OTHER, view.thread())]
+    assert not view._tile_requests
+
+
+@pytest.mark.parametrize("managed", [True, False])
+def test_editing_an_old_copy_keeps_the_replacements_active_decode(
+        view, tmp_path, monkeypatch, pump_until, managed):
+    path = view.model.images[0]
+    alias = str(tmp_path / "copy.png")
+    _write(alias, _OLD)
+    store = RecipeStore(tmp_path / "recipes.json")
+    monkeypatch.setattr(load_thumbnail_worker, "recipe_store", store)
+    _manage(view, managed)
+    view.start("strip")
+    _drain(view, pump_until)
+    replacement = tmp_path / "new.png"
+    _write(replacement, _NEW)
+    replacement.replace(path)
+    tile_loader.refresh_rewritten_tile(view, path, view._load_generation)
+    assert view.thumbnail_pool.waitForDone(10_000)
+    current = view._tile_requests[path]
+    assert current.recipe_identity != view._tile_recipe_identities[path]
+    changes = write_preset(Recipe(exposure=-1), [alias], store)
+    recipe_commands.notify_recipe_changes(view, changes)
+    assert path not in view.tile_cache and view._tile_requests[path] is current
+    _drain(view, pump_until)
+    assert [colour for _, colour, _ in view.tile_cache.writes] == [_OLD, _NEW]
+
+
+@pytest.mark.parametrize("managed", [True, False])
+def test_manual_retry_supersedes_a_deferred_edit_replay(view, pump_until, managed):
+    path = view.model.images[0]
+    _manage(view, managed)
+    view.start("strip")
+    assert view.thumbnail_pool.waitForDone(10_000)
+    ViewRecipeMixin.reload_images_with_recipes(view, [path])
+    view.offline_paths.add(path)
+    tile_loader._retry_thumbnail(view, path, view._load_generation)
+    _drain(view, pump_until)
+    assert not view.offline_paths and set(view.tile_cache) == {path}
+    assert len(view.tile_cache.writes) == 1
+
+
+@pytest.mark.parametrize(("wall", "managed"), [(True, True), (False, True), (False, False)])
+def test_replacing_an_invalid_recipe_recovers_only_that_preview(
+        view, pump_until, tmp_path, monkeypatch, wall, managed):
+    first, second = view.model.images
+    _manage(view, managed)
+    store = RecipeStore(tmp_path / "recipes.json")
+    broken = {file_identity(path): {"recipe": {"exposure": "invalid"}} for path in (first, second)}
+    store.path.write_text(json.dumps(broken), encoding="utf-8")
+    monkeypatch.setattr(load_thumbnail_worker, "recipe_store", store)
+    issues = {}
+
+    def report(path, message, **kwargs):
+        if message:
+            issues[path] = message
+        else:
+            issues.pop(path, None)
+
+    view.main_window.update_thumbnail_issue = report
+    for path in (first, second):
+        tile_loader.ensure_filmstrip_thumbnail(view, path)
+    _drain(view, pump_until)
+    assert set(issues) == set(view.tile_errors) == {first, second}
+    view.tile_grid_mode = wall
+    accepted = store.apply_preset([first], Recipe(exposure=-1))
+    ViewRecipeMixin.reload_images_with_recipes(view, accepted)
+    assert set(issues) == {first, second}
+    if not wall:
+        assert not view.active_tile_workers
+        tile_loader.ensure_filmstrip_thumbnail(view, first)
+    _drain(view, pump_until)
+    assert set(view.tile_cache) == {first}
+    assert set(issues) == set(view.tile_errors) == {second}
+
+
+def test_recipe_change_retires_only_its_old_retry_timer(view, timers):
+    first, second = view.model.images
+    for path in (first, second):
+        tile_loader.on_thumbnail_error(view, path, _BUSY, 1)
+    ViewRecipeMixin.reload_images_with_recipes(view, [first])
+    assert view._tile_retry_counts == {second: 1}
+    assert view.tile_errors == {second: _BUSY}
+    timers[0][1]()
+    assert set(view._tile_requests) == {second} and not view.active_tile_workers
 
 
 @pytest.mark.parametrize("managed", [True, False])

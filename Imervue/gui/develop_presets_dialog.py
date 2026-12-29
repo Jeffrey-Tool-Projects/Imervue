@@ -18,11 +18,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from Imervue.image.develop_presets import (
-    DevelopPresetStore,
-    apply_recipe_to_paths,
-    merge_recipe_into_paths,
-)
+from Imervue.gpu_image_view.actions.recipe_commands import notify_recipe_changes
+from Imervue.image.develop_presets import DevelopPresetStore, write_preset
 from Imervue.image.recipe import Recipe
 from Imervue.image.recipe_store import recipe_store
 from Imervue.multi_language.language_wrapper import language_wrapper
@@ -90,11 +87,6 @@ class DevelopPresetsDialog(QDialog):
         path = self._current_path()
         return [path] if path else []
 
-    def _reload_current(self) -> None:
-        hook = getattr(self._viewer, "reload_current_image_with_recipe", None)
-        if callable(hook):
-            hook()
-
     # -- actions ------------------------------------------------------
 
     def _save_current_as(self) -> None:
@@ -146,21 +138,19 @@ class DevelopPresetsDialog(QDialog):
         recipe = self._selected_recipe()
         if recipe is None:
             return
-        apply = merge_recipe_into_paths if merge else apply_recipe_to_paths
         try:
             if paths is None:
                 paths = self._target_paths()
-            count = apply(recipe, paths, recipe_store)
+            changes = write_preset(recipe, paths, recipe_store, merge=merge)
         except (OSError, ValueError, RuntimeError) as exc:
             logger.exception("Could not apply develop preset")
             message = language_wrapper.language_word_dict.get(
                 "annotation_save_failed", "Save failed")
             QMessageBox.warning(self, _DIALOG_TITLE, f"{message}\n{exc}")
             return
-        if count:
-            self._reload_current()
+        notify_recipe_changes(self._viewer, changes)
         if report:
-            QMessageBox.information(self, _DIALOG_TITLE, report.format(count=count))
+            QMessageBox.information(self, _DIALOG_TITLE, report.format(count=len(changes.paths)))
 
     def _selected_recipe(self) -> Recipe | None:
         name = self._selected_name()

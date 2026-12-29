@@ -885,6 +885,8 @@ Restoring Overwritten Files
 
 Before Imervue writes over a photo — an edit or annotations saved over the original, metadata stripped or rewritten in place, a rotation it has to re-encode — it keeps a copy. ``File`` > ``Restore Overwritten Files…`` lists the copies, newest first, and puts one back; the photo as it was is kept as well, so a restore can be undone. The newest 200 copies are kept, within 2 GB.
 
+If another photo replaces the one open in Modify, check the photo again before saving. Imervue stops an overwrite when it detects the change, even while you are confirming the save. Unsaved annotations belong to the earlier photo. To recover them in the same session, put that photo back at its original path and reopen it.
+
 ----
 
 Exporting Images
@@ -3285,7 +3287,9 @@ Develop (Non-Destructive)
        selection, or merge only its active adjustments. For example, merging an exposure-only
        preset preserves each photo’s crop. Imervue saves the batch once and skips photos it
        cannot read. If the save fails, your previous settings and selection stay in place so you
-       can try again.
+       can try again. As you browse, the wall and filmstrip also update copies that share the
+       same settings. Merging preserves pending slider changes for adjustments the preset leaves
+       alone.
    * - ``Tone Curve``
      - Edits a master RGB curve and separate red, green and blue curves over a histogram (click to
        add, drag to move, right-click to remove a point); stored in the recipe.

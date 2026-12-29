@@ -364,6 +364,41 @@ def test_force_retry_preserves_valid_cache_until_new_result_and_deduplicates(que
     assert sum(w.path == "99999" for w in _FakeWorker.created) == 1
 
 
+def test_preset_batch_evicts_once_without_queuing_cold_paths(queued_view, monkeypatch):
+    from Imervue.gpu_image_view import tile_textures
+    from Imervue.gpu_image_view.view_recipe import ViewRecipeMixin
+
+    view = queued_view
+    view.selected_tiles = selected = set(view.model.images[1::2])
+    view.offline_paths.add("1")
+    for cache in (view.tile_cache, view._filmstrip_thumb_cache, view.tile_textures):
+        cache.update(dict.fromkeys(view.model.images[:10], object()))
+    view._tile_file_signatures = {"1": _OLD, "2": _NEW}
+    view.tile_errors.update({"11": "bad recipe", "12": "failed"})
+    view.thumbnail_size = None
+    freed, pumps, revisited = [], [], []
+
+    def release(target, paths):
+        freed.append(set(paths))
+        for path in paths:
+            target.tile_textures.pop(path)
+
+    monkeypatch.setattr(tile_textures, "free_tile_textures", release)
+    monkeypatch.setattr(tile_loader, "pump_thumbnail_workers", pumps.append)
+    monkeypatch.setattr(view._tile_queue, "revisit", revisited.append)
+    running = view.active_tile_workers.copy()
+    ViewRecipeMixin.reload_images_with_recipes(view, selected)
+    assert freed == [set(view.model.images[1:10:2])]
+    assert revisited == [freed[0] | {"11"}]
+    assert view.tile_errors == {"12": "failed"}
+    assert set(view.tile_cache) == set(view._filmstrip_thumb_cache) == set(view.model.images[:10:2])
+    assert set(view.tile_textures) == set(view.tile_cache)
+    assert view._tile_file_signatures == {"1": _OLD, "2": _NEW}
+    assert view.offline_paths == {"1"} and len(view.selected_tiles) == 50_000
+    assert view.active_tile_workers == running and len(pumps) <= 1
+    assert set(view._tile_queue.urgent) <= {worker.path for worker in running}
+
+
 def test_permanent_error_finishes_pending_filmstrip_and_does_not_auto_loop(queued_view):
     view = queued_view
     worker = next(iter(view.active_tile_workers))

@@ -4,7 +4,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import ANY, Mock
 
 import numpy as np
 import pytest
@@ -139,7 +139,7 @@ def test_worker_keeps_the_stronger_source_on_an_agreeing_read(qapp, monkeypatch,
     worker.signals.finished.connect(lambda result, _p: delivered.append(result.source_signature))
     worker.run()
     assert delivered == [(5, 10, ".png", (0, 1))]
-    lookup.assert_called_once_with("a.png")
+    lookup.assert_called_once_with("a.png", on_identity=ANY)
 
 
 def test_aborted_worker_never_decodes_and_completes_empty(qapp, monkeypatch):
