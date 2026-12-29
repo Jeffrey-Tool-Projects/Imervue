@@ -336,6 +336,7 @@ Modo Lista (Detalhes)
 com as colunas Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Clique em um
 cabeçalho para ordenar por ele. Clique duas vezes em uma linha ou pressione ``Enter`` para abrir a
 imagem, e ``Esc`` para voltar à lista.
+Você pode conferir as avaliações e as etiquetas de cor enquanto as prévias são carregadas.
 
 A lista mostra primeiro os nomes dos arquivos. Você pode ir direto ao fim de uma pasta grande enquanto o Imervue verifica em segundo plano se há fotos ausentes e carrega as miniaturas. Na maioria dos casos, o Imervue abre a foto uma única vez para obter as dimensões e criar a miniatura. Ao ordenar por resolução, ele dispensa a decodificação dos pixels da maioria dos PNGs estáticos. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
 

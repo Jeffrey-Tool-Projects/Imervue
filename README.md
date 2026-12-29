@@ -110,7 +110,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Copy paths in list order and relink missing photos with their ratings and notes
 - Visible thumbnails load first as a folder fills or photos are restored
 - Sort by resolution, size or date as the folder fills, keeping your selection
-- See photos move into place as you change ratings or colour labels
+- Review ratings and colour labels as you scroll. Edits update the sort order.
 - Keep your selection and sort order when you undo a deletion in list view
 - Press Esc to return to the last photo you viewed and keep it in sight as sorting finishes
 - Check for missing photos in the background and sort PNGs by resolution faster

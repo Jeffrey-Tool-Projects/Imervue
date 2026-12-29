@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,042 | 200,659 |
+| `tests/` | 1,043 | 200,790 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 283 | 46,249 |
+| `Imervue/gui/` | 283 | 46,260 |
 | `Imervue/image/` | 155 | 16,610 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,723 |
 | `Imervue/multi_language/` | 9 | 18,558 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,189** | **402,573** |
+| **總計** | **2,190** | **402,715** |
 
-其中 `Imervue/` 套件本身 1033 檔 / 180,758 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,769 行。
 
-測試碼與產品碼比約 **1.01 : 1**（200,659 vs 197,964 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.01 : 1**（200,790 vs 197,975 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -758,9 +758,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_tree_recycle.py` | 57 | 資料夾軟刪除 undo 記錄與還原前後的隱藏列同步；隱藏列變動後呼叫搜尋的 `exclude_hidden`，結果不列待刪資料夾；待刪除集合有變才讓遞迴搜尋結果 `exclude_hidden` |
 | `file_tree_trash.py` | 222 | 排隊時記錄檔案與附屬檔案的身分。系統回收、確認、永久刪除與關閉時清理沿用同一份紀錄。等候執行緒退出才交付結果，關閉時集中列出已保留的路徑。 |
 | `folder_thumbnail_model.py` | 179 | `QFileSystemModel` 子類，用資料夾第一張圖當樹狀圖示（`folder_preview_path` 經串流 `first_image_path`：自然排序首張、兩個預覽 worker、略過系統自訂圖示查詢、跳過 `._` 等隱藏檔，和縮圖牆的第一張一致；取代不穩定的 Windows shell 縮圖） |
-| `image_list_cells.py` | 84 | 清單顯示檔名、背景與提示時沿用檔案狀態。在背景補讀尚未確認的列，排序中在欄頭顯示「…」。 |
+| `image_list_cells.py` | 91 | 依角色回傳文字、縮圖、對齊、背景與提示，略過不處理的角色。清單在背景確認檔案狀態，排序中欄頭顯示「…」。 |
 | `image_list_context.py` | 90 | 右鍵鎖定指向列，鍵盤鎖定目前選取列。選單關閉後釋放動作。重新定位前後都核對持久索引、主檢視清單與檔案狀態。 |
-| `image_list_display.py` | 54 | 格式化快取的尺寸、大小及時間，遺失檔案在名稱旁顯示提示。 |
+| `image_list_display.py` | 58 | 直接格式化指定欄位。評分、色標和遺失提示隨目前設定和語言更新。 |
 | `image_list_edit.py` | 107 | 由選取區間取得路徑及刪除游標。忽略長按重複事件，優先使用自訂快捷鍵。評分後先依原順序判斷自動前進，再調整排序並顯示目前照片。 |
 | `image_list_fetch.py` | 208 | 同一路徑的可見列共用一次讀取，排序時保留各列的持久索引。僅需檔案狀態時省略縮圖。擋下過期結果，限制重試次數。 |
 | `image_list_keyboard.py` | 33 | Route list activation and copy shortcuts after edit actions. |

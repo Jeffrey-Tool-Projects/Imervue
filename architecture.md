@@ -241,6 +241,10 @@ same path. Workers defer signal disposal to Qt. Model destruction drops pending
 receivers even if a caller still holds the Python wrapper.
 Completed empty scans clear the busy indicator.
 
+The table answers only the item roles it supports. Alignment constants are shared,
+and each cell formats just its own column. Ratings, colour labels and translated
+missing-file notices come from the active profile and language at display time.
+
 The thumbnail worker takes the original dimensions and EXIF orientation from the same
 open image it scales. RAW files still need libraw for full dimensions. For a separate
 size query, `image/dimensions.py` skips the pixel chunks of a still PNG and asks

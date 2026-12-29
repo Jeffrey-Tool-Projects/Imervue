@@ -341,6 +341,7 @@ Listenmodus (Detailansicht)
 und einer Liste mit den Spalten Preview · Label · Rating · Name · Resolution · Size · Type · Modified.
 Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklick auf eine Zeile oder
 ``Enter`` öffnet das Bild, ``Esc`` führt zurück zur Liste.
+Sie können Bewertungen und Farbmarkierungen schon prüfen, während die Vorschaubilder laden.
 
 Die Liste zeigt zuerst die Dateinamen. Sie können direkt ans Ende eines großen Ordners scrollen, während Imervue im Hintergrund nach fehlenden Fotos sucht und Vorschaubilder lädt. Bei den meisten Fotos ermittelt Imervue die Bildmaße und erstellt das Vorschaubild in einem Durchgang. Beim Sortieren nach Auflösung kann es die Pixeldaten der meisten nicht animierten PNGs überspringen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 

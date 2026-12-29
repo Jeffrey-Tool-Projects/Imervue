@@ -346,6 +346,7 @@ et une liste dont les colonnes sont Preview · Label · Rating · Name · Resolu
 Modified (aperçu, étiquette, note, nom, résolution, taille, type, date de modification). Cliquez sur un
 en-tête pour trier selon cette colonne. Double-cliquez sur une ligne ou appuyez sur ``Enter`` pour
 ouvrir l'image, et sur ``Esc`` pour revenir à la liste.
+Vous pouvez consulter les notes et les étiquettes de couleur pendant le chargement des aperçus.
 
 La liste affiche d’abord les noms des fichiers. Vous pouvez aller directement à la fin d’un grand dossier pendant qu’Imervue détecte les photos manquantes et charge les vignettes en arrière-plan. Pour la plupart des photos, Imervue lit les dimensions et crée la vignette en une seule passe. Le tri par résolution évite de décoder les pixels de la plupart des PNG non animés. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 

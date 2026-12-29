@@ -110,7 +110,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Copia las rutas en el orden de la lista y conserva las valoraciones y notas al localizar fotos que faltan
 - Las miniaturas visibles tienen prioridad al explorar carpetas grandes o restaurar fotos
 - Ordena por resolución, tamaño o fecha de modificación mientras se carga la carpeta sin perder la selección
-- Las fotos cambian de posición al modificar la puntuación o la etiqueta de color
+- Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
 - La lista conserva la selección y el orden al deshacer una eliminación
 - Pulsa Esc para volver a la última foto y conservarla en pantalla cuando termine la ordenación
 - Detecta fotos que faltan mientras navegas y ordena los PNG por resolución más rápido

@@ -32,18 +32,22 @@ class ImageListDisplayMixin:
             return ""
         return datetime.fromtimestamp(row.mtime).strftime("%Y-%m-%d %H:%M")
 
-    def _display_value(self, row, col: int):
-        handlers = {
-            self.COL_LABEL: self._label_value,
-            self.COL_RATING: lambda r: _format_rating(_rating_for(r.path)),
-            self.COL_NAME: self._name_value,
-            self.COL_RES: self._resolution_value,
-            self.COL_SIZE: self._size_value,
-            self.COL_TYPE: lambda r: Path(r.path).suffix.lstrip(".").upper() or "",
-            self.COL_MTIME: self._mtime_value,
-        }
-        handler = handlers.get(col)
-        return handler(row) if handler else ""
+    def _display_value(self, row, col: int) -> str:
+        if col == self.COL_LABEL:
+            return self._label_value(row)
+        if col == self.COL_RATING:
+            return _format_rating(_rating_for(row.path))
+        if col == self.COL_NAME:
+            return self._name_value(row)
+        if col == self.COL_RES:
+            return self._resolution_value(row)
+        if col == self.COL_SIZE:
+            return self._size_value(row)
+        if col == self.COL_TYPE:
+            return Path(row.path).suffix.lstrip(".").upper()
+        if col == self.COL_MTIME:
+            return self._mtime_value(row)
+        return ""
 
     @staticmethod
     def _name_value(row) -> str:

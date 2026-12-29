@@ -320,6 +320,7 @@ List (Detail) Mode
 ``Ctrl + L``, the switch above the photos or ``View`` > ``Browse Mode`` change between the grid and a list
 with the columns Preview · Label · Rating · Name · Resolution · Size · Type · Modified. Click a heading to
 sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc`` to return to the list.
+You can check ratings and colour labels while previews are still loading.
 
 List view shows filenames first, so you can scroll to the end of a large folder while Imervue checks for missing photos and loads thumbnails in the background. For most photos, Imervue reads the dimensions and creates the thumbnail in one pass. It can usually sort still PNGs by resolution without decoding the pixels. If you restore a deleted photo, a delayed thumbnail from the old row cannot replace the new one.
 

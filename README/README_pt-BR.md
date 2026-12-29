@@ -110,7 +110,7 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Copie os caminhos na ordem da lista e mantenha as avaliações e notas ao localizar fotos ausentes
 - As miniaturas visíveis têm prioridade ao analisar pastas grandes ou restaurar fotos
 - Ordene por resolução, tamanho ou data de modificação enquanto a pasta carrega, sem perder a seleção
-- As fotos mudam de posição quando você altera a avaliação ou a etiqueta de cor
+- Confira as avaliações e as etiquetas de cor ao rolar a lista. As fotos mudam de posição quando você edita as marcações.
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - Pressione Esc para voltar à última foto vista e mantê-la na tela quando a ordenação terminar
 - Identifique fotos ausentes enquanto navega e ordene PNGs por resolução mais rápido

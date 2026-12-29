@@ -337,6 +337,7 @@ cuadrícula y una lista con las columnas Preview · Label · Rating · Name · R
 Modified (vista previa, etiqueta, valoración, nombre, resolución, tamaño, tipo y fecha de modificación).
 Haga clic en un encabezado para ordenar por él. Haga doble clic en una fila o pulse ``Enter`` para abrir la
 imagen, y ``Esc`` para volver a la lista.
+Puedes consultar las puntuaciones y las etiquetas de color mientras se cargan las vistas previas.
 
 La lista muestra primero los nombres de los archivos. Puedes ir directamente al final de una carpeta grande mientras Imervue comprueba en segundo plano si faltan fotos y carga las miniaturas. En la mayoría de los casos, Imervue solo necesita abrir la foto una vez para leer sus dimensiones y crear la miniatura. Al ordenar por resolución, evita decodificar los píxeles de la mayoría de los PNG estáticos. Si restauras una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 

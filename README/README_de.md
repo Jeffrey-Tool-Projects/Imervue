@@ -110,7 +110,7 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Pfade in Listenreihenfolge kopieren und fehlende Fotos mit Bewertungen und Notizen neu zuordnen
 - Sichtbare Miniaturen haben beim Einlesen großer Ordner und beim Wiederherstellen von Fotos Vorrang
 - Beim Einlesen des Ordners nach Auflösung, Größe oder Änderungsdatum sortieren und die Auswahl behalten
-- Fotos beim Ändern von Bewertungen oder Farbmarkierungen gleich neu einsortieren
+- Beim Scrollen Bewertungen und Farbmarkierungen prüfen und nach einer Änderung die neue Position des Fotos sehen
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
 - Mit Esc zum zuletzt betrachteten Foto zurückkehren und es auch nach dem Sortieren im Blick behalten
 - Fehlende Fotos beim Blättern im Hintergrund erkennen und PNGs schneller nach Auflösung sortieren
