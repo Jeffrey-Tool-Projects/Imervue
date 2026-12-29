@@ -349,7 +349,7 @@ ouvrir l'image, et sur ``Esc`` pour revenir à la liste.
 
 La vue en liste affiche d’abord les noms et vérifie les fichiers quand les lignes deviennent visibles. Vous pouvez aller directement à la fin d’un grand dossier pendant le chargement des vignettes. Après la restauration d’une photo, une ancienne vignette arrivée en retard ne remplace plus la nouvelle.
 
-Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri.
+Cliquez sur l’en-tête de la colonne de résolution, de taille ou de date de modification pour trier toute la liste. Le tri par résolution utilise le nombre total de pixels. Les points de suspension dans l’en-tête indiquent qu’Imervue lit les informations des fichiers en arrière-plan. Vous pouvez continuer à parcourir les photos ou choisir une autre colonne. Les photos sans valeur pour cette colonne restent en fin de liste quel que soit le sens du tri. À mesure que les photos apparaissent dans le dossier, Imervue les intègre au tri en cours sans reprendre la lecture depuis le début.
 
 Pour comparer les mêmes photos dans un autre ordre, sélectionnez-les puis cliquez sur l’en-tête d’une autre colonne. La sélection et la cellule active suivent les photos, même lorsque plusieurs fichiers portent le même nom.
 

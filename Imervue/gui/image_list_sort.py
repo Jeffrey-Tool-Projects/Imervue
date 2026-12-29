@@ -64,16 +64,19 @@ def _marked_position(rows: list[_RowMeta], source: int, key, descending: bool) -
     return low
 
 
-def _uncached_paths(rows: list[_RowMeta], key) -> tuple[str, ...]:
+def _uncached_paths(rows: list[_RowMeta], key, completed: int = 0) -> tuple[str, ...]:
     """Collect each file once, reusing facts from an already loaded occurrence."""
+    batch = rows[completed:] if completed else rows
     missing = dict.fromkeys(
-        row.path for row in rows if row.missing is not True and key(row) is None
+        row.path for row in batch if row.missing is not True and key(row) is None
     )
     if not missing or len(missing) == len(rows):
         return tuple(missing)
-    known = {row.path: row for row in rows if row.path in missing and key(row) is not None}
+    # A completed occurrence also settles an unreadable file for this scan.
+    known = {row.path: row for i, row in enumerate(rows)
+             if row.path in missing and (i < completed or key(row) is not None)}
     if known:
-        for row in rows:
+        for row in batch:
             if (source := known.get(row.path)) is not None:
                 row.merge_values(source)
                 missing.pop(row.path, None)
@@ -87,6 +90,7 @@ class _MetadataSort:
     rows: list[_RowMeta] | None = None
     worker: _SortWorker | None = None
     paused: bool = False
+    batch_end: int = 0
 
     def cancel(self) -> None:
         """Let the worker drain without waiting for a blocked file read."""
@@ -187,17 +191,18 @@ class ImageListSortMixin:
             self._apply_layout(rows)
         self._update_sort_header(previous)
 
-    def _start_metadata_sort(self) -> None:
+    def _start_metadata_sort(self, completed: int = 0) -> None:
         pending = self._metadata_sort
         if pending.paused or pending.rows is None:
             return
         column, _ = self._sort_state
-        paths = _uncached_paths(pending.rows, self._sort_key(column))
+        paths = _uncached_paths(pending.rows, self._sort_key(column), completed)
         if not paths:
             self._order_metadata_rows(pending.rows)
             return
         if pending.worker is not None:
             return
+        pending.batch_end = len(pending.rows)
         worker = pending.worker = _SortWorker(paths, resolution=column == self.COL_RES)
         worker.signals.done.connect(self._on_sort_values)
         try:
@@ -221,8 +226,11 @@ class ImageListSortMixin:
             for row in pending.rows:
                 if (value := by_path.get(row.path)) is not None:
                     row.merge_values(value)
-            self._order_metadata_rows(pending.rows)
-            if self._rows:
+            if pending.batch_end < len(pending.rows):
+                self._start_metadata_sort(pending.batch_end)
+            else:
+                self._order_metadata_rows(pending.rows)
+            if pending.rows is None and self._rows:
                 last = self.index(len(self._rows) - 1, self.COL_COUNT - 1)
                 self.dataChanged.emit(self.index(0, 0), last)
         self._update_sort_header(previous)

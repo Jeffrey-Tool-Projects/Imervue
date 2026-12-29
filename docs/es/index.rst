@@ -340,7 +340,7 @@ imagen, y ``Esc`` para volver a la lista.
 
 La lista muestra primero los nombres y comprueba los archivos a medida que aparecen sus filas. Puedes desplazarte hasta el final de una carpeta grande mientras se cargan las miniaturas. Al restaurar una foto eliminada, una miniatura anterior que llegue tarde ya no sustituye a la nueva.
 
-Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente.
+Haz clic en el encabezado de resolución, tamaño o fecha de modificación para ordenar toda la lista. La resolución se compara por el número total de píxeles. Los puntos suspensivos en el encabezado indican que Imervue está leyendo los datos de los archivos en segundo plano. Puedes seguir viendo las fotos o elegir otra columna. Las fotos sin valor en esa columna aparecen al final tanto en orden ascendente como descendente. A medida que aparecen más fotos en la carpeta, Imervue las incorpora a la ordenación en curso sin volver a leer los datos anteriores.
 
 Para comparar las mismas fotos en otro orden, selecciónalas y haz clic en el encabezado de otra columna. La selección y la celda activa siguen a las fotos aunque varios archivos tengan el mismo nombre.
 

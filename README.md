@@ -109,7 +109,7 @@ Can't find a command? `Ctrl+Shift+P` opens the Command Palette, which lists ever
 - Open the photo menu with a right-click or Shift + F10
 - Copy paths in list order and relink missing photos without adding duplicate rows
 - Visible thumbnails load first as a folder fills or photos are restored
-- Keep your selection when sorting by resolution, file size or date while thumbnails load
+- Sort by resolution, size or date as the folder fills, keeping your selection
 - See photos move into place as you change ratings or colour labels
 - Keep your selection and sort order when you undo a deletion in list view
 - Press Esc to return to the last photo you viewed and keep it in sight as sorting finishes

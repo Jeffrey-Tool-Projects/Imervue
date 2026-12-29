@@ -323,7 +323,7 @@ sort by it. Double-click a row or press ``Enter`` to open the picture, and ``Esc
 
 List view starts with the filenames and checks files as their rows come into view. You can scroll straight to the end of a large folder while thumbnails load. A late thumbnail from a deleted row cannot replace the one for a restored photo.
 
-Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction.
+Click the resolution, file size, or modified date column to sort the entire list. Resolution uses the total pixel count. An ellipsis in the heading means Imervue is reading file details in the background. You can keep browsing or choose a different column. Photos with no value for that column appear last in either direction. As more photos appear in the folder, Imervue includes them in the pending sort without starting the scan over.
 
 To compare the same photos in a different order, select them and click another heading. The selection and the active cell follow the photos, even if several rows have the same filename.
 

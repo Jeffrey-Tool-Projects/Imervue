@@ -68,9 +68,9 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,038 | 199,649 |
+| `tests/` | 1,039 | 199,793 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 283 | 46,110 |
+| `Imervue/gui/` | 283 | 46,146 |
 | `Imervue/image/` | 155 | 16,565 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,719 |
 | `Imervue/multi_language/` | 9 | 18,553 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,181 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,185** | **401,285** |
+| **總計** | **2,186** | **401,465** |
 
-其中 `Imervue/` 套件本身 1033 檔 / 180,505 行。
+其中 `Imervue/` 套件本身 1033 檔 / 180,541 行。
 
-測試碼與產品碼比約 **1.01 : 1**（199,649 vs 197,686 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.01 : 1**（199,793 vs 197,722 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -766,9 +766,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `image_list_keyboard.py` | 33 | Route list activation and copy shortcuts after edit actions. |
 | `image_list_model.py` | 145 | 保留來源次序與表頭排序，依路徑找出畫面上的列，優先保留游標所在的同名列和欄位。將大量分散刪除集中到末尾，銷毀時取消排序與縮圖接收。 |
 | `image_list_rows.py` | 90 | `_RowMeta` 先用索引快取，再補入排序與縮圖讀到的資料。需要時才確認檔案是否存在。在 GUI 執行緒轉換縮圖。 |
-| `image_list_sort.py` | 276 | 依檔名、類型、標記與背景讀取的檔案資訊排序。每次排序讀一次標記表，依列身分重排 Qt 持久索引。單列評分或標記用二分搜尋，批次與重複路徑採穩定排序。 |
+| `image_list_sort.py` | 284 | 依檔名、類型、標記與背景讀取的檔案資訊排序。分批載入時只接著讀尚未處理的檔案。每次排序讀一次標記表，依列身分重排 Qt 持久索引。單列評分或標記用二分搜尋，批次與重複路徑採穩定排序。 |
 | `image_list_sort_worker.py` | 65 | 只讀取排序所缺的檔案屬性或影像尺寸，不建立縮圖。每讀一個檔案前檢查取消狀態，完成後傳回不可變的結果。 |
-| `image_list_sync.py` | 113 | 依路徑與出現次數重用列，將復原列放回正確位置。清單異動時重新核對排序需要的資料。 |
+| `image_list_sync.py` | 141 | 依路徑與出現次數重用列及復原排序。背景排序中分批加入照片時，核對原清單後只新增尾端列，保留進行中的讀取。 |
 | `image_list_values.py` | 74 | 評分查詢、星號位置與檔案大小格式。排序時可共用同一份評分表。 |
 | `image_list_view.py` | 250 | 依畫面順序讀取選取列，支援增量載入與刪除。離開時暫停讀取，返回或用方向鍵移動後，排序完成時捲到目前照片。使用者自行捲動會取消跟隨。點選星號以持久索引追蹤目標。 |
 | `image_list_worker.py` | 83 | 背景讀取縮圖和檔案資訊。解碼失敗時仍保留已讀取的檔案大小與修改時間。傳回獨立的 `QImage`，再排程釋放訊號物件。 |

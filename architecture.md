@@ -242,7 +242,10 @@ Sorting by resolution, file size, or modification time also needs values for row
 the viewport. `image_list_sort_worker.py` reads missing dimensions or file attributes once
 per distinct path. Each model runs at most one scan. The worker returns immutable values
 without touching Qt rows, decoding thumbnails, or writing to the shared metadata index.
-Reversing the order reuses the scan. A new column, a new folder, or a changed file retires
+Reversing the order reuses the scan. Appending to the same folder keeps the active
+batch. After it returns, the model requests only the new paths whose values are
+still unknown, counting an unreadable path as tried. It sorts once at the end.
+A new column, a new folder, or a changed file retires
 the old request. Hiding the table pauses the scan. The GUI applies the latest order once
 the values arrive and keeps rows with unknown values last in either direction.
 The model signals a vertical sort to Qt so row selections need fewer persistent

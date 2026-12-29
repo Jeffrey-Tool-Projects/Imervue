@@ -339,7 +339,7 @@ imagem, e ``Esc`` para voltar à lista.
 
 A lista mostra primeiro os nomes e verifica os arquivos conforme as linhas aparecem na tela. Você pode rolar até o fim de uma pasta grande enquanto as miniaturas são carregadas. Ao restaurar uma foto excluída, uma miniatura antiga que chegar depois não substituirá a nova.
 
-Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente.
+Clique no cabeçalho da coluna de resolução, tamanho ou data de modificação para ordenar a lista inteira. A resolução leva em conta o total de pixels. As reticências no cabeçalho indicam que o Imervue está lendo os dados dos arquivos em segundo plano. Você pode continuar vendo as fotos ou escolher outra coluna. As fotos sem valor nessa coluna ficam no fim da lista em ordem crescente e decrescente. À medida que aparecem mais fotos na pasta, o Imervue as inclui na ordenação em andamento sem reler os dados anteriores.
 
 Para comparar as mesmas fotos em outra ordem, selecione-as e clique no cabeçalho de outra coluna. A seleção e a célula ativa acompanham as fotos mesmo quando vários arquivos têm o mesmo nome.
 

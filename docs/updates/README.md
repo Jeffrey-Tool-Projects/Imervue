@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261229-16 | 2026-12-29 | Keep file reads in progress when more photos arrive | #performance #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-15 | 2026-12-29 | Keep the current photo visible after a delayed list sort | #viewer #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-14 | 2026-12-29 | Reduce the cost of sorting large photo selections | #viewer #performance #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-13 | 2026-12-29 | Keep existing photos and saved details when relinking missing files | #viewer #files #done | [2026-12-b](2026-12-b.md) |
@@ -295,6 +296,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 52 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 53 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

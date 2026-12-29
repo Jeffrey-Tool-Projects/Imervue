@@ -344,7 +344,7 @@ Klicken Sie auf eine Spaltenüberschrift, um danach zu sortieren. Ein Doppelklic
 
 Die Listenansicht zeigt zuerst die Dateinamen und prüft die Dateien, sobald ihre Zeilen sichtbar werden. Während die Vorschaubilder laden, können Sie direkt ans Ende eines großen Ordners scrollen. Nach dem Wiederherstellen eines Fotos kann ein verspätetes altes Vorschaubild das neue nicht mehr überschreiben.
 
-Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende.
+Klicken Sie auf die Spaltenüberschrift für Auflösung, Dateigröße oder Änderungsdatum, um die gesamte Liste zu sortieren. Für die Auflösung zählt die Gesamtzahl der Pixel. Drei Punkte in der Überschrift zeigen an, dass Imervue die Dateidaten im Hintergrund liest. Sie können weiterblättern oder eine andere Spalte wählen. Fotos ohne Wert für diese Spalte stehen in beiden Sortierrichtungen am Ende. Fotos, die beim Einlesen des Ordners hinzukommen, werden gleich mit einsortiert. Die bereits erfassten Dateidaten bleiben dabei erhalten.
 
 Um dieselben Fotos in einer anderen Reihenfolge zu vergleichen, wählen Sie sie aus und klicken Sie auf eine andere Spaltenüberschrift. Auch bei identischen Dateinamen bleiben die Auswahl und die aktive Zelle bei den jeweiligen Fotos.
 
