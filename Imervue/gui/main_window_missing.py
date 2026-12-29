@@ -132,8 +132,18 @@ class MainWindowMissingMixin:
 
     def _batch_remove_missing(self) -> None:
         base = getattr(self.viewer, "_unfiltered_images", None) or self.viewer.model.images
+        bar = getattr(self, "_filter_bar", None)
+        if bar is not None:
+            bar.missing_scan.cancel()
         missing = set(confirmed_missing(base))
         removed = remove_from_view(self, missing, getattr(self, "image_issue_panel", None))
+        if bar is not None:
+            # remove_from_view refreshes the filter row. We just checked every survivor.
+            pending = pending_deleted_paths(getattr(self.viewer, "undo_stack", []))
+            total = len(base) - removed
+            if pending:
+                total -= sum(path in pending for path in base)
+            bar.missing_scan.reset(total)
         self._toast_missing_result("missing_batch_removed_done", removed)
 
     def _batch_relocate_root(self) -> None:

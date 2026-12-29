@@ -68,10 +68,10 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 
 | 區域 | 檔案數 | 行數 |
 | --- | ---: | ---: |
-| `tests/` | 1,048 | 202,670 |
+| `tests/` | 1,049 | 203,190 |
 | `Imervue/paint/`（含 `docks/`、`tools/`） | 252 | 49,661 |
-| `Imervue/gui/` | 284 | 46,724 |
-| `Imervue/image/` | 156 | 16,699 |
+| `Imervue/gui/` | 285 | 46,898 |
+| `Imervue/image/` | 156 | 16,736 |
 | `Imervue/gpu_image_view/`（含 `actions/`、`images/`） | 101 | 16,746 |
 | `Imervue/multi_language/` | 9 | 18,558 |
 | `Imervue/mcp_server/` | 22 | 4,952 |
@@ -87,11 +87,11 @@ rawpy、imageio(+ffmpeg)、defusedxml、watchdog。所有重量級 / ML 相依�
 | `plugins/`（19 個外掛） | 94 | 17,206 |
 | `scripts/`（開發與發佈工具） | 20 | 3,950 |
 | `Imervue/native/`（另有 `_core.cpp`、`_develop.cpp`、`_effects.cpp`、`_blend.cpp`、`_common.hpp` 共 2,124 行 C++） | 2 | 428 |
-| **總計** | **2,197** | **405,177** |
+| **總計** | **2,199** | **405,908** |
 
-其中 `Imervue/` 套件本身 1035 檔 / 181,351 行。
+其中 `Imervue/` 套件本身 1036 檔 / 181,562 行。
 
-測試碼與產品碼比約 **1.02 : 1**（202,670 vs 198,557 行，產品碼含 `plugins/`）。
+測試碼與產品碼比約 **1.02 : 1**（203,190 vs 198,768 行，產品碼含 `plugins/`）。
 
 > 掃描各區域 Python 檔案並排除 `__pycache__`；不含外部 Rigora、`.audit/`、虛擬環境或建置產物。
 
@@ -363,7 +363,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 | `output_policy.py` | 110 | process-wide 目的地預約、rename/skip/replace、來源取代同意與取消前 atomic commit |
 
 
-156 個模組、16,699 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
+156 個模組、16,736 行，**只有 `info.py` import Qt**（用 `QMessageBox` 顯示圖片資訊對話框），其餘都可在 worker
 執行緒直接呼叫，也是 `cli.py`、`mcp_server/`、`plugins/` 共用的演算法庫。
 
 #### 非破壞性顯影核心（最重要的三個檔）
@@ -469,7 +469,7 @@ Modern Dark／Light 共用有焦點提示的控制項、分頁導覽與表面色
 
 #### 其他
 
-`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(188) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(123) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、先比對其他條件再查日期、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(130) 每次篩選解析一次條件，批次查詢最愛時建立集合。判斷標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(86) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
+`browser_state.py`(49) 共用瀏覽狀態的公開匯入位置（再匯出下列 `browser_state_*` 兄弟模組的名稱）· `browser_state_index.py`(216) `ImageMeta` 與 `ImageMetadataIndex`（`unprimed`／`read_stats`／`absorb_stats` 讓 stat 在別的執行緒讀、在 GUI 執行緒收）：以 stat 為主的中繼資料快取（尺寸按需讀、暫時性 stat 失敗不快取、改名搬移、重新定位時移除舊紀錄、取樣雜湊）· `browser_state_filter.py`(123) `ImageFilterSpec`（含 Filter 選單的 `color`／`kind`／`cull`，`KIND_EXTENSIONS`）、`match_filter`／`filter_paths`、先比對其他條件再查日期、`refilter_keeping_current`（明確開啟的圖依資料夾順序保留）· `browser_state_query.py`(130) 每次篩選解析一次條件，批次查詢最愛時建立集合。判斷標籤、評分運算式（`>=`／`<=`／`>`／`<`／等於）、原始查詢 token（`tag:`／`rating:`／`date:`／檔名）· `browser_state_repair.py`(156) 確認遺失檔與一對一配對，保留已在清單中的目的檔。處理根目錄重定位和載入錯誤分類 · `browser_state_renames.py`(95) 依大小＋mtime＋副檔名推斷同檔改名（取最相近檔名）與檢視器逐路徑快取搬移 ·
 `batch_move_planner.py`(114) 無碰撞批次搬移規劃 · `animation_edit.py`(95) GIF/APNG 反轉/回力鏢/速度 ·
 `caption.py`(91) 本地視覺 LLM 產生 alt-text（經 `system/local_llm.post_json`；EXIF 編輯器的 Describe 用它） · `ocr.py`(159) Tesseract · `portrait_retouch.py`(177) ·
 `speech_*`／`text_*` 相關在 `paint/`
@@ -663,7 +663,7 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `batch_export_dialog.py` | 491 | 輸出政策／durable job／metadata：新 dialog 預設 CPU reference，GPU explicit opt-in；設定與 retry 保留所選 backend |
 
 
-284 個檔、46,724 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
+285 個檔、46,898 行。全部是 Qt 前端。多數對話框只是外殼，數學在 `image/`。
 
 #### 主視窗組件（非對話框）
 
@@ -708,7 +708,8 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `file_filters.py` | 38 | 檔案對話框篩選字串：`name_filter(label, exts)`、`translated_filter(key, default, exts)`、`image_filter(exts)`（標籤走語言字典，副檔名樣式留在程式）；`viewer_filter()` 直接取 `formats.VIEWER_EXTENSIONS`，開啟圖片與重新定位遺失檔案的對話框因此列出檢視器能開的全部格式 |
 | `slider_spin.py` | 78 | `make_slider_spin()` / `link_slider_spin()`：滑桿與數字框雙向同步，數字框寬度至少為設計值、不足時依內容加寬（訊號阻斷、每次編輯只回報一次）；取代各面板手寫的 `blockSignals` 配對 |
 | `bipolar_slider.py` | 76 | `BipolarSlider`：由 0 往兩側填色的水平滑桿，未調整時不填色，按兩下歸零；自行繪製，顏色取自 palette |
-| `image_filter_bar.py` | 284 | 獨立圖片篩選：平時只有一行（名稱搜尋、「更多篩選」、Missing、張數），「更多篩選」展開第二排標籤／評分／日期並記住（`set_expanded`）；日期欄附日曆，`pick_date`；Missing 只在清單有遺失檔案時出現，`missing_count`／`show_missing`；可移除條件的文字過長時縮短、全文在提示；保留目前圖片提示；日期驗證與清除 |
+| `image_filter_bar.py` | 281 | 圖片篩選列。可展開進階條件、選擇日期、移除單一條件、查看保留照片提示與遺失筆數。 |
+| `image_filter_presence.py` | 167 | `MissingScan` 在背景檢查最多 3,000 列的檔案是否存在，取消過期要求，統計確定遺失的列數。 |
 | `browser_empty_state.py` | 90 | BrowserEmptyState：隨檢視器 paint／resize／show 更新開始瀏覽、空資料夾與無符合圖片提示；開啟資料夾／清除篩選沿用主視窗入口，不輪詢、不改模型 |
 | `panel_scroll.py` | 26 | PanelScrollArea：受控最小尺寸與可捲動 dock；既有 QScrollArea 不重複包裝，避免巢狀捲動 |
 | `tool_icons.py` | 144 | 共享 palette-aware SVG 線條圖示引擎（`quiet=True` 選取時仍用文字色，`colour=` 固定顏色給影片控制列這種各主題都一樣深的底）；不用 Qt 內建圖示，它在每個主題都是黑的，供 Paint／Modify／標註視窗（`annotation_icon`）／Puppet 與 deep zoom 面板切換鈕使用 |
@@ -721,9 +722,9 @@ SQLite 支撐的跨資料夾相片庫索引與整理演算法（純邏輯，無 
 | `control_tooltips_views.py` | 47 | 分頁提示生成與改名追蹤（保留自訂分頁提示）、項目檢視列與表頭的顯示文字提示，保留模型 ToolTipRole |
 | `tooltip_text.py` | 165 | 多語言提示範本、`plain_label`（標籤：去 mnemonic）與 `plain_help`（說明文字：`&` 保留）、既有說明的工作區範圍解析、buddy／表單／網格／巢狀列欄位名稱；不讀輸入值 |
 | `live_language.py` | 274 | `switch_language()`：不重開程式換語言。快照舊字典 → `apply_saved_language` → 同步已匯入的 Rigora 字典 → 重裝 `qtbase` 翻譯 → 走訪所有頂層視窗的 widget／QAction（每個物件只譯一次），替換文字、提示、標題、分頁、下拉項目、清單／樹／表格項目與 placeholder |
-| `main_window_filter.py` | 284 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分，加上 Filter 選單的顏色／類型／分揀條件，`set_filter_condition`、`MENU_ONLY_CONDITIONS`）、套用並盡量保住目前圖片、狀態存回 |
-| `main_window_missing.py` | 278 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤。重試當前大圖或開啟縮圖牆指定的新檔，保留篩選與返回位置。若圖庫寫入失敗，顯示錯誤並保留原始列供重試。 |
-| `main_window_folders.py` | 406 | `MainWindowFoldersMixin`：輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整時保留大圖，若原圖離開清單則開啟鄰圖並同步清單。負責資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，回 GUI 執行緒 `absorb_stats`；資料夾工作階段改 `schedule_save()` 延後寫入 |
+| `main_window_filter.py` | 283 | `MainWindowFilterMixin`：檢視器上方的篩選列（檔名／副檔名／標籤／日期／評分，加上 Filter 選單的顏色／類型／分揀條件，`set_filter_condition`、`MENU_ONLY_CONDITIONS`）、套用並盡量保住目前圖片、狀態存回 |
+| `main_window_missing.py` | 288 | 單筆與批次重新定位共用檢查。保留目的檔評分、備註與選取列，清理舊縮圖和載入錯誤。重試當前大圖或開啟縮圖牆指定的新檔，保留篩選與返回位置。若圖庫寫入失敗，顯示錯誤並保留原始列供重試。 |
+| `main_window_folders.py` | 407 | `MainWindowFoldersMixin`：輪詢目前資料夾（回到前景時立刻檢查並 refresh 資料夾樹）；變更後由 `FolderRescanWorker` 在 thread pool 重新列出並排序，回到 GUI 執行緒以世代號丟棄過期結果、比對時排除待刪除的軟刪除檔，只有出現新檔才重讀資料夾樹；重整時保留大圖，若原圖離開清單則開啟鄰圖並同步清單。負責資料夾消失時的復原、每資料夾工作階段存取；`_prime_metadata` 以 `MetadataPrimeWorker` 在 thread pool 讀前 512 張的 stat，回 GUI 執行緒 `absorb_stats`；資料夾工作階段改 `schedule_save()` 延後寫入 |
 | `main_window_tabs.py` | 262 | `MainWindowTabsMixin`：資料夾分頁的開關、移動、循環、右鍵選單，讓分頁、檔案樹與檢視器指向同一路徑；`open_launch_paths` 把啟動帶入的每個檔案各開一個分頁並把視窗帶到前面 |
 | `main_window_screens.py` | 194 | `MainWindowScreensMixin`：視窗幾何存回（落在仍存在的螢幕上）、跨不同縮放比例螢幕時重算、移動／縮放後重新適配 |
 | `main_window_views.py` | 161 | `MainWindowViewsMixin`：雙視窗、多螢幕視窗、劇院模式也藏 breadcrumb 與篩選列、劇院模式（快照用 `isHidden()`，別的分頁上的 dock 不會被當成隱藏；`_theater_docks_shown()` 讓存版面時劇院藏起的 dock 算顯示；離開劇院模式時請 `deep_zoom_chrome` 重新同步） |
@@ -1254,7 +1255,7 @@ Desktop Pet 分頁保留在 Imervue；外部 `PetWorkspace`、`PetWindow`、行�
 
 ## 8. `tests/` 測試體系
 
-1,048 個 Python 檔、202,670 行。`pyproject.toml` 定義三個互斥層級 marker：
+1,049 個 Python 檔、203,190 行。`pyproject.toml` 定義三個互斥層級 marker：
 
 | 層級 | 定義 | 判定方式 |
 | --- | --- | --- |

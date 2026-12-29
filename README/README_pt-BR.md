@@ -114,9 +114,9 @@ Não encontrou um comando? `Ctrl+Shift+P` abre a Command Palette (paleta de coma
 - Confira as avaliações e as etiquetas de cor ao rolar a lista. As fotos mudam de posição quando você edita as marcações.
 - A lista mantém a seleção e a ordem ao desfazer uma exclusão
 - Pressione Esc para voltar à última foto vista e mantê-la na tela quando a ordenação terminar
-- Identifique fotos ausentes enquanto navega e ordene PNGs por resolução mais rápido
+- Ordene a maioria dos arquivos PNG por resolução sem decodificar os pixels
 - Estrelas, favoritos, rótulos de cor, marcas de escolhida / rejeitada, tags aninhadas, álbuns, marcadores e notas
-- Filtre pastas grandes mais rápido por nome de arquivo, avaliação ou favoritos
+- Filtre por nome, avaliação ou favoritos enquanto o Imervue verifica em segundo plano se faltam fotos
 - Opção de passar à próxima foto ao avaliar, escolher ou rejeitar pelo teclado
 - A seleção ignora fotos com exclusão pendente. Ao excluir outras fotos na árvore de arquivos, a foto atual continua aberta. Em pastas grandes, você pode excluir as fotos uma por vez sem recriar todo o índice de miniaturas a cada exclusão.
 - Desfaça exclusões na árvore de arquivos mesmo quando um filtro oculta a foto

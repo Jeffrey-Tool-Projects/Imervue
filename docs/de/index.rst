@@ -320,8 +320,9 @@ Die Filterzeile
 Das Feld über den Miniaturansichten filtert den Ordner nach Dateinamen. **More Filters** öffnet weitere
 Felder für Tag, Bewertung und Datum; jedes Datumsfeld hat eine Kalenderschaltfläche. Jede aktive
 Bedingung erscheint als Chip, den Sie entfernen können, und **Clear filters** entfernt alle auf einmal.
-Auch die Bedingungen aus ``Library`` > ``Filter`` stehen hier und wirken mit den übrigen zusammen. Die
-Schaltfläche **Missing** erscheint, wenn Fotos der Liste nicht mehr auf der Festplatte liegen.
+Auch die Bedingungen aus ``Library`` > ``Filter`` stehen hier und wirken mit den übrigen zusammen.
+
+Imervue prüft im Hintergrund, ob Fotos fehlen. Wenn Einträge fehlen, zeigt die Schaltfläche **Missing** ihre Anzahl an. Bei mehr als 3.000 Einträgen erscheint die Schaltfläche ohne Zahl. Dateien mit fehlenden Zugriffsrechten bleiben in der Liste.
 
 Kombinieren Sie einen Dateinamen mit einem Zeitraum, um die Suche weiter einzugrenzen. Imervue prüft das Datum nur bei Fotos, die den übrigen Bedingungen entsprechen.
 

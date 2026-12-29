@@ -300,8 +300,9 @@ The Filter Row
 The field above the thumbnails filters the folder by file name. **More Filters** adds tag, rating and
 date fields; each date has a calendar button. Every active condition is shown as a chip you can
 remove, and **Clear filters** removes them all. The conditions set under ``Library`` > ``Filter``
-appear here too and combine with the rest. A **Missing** button appears when photos in the list no
-longer exist on disk.
+appear here too and combine with the rest.
+
+Imervue checks for missing photos in the background. The **Missing** button shows how many entries are missing. For lists over 3,000 entries, the button appears without a count. Files that Imervue cannot access stay in the list.
 
 Combine a filename with a date range to narrow a search. Imervue checks the dates of only the photos that match your other conditions.
 

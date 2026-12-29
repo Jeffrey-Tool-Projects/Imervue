@@ -114,9 +114,9 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 - Consulta las puntuaciones y las etiquetas de color al desplazarte. Las fotos cambian de posición al modificar las marcas.
 - La lista conserva la selección y el orden al deshacer una eliminación
 - Pulsa Esc para volver a la última foto y conservarla en pantalla cuando termine la ordenación
-- Detecta fotos que faltan mientras navegas y ordena los PNG por resolución más rápido
+- Ordena la mayoría de los PNG por resolución sin decodificar los píxeles
 - Estrellas, favoritos, etiquetas de color, marcas de elegida / rechazada, etiquetas jerárquicas, álbumes, marcadores y notas
-- Filtra carpetas grandes más rápido por nombre, valoración o favoritos
+- Filtra por nombre, valoración o favoritos mientras Imervue comprueba en segundo plano si faltan fotos
 - Opción de pasar a la siguiente foto al valorar, elegir o rechazar con el teclado
 - La selección omite las fotos pendientes de eliminación. Si eliminas otras fotos del árbol de archivos, la foto actual sigue abierta. Al eliminar fotos de una en una en carpetas grandes, se evita reconstruir el índice completo de miniaturas en cada paso.
 - Deshaz la eliminación de fotos desde el árbol de archivos incluso si un filtro las oculta

@@ -231,6 +231,19 @@ It checks filenames and library attributes before requesting file dates from
 next search sees any edits. The matcher preserves input order and repeated
 paths. Single-photo checks still read the current rating and favourites.
 
+`gui/image_filter_presence.py` checks the Missing count on a pool thread.
+The filter bar waits 100 ms to group changes, keeps one running check and
+remembers only the latest request. Each distinct path is checked once. Only
+`FileNotFoundError` counts as missing, including repeated occurrences. Above
+3,000 entries the button stays available without a count. Batch removal
+cancels pending counts and checks the paths again before changing the view.
+When the scan returns, it refreshes a changed file’s metadata only if its
+previous entry still matches the object captured at dispatch. This preserves
+newer reads and invalidates dimensions and sampled hashes for old versions.
+For files without cached metadata the scan keeps a separate set of old path
+versions for rename detection, bounded to the last checked list. A new date
+filter reads those files directly, as does a potential rename destination.
+
 In list mode, `gui/image_list_sync.py` matches each occurrence of a path to a table row.
 Undo and folder updates reuse surviving rows, their selection and outstanding reads.
 If a folder or filter removes a photo during deep zoom, the window refreshes the list

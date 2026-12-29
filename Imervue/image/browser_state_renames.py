@@ -1,12 +1,11 @@
 """Same-file rename inference and per-path viewer cache migration."""
 from __future__ import annotations
 
-import os
 from collections.abc import Iterable
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from Imervue.image.browser_state_index import ImageMetadataIndex
+from Imervue.image.browser_state_index import ImageMetadataIndex, read_image_stat
 
 
 def detect_renamed_paths(old_paths: Iterable[str], new_paths: Iterable[str],
@@ -14,15 +13,17 @@ def detect_renamed_paths(old_paths: Iterable[str], new_paths: Iterable[str],
     """Infer same-file renames so thumbnail/metadata cache can migrate."""
     old_paths, new_paths = list(old_paths), list(new_paths)
     old_set, new_set = set(old_paths), set(new_paths)
-    old_only = [p for p in old_paths if p not in new_set]
-    new_only = [p for p in new_paths if p not in old_set]
+    old_only = dict.fromkeys(p for p in old_paths if p not in new_set)
+    new_only = dict.fromkeys(p for p in new_paths if p not in old_set)
     if not old_only or not new_only:
         return {}
     old_sig: dict[tuple[int, int, str], list[str]] = {}
     for path in old_only:
-        sig = _rename_signature(path, index)
+        sig = _rename_signature(path, index, old=True)
         if sig is not None:
             old_sig.setdefault(sig, []).append(path)
+    if not old_sig:
+        return {}
 
     mapping: dict[str, str] = {}
     used_old: set[str] = set()
@@ -46,16 +47,24 @@ def detect_renamed_paths(old_paths: Iterable[str], new_paths: Iterable[str],
 def _rename_signature(
     path: str,
     index: ImageMetadataIndex | None = None,
+    *,
+    old: bool = False,
 ) -> tuple[int, int, str] | None:
-    if index is not None:
-        meta = index.get_stat(path)
-        if meta.size or meta.mtime_ns:
-            return (meta.size, meta.mtime_ns, meta.suffix)
+    # The old path may already be gone. A destination can reuse a previously
+    # cached name, so only a live read can justify moving saved data to it.
+    if old and index is not None:
+        meta = index.previous_stat(path)
+        if meta is not None and (meta.size or meta.mtime_ns):
+            return meta.size, meta.mtime_ns, meta.suffix
     try:
-        st = os.stat(path)
-    except OSError:
+        meta = read_image_stat(path)
+    except (OSError, ValueError):
+        if index is not None and not old:
+            index.discard(path)
         return None
-    return (st.st_size, st.st_mtime_ns, Path(path).suffix.lower())
+    if index is not None and not old:
+        index.refresh_cached_stat(meta)
+    return meta.size, meta.mtime_ns, meta.suffix
 
 
 def migrate_view_path_state(view, mapping: dict[str, str]) -> None:

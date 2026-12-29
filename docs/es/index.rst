@@ -315,8 +315,9 @@ La fila de filtros
 El campo situado encima de las miniaturas filtra la carpeta por nombre de archivo. **More Filters** añade
 campos de etiqueta, valoración y fecha; cada fecha tiene un botón de calendario. Cada condición activa
 aparece como un chip que puede quitar, y **Clear filters** las quita todas. Las condiciones que establece en
-``Library`` > ``Filter`` también aparecen aquí y se combinan con las demás. Cuando hay fotos de la lista que
-ya no existen en el disco, aparece un botón **Missing**.
+``Library`` > ``Filter`` también aparecen aquí y se combinan con las demás.
+
+Imervue comprueba en segundo plano si faltan fotos. Si falta alguna, el botón **Missing** muestra cuántas faltan. En listas de más de 3000 entradas aparece sin número. Los archivos a los que no se puede acceder permanecen en la lista.
 
 Combina un nombre de archivo con un intervalo de fechas para acotar la búsqueda. Imervue solo comprueba la fecha de las fotos que cumplen las demás condiciones.
 

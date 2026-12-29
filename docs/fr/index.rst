@@ -325,7 +325,9 @@ Le champ au-dessus des vignettes filtre le dossier par nom de fichier. **More Fi
 champs de tag, de note et de date ; chaque date a un bouton de calendrier. Chaque condition active
 apparaît sous la forme d'une pastille que vous pouvez retirer, et **Clear filters** les retire toutes.
 Les conditions définies sous ``Library`` > ``Filter`` figurent ici aussi et se combinent avec les
-autres. Un bouton **Missing** apparaît quand des photos de la liste n'existent plus sur le disque.
+autres.
+
+Imervue vérifie en arrière-plan si des photos manquent. Le bouton **Missing** indique le nombre d’entrées manquantes. Au-delà de 3 000 entrées, le bouton apparaît sans nombre. Les fichiers inaccessibles restent dans la liste.
 
 Pour affiner la recherche, combinez un nom de fichier et une plage de dates. Imervue ne vérifie la date que pour les photos qui répondent aux autres critères.
 

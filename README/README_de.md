@@ -114,9 +114,9 @@ Sie finden einen Befehl nicht? `Ctrl+Shift+P` öffnet die Command Palette, die j
 - Beim Scrollen Bewertungen und Farbmarkierungen prüfen und nach einer Änderung die neue Position des Fotos sehen
 - Beim Rückgängigmachen einer Löschung in der Liste bleiben Auswahl und Sortierung erhalten
 - Mit Esc zum zuletzt betrachteten Foto zurückkehren und es auch nach dem Sortieren im Blick behalten
-- Fehlende Fotos beim Blättern im Hintergrund erkennen und PNGs schneller nach Auflösung sortieren
+- Die meisten PNGs nach Auflösung sortieren, ohne die Bildpunkte zu dekodieren
 - Sterne, Favoriten, Farbetiketten, Pick- / Reject-Markierungen, verschachtelte Tags, Alben, Lesezeichen und Notizen
-- Große Ordner schneller nach Dateinamen, Bewertung oder Favoriten filtern
+- Nach Dateinamen, Bewertung oder Favoriten filtern, während Imervue im Hintergrund nach fehlenden Fotos sucht
 - Auf Wunsch nach dem Bewerten, Auswählen oder Verwerfen per Tastatur zum nächsten Foto wechseln
 - Die Bildauswahl überspringt vorgemerkte Löschungen. Beim Löschen anderer Fotos im Dateibaum bleibt das aktuelle Foto geöffnet. Beim einzelnen Löschen von Fotos in großen Ordnern muss nicht jedes Mal der gesamte Vorschaubildindex neu aufgebaut werden.
 - Auch im Filter ausgeblendete Fotos nach dem Löschen im Dateibaum wiederherstellen

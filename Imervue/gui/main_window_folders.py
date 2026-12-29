@@ -248,6 +248,7 @@ class MainWindowFoldersMixin:
         """Reset viewer chrome when the folder currently being browsed is gone."""
         viewer = self.viewer
         viewer._unfiltered_images = []
+        self._update_filter_results([], [])
         viewer.load_tile_grid_async([])
         viewer.current_index = 0
         if self._browse_mode == "list":

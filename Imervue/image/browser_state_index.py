@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import os
-from collections.abc import Iterable
-from dataclasses import dataclass
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
@@ -28,6 +28,14 @@ class ImageMeta:
     height: int | None = None
 
 
+def read_image_stat(path: str) -> ImageMeta:
+    """Read file attributes once, preserving the error for callers that check absence."""
+    p = Path(path)
+    stat = p.stat()
+    return ImageMeta(path, p.name.lower(), p.suffix.lower(), stat.st_size, stat.st_mtime_ns,
+                     local_date(stat.st_mtime))
+
+
 class ImageMetadataIndex:
     """Cheap stat-backed metadata cache for one browsing session."""
 
@@ -35,6 +43,7 @@ class ImageMetadataIndex:
         self._items: dict[str, ImageMeta] = {}
         self._stat_items: dict[str, ImageMeta] = {}
         self._hashes: dict[str, str] = {}
+        self._rename_hints: dict[str, ImageMeta] = {}
 
     def get(self, path: str) -> ImageMeta:
         meta = self._items.get(path)
@@ -96,19 +105,55 @@ class ImageMetadataIndex:
             if self.peek(meta.path) is None:
                 self._stat_items[meta.path] = meta
 
+    def previous_stat(self, path: str) -> ImageMeta | None:
+        """Look up the last known version of a path that may have been renamed."""
+        return self.peek(path) or self._rename_hints.get(path)
+
+    def refresh_cached_stat(self, meta: ImageMeta) -> None:
+        """Update a changed version without priming paths that were never cached."""
+        cached = self.peek(meta.path)
+        previous = cached or self._rename_hints.get(meta.path)
+        if previous and previous.size == meta.size and previous.mtime_ns == meta.mtime_ns:
+            return
+        self.discard(meta.path)  # Dimensions and content hashes belong to the old file.
+        if cached is not None:
+            self._stat_items[meta.path] = meta
+
+    def observe_presence(self, metas: Iterable[ImageMeta], *,
+                         snapshot: Mapping[str, ImageMeta]) -> None:
+        """Refresh cached versions and keep rename evidence for this bounded scan only."""
+        # A newly missing path still needs its last known version for rename matching.
+        self._rename_hints = {p: m for p, m in self._rename_hints.items() if snapshot.get(p) is m}
+        for meta in metas:
+            path = meta.path
+            previous = snapshot.get(path)
+            cached = self.peek(path)
+            # A newer read, discard or rename on the GUI thread takes precedence.
+            if (cached or self._rename_hints.get(path)) is not previous:
+                continue
+            if previous is not None:
+                self.refresh_cached_stat(meta)
+            if cached is None:
+                # Leave date and list lookups free to read the file when first needed.
+                self._rename_hints[path] = meta
+
     def drop_missing(self) -> None:
         for path in [p for p in self._items.keys() | self._stat_items.keys()
                      if not Path(p).exists()]:
             self._items.pop(path, None)
             self._stat_items.pop(path, None)
+            self._rename_hints.pop(path, None)
 
     def discard(self, path: str) -> None:
         """Forget the metadata and sampled content of one photo."""
         self._items.pop(path, None)
         self._stat_items.pop(path, None)
         self._hashes.pop(path, None)
+        self._rename_hints.pop(path, None)
 
     def move(self, old_path: str, new_path: str) -> None:
+        self._rename_hints.pop(old_path, None)
+        self._rename_hints.pop(new_path, None)
         meta = self._items.pop(old_path, None)
         stat_meta = self._stat_items.pop(old_path, None)
         if meta is not None:
@@ -139,34 +184,17 @@ class ImageMetadataIndex:
     def _read(path: str, *, with_dimensions: bool = True) -> tuple[ImageMeta, bool]:
         """Return ``(metadata, cacheable)``. ``cacheable`` is False when the
         ``stat`` failed transiently, so the caller shouldn't memoise the sentinel."""
-        p = Path(path)
         try:
-            st = p.stat()
+            meta = read_image_stat(path)
         except OSError:
-            size = 0
-            mtime_ns = 0
-            mtime_date = None
-            cacheable = False
-        else:
-            size = st.st_size
-            mtime_ns = st.st_mtime_ns
-            mtime_date = local_date(st.st_mtime)
-            cacheable = True
-        width = height = None
-        if size and with_dimensions:
+            p = Path(path)
+            return ImageMeta(path, p.name.lower(), p.suffix.lower(), 0, 0, None), False
+        if meta.size and with_dimensions:
             from Imervue.image.dimensions import image_dimensions
             # Not a readable image: the dimensions stay unknown.
-            width, height = image_dimensions(path) or (None, None)
-        return ImageMeta(
-            path=path,
-            name=p.name.lower(),
-            suffix=p.suffix.lower(),
-            size=size,
-            mtime_ns=mtime_ns,
-            mtime_date=mtime_date,
-            width=width,
-            height=height,
-        ), cacheable
+            if dimensions := image_dimensions(path):
+                meta = replace(meta, width=dimensions[0], height=dimensions[1])
+        return meta, True
 
 
 def _sample_hash(path: str, chunk: int = 64 * 1024) -> str:

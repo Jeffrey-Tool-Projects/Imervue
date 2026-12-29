@@ -114,9 +114,9 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 - Vérifiez les notes et les couleurs au fil de la liste. Les photos changent de place quand vous modifiez le classement.
 - La liste conserve la sélection et le tri quand vous annulez une suppression
 - Appuyez sur Échap pour retrouver la dernière photo consultée et la garder à l’écran à la fin du tri
-- Repérez les photos manquantes en parcourant vos dossiers et triez les PNG plus vite par résolution
+- Triez la plupart des PNG par résolution sans décoder les pixels
 - Étoiles, favoris, étiquettes de couleur, marqueurs de tri (retenue / rejetée), tags imbriqués, albums, signets et notes
-- Filtrez plus vite les grands dossiers par nom de fichier, note ou favoris
+- Filtrez par nom, note ou favoris pendant qu’Imervue vérifie en arrière-plan si des photos manquent
 - Passage facultatif à la photo suivante après une note, une sélection ou un rejet au clavier
 - Le tri ignore les photos en attente de suppression. Supprimer d’autres photos dans l’arborescence laisse la photo actuelle ouverte. Dans les grands dossiers, vous pouvez supprimer les photos une à une sans reconstruire tout l’index des vignettes à chaque fois.
 - Annulez la suppression depuis l’arborescence, même pour une photo masquée par un filtre

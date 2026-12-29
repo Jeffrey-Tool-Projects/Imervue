@@ -315,8 +315,9 @@ A Linha de Filtros
 O campo acima das miniaturas filtra a pasta pelo nome do arquivo. **More Filters** acrescenta campos de
 tag, avaliação e data; cada data tem um botão de calendário. Cada condição ativa aparece como uma
 etiqueta que você pode remover, e **Clear filters** remove todas. As condições definidas em
-``Library`` > ``Filter`` também aparecem aqui e se combinam com as demais. O botão **Missing** surge
-quando há fotos na lista que não existem mais no disco.
+``Library`` > ``Filter`` também aparecem aqui e se combinam com as demais.
+
+O Imervue verifica em segundo plano se faltam fotos. Se faltar alguma, o botão **Missing** indica quantas estão ausentes. Em listas com mais de 3.000 itens, o botão aparece sem a contagem. Arquivos inacessíveis permanecem na lista.
 
 Combine um nome de arquivo com um intervalo de datas para refinar a busca. O Imervue só verifica as datas das fotos que atendem às outras condições.
 
