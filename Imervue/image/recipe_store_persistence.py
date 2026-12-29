@@ -101,33 +101,34 @@ class RecipeStorePersistenceMixin:
         self._loaded = True
 
     def _save_locked(self) -> None:
-        """Atomic write via tmp + os.replace. Caller must hold the lock.
+        try:
+            self._write_entries_locked(self._entries)
+        except OSError as exc:
+            logger.warning(f"Recipe store write failed ({self._path}): {exc}")
 
-        Undecodable entries go back as they were read; a store file that
-        could not be read is only replaced once a copy of it is kept.
-        """
+    def _write_entries_locked(self, entries: dict[str, dict[str, Any]]) -> None:
         if not self._guard.clear_to_save(self._path):
-            return
+            raise OSError(f"Cannot back up unreadable recipe store {self._path}")
         try:
             self._path.parent.mkdir(parents=True, exist_ok=True)
         except OSError as exc:
-            logger.warning(f"Cannot create recipe store dir {self._path.parent}: {exc}")
-            return
+            raise OSError(f"Cannot create recipe store dir {self._path.parent}: {exc}") from exc
         tmp = self._path.with_suffix(self._path.suffix + ".tmp")
         try:
             with open(tmp, "w", encoding="utf-8") as f:
                 json.dump(
-                    {**self._undecodable, **self._entries},
+                    {**self._undecodable, **entries},
                     f,
                     ensure_ascii=False,
                     indent=2,
                     sort_keys=True,
                 )
             os.replace(tmp, self._path)
-        except OSError as exc:
-            logger.warning(f"Recipe store write failed ({self._path}): {exc}")
+        except (OSError, TypeError, ValueError, RuntimeError):
             try:
-                if tmp.exists():
-                    tmp.unlink()
+                tmp.unlink(missing_ok=True)
             except OSError:
-                pass
+                logger.warning("Cannot remove incomplete recipe store %s", tmp, exc_info=True)
+            raise
+        for identity in self._undecodable.keys() & entries.keys():
+            del self._undecodable[identity]

@@ -134,6 +134,7 @@ Los wheels de PyPI y el programa para Windows incluyen núcleos compilados que a
 ![La pestaña Modify con la exposición, el contraste y la saturación ajustados](../Description/Images/en/modify.webp)
 
 - La exposición, el balance de blancos, las regiones tonales, la curva tonal, las LUT `.cube`, el tono dividido, las máscaras locales y las capas se guardan como una receta de la foto, así que puedes cambiarlos o restablecerlos en cualquier momento
+- Aplica un ajuste preestablecido a la selección y guarda el lote de una vez, o combina solo los ajustes activos
 - El pincel corrector, el sello de clonar, la corrección de lente, la reducción de ruido, la fusión HDR, las panorámicas y el apilado de foco guardan un archivo nuevo
 - **Overwrite original** pregunta antes, y **File > Restore Overwritten Files…** recupera la versión anterior
 

@@ -21,13 +21,15 @@ import logging
 import os
 import sys
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from Imervue.image.recipe import Recipe, file_identity
+from Imervue.image.recipe import Recipe, file_identities, file_identity
+from Imervue.image.recipe_diff import copy_active_adjustments
 from Imervue.image.recipe_file_identity import observed_file_identities
-from Imervue.image.recipe_store_identity import RecipeStoreIdentityMixin
+from Imervue.image.recipe_store_identity import RecipeStoreIdentityMixin, _migrate_entry
 from Imervue.image.recipe_store_persistence import (
     _RECIPE_DECODE_ERRORS,
     RecipeStorePersistenceMixin,
@@ -45,6 +47,21 @@ def _default_store_path() -> Path:
         base = Path(os.environ.get("LOCALAPPDATA", str(Path.home())))
         return base / "Imervue" / "recipes" / _STORE_FILENAME
     return Path.home() / ".config" / "imervue" / "recipes" / _STORE_FILENAME
+
+
+def _set_master(
+    entries: dict[str, dict[str, Any]], identity: str, recipe: Recipe, last_path: str,
+) -> bool:
+    variants = entries.get(identity, {}).get("variants") or {}
+    reset = recipe.is_identity()
+    if reset and not variants:
+        return entries.pop(identity, None) is not None
+    entries[identity] = {
+        "recipe": (Recipe() if reset else recipe.normalized()).to_dict(),
+        "last_path": last_path,
+        "variants": variants,
+    }
+    return True
 
 
 class RecipeStore(
@@ -65,6 +82,7 @@ class RecipeStore(
     def __init__(self, store_path: Path | None = None):
         self._path = Path(store_path) if store_path is not None else _default_store_path()
         self._lock = threading.RLock()
+        self._rekey_revision = 0
         # identity -> {"recipe": {...}, "last_path": str}
         # "last_path" is informational — helps humans poke at the file.
         self._entries: dict[str, dict[str, Any]] = {}
@@ -93,7 +111,7 @@ class RecipeStore(
             if entry is None:
                 return None
             try:
-                return Recipe.from_dict(entry["recipe"])
+                return Recipe.from_stored_dict(entry["recipe"])
             except _RECIPE_DECODE_ERRORS:
                 logger.debug("Recipe store entry for %s failed to decode", identity,
                              exc_info=True)
@@ -104,30 +122,8 @@ class RecipeStore(
             return
         self._ensure_loaded()
         with self._lock:
-            if recipe.is_identity():
-                # No-op recipe — drop only the active recipe, but keep any
-                # saved variants so the user can still swap back to them.
-                existing = self._entries.get(identity)
-                variants = (existing or {}).get("variants") or {}
-                if not variants:
-                    if identity in self._entries:
-                        del self._entries[identity]
-                        self._save_locked()
-                    return
-                self._entries[identity] = {
-                    "recipe": Recipe().to_dict(),
-                    "last_path": last_path,
-                    "variants": variants,
-                }
+            if _set_master(self._entries, identity, recipe, last_path):
                 self._save_locked()
-                return
-            existing = self._entries.get(identity) or {}
-            self._entries[identity] = {
-                "recipe": recipe.normalized().to_dict(),
-                "last_path": last_path,
-                "variants": existing.get("variants") or {},
-            }
-            self._save_locked()
 
     def delete(self, identity: str) -> None:
         if not identity:
@@ -155,6 +151,58 @@ class RecipeStore(
         if not identity:
             return
         self.set(identity, recipe, last_path=str(path))
+
+    def apply_preset(
+        self, paths: Iterable[str | Path], recipe: Recipe, *, merge: bool = False,
+    ) -> list[str]:
+        """Apply a preset atomically and return the accepted paths in selection order."""
+        try:
+            snapshot = deepcopy(recipe)
+            selection = list(map(str, paths))
+            if not selection:
+                return []
+            for _ in range(2):
+                with self._lock:
+                    revision = self._rekey_revision
+                targets = []
+                for path in selection:
+                    identity, legacy = file_identities(path)
+                    if identity:
+                        targets.append((path, identity, legacy))
+                with self._lock:
+                    if revision != self._rekey_revision:
+                        continue
+                    if not targets:
+                        return []
+                    self._ensure_loaded()
+                    return self._apply_preset_locked(targets, snapshot, merge)
+        except (TypeError, IndexError) as exc:
+            raise ValueError(f"Invalid recipe data: {exc}") from exc
+        raise RuntimeError("Photos changed while applying the preset. Please try again.")
+
+    def _apply_preset_locked(
+        self, targets: list[tuple[str, str, str]], recipe: Recipe, merge: bool,
+    ) -> list[str]:
+        staged = self._entries.copy()
+        accepted = []
+        changed = False
+        for path, identity, legacy in targets:
+            if identity not in staged and (
+                identity in self._undecodable or legacy in self._undecodable
+            ):
+                continue
+            _migrate_entry(staged, identity, legacy)
+            updated = recipe
+            if merge:
+                entry = staged.get(identity)
+                current = Recipe.from_dict(entry["recipe"]) if entry else Recipe()
+                updated = copy_active_adjustments(current, recipe)
+            changed |= _set_master(staged, identity, updated, path)
+            accepted.append(path)
+        if changed:
+            self._write_entries_locked(staged)
+            self._entries = staged
+        return accepted
 
     def delete_for_path(self, path: str) -> None:
         identity = self.identity_for(path)

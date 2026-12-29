@@ -37,7 +37,7 @@ class RecipeStoreVariantsMixin:
             if not isinstance(data, dict):
                 return None
             try:
-                return Recipe.from_dict(data)
+                return Recipe.from_stored_dict(data)
             except _RECIPE_DECODE_ERRORS:
                 logger.debug("Variant %r of %s failed to decode", name, identity,
                              exc_info=True)

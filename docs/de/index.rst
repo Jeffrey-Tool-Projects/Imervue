@@ -3447,9 +3447,11 @@ Develop (Non-Destructive) — nicht-destruktives Entwickeln
      - Zeigt das aktuelle Bild ohne und mit seinem Entwicklungsrezept in einer Ansicht, geteilt
        durch eine verschiebbare Trennlinie.
    * - ``Develop Presets…``
-     - Speichert das Rezept des aktuellen Bildes als benanntes Preset und wendet es dann auf das
-       aktuelle Bild oder die Auswahl an oder übernimmt nur seine aktiven Anpassungen in deren
-       eigene Rezepte.
+     - Speichere die Einstellungen des aktuellen Fotos als Vorgabe. Wende die ganze Vorgabe auf
+       ein Foto oder die Auswahl an oder übernimm nur ihre aktiven Einstellungen. Übernimmst du
+       etwa nur die Belichtung, bleibt der Bildausschnitt jedes Fotos erhalten. Imervue
+       überspringt unlesbare Fotos und speichert die Änderungen in einem Schritt. Schlägt das
+       Speichern fehl, bleiben Einstellungen und Auswahl für einen neuen Versuch erhalten.
    * - ``Tone Curve``
      - Bearbeitet eine RGB-Master-Kurve sowie getrennte Rot-, Grün- und Blaukurven über einem
        Histogramm (Klicken fügt einen Punkt hinzu, Ziehen verschiebt ihn, Rechtsklick entfernt

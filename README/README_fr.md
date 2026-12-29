@@ -134,6 +134,7 @@ Vous ne trouvez pas une commande ? `Ctrl+Shift+P` ouvre la palette de commandes,
 ![L'onglet Modify avec l'exposition, le contraste et la saturation réglés](../Description/Images/en/modify.webp)
 
 - L'exposition, la balance des blancs, les plages tonales, la courbe tonale, les LUT `.cube`, le virage partiel, les masques locaux et les calques sont conservés sous forme de recette pour la photo : vous pouvez les modifier ou les réinitialiser à tout moment
+- Appliquez un préréglage à la sélection en un seul enregistrement ou fusionnez uniquement ses réglages actifs
 - La correction, le tampon de duplication, la correction d'objectif, la réduction du bruit, la fusion HDR, le panorama et l'empilement de focus enregistrent un nouveau fichier
 - **Overwrite original** demande d'abord confirmation, et **File > Restore Overwritten Files…** ramène la version antérieure
 

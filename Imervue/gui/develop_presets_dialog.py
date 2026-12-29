@@ -131,29 +131,36 @@ class DevelopPresetsDialog(QDialog):
 
     def _apply_current(self) -> None:
         path = self._current_path()
-        recipe = self._selected_recipe()
-        if path is None or recipe is None:
-            return
-        apply_recipe_to_paths(recipe, [path], recipe_store)
-        self._reload_current()
+        if path is not None:
+            self._apply([path])
 
     def _apply_selection(self) -> None:
-        recipe = self._selected_recipe()
-        if recipe is None:
-            return
-        count = apply_recipe_to_paths(recipe, self._target_paths(), recipe_store)
-        self._reload_current()
-        QMessageBox.information(
-            self, _DIALOG_TITLE, f"Applied to {count} image(s).")
+        self._apply(report="Applied to {count} image(s).")
 
     def _merge_selection(self) -> None:
+        self._apply(merge=True, report="Merged adjustments into {count} image(s).")
+
+    def _apply(
+        self, paths: list[str] | None = None, *, merge: bool = False, report: str = "",
+    ) -> None:
         recipe = self._selected_recipe()
         if recipe is None:
             return
-        count = merge_recipe_into_paths(recipe, self._target_paths(), recipe_store)
-        self._reload_current()
-        QMessageBox.information(
-            self, _DIALOG_TITLE, f"Merged adjustments into {count} image(s).")
+        apply = merge_recipe_into_paths if merge else apply_recipe_to_paths
+        try:
+            if paths is None:
+                paths = self._target_paths()
+            count = apply(recipe, paths, recipe_store)
+        except (OSError, ValueError, RuntimeError) as exc:
+            logger.exception("Could not apply develop preset")
+            message = language_wrapper.language_word_dict.get(
+                "annotation_save_failed", "Save failed")
+            QMessageBox.warning(self, _DIALOG_TITLE, f"{message}\n{exc}")
+            return
+        if count:
+            self._reload_current()
+        if report:
+            QMessageBox.information(self, _DIALOG_TITLE, report.format(count=count))
 
     def _selected_recipe(self) -> Recipe | None:
         name = self._selected_name()

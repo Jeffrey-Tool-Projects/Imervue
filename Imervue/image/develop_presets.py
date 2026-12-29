@@ -9,8 +9,11 @@ unit-testable without any UI.
 from __future__ import annotations
 
 from collections.abc import Iterable
+from copy import deepcopy
 
 from Imervue.image.recipe import Recipe
+from Imervue.image.recipe_diff import copy_active_adjustments
+from Imervue.image.recipe_store import RecipeStore
 
 PRESETS_KEY = "develop_presets"
 
@@ -52,7 +55,7 @@ class DevelopPresetStore:
         if not isinstance(data, dict):
             return None
         try:
-            return Recipe.from_dict(data)
+            return Recipe.from_stored_dict(data)
         except (TypeError, ValueError, KeyError):
             return None
 
@@ -70,18 +73,24 @@ class DevelopPresetStore:
         return True
 
 
-def apply_recipe_to_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
-    """Write *recipe* to every path through *store*; returns the count applied.
+def _write_preset(recipe: Recipe, paths: Iterable[str], store, *, merge: bool) -> list[str]:
+    if type(store) is RecipeStore:
+        return store.apply_preset(paths, recipe, merge=merge)
 
-    Each path gets an independent clone (a ``to_dict`` round-trip) so a later
-    per-image edit can never bleed across the images that shared the preset.
-    """
-    payload = recipe.to_dict()
-    count = 0
-    for path in paths:
-        store.set_for_path(str(path), Recipe.from_dict(payload))
-        count += 1
-    return count
+    snapshot = deepcopy(recipe)
+    accepted = []
+    for path in map(str, paths):
+        updated = snapshot
+        if merge:
+            updated = copy_active_adjustments(store.get_for_path(path) or Recipe(), snapshot)
+        store.set_for_path(path, deepcopy(updated))
+        accepted.append(path)
+    return accepted
+
+
+def apply_recipe_to_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
+    """Replace each recipe independently and return the number of accepted paths."""
+    return len(_write_preset(recipe, paths, store, merge=False))
 
 
 def merge_recipe_into_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
@@ -92,11 +101,4 @@ def merge_recipe_into_paths(recipe: Recipe, paths: Iterable[str], store) -> int:
     its default) and copies over just the fields the preset sets away from
     default, via :func:`recipe_diff.copy_active_adjustments`. Returns the count.
     """
-    from Imervue.image.recipe_diff import copy_active_adjustments
-    count = 0
-    for path in paths:
-        key = str(path)
-        existing = store.get_for_path(key) or Recipe()
-        store.set_for_path(key, copy_active_adjustments(existing, recipe))
-        count += 1
-    return count
+    return len(_write_preset(recipe, paths, store, merge=True))

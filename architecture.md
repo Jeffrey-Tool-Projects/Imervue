@@ -404,7 +404,8 @@ folder-icon queries before enumeration to reduce competing disk work.
    another Imervue runs (no `--new-window`) hands its paths to it over a per-user local socket and exits.
 2. **Browse and view** — `open_path()` (`gpu_image_view/images/image_loader.py`) →
    `FolderScanWorker` + `gpu_image_view/tile_loader.py` fill the tile wall → selecting an image
-   starts `LoadDeepZoomWorker` with the stored recipe (`recipe_store.get_for_path()`) →
+   starts `LoadDeepZoomWorker`, which reads the recipe and source version together
+   (`recipe_store.get_for_decode()`) before reserving decode memory →
    `GPUImageView` renders deep zoom; plugins receive `on_folder_opened` / `on_image_loaded`.
    The wall shares `TileViewport` candidates across drawing, decoding and texture admission.
    `ThumbnailQueue` admits only current viewport/buffer and explicit jobs within pool slots,
@@ -489,6 +490,16 @@ folder-icon queries before enumeration to reduce competing disk work.
    A hit requires the same size, modification time and file ID, including agreement
    on whether the ID is available. On a miss the store checks the open file against
    the initial observation before sampling it. File reads run outside the cache lock.
+   For a preset batch, the store snapshots the preset and ordered paths, then reads
+   the current and legacy keys outside the lock. If a rewrite calls `rekey` during
+   sampling, the store retries once. A second conflict stops the batch before saving.
+   Under the lock, the store stages master recipes and key migrations on a shallow
+   copy, leaving named variants untouched. A single JSON file replacement makes
+   the batch visible to later readers. A failed save leaves the previous recipes
+   in memory and the selection available for retry.
+   The store returns independent copies of curves, layers and nested settings,
+   including values from newer releases. Editing a working copy cannot change a
+   stored recipe, a named preset or a virtual copy through a shared list.
    Modify preview: a per-panel latest-generation scheduler coalesces requests, renders reduced
    then full pixels on the global pool, and installs prepared QImages through queued UI signals.
    Geometry stays full-size; saves/destructive effects resolve canonical pixels first. Jobs own

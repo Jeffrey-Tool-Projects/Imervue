@@ -3341,8 +3341,12 @@ Revelação Não Destrutiva (Develop)
      - Mostra a imagem atual sem e com a receita de revelação em uma única visualização, dividida por um
        divisor arrastável.
    * - ``Develop Presets…``
-     - Salva a receita da imagem atual como uma predefinição nomeada e depois a aplica à imagem atual ou
-       à seleção, ou mescla apenas os ajustes ativos dela nas receitas de cada uma.
+     - Salve os ajustes da foto atual como uma predefinição com nome. Você pode aplicar a
+       predefinição completa a uma foto ou à seleção ou combinar apenas os ajustes ativos. Por
+       exemplo, ao combinar uma predefinição que altera só a exposição, cada foto mantém seu
+       recorte. O Imervue pula as fotos que não consegue ler e salva o lote de uma vez. Se houver
+       falha ao salvar, os ajustes anteriores e a seleção ficam preservados para que você possa
+       tentar novamente.
    * - ``Tone Curve``
      - Edita uma curva RGB mestra e curvas separadas de vermelho, verde e azul sobre um histograma
        (clique para adicionar, arraste para mover, clique com o botão direito para remover um ponto);

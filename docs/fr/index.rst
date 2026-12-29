@@ -3420,9 +3420,12 @@ Sous-menu Develop (Non-Destructive)
      - Affiche l'image courante sans et avec sa recette de développement dans une seule vue,
        séparées par un séparateur déplaçable.
    * - ``Develop Presets…``
-     - Enregistre la recette de l'image courante comme préréglage nommé, puis l'applique à
-       l'image courante ou à la sélection, ou fusionne uniquement ses ajustements actifs dans
-       leurs propres recettes.
+     - Enregistrez les réglages de la photo actuelle sous un nom. Vous pouvez appliquer le
+       préréglage complet à une photo ou à la sélection, ou fusionner uniquement ses réglages
+       actifs. Par exemple, la fusion d’un préréglage qui agit uniquement sur l’exposition
+       préserve le recadrage de chaque photo. Imervue ignore les photos illisibles et enregistre
+       le lot en une seule fois. En cas d’échec, vos réglages et votre sélection sont conservés
+       pour une nouvelle tentative.
    * - ``Tone Curve``
      - Modifie une courbe RGB principale et des courbes rouge, verte et bleue séparées sur un
        histogramme (cliquez pour ajouter un point, faites-le glisser pour le déplacer, clic droit

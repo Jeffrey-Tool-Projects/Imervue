@@ -3281,8 +3281,11 @@ Develop (Non-Destructive)
      - Shows the current image without and with its develop recipe in one view, split by a draggable
        divider.
    * - ``Develop Presets…``
-     - Saves the current image's recipe as a named preset, then applies it to the current image or
-       the selection, or merges only its active adjustments into their own recipes.
+     - Save the current photo’s settings as a named preset. Apply the whole preset to a photo or
+       selection, or merge only its active adjustments. For example, merging an exposure-only
+       preset preserves each photo’s crop. Imervue saves the batch once and skips photos it
+       cannot read. If the save fails, your previous settings and selection stay in place so you
+       can try again.
    * - ``Tone Curve``
      - Edits a master RGB curve and separate red, green and blue curves over a histogram (click to
        add, drag to move, right-click to remove a point); stored in the recipe.

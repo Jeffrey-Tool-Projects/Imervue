@@ -1,15 +1,23 @@
 """Tests for the develop-preset store and batch recipe sync."""
 from __future__ import annotations
 
+import json
+import os
+import shutil
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
 import pytest
 
+from Imervue.image import recipe_store as store_module
 from Imervue.image.develop_presets import (
     PRESETS_KEY,
     DevelopPresetStore,
     apply_recipe_to_paths,
     merge_recipe_into_paths,
 )
-from Imervue.image.recipe import Recipe
+from Imervue.image.recipe import Recipe, file_identities
+from Imervue.image.recipe_store import RecipeStore
 
 
 class _FakeStore:
@@ -143,3 +151,283 @@ class TestMergeRecipeIntoPaths:
     def test_empty_paths_merges_nothing(self):
         store = _DictStore()
         assert merge_recipe_into_paths(Recipe(exposure=1.0), [], store) == 0
+
+
+@pytest.fixture
+def photos(tmp_path):
+    first, second, alias = (tmp_path / name for name in ("z.bmp", "a.bmp", "副本.bmp"))
+    first.write_bytes(bytes(4096) + b"1")
+    second.write_bytes(bytes(4096) + b"2")
+    alias.write_bytes(first.read_bytes())
+    return first, second, alias
+
+
+@pytest.fixture(params=[apply_recipe_to_paths, merge_recipe_into_paths])
+def batch(request):
+    return request.param
+
+
+@pytest.fixture
+def store(tmp_path):
+    return RecipeStore(tmp_path / "recipes.json")
+
+
+def test_editing_loaded_presets_masters_and_variants_does_not_leak_into_a_save(photos, store, batch):
+    first, second, _ = photos
+    original = Recipe(exposure=.5, extra={"layers": [{"opacity": .5}]})
+    presets = DevelopPresetStore({})
+    presets.save("warm", original)
+    batch(original, [first], store)
+    store.save_variant_for_path(second, "warm", original)
+    for loaded in (presets.get("warm"), store.get_for_path(first),
+                   store.get_variant_for_path(second, "warm")):
+        loaded.extra["layers"][0]["opacity"] = 0
+        loaded.tone_curve_b.append((.1, .2))
+    store.set("unrelated", Recipe(contrast=.2))
+    reopened = RecipeStore(store.path)
+    assert presets.get("warm") == original
+    assert reopened.get_for_path(first) == original
+    assert reopened.get_variant_for_path(second, "warm") == original
+
+
+def test_custom_store_edits_are_independent_of_siblings_and_preset(batch):
+    store = _DictStore()
+    preset = Recipe(tone_curve_rgb=[(.1, .2)], extra={"levels": {"enabled": True}})
+    assert batch(preset, ["first", "second"], store) == 2
+    edited = store.get_for_path("first")
+    edited.tone_curve_rgb.clear()
+    edited.extra["levels"]["enabled"] = False
+    for other in (preset, store.get_for_path("second")):
+        assert other.extra["levels"]["enabled"] is True
+        assert other.tone_curve_rgb == [(.1, .2)]
+
+
+def test_recipe_store_subclass_keeps_its_virtual_paths(batch, tmp_path):
+    saved = {}
+
+    class VirtualStore(RecipeStore):
+        def get_for_path(self, path):
+            return Recipe(contrast=.2)
+
+        def set_for_path(self, path, recipe):
+            saved[path] = recipe
+
+    store = VirtualStore(tmp_path / "unused.json")
+    path = str(tmp_path / "virtual.png")
+    assert batch(Recipe(exposure=1), [path], store) == 1
+    contrast = .2 if batch is merge_recipe_into_paths else 0
+    assert saved == {path: Recipe(exposure=1, contrast=contrast)}
+    assert not store.path.exists()
+
+
+@pytest.mark.parametrize("native", [True, False])
+def test_preset_is_captured_before_consuming_the_selection(batch, store, photos, native):
+    target = store if native else _DictStore()
+    first, second = map(str, photos[:2])
+    preset = Recipe(exposure=1, extra={"levels": {"enabled": True}})
+
+    def paths():
+        yield first
+        preset.exposure = 0
+        preset.extra["levels"]["enabled"] = False
+        yield second
+
+    assert batch(preset, paths(), target) == 2
+    expected = Recipe(exposure=1, extra={"levels": {"enabled": True}})
+    assert target.get_for_path(first) == target.get_for_path(second) == expected
+
+
+def test_batch_samples_in_order_once_and_publishes_once(store, photos, monkeypatch, batch):
+    first, second, alias = photos
+    key, old = file_identities(first)
+    second_key, second_old = file_identities(second)
+    assert old == second_old and key != second_key
+    store.set(old, Recipe(contrast=.4))
+    store.save_variant(old, "draft", Recipe(brightness=.2))
+    paths = [first, second, first, alias]
+    reads, writes = [], []
+    stat, replace = Path.stat, os.replace
+
+    def record_stat(path, *args, **kwargs):
+        if path in paths:
+            reads.append(path)
+        return stat(path, *args, **kwargs)
+
+    def publish(src, dst):
+        writes.append(dst)
+        replace(src, dst)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "stat", record_stat)
+        patch.setattr(os, "replace", publish)
+        assert batch(Recipe(exposure=.5), iter(paths), store) == len(paths)
+    assert reads == paths
+    assert writes == [store.path]
+    saved = json.loads(store.path.read_text(encoding="utf-8"))
+    assert old not in saved and saved[key]["last_path"] == str(alias)
+    reopened = RecipeStore(store.path)
+    assert reopened.get_variant(key, "draft") == Recipe(brightness=.2)
+    assert reopened.get(key).contrast == (.4 if batch is merge_recipe_into_paths else 0)
+    assert reopened.get_for_path(second) == Recipe(exposure=.5)
+
+
+def test_batch_skips_unreadable_entries_and_missing_photos(tmp_path, photos, batch, store):
+    first, second, _ = photos
+    key, _ = file_identities(first)
+    unknown = {"future": [1, 2]}
+    store.path.write_text(json.dumps({key: unknown}), encoding="utf-8")
+    assert batch(Recipe(exposure=.5), [first, tmp_path / "missing", second], store) == 1
+    assert json.loads(store.path.read_text(encoding="utf-8"))[key] == unknown
+    assert store.get_for_path(second) == Recipe(exposure=.5)
+
+
+def test_reset_after_a_deliberate_replacement_does_not_restore_unknown_data(store, photos):
+    first = photos[0]
+    key, _ = file_identities(first)
+    store.path.write_text(json.dumps({key: {"future": 5}}), encoding="utf-8")
+    store.set_for_path(first, Recipe(exposure=.5))
+    assert RecipeStore(store.path).get(key) == Recipe(exposure=.5)
+    assert store.apply_preset([first], Recipe()) == [str(first)]
+    assert key not in json.loads(store.path.read_text(encoding="utf-8"))
+    assert store.apply_preset([first], Recipe(exposure=.25)) == [str(first)]
+
+
+def test_batch_rejects_a_non_json_preset_without_partial_output(store, photos, batch):
+    invalid = Recipe(exposure=.5, extra={"invalid": object()})
+    with pytest.raises(ValueError, match="serializable"):
+        batch(invalid, photos, store)
+    assert len(store) == 0 and not store.path.exists()
+    assert not store.path.with_suffix(".json.tmp").exists()
+
+
+def test_batch_reset_writes_only_when_needed_and_keeps_variants(store, photos):
+    first, second, _ = photos
+    assert apply_recipe_to_paths(Recipe(), photos, store) == 3
+    assert not store.path.exists()
+    store.set_for_path(first, Recipe(exposure=.5))
+    store.set_for_path(second, Recipe(exposure=.5))
+    store.save_variant_for_path(second, "draft", Recipe(contrast=.2))
+    assert apply_recipe_to_paths(Recipe(), photos, store) == 3
+    reopened = RecipeStore(store.path)
+    assert reopened.get_for_path(first) is None
+    assert reopened.get_for_path(second) == Recipe()
+    assert reopened.get_variant_for_path(second, "draft") == Recipe(contrast=.2)
+
+
+def test_merge_uses_the_latest_master_after_collecting_the_selection(store, photos):
+    first, second, _ = photos
+
+    def paths():
+        yield first
+        store.set_for_path(first, Recipe(contrast=.5))
+        yield second
+
+    assert merge_recipe_into_paths(Recipe(exposure=.5), paths(), store) == 2
+    assert store.get_for_path(first) == Recipe(exposure=.5, contrast=.5)
+
+
+def _rewrite_photo(store, photo):
+    old, _ = file_identities(photo)
+    photo.write_bytes(photo.read_bytes() + b"!")
+    store.rekey(old, file_identities(photo)[0])
+    return old
+
+
+def test_collecting_the_selection_can_rekey_an_earlier_photo(store, photos, monkeypatch):
+    first, second, _ = photos
+    store.set_for_path(first, Recipe(contrast=.4))
+    old, _ = file_identities(first)
+    reads = []
+
+    def paths():
+        yield first
+        _rewrite_photo(store, first)
+        yield second
+
+    def sample(path):
+        reads.append(path)
+        return file_identities(path)
+
+    monkeypatch.setattr(store_module, "file_identities", sample)
+    assert merge_recipe_into_paths(Recipe(exposure=.5), paths(), store) == 2
+    assert store.get(old) is None
+    assert store.get_for_path(first) == Recipe(contrast=.4, exposure=.5)
+    assert reads == [str(first), str(second)]
+
+
+@pytest.mark.parametrize(("changes", "seeded"), [(1, False), (1, True), (2, True)])
+def test_rekey_during_sampling_retries_once_then_aborts(store, photos, monkeypatch, changes, seeded):
+    first, second, _ = photos
+    paths = [str(first), str(second)]
+    if seeded:
+        store.set_for_path(first, Recipe(contrast=.4))
+    reads, obsolete = [], []
+
+    def sample(path):
+        reads.append(path)
+        keys = file_identities(path)
+        if path == str(second) and len(obsolete) < changes:
+            obsolete.append(pool.submit(_rewrite_photo, store, first).result(timeout=5))
+        return keys
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        monkeypatch.setattr(store_module, "file_identities", sample)
+        if changes == 1:
+            assert merge_recipe_into_paths(Recipe(exposure=.5), iter(paths), store) == 2
+        else:
+            with pytest.raises(RuntimeError, match="changed"):
+                merge_recipe_into_paths(Recipe(exposure=.5), iter(paths), store)
+    assert reads == paths * 2
+    for view in (store, RecipeStore(store.path)):
+        assert all(view.get(key) is None for key in obsolete)
+        assert view.get_for_path(first) == Recipe(
+            contrast=.4 if seeded else 0, exposure=.5 if changes == 1 else 0)
+        assert view.get_for_path(second) == (Recipe(exposure=.5) if changes == 1 else None)
+
+
+@pytest.mark.parametrize("failure", ["input", "encode", "replace"])
+def test_failed_batch_does_not_leak_edits_or_migrations(store, photos, batch, monkeypatch, failure):
+    first, second, _ = photos
+    key, old = file_identities(first)
+    store.set(old, Recipe(contrast=.4))
+    before = store.path.read_bytes()
+
+    def paths():
+        yield first
+        if failure == "input":
+            raise RuntimeError("failed input")
+        yield second
+
+    def refuse(*args, **kwargs):
+        if failure == "encode":
+            raise ValueError("failed encoding")
+        raise PermissionError("failed replace")
+
+    with monkeypatch.context() as patch:
+        if failure == "encode":
+            patch.setattr(json, "dump", refuse)
+        elif failure == "replace":
+            patch.setattr(os, "replace", refuse)
+        with pytest.raises((OSError, ValueError, RuntimeError), match="failed"):
+            batch(Recipe(exposure=.5), paths(), store)
+    assert store.path.read_bytes() == before
+    assert not store.path.with_suffix(".json.tmp").exists()
+    assert store.get(key) is None and store.get(old) == Recipe(contrast=.4)
+    store.set("unrelated", Recipe(brightness=.2))
+    assert RecipeStore(store.path).get(key) is None
+
+
+def test_failed_backup_prevents_a_batch_and_can_be_retried(tmp_path, photos, monkeypatch, store):
+    store.path.write_bytes(b"{broken")
+
+    def refuse(*_args):
+        raise PermissionError("locked")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(shutil, "copy2", refuse)
+        with pytest.raises(OSError):
+            apply_recipe_to_paths(Recipe(contrast=.5), photos, store)
+    assert len(store) == 0 and store.path.read_bytes() == b"{broken"
+    assert apply_recipe_to_paths(Recipe(exposure=.5), photos, store) == 3
+    backup, = tmp_path.glob("*.unreadable-*")
+    assert backup.read_bytes() == b"{broken"

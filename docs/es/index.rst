@@ -3379,9 +3379,12 @@ Revelado no destructivo (Develop, Non-Destructive)
      - Muestra la imagen actual sin y con su receta de revelado en una sola vista, dividida por un
        separador arrastrable.
    * - ``Develop Presets…``
-     - Guarda la receta de la imagen actual como un predefinido con nombre y luego lo aplica a la
-       imagen actual o a la selección, o fusiona solo sus ajustes activos en las recetas de cada
-       una.
+     - Guarda los ajustes de la foto actual con un nombre. Puedes aplicar el ajuste
+       preestablecido completo a una foto o a la selección, o combinar solo sus ajustes activos.
+       Por ejemplo, si combinas un ajuste que solo cambia la exposición, cada foto conserva su
+       recorte. Imervue omite las fotos que no puede leer y guarda el lote de una vez. Si no se
+       puede guardar, se mantienen los ajustes anteriores y la selección para que puedas volver a
+       intentarlo.
    * - ``Tone Curve``
      - Edita una curva RGB maestra y curvas roja, verde y azul independientes sobre un histograma
        (clic para añadir, arrastrar para mover, clic derecho para quitar un punto); guardado en la
