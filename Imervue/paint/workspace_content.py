@@ -13,6 +13,8 @@ from __future__ import annotations
 import numpy as np
 
 from Imervue.multi_language.language_wrapper import language_wrapper
+from Imervue.paint.pixel_target import DrawTarget
+from Imervue.paint.pixel_target_notice import place_drawing
 from Imervue.paint.workspace_history import commit_document_edit
 from Imervue.paint.workspace_materials import MaterialDropMixin
 from Imervue.paint.workspace_quick_mask import QuickMaskMixin
@@ -83,10 +85,11 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         if frame is None:
             return
         document = self._canvas.document()
-        layer = document.active_layer()
-        if layer is None or layer.image.shape != frame.image.shape:
+        target = DrawTarget(document)
+        if target.image is None or target.image.shape != frame.image.shape:
             return
-        np.copyto(layer.image, frame.image)
+        np.copyto(target.image, frame.image)
+        place_drawing(self, target)
         document.invalidate_composite()
         self._canvas.update()
         self._refresh_onion_skin_source()
@@ -178,12 +181,12 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         from Imervue.paint.auto_region_fill import auto_region_fill
 
         document = self._canvas.document()
-        target = document.active_layer()
-        if target is None:
+        target = DrawTarget(document)
+        if target.image is None:
             return
         ref_idx = document.reference_layer_index()
         line_art = (
-            target.image if ref_idx is None
+            document.active_layer().image if ref_idx is None
             else document.layer_at(ref_idx).image
         )
         if self._state.foreground is None:
@@ -195,6 +198,7 @@ class ContentOpsMixin(QuickMaskMixin, MaterialDropMixin, SecondaryViewMixin):
         )
         if result.is_empty:
             return
+        place_drawing(self, target)
         # One undo step, and the tab marked modified so closing asks first.
         commit_document_edit(self)
 

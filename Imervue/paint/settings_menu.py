@@ -137,11 +137,15 @@ class _SettingsMenuBridge:
         import numpy as np
 
         from Imervue.paint.liquify_dialog import LiquifyDialog
-        layer = self._workspace.canvas().document().active_layer()
+        from Imervue.paint.pixel_target import pixels_changed
+        from Imervue.paint.pixel_target_notice import layer_to_change
+        layer = layer_to_change(self._workspace, language_wrapper.language_word_dict.get(
+            "paint_settings_liquify", "Liquify Active Layer…"))
         if layer is None:
             return
         dialog = LiquifyDialog(layer.image, parent=self._workspace)
         if dialog.exec() == QDialog.DialogCode.Accepted:
             np.copyto(layer.image, dialog.working_image())
+            pixels_changed(layer)
             self._workspace.canvas().document().invalidate_composite()
             self._workspace.canvas().update()

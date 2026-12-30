@@ -518,8 +518,11 @@ def _ask_params(  # pragma: no cover - Qt dialogs
 
 
 def _run_filter(workspace: PaintWorkspace, spec: FilterSpec) -> None:  # pragma: no cover - Qt UI
+    from Imervue.paint.pixel_target import pixels_changed
+    from Imervue.paint.pixel_target_notice import layer_to_change
     document = workspace.canvas().document()
-    layer = document.active_layer()
+    layer = layer_to_change(workspace, language_wrapper.language_word_dict.get(
+        spec.label_key, spec.label_fallback))
     if layer is None:
         return
     params = _ask_params(workspace, spec, layer.image)
@@ -536,6 +539,7 @@ def _run_filter(workspace: PaintWorkspace, spec: FilterSpec) -> None:  # pragma:
         )
         _notify_filter_failed(workspace, spec, exc)
         return
+    pixels_changed(layer)
     from Imervue.paint.workspace_history import commit_document_edit
     # One undo step, and the tab marked modified so closing asks first.
     commit_document_edit(workspace, language_wrapper.language_word_dict.get(

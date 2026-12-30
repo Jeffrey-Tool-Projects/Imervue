@@ -59,7 +59,7 @@ def resize_rgba(
         return arr.copy()
     pil = Image.fromarray(arr, mode="RGBA")
     resized = pil.resize((new_w, new_h), _FILTER_TO_PIL[resample])
-    return np.ascontiguousarray(np.asarray(resized, dtype=np.uint8))
+    return np.array(resized, dtype=np.uint8)      # a copy: Pillow's own buffer is read-only
 
 
 def resize_mask(
@@ -87,7 +87,7 @@ def resize_mask(
         return mask.copy()
     pil = Image.fromarray(mask, mode="L")
     resized = pil.resize((new_w, new_h), _FILTER_TO_PIL[resample])
-    return np.ascontiguousarray(np.asarray(resized, dtype=np.uint8))
+    return np.array(resized, dtype=np.uint8)      # a copy: Pillow's own buffer is read-only
 
 
 def resize_selection(

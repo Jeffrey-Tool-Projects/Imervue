@@ -7,6 +7,8 @@ composed into :class:`ContentOpsMixin` via :class:`QuickMaskMixin`.
 """
 from __future__ import annotations
 
+from Imervue.multi_language.language_wrapper import language_wrapper
+
 
 
 def _show_quick_mask_cursor(host, active: bool) -> None:
@@ -31,14 +33,17 @@ class QuickMaskMixin:
 
         Returns ``True`` if the mode was entered. Refuses gracefully
         when there's no active layer (the user has nothing to paint
-        on); the caller can ignore the return.
+        on) or it cannot hold the overlay, being a vector or an
+        adjustment layer; the caller can ignore the return.
         """
         if self.is_quick_mask_active():
             return False
+        from Imervue.paint.pixel_target_notice import layer_to_change
         from Imervue.paint.quick_mask import enter_mode
         canvas = self.canvas()
         document = canvas.document()
-        layer = document.active_layer()
+        layer = layer_to_change(self, language_wrapper.language_word_dict.get(
+            "paint_edit_quick_mask", "Quick Mask Mode"))
         if layer is None:
             return False
         layer_index = document._active_index   # noqa: SLF001

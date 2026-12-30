@@ -326,8 +326,7 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
     """Stroke the active document's selection on the active layer."""
     from Imervue.paint.stroke_selection import stroke_selection
     document = workspace.canvas().document()
-    layer = document.active_layer()
-    if layer is None:
+    if document.active_layer() is None:
         return False
     selection = document.selection()
     if selection is None:
@@ -340,14 +339,18 @@ def commit_stroke_selection(workspace, params: dict) -> bool:
     color = (fg[0], fg[1], fg[2], 255)
     width = int(params.get("width", 2))
     placement = str(params.get("placement", DEFAULT_PLACEMENT))
+    from Imervue.paint.pixel_target import DrawTarget
+    target = DrawTarget(document)
     try:
         ok = stroke_selection(
-            layer.image, selection, color,
+            target.image, selection, color,
             width=width, placement=placement,
         )
     except ValueError:
         return False
     if ok:
+        from Imervue.paint.pixel_target_notice import place_drawing
         from Imervue.paint.workspace_history import commit_document_edit
+        place_drawing(workspace, target)
         commit_document_edit(workspace, _stroke_selection_title().rstrip("…."))
     return ok
