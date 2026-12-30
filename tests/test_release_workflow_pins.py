@@ -138,6 +138,15 @@ def test_workflow_installs_nothing_beyond_requirements_and_build_tools():
     assert not extra, f"release.yml installs unexpected packages: {sorted(extra)}"
 
 
+def test_nuitka_builds_protect_context_timer_callbacks():
+    """Nuitka #4009 fixed premature release of QTimer.singleShot(ms, owner, method)."""
+    from packaging.version import Version
+    pin = _workflow_pins()["nuitka"]
+    assert Version(pin) >= Version("4.2.1")
+    guide = (_ROOT / "nuitka.md").read_text(encoding="utf-8")
+    assert any(f"nuitka=={pin}" in args for args in _install_commands(guide))
+
+
 def test_pinned_version_matches_when_requirements_also_pins_it():
     # A package requirements.txt pins (PySide6) must get the same version in
     # the workflow, or the EXE ships a different Qt than the wheel was tested
