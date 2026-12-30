@@ -42,6 +42,18 @@ Imervue ouvre rapidement les gros dossiers de photos en les affichant grâce à 
 
 Le projet est en développement actif et marqué Pre-Alpha sur PyPI.
 
+## Cinq exercices en GIF
+
+[Téléchargez les 18 paysages (ZIP, 10.4 MiB)](../Description/Examples/landscapes.zip). Décompressez l’archive et faites glisser le dossier dans Imervue. Pour le montage, enregistrez le [film de présentation (MP4)](../Description/Video/intro_en.mp4).
+
+| GIF avec interface en anglais | À vous de jouer |
+|---|---|
+| [Noter des photos](../Description/Images/en/rate.gif) | Sélectionnez `DSC_2101.jpg` et appuyez sur `5` pour lui donner cinq étoiles. Faites de même pour `DSC_2106.jpg`. Appuyez sur `P` pour marquer la photo à garder. |
+| [Retrouver les photos cinq étoiles](../Description/Images/en/filter.gif) | Appuyez sur `Ctrl+Shift+P` et recherchez `By Rating`. Choisissez ★★★★★ et appuyez sur `Enter`. Seules les deux photos notées cinq étoiles restent visibles. |
+| [Comparer avant et après](../Description/Images/en/develop.gif) | Ouvrez `DSC_2106.jpg` dans **Modify** et augmentez le contraste. Maintenez la touche `\` enfoncée pour voir les tons d’origine. Relâchez-la pour voir le résultat. |
+| [Peindre des fleurs](../Description/Images/en/paint.gif) | Ouvrez `DSC_2101.jpg` dans **Paint**. Sur un nouveau calque, tracez une branche sombre et ajoutez des fleurs par touches de rose. Masquez le calque pour retrouver le lac d’origine. |
+| [Découper une vidéo](../Description/Images/en/cut.gif) | Ouvrez le MP4 dans **Video Edit**. Appuyez sur `I` à `00:43` et sur `O` à `00:49`. Appuyez sur `A` pour ajouter le segment et sur `P` pour le prévisualiser. Exportez ces six secondes de dessin au format GIF. |
+
 ## Ce que contient la fenêtre
 
 | Onglet | Ce que vous y faites |

@@ -145,10 +145,10 @@ class ManualReviewDialog(_ManualReviewActionsMixin, QDialog):
         row = QHBoxLayout()
         self._mode_combo = QComboBox()
         for label, data in (
-            (self._lang.get("safety_review_mode_auto", "Auto"), MODE_AUTO),
-            (self._lang.get("safety_review_mode_real", "Real Photo"), MODE_REAL),
             (self._lang.get("safety_review_mode_anime", "Anime / Illustration"),
              MODE_ANIME),
+            (self._lang.get("safety_review_mode_auto", "Auto"), MODE_AUTO),
+            (self._lang.get("safety_review_mode_real", "Real Photo"), MODE_REAL),
         ):
             self._mode_combo.addItem(label, data)
         row.addWidget(self._mode_combo)

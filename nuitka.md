@@ -18,8 +18,10 @@ python -m venv .venv
 source .venv/bin/activate
 
 pip install -r requirements.txt
-pip install nuitka ordered-set zstandard
+pip install nuitka==4.2.2 ordered-set zstandard
 ```
+
+請使用與發版流程相同的 Nuitka 版本。4.1.3 可能提早釋放 `QTimer.singleShot(ms, owner, method)` 的回呼方法，導致執行檔在還原上次瀏覽的圖片時停止回應。[Nuitka 已在 4.2.1 修正此問題](https://github.com/Nuitka/Nuitka/issues/4009)。
 
 ### 1.2 Windows — C compiler
 

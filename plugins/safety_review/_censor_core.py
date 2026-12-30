@@ -46,7 +46,9 @@ _ANIME_COLOR_THRESHOLD = 1500
 _QUANTIZE_BITS = 3
 _QUANTIZE_LEVEL_BITS = 8 - _QUANTIZE_BITS
 
-_MERGE_GAP_FRAC = 0.4  # bridge boxes within 40% of the median box edge
+_MERGE_GAP_FRAC = 0.25       # bridge only tightly adjacent boxes (25% of median short edge)
+_BRIDGE_OVERLAP_FRAC = 0.35  # overlap slightly into each box edge so ellipses seal the seam
+_BRIDGE_MIN_OVERLAP = 2      # minimum px overlap on each side of the gap
 
 
 def _nudenet_corners(box) -> tuple[int, int, int, int]:
@@ -135,10 +137,11 @@ def _detect_image_mode(src: str) -> str:
 
 def _expand_box(x1, y1, x2, y2, padding: int, expand_pct: int,
                  *, iw: int, ih: int):
-    """Expand a bounding box by fixed padding AND/OR percentage of box size."""
+    """Adjust a bounding box by percentage of its size (positive expands,
+    negative shrinks) and/or additive fixed-pixel padding."""
     bw = x2 - x1
     bh = y2 - y1
-    # Percentage-based expansion (% of the box's own size)
+    # Percentage-based adjustment (% of the box's own size)
     if expand_pct > 0:
         ex = int(bw * expand_pct / 100)
         ey = int(bh * expand_pct / 100)
@@ -146,6 +149,12 @@ def _expand_box(x1, y1, x2, y2, padding: int, expand_pct: int,
         y1 -= ey
         x2 += ex
         y2 += ey
+    elif expand_pct < 0:
+        scale = max(0.1, 1.0 + expand_pct / 100.0)
+        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
+        hw = max(1.0, bw * scale / 2)
+        hh = max(1.0, bh * scale / 2)
+        x1, y1, x2, y2 = int(cx - hw), int(cy - hh), int(cx + hw), int(cy + hh)
     # Fixed-pixel padding (additive)
     if padding > 0:
         x1 -= padding
@@ -291,23 +300,32 @@ def _merge_gap(boxes) -> int:
     return int(median * _MERGE_GAP_FRAC)
 
 
-def _bridge_box(a, b):
-    """Minimal rectangle that covers the gap between two nearby boxes.
+def _seam_span(gap_lo: int, gap_hi: int, bound_lo: int, bound_hi: int) -> tuple[int, int]:
+    """Narrow span covering only the gap [gap_lo, gap_hi] plus a small overlap
+    into each neighbouring box so an inset ellipse seals the seam."""
+    pad = max(_BRIDGE_MIN_OVERLAP, int((gap_hi - gap_lo) * _BRIDGE_OVERLAP_FRAC))
+    return max(bound_lo, gap_lo - pad), min(bound_hi, gap_hi + pad)
 
-    For side-by-side boxes it spans the x-gap over only their overlapping y
-    band (and vice-versa), so the junction seam is covered without the empty
-    corners a full bounding-box union would add. Falls back to the bounding
-    box when the boxes don't share a band on either axis.
+
+def _bridge_box(a, b):
+    """Tight rectangle covering ONLY the gap seam between two nearby boxes.
+
+    For side-by-side boxes it spans only the narrow x-gap (plus a small seam
+    overlap into each box edge) over their overlapping y-band — and vice-versa
+    for stacked boxes. For diagonal neighbours it covers only the corner-to-
+    corner gap instead of the full bounding-box union, avoiding thighs/torso.
     """
     ux = (min(a[0], b[0]), max(a[2], b[2]))
     uy = (min(a[1], b[1]), max(a[3], b[3]))
     x_band = (max(a[0], b[0]), min(a[2], b[2]))
     y_band = (max(a[1], b[1]), min(a[3], b[3]))
-    if y_band[0] < y_band[1]:            # share a horizontal band → x-gap bridge
-        return (ux[0], y_band[0], ux[1], y_band[1])
-    if x_band[0] < x_band[1]:            # share a vertical band → y-gap bridge
-        return (x_band[0], uy[0], x_band[1], uy[1])
-    return (ux[0], uy[0], ux[1], uy[1])  # diagonal → bounding box
+    gx = _seam_span(min(a[2], b[2]), max(a[0], b[0]), ux[0], ux[1])
+    gy = _seam_span(min(a[3], b[3]), max(a[1], b[1]), uy[0], uy[1])
+    if y_band[0] < y_band[1]:            # share a horizontal band → narrow x-gap seam
+        return (gx[0], y_band[0], gx[1], y_band[1])
+    if x_band[0] < x_band[1]:            # share a vertical band → narrow y-gap seam
+        return (x_band[0], gy[0], x_band[1], gy[1])
+    return (gx[0], gy[0], gx[1], gy[1])  # diagonal → corner-to-corner gap only
 
 
 def _junction_bridges(boxes, gap: int):

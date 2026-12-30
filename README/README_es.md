@@ -42,6 +42,18 @@ Imervue abre con rapidez carpetas con muchas fotos porque las dibuja con la tarj
 
 El proyecto está en desarrollo activo y figura como Pre-Alpha en PyPI.
 
+## Cinco ejercicios con GIF
+
+[Descarga las 18 imágenes de paisajes (ZIP, 10.4 MiB)](../Description/Examples/landscapes.zip). Descomprime el archivo y arrastra la carpeta a Imervue. Para editar vídeo, guarda el [vídeo de presentación (MP4)](../Description/Video/intro_en.mp4).
+
+| GIF con interfaz en inglés | Cómo probarlo |
+|---|---|
+| [Puntuar fotos](../Description/Images/en/rate.gif) | Selecciona `DSC_2101.jpg` y pulsa `5` para darle cinco estrellas. Haz lo mismo con `DSC_2106.jpg`. Pulsa `P` para marcar la foto que quieres conservar. |
+| [Ver solo las de cinco estrellas](../Description/Images/en/filter.gif) | Pulsa `Ctrl+Shift+P` y busca `Por puntuación` (en inglés, `By Rating`). Elige ★★★★★ y pulsa `Enter`. Solo verás las dos fotos que acabas de puntuar. |
+| [Comparar el antes y el después](../Description/Images/en/develop.gif) | Abre `DSC_2106.jpg` en **Modify** y sube el contraste. Mantén pulsada la tecla `\` para ver los tonos originales y suéltala para ver el resultado. |
+| [Pintar flores](../Description/Images/en/paint.gif) | Abre `DSC_2101.jpg` en **Paint**. En una capa nueva, dibuja una rama oscura y añade flores con toques de rosa. Oculta la capa para volver a ver el lago original. |
+| [Recortar un vídeo](../Description/Images/en/cut.gif) | Abre el MP4 en **Video Edit**. Pulsa `I` en `00:43` y `O` en `00:49`. Pulsa `A` para añadir el segmento y `P` para previsualizarlo. Exporta como GIF los seis segundos en los que se pintan las flores. |
+
 ## Qué hay en la ventana
 
 | Pestaña | Qué haces ahí |

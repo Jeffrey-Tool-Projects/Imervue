@@ -127,6 +127,28 @@ Primeiros Passos
 5. Para exportar várias de uma vez, selecione-as na grade e clique com o botão direito >
    ``Batch Operations`` > ``Batch Export``.
 
+Cinco exercícios com GIFs
+^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:download:`Baixe as 18 imagens de paisagens (ZIP, 10.4 MiB) <../../Description/Examples/landscapes.zip>`. Descompacte o arquivo e arraste a pasta para o Imervue. Para editar o vídeo, salve o `vídeo de apresentação (MP4) <../_static/intro_en.mp4>`__.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF com interface em inglês
+     - Como praticar
+   * - :download:`Avaliar fotos <../../Description/Images/en/rate.gif>`
+     - Selecione ``DSC_2101.jpg`` e pressione ``5`` para dar cinco estrelas. Faça o mesmo com ``DSC_2106.jpg``. Pressione ``P`` para marcar a foto que deseja manter.
+   * - :download:`Filtrar por cinco estrelas <../../Description/Images/en/filter.gif>`
+     - Pressione ``Ctrl+Shift+P`` e pesquise ``By Rating``. Escolha ★★★★★ e pressione ``Enter``. Só as duas fotos com cinco estrelas ficam visíveis.
+   * - :download:`Comparar antes e depois <../../Description/Images/en/develop.gif>`
+     - Abra ``DSC_2106.jpg`` em **Modify** e aumente o contraste. Segure ``\`` para ver os tons originais e solte a tecla para ver o resultado.
+   * - :download:`Pintar flores <../../Description/Images/en/paint.gif>`
+     - Abra ``DSC_2101.jpg`` em **Paint**. Em uma nova camada, desenhe um galho escuro e acrescente flores com pinceladas de rosa. Oculte a camada para ver a paisagem original do lago.
+   * - :download:`Recortar um vídeo <../../Description/Images/en/cut.gif>`
+     - Abra o MP4 em **Video Edit**. Pressione ``I`` em ``00:43`` e ``O`` em ``00:49``. Pressione ``A`` para adicionar o trecho e ``P`` para conferir a prévia. Exporte os seis segundos de pintura como GIF.
+
 A Janela Principal
 ^^^^^^^^^^^^^^^^^^
 

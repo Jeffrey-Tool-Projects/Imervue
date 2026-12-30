@@ -95,6 +95,28 @@ Puppet 與 Desktop Pet 使用 `Rigora <https://github.com/Jeffrey-Tool-Projects/
 4. 按 ``E`` 或開啟 **修改** 分頁，為圖片顯影或加上註解。只有選擇 **覆寫原檔** 時檔案才會改變；**另存副本…** 不會動到原檔。
 5. 要一次匯出多張圖片，先在縮圖牆上選取，再按右鍵 > ``批次操作`` > ``批次匯出``。
 
+跟著 GIF 做五個練習
+^^^^^^^^^^^^^^^^^^^
+
+:download:`下載 18 張風景圖（ZIP，10.4 MiB） <../../Description/Examples/landscapes.zip>`，解壓縮後把資料夾拖進 Imervue。剪片練習請另外下載\ `介紹影片（MP4） <../_static/intro_zh-tw.mp4>`__。
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF 示範
+     - 跟著做
+   * - :download:`為照片評分 <../../Description/Images/zh-tw/rate.gif>`
+     - 選取 ``DSC_2101.jpg``，按 ``5`` 給五顆星。再給 ``DSC_2106.jpg`` 五顆星。按 ``P`` 可以把選取的照片標為保留。
+   * - :download:`找出五星照片 <../../Description/Images/zh-tw/filter.gif>`
+     - 按 ``Ctrl+Shift+P``，輸入「依評分」，選擇 ★★★★★ 後按 ``Enter``。縮圖牆上就只剩剛才評為五星的兩張照片。
+   * - :download:`比較修圖前後 <../../Description/Images/zh-tw/develop.gif>`
+     - 在 **修改** 分頁開啟 ``DSC_2106.jpg``，拉高對比。按住 ``\`` 看原來的色調，放開就能看到調整後的效果。
+   * - :download:`在湖景上畫花枝 <../../Description/Images/zh-tw/paint.gif>`
+     - 在 **繪圖** 分頁開啟 ``DSC_2101.jpg``。新增圖層，畫出深色樹枝，再點上粉色花朵。隱藏這個圖層，就能看到原來的湖景。
+   * - :download:`擷取影片片段 <../../Description/Images/zh-tw/cut.gif>`
+     - 在 **影片編輯** 分頁開啟 MP4。移到 ``00:43`` 按 ``I`` 設起點，移到 ``00:49`` 按 ``O`` 設終點。按 ``A`` 加入片段，再按 ``P`` 預覽。選擇 GIF 格式，匯出這六秒的繪圖過程。
+
 主視窗
 ^^^^^^^
 

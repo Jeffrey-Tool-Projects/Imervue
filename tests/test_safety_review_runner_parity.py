@@ -92,3 +92,37 @@ def test_loading_needs_no_third_party_package(tmp_path, module):
     result = _run_isolated(tmp_path, _RUNNER_FILES, "-c", code)
     assert result.stdout.strip() == "ok", result.stderr
 
+
+def test_runner_anime_routes_genitalia_and_anus_to_specialised_models():
+    class _XY:
+        def __init__(self, b):
+            self._b = b
+
+        def tolist(self):
+            return list(self._b)
+
+    class _Box:
+        def __init__(self, b, c, s):
+            self.xyxy = [_XY(b)]
+            self.cls = [c]
+            self.conf = [s]
+
+    class _Model:
+        def __init__(self, items):
+            self._items = items
+
+        def __call__(self, src, **kw):
+            return [type("_R", (), {"boxes": [_Box(*i) for i in self._items]})()]
+
+    deepghs = _Model([((10, 10, 30, 30), 1, 0.9), ((0, 0, 5, 5), 0, 0.9)])
+    body = _Model([((50, 50, 80, 90), 14, 0.85), ((0, 0, 100, 100), 12, 0.9)])
+    erax = _Model([((0, 0, 100, 100), 0, 0.8), ((0, 0, 50, 50), 0, 0.1)])
+    # With both specialised models: DeepGHS handles penis, body handles pinpoint anus.
+    out = _runner._detect_boxes_anime(
+        erax, "x.png", 0.20, frozenset({0, 3}),
+        deepghs_model=deepghs, anime_body_model=body)
+    assert out == [(10, 10, 30, 30), (50, 50, 80, 90)]
+    # Without body model: EraX handles anus with tightening + confidence floor.
+    fallback = _runner._detect_boxes_anime(
+        erax, "x.png", 0.20, frozenset({0, 3}), deepghs_model=deepghs)
+    assert fallback == [(10, 10, 30, 30), (14, 14, 86, 86)]

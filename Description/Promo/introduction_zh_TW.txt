@@ -1,0 +1,175 @@
+[div align=center][size=7][b]Imervue[/b][/size][/div]
+
+[div align=center][size=5][b]看圖、整理照片、修圖、繪圖和影片剪輯[/b][/size][/div]
+
+[div align=center][size=4]繁體中文介面　／　Windows、macOS、Linux[/size][/div]
+
+[div align=center][size=4][url=https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest]下載 Imervue[/url]　｜　[url=https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/README/README_zh-TW.md]繁體中文說明[/url]　｜　[url=https://github.com/Jeffrey-Tool-Projects/Imervue]GitHub 原始碼[/url][/size][/div]
+
+[size=4]大家好，我是 Imervue 的開發者。[/size]
+
+[size=4]Imervue 是一套可以看圖、修圖、畫圖和剪影片的桌面軟體。[/size]
+
+[size=4]整理照片時，可以先用星級標出想留的照片，再調整亮度，最後整批縮小照片並加上浮水印。[/size]
+
+[size=4]如果只想剪一段影片，直接切到「影片編輯」就能開始。[/size]
+
+[size=4]下面用繁中介面示範各項功能，快捷鍵以 Windows 為例。[/size]
+
+[hr]
+
+[size=6][b]01　開啟與瀏覽圖片[/b][/size]
+
+[size=4]Windows 使用者可以到 [url=https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest]下載頁[/url]，在 Assets 找到檔名以 [b]Imervue-windows-x64[/b] 開頭的 ZIP 檔。[/size]
+
+[size=4]完整解壓縮後，執行資料夾裡的 Imervue.exe。[/size]
+
+[size=4]從「語言」選擇繁體中文，再把圖片或整個資料夾拖進視窗。[/size]
+
+[div align=center][size=3][b]圖 1[/b]　開啟資料夾後，中間會顯示縮圖，上方可以輸入篩選條件。[/size][/div]
+
+[size=4]用方向鍵選圖片，按 [b]Enter[/b] 開啟，左右方向鍵可以換圖。[/size]
+
+[size=4]按 [b]F[/b] 切換全螢幕，按 [b]Home[/b] 讓圖片符合視窗大小。[/size]
+
+[size=4]看長圖或漫畫時，按 [b]V[/b] 讓圖片配合視窗寬度，再往下捲動。[/size]
+
+[div align=center][size=3][b]圖 2[/b]　單張檢視時，按等號鍵放大，按減號鍵縮小。[/size][/div]
+
+[size=4]找不到功能時，按 [b]Ctrl+Shift+P[/b]，輸入名稱就能搜尋選單指令。[/size]
+
+[hr]
+
+[size=6][b]02　挑選、分類與搜尋[/b][/size]
+
+[size=4]看單張圖片時，按 [b]0[/b] 切換收藏，按 [b]1 到 5[/b] 設定星級。[/size]
+
+[size=4]要快速挑片，可以按 [b]P[/b] 標成保留、[b]Shift+X[/b] 標成拒絕、[b]U[/b] 取消標記。[/size]
+
+[size=4]標成拒絕只是在圖片上做記號，原始檔仍然保留。[/size]
+
+[size=4]按 Esc 回到縮圖後，可以依檔名、標籤、評分和日期篩選。[/size]
+
+[div align=center][size=3][b]圖 3[/b]　在檔名欄輸入 Lake-02，就能找到相符的圖片。[/size][/div]
+
+[size=4]按 [b]T[/b] 建立標籤和相簿，或從「額外功能 → 圖庫與中繼資料」開啟智慧相簿。[/size]
+
+[div align=center][size=3][b]圖 4[/b]　例如設定最低評分為 4，集中查看四星和五星的照片。[/size][/div]
+
+[size=4]圖片分散在不同資料夾時，用「圖庫搜尋」加入要索引的目錄，再依名稱或尺寸查找。[/size]
+
+[size=4]要找內容一樣、檔名不同的圖片，開啟「尋找重複圖片」，選擇資料夾和「精確比對」，再按「掃描」。[/size]
+
+[div align=center][size=3][b]圖 5[/b]　範例中的兩張圖片內容相同，移除前請核對所在位置。[/size][/div]
+
+[hr]
+
+[size=6][b]03　調色、裁剪與註解[/b][/size]
+
+[size=4]開啟圖片後切到「修改」，右側可以調整曝光、亮度、對比和飽和度。[/size]
+
+[size=4]照片偏黃或偏藍，可以展開「進階調整」修改白平衡。[/size]
+
+[div align=center][size=3][b]圖 6[/b]　拖曳右側的滑桿，就能在中間預覽效果。[/size][/div]
+
+[size=4]想只調整天空，可以從「額外功能 → 調整（非破壞性）」開啟「局部調整遮罩」，新增漸層後再調整曝光。[/size]
+
+[size=4]「色調曲線」可調整不同亮度的區域，左鍵新增控制點，右鍵移除。[/size]
+
+[div align=center][size=3][b]圖 7[/b]　曲線左側控制暗部，右側控制亮部。[/size][/div]
+
+[size=4]做教學圖時，可以從左側選「裁剪」去掉多餘的部分，再加上文字和箭頭。[/size]
+
+[div align=center][size=3][b]圖 8[/b]　使用箭頭標出位置，在右側調整顏色、線條粗細和字型。[/size][/div]
+
+[size=4]「額外功能 → 多張合成」還能合併不同曝光的照片、接全景圖，或把不同對焦位置的照片合成一張。[/size]
+
+[size=4]要保留原圖，請按[b]另存副本[/b]，選擇格式，再確認是否要保留位置等拍攝資訊。[/size]
+
+[div align=center][size=3][b]圖 9[/b]　這裡選擇 PNG，並排除位置資訊。[/size][/div]
+
+[hr]
+
+[size=6][b]04　繪圖、圖層與逐格動畫[/b][/size]
+
+[size=4]切到「繪圖」可以直接畫圖，也可以從「檔案 → 在 Paint 開啟目前圖片」載入底圖。[/size]
+
+[size=4]按 [b]B[/b] 使用筆刷，按 [b]E[/b] 切換橡皮擦。[/size]
+
+[div align=center][size=3][b]圖 10[/b]　右側筆刷面板可調整筆刷大小和不透明度。[/size][/div]
+
+[size=4]按 [b]Ctrl+Shift+N[/b] 新增透明圖層，把線稿和底圖分開。[/size]
+
+[size=4]選取圖層後，按 Ctrl+J 複製，按 Ctrl+E 向下合併。[/size]
+
+[div align=center][size=3][b]圖 11[/b]　在上層畫圖，修改筆畫時就不會動到底圖。[/size][/div]
+
+[size=4]按 M 框選矩形，按 L 用套索，按 W 選取顏色相近的區域。[/size]
+
+[size=4]在「動畫」面板按「＋ 幀」記錄目前畫面，改好下一張後再按一次。[/size]
+
+[div align=center][size=3][b]圖 12[/b]　預覽速度後，可以輸出 GIF、WebP 或 PNG 動畫。[/size][/div]
+
+[hr]
+
+[size=6][b]05　批次處理與輸出[/b][/size]
+
+[size=4]從「額外功能 → 批次 → 批次格式轉換」選擇來源資料夾、目標格式和品質。[/size]
+
+[size=4]如果要保留原圖，請不要勾選「轉換後刪除原始檔案」。[/size]
+
+[div align=center][size=3][b]圖 13[/b]　這個範例一次把 12 張圖片轉成 WebP。[/size][/div]
+
+[size=4]要發表作品，可以在批次匯出時統一設定最大邊長、浮水印和輸出資料夾。[/size]
+
+[div align=center][size=3][b]圖 14[/b]　建議先把副本輸出到另一個資料夾，確認結果後再整理。[/size][/div]
+
+[size=4]「額外功能 → 匯出」可以把縮圖排成索引表 PDF、製作網頁相簿，或把照片做成幻燈片影片。[/size]
+
+[div align=center][size=3][b]圖 15[/b]　設定每一張的停留時間和轉場效果，即可匯出 MP4。[/size][/div]
+
+[size=4]經常套用同一組調整時，可以在「額外功能 → 工作流程 → 監看資料夾」指定來源和預設。[/size]
+
+[hr]
+
+[size=6][b]06　剪輯影片[/b][/size]
+
+[size=4]在「影片編輯」按「開啟影片」，按空白鍵播放或暫停，左右方向鍵可逐格移動。[/size]
+
+[size=4]例如只想保留第 2 秒到第 8 秒，就在第 2 秒按 [b]I[/b] 設定起點，第 8 秒按 [b]O[/b] 設定終點。[/size]
+
+[div align=center][size=3][b]圖 16[/b]　下方時間軸的黃色區域是選取範圍。[/size][/div]
+
+[size=4]按 [b]A[/b] 加入片段，或把播放頭移到要剪開的位置，按 [b]S[/b] 分割。[/size]
+
+[size=4]用右側的「上移」和「下移」調整順序，按 Delete 移除選取的片段。[/size]
+
+[div align=center][size=3][b]圖 17[/b]　右上角列出片段順序，右下角設定輸出格式、尺寸、速度和音量。[/size][/div]
+
+[size=4]按「匯出」可以輸出 MP4、WebM、GIF 或音訊。[/size]
+
+[size=4]如果只需要其中一張圖，停在該影格後按「儲存畫面」，就能另存 PNG。[/size]
+
+[hr]
+
+[size=6][b]07　選用功能與設定[/b][/size]
+
+[size=4]從「檔案 → 偏好設定」調整主題、介面大小和顯示卡快取上限。[/size]
+
+[size=4]「插件 → 管理插件」可以查看已載入的功能和所需元件。[/size]
+
+[size=4]部分 AI 工具需要另裝套件或下載模型。[/size]
+
+[div align=center][size=3][b]圖 18[/b]　可用功能會依已安裝的插件和元件而不同。[/size][/div]
+
+[size=4]想做 2D 角色動畫，從「額外功能 → 工作區」開啟「偶動畫」或「桌面寵物」。[/size]
+
+[size=4]這兩項需要 Rigora，如果尚未安裝，請依分頁提示操作。[/size]
+
+[div align=center][size=3][b]圖 19[/b]　載入 Rigora 的 Imeru 範例後，可以切換表情、調整參數和預覽動作。[/size][/div]
+
+[size=4]「桌面寵物」可以載入角色，調整大小、透明度和滑鼠互動方式。[/size]
+
+[size=4]第一次使用，建議先開一個圖片資料夾，試著挑出幾張照片，再用「另存副本」輸出修圖結果。[/size]
+
+[div align=center][size=4][url=https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest]下載 Imervue[/url]　｜　[url=https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/README/README_zh-TW.md]繁體中文說明[/url]　｜　[url=https://github.com/Jeffrey-Tool-Projects/Imervue]GitHub 原始碼[/url][/size][/div]

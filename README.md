@@ -42,6 +42,18 @@ Imervue opens large photo folders quickly by drawing them on the graphics card, 
 
 The project is under active development and marked Pre-Alpha on PyPI.
 
+## Five GIF demos to try
+
+[Download 18 landscapes (ZIP, 10.4 MiB)](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Examples/landscapes.zip). Unzip the archive and drag the folder into Imervue. For the video exercise, save the [intro film (MP4)](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Video/intro_en.mp4).
+
+| GIF demo | Try it yourself |
+|---|---|
+| [Rate photos](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/rate.gif) | Select `DSC_2101.jpg` and press `5` for five stars. Do the same for `DSC_2106.jpg`. Press `P` to mark a pick. |
+| [Find five-star photos](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/filter.gif) | Press `Ctrl+Shift+P`, type `By Rating`, choose ★★★★★ and press `Enter`. Only the two five-star photos remain. |
+| [Compare edits](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/develop.gif) | Open `DSC_2106.jpg` in **Modify** and raise the contrast. Hold `\` to see the original tones. Release it to see your edit. |
+| [Paint blossoms](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/paint.gif) | Open `DSC_2101.jpg` in **Paint**. Add a layer, draw a dark branch and dab pink blossoms on it. Hide the layer to see the lake alone. |
+| [Trim a video](https://raw.githubusercontent.com/Jeffrey-Tool-Projects/Imervue/dev/Description/Images/en/cut.gif) | Open the MP4 in **Video Edit**. Press `I` at `00:43` and `O` at `00:49`. Press `A` to keep the range, then `P` to preview it. Choose GIF and export the six-second painting clip. |
+
 ## What is in the window
 
 | Tab | What you do there |

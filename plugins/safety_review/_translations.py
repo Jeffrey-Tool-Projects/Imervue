@@ -50,7 +50,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_confidence": "Min confidence:",
         "safety_review_start": "Start",
         "safety_review_installing": "Installing dependencies...",
-        "safety_review_expand_pct": "Expand detection box (%):",
+        "safety_review_expand_pct": "Box size adjustment (%):",
         "safety_review_scan_folder": "Source folder:",
         "safety_review_scan_folder_hint":
             "Choose a folder to scan for images",
@@ -78,7 +78,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_clear": "Clear all",
         "safety_review_apply": "Apply",
         "safety_review_model_settings": "Detection Model & Classes",
-        "safety_review_custom_model_label": "Custom model (.pt) — leave blank to use EraX:",
+        "safety_review_custom_model_label": "Custom model (.pt, detect/seg) — leave blank for built-in:",
         "safety_review_classes_label": "Classes (one per line; order = class id):",
         "safety_review_censor_label": "Censor which classes:",
         "safety_review_save": "Save",
@@ -160,7 +160,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_confidence": "\u6700\u4f4e\u4fe1\u5fc3\u5ea6\uff1a",
         "safety_review_start": "\u958b\u59cb",
         "safety_review_installing": "\u6b63\u5728\u5b89\u88dd\u76f8\u4f9d\u5957\u4ef6\u2026",
-        "safety_review_expand_pct": "\u5075\u6e2c\u6846\u64f4\u5f35 (%)\uff1a",
+        "safety_review_expand_pct": "偵測框縮放 (%)：",
         "safety_review_scan_folder": "\u4f86\u6e90\u8cc7\u6599\u593e\uff1a",
         "safety_review_scan_folder_hint":
             "\u9078\u64c7\u8981\u6383\u63cf\u7684\u8cc7\u6599\u593e",
@@ -188,7 +188,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_clear": "全部清除",
         "safety_review_apply": "套用",
         "safety_review_model_settings": "偵測模型與類別",
-        "safety_review_custom_model_label": "自訂模型 (.pt) — 留空則用 EraX：",
+        "safety_review_custom_model_label": "自訂模型 (.pt，偵測/分割) — 留空使用內建：",
         "safety_review_classes_label": "類別（每行一個；順序 = 類別 id）：",
         "safety_review_censor_label": "要打碼哪些類別：",
         "safety_review_save": "儲存",
@@ -270,7 +270,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_confidence": "\u6700\u4f4e\u7f6e\u4fe1\u5ea6\uff1a",
         "safety_review_start": "\u5f00\u59cb",
         "safety_review_installing": "\u6b63\u5728\u5b89\u88c5\u4f9d\u8d56\u5305\u2026",
-        "safety_review_expand_pct": "\u68c0\u6d4b\u6846\u6269\u5f20 (%)\uff1a",
+        "safety_review_expand_pct": "检测框缩放 (%)：",
         "safety_review_scan_folder": "\u6e90\u6587\u4ef6\u5939\uff1a",
         "safety_review_scan_folder_hint":
             "\u9009\u62e9\u8981\u626b\u63cf\u7684\u6587\u4ef6\u5939",
@@ -298,7 +298,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_clear": "全部清除",
         "safety_review_apply": "应用",
         "safety_review_model_settings": "检测模型与类别",
-        "safety_review_custom_model_label": "自定义模型 (.pt) — 留空则用 EraX：",
+        "safety_review_custom_model_label": "自定义模型 (.pt，检测/分割) — 留空使用内置：",
         "safety_review_classes_label": "类别（每行一个；顺序 = 类别 id）：",
         "safety_review_censor_label": "要打码哪些类别：",
         "safety_review_save": "保存",
@@ -382,8 +382,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_start": "\u958b\u59cb",
         "safety_review_installing":
             "\u4f9d\u5b58\u30d1\u30c3\u30b1\u30fc\u30b8\u3092\u30a4\u30f3\u30b9\u30c8\u30fc\u30eb\u4e2d\u2026",
-        "safety_review_expand_pct":
-            "\u691c\u51fa\u30dc\u30c3\u30af\u30b9\u62e1\u5f35 (%)\uff1a",
+        "safety_review_expand_pct": "検出ボックス調整 (%)：",
         "safety_review_scan_folder": "\u30bd\u30fc\u30b9\u30d5\u30a9\u30eb\u30c0\uff1a",
         "safety_review_scan_folder_hint":
             "\u30b9\u30ad\u30e3\u30f3\u3059\u308b\u30d5\u30a9\u30eb\u30c0\u3092\u9078\u629e",
@@ -411,7 +410,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_clear": "すべてクリア",
         "safety_review_apply": "適用",
         "safety_review_model_settings": "検出モデルとクラス",
-        "safety_review_custom_model_label": "カスタムモデル (.pt) — 空白で EraX を使用：",
+        "safety_review_custom_model_label": "カスタムモデル (.pt、検出/分割) — 空白で内蔵モデルを使用：",
         "safety_review_classes_label": "クラス（1行に1つ、順番 = クラス id）：",
         "safety_review_censor_label": "モザイクするクラス：",
         "safety_review_save": "保存",
@@ -495,8 +494,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_start": "\uc2dc\uc791",
         "safety_review_installing":
             "\uc758\uc874\uc131 \ud328\ud0a4\uc9c0 \uc124\uce58 \uc911\u2026",
-        "safety_review_expand_pct":
-            "\uac10\uc9c0 \ubc15\uc2a4 \ud655\uc7a5 (%)\uff1a",
+        "safety_review_expand_pct": "감지 박스 크기 조정 (%):",
         "safety_review_scan_folder": "\uc18c\uc2a4 \ud3f4\ub354:",
         "safety_review_scan_folder_hint":
             "\uc2a4\ucafc\ud560 \ud3f4\ub354\ub97c \uc120\ud0dd\ud558\uc138\uc694",
@@ -524,7 +522,7 @@ _TRANSLATIONS: dict[str, dict[str, str]] = {
         "safety_review_clear": "모두 지우기",
         "safety_review_apply": "적용",
         "safety_review_model_settings": "감지 모델 및 클래스",
-        "safety_review_custom_model_label": "사용자 모델 (.pt) — 비우면 EraX 사용:",
+        "safety_review_custom_model_label": "사용자 모델 (.pt, 감지/분할) — 비우면 내장 모델 사용:",
         "safety_review_classes_label": "클래스(한 줄에 하나, 순서 = 클래스 id):",
         "safety_review_censor_label": "검열할 클래스:",
         "safety_review_save": "저장",

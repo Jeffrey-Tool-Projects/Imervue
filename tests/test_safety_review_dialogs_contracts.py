@@ -234,14 +234,15 @@ def _mode_row(qapp):
 def test_build_mode_row_defaults(qapp):
     host, (mode, conf, expand, style, cats, shape) = _mode_row(qapp)
     assert [mode.itemData(i) for i in range(mode.count())] == [
-        _constants.MODE_AUTO, _constants.MODE_REAL, _constants.MODE_ANIME]
+        _constants.MODE_ANIME, _constants.MODE_AUTO, _constants.MODE_REAL]
     assert [style.itemData(i) for i in range(style.count())] == [
         _constants.STYLE_MOSAIC, _constants.STYLE_BLUR, _constants.STYLE_BLACK]
     assert [shape.itemData(i) for i in range(shape.count())] == [
         _constants.SHAPE_ELLIPSE, _constants.SHAPE_RECT, _constants.SHAPE_PRECISE]
-    defaults = _constants._MODE_DEFAULTS[_constants.MODE_AUTO]
+    defaults = _constants._MODE_DEFAULTS[_constants.MODE_ANIME]
     assert conf.value() == pytest.approx(defaults["confidence"])
     assert expand.value() == defaults["expand_pct"]
+    assert expand.minimum() == -50
     assert expand.suffix() == "%"
     assert list(cats) == list(_constants.ALL_CATEGORIES)
     for cat, cb in cats.items():

@@ -42,6 +42,18 @@ Imervue는 그래픽 카드로 화면을 그려 사진이 많은 폴더도 빠�
 
 이 프로젝트는 활발히 개발 중이며 PyPI에는 Pre-Alpha로 표시되어 있습니다.
 
+## GIF로 따라 하는 다섯 가지 예제
+
+[풍경 사진 18장(ZIP, 10.4 MiB)](../Description/Examples/landscapes.zip)을 내려받아 압축을 풀고 폴더를 Imervue로 끌어다 놓으세요. 동영상 편집에는 [소개 영상(MP4)](../Description/Video/intro_ko.mp4)을 내려받아 사용하세요.
+
+| GIF 시연 | 따라 하기 |
+|---|---|
+| [별점 매기기](../Description/Images/ko/rate.gif) | `DSC_2101.jpg`를 선택하고 `5`를 눌러 별 다섯 개를 주세요. `DSC_2106.jpg`에도 별 다섯 개를 주세요. `P`를 누르면 선택한 사진에 보관 표시가 생깁니다. |
+| [별 다섯 개짜리 사진 찾기](../Description/Images/ko/filter.gif) | `Ctrl+Shift+P`를 누르고 ‘평가별’을 입력하세요. ★★★★★ 를 선택하고 `Enter`를 누르면 방금 평가한 두 장만 남습니다. |
+| [보정 전후 비교하기](../Description/Images/ko/develop.gif) | **수정** 탭에서 `DSC_2106.jpg`를 열고 대비를 높이세요. `\` 키를 누르고 있으면 원래 색조가 보이고 놓으면 보정 결과가 보입니다. |
+| [호수 위에 꽃 그리기](../Description/Images/ko/paint.gif) | **페인트** 탭에서 `DSC_2101.jpg`를 여세요. 새 레이어에 짙은 색으로 나뭇가지를 그리고 분홍색 꽃을 찍어 주세요. 레이어를 숨기면 원래 호수 풍경이 보입니다. |
+| [영상 자르기](../Description/Images/ko/cut.gif) | **동영상 편집** 탭에서 MP4를 열고 `00:43`에서 `I`를, `00:49`에서 `O`를 누르세요. `A`로 구간을 추가하고 `P`로 미리 보세요. GIF를 선택해 그림을 그리는 6초 구간을 내보내세요. |
+
 ## 창 구성
 
 | 탭 | 할 수 있는 일 |

@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>【自製工具】Imervue｜看圖、整理照片、修圖、繪圖和影片剪輯</title><style>
+*{box-sizing:border-box}body{background:#eef4f5;color:#192c3f;margin:0;font:18px/1.9 "Microsoft JhengHei",sans-serif;overflow-wrap:anywhere}article{max-width:960px;margin:auto;background:white;padding:30px clamp(15px,5vw,64px) 55px}h1,h1+h3,h1+h3+p,h1+h3+p+p,article>p:last-child{text-align:center}h1{font:800 54px/1.2 "Segoe UI",sans-serif;margin:16px 0}h3{margin:14px 0}h2{margin:2em 0 .8em;border-left:6px solid #536bcc;padding-left:15px;font-size:1.4rem;line-height:1.5}strong,a{color:#3347a3}figure,section{margin:32px auto;text-align:center}img,video{display:block;width:100%;height:auto;border-radius:10px;border:1px solid #cedbdd}figcaption{font-size:16px;color:#455967;line-height:1.65;margin:12px 0}pre,section{color:#a4caff;background:#102137;padding:14px;border-radius:12px}section a{color:white}pre{text-align:center;font:600 clamp(15px,3vw,24px) Consolas,monospace;white-space:pre-wrap}@media(max-width:620px){body{font-size:16px}h2{font-size:20px}section{padding:8px}}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:8px}nav a{background:#eff1ff;padding:9px 14px;border-radius:5px}figure img{max-width:100%;width:auto;margin:auto}</style></head><body><article><h1>Imervue</h1>
+<h3>看圖、整理照片、修圖、繪圖和影片剪輯</h3>
+<p>繁體中文介面　／　Windows、macOS、Linux</p>
+<p><a href="https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest">下載 Imervue</a>　｜　<a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/README/README_zh-TW.md">繁體中文說明</a>　｜　<a href="https://github.com/Jeffrey-Tool-Projects/Imervue">GitHub 原始碼</a></p>
+<p>大家好，我是 Imervue 的開發者。</p>
+<p>Imervue 是一套可以看圖、修圖、畫圖和剪影片的桌面軟體。</p>
+<p>整理照片時，可以先用星級標出想留的照片，再調整亮度，最後整批縮小照片並加上浮水印。</p>
+<p>如果只想剪一段影片，直接切到「影片編輯」就能開始。</p>
+<p>下面用繁中介面示範各項功能，快捷鍵以 Windows 為例。</p>
+<section><h3>完整功能教學 · 5 分 30 秒</h3><video id="movie" controls preload="metadata" poster="images/01-grid.png" src="../Video/Imervue_Full_zh-TW.mp4"></video><p><a href="../Video/Imervue_Full_zh-TW.mp4">開啟影片</a>　·　<a href="../Video/Imervue_Full_zh-TW.srt" download>下載繁中字幕</a></p></section>
+<nav aria-label="影片章節"><a href="../Video/Imervue_Full_zh-TW.mp4#t=0" onclick="const v=document.getElementById('movie');v.currentTime=0;v.scrollIntoView();v.play();return false">00:00　開啟與瀏覽圖片</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=42" onclick="const v=document.getElementById('movie');v.currentTime=42;v.scrollIntoView();v.play();return false">00:42　挑選、分類與搜尋</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=96" onclick="const v=document.getElementById('movie');v.currentTime=96;v.scrollIntoView();v.play();return false">01:36　調色、裁剪與註解</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=156" onclick="const v=document.getElementById('movie');v.currentTime=156;v.scrollIntoView();v.play();return false">02:36　繪圖、圖層與逐格動畫</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=204" onclick="const v=document.getElementById('movie');v.currentTime=204;v.scrollIntoView();v.play();return false">03:24　批次處理與輸出</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=246" onclick="const v=document.getElementById('movie');v.currentTime=246;v.scrollIntoView();v.play();return false">04:06　剪輯影片</a><a href="../Video/Imervue_Full_zh-TW.mp4#t=288" onclick="const v=document.getElementById('movie');v.currentTime=288;v.scrollIntoView();v.play();return false">04:48　選用功能與設定</a></nav>
+<h2>01　開啟與瀏覽圖片</h2>
+<p>Windows 使用者可以到 <a href="https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest">下載頁</a>，在 Assets 找到檔名以 <strong>Imervue-windows-x64</strong> 開頭的 ZIP 檔。</p>
+<p>完整解壓縮後，執行資料夾裡的 Imervue.exe。</p>
+<p>從「語言」選擇繁體中文，再把圖片或整個資料夾拖進視窗。</p>
+<figure><a href="images/01-grid.png"><img loading="lazy" src="images/01-grid.png" alt="開啟資料夾後，中間會顯示縮圖，上方可以輸入篩選條件。"></a><figcaption>圖 1　開啟資料夾後，中間會顯示縮圖，上方可以輸入篩選條件。</figcaption></figure>
+<p>用方向鍵選圖片，按 <strong>Enter</strong> 開啟，左右方向鍵可以換圖。</p>
+<p>按 <strong>F</strong> 切換全螢幕，按 <strong>Home</strong> 讓圖片符合視窗大小。</p>
+<p>看長圖或漫畫時，按 <strong>V</strong> 讓圖片配合視窗寬度，再往下捲動。</p>
+<figure><a href="images/02-view.png"><img loading="lazy" src="images/02-view.png" alt="單張檢視時，按等號鍵放大，按減號鍵縮小。"></a><figcaption>圖 2　單張檢視時，按等號鍵放大，按減號鍵縮小。</figcaption></figure>
+<p>找不到功能時，按 <strong>Ctrl+Shift+P</strong>，輸入名稱就能搜尋選單指令。</p>
+<h2>02　挑選、分類與搜尋</h2>
+<p>看單張圖片時，按 <strong>0</strong> 切換收藏，按 <strong>1 到 5</strong> 設定星級。</p>
+<p>要快速挑片，可以按 <strong>P</strong> 標成保留、<strong>Shift+X</strong> 標成拒絕、<strong>U</strong> 取消標記。</p>
+<p>標成拒絕只是在圖片上做記號，原始檔仍然保留。</p>
+<p>按 Esc 回到縮圖後，可以依檔名、標籤、評分和日期篩選。</p>
+<figure><a href="images/03-filter.png"><img loading="lazy" src="images/03-filter.png" alt="在檔名欄輸入 Lake-02，就能找到相符的圖片。"></a><figcaption>圖 3　在檔名欄輸入 Lake-02，就能找到相符的圖片。</figcaption></figure>
+<p>按 <strong>T</strong> 建立標籤和相簿，或從「額外功能 → 圖庫與中繼資料」開啟智慧相簿。</p>
+<figure><a href="images/04-smart.png"><img loading="lazy" src="images/04-smart.png" alt="例如設定最低評分為 4，集中查看四星和五星的照片。"></a><figcaption>圖 4　例如設定最低評分為 4，集中查看四星和五星的照片。</figcaption></figure>
+<p>圖片分散在不同資料夾時，用「圖庫搜尋」加入要索引的目錄，再依名稱或尺寸查找。</p>
+<p>要找內容一樣、檔名不同的圖片，開啟「尋找重複圖片」，選擇資料夾和「精確比對」，再按「掃描」。</p>
+<figure><a href="images/05-match.png"><img loading="lazy" src="images/05-match.png" alt="範例中的兩張圖片內容相同，移除前請核對所在位置。"></a><figcaption>圖 5　範例中的兩張圖片內容相同，移除前請核對所在位置。</figcaption></figure>
+<h2>03　調色、裁剪與註解</h2>
+<p>開啟圖片後切到「修改」，右側可以調整曝光、亮度、對比和飽和度。</p>
+<p>照片偏黃或偏藍，可以展開「進階調整」修改白平衡。</p>
+<figure><a href="images/06-color.png"><img loading="lazy" src="images/06-color.png" alt="拖曳右側的滑桿，就能在中間預覽效果。"></a><figcaption>圖 6　拖曳右側的滑桿，就能在中間預覽效果。</figcaption></figure>
+<p>想只調整天空，可以從「額外功能 → 調整（非破壞性）」開啟「局部調整遮罩」，新增漸層後再調整曝光。</p>
+<p>「色調曲線」可調整不同亮度的區域，左鍵新增控制點，右鍵移除。</p>
+<figure><a href="images/07-curves.png"><img loading="lazy" src="images/07-curves.png" alt="曲線左側控制暗部，右側控制亮部。"></a><figcaption>圖 7　曲線左側控制暗部，右側控制亮部。</figcaption></figure>
+<p>做教學圖時，可以從左側選「裁剪」去掉多餘的部分，再加上文字和箭頭。</p>
+<figure><a href="images/08-arrow.png"><img loading="lazy" src="images/08-arrow.png" alt="使用箭頭標出位置，在右側調整顏色、線條粗細和字型。"></a><figcaption>圖 8　使用箭頭標出位置，在右側調整顏色、線條粗細和字型。</figcaption></figure>
+<p>「額外功能 → 多張合成」還能合併不同曝光的照片、接全景圖，或把不同對焦位置的照片合成一張。</p>
+<p>要保留原圖，請按<strong>另存副本</strong>，選擇格式，再確認是否要保留位置等拍攝資訊。</p>
+<figure><a href="images/09-export.png"><img loading="lazy" src="images/09-export.png" alt="這裡選擇 PNG，並排除位置資訊。"></a><figcaption>圖 9　這裡選擇 PNG，並排除位置資訊。</figcaption></figure>
+<h2>04　繪圖、圖層與逐格動畫</h2>
+<p>切到「繪圖」可以直接畫圖，也可以從「檔案 → 在 Paint 開啟目前圖片」載入底圖。</p>
+<p>按 <strong>B</strong> 使用筆刷，按 <strong>E</strong> 切換橡皮擦。</p>
+<figure><a href="images/10-brush.png"><img loading="lazy" src="images/10-brush.png" alt="右側筆刷面板可調整筆刷大小和不透明度。"></a><figcaption>圖 10　右側筆刷面板可調整筆刷大小和不透明度。</figcaption></figure>
+<p>按 <strong>Ctrl+Shift+N</strong> 新增透明圖層，把線稿和底圖分開。</p>
+<p>選取圖層後，按 Ctrl+J 複製，按 Ctrl+E 向下合併。</p>
+<figure><a href="images/11-layer.png"><img loading="lazy" src="images/11-layer.png" alt="在上層畫圖，修改筆畫時就不會動到底圖。"></a><figcaption>圖 11　在上層畫圖，修改筆畫時就不會動到底圖。</figcaption></figure>
+<p>按 M 框選矩形，按 L 用套索，按 W 選取顏色相近的區域。</p>
+<p>在「動畫」面板按「＋ 幀」記錄目前畫面，改好下一張後再按一次。</p>
+<figure><a href="images/12-anim.png"><img loading="lazy" src="images/12-anim.png" alt="預覽速度後，可以輸出 GIF、WebP 或 PNG 動畫。"></a><figcaption>圖 12　預覽速度後，可以輸出 GIF、WebP 或 PNG 動畫。</figcaption></figure>
+<h2>05　批次處理與輸出</h2>
+<p>從「額外功能 → 批次 → 批次格式轉換」選擇來源資料夾、目標格式和品質。</p>
+<p>如果要保留原圖，請不要勾選「轉換後刪除原始檔案」。</p>
+<figure><a href="images/13-batch.png"><img loading="lazy" src="images/13-batch.png" alt="這個範例一次把 12 張圖片轉成 WebP。"></a><figcaption>圖 13　這個範例一次把 12 張圖片轉成 WebP。</figcaption></figure>
+<p>要發表作品，可以在批次匯出時統一設定最大邊長、浮水印和輸出資料夾。</p>
+<figure><a href="images/14-batchout.png"><img loading="lazy" src="images/14-batchout.png" alt="建議先把副本輸出到另一個資料夾，確認結果後再整理。"></a><figcaption>圖 14　建議先把副本輸出到另一個資料夾，確認結果後再整理。</figcaption></figure>
+<p>「額外功能 → 匯出」可以把縮圖排成索引表 PDF、製作網頁相簿，或把照片做成幻燈片影片。</p>
+<figure><a href="images/15-movie.png"><img loading="lazy" src="images/15-movie.png" alt="設定每一張的停留時間和轉場效果，即可匯出 MP4。"></a><figcaption>圖 15　設定每一張的停留時間和轉場效果，即可匯出 MP4。</figcaption></figure>
+<p>經常套用同一組調整時，可以在「額外功能 → 工作流程 → 監看資料夾」指定來源和預設。</p>
+<h2>06　剪輯影片</h2>
+<p>在「影片編輯」按「開啟影片」，按空白鍵播放或暫停，左右方向鍵可逐格移動。</p>
+<p>例如只想保留第 2 秒到第 8 秒，就在第 2 秒按 <strong>I</strong> 設定起點，第 8 秒按 <strong>O</strong> 設定終點。</p>
+<figure><a href="images/16-video.png"><img loading="lazy" src="images/16-video.png" alt="下方時間軸的黃色區域是選取範圍。"></a><figcaption>圖 16　下方時間軸的黃色區域是選取範圍。</figcaption></figure>
+<p>按 <strong>A</strong> 加入片段，或把播放頭移到要剪開的位置，按 <strong>S</strong> 分割。</p>
+<p>用右側的「上移」和「下移」調整順序，按 Delete 移除選取的片段。</p>
+<figure><a href="images/17-split.png"><img loading="lazy" src="images/17-split.png" alt="右上角列出片段順序，右下角設定輸出格式、尺寸、速度和音量。"></a><figcaption>圖 17　右上角列出片段順序，右下角設定輸出格式、尺寸、速度和音量。</figcaption></figure>
+<p>按「匯出」可以輸出 MP4、WebM、GIF 或音訊。</p>
+<p>如果只需要其中一張圖，停在該影格後按「儲存畫面」，就能另存 PNG。</p>
+<h2>07　選用功能與設定</h2>
+<p>從「檔案 → 偏好設定」調整主題、介面大小和顯示卡快取上限。</p>
+<p>「插件 → 管理插件」可以查看已載入的功能和所需元件。</p>
+<p>部分 AI 工具需要另裝套件或下載模型。</p>
+<figure><a href="images/18-plugins.png"><img loading="lazy" src="images/18-plugins.png" alt="可用功能會依已安裝的插件和元件而不同。"></a><figcaption>圖 18　可用功能會依已安裝的插件和元件而不同。</figcaption></figure>
+<p>想做 2D 角色動畫，從「額外功能 → 工作區」開啟「偶動畫」或「桌面寵物」。</p>
+<p>這兩項需要 Rigora，如果尚未安裝，請依分頁提示操作。</p>
+<figure><a href="images/19-smile.png"><img loading="lazy" src="images/19-smile.png" alt="載入 Rigora 的 Imeru 範例後，可以切換表情、調整參數和預覽動作。"></a><figcaption>圖 19　載入 Rigora 的 Imeru 範例後，可以切換表情、調整參數和預覽動作。</figcaption></figure>
+<p>「桌面寵物」可以載入角色，調整大小、透明度和滑鼠互動方式。</p>
+<p>第一次使用，建議先開一個圖片資料夾，試著挑出幾張照片，再用「另存副本」輸出修圖結果。</p>
+<p><a href="https://github.com/Jeffrey-Tool-Projects/Imervue/releases/latest">下載 Imervue</a>　｜　<a href="https://github.com/Jeffrey-Tool-Projects/Imervue/blob/main/README/README_zh-TW.md">繁體中文說明</a>　｜　<a href="https://github.com/Jeffrey-Tool-Projects/Imervue">GitHub 原始碼</a></p></article></body></html>

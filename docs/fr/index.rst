@@ -130,6 +130,28 @@ Pour démarrer
 5. Pour en exporter plusieurs à la fois, sélectionnez-les dans la grille, puis clic droit >
    ``Batch Operations`` > ``Batch Export``.
 
+Cinq exercices en GIF
+^^^^^^^^^^^^^^^^^^^^^
+
+:download:`Téléchargez les 18 paysages (ZIP, 10.4 MiB) <../../Description/Examples/landscapes.zip>`. Décompressez l’archive et faites glisser le dossier dans Imervue. Pour le montage, enregistrez le `film de présentation (MP4) <../_static/intro_en.mp4>`__.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF avec interface en anglais
+     - À vous de jouer
+   * - :download:`Noter des photos <../../Description/Images/en/rate.gif>`
+     - Sélectionnez ``DSC_2101.jpg`` et appuyez sur ``5`` pour lui donner cinq étoiles. Faites de même pour ``DSC_2106.jpg``. Appuyez sur ``P`` pour marquer la photo à garder.
+   * - :download:`Retrouver les photos cinq étoiles <../../Description/Images/en/filter.gif>`
+     - Appuyez sur ``Ctrl+Shift+P`` et recherchez ``By Rating``. Choisissez ★★★★★ et appuyez sur ``Enter``. Seules les deux photos notées cinq étoiles restent visibles.
+   * - :download:`Comparer avant et après <../../Description/Images/en/develop.gif>`
+     - Ouvrez ``DSC_2106.jpg`` dans **Modify** et augmentez le contraste. Maintenez la touche ``\`` enfoncée pour voir les tons d’origine. Relâchez-la pour voir le résultat.
+   * - :download:`Peindre des fleurs <../../Description/Images/en/paint.gif>`
+     - Ouvrez ``DSC_2101.jpg`` dans **Paint**. Sur un nouveau calque, tracez une branche sombre et ajoutez des fleurs par touches de rose. Masquez le calque pour retrouver le lac d’origine.
+   * - :download:`Découper une vidéo <../../Description/Images/en/cut.gif>`
+     - Ouvrez le MP4 dans **Video Edit**. Appuyez sur ``I`` à ``00:43`` et sur ``O`` à ``00:49``. Appuyez sur ``A`` pour ajouter le segment et sur ``P`` pour le prévisualiser. Exportez ces six secondes de dessin au format GIF.
+
 La fenêtre principale
 ^^^^^^^^^^^^^^^^^^^^^^
 

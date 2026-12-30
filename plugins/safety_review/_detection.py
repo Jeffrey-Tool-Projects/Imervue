@@ -12,9 +12,23 @@ import threading
 from pathlib import Path
 
 from safety_review._constants import (
+    _ANIME_BODY_MODEL,
+    _ANIME_BODY_REPO,
+    _ANIME_BODY_REVISION,
+    _ANIME_BODY_TO_CANONICAL_CLASS,
+    _ANUS_MIN_CONFIDENCE,
+    _ANUS_TIGHTEN_FRAC,
+    _DEEPGHS_CANONICAL_CLASSES,
+    _DEEPGHS_MODEL,
+    _DEEPGHS_REPO,
+    _DEEPGHS_REVISION,
+    _DEEPGHS_TO_CANONICAL_CLASS,
+    _ERAX_ANUS_CLASS,
     _ERAX_MODEL,
     _ERAX_REPO,
     _ERAX_REVISION,
+    _FASTSAM_MAX_FILL_FRAC,
+    _FASTSAM_MIN_FILL_FRAC,
     _IMAGE_EXTS,
     ANIME_MOSAIC_CLASSES,
     MIN_CONFIDENCE,
@@ -53,6 +67,12 @@ _cached_detector_lock = threading.Lock()
 _cached_anime_model = None
 _cached_anime_key = None          # source the cached model was loaded from
 _cached_anime_lock = threading.Lock()
+
+_cached_deepghs_model = None
+_cached_deepghs_lock = threading.Lock()
+
+_cached_anime_body_model = None
+_cached_anime_body_lock = threading.Lock()
 
 # user_setting_dict key holding a path to a user-supplied / fine-tuned YOLO
 # ``.pt`` model to use instead of the downloaded EraX weights.
@@ -107,6 +127,34 @@ def _get_anime_model():
                 _cached_anime_model = YOLO(model_path)
             _cached_anime_key = key
         return _cached_anime_model
+
+
+def _get_deepghs_model():
+    """Return the cached DeepGHS anime censor detector (penis/pussy/nipple)."""
+    global _cached_deepghs_model
+    with _cached_deepghs_lock:
+        if _cached_deepghs_model is None:
+            from huggingface_hub import hf_hub_download
+            from ultralytics import YOLO
+            model_path = hf_hub_download(
+                repo_id=_DEEPGHS_REPO, filename=_DEEPGHS_MODEL,
+                revision=_DEEPGHS_REVISION)
+            _cached_deepghs_model = YOLO(model_path)
+        return _cached_deepghs_model
+
+
+def _get_anime_body_model():
+    """Return the cached anime body-part detector (pinpoint anus, separate from buttocks)."""
+    global _cached_anime_body_model
+    with _cached_anime_body_lock:
+        if _cached_anime_body_model is None:
+            from huggingface_hub import hf_hub_download
+            from ultralytics import YOLO
+            model_path = hf_hub_download(
+                repo_id=_ANIME_BODY_REPO, filename=_ANIME_BODY_MODEL,
+                revision=_ANIME_BODY_REVISION)
+            _cached_anime_body_model = YOLO(model_path)
+        return _cached_anime_body_model
 
 
 # ---------------------------------------------------------------------------
@@ -177,42 +225,159 @@ def _detect_regions_real(detector, src: str, confidence: float,
 _MAKE_LOVE_CENTER_FRAC = 0.3
 
 
-def _detect_anime_raw(src: str, confidence: float):
-    """All EraX detections above *confidence* → list of ((x1,y1,x2,y2), cls).
+def _tensor_to_mask(tensor, src: str, size_cache: list):
+    """Convert one YOLO-seg mask tensor to a full-image upright ``L`` mask."""
+    from PIL import Image as _Img
+    if not size_cache:
+        with _open_upright(src) as im:
+            size_cache.extend(im.size)
+    iw, ih = size_cache[0], size_cache[1]
+    arr = (tensor.cpu().numpy() > 0.5).astype("uint8") * 255
+    mask = _Img.fromarray(arr, mode="L")
+    if mask.size != (iw, ih):
+        mask = mask.resize((iw, ih), _Img.Resampling.NEAREST)
+    return mask
 
-    ``augment=True`` runs test-time augmentation (multi-scale + flips), which
-    recovers genitalia the single-pass model scores below threshold — better
-    recall for the price of a slower inference.
+
+def _yolo_predict(model, src: str, confidence: float, *,
+                  class_map: dict[int, int] | None = None):
+    """Run YOLO inference → list of ``((x1,y1,x2,y2), cls, score, mask_or_none)``.
+
+    Reads ``r.masks`` natively when a YOLO-seg checkpoint is loaded so pixel-
+    level contours are preserved without falling back to FastSAM.
     """
-    model = _get_anime_model()
-    results = model(src, conf=confidence, iou=0.3, verbose=False, augment=True)
+    results = model(src, conf=confidence, iou=0.45, verbose=False)
     out = []
+    size_cache: list[int] = []
     for r in results:
-        for box in r.boxes:
+        masks_obj = getattr(r, "masks", None)
+        mask_data = getattr(masks_obj, "data", None) if masks_obj is not None else None
+        has_masks = mask_data is not None and len(mask_data) == len(r.boxes)
+        for i, box in enumerate(r.boxes):
+            raw_cls = int(box.cls[0])
+            cls = class_map.get(raw_cls) if class_map is not None else raw_cls
+            if cls is None:
+                continue
             x1, y1, x2, y2 = box.xyxy[0].tolist()
-            out.append(((int(x1), int(y1), int(x2), int(y2)), int(box.cls[0])))
+            conf_arr = getattr(box, "conf", None)
+            score = float(conf_arr[0]) if conf_arr is not None else 1.0
+            seg = _tensor_to_mask(mask_data[i], src, size_cache) if has_masks else None
+            out.append(((int(x1), int(y1), int(x2), int(y2)), cls, score, seg))
+    return out
+
+
+def _detect_anime_raw(src: str, confidence: float,
+                      classes: frozenset[int] | None = None):
+    """Anime detections above *confidence* → list of ``((x1,y1,x2,y2), cls)``.
+
+    With a custom model configured, runs only that model. With the built-in
+    models, routes genitalia/nipple to the anime-native DeepGHS detector
+    (tighter 2D boxes) and EraX-only classes (anus, make_love) to EraX,
+    falling back to EraX if DeepGHS is unavailable.
+    """
+    return [(box, cls) for box, cls, _seg in _detect_anime_with_masks(
+        src, confidence, classes=classes)]
+
+
+def _refine_erax_box(box, cls: int, score: float, scene_cls: int | None):
+    """Apply class-specific tightening for EraX's looser boxes, or None to drop."""
+    if cls == _ERAX_ANUS_CLASS:
+        if score < _ANUS_MIN_CONFIDENCE:
+            return None
+        return _shrink_box_center(box, _ANUS_TIGHTEN_FRAC)
+    if cls == scene_cls:
+        return _shrink_box_center(box, _MAKE_LOVE_CENTER_FRAC)
+    return box
+
+
+def _detect_anime_custom(src: str, confidence: float, classes, scene_cls):
+    """Run a user-configured custom YOLO (detect or seg) checkpoint."""
+    out = []
+    for box, cls, _score, seg in _yolo_predict(_get_anime_model(), src, confidence):
+        if classes is not None and cls not in classes:
+            continue
+        if cls == scene_cls:
+            out.append((_shrink_box_center(box, _MAKE_LOVE_CENTER_FRAC), cls, None))
+        else:
+            out.append((box, cls, seg))
+    return out
+
+
+def _try_specialised_detector(loader, src: str, confidence: float, *,
+                              class_map: dict[int, int],
+                              wanted: frozenset[int], label: str):
+    """Run a specialised anime detector → ``(items, ok)``; logs and returns
+    ``([], False)`` on failure so the caller falls back to EraX."""
+    try:
+        items = [
+            (box, cls, seg)
+            for box, cls, _score, seg in _yolo_predict(
+                loader(), src, confidence, class_map=class_map)
+            if cls in wanted
+        ]
+        return items, True
+    except Exception:  # noqa: BLE001 - optional model download/load; fall back to EraX
+        logger.warning("%s unavailable; falling back to EraX", label, exc_info=True)
+        return [], False
+
+
+def _detect_anime_with_masks(src: str, confidence: float,
+                             classes: frozenset[int] | None = None):
+    """Run anime detection → list of ``((x1,y1,x2,y2), cls, seg_mask_or_none)``."""
+    from safety_review._class_config import scene_class_id
+    scene_cls = scene_class_id()
+
+    if _custom_model_path():
+        return _detect_anime_custom(src, confidence, classes, scene_cls)
+
+    want_deepghs = (
+        _DEEPGHS_CANONICAL_CLASSES if classes is None
+        else classes & _DEEPGHS_CANONICAL_CLASSES
+    )
+    want_anus = classes is None or _ERAX_ANUS_CLASS in classes
+    want_erax = (
+        frozenset() if classes is None
+        else classes - _DEEPGHS_CANONICAL_CLASSES - {_ERAX_ANUS_CLASS}
+    )
+    out = []
+    if want_deepghs:
+        items, ok = _try_specialised_detector(
+            _get_deepghs_model, src, confidence,
+            class_map=_DEEPGHS_TO_CANONICAL_CLASS, wanted=want_deepghs,
+            label="DeepGHS anime detector")
+        out.extend(items)
+        if not ok:
+            want_erax = want_erax | want_deepghs
+
+    if want_anus:
+        items, ok = _try_specialised_detector(
+            _get_anime_body_model, src, confidence,
+            class_map=_ANIME_BODY_TO_CANONICAL_CLASS,
+            wanted=frozenset({_ERAX_ANUS_CLASS}),
+            label="Anime body-part detector")
+        out.extend(items)
+        if not ok:
+            want_erax = want_erax | {_ERAX_ANUS_CLASS}
+
+    if want_erax:
+        erax_conf = (
+            max(confidence, _ANUS_MIN_CONFIDENCE)
+            if want_erax == frozenset({_ERAX_ANUS_CLASS}) else confidence
+        )
+        for box, cls, score, seg in _yolo_predict(_get_anime_model(), src, erax_conf):
+            if cls not in want_erax:
+                continue
+            refined = _refine_erax_box(box, cls, score, scene_cls)
+            if refined is not None:
+                out.append((refined, cls, None if refined != box else seg))
     return out
 
 
 def _detect_regions_anime(src: str, confidence: float,
                            classes: frozenset[int] = ANIME_MOSAIC_CLASSES):
-    """EraX YOLO11 detection → list of (x1, y1, x2, y2) for the requested
-    *classes*.
-
-    Only the classes the user selected are returned — no automatic dropping of
-    detections. The scene-level (make_love) box, when requested, is shrunk to
-    its centre so it covers the junction without blanketing the scene.
-    """
-    from safety_review._class_config import scene_class_id
-    scene_cls = scene_class_id()
-    regions = []
-    for box, cls in _detect_anime_raw(src, confidence):
-        if cls not in classes:
-            continue
-        regions.append(
-            _shrink_box_center(box, _MAKE_LOVE_CENTER_FRAC)
-            if cls == scene_cls else box)
-    return regions
+    """Anime detection → list of (x1, y1, x2, y2) for the requested *classes*."""
+    return [box for box, _cls, _seg in _detect_anime_with_masks(
+        src, confidence, classes=classes)]
 
 
 def _get_fastsam():
@@ -223,6 +388,17 @@ def _get_fastsam():
             from ultralytics import FastSAM
             _cached_fastsam = FastSAM(_FASTSAM_MODEL)
         return _cached_fastsam
+
+
+def _is_tight_seg_mask(cropped_mask) -> bool:
+    """Reject FastSAM masks that blanket nearly the entire box (whole-body
+    skin grab) or collapse to an empty sliver."""
+    import numpy as np
+    arr = np.asarray(cropped_mask)
+    if arr.size == 0:
+        return False
+    fill = float(np.count_nonzero(arr)) / float(arr.size)
+    return _FASTSAM_MIN_FILL_FRAC <= fill <= _FASTSAM_MAX_FILL_FRAC
 
 
 def _fastsam_box_mask(model, src: str, box, iw: int, ih: int):
@@ -238,6 +414,8 @@ def _fastsam_box_mask(model, src: str, box, iw: int, ih: int):
     mask = _Img.fromarray(arr, mode="L")
     if mask.size != (iw, ih):
         mask = mask.resize((iw, ih), _Img.Resampling.NEAREST)
+    if not _is_tight_seg_mask(mask.crop(box)):
+        return None
     return mask
 
 
@@ -259,19 +437,54 @@ def _precise_backend_available() -> bool:
         return False
 
 
+_FASTSAM_CONTAIN_RATIO = 0.80
+_FASTSAM_MIN_SEG_PIXELS = 64
+
+
+def _fastsam_union_for_box(seg_arrays, box, iw: int, ih: int):
+    """Union FastSAM segments mostly contained inside *box* → full-image ``L``
+    mask, or None when no tight mask fits (e.g. whole-body skin grab)."""
+    import numpy as np
+    from PIL import Image as _Img
+    x1, y1, x2, y2 = box
+    union = np.zeros((ih, iw), dtype=np.uint8)
+    for arr in seg_arrays:
+        total = int(arr.sum())
+        if total == 0:
+            continue
+        inside = int(arr[y1:y2, x1:x2].sum())
+        if inside >= _FASTSAM_MIN_SEG_PIXELS and (inside / total) >= _FASTSAM_CONTAIN_RATIO:
+            union[arr] = 255
+    mask = _Img.fromarray(union, mode="L")
+    return mask if _is_tight_seg_mask(mask.crop(box)) else None
+
+
 def _segment_boxes(src: str, boxes, mode: str):
     """Best-effort per-box full-image segmentation masks for precise mode.
 
-    Returns a list aligned with *boxes* (each entry a mask or None), or None
-    when segmentation is unavailable (no ultralytics / model download failed /
-    no masks) so the caller falls back to the ellipse shape. Never raises — a
-    precise run must degrade gracefully, not crash the batch.
+    Runs FastSAM once on the image and unions segments contained inside each
+    box (so multi-part anatomy like glans + shaft stays whole while faces /
+    thighs extending outside the box are excluded). Falls back to per-box
+    prompting, and returns None when segmentation is unavailable so the caller
+    uses the tight inset ellipse.
     """
     try:
         model = _get_fastsam()
         with _open_upright(src) as im:   # FastSAM reads the file upright, like the detectors
             iw, ih = im.size
-        masks = [_fastsam_box_mask(model, src, box, iw, ih) for box in boxes]
+        results = model(src, verbose=False, retina_masks=True, imgsz=640, conf=0.25, iou=0.7)
+        raw_masks = getattr(results[0], "masks", None) if results else None
+        seg_arrays = []
+        if raw_masks is not None and raw_masks.data is not None:
+            for t in raw_masks.data:
+                arr = t.cpu().numpy() > 0.5
+                if arr.shape == (ih, iw):
+                    seg_arrays.append(arr)
+        masks = [
+            _fastsam_union_for_box(seg_arrays, box, iw, ih)
+            or _fastsam_box_mask(model, src, box, iw, ih)
+            for box in boxes
+        ]
         if any(m is not None for m in masks):
             return masks
         logger.warning("Precise segmentation produced no masks for %s; "
@@ -283,23 +496,31 @@ def _segment_boxes(src: str, boxes, mode: str):
         return None
 
 
-def _detect_boxes(detector, src, confidence, mode, categories):
-    """Resolve the detection mode and return the list of boxes to censor."""
-    actual_mode = mode
-    if mode == MODE_AUTO:
-        actual_mode = _detect_image_mode(src)
+def _detect_boxes_with_masks(detector, src, confidence, mode, categories):
+    """Resolve the detection mode and return ``(boxes, native_masks)``.
+
+    ``native_masks`` is aligned with *boxes* (each entry a full-image ``L``
+    mask from a YOLO-seg model, or ``None`` for bbox-only detectors).
+    """
+    actual_mode = _detect_image_mode(src) if mode == MODE_AUTO else mode
     if actual_mode == MODE_ANIME:
-        # A custom / fine-tuned model may have its own (possibly new) classes,
-        # so censor the configured class ids directly; the default EraX model
-        # keeps the friendly category mapping.
         if _custom_model_path():
             from safety_review._class_config import censor_class_ids
             classes = censor_class_ids()
         else:
             classes = _categories_to_anime_classes(categories)
-        return _detect_regions_anime(src, confidence, classes)
+        items = _detect_anime_with_masks(src, confidence, classes=classes)
+        return [b for b, _c, _m in items], [m for _b, _c, m in items]
     real_labels = _categories_to_real_labels(categories)
-    return _detect_regions_real(detector, src, confidence, real_labels)
+    boxes = _detect_regions_real(detector, src, confidence, real_labels)
+    return boxes, [None] * len(boxes)
+
+
+def _detect_boxes(detector, src, confidence, mode, categories):
+    """Resolve the detection mode and return the list of boxes to censor."""
+    boxes, _masks = _detect_boxes_with_masks(
+        detector, src, confidence, mode, categories)
+    return boxes
 
 
 # NudeNet label → configured class name, for labelling prefill in real mode.
@@ -372,7 +593,8 @@ def _process_single_image(
     of being left in the gap between their boxes.
     """
 
-    boxes = _detect_boxes(detector, src, confidence, mode, categories)
+    boxes, native_masks = _detect_boxes_with_masks(
+        detector, src, confidence, mode, categories)
     if not boxes:
         if not only_censored:
             _copy_unchanged(src, dst)
@@ -382,13 +604,22 @@ def _process_single_image(
 
     iw, ih = img.width, img.height
     regions = [_expand_box(*box, padding, expand_pct, iw=iw, ih=ih) for box in boxes]
-    # Precise mode segments each region into a full-image mask; cropping it to
-    # the region below keeps it pixel-aligned. None → ellipse fallback.
-    seg_masks = _segment_boxes(src, regions, mode) if shape == SHAPE_PRECISE else None
+    has_native = any(m is not None for m in native_masks)
+    # Native YOLO-seg masks take precedence over FastSAM; otherwise precise mode
+    # runs FastSAM per box (None → tight inset ellipse fallback).
+    if has_native:
+        seg_masks = native_masks
+    elif shape == SHAPE_PRECISE:
+        seg_masks = _segment_boxes(src, regions, mode)
+    else:
+        seg_masks = None
     for i, region in enumerate(regions):
         seg = _crop_seg_mask(seg_masks, i, region)
+        region_shape = (
+            SHAPE_PRECISE if (seg is not None and shape != SHAPE_RECT) else shape
+        )
         _censor_region(img, *region, block_size,
-                       style=style, shape=shape, seg_mask=seg)
+                       style=style, shape=region_shape, seg_mask=seg)
 
     bridges = _junction_bridges(regions, _merge_gap(regions)) if merge_regions else []
     for bridge in bridges:

@@ -46,14 +46,24 @@ from safety_review._constants import (  # noqa: F401  (public re-export)
     MODE_AUTO,
     MODE_REAL,
     MOSAIC_LABELS,
+    _ANIME_BODY_MODEL,
+    _ANIME_BODY_REPO,
+    _ANIME_BODY_REVISION,
+    _DEEPGHS_MODEL,
+    _DEEPGHS_REPO,
+    _DEEPGHS_REVISION,
     _ERAX_MODEL,
     _ERAX_REPO,
     _ERAX_REVISION,
 )
 from safety_review._detection import (  # noqa: F401  (public re-export)
+    _cached_anime_body_model,
     _cached_anime_model,
+    _cached_deepghs_model,
     _find_external_python,
+    _get_anime_body_model,
     _get_anime_model,
+    _get_deepghs_model,
     _get_detector,
 )
 from safety_review._dialogs import (  # noqa: F401  (public re-export)
