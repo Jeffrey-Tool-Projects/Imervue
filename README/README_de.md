@@ -42,6 +42,18 @@ Imervue öffnet auch große Fotoordner schnell, weil es sie auf der Grafikkarte 
 
 Das Projekt wird aktiv entwickelt und ist auf PyPI als Pre-Alpha gekennzeichnet.
 
+## Fünf Übungen mit GIFs
+
+[Laden Sie die 18 Landschaftsbilder herunter (ZIP, 10.4 MiB)](../Description/Examples/landscapes.zip). Entpacken Sie das Archiv und ziehen Sie den Ordner in Imervue. Speichern Sie für den Videoschnitt den [Einführungsfilm (MP4)](../Description/Video/intro_en.mp4).
+
+| GIF mit englischer Oberfläche | Zum Ausprobieren |
+|---|---|
+| [Fotos bewerten](../Description/Images/en/rate.gif) | Wählen Sie `DSC_2101.jpg` und drücken Sie `5` für fünf Sterne. Geben Sie auch `DSC_2106.jpg` fünf Sterne. Mit `P` markieren Sie das ausgewählte Foto zur Übernahme. |
+| [Fünf Sterne filtern](../Description/Images/en/filter.gif) | Drücken Sie `Ctrl+Shift+P` und suchen Sie nach `By Rating`. Wählen Sie ★★★★★ und drücken Sie `Enter`. Nur die beiden Fotos mit fünf Sternen bleiben sichtbar. |
+| [Vorher und nachher vergleichen](../Description/Images/en/develop.gif) | Öffnen Sie `DSC_2106.jpg` in **Modify** und erhöhen Sie den Kontrast. Halten Sie `\` für die ursprünglichen Tonwerte gedrückt. Lassen Sie die Taste los, um die Änderung zu sehen. |
+| [Blüten malen](../Description/Images/en/paint.gif) | Öffnen Sie `DSC_2101.jpg` in **Paint**. Malen Sie auf einer neuen Ebene einen dunklen Ast und tupfen Sie rosa Blüten darauf. Blenden Sie die Ebene aus, um wieder den See zu sehen. |
+| [Video schneiden](../Description/Images/en/cut.gif) | Öffnen Sie die MP4-Datei in **Video Edit**. Drücken Sie bei `00:43` die Taste `I` und bei `00:49` die Taste `O`. Mit `A` fügen Sie den Abschnitt hinzu, mit `P` starten Sie die Vorschau. Exportieren Sie die sechs Sekunden als GIF. |
+
 ## Was Sie im Fenster finden
 
 | Tab | Was Sie dort tun |

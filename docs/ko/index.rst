@@ -122,6 +122,28 @@ Rigora는 프로그램 옆의 ``lib/site-packages``\ 에 설치됩니다. 체크
 5. 여러 장을 한꺼번에 내보내려면 그리드에서 선택한 뒤 우클릭 > ``일괄 작업`` >
    ``일괄 내보내기``\ 를 고릅니다.
 
+GIF로 따라 하는 다섯 가지 예제
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+:download:`풍경 사진 18장(ZIP, 10.4 MiB) <../../Description/Examples/landscapes.zip>`\ 을 내려받아 압축을 풀고 폴더를 Imervue로 끌어다 놓으세요. 동영상 편집에는 `소개 영상(MP4) <../_static/intro_ko.mp4>`__\ 을 내려받아 사용하세요.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF 시연
+     - 따라 하기
+   * - :download:`별점 매기기 <../../Description/Images/ko/rate.gif>`
+     - ``DSC_2101.jpg`` 를 선택하고 ``5`` 를 눌러 별 다섯 개를 주세요. ``DSC_2106.jpg`` 에도 별 다섯 개를 주세요. ``P`` 를 누르면 선택한 사진에 보관 표시가 생깁니다.
+   * - :download:`별 다섯 개짜리 사진 찾기 <../../Description/Images/ko/filter.gif>`
+     - ``Ctrl+Shift+P`` 를 누르고 ‘평가별’을 입력하세요. ★★★★★ 를 선택하고 ``Enter`` 를 누르면 방금 평가한 두 장만 남습니다.
+   * - :download:`보정 전후 비교하기 <../../Description/Images/ko/develop.gif>`
+     - **수정** 탭에서 ``DSC_2106.jpg`` 를 열고 대비를 높이세요. ``\`` 키를 누르고 있으면 원래 색조가 보이고 놓으면 보정 결과가 보입니다.
+   * - :download:`호수 위에 꽃 그리기 <../../Description/Images/ko/paint.gif>`
+     - **페인트** 탭에서 ``DSC_2101.jpg`` 를 여세요. 새 레이어에 짙은 색으로 나뭇가지를 그리고 분홍색 꽃을 찍어 주세요. 레이어를 숨기면 원래 호수 풍경이 보입니다.
+   * - :download:`영상 자르기 <../../Description/Images/ko/cut.gif>`
+     - **동영상 편집** 탭에서 MP4를 열고 ``00:43`` 에서 ``I`` 를, ``00:49`` 에서 ``O`` 를 누르세요. ``A`` 로 구간을 추가하고 ``P`` 로 미리 보세요. GIF를 선택해 그림을 그리는 6초 구간을 내보내세요.
+
 메인 창
 ^^^^^^^^
 

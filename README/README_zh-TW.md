@@ -42,6 +42,18 @@ Imervue 用顯示卡繪製畫面，大型照片資料夾也能很快開啟；其
 
 本專案仍在積極開發中，在 PyPI 上標示為 Pre-Alpha。
 
+## 跟著 GIF 做五個練習
+
+[下載 18 張風景圖（ZIP，10.4 MiB）](../Description/Examples/landscapes.zip)，解壓縮後把資料夾拖進 Imervue。剪片練習請另外下載[介紹影片（MP4）](../Description/Video/intro_zh-tw.mp4)。
+
+| GIF 示範 | 跟著做 |
+|---|---|
+| [為照片評分](../Description/Images/zh-tw/rate.gif) | 選取 `DSC_2101.jpg`，按 `5` 給五顆星。再給 `DSC_2106.jpg` 五顆星。按 `P` 可以把選取的照片標為保留。 |
+| [找出五星照片](../Description/Images/zh-tw/filter.gif) | 按 `Ctrl+Shift+P`，輸入「依評分」，選擇 ★★★★★ 後按 `Enter`。縮圖牆上就只剩剛才評為五星的兩張照片。 |
+| [比較修圖前後](../Description/Images/zh-tw/develop.gif) | 在 **修改** 分頁開啟 `DSC_2106.jpg`，拉高對比。按住 `\` 看原來的色調，放開就能看到調整後的效果。 |
+| [在湖景上畫花枝](../Description/Images/zh-tw/paint.gif) | 在 **繪圖** 分頁開啟 `DSC_2101.jpg`。新增圖層，畫出深色樹枝，再點上粉色花朵。隱藏這個圖層，就能看到原來的湖景。 |
+| [擷取影片片段](../Description/Images/zh-tw/cut.gif) | 在 **影片編輯** 分頁開啟 MP4。移到 `00:43` 按 `I` 設起點，移到 `00:49` 按 `O` 設終點。按 `A` 加入片段，再按 `P` 預覽。選擇 GIF 格式，匯出這六秒的繪圖過程。 |
+
 ## 視窗裡有什麼
 
 | 分頁 | 用途 |

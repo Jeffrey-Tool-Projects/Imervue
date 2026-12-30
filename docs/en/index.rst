@@ -120,6 +120,28 @@ Getting Started
 5. To export several at once, select them on the wall and right-click > ``Batch Operations`` >
    ``Batch Export``.
 
+Five GIF demos to try
+^^^^^^^^^^^^^^^^^^^^^
+
+:download:`Download 18 landscapes (ZIP, 10.4 MiB) <../../Description/Examples/landscapes.zip>`. Unzip the archive and drag the folder into Imervue. For the video exercise, save the `intro film (MP4) <../_static/intro_en.mp4>`__.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF demo
+     - Try it yourself
+   * - :download:`Rate photos <../../Description/Images/en/rate.gif>`
+     - Select ``DSC_2101.jpg`` and press ``5`` for five stars. Do the same for ``DSC_2106.jpg``. Press ``P`` to mark a pick.
+   * - :download:`Find five-star photos <../../Description/Images/en/filter.gif>`
+     - Press ``Ctrl+Shift+P``, type ``By Rating``, choose ★★★★★ and press ``Enter``. Only the two five-star photos remain.
+   * - :download:`Compare edits <../../Description/Images/en/develop.gif>`
+     - Open ``DSC_2106.jpg`` in **Modify** and raise the contrast. Hold ``\`` to see the original tones. Release it to see your edit.
+   * - :download:`Paint blossoms <../../Description/Images/en/paint.gif>`
+     - Open ``DSC_2101.jpg`` in **Paint**. Add a layer, draw a dark branch and dab pink blossoms on it. Hide the layer to see the lake alone.
+   * - :download:`Trim a video <../../Description/Images/en/cut.gif>`
+     - Open the MP4 in **Video Edit**. Press ``I`` at ``00:43`` and ``O`` at ``00:49``. Press ``A`` to keep the range, then ``P`` to preview it. Choose GIF and export the six-second painting clip.
+
 The Main Window
 ^^^^^^^^^^^^^^^
 

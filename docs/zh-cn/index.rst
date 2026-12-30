@@ -95,6 +95,28 @@ Puppet（偶动画）和 Desktop Pet（桌面宠物）依靠 `Rigora <https://gi
 4. 按 ``E`` 或打开\ **修改**\ （Modify）标签页，为图片显影或添加注释。只有选择\ **覆盖原文件**\ 时，文件才会改变；**另存副本…**\ 不会动到原文件。
 5. 要一次导出多张图片，请在缩略图墙上选中它们，然后右键 > ``批量操作`` > ``批量导出``。
 
+跟着 GIF 做五个练习
+^^^^^^^^^^^^^^^^^^^
+
+:download:`下载 18 张风景图（ZIP，10.4 MiB） <../../Description/Examples/landscapes.zip>`，解压后把文件夹拖入 Imervue。剪辑练习还需下载\ `介绍视频（MP4） <../_static/intro_zh-cn.mp4>`__。
+
+.. list-table::
+   :header-rows: 1
+   :widths: 25 75
+
+   * - GIF 演示
+     - 动手试试
+   * - :download:`给照片评分 <../../Description/Images/zh-cn/rate.gif>`
+     - 选中 ``DSC_2101.jpg``，按 ``5`` 打五星。再给 ``DSC_2106.jpg`` 打五星。按 ``P`` 可以把选中的照片标为保留。
+   * - :download:`找出五星照片 <../../Description/Images/zh-cn/filter.gif>`
+     - 按 ``Ctrl+Shift+P``，输入“按评分”，选择 ★★★★★ 后按 ``Enter``。缩略图墙上就只剩刚才评为五星的两张照片。
+   * - :download:`对比修图效果 <../../Description/Images/zh-cn/develop.gif>`
+     - 在 **修改** 选项卡中打开 ``DSC_2106.jpg``，提高对比度。按住 ``\`` 查看原来的色调，松开即可看到调整后的效果。
+   * - :download:`在湖景上画花枝 <../../Description/Images/zh-cn/paint.gif>`
+     - 在 **绘图** 选项卡中打开 ``DSC_2101.jpg``。新建图层，画出深色树枝，再点上粉色花朵。隐藏这个图层就能看到原来的湖景。
+   * - :download:`截取视频片段 <../../Description/Images/zh-cn/cut.gif>`
+     - 在 **视频编辑** 中打开 MP4。移到 ``00:43`` 按 ``I`` 设起点，移到 ``00:49`` 按 ``O`` 设终点。按 ``A`` 添加片段，再按 ``P`` 预览。选择 GIF 格式，导出这六秒的绘画过程。
+
 主窗口
 ^^^^^^^
 
