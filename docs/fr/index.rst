@@ -1825,7 +1825,10 @@ la réorganisation avec les boutons ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``, o
 de fusion + l'opacité du calque actif. Le menu ``Layer`` ajoute :
 
 - **Nouveau / Vectoriel / Dupliquer / Fusionner avec le calque inférieur** (``Ctrl + Shift + N`` /
-  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``).
+  Les calques vectoriels et de réglage ne gardent pas de pixels. Ce que vous y dessinez avec
+  un autre outil que la plume va sur un nouveau calque juste au-dessus, en une seule étape d'annulation.
+  Les outils qui modifient des pixels, comme la gomme, disent pourquoi c'est impossible et, sur un calque vectoriel, proposent d'en faire un calque ordinaire.
 - **Groupes** — Group Layer (``Ctrl + G``) place le calque actif dans un nouveau groupe, Ungroup Layer (``Ctrl + Shift + G``) l'en sort (un groupe vidé disparaît), Show / Hide Group bascule tout le groupe ; une ligne groupée se lit ``▸ Group 1 / name`` (``▹`` tant qu'il est masqué)
 - **Masques** — Ajouter un masque / Depuis la sélection / Inverser / Appliquer / Supprimer
   (``Ctrl + Shift + M`` ajoute ; ``Ctrl + Alt + Shift + M`` ajoute depuis la sélection)

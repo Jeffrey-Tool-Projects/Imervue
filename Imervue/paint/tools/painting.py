@@ -373,7 +373,9 @@ class FillTool:
     when raster paint apps' "Reference Layer" mode is on; ``None`` falls the
     fill back to sampling its own target. ``composite_provider`` returns the
     visible composite, matched instead of the target when "Sample all layers"
-    is on (the reference layer still wins when both are on).
+    is on (the reference layer still wins when both are on). ``source_provider``
+    returns the picture to match when the fill lands on another layer than the
+    active one, which cannot keep pixels; ``None`` matches the target itself.
     """
 
     def __init__(
@@ -382,11 +384,13 @@ class FillTool:
         selection_provider=None,
         reference_provider=None,
         composite_provider=None,
+        source_provider=None,
     ):
         self._state = state
         self._selection_provider = selection_provider or (lambda: None)
         self._reference_provider = reference_provider or (lambda: None)
         self._composite_provider = composite_provider or (lambda: None)
+        self._source_provider = source_provider or (lambda: None)
 
     def _match_source(self, fill):
         """The image whose colours decide the filled region, or None for the target itself."""
@@ -394,7 +398,7 @@ class FillTool:
             return self._reference_provider()
         if fill.sample_all_layers:
             return self._composite_provider()
-        return None
+        return self._source_provider()
 
     def handle(self, evt: PointerEvent, canvas: np.ndarray) -> bool:
         if evt.phase != "press":

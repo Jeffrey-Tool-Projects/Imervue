@@ -1761,7 +1761,10 @@ reordering with the ↑ / ↓ buttons (or ``Ctrl + ]`` / ``Ctrl + [``, or drag a
 active-layer blend mode + opacity. The ``Layer`` menu adds:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
-  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``).
+  Vector and adjustment layers keep no pixels. What you draw there with
+  another tool than the Pen goes onto a new layer just above, as one undo step. Tools that change
+  pixels, such as the eraser, say why they cannot, and on a vector layer offer to make it an ordinary one.
 - **Groups** — Group Layer (``Ctrl + G``) puts the active layer in a new group, Ungroup Layer (``Ctrl + Shift + G``) takes it out (an emptied group goes), Show / Hide Group toggles the whole group; a grouped row reads ``▸ Group 1 / name`` (``▹`` while hidden)
 - **Masks** — Add Mask / From Selection / Invert / Apply / Delete
   (``Ctrl + Shift + M`` adds; ``Ctrl + Alt + Shift + M`` adds from selection)

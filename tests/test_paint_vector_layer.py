@@ -376,3 +376,61 @@ def test_tapered_stroke_paints_more_at_thick_end():
     thick_end_count = int(painted[:, :30].sum())
     thin_end_count = int(painted[:, 50:].sum())
     assert thick_end_count > thin_end_count
+
+
+# ---------------------------------------------------------------------------
+# Whole-document flips, turns, crops and resizes take the strokes along
+# ---------------------------------------------------------------------------
+
+
+def _document_with_a_line() -> PaintDocument:
+    doc = PaintDocument()
+    doc.load_image(np.full((60, 90, 4), 255, dtype=np.uint8))
+    doc.add_vector_layer().vector_data.add(VectorStroke(
+        points=((20.0, 10.0), (50.0, 30.0), (70.0, 31.0)), width=6.0))
+    doc.composite()
+    return doc
+
+
+@pytest.mark.parametrize(("operation", "arguments"), [
+    ("flip_horizontal", ()), ("flip_vertical", ()),
+    ("rotate_90_cw", ()), ("rotate_90_ccw", ()), ("rotate_180", ()),
+    ("crop", ((10, 5, 55, 40),)), ("crop", ((-5, -5, 80, 45),)),
+])
+def test_strokes_follow_the_document(operation, arguments):
+    """Redrawn from its strokes, the layer matches its pixels turned the same way."""
+    doc = _document_with_a_line()
+    assert getattr(doc, operation)(*arguments)
+    turned = doc.active_layer().image.copy()
+    assert turned.any()
+    doc.composite()
+    assert np.array_equal(doc.active_layer().image, turned)
+
+
+def test_strokes_scale_with_the_document():
+    doc = _document_with_a_line()
+    assert doc.resize(180, 120)
+    stroke = doc.active_layer().vector_data.strokes[0]
+    assert stroke.points == ((40.0, 20.0), (100.0, 60.0), (140.0, 62.0))
+    assert stroke.width == pytest.approx(12.0)
+    doc.composite()                       # the resized buffer has to take the new drawing
+    assert doc.active_layer().image[60, 100, 3] == 255
+
+
+def test_a_crop_that_misses_leaves_the_strokes_alone():
+    doc = _document_with_a_line()
+    strokes = list(doc.active_layer().vector_data.strokes)
+    with pytest.raises(ValueError):
+        doc.crop((200, 200, 10, 10))
+    assert doc.active_layer().vector_data.strokes == strokes
+
+
+def test_map_points_moves_points_and_scales_every_width():
+    data = VectorLayerData()
+    data.add(VectorStroke(points=((1.0, 2.0), (3.0, 4.0)), width=2.0, widths=(1.0, 3.0)))
+    before = data.render((8, 8))
+    data.map_points(lambda x, y: (y, x), scale=2.0)
+    assert data.strokes[0].points == ((2.0, 1.0), (4.0, 3.0))
+    assert data.strokes[0].width == 4.0
+    assert data.strokes[0].widths == (2.0, 6.0)
+    assert data.render((8, 8)) is not before

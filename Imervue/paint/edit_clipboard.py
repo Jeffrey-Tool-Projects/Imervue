@@ -42,13 +42,17 @@ def copy_selection(workspace) -> bool:
 
 def cut_selection(workspace) -> bool:
     """Ctrl+X: copy, then clear those pixels as one undo step."""
+    from Imervue.paint.pixel_target import pixels_changed
+    from Imervue.paint.pixel_target_notice import layer_to_change
     document = _document(workspace)
-    layer = document.active_layer()
+    layer = layer_to_change(
+        workspace, language_wrapper.language_word_dict.get("paint_edit_cut", "Cut"))
     if layer is None:
         return False
     clip = cut_pixels(layer.image, document.selection())
     if clip is None:
         return False
+    pixels_changed(layer)
     setattr(workspace, _LAST_CLIP, clip)
     QApplication.clipboard().setImage(pil_to_qimage(Image.fromarray(clip.pixels, "RGBA")))
     _commit(workspace, "paint_edit_cut", "Cut")

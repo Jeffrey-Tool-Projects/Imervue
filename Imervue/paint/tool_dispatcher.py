@@ -69,6 +69,7 @@ from Imervue.paint.tools.special import (
 )
 
 if TYPE_CHECKING:
+    from Imervue.paint.pixel_target import PixelTargetGuard
     from Imervue.paint.tool_state import ToolState
 
 logger = logging.getLogger("Imervue.paint.dispatcher")
@@ -139,7 +140,8 @@ class DispatcherHooks:
     ``composite_provider`` return the reference layer and the flattened
     composite for sampling; ``panel_layout_provider`` returns the manga panel
     layout for snap-to-panel strokes; ``overlay_setter`` shows or clears a
-    drag preview; ``commit_undo`` pushes one undo snapshot per committed gesture.
+    drag preview; ``commit_undo`` pushes one undo snapshot per committed gesture;
+    ``pixel_guard`` finds another layer for paint the active one cannot keep.
     """
 
     selection_provider: Callable[[], np.ndarray | None] | None = None
@@ -150,6 +152,7 @@ class DispatcherHooks:
     panel_layout_provider: Callable[[], object] | None = None
     overlay_setter: Callable[[object], None] | None = None
     commit_undo: Callable[[], None] | None = None
+    pixel_guard: PixelTargetGuard | None = None
 
 
 class ToolDispatcher:
@@ -217,6 +220,7 @@ class ToolDispatcher:
         # The dispatcher figures out which boundary to fire on by
         # tracking whether a press kicked off a continuous gesture.
         self._commit_undo = commit_undo or (lambda: None)
+        self._pixel_guard = hooks.pixel_guard
         # Tools that span a press-move-release gesture set this on a
         # successful press; the release fires ``commit_undo``. Tools
         # that mutate on a single click commit immediately when the
@@ -257,6 +261,9 @@ class ToolDispatcher:
         if canvas is None:
             return False
         tool_name, evt = self._resolve_tool(evt)
+        canvas = self._paintable(tool_name, evt, canvas)
+        if canvas is None:
+            return False
         if evt.phase == "press" and not self._gesture_pending_commit:
             self._history_damage = _EMPTY_DAMAGE
             self._history_array = canvas
@@ -275,9 +282,32 @@ class ToolDispatcher:
             self._maybe_commit_undo(tool_name, evt, False)
             return False
         self._record_damage(tool_name, handler, canvas, handled)
+        if self._pixel_guard is not None:
+            self._pixel_guard.painted(evt, handled, self._last_damage)
         self._follow_pointer(evt, handled)
         self._maybe_commit_undo(tool_name, evt, handled)
         return handled
+
+    def _paintable(
+        self, tool_name: str | None, evt: PointerEvent, canvas: np.ndarray,
+    ) -> np.ndarray | None:
+        """The array *tool_name* may work on, or ``None`` when the active layer cannot take it.
+
+        A stroke the tool still had going then ends here, so that hovering
+        cannot carry it on once another layer is active.
+        """
+        if self._pixel_guard is None:
+            return canvas
+        target = self._pixel_guard.buffer(tool_name, evt, canvas)
+        if target is None:
+            self._cancel_tool_left_for(tool_name)
+            cancel = getattr(self._handlers.get(tool_name), "cancel", None)
+            if callable(cancel):
+                cancel()
+            self._active_tool = tool_name
+            self._last_damage = _EMPTY_DAMAGE
+            self._maybe_commit_undo(tool_name, evt, False)
+        return target
 
     def _follow_pointer(self, evt: PointerEvent, handled: bool) -> None:
         """Add the way from the last event to the travel, unless the pen just came down."""
@@ -356,12 +386,20 @@ class ToolDispatcher:
         # work was silently discarded on close.
         if evt.phase in ("press", "move") and handled:
             self._gesture_pending_commit = True
+        elif evt.phase in ("release", "leave") and handled:
+            # Gradient, speech bubble and move paint only as the pen lifts: with
+            # nothing armed they left no undo step and an unmarked tab.
+            self._commit_gesture()
 
     def commit_transform(self) -> bool:
         """Enter: apply the Transform tool's box as one undo step; False when none is open."""
         canvas = self._image_provider()
         handler = self._handlers.get("transform")
         if canvas is None or self._state.tool != "transform" or handler is None:
+            return False
+        if (handler.session is not None and self._pixel_guard is not None
+                and not self._pixel_guard.allows("transform")):
+            handler.discard()       # the active layer changed while the box was open
             return False
         if not handler.commit(canvas):
             return False
@@ -478,6 +516,7 @@ class ToolDispatcher:
                 self._selection_provider,
                 self._reference_provider,
                 self._composite_provider,
+                lambda: None if self._pixel_guard is None else self._pixel_guard.source,
             ),
             "select_rect": RectSelectTool(sel_ctx, self._overlay_setter),
             "select_lasso": LassoSelectTool(sel_ctx, self._overlay_setter),

@@ -1797,7 +1797,10 @@ inline, reordenação com os botões ↑ / ↓ (ou ``Ctrl + ]`` / ``Ctrl + [``, 
 modo de mistura + opacidade da camada ativa. O menu ``Layer`` adiciona:
 
 - **Nova / Vetorial / Duplicar / Mesclar Abaixo** (``Ctrl + Shift + N`` /
-  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``).
+  Camadas vetoriais e de ajuste não guardam pixels. O que você desenha nelas com
+  outra ferramenta que não a caneta vai para uma camada nova logo acima, como um único passo de desfazer.
+  Ferramentas que alteram pixels, como a borracha, explicam por que não podem e, numa camada vetorial, oferecem torná-la comum.
 - **Grupos** — Group Layer (``Ctrl + G``) coloca a camada ativa num grupo novo, Ungroup Layer (``Ctrl + Shift + G``) a tira (um grupo vazio some), Show / Hide Group alterna o grupo todo; uma linha agrupada aparece como ``▸ Group 1 / name`` (``▹`` enquanto oculto)
 - **Máscaras** — Adicionar Máscara / A partir da Seleção / Inverter / Aplicar / Excluir
   (``Ctrl + Shift + M`` adiciona; ``Ctrl + Alt + Shift + M`` adiciona a partir da seleção)

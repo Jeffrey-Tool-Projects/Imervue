@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -192,6 +192,21 @@ class VectorLayerData:
         self.strokes[index] = stroke
         self._cache = None
         return True
+
+    def map_points(
+        self, move: Callable[[float, float], tuple[float, float]], *, scale: float = 1.0,
+    ) -> None:
+        """Send every point through *move* and multiply the widths by *scale*."""
+        self.strokes = [
+            replace(
+                stroke,
+                points=tuple(move(float(x), float(y)) for x, y in stroke.points),
+                width=stroke.width * scale,
+                widths=tuple(width * scale for width in stroke.widths),
+            )
+            for stroke in self.strokes
+        ]
+        self._cache = None
 
     def clear(self) -> None:
         self.strokes.clear()

@@ -253,10 +253,22 @@ class PaintWorkspace(  # noqa: PLR0904 - thin coordinator over focused mixins
                 panel_layout_provider=self._panel_layout,
                 overlay_setter=lambda overlay: self._canvas.set_tool_overlay(overlay),
                 commit_undo=self._on_dispatcher_commit,
+                pixel_guard=self._pixel_guard(),
             ),
         )
         self._canvas.set_tool_dispatcher(self._dispatcher)
         self._attach_workspace_aware_tools()
+
+    def _pixel_guard(self):
+        """Keeps paint off layers that would lose it, and says where it went instead."""
+        from Imervue.paint.pixel_target import PixelTargetGuard
+        from Imervue.paint.pixel_target_notice import tell_placed, tell_refused
+        from Imervue.paint.tools_menu import tool_display_name
+        return PixelTargetGuard(
+            lambda: self._canvas.document(),
+            placed=lambda layer, kind: tell_placed(self, layer, kind),
+            refused=lambda tool, kind: tell_refused(self, tool_display_name(tool), kind),
+        )
 
     def _panel_layout(self):
         """The current document's Panel Cutter layout, if it still fits its canvas."""

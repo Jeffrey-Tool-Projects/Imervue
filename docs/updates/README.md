@@ -58,6 +58,7 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 
 | ID | Date | Title | Tags | Batch |
 |---|---|---|---|---|
+| U-20261230-01 | 2026-12-30 | Paint no longer loses strokes on vector and adjustment layers | #paint #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-43 | 2026-12-29 | Track the final frame count for each video export | #video #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-42 | 2026-12-29 | Confirm preset replacement and recover a missing preset during import | #viewer #Imervue_Plugins #done | [2026-12-b](2026-12-b.md) |
 | U-20261229-41 | 2026-12-29 | Apply a preset to a batch of photos as they arrive | #viewer #done | [2026-12-b](2026-12-b.md) |
@@ -323,6 +324,6 @@ In the same commit: delete the item from `progress.md`, add a `#done` entry here
 | [2026-09-c.md](2026-09-c.md) | 2026-09 | 36 |
 | [2026-11.md](2026-11.md) | 2026-11 | 19 |
 | [2026-12.md](2026-12.md) | 2026-12 | 157 |
-| [2026-12-b.md](2026-12-b.md) | 2026-12 | 79 |
+| [2026-12-b.md](2026-12-b.md) | 2026-12 | 81 |
 | [2026-10.md](2026-10.md) | 2026-10 | 108 |
 | [2026-10-b.md](2026-10-b.md) | 2026-10 | 42 |

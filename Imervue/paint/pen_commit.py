@@ -10,7 +10,7 @@ the workspace-side bookkeeping the canvas needs:
 * clears the workspace's stored path so a fresh pen session
   starts cleanly.
 
-Pure-numpy / Qt-free; the canvas widget calls
+Qt-free apart from the message about a new layer; the canvas widget calls
 :func:`commit_pen_path` from a key handler (Enter / Return) and
 from the dispatcher's double-click path.
 """
@@ -19,6 +19,8 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from Imervue.paint.brush_engine import BrushStrokeOptions
+from Imervue.paint.pixel_target import VECTOR, DrawTarget
+from Imervue.paint.pixel_target_notice import place_drawing
 
 #: Points per anchor-to-anchor span of a Smooth pen curve; fine enough that the
 #: straight steps between them do not show at painting zoom levels.
@@ -41,8 +43,8 @@ def commit_pen_path(workspace: PaintWorkspace) -> bool:
     if path is None or len(path.nodes) < 2:
         return False
     document = workspace.canvas().document()
-    layer = document.active_layer()
-    if layer is None:
+    target = DrawTarget(document)
+    if target.layer is None:
         return False
     state = workspace.state()
     if state.foreground is None:
@@ -51,10 +53,12 @@ def commit_pen_path(workspace: PaintWorkspace) -> bool:
     # Vector layer → record the path as a non-destructive VectorStroke
     # so the user can edit width / colour / per-node geometry later
     # rather than baking pixels in.
-    if getattr(layer, "vector_data", None) is not None:
-        committed = _commit_to_vector_layer(drawn, layer, state)
+    if target.kind == VECTOR:
+        committed = _commit_to_vector_layer(drawn, target.layer, state)
     else:
-        committed = _commit_to_raster_layer(drawn, layer, state)
+        committed = _commit_to_raster_layer(drawn, target, state)
+        if committed:
+            place_drawing(workspace, target)
     # Reset the path so the next pen click starts a fresh stroke.
     path.nodes.clear()
     path.closed = False
@@ -81,10 +85,10 @@ def smoothed_path(path):
     return BezierPath(nodes=nodes, closed=bool(path.closed))
 
 
-def _commit_to_raster_layer(path, layer, state) -> bool:
+def _commit_to_raster_layer(path, target, state) -> bool:
     options = _options_from_state(state)
     from Imervue.paint.stroke_along_path import stroke_along_path
-    damage = stroke_along_path(layer.image, path, options)
+    damage = stroke_along_path(target.image, path, options)
     return not damage.is_empty
 
 

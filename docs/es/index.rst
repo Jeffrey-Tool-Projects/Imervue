@@ -1804,7 +1804,10 @@ reordenación con los botones ↑ / ↓ (o ``Ctrl + ]`` / ``Ctrl + [``, o arrast
 opacidad de la capa activa. El menú ``Layer`` añade:
 
 - **New / Vector / Duplicate / Merge Down** (``Ctrl + Shift + N`` /
-  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``)
+  ``Ctrl + Shift + V`` / ``Ctrl + J`` / ``Ctrl + E``).
+  Las capas vectoriales y de ajuste no guardan píxeles. Lo que dibujes en ellas con
+  otra herramienta que no sea la pluma va a una capa nueva justo encima, como un solo paso de deshacer.
+  Las herramientas que cambian píxeles, como el borrador, explican por qué no pueden y, en una capa vectorial, ofrecen convertirla en normal.
 - **Grupos** — Group Layer (``Ctrl + G``) pone la capa activa en un grupo nuevo, Ungroup Layer (``Ctrl + Shift + G``) la saca (un grupo vacío desaparece), Show / Hide Group alterna todo el grupo; una fila agrupada se lee ``▸ Group 1 / name`` (``▹`` mientras está oculto)
 - **Máscaras** — Add Mask / From Selection / Invert / Apply / Delete
   (``Ctrl + Shift + M`` añade; ``Ctrl + Alt + Shift + M`` añade desde selección)

@@ -196,8 +196,17 @@ class _LayerMenuBridge:
             self._refresh_canvas()
 
     def apply_mask(self) -> None:
+        from Imervue.paint.pixel_target import pixels_changed
+        from Imervue.paint.pixel_target_notice import layer_to_change
         document = self._workspace.canvas().document()
+        layer = document.active_layer()
+        if layer is None or layer.mask is None:
+            return
+        if layer_to_change(self._workspace, language_wrapper.language_word_dict.get(
+                "paint_layer_apply_mask", "Apply Mask")) is None:
+            return
         if document.apply_layer_mask():
+            pixels_changed(layer)
             self._refresh_canvas()
 
     # ---- layer effects --------------------------------------------------

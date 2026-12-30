@@ -2,17 +2,28 @@
 
 Crop (to a rectangle, the selection, or the non-transparent pixels), flips,
 90 / 180 degree rotations, resize and free canvas transforms. Each one
-rewrites every layer, its mask and the saved selections together so they stay
-aligned, then invalidates the composite. Pure NumPy, no Qt;
+rewrites every layer, its mask, its vector strokes and the saved selections
+together so they stay aligned, then invalidates the composite. Pure NumPy, no Qt;
 ``PaintDocument`` mixes these methods in.
 """
 from __future__ import annotations
+
+import math
+from collections.abc import Callable
 
 import numpy as np
 
 
 class DocumentGeometryMixin:
     """Crop, flip, rotate, resize and transform operations of the paint document."""
+
+    def _map_vector_points(
+        self, move: Callable[[float, float], tuple[float, float]], *, scale: float = 1.0,
+    ) -> None:
+        """Take the strokes of vector layers along; their ``image`` is only drawn from them."""
+        for layer in self._layers:
+            if layer.vector_data is not None:
+                layer.vector_data.map_points(move, scale=scale)
 
     def crop(self, rect: tuple[int, int, int, int]) -> bool:
         """Crop the document to ``(x, y, w, h)`` — every layer + the
@@ -24,6 +35,8 @@ class DocumentGeometryMixin:
             layer.image = crop_to_rect(layer.image, rect)
             if layer.mask is not None:
                 layer.mask = crop_to_rect(layer.mask, rect)
+        left, top = max(0, int(rect[0])), max(0, int(rect[1]))
+        self._map_vector_points(lambda x, y: (x - left, y - top))
         self._remap_all_selections(lambda arr: crop_to_rect(arr, rect))
         self._notify()
         return True
@@ -70,6 +83,8 @@ class DocumentGeometryMixin:
             layer.image = np.ascontiguousarray(np.fliplr(layer.image))
             if layer.mask is not None:
                 layer.mask = np.ascontiguousarray(np.fliplr(layer.mask))
+        right = self.shape[1]
+        self._map_vector_points(lambda x, y: (right - x, y))
         self._remap_all_selections(
             lambda arr: np.ascontiguousarray(np.fliplr(arr)))
         self._notify()
@@ -83,6 +98,8 @@ class DocumentGeometryMixin:
             layer.image = np.ascontiguousarray(np.flipud(layer.image))
             if layer.mask is not None:
                 layer.mask = np.ascontiguousarray(np.flipud(layer.mask))
+        bottom = self.shape[0]
+        self._map_vector_points(lambda x, y: (x, bottom - y))
         self._remap_all_selections(
             lambda arr: np.ascontiguousarray(np.flipud(arr)))
         self._notify()
@@ -100,6 +117,8 @@ class DocumentGeometryMixin:
             layer.image = np.ascontiguousarray(np.rot90(layer.image, k=-1))
             if layer.mask is not None:
                 layer.mask = np.ascontiguousarray(np.rot90(layer.mask, k=-1))
+        right = self.shape[1]
+        self._map_vector_points(lambda x, y: (right - y, x))
         self._remap_all_selections(
             lambda arr: np.ascontiguousarray(np.rot90(arr, k=-1)))
         self._notify()
@@ -113,6 +132,8 @@ class DocumentGeometryMixin:
             layer.image = np.ascontiguousarray(np.rot90(layer.image, k=1))
             if layer.mask is not None:
                 layer.mask = np.ascontiguousarray(np.rot90(layer.mask, k=1))
+        bottom = self.shape[0]
+        self._map_vector_points(lambda x, y: (y, bottom - x))
         self._remap_all_selections(
             lambda arr: np.ascontiguousarray(np.rot90(arr, k=1)))
         self._notify()
@@ -134,6 +155,7 @@ class DocumentGeometryMixin:
         from Imervue.paint.image_resize import (
             resize_mask, resize_rgba, resize_selection,
         )
+        old_h, old_w = self.shape
         for layer in self._layers:
             layer.image = resize_rgba(
                 layer.image, new_w, new_h, resample=resample,
@@ -142,6 +164,9 @@ class DocumentGeometryMixin:
                 layer.mask = resize_mask(
                     layer.mask, new_w, new_h, resample=resample,
                 )
+        across, down = self.shape[1] / old_w, self.shape[0] / old_h
+        self._map_vector_points(
+            lambda x, y: (x * across, y * down), scale=math.sqrt(across * down))
         self._remap_all_selections(
             lambda arr: resize_selection(arr, new_w, new_h))
         self._notify()
@@ -155,6 +180,8 @@ class DocumentGeometryMixin:
             layer.image = np.ascontiguousarray(np.rot90(layer.image, k=2))
             if layer.mask is not None:
                 layer.mask = np.ascontiguousarray(np.rot90(layer.mask, k=2))
+        bottom, right = self.shape
+        self._map_vector_points(lambda x, y: (right - x, bottom - y))
         self._remap_all_selections(
             lambda arr: np.ascontiguousarray(np.rot90(arr, k=2)))
         self._notify()
