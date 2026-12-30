@@ -120,6 +120,7 @@ def test_known_plugins_are_present():
         "ai_portrait_relight",
         "ai_smart_resize",
         "ai_style_transfer",
+        "anime_cull",
         "npr_filters",
         "object_splitter",
         "portrait_mode",

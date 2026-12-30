@@ -61,8 +61,9 @@ class ModelSettingsDialog(QDialog):
         layout = QVBoxLayout(self)
 
         layout.addWidget(QLabel(
-            self._lang.get("safety_review_custom_model_label",
-                           "Custom model (.pt) — leave blank to use EraX:")))
+            self._lang.get(
+                "safety_review_custom_model_label",
+                "Custom model (.pt, detect/seg) — leave blank for built-in:")))
         model_row = QHBoxLayout()
         self._model_edit = QLineEdit()
         browse = QPushButton(self._lang.get("export_browse", "Browse..."))

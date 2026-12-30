@@ -40,6 +40,44 @@ _ERAX_MODEL = "erax-anti-nsfw-yolo11m-v1.1.pt"   # medium — best accuracy
 _ERAX_REVISION = "90878ab981060833413ae1a24df72f5e1fff66bc"
 
 # ---------------------------------------------------------------------------
+# DeepGHS anime_censor_detection (anime-native YOLOv8s — tight 2D boxes)
+# ---------------------------------------------------------------------------
+# Trained specifically on 2D anime illustrations (Danbooru) for Pixiv-tight
+# censor points. EraX is trained primarily on real-world media so its boxes on
+# anime are loose; DeepGHS handles penis/pussy/nipple tightly while EraX still
+# supplies anus (class 0) and opt-in make_love (class 1).
+# Classes: 0=nipple_f, 1=penis, 2=pussy → canonical EraX class ids {2, 3, 4}.
+_DEEPGHS_REPO = "deepghs/anime_censor_detection"
+_DEEPGHS_MODEL = "censor_detect_v1.0_s/model.pt"
+_DEEPGHS_REVISION = "0cf62fd6b28213b40ae0c0055f92e7ae6a96bdc2"
+_DEEPGHS_TO_CANONICAL_CLASS: dict[int, int] = {0: 2, 1: 3, 2: 4}
+_DEEPGHS_CANONICAL_CLASSES = frozenset(_DEEPGHS_TO_CANONICAL_CLASS.values())
+_ERAX_ANUS_CLASS = 0
+
+# ---------------------------------------------------------------------------
+# krau/anime-body-part-yolo26m (anime body-part detector — pinpoint anus)
+# ---------------------------------------------------------------------------
+# Explicitly separates buttocks (12) from anus (14) and genitalia (13), so its
+# anus box hugs only the actual anal opening rather than blanketing both cheeks
+# the way EraX's anus class does.
+_ANIME_BODY_REPO = "krau/anime-body-part-yolo26m"
+_ANIME_BODY_MODEL = "v2.1.pt"
+_ANIME_BODY_REVISION = "6272874a865045d7101d43fc04dfdaddba6b2991"
+_ANIME_BODY_ANUS_CLASS = 14
+_ANIME_BODY_TO_CANONICAL_CLASS: dict[int, int] = {_ANIME_BODY_ANUS_CLASS: _ERAX_ANUS_CLASS}
+
+# EraX's anus boxes (fallback only, when anime-body-part is unavailable) include
+# generous surrounding margin; floor confidence and inset to keep it tight.
+_ANUS_MIN_CONFIDENCE = 0.25
+_ANUS_TIGHTEN_FRAC = 0.72
+
+# FastSAM is class-agnostic and often grabs the whole thigh/torso on skin-on-
+# skin anatomy; reject masks that flood the box or collapse to an empty sliver
+# so they fall back to the tight inset ellipse instead of blanketing the box.
+_FASTSAM_MAX_FILL_FRAC = 0.85
+_FASTSAM_MIN_FILL_FRAC = 0.05
+
+# ---------------------------------------------------------------------------
 # Packages per mode
 # ---------------------------------------------------------------------------
 REQUIRED_PACKAGES_REAL = [
@@ -61,17 +99,17 @@ REQUIRED_PACKAGES_PRECISE = [
 DEFAULT_BLOCK_SIZE = 4   # mosaic granularity — 4 px
 
 # Per-mode defaults
-# padding = fixed pixels, expand_pct = expand box by % of its own size
+# padding = fixed pixels, expand_pct = adjust box by % of its own size (may be negative)
 _MODE_DEFAULTS: dict[str, dict] = {
-    MODE_REAL:  {"confidence": 0.25, "padding": 10, "expand_pct": 0},
-    # Lower anime confidence catches more stylised / partially-drawn genitalia
-    # that the model scores less confidently than a photo.
-    MODE_ANIME: {"confidence": 0.15, "padding": 0,  "expand_pct": 0},
-    MODE_AUTO:  {"confidence": 0.25, "padding": 10, "expand_pct": 0},
+    MODE_REAL:  {"confidence": 0.25, "padding": 0, "expand_pct": 0},
+    # 0.20 balances recall on partially-occluded anime genitalia with zero
+    # false positives on clean illustrations for DeepGHS + anime-body-part.
+    MODE_ANIME: {"confidence": 0.20, "padding": 0, "expand_pct": 0},
+    MODE_AUTO:  {"confidence": 0.20, "padding": 0, "expand_pct": 0},
 }
 
-DEFAULT_PADDING = 10
-DEFAULT_EXPAND_PCT = 0     # 0 = use fixed padding only
+DEFAULT_PADDING = 0
+DEFAULT_EXPAND_PCT = 0     # 0 = use exact detected box
 MIN_CONFIDENCE = 0.25
 
 # ---------------------------------------------------------------------------
@@ -95,13 +133,10 @@ SHAPE_PRECISE = "precise"
 DEFAULT_SHAPE = SHAPE_ELLIPSE
 
 # The inscribed ellipse touches all four box edges at their midpoints, so it
-# still visually fills a loose detection / hand-drawn box. Insetting it to this
-# fraction of each axis pulls the censor in toward the centre — the region that
-# actually holds the anatomy — so "Ellipse (tighter)" reads as tighter instead
-# of "the whole box minus the corners". Kept ≥ ~0.8 so a reasonably-placed box
-# still covers the subject; drop RECT in when full coverage is wanted, PRECISE
-# for a pixel-exact hug.
-ELLIPSE_COVER_FRAC = 0.85
+# still visually fills a loose detection / hand-drawn box. With tight anime
+# boxes, 0.88 insets slightly from all four edges and clears the rectangular
+# corners (thighs/background) without leaving anatomy tips exposed.
+ELLIPSE_COVER_FRAC = 0.88
 
 # ---------------------------------------------------------------------------
 # Abstract detection categories → per-mode labels / class IDs

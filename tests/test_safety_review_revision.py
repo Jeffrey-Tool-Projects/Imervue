@@ -18,6 +18,10 @@ from safety_review import _runner, safety_review
 # a single source of truth and no duplicated literal drift.
 _EXPECTED_REPO = "erax-ai/EraX-Anti-NSFW-V1.1"
 _EXPECTED_MODEL = "erax-anti-nsfw-yolo11m-v1.1.pt"
+_EXPECTED_DEEPGHS_REPO = "deepghs/anime_censor_detection"
+_EXPECTED_DEEPGHS_MODEL = "censor_detect_v1.0_s/model.pt"
+_EXPECTED_ANIME_BODY_REPO = "krau/anime-body-part-yolo26m"
+_EXPECTED_ANIME_BODY_MODEL = "v2.1.pt"
 
 
 def _install_fakes(monkeypatch):
@@ -82,6 +86,58 @@ def test_safety_review_get_anime_model_pins_revision(monkeypatch):
 
 def test_revision_is_a_full_commit_sha():
     """A 40-char hex SHA is the stable anchor (the repo ships no tags)."""
-    revision = safety_review._ERAX_REVISION
-    assert len(revision) == 40
-    assert all(ch in "0123456789abcdef" for ch in revision.lower())
+    for revision in (
+        safety_review._ERAX_REVISION,
+        safety_review._DEEPGHS_REVISION,
+        safety_review._ANIME_BODY_REVISION,
+    ):
+        assert len(revision) == 40
+        assert all(ch in "0123456789abcdef" for ch in revision.lower())
+
+
+def test_deepghs_constants_match_across_modules():
+    assert safety_review._DEEPGHS_REPO == _runner._DEEPGHS_REPO == _EXPECTED_DEEPGHS_REPO
+    assert safety_review._DEEPGHS_MODEL == _runner._DEEPGHS_MODEL == _EXPECTED_DEEPGHS_MODEL
+    assert safety_review._DEEPGHS_REVISION == _runner._DEEPGHS_REVISION
+
+
+def test_anime_body_constants_match_across_modules():
+    assert safety_review._ANIME_BODY_REPO == _runner._ANIME_BODY_REPO == _EXPECTED_ANIME_BODY_REPO
+    assert safety_review._ANIME_BODY_MODEL == _runner._ANIME_BODY_MODEL == _EXPECTED_ANIME_BODY_MODEL
+    assert safety_review._ANIME_BODY_REVISION == _runner._ANIME_BODY_REVISION
+
+
+def test_runner_load_deepghs_model_pins_revision(monkeypatch):
+    captured = _install_fakes(monkeypatch)
+    _runner._load_deepghs_model()
+    assert captured["repo_id"] == _EXPECTED_DEEPGHS_REPO
+    assert captured["filename"] == _EXPECTED_DEEPGHS_MODEL
+    assert captured["revision"] == _runner._DEEPGHS_REVISION
+
+
+def test_safety_review_get_deepghs_model_pins_revision(monkeypatch):
+    from safety_review import _detection
+    captured = _install_fakes(monkeypatch)
+    monkeypatch.setattr(_detection, "_cached_deepghs_model", None)
+    _detection._get_deepghs_model()
+    assert captured["repo_id"] == _EXPECTED_DEEPGHS_REPO
+    assert captured["filename"] == _EXPECTED_DEEPGHS_MODEL
+    assert captured["revision"] == safety_review._DEEPGHS_REVISION
+
+
+def test_runner_load_anime_body_model_pins_revision(monkeypatch):
+    captured = _install_fakes(monkeypatch)
+    _runner._load_anime_body_model()
+    assert captured["repo_id"] == _EXPECTED_ANIME_BODY_REPO
+    assert captured["filename"] == _EXPECTED_ANIME_BODY_MODEL
+    assert captured["revision"] == _runner._ANIME_BODY_REVISION
+
+
+def test_safety_review_get_anime_body_model_pins_revision(monkeypatch):
+    from safety_review import _detection
+    captured = _install_fakes(monkeypatch)
+    monkeypatch.setattr(_detection, "_cached_anime_body_model", None)
+    _detection._get_anime_body_model()
+    assert captured["repo_id"] == _EXPECTED_ANIME_BODY_REPO
+    assert captured["filename"] == _EXPECTED_ANIME_BODY_MODEL
+    assert captured["revision"] == safety_review._ANIME_BODY_REVISION

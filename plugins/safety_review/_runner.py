@@ -51,6 +51,18 @@ if __package__:   # imported as part of the plugin package (tests)
         MIN_CONFIDENCE,
         SHAPE_RECT,
         STYLE_MOSAIC,
+        _ANIME_BODY_MODEL,
+        _ANIME_BODY_REPO,
+        _ANIME_BODY_REVISION,
+        _ANIME_BODY_TO_CANONICAL_CLASS,
+        _ANUS_MIN_CONFIDENCE,
+        _ANUS_TIGHTEN_FRAC,
+        _DEEPGHS_CANONICAL_CLASSES,
+        _DEEPGHS_MODEL,
+        _DEEPGHS_REPO,
+        _DEEPGHS_REVISION,
+        _DEEPGHS_TO_CANONICAL_CLASS,
+        _ERAX_ANUS_CLASS,
         _ERAX_MODEL,
         _ERAX_REPO,
         _ERAX_REVISION,
@@ -88,6 +100,18 @@ else:             # run as a script next to its siblings
         MIN_CONFIDENCE,
         SHAPE_RECT,
         STYLE_MOSAIC,
+        _ANIME_BODY_MODEL,
+        _ANIME_BODY_REPO,
+        _ANIME_BODY_REVISION,
+        _ANIME_BODY_TO_CANONICAL_CLASS,
+        _ANUS_MIN_CONFIDENCE,
+        _ANUS_TIGHTEN_FRAC,
+        _DEEPGHS_CANONICAL_CLASSES,
+        _DEEPGHS_MODEL,
+        _DEEPGHS_REPO,
+        _DEEPGHS_REVISION,
+        _DEEPGHS_TO_CANONICAL_CLASS,
+        _ERAX_ANUS_CLASS,
         _ERAX_MODEL,
         _ERAX_REPO,
         _ERAX_REVISION,
@@ -109,6 +133,12 @@ else:             # run as a script next to its siblings
     )
 
 __all__ = [
+    "_ANIME_BODY_MODEL",
+    "_ANIME_BODY_REPO",
+    "_ANIME_BODY_REVISION",
+    "_DEEPGHS_MODEL",
+    "_DEEPGHS_REPO",
+    "_DEEPGHS_REVISION",
     "_ERAX_MODEL",
     "_ERAX_REPO",
     "_ERAX_REVISION",
@@ -123,7 +153,9 @@ __all__ = [
     "_expand_box",
     "_failed_dest",
     "_junction_bridges",
+    "_load_anime_body_model",
     "_load_anime_model",
+    "_load_deepghs_model",
     "_load_detectors",
     "_merge_gap",
     "_parse_categories",
@@ -149,22 +181,67 @@ def _detect_boxes_real(detector, src, confidence, labels):
 
 _ANIME_MAKE_LOVE_CLASS = 1
 _MAKE_LOVE_CENTER_FRAC = 0.3
+_cached_deepghs_model = None
+_cached_anime_body_model = None
 
 
-def _detect_boxes_anime(model, src, confidence, classes):
-    # augment=True → test-time augmentation for better recall (see _detection).
-    # Only the requested classes are returned — no automatic dropping.
-    results = model(src, conf=confidence, iou=0.3, verbose=False, augment=True)
-    boxes = []
+def _run_yolo_boxes(model, src, confidence, class_map=None):
+    results = model(src, conf=confidence, iou=0.45, verbose=False)
+    out = []
     for r in results:
         for box in r.boxes:
-            cls = int(box.cls[0])
-            if cls not in classes:
+            raw_cls = int(box.cls[0])
+            cls = class_map.get(raw_cls) if class_map is not None else raw_cls
+            if cls is None:
                 continue
             x1, y1, x2, y2 = box.xyxy[0].tolist()
-            b = (int(x1), int(y1), int(x2), int(y2))
-            boxes.append(_shrink_box_center(b, _MAKE_LOVE_CENTER_FRAC)
-                         if cls == _ANIME_MAKE_LOVE_CLASS else b)
+            conf_arr = getattr(box, "conf", None)
+            score = float(conf_arr[0]) if conf_arr is not None else 1.0
+            out.append(((int(x1), int(y1), int(x2), int(y2)), cls, score))
+    return out
+
+
+def _detect_boxes_anime(model, src, confidence, classes,
+                        deepghs_model=None, anime_body_model=None):
+    """Detect anime regions: DeepGHS for genitalia/nipple, anime-body-part for
+    pinpoint anus, EraX for opt-in scene / fallback."""
+    boxes = []
+    want_deepghs = classes & _DEEPGHS_CANONICAL_CLASSES
+    want_anus = _ERAX_ANUS_CLASS in classes
+    want_erax = classes - _DEEPGHS_CANONICAL_CLASSES - {_ERAX_ANUS_CLASS}
+    if deepghs_model is not None and want_deepghs:
+        for b, cls, _score in _run_yolo_boxes(
+            deepghs_model, src, confidence, _DEEPGHS_TO_CANONICAL_CLASS,
+        ):
+            if cls in want_deepghs:
+                boxes.append(b)
+    else:
+        want_erax = want_erax | want_deepghs
+
+    if anime_body_model is not None and want_anus:
+        for b, _cls, _score in _run_yolo_boxes(
+            anime_body_model, src, confidence, _ANIME_BODY_TO_CANONICAL_CLASS,
+        ):
+            boxes.append(b)
+    elif want_anus:
+        want_erax = want_erax | {_ERAX_ANUS_CLASS}
+
+    if want_erax and model is not None:
+        erax_conf = (
+            max(confidence, _ANUS_MIN_CONFIDENCE)
+            if want_erax == frozenset({_ERAX_ANUS_CLASS}) else confidence
+        )
+        for b, cls, score in _run_yolo_boxes(model, src, erax_conf):
+            if cls not in want_erax:
+                continue
+            if cls == _ERAX_ANUS_CLASS:
+                if score < _ANUS_MIN_CONFIDENCE:
+                    continue
+                boxes.append(_shrink_box_center(b, _ANUS_TIGHTEN_FRAC))
+            elif cls == _ANIME_MAKE_LOVE_CLASS:
+                boxes.append(_shrink_box_center(b, _MAKE_LOVE_CENTER_FRAC))
+            else:
+                boxes.append(b)
     return boxes
 
 
@@ -185,7 +262,10 @@ def _process_one(detector, src, dst, *, block_size, padding,
 
     if actual_mode == "anime":
         classes = _categories_to_anime_classes(categories)
-        boxes = _detect_boxes_anime(anime_model, src, confidence, classes)
+        boxes = _detect_boxes_anime(
+            anime_model, src, confidence, classes,
+            deepghs_model=_cached_deepghs_model,
+            anime_body_model=_cached_anime_body_model)
     else:
         labels = _categories_to_real_labels(categories)
         boxes = _detect_boxes_real(detector, src, confidence, labels)
@@ -219,14 +299,46 @@ def _load_anime_model():
     return YOLO(model_path)
 
 
+def _load_deepghs_model():
+    from huggingface_hub import hf_hub_download
+    from ultralytics import YOLO
+    model_path = hf_hub_download(
+        repo_id=_DEEPGHS_REPO, filename=_DEEPGHS_MODEL,
+        revision=_DEEPGHS_REVISION)
+    return YOLO(model_path)
+
+
+def _load_anime_body_model():
+    from huggingface_hub import hf_hub_download
+    from ultralytics import YOLO
+    model_path = hf_hub_download(
+        repo_id=_ANIME_BODY_REPO, filename=_ANIME_BODY_MODEL,
+        revision=_ANIME_BODY_REVISION)
+    return YOLO(model_path)
+
+
+def _try_load_optional(loader, label: str):
+    """Load an optional specialised anime model, returning None on failure."""
+    try:
+        return loader()
+    except Exception as exc:  # noqa: BLE001 - optional upgrade; fall back to EraX
+        print(f"PROGRESS:{label} unavailable ({exc}); using EraX", flush=True)
+        return None
+
+
 def _load_detectors(det_mode):
     """Load the detector(s) for *det_mode* → (nudenet_detector, anime_model)."""
+    global _cached_deepghs_model, _cached_anime_body_model
     if det_mode == "auto":
-        print("PROGRESS:Loading both detectors (auto mode)...", flush=True)
+        print("PROGRESS:Loading detectors (auto mode)...", flush=True)
         from nudenet import NudeDetector
+        _cached_deepghs_model = _try_load_optional(_load_deepghs_model, "DeepGHS")
+        _cached_anime_body_model = _try_load_optional(_load_anime_body_model, "Anime body-part")
         return _AnyPathDetector(NudeDetector()), _load_anime_model()
     if det_mode == "anime":
-        print("PROGRESS:Loading EraX anime detector...", flush=True)
+        print("PROGRESS:Loading anime detectors (DeepGHS + anime-body-part)...", flush=True)
+        _cached_deepghs_model = _try_load_optional(_load_deepghs_model, "DeepGHS")
+        _cached_anime_body_model = _try_load_optional(_load_anime_body_model, "Anime body-part")
         return None, _load_anime_model()
     from nudenet import NudeDetector
     print("PROGRESS:Loading NudeNet detector...", flush=True)

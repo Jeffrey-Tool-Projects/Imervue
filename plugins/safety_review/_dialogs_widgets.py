@@ -48,10 +48,10 @@ def _build_mode_combo(layout, lang):
     mode_row = QHBoxLayout()
     mode_row.addWidget(QLabel(lang.get("safety_review_mode", "Detection mode:")))
     mode_combo = QComboBox()
-    mode_combo.addItem(lang.get("safety_review_mode_auto", "Auto"), MODE_AUTO)
-    mode_combo.addItem(lang.get("safety_review_mode_real", "Real Photo"), MODE_REAL)
     mode_combo.addItem(
         lang.get("safety_review_mode_anime", "Anime / Illustration"), MODE_ANIME)
+    mode_combo.addItem(lang.get("safety_review_mode_auto", "Auto"), MODE_AUTO)
+    mode_combo.addItem(lang.get("safety_review_mode_real", "Real Photo"), MODE_REAL)
     mode_row.addWidget(mode_combo, 1)
     layout.addLayout(mode_row)
     return mode_combo
@@ -156,18 +156,18 @@ def _build_mode_row(layout, lang):
     conf_spin.setRange(0.01, 1.0)
     conf_spin.setSingleStep(0.05)
     conf_spin.setDecimals(2)
-    conf_spin.setValue(_MODE_DEFAULTS[MODE_AUTO]["confidence"])
+    conf_spin.setValue(_MODE_DEFAULTS[MODE_ANIME]["confidence"])
     _build_spin_row(
         layout, lang.get("safety_review_confidence", "Min confidence:"), conf_spin)
 
     expand_spin = QSpinBox()
-    expand_spin.setRange(0, 200)
-    expand_spin.setSingleStep(10)
-    expand_spin.setValue(_MODE_DEFAULTS[MODE_AUTO]["expand_pct"])
+    expand_spin.setRange(-50, 200)
+    expand_spin.setSingleStep(5)
+    expand_spin.setValue(_MODE_DEFAULTS[MODE_ANIME]["expand_pct"])
     expand_spin.setSuffix("%")
     _build_spin_row(
         layout,
-        lang.get("safety_review_expand_pct", "Expand detection box (%):"),
+        lang.get("safety_review_expand_pct", "Box size adjustment (%):"),
         expand_spin)
 
     cat_checks = _build_category_checks(layout, lang)

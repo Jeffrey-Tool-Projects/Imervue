@@ -334,7 +334,7 @@ def test_dialog_builds_controls(qapp, tmp_path):
     from safety_review._class_config import get_classes
     dlg, _src = _dialog(tmp_path)
     assert [dlg._mode_combo.itemData(i) for i in range(dlg._mode_combo.count())] == [
-        _constants.MODE_AUTO, _constants.MODE_REAL, _constants.MODE_ANIME]
+        _constants.MODE_ANIME, _constants.MODE_AUTO, _constants.MODE_REAL]
     assert [dlg._style_combo.itemData(i) for i in range(dlg._style_combo.count())] == [
         _constants.STYLE_MOSAIC, _constants.STYLE_BLUR, _constants.STYLE_BLACK]
     assert [dlg._shape_combo.itemData(i) for i in range(dlg._shape_combo.count())] == [

@@ -96,23 +96,26 @@ def test_boxes_overlap():
     assert _censor_core._boxes_overlap((0, 0, 10, 10), (10, 10, 20, 20)) is False
 
 
-def test_bridge_box_side_by_side_spans_x_over_shared_y_band():
-    # y-overlap band [5,20] × full x-span [0,44] — not the full bounding box,
-    # so the empty corners a union would add are avoided.
-    assert _censor_core._bridge_box((0, 0, 20, 20), (24, 5, 44, 25)) == (0, 5, 44, 20)
+def test_bridge_box_side_by_side_spans_only_narrow_x_gap_seam():
+    # Side-by-side boxes (0..20) and (24..44): gap is [20, 24] (4 px).
+    # Seam overlap pad = max(2, int(4 * 0.35)) = 2 → [18, 26] over y-overlap [5, 20].
+    # Does NOT span the full [0, 44] width of both boxes.
+    assert _censor_core._bridge_box((0, 0, 20, 20), (24, 5, 44, 25)) == (18, 5, 26, 20)
 
 
-def test_bridge_box_stacked_spans_y_over_shared_x_band():
-    assert _censor_core._bridge_box((0, 0, 20, 20), (5, 24, 25, 44)) == (5, 0, 20, 44)
+def test_bridge_box_stacked_spans_only_narrow_y_gap_seam():
+    assert _censor_core._bridge_box((0, 0, 20, 20), (5, 24, 25, 44)) == (5, 18, 20, 26)
 
 
-def test_bridge_box_diagonal_falls_back_to_bounding_box():
-    assert _censor_core._bridge_box((0, 0, 10, 10), (20, 20, 30, 30)) == (0, 0, 30, 30)
+def test_bridge_box_diagonal_covers_only_corner_to_corner_gap():
+    # Diagonal boxes (0..10, 0..10) and (20..30, 20..30): gap is (10..20, 10..20).
+    # Seam pad = max(2, int(10 * 0.35)) = 3 → (7, 7, 23, 23), NOT the full (0, 0, 30, 30).
+    assert _censor_core._bridge_box((0, 0, 10, 10), (20, 20, 30, 30)) == (7, 7, 23, 23)
 
 
 def test_junction_bridges_only_for_near_separate_pairs():
     near = [(0, 0, 20, 20), (24, 0, 44, 20)]
-    assert _detection._junction_bridges(near, gap=6) == [(0, 0, 44, 20)]
+    assert _detection._junction_bridges(near, gap=6) == [(18, 0, 26, 20)]
     # Distant → no bridge.
     far = [(0, 0, 10, 10), (100, 100, 110, 110)]
     assert _detection._junction_bridges(far, gap=6) == []
@@ -131,7 +134,7 @@ def test_junction_bridges_do_not_chain_into_one_big_region():
 
 
 def test_merge_gap_scales_with_box_size():
-    assert _detection._merge_gap([(0, 0, 100, 40)]) == int(40 * 0.4)
+    assert _detection._merge_gap([(0, 0, 100, 40)]) == int(40 * 0.25)
     assert _detection._merge_gap([]) == 0
 
 
@@ -154,6 +157,13 @@ def test_expand_box_clamps_to_image_bounds():
 
 def test_expand_box_no_expansion_when_zero():
     assert _detection._expand_box(3, 4, 7, 9, 0, 0, iw=100, ih=100) == (3, 4, 7, 9)
+
+
+def test_expand_box_negative_percentage_shrinks_around_center():
+    assert _detection._expand_box(0, 0, 100, 100, 0, -20, iw=200, ih=200) == (10, 10, 90, 90)
+    # Extreme shrink clamps to a non-degenerate center box (>= 2 px).
+    x1, y1, x2, y2 = _detection._expand_box(10, 10, 20, 20, 0, -99, iw=100, ih=100)
+    assert x2 > x1 and y2 > y1
 
 
 # ---------------------------------------------------------------------------
@@ -334,11 +344,22 @@ def test_segment_boxes_degrades_to_none_without_model(monkeypatch):
     assert _detection._segment_boxes("x.png", [(0, 0, 5, 5)], "real") is None
 
 
+def test_is_tight_seg_mask_rejects_bloated_and_empty_masks():
+    # A FastSAM mask that fills nearly the whole box (whole-body skin grab)
+    # or is nearly empty is rejected so censoring falls back to tight ellipse.
+    full = Image.new("L", (20, 20), 255)
+    empty = Image.new("L", (20, 20), 0)
+    tight = _censor_core._ellipse_mask(20, 20, cover=0.6)
+    assert _detection._is_tight_seg_mask(full) is False
+    assert _detection._is_tight_seg_mask(empty) is False
+    assert _detection._is_tight_seg_mask(tight) is True
+
+
 # ---------------------------------------------------------------------------
-# _detection._detect_regions_real — filtering by label + confidence
+# _detection._detect_regions_real & anime — filtering, DeepGHS, YOLO-seg
 # ---------------------------------------------------------------------------
 
-def test_detect_regions_anime_uses_test_time_augmentation(monkeypatch):
+def test_detect_regions_anime_routes_genitalia_to_deepghs_without_tta(monkeypatch):
     captured = {}
 
     class _FakeXY:
@@ -346,7 +367,7 @@ def test_detect_regions_anime_uses_test_time_augmentation(monkeypatch):
             return [1.0, 2.0, 3.0, 4.0]
 
     class _FakeBox:
-        cls = [3]
+        cls = [1]   # DeepGHS class 1 = penis → canonical 3
         xyxy = [_FakeXY()]
 
     class _FakeResult:
@@ -357,18 +378,32 @@ def test_detect_regions_anime_uses_test_time_augmentation(monkeypatch):
             captured.update(kw)
             return [_FakeResult()]
 
-    monkeypatch.setattr(_detection, "_get_anime_model", lambda: _FakeModel())
-    boxes = _detection._detect_regions_anime("x.png", 0.15, frozenset({3}))
-    assert captured["augment"] is True   # test-time augmentation for recall
+    monkeypatch.setattr(_detection, "_get_deepghs_model", lambda: _FakeModel())
+    monkeypatch.setattr(_detection, "_get_anime_model",
+                        lambda: (_ for _ in ()).throw(AssertionError("EraX not needed")))
+    boxes = _detection._detect_regions_anime("x.png", 0.24, frozenset({3}))
+    assert "augment" not in captured   # no TTA bloat
     assert boxes == [(1, 2, 3, 4)]
 
 
-def test_anime_default_confidence_is_lowered_for_recall():
-    assert _constants._MODE_DEFAULTS[_constants.MODE_ANIME]["confidence"] == pytest.approx(0.15)
+def test_detect_regions_anime_falls_back_to_erax_when_deepghs_fails(monkeypatch):
+    def _boom():
+        raise OSError("offline")
+
+    dets = [((10, 10, 30, 30), 3)]
+    monkeypatch.setattr(_detection, "_get_deepghs_model", _boom)
+    monkeypatch.setattr(_detection, "_get_anime_model", lambda: _fake_anime_model(dets))
+    assert _detection._detect_regions_anime("x.png", 0.24, frozenset({3})) == [(10, 10, 30, 30)]
 
 
-def _fake_anime_model(dets):
-    """Fake EraX model returning canned (box, cls_id) detections."""
+def test_anime_default_confidence_matches_deepghs_calibration():
+    assert _constants._MODE_DEFAULTS[_constants.MODE_ANIME]["confidence"] == pytest.approx(0.20)
+    assert _constants._MODE_DEFAULTS[_constants.MODE_ANIME]["padding"] == 0
+    assert _constants._MODE_DEFAULTS[_constants.MODE_AUTO]["padding"] == 0
+
+
+def _fake_anime_model(dets, *, masks=None):
+    """Fake YOLO model returning canned ``(box, cls_id)`` or ``(box, cls_id, conf)``."""
     class _XY:
         def __init__(self, b):
             self._b = b
@@ -377,13 +412,30 @@ def _fake_anime_model(dets):
             return list(self._b)
 
     class _Box:
-        def __init__(self, b, c):
+        def __init__(self, b, c, score=None):
             self.xyxy = [_XY(b)]
             self.cls = [c]
+            if score is not None:
+                self.conf = [score]
+
+    class _Tensor:
+        def __init__(self, arr):
+            self._arr = arr
+
+        def cpu(self):
+            return self
+
+        def numpy(self):
+            return self._arr
+
+    class _Masks:
+        def __init__(self, arrs):
+            self.data = [_Tensor(a) for a in arrs]
 
     class _Res:
-        def __init__(self, dets):
-            self.boxes = [_Box(b, c) for b, c in dets]
+        def __init__(self, items):
+            self.boxes = [_Box(*item) for item in items]
+            self.masks = _Masks(masks) if masks is not None else None
 
     class _Model:
         def __call__(self, src, **kw):
@@ -397,13 +449,52 @@ def test_shrink_box_center():
 
 
 def test_anime_returns_only_requested_classes(monkeypatch):
-    # No automatic dropping: exactly the requested classes come back, so a
-    # detection is never silently removed (which would look like a miss).
-    dets = [((10, 10, 30, 30), 4), ((40, 40, 60, 60), 3), ((0, 0, 5, 5), 2)]
+    # DeepGHS returns nipple_f(0), penis(1), pussy(2) → canonical 2, 3, 4.
+    dets = [((10, 10, 30, 30), 2), ((40, 40, 60, 60), 1), ((0, 0, 5, 5), 0)]
+    monkeypatch.setattr(_detection, "_get_deepghs_model",
+                        lambda: _fake_anime_model(dets))
+    out = _detection._detect_regions_anime("x.png", 0.24, frozenset({3, 4}))
+    assert set(out) == {(10, 10, 30, 30), (40, 40, 60, 60)}   # nipple excluded
+
+
+def test_anime_anus_routes_to_anime_body_model_without_buttocks(monkeypatch):
+    # krau/anime-body-part-yolo26m separates buttocks (12) from anus (14).
+    dets = [((10, 10, 40, 50), 14, 0.85), ((0, 0, 100, 100), 12, 0.90)]
+    monkeypatch.setattr(_detection, "_get_anime_body_model",
+                        lambda: _fake_anime_model(dets))
+    monkeypatch.setattr(_detection, "_get_anime_model",
+                        lambda: (_ for _ in ()).throw(AssertionError("EraX not needed")))
+    out = _detection._detect_regions_anime("x.png", 0.20, frozenset({0}))
+    assert out == [(10, 10, 40, 50)]
+
+
+def test_anime_anus_falls_back_to_tightened_erax_when_body_model_fails(monkeypatch):
+    def _boom():
+        raise OSError("offline")
+
+    # High-conf EraX anus is shrunk to inner 72%; low-conf anus (< 0.25) is dropped.
+    dets = [((0, 0, 100, 100), 0, 0.8), ((0, 0, 50, 50), 0, 0.10)]
+    monkeypatch.setattr(_detection, "_get_anime_body_model", _boom)
     monkeypatch.setattr(_detection, "_get_anime_model",
                         lambda: _fake_anime_model(dets))
-    out = _detection._detect_regions_anime("x.png", 0.15, frozenset({3, 4}))
-    assert set(out) == {(10, 10, 30, 30), (40, 40, 60, 60)}   # nipple excluded, none dropped
+    out = _detection._detect_regions_anime("x.png", 0.15, frozenset({0}))
+    assert out == [_censor_core._shrink_box_center((0, 0, 100, 100), _constants._ANUS_TIGHTEN_FRAC)]
+
+
+def test_fastsam_union_for_box_keeps_contained_parts_and_excludes_background():
+    # Two segments inside the box (e.g. glans + shaft) are unioned; a large
+    # background/face segment extending outside the box is excluded.
+    seg_a = np.zeros((50, 50), dtype=bool)
+    seg_a[12:22, 12:22] = True   # 100 px, 100% inside (10..40, 10..40)
+    seg_b = np.zeros((50, 50), dtype=bool)
+    seg_b[22:32, 18:28] = True   # 100 px, 100% inside (10..40, 10..40)
+    face = np.zeros((50, 50), dtype=bool)
+    face[0:20, 25:50] = True     # mostly outside the box → excluded
+    mask = _detection._fastsam_union_for_box([seg_a, seg_b, face], (10, 10, 40, 40), 50, 50)
+    assert mask is not None
+    assert mask.getpixel((15, 15)) == 255   # seg_a included
+    assert mask.getpixel((23, 25)) == 255   # seg_b included
+    assert mask.getpixel((35, 15)) == 0     # face segment excluded
 
 
 def test_anime_make_love_is_shrunk_to_its_centre(monkeypatch):
@@ -413,7 +504,35 @@ def test_anime_make_love_is_shrunk_to_its_centre(monkeypatch):
     monkeypatch.setattr(_detection, "_get_anime_model",
                         lambda: _fake_anime_model(dets))
     assert _detection._detect_regions_anime(
-        "x.png", 0.15, frozenset({1})) == [(35, 35, 65, 65)]
+        "x.png", 0.24, frozenset({1})) == [(35, 35, 65, 65)]
+
+
+def test_custom_yolo_seg_model_censors_native_pixel_mask(tmp_path, monkeypatch):
+    # A custom YOLO-seg checkpoint supplies r.masks directly; censoring follows
+    # that exact mask without invoking FastSAM.
+    src = _write_png(tmp_path / "in.png", color=(255, 0, 0))
+    dst = tmp_path / "out.png"
+    weights = tmp_path / "seg.pt"
+    weights.write_bytes(b"x")
+    from Imervue.user_settings.user_setting_dict import user_setting_dict
+    monkeypatch.setitem(user_setting_dict, _detection.CUSTOM_MODEL_SETTING, str(weights))
+    seg = np.zeros((50, 50), dtype=np.float32)
+    seg[12:18, 12:18] = 1.0  # tiny sub-region inside box (10, 10, 40, 40)
+    monkeypatch.setattr(
+        _detection, "_get_anime_model",
+        lambda: _fake_anime_model([((10, 10, 40, 40), 3)], masks=[seg]))
+    monkeypatch.setattr(
+        _detection, "_segment_boxes",
+        lambda *_a: (_ for _ in ()).throw(AssertionError("FastSAM must not run")))
+
+    count = _detection._process_single_image(
+        None, str(src), str(dst), block_size=4, padding=0,
+        mode=_constants.MODE_ANIME, style=_constants.STYLE_BLACK,
+        shape=_constants.SHAPE_ELLIPSE)
+    assert count == 1
+    out = Image.open(dst)
+    assert out.getpixel((15, 15)) == (0, 0, 0)       # inside YOLO-seg mask
+    assert out.getpixel((30, 30)) == (255, 0, 0)     # inside box, outside seg mask
 
 
 def test_detect_regions_real_filters_by_label_and_confidence():
@@ -576,6 +695,8 @@ def test_in_app_detector_opens_any_path(fake_nudenet):
 @pytest.mark.parametrize("mode", ["real", "auto"])
 def test_runner_detector_opens_any_path(fake_nudenet, monkeypatch, mode):
     monkeypatch.setattr(_runner, "_load_anime_model", lambda: "anime")
+    monkeypatch.setattr(_runner, "_load_deepghs_model", lambda: "deepghs")
+    monkeypatch.setattr(_runner, "_load_anime_body_model", lambda: "body")
     detector, _anime = _runner._load_detectors(mode)
     assert isinstance(detector, _censor_core._AnyPathDetector)
 
@@ -629,13 +750,13 @@ def test_runner_censors_a_tagged_photo_where_the_detector_saw_it(tmp_path, monke
 
 
 def test_process_single_image_merges_adjacent_detections(tmp_path):
-    # Two adjacent genitalia boxes with a gap between them (the junction).
-    # With merge on, the gap between them is censored as one region.
+    # Two tightly adjacent genitalia boxes (2 px gap <= 25% of 10 px short edge).
+    # With merge on, only the narrow junction seam between them is bridged.
     src = _write_png(tmp_path / "in.png", color=(255, 0, 0))
     dst = tmp_path / "out.png"
     detector = _FakeDetector([
         {"class": "MALE_GENITALIA_EXPOSED", "score": 0.9, "box": [5, 20, 15, 10]},
-        {"class": "FEMALE_GENITALIA_EXPOSED", "score": 0.9, "box": [24, 20, 16, 10]},
+        {"class": "FEMALE_GENITALIA_EXPOSED", "score": 0.9, "box": [22, 20, 16, 10]},
     ])
     count = _detection._process_single_image(
         detector, str(src), str(dst), block_size=4, padding=0, mode=_constants.MODE_REAL,
@@ -643,7 +764,7 @@ def test_process_single_image_merges_adjacent_detections(tmp_path):
         merge_regions=True)
     assert count == 3                                   # 2 boxes + 1 junction bridge
     out = Image.open(dst)
-    assert out.getpixel((22, 25)) == (0, 0, 0)          # the junction is censored
+    assert out.getpixel((21, 25)) == (0, 0, 0)          # the junction is censored
 
 
 def test_junction_bridge_honours_the_selected_shape(tmp_path):
@@ -652,14 +773,14 @@ def test_junction_bridge_honours_the_selected_shape(tmp_path):
     dst = tmp_path / "out.png"
     detector = _FakeDetector([
         {"class": "MALE_GENITALIA_EXPOSED", "score": 0.9, "box": [5, 20, 15, 10]},
-        {"class": "FEMALE_GENITALIA_EXPOSED", "score": 0.9, "box": [24, 20, 16, 10]},
+        {"class": "FEMALE_GENITALIA_EXPOSED", "score": 0.9, "box": [22, 20, 16, 10]},
     ])
     _detection._process_single_image(
         detector, str(src), str(dst), block_size=4, padding=0, mode=_constants.MODE_REAL,
         style=_constants.STYLE_BLACK, shape=_constants.SHAPE_ELLIPSE,
         merge_regions=True)
     out = Image.open(dst)
-    assert out.getpixel((22, 25)) == (0, 0, 0)        # ellipse centre covers junction
+    assert out.getpixel((21, 25)) == (0, 0, 0)        # ellipse centre covers junction
     assert out.getpixel((6, 21)) == (255, 0, 0)       # a corner clear → it's an ellipse
 
 
